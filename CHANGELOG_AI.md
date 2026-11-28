@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-28 (KSP re-check 3; out-of-stock notice for couples)
+- 14 more KSP items re-read: premium milchig dinnerware ₪279 -> ₪260; memory-foam pillows stay ₪758 (KSP prices
+  one pillow at ₪379; PAIRS in the apply script); seven unchanged-or-verified; seven "לא זמין כרגע" -> unavailable
+  (dehumidifier, food processor, premium fleishig dinnerware, robot vacuum, small freezer, space heater, curtains).
+  18 KSP items are now marked unavailable — KSP stock moved a lot around Black Friday.
+- Couples' items page: a registry item whose catalog product is now unavailable gets "{store} lists this as out
+  of stock right now" and, when its comparison group has one, an "Add <name> instead (₪)" button for the closest
+  in-stock option not already on the registry. `in_stock_alternative()` is shared with `in_stock_stand_in()`.
+  i18n stock_news / stock_news_add (EN+HE); test added.
+
 ## 2026-11-26 (KSP re-check 2; towels)
 - 14 more KSP items re-read (one load each, no challenge): air fryer ₪699 -> ₪668, bookcase for sefarim ₪699 ->
   ₪999 (regular; sale and delivery/assembly extras in price_source); seven unchanged; five "לא זמין כרגע" ->

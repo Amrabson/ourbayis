@@ -295,3 +295,39 @@ def test_guides_link_to_their_comparison_pages(client):
     assert 'class="guide-cmp"' not in client.get("/guides/" + bare).get_data(as_text=True)
     he = client.get("/guides/shabbos-kitchen-equipment-buying-guide?lang=he").get_data(as_text=True)
     assert "משווים לפני שבוחרים" in he
+
+
+def test_items_page_flags_out_of_stock_catalog_items_and_offers_the_alternative(client, app_module):
+    """2026-11-28: when a catalog product on the registry is marked unavailable, the couple's items page says so
+    and offers to add the in-stock member of its option group closest in price (one click, existing add route)."""
+    groups = _groups()
+    slug = next(g for g, rows in groups.items()
+                if sum(1 for r in rows if r["availability"] != "unavailable" and r["url"]) >= 2)
+    rows = [r for r in groups[slug] if r["availability"] != "unavailable" and r["url"]]
+    item, alt_expected = rows[0], None
+    signup(client, email="stock@example.com")
+    create_registry(client)
+    html = client.get("/registry/items").get_data(as_text=True)
+    tok = get_csrf(html)
+    client.post("/registry/items/add", data={"csrf_token": tok, "catalog_id": item["id"]})
+    db = _db()
+    old = item["availability"]
+    db.execute("UPDATE catalog_items SET availability='unavailable' WHERE id=?", (item["id"],))
+    db.commit()
+    try:
+        others = [r for r in rows[1:]]
+        alt_expected = min(others, key=lambda a: (abs((a["price_nis"] or 0) - (item["price_nis"] or 0)),
+                                                  a["price_nis"] or 0, a["id"]))
+        html = client.get("/registry/items").get_data(as_text=True)
+        assert "out of stock right now" in html
+        assert 'formaction="/registry/items/add"' in html and 'value="%d"' % alt_expected["id"] in html
+        # the button adds it
+        client.post("/registry/items/add", data={"csrf_token": get_csrf(html), "catalog_id": alt_expected["id"]})
+        n = db.execute("SELECT COUNT(*) FROM registry_items WHERE catalog_id=?", (alt_expected["id"],)).fetchone()[0]
+        assert n >= 1
+        he = client.get("/registry/items?lang=he").get_data(as_text=True)
+        assert "אזל מהמלאי כרגע" in he
+    finally:
+        db.execute("UPDATE catalog_items SET availability=? WHERE id=?", (old, item["id"]))
+        db.commit()
+        db.close()

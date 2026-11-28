@@ -53,6 +53,11 @@
         <span class="price-news"><span class="bdi">{{ tf('price_news', price='{:,}'.format(pn['price_nis']), date=fmt_date(pn['price_checked_at'])) }}</span>
           <button class="btn btn-ghost btn-sm" type="submit" name="use_catalog_price" value="1" formnovalidate>{{ t('price_news_use') }}</button></span>
         {% endif %}
+        {% set sn = stock_news.get(m['id']) %}
+        {% if sn and (st.received or 0) < m['qty_wanted'] %}
+        <span class="price-news stock-news"><span class="warn-note">{{ tf('stock_news', store=m['store'] or 'The store') }}</span>
+          {% if sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
+        {% endif %}
       </div>
       <label class="mine-qty">{{ t('qty') }}
         <input name="qty_wanted" type="number" min="{{ [1, st.committed] | max }}" max="{{ 1 if m['chip_in'] else 99 }}" value="{{ m['qty_wanted'] }}"></label>

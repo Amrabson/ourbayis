@@ -338,7 +338,10 @@ Comparison pages: `/compare/<group>` (table + phone cards, each option with a st
 `guides.GUIDE_COMPARE` (guide slug -> group slugs; missing groups are skipped, a test checks they all exist).
 Out of stock (2026-11-25): `in_stock_stand_in(db, row)` — a starter item marked `availability='unavailable'` whose
 option group has an available linked member is shown (starter picker, /setup-cost, so also the totals) as the member
-closest in price (never another starter item: it would be listed and totalled twice); the quiz's `_choose` passes over unavailable members while another can be bought. The seed keeps
+closest in price (never another starter item: it would be listed and totalled twice); `_catalog_stock_news()` (2026-11-28) puts a note on the couple's items page when a
+registry item's catalog product is now unavailable, with a one-click add (button with formaction to
+items_add) for `in_stock_alternative()`, the closest in-stock group member not on the registry yet; the quiz's
+`_choose` passes over unavailable members while another can be bought. The seed keeps
 the original as the starter, so flipping `availability` back restores it.
 Audience (owner, 2026-11-25): a chareidi registry — no televisions or similar media devices in the catalog, guides or
 comparison boxes. Universe (Nurlight) is the owner's preferred brand for Shabbos urns, kettles and plattas.

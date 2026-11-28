@@ -3122,10 +3122,11 @@ def items_manage():
     n_committed = sum(1 for m in mine if claimed.get(m["id"]))
     n_needs_link = sum(1 for m in mine if not m["url"] and not reg_pay_links(reg))
     price_news = _catalog_price_news(db, mine)
+    stock_news = _catalog_stock_news(db, mine, have_catalog_ids)
     return render_template("items.html", reg=reg, catalog=catalog, mine=mine, archived=archived,
                            archived_claim_counts=archived_claim_counts,
                            have=have_catalog_ids, claimed=claimed, breakdown=breakdown, cat=cat, q=q,
-                           n_committed=n_committed, n_needs_link=n_needs_link, price_news=price_news,
+                           n_committed=n_committed, n_needs_link=n_needs_link, price_news=price_news, stock_news=stock_news,
                            prefill=prefill, lookup_note=lookup_note, has_pay=bool(reg_pay_links(reg)))
 
 
@@ -3318,6 +3319,20 @@ def bookmarklet_href():
 
 
 app.jinja_env.globals["bookmarklet_href"] = bookmarklet_href
+
+
+def _catalog_stock_news(db, items, have_ids=()):
+    """{registry_item_id: {"alt": catalog row or None}} for items whose catalog product is now marked
+    unavailable while the couple's copy is not (2026-11-28). "alt" is the in-stock member of the same option
+    group closest in price that is not on the registry yet; the items page offers to add it."""
+    news = {}
+    for m in items:
+        if not m["catalog_id"] or (m["availability"] or "") == "unavailable":
+            continue
+        c = db.execute("SELECT * FROM catalog_items WHERE id=? AND active=1", (m["catalog_id"],)).fetchone()
+        if c and (c["availability"] or "") == "unavailable":
+            news[m["id"]] = {"alt": in_stock_alternative(db, c, exclude_ids=set(have_ids))}
+    return news
 
 
 def _catalog_price_news(db, items):
@@ -3614,20 +3629,30 @@ def starter_groups(db):
         for g in STARTER_GROUPS_ORDER}
 
 
-def in_stock_stand_in(db, row):
-    """`row` itself, unless it is marked unavailable and its option group has an available, linked member:
-    then the member closest in price (ties: the cheaper, then the lower id). 2026-11-25 — KSP had six
-    starter items "not available right now"; when the store restocks, the seed flips them back."""
-    if (row["availability"] or "") != "unavailable" or not row["option_group"]:
-        return row
-    alts = db.execute(
-        "SELECT * FROM catalog_items WHERE active=1 AND option_group=? AND id != ? AND url != ''"
-        " AND COALESCE(availability, '') != 'unavailable' AND COALESCE(starter_group, '') = ''",
-        (row["option_group"], row["id"])).fetchall()  # never another pack's own item (it would count twice)
+def in_stock_alternative(db, row, starters_ok=True, exclude_ids=()):
+    """The available, linked member of `row`'s option group closest in price to it (ties: the cheaper, then
+    the lower id), or None. `starters_ok=False` skips starter items; `exclude_ids` skips those catalog ids."""
+    if not row["option_group"]:
+        return None
+    sql = ("SELECT * FROM catalog_items WHERE active=1 AND option_group=? AND id != ? AND url != ''"
+           " AND COALESCE(availability, '') != 'unavailable'")
+    if not starters_ok:
+        sql += " AND COALESCE(starter_group, '') = ''"
+    alts = [a for a in db.execute(sql, (row["option_group"], row["id"])).fetchall() if a["id"] not in exclude_ids]
     if not alts:
-        return row
+        return None
     base = row["price_nis"] or 0
     return min(alts, key=lambda a: (abs((a["price_nis"] or 0) - base), a["price_nis"] or 0, a["id"]))
+
+
+def in_stock_stand_in(db, row):
+    """`row` itself, unless it is marked unavailable and its option group has an available, linked member
+    that is not itself a starter item (it would be listed and totalled twice): then that member.
+    2026-11-25 — KSP had six starter items "not available right now"; when the store restocks, the seed
+    flips them back."""
+    if (row["availability"] or "") != "unavailable":
+        return row
+    return in_stock_alternative(db, row, starters_ok=False) or row
 
 
 # ---------------------------------------------------------------- setup-cost calculator
