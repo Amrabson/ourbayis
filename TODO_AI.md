@@ -102,10 +102,15 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
 
 ## Owner launch checklist (do these before going live)
 - [ ] **Re-check prices weekly/monthly.** Non-KSP stores: `python manage.py check-prices` (dry run), then
-  `--apply` or apply from `/admin/prices` (2026-11-17; schedule weekly, DEPLOY_AI.md). **2026-11-24 groups:** `frying-pan` has two options (find a premium pan, in stock, with one stated diameter);
-  `mayim-achronim` and `kiddush-fountain` still include a USD-estimated Yair Emanuel item. **KSP: 17 items are due now
-  (last checked 2026-10-19; 16 kitchen items and the 10 big-appliance options were read 2026-11-22, 14 starter items
-  2026-11-25, 14 more 2026-11-26 and 2026-11-28; 18 items are marked unavailable — re-read those
+  `--apply` or apply from `/admin/prices` (2026-11-17; schedule weekly, DEPLOY_AI.md). **2026-11-24 groups:** `frying-pan` has two options (find a premium pan, in stock, with one stated diameter — WMF/Tefal/Scanpan at a
+  store that ships itself; a ₪229 Berlinger Haus from an ACE outside seller was turned down 2026-11-29);
+  **link-less items (2026-11-29):** seder plate, challah knife, placemats & napkins, bathrobe set, sponja set
+  (squeegee + bucket, not a flat mop), chumashim & siddurim (owner: which edition/nusach for this audience?);
+  `mayim-achronim` and `kiddush-fountain` still include a USD-estimated Yair Emanuel item. **KSP: 3 in-stock items are due now
+  (glass-serving-bowls, pitchers-carafes, shabbos-tablecloth-embroidered-premium, last checked 2026-10-20; 16 kitchen
+  items and the 10 big-appliance options were read 2026-11-22, 14 starter items 2026-11-25, 14 more 2026-11-26,
+  2026-11-28 and 2026-11-29; record the regular price when KSP shows a struck-through sale price; 21 items are marked
+  unavailable — re-read those
   weekly too, since a restocked item should flip back to in_stock — one page load per item, ≤14 a day stays under KSP's Cloudflare check). Six starter items were "not
   available right now" on 2026-11-25 (couch, microwave, cutlery set, sheet sets x2, 40-cup urn, mattress protectors):
   `availability` is `unavailable`; set it back when KSP restocks — the stand-in rule then returns them.** and must still be done by hand as below, since KSP blocks automated reading.

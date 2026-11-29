@@ -3141,6 +3141,7 @@ STORE_NAMES = {
     "vardinon.co.il": "Vardinon",
     "ikea.com": "IKEA",
     "ikea.co.il": "IKEA",
+    "ace.co.il": "ACE",
     "zarahome.com": "Zara Home",
     "foxhome.co.il": "Fox Home",
     "golfco.co.il": "Golf & Co",

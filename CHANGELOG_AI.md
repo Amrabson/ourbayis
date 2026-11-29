@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-11-29 (KSP re-check 4; platta and dish-rack comparisons; links for 9 link-less items)
+- 14 more KSP items re-read (the in-stock items last checked in October). KSP showed Black Friday sale prices with
+  the regular price struck through; we keep the regular (struck) price, as for every other store, and name the sale
+  in price_source (STRUCK in scratchpad apply_ksp5.py). Waffle maker ₪113 -> ₪107; Shabbos tablecloths stay ₪198
+  (₪99 each x 2); four "לא זמין כרגע" -> unavailable (knife sharpener, serving set, stainless dish rack, wine
+  glasses). 21 KSP items are now marked unavailable. Three in-stock KSP items still date from October
+  (glass serving bowls, pitchers, embroidered tablecloth).
+- New comparison group `platta`: the four Shabbos hot plates (Hyundai HAP-600 basic, Gold Line ATL-480 standard,
+  Universe NRI856 and NRI-956X4 premium); cmp_name/cmp_intro EN+HE; first in the Shabbos kitchen guide's
+  "Compare" box (replacing the fridge). The quiz keeps sizing the platta by the hosting answer: ob_quiz step 5
+  ("one member per group") skips `platta`.
+- New comparison group `dish-rack`: ACE bamboo folding rack ₪70 (basic), the KSP stainless rack (standard, out of
+  stock), ACE Food Appeal ELEGANT XL ₪249 (premium). ACE ran a "ללא מע״מ באתר" promotion that day (shown price =
+  regular / 1.18); the regular price is recorded.
+- Store links for 9 of the 15 link-less items (IKEA: kitchen towels 10-pack, MÄVINN hamper, BUMERANG hangers,
+  TRIXIG tool set, KONCIS garlic press, VIELÅNGEN box; ACE: adjustable rolling pin, 2.5 L pump thermos, CASSIA spice
+  jars). Combo names became the single product the link sells. `ace.co.il` -> "ACE" in STORE_NAMES.
+  Turned down: an IKEA flat mop for the sponja set (not a sponja), a Koren Chumash for "Chumashim & siddurim" (the
+  owner should choose the edition), a ₪229 Berlinger Haus pan as the premium frying pan (₪50 above the standard
+  pan, outside seller, 14-day lead time). Still without a link: seder plate, challah knife, placemats & napkins,
+  bathrobe set, sponja set, chumashim & siddurim.
+
 ## 2026-11-28 (KSP re-check 3; out-of-stock notice for couples)
 - 14 more KSP items re-read: premium milchig dinnerware ₪279 -> ₪260; memory-foam pillows stay ₪758 (KSP prices
   one pillow at ₪379; PAIRS in the apply script); seven unchanged-or-verified; seven "לא זמין כרגע" -> unavailable

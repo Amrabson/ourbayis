@@ -172,7 +172,7 @@ def quiz_build(db, answers):
     # 5. one member per option group, by the quality answer
     for grp in list(dict.fromkeys(r["option_group"] for r in rows if r["option_group"])):
         mem = members.get(grp) or []
-        if not mem:
+        if not mem or grp == "platta":  # the platta was already sized by the hosting answer (step 4)
             continue
         pool = mem
         if grp == "shabbos-urn" and a["host"] != "us":  # the larger urn when hosting
