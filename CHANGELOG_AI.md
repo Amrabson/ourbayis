@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-11-30 (v5 redesign: store-like look, sign-up on the homepage; chumash comparison)
+- Owner: "a high level redesign so it doesn't look AI generated", like The Knot's registry page, with the quick
+  sign-up and giving flows of a store registry (Bloomingdale's). Done as a v5 layer at the end of static/style.css
+  (white pages, Heebo for EN+HE, near-black type, black pill buttons + one pomegranate accent #c4314b, plain rounded
+  cards) that switches off the v3/v4 decoration (glass, grid paper, tape, stamps, double frames, serif italics,
+  letter-spaced capitals via a global text-transform: none) without deleting the earlier layers. Google Fonts now
+  loads only Heebo.
+- New homepage (templates/index.html): headline beside a table of four real catalog products (HERO_KEYS in app.py,
+  store pictures, no people), each tagged with name and price and linked to its catalog page; then two cards side by
+  side: "Create your registry" with the sign-up form right there (name, email, password -> straight to registry
+  setup) and "Find a registry" (search by the couple's names + the sample registry); the stores behind the catalog;
+  how it works in three steps; feature rows (cash gifts, chip-in, every budget -> /gift-ideas bands); the tools; room
+  by room; Shana Rishonah; FAQ; closing CTA. Removed from the homepage: the floor-plan hero, the scrolling term
+  ribbon, the arrivals board and the chuppah motif. hx_* strings EN+HE.
+- Header: "Log in" outline pill + "Start a registry" accent pill. Registry page header, sign-up/login sheets,
+  how-it-works route, Shana Rishonah board, footer restyled in the same system.
+- Guests: the registry page remembers a guest's name and email in their own browser (localStorage "ob_guest") and
+  fills them into the next gift, brocha or cash-gift form. Nothing is sent until the guest submits.
+- Chumash comparison (owner: "both"): ArtScroll Stone Edition (Pomeranz Books, ₪211) and Oz Vehadar Mikra Meforash
+  5 vols (Heichal Menachem, ₪500) in option group `chumash`; the link-less "Chumashim & siddurim set" is retired
+  (`active: false`; on the live DB run `seed-sync --fields active`). pomeranzbooks.co.il in STORE_NAMES.
+- tests/test_redesign.py (9 tests).
+
 ## 2026-11-29 (KSP re-check 4; platta and dish-rack comparisons; links for 9 link-less items)
 - 14 more KSP items re-read (the in-stock items last checked in October). KSP showed Black Friday sale prices with
   the regular price struck through; we keep the regular (struck) price, as for every other store, and name the sale

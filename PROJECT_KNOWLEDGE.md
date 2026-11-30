@@ -2,6 +2,9 @@
 
 **Read this first instead of re-scanning the repo.** Keep this file, CHANGELOG_AI.md, and TODO_AI.md updated when making changes.
 
+## Look (v5, 2026-11-30)
+Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds. Homepage = templates/index.html (hx-* classes): product-table hero (HERO_KEYS), inline sign-up + find cards (#hx-start), stores, steps (`route-sec`), feature rows, tools (`tools-sec`, 5 links, tested order), rooms (`rooms-sec`), Shana band, FAQ, close. Guest name/email are remembered in localStorage (`ob_guest`, app.js).
+
 ## What it is
 Gift registry site for couples building a home in Israel (main crowd: Americans and American-Israelis, chassanim/kallahs, olim). Fully bilingual EN/HE with RTL. Plus a **Shana Rishonah setup service**: newlyweds landing in Israel request a package (basics ordered/delivered/set up before arrival) — this is a concierge/lead-gen business, coordinated manually over WhatsApp.
 
@@ -330,7 +333,7 @@ Groups with three tiers include the big appliances since 2026-11-22 (`fridge`, `
 `water-filter-pitcher`, `standing-mirror`, `shoe-cabinet`, `area-rug`, `netilas-yadayim`, `mayim-achronim`,
 `kiddush-fountain`, `esrog-box`, `shtender` (tabletop stands; drawing `#ill-shtender`) and, since 2026-11-29,
 `platta` (four Shabbos hot plates; the quiz skips it in "one member per group" because step 4 already sized the
-platta by the hosting answer) and `dish-rack` — 70 groups (the television group was removed 2026-11-25). `STORE_NAMES` (paste-a-link names) covers every catalog store domain. Quiz (ob_quiz.py): "two singles" swaps the furniture
+platta by the hosting answer), `dish-rack` and, since 2026-11-30, `chumash` (ArtScroll / Oz Vehadar) — 71 groups (the television group was removed 2026-11-25). `STORE_NAMES` (paste-a-link names) covers every catalog store domain. Quiz (ob_quiz.py): "two singles" swaps the furniture
 group's double frame/mattress for the single groups (SINGLES_SWAP) at qty 2; "unsure" drops all bed sizes. "(Shabbos mode)" appears in an item name only when the store listing states one, and its
 `notes` quote who the listing says approved it; never infer it from the brand.
 Comparison pages: `/compare/<group>` (table + phone cards, each option with a store button through go_url) and

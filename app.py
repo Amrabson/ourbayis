@@ -1283,7 +1283,24 @@ def index():
         n = db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1 AND category=?", (slug,)).fetchone()[0]
         if rows:
             rooms.append({"slug": slug, "items": rows, "count": n})
-    return render_template("index.html", bundles=bundles, rooms=rooms, plan_pins=plan_pins(db))
+    # 2026-11-30 redesign: the hero is a table of real catalog products (store pictures, no people), each tagged
+    # with its name and price; then the stores behind the catalog and the four budget bands.
+    hero = [r for k in HERO_KEYS for r in [db.execute(
+        "SELECT * FROM catalog_items WHERE active=1 AND seed_key=? AND image != ''", (k,)).fetchone()] if r]
+    if len(hero) < 4:
+        have = {r["id"] for r in hero}
+        hero += [r for r in db.execute(
+            "SELECT * FROM catalog_items WHERE active=1 AND image != '' AND COALESCE(availability, '') != 'unavailable'"
+            " ORDER BY featured DESC, sort LIMIT 12").fetchall() if r["id"] not in have][:4 - len(hero)]
+    stores = [r["store"] for r in db.execute(
+        "SELECT store, COUNT(*) AS n FROM catalog_items WHERE active=1 AND url != '' AND store != ''"
+        " GROUP BY store ORDER BY n DESC, store LIMIT 8").fetchall()]
+    return render_template("index.html", bundles=bundles, rooms=rooms, hero_items=hero, hero_stores=stores,
+                           ideas_bands=list(IDEAS_BANDS.items()))
+
+
+HERO_KEYS = ("shabbos-candlesticks", "shabbos-urn-universe-nr713-13l", "stand-mixer-kenwood-kmix-kmx753",
+             "towel-set")  # homepage table, in this order; missing ones are filled from featured items
 
 
 @app.route("/sample")
@@ -3142,6 +3159,7 @@ STORE_NAMES = {
     "ikea.com": "IKEA",
     "ikea.co.il": "IKEA",
     "ace.co.il": "ACE",
+    "pomeranzbooks.co.il": "Pomeranz Books",
     "zarahome.com": "Zara Home",
     "foxhome.co.il": "Fox Home",
     "golfco.co.il": "Golf & Co",

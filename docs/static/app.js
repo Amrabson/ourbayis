@@ -527,4 +527,26 @@
       b.removeAttribute("data-auto-disabled");
     });
   });
+
+  // 2026-11-30: a guest who gives once doesn't retype their name and email for the next gift, brocha or cash
+  // gift. Kept only in this browser (localStorage); never sent anywhere until the guest submits a form.
+  document.addEventListener("DOMContentLoaded", function () {
+    var KEY = "ob_guest", saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+    var fields = document.querySelectorAll('form input[name="guest_name"], form input[name="guest_email"]');
+    if (!fields.length) return;
+    fields.forEach(function (f) {
+      var v = saved[f.name];
+      if (v && !f.value) f.value = v;
+    });
+    document.querySelectorAll("form").forEach(function (form) {
+      if (!form.querySelector('input[name="guest_name"]')) return;
+      form.addEventListener("submit", function () {
+        var n = form.querySelector('input[name="guest_name"]'), m = form.querySelector('input[name="guest_email"]');
+        var next = { guest_name: n ? n.value.trim().slice(0, 120) : saved.guest_name || "" };
+        next.guest_email = m && m.value.trim() ? m.value.trim().slice(0, 200) : saved.guest_email || "";
+        try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { /* private mode: nothing to keep */ }
+      });
+    });
+  });
 })();
