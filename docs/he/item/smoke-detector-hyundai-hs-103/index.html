@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a22dee2a98">
+<link rel="stylesheet" href="../../../static/style.css?v=1a22e2e154f">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://ksp.co.il">
@@ -217,13 +217,13 @@
         <p class="item-price bdi"><strong>₪65</strong> <span class="usd bdi">≈ $19</span></p>
         <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Hyundai HS-103 — גלאי עשן עצמאי על סוללה עם חיישן פוטואלקטרי, אישור מכון התקנים הישראלי וסימון CE</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-21 בנובמבר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p>
 
-        <div class="item-actions">
+        <div class="item-actions" id="item-actions">
           
-            <form method="post" action="../../../he/demo-only/">
-              <input type="hidden" name="catalog_id" value="195">
-              <button class="btn btn-primary btn-lg" type="submit"><svg class="ic"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
-            </form>
-          
+  <form method="post" action="../../../he/demo-only/">
+    <input type="hidden" name="catalog_id" value="195">
+    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+  </form>
+  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.bug.co.il/%D7%92%D7%9C%D7%90%D7%99-%D7%A2%D7%A9%D7%9F-hyundai-9902032565" target="_blank" rel="nofollow sponsored noopener">לצפייה ב-Bug</a>
           
@@ -370,18 +370,27 @@
   </section>
   
 
-  <section class="closing">
-    <svg class="closing-motif" viewBox="0 0 220 96" aria-hidden="true" fill="none">
-      <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M40 94V26M180 94V26"/><path d="M24 28q86-28 172 0"/>
-        <path d="M24 28q21 14 43 0q21 14 43 0q21 14 43 0q21 14 43 0"/>
-      </g>
-    </svg>
-    <h2 class="closing-title">מתחילים מרשימת הבסיס</h2>
-    <p>המיחם, הפלטה, שני סטים של כלים, מקל לספונג׳ה. משאירים מה שצריך ומוחקים את השאר. חינם לזוגות.</p>
-    <div class="closing-ctas">
-      <a class="btn btn-primary btn-lg" href="../../../he/demo-only/">פתחו רשימה</a>
-      <a class="link-arrow" href="../../../he/catalog/">קטלוג המתנות <span aria-hidden="true">←</span></a>
+  <div class="item-bar" id="item-bar" aria-hidden="true">
+    <div class="item-bar-text">
+      <p class="item-bar-name" dir="auto">גלאי עשן עצמאי על סוללה (Hyundai HS-103)</p>
+      <p class="item-bar-price bdi">₪65</p>
+    </div>
+    
+  <form method="post" action="../../../he/demo-only/">
+    <input type="hidden" name="catalog_id" value="195">
+    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+  </form>
+  
+  </div>
+
+  <section class="hx-close">
+    <div class="hx-wrap">
+      <h2 class="hx-title hx-title-sm">מתחילים מרשימת הבסיס</h2>
+      <p>המיחם, הפלטה, שני סטים של כלים, מקל לספונג׳ה. משאירים מה שצריך ומוחקים את השאר. חינם לזוגות.</p>
+      <div class="hx-ctas hx-ctas-center">
+        <a class="btn btn-accent btn-lg" href="../../../he/demo-only/">פתחו רשימה</a>
+        <a class="btn btn-ghost btn-lg" href="../../../he/catalog/">קטלוג המתנות</a>
+      </div>
     </div>
   </section>
 </article>
@@ -428,7 +437,7 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a22dd9a66d"></script>
+<script src="../../../static/app.js?v=1a22e2d7024"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

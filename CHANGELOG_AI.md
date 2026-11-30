@@ -1,6 +1,15 @@
 # Changelog
 
-## 2026-11-30, round 2 (v5.1: the store rows The Knot's registry store has)
+## 2026-11-30, round 3 (v5.2: the couple's page and the product page in the store look)
+- Couple's page (/r/<slug>, /sample): the centred "invitation card" hero is now a pastel band (`.reg-hero`) with the
+  title and names on one side and a white status card on the other: countdown, progress bar, "See the registry" and,
+  when the couple has a pay link, "Send a cash gift" right there (opens the existing cash dialog).
+- Product page (/catalog/<slug>): picture on soft grey like the cards; on phones a bar slides up from the bottom with
+  the name, price and "Add to your registry" once the main button has scrolled away (`#item-bar`, app.js
+  IntersectionObserver; the button is the `add_cta` macro, drawn twice). The chuppah line-drawing closing on the
+  product and compare pages is replaced by the homepage's plain `.hx-close`.
+- tests/test_redesign.py: 2 more tests.
+
 - Owner: "the knot had more to it than this". Added, after The Knot's registry store:
   - a two-row header: registry search box ("Find a couple's registry", GET /find) beside the logo, and a black
     category bar on every page (the six rooms, gift ideas, compare, guides; scrolls sideways on phones);

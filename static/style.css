@@ -3416,3 +3416,49 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .hx-pcard-name::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
 .hx-plus { z-index: 2; }
 .hx-pcard:focus-within .hx-pcard-img { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* =====================================================================================
+   v5.2 (2026-11-30): the couple's page and the product page in the store look.
+   ===================================================================================== */
+/* couple's page: a pastel band with the names on one side and a status card on the other */
+.reg-hero { background: var(--blush); padding: clamp(36px, 6vw, 80px) 0; }
+.reg-hero-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.reg-hero-copy { text-align: start; }
+.reg-hero-copy .sample-flag { display: inline-block; margin-bottom: 14px; }
+.reg-hero-when { margin: 0 0 10px; font-weight: 600; color: var(--ink-soft); }
+.reg-hero h1 { font-size: clamp(2.3rem, 5.6vw, 4.2rem); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 12px; color: var(--ink); font-style: normal; }
+.reg-hero .reg-couple { font-size: clamp(1.15rem, 2.2vw, 1.45rem); font-weight: 700; color: var(--accent-deep); margin: 0; }
+.reg-hero .reg-message { margin: 16px 0 0; max-width: 52ch; color: var(--ink); font-style: normal; font-size: 1.05rem; }
+.reg-hero-card { background: #fff; border-radius: 20px; padding: clamp(20px, 3vw, 32px); box-shadow: 0 10px 30px rgba(0, 0, 0, .06); }
+.reg-hero-card .reg-countdown { margin: 0 0 14px; font-weight: 800; font-size: 1.35rem; color: var(--ink); }
+.reg-hero-card .progress { height: 8px; border-radius: 999px; background: var(--paper-deep); margin: 0 0 10px; max-width: none; overflow: hidden; }
+.reg-hero-card .progress-fill { background: var(--accent); border-radius: 999px; }
+.reg-hero-card .progress-label { margin: 0 0 18px; color: var(--ink-soft); font-size: .94rem; }
+.reg-hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.reg-hero-ctas .btn { flex: 1 1 auto; justify-content: center; }
+.reg-hero-ctas .reg-jump { text-decoration: none; }
+@media (max-width: 800px) { .reg-hero-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* product page: the picture on soft grey like the product cards */
+.item-media .gift-ph, .item-media .gift-img { aspect-ratio: 1; border-radius: 20px; background: var(--paper-deep); overflow: hidden; }
+.item-media .gift-img img.gift-img-img { object-fit: contain; padding: 10%; mix-blend-mode: multiply; }
+.item-title { letter-spacing: -.02em; }
+
+/* product page: the phone bar with the add button, once the main one has scrolled away */
+.item-bar { display: none; }
+@media (max-width: 760px) {
+  .item-bar {
+    display: flex; align-items: center; gap: 12px; position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+    background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(0, 0, 0, .08);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    transform: translateY(110%); transition: transform .25s ease; visibility: hidden;
+  }
+  .item-bar.is-shown { transform: none; visibility: visible; }
+  body:has(#item-bar) { padding-bottom: 76px; }
+  .item-bar-text { flex: 1 1 auto; min-width: 0; }
+  .item-bar-name { margin: 0; font-weight: 600; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-bar-price { margin: 0; font-weight: 800; }
+  .item-bar form { margin: 0; }
+  .item-bar .btn { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .item-bar { transition: none; } }

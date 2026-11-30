@@ -148,18 +148,14 @@
     </ul>
   </section>
 
-  <section class="closing">
-    <svg class="closing-motif" viewBox="0 0 220 96" aria-hidden="true" fill="none">
-      <g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M40 94V26M180 94V26"/><path d="M24 28q86-28 172 0"/>
-        <path d="M24 28q21 14 43 0q21 14 43 0q21 14 43 0q21 14 43 0"/>
-      </g>
-    </svg>
-    <h2 class="closing-title">{{ t('final_cta_title') }}</h2>
-    <p>{{ t('final_cta_body') }}</p>
-    <div class="closing-ctas">
-      <a class="btn btn-primary btn-lg" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
-      <a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }} <span aria-hidden="true">{{ arrow }}</span></a>
+  <section class="hx-close">
+    <div class="hx-wrap">
+      <h2 class="hx-title hx-title-sm">{{ t('final_cta_title') }}</h2>
+      <p>{{ t('final_cta_body') }}</p>
+      <div class="hx-ctas hx-ctas-center">
+        <a class="btn btn-accent btn-lg" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>
+      </div>
     </div>
   </section>
 </article>

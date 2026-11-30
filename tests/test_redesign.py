@@ -115,3 +115,20 @@ def test_couple_pages_show_product_pictures(client, app_module):
     page = client.get("/registry/items").get_data(as_text=True)
     client.post("/registry/items/add", data={"csrf_token": get_csrf(page), "catalog_id": cid})
     assert 'class="mine-thumb"' in client.get("/registry/items").get_data(as_text=True)
+
+
+# ------------------------------------------------------------------ v5.2 couple's page + product page (2026-11-30)
+def test_couple_page_hero_is_store_style_with_quick_buttons(client):
+    html = client.get("/sample?lang=en").get_data(as_text=True)
+    hero = html.split('class="reg-hero"', 1)[1].split("</section>", 1)[0]
+    assert "<h1" in hero and 'href="#gifts"' in hero and "invite-rule" not in hero
+
+
+def test_product_page_has_phone_add_bar_and_no_old_motif(client):
+    for path in ("/catalog/shabbos-urn-universe-nr713-13l?lang=en", "/compare/chumash?lang=he"):
+        html = client.get(path).get_data(as_text=True)
+        assert "closing-motif" not in html and 'class="hx-close"' in html
+    html = client.get("/catalog/shabbos-urn-universe-nr713-13l?lang=en").get_data(as_text=True)
+    bar = html.split('id="item-bar"', 1)[1].split('class="hx-close"', 1)[0]
+    assert 'name="catalog_id"' in bar and "₪" in bar
+    assert 'id="item-actions"' in html

@@ -6,7 +6,9 @@
 Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds. Homepage = templates/index.html (hx-* classes): product-table hero (HERO_KEYS), inline sign-up + find cards (#hx-start), stores, steps (`route-sec`), feature rows, tools (`tools-sec`, 5 links, tested order), rooms (`rooms-sec`), Shana band, FAQ, close. Guest name/email are remembered in localStorage (`ob_guest`, app.js). v5.1 (same day) added The Knot store's rows: black `.cat-bar`
 under the header + `.hdr-find` search, most-wanted carousel (`#hx-mw-track`), round room pictures, brands
 (`brand_tiles`, Universe first), room mosaic, pastel tokens `--peach/--sky/--sage/--blush`, product thumbnails on
-the couple's starter and items pages and in the gift dialog. Share cards: tools/make_og_cards.py.
+the couple's starter and items pages and in the gift dialog. Share cards: tools/make_og_cards.py. v5.2: the couple's
+page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
+has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
 ## What it is
 Gift registry site for couples building a home in Israel (main crowd: Americans and American-Israelis, chassanim/kallahs, olim). Fully bilingual EN/HE with RTL. Plus a **Shana Rishonah setup service**: newlyweds landing in Israel request a package (basics ordered/delivered/set up before arrival) — this is a concierge/lead-gen business, coordinated manually over WhatsApp.

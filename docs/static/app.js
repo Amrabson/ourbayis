@@ -561,3 +561,14 @@
     track.scrollBy({ left: dir * Math.max(track.clientWidth * 0.8, 240), behavior: "smooth" });
   });
 })();
+
+// 2026-11-30: product page phone bar. Shown once the main "add to registry" button has scrolled out of view.
+(function () {
+  var bar = document.getElementById("item-bar"), main = document.getElementById("item-actions");
+  if (!bar || !main || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(function (entries) {
+    var off = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
+    bar.classList.toggle("is-shown", off);
+    bar.setAttribute("aria-hidden", off ? "false" : "true");
+  }).observe(main);
+})();

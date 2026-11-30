@@ -1609,7 +1609,7 @@ def test_registry_hero_links_down_to_the_gift_list(client, app_module):
     reg, _items = _couple_with_catalog_items(client, app_module, ["stand-mixer"])
     g = app_module.app.test_client()
     html = g.get(f"/r/{reg['slug']}").get_data(as_text=True)
-    assert '<a class="reg-jump" href="#gifts">See the registry ↓</a>' in html and 'id="gifts"' in html
+    assert 'class="btn btn-primary reg-jump" href="#gifts">See the registry ↓</a>' in html and 'id="gifts"' in html
     assert "לרשימת המתנות ↓" in g.get(f"/r/{reg['slug']}?lang=he").get_data(as_text=True)
 
 

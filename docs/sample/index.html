@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a22dee2a98">
+<link rel="stylesheet" href="../static/style.css?v=1a22e2e154f">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.hakolabait.co.il">
 <link rel="preconnect" href="https://www.homestyle.co.il">
@@ -163,20 +163,28 @@
 <main id="main" tabindex="-1">
 
 
-<section class="invite">
-  <div class="invite-card">
-    <span class="sample-flag sample-flag-dark">Sample registry</span>
-    <p class="reg-eyebrow">Wedding · <time datetime="2027-02-09">9 February 2027</time> · <span class="hdate">2 Adar I 5787</span> · <bdi>Yerushalayim</bdi></p>
-    <span class="invite-rule" aria-hidden="true"></span>
-    <h1 dir="auto">Our new bayis in Yerushalayim</h1>
-    <p class="reg-couple bdi">Chana &amp; Moshe</p>
+<section class="reg-hero">
+  <div class="hx-wrap reg-hero-grid">
+    <div class="reg-hero-copy">
+      <span class="sample-flag">Sample registry</span>
+      <p class="reg-hero-when">Wedding · <time datetime="2027-02-09">9 February 2027</time> · <span class="hdate">2 Adar I 5787</span> · <bdi>Yerushalayim</bdi></p>
+      <h1 dir="auto">Our new bayis in Yerushalayim</h1>
+      <p class="reg-couple bdi">Chana &amp; Moshe</p>
+      <p class="reg-message" dir="auto">“Thank you for helping us set up our first home in Eretz Yisrael. Big or small, we&#39;ll think of you every time we use it.”</p>
+    </div>
     
-    <p class="reg-message" dir="auto">“Thank you for helping us set up our first home in Eretz Yisrael. Big or small, we&#39;ll think of you every time we use it.”</p>
-    
-    <div class="progress" role="img" aria-label="6 of 18 gifts reserved, on the way or received"><div class="progress-fill" style="width: 33%"></div></div>
-    <p class="progress-label">6 of 18 gifts reserved, on the way or received</p>
-    
-    <a class="reg-jump" href="#gifts">See the registry ↓</a>
+    <div class="reg-hero-card">
+      
+      
+      <div class="progress" role="img" aria-label="6 of 18 gifts reserved, on the way or received"><div class="progress-fill" style="width: 33%"></div></div>
+      <p class="progress-label">6 of 18 gifts reserved, on the way or received</p>
+      
+      <div class="reg-hero-ctas">
+        <a class="btn btn-primary reg-jump" href="#gifts">See the registry ↓</a>
+        
+      </div>
+      
+    </div>
     
   </div>
 </section>
@@ -318,14 +326,14 @@
 </svg>
       <div class="room-hits" id="room-hits">
         
-        <button type="button" class="room-hit room-hit-bedroom" data-room="bedroom" data-room-name="Bedroom" aria-pressed="false"
-                aria-label="Bedroom: 2 of 3 given. Show these gifts"></button>
-        
         <button type="button" class="room-hit room-hit-kitchen" data-room="kitchen" data-room-name="Kitchen" aria-pressed="false"
                 aria-label="Kitchen: 3 of 9 given. Show these gifts"></button>
         
         <button type="button" class="room-hit room-hit-salon" data-room="salon" data-room-name="Salon &amp; Shabbos table" aria-pressed="false"
                 aria-label="Salon &amp; Shabbos table: 0 of 4 given. Show these gifts"></button>
+        
+        <button type="button" class="room-hit room-hit-bedroom" data-room="bedroom" data-room-name="Bedroom" aria-pressed="false"
+                aria-label="Bedroom: 2 of 3 given. Show these gifts"></button>
         
         <button type="button" class="room-hit room-hit-entry" data-room="entry" data-room-name="Entrance" aria-pressed="false"
                 aria-label="Entrance: 1 of 2 given. Show these gifts"></button>
@@ -656,7 +664,7 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../static/app.js?v=1a22dd9a66d"></script>
+<script src="../static/app.js?v=1a22e2d7024"></script>
 
 <script src="../demo.js"></script></body>
 </html>
