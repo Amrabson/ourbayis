@@ -78,3 +78,40 @@ def test_chumash_comparison_has_both_editions(client):
         html = client.get(f"/compare/chumash?lang={lang}").get_data(as_text=True)
         assert "ArtScroll" in html or "ארטסקרול" in html
         assert "Oz Vehadar" in html or "עוז והדר" in html
+
+
+# ------------------------------------------------------------------ v5.1 store rows (2026-11-30)
+def test_store_rows_on_the_homepage(client):
+    home = client.get("/?lang=en").get_data(as_text=True)
+    mw = home.split('id="hx-mw-track"', 1)[1].split("</ul>", 1)[0]
+    cards = re.findall(r'<a class="hx-plus" href="(/catalog/[^"]+)"', mw)
+    assert 4 <= len(cards) <= 12 and all(client.get(h).status_code == 200 for h in cards[:3])
+    assert 'data-scroll="hx-mw-track"' in home
+    circles = home.split('class="hx-circle-list"', 1)[1].split("</ul>", 1)[0]
+    assert 'href="/gifts/kitchen"' in circles and 'href="/gift-ideas/under-200"' in circles
+    brands = home.split('class="hx-brand-list"', 1)[1].split("</ul>", 1)[0]
+    assert "Universe" in brands and "/catalog?q=" in brands
+    assert brands.index("Universe") < brands.index("IKEA")   # the owner's preferred brand leads
+    assert 'class="hx-wrap hx-mosaic"' in home
+
+
+def test_category_bar_and_header_search_on_every_page(client):
+    for path in ("/?lang=en", "/catalog?lang=en", "/guides?lang=he"):
+        html = client.get(path).get_data(as_text=True)
+        bar = html.split('class="cat-bar"', 1)[1].split("</nav>", 1)[0]
+        assert 'href="/gifts/kitchen"' in bar and 'href="/compare"' in bar and 'href="/guides"' in bar
+        assert '<form class="hdr-find" method="get" action="/find"' in html
+
+
+def test_couple_pages_show_product_pictures(client, app_module):
+    signup(client)
+    create_registry(client)
+    starter = client.get("/registry/items/starter").get_data(as_text=True)
+    assert 'class="starter-thumb"' in starter
+    import sqlite3
+    db = sqlite3.connect(os.environ["OB_DB_PATH"])
+    cid = db.execute("SELECT id FROM catalog_items WHERE active=1 AND image != '' LIMIT 1").fetchone()[0]
+    db.close()
+    page = client.get("/registry/items").get_data(as_text=True)
+    client.post("/registry/items/add", data={"csrf_token": get_csrf(page), "catalog_id": cid})
+    assert 'class="mine-thumb"' in client.get("/registry/items").get_data(as_text=True)

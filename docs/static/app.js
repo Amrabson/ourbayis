@@ -549,4 +549,15 @@
       });
     });
   });
+
+  // 2026-11-30: carousel arrows (the row also scrolls by touch or trackpad without them)
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest("[data-scroll]");
+    if (!btn) return;
+    var track = document.getElementById(btn.getAttribute("data-scroll"));
+    if (!track) return;
+    var dir = parseInt(btn.getAttribute("data-dir"), 10) || 1;
+    if (document.documentElement.dir === "rtl") dir = -dir;
+    track.scrollBy({ left: dir * Math.max(track.clientWidth * 0.8, 240), behavior: "smooth" });
+  });
 })();

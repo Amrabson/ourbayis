@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-11-30, round 2 (v5.1: the store rows The Knot's registry store has)
+- Owner: "the knot had more to it than this". Added, after The Knot's registry store:
+  - a two-row header: registry search box ("Find a couple's registry", GET /find) beside the logo, and a black
+    category bar on every page (the six rooms, gift ideas, compare, guides; scrolls sideways on phones);
+  - homepage: a pastel promise strip; a "Most-wanted gifts" carousel (12 buyable items with pictures, round "+"
+    to the item page, arrows in app.js `data-scroll`); "Shop by room" as round pictures (+ under ₪200, compare);
+    "Meet the brands" (brands with 2+ buyable items, Universe first, each linking to /catalog?q=<brand>); a room
+    mosaic with a colour text tile. Data from index(): most_wanted, room_pics, brand_tiles.
+  - product cards everywhere: picture on soft grey, quiet brand/store line, bold price, price-check as plain text;
+  - pastel department bands on the catalog / guides / list-check heads;
+  - couples: product thumbnails in the starter-pack picker and on the "Manage your registry" list; guests: the
+    product picture at the top of the gift dialog.
+- Fixed: outline buttons on dark cards (dashboard "Copy link") were white on white; `.btn-ghost` is transparent again.
+- Share cards (static/og-*.png) redrawn in the new look by tools/make_og_cards.py: headline + the homepage
+  product table. Rerun it after changing HERO_KEYS or the og_* strings (Chrome flakes now and then: check the four
+  file times and rerun if one is old).
+- app.py line endings normalised back to CRLF (13 LF lines from the first redesign patch).
+- tests/test_redesign.py: 3 more tests.
+- Owner: "the aunt in Toronto" -> "the aunt in the Five Towns" (hero_lead, og_home_line, and the sample
+  registry's plan_from_4, EN+HE "פייב טאונס"); share cards redrawn.
+
 ## 2026-11-30 (v5 redesign: store-like look, sign-up on the homepage; chumash comparison)
 - Owner: "a high level redesign so it doesn't look AI generated", like The Knot's registry page, with the quick
   sign-up and giving flows of a store registry (Bloomingdale's). Done as a v5 layer at the end of static/style.css

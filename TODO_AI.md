@@ -106,8 +106,9 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
   store that ships itself; a ₪229 Berlinger Haus from an ACE outside seller was turned down 2026-11-29);
   **link-less items (2026-11-29):** seder plate, challah knife, placemats & napkins, bathrobe set, sponja set
   (squeegee + bucket, not a flat mop); chumashim -> the `chumash` group 2026-11-30 (ArtScroll + Oz Vehadar; siddurim
-  still not in the catalog). **Redesign follow-ups (2026-11-30):** the og:image cards (static/og-*.png) still show the
-  old parchment look; the dashboard and items pages were restyled by the v5 layer only (check them signed in);
+  still not in the catalog). **Redesign follow-ups (2026-11-30):** share cards redrawn and the signed-in dashboard / items / starter
+  pages checked (round 2). Still open: the floor-plan drawing on the dashboard and registry pages keeps its
+  line-drawing style (functional, not changed); a native-Hebrew read of the new hx_* strings;
   `mayim-achronim` and `kiddush-fountain` still include a USD-estimated Yair Emanuel item. **KSP: 3 in-stock items are due now
   (glass-serving-bowls, pitchers-carafes, shabbos-tablecloth-embroidered-premium, last checked 2026-10-20; 16 kitchen
   items and the 10 big-appliance options were read 2026-11-22, 14 starter items 2026-11-25, 14 more 2026-11-26,

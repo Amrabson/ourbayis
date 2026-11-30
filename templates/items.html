@@ -29,6 +29,7 @@
     {% set st = gift_status(m, breakdown) %}
     <form class="mine-row" id="item-{{ m['id'] }}" method="post" action="{{ url_for('items_update', item_id=m['id']) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if m['image'] %}<img class="mine-thumb" src="{{ m['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64">{% else %}<svg class="mine-thumb mine-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% endif %}
       <div class="mine-info">
         <span class="lot-no">{{ tf('lot_no', n='%02d' % loop.index) }}</span>
         <strong>{{ pick(m, 'name') }}</strong>

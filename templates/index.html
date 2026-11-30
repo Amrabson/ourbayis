@@ -92,6 +92,57 @@
   </div>
 </section>
 
+{# ============ 2b. a strip of promises, then the most-wanted carousel and the rooms ============ #}
+<div class="hx-strip"><div class="hx-wrap"><span>{{ t('trust1') }}</span><span>{{ t('trust2') }}</span><span>{{ t('trust3') }}</span></div></div>
+
+{% if most_wanted %}
+<section class="hx-mw" aria-labelledby="hx-mw-h">
+  <div class="hx-wrap">
+    <div class="hx-row-head">
+      <h2 class="hx-h2" id="hx-mw-h">{{ t('hx_mw_t') }}</h2>
+      <div class="hx-row-tools">
+        <a class="hx-see-all" href="{{ url_for('catalog_page') }}">{{ t('hx_see_all') }} <span aria-hidden="true">{{ arrow }}</span></a>
+        <button type="button" class="hx-arrow" data-scroll="hx-mw-track" data-dir="-1" aria-label="{{ t('hx_prev') }}"><span aria-hidden="true">{{ '›' if rtl else '‹' }}</span></button>
+        <button type="button" class="hx-arrow" data-scroll="hx-mw-track" data-dir="1" aria-label="{{ t('hx_next') }}"><span aria-hidden="true">{{ '‹' if rtl else '›' }}</span></button>
+      </div>
+    </div>
+    <ul class="hx-track" id="hx-mw-track">
+      {% for c in most_wanted %}
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
+        <a class="hx-pcard-name" href="{{ url_for('catalog_item', slug=c['seed_key']) }}"><span class="bdi">{{ pick(c, 'name') }}</span></a>
+        <p class="hx-pcard-price">₪{{ '{:,}'.format(c['price_nis'] or 0) }}{% if c['store'] %} <span>{{ c['store'] }}</span>{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if room_pics %}
+<section class="hx-circles" aria-labelledby="hx-circles-h">
+  <div class="hx-wrap">
+    <h2 class="hx-h2" id="hx-circles-h">{{ t('hx_rooms_t') }}</h2>
+    <ul class="hx-circle-list">
+      {% for r in rooms %}{% set c = room_pics.get(r.slug) %}{% if c %}
+      <li><a class="hx-circle" href="{{ gift_category_url(r.slug) }}">
+        <span class="hx-circle-img"><img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-name">{{ cat_label(r.slug) }}</span>
+      </a></li>
+      {% endif %}{% endfor %}
+      <li><a class="hx-circle hx-circle-text" href="{{ url_for('gift_ideas', band='under-200') }}">
+        <span class="hx-circle-img"><span>₪200</span></span><span class="hx-circle-name">{{ t('price_band_under200') }}</span></a></li>
+      <li><a class="hx-circle hx-circle-text" href="{{ url_for('compare_index') }}">
+        <span class="hx-circle-img"><span aria-hidden="true">⇄</span></span><span class="hx-circle-name">{{ t('home_tools_cmp_t') }}</span></a></li>
+    </ul>
+  </div>
+</section>
+{% endif %}
+
 {# ============ 3. the stores behind the catalog ============ #}
 {% if hero_stores %}
 <section class="hx-stores" aria-labelledby="hx-stores-h">
@@ -177,6 +228,44 @@
     </div>
   </div>
 </section>
+
+{# ============ 5b. brands, then the rooms as a mosaic ============ #}
+{% if brand_tiles %}
+<section class="hx-brands" aria-labelledby="hx-brands-h">
+  <div class="hx-wrap hx-brands-grid">
+    <div class="hx-brands-copy">
+      <h2 class="hx-h2" id="hx-brands-h">{{ t('hx_brands_t') }}</h2>
+      <p>{{ t('hx_brands_b') }}</p>
+      <a class="hx-see-all" href="{{ url_for('catalog_page') }}">{{ t('hx_brands_all') }} <span aria-hidden="true">{{ arrow }}</span></a>
+    </div>
+    <ul class="hx-brand-list">
+      {% for b in brand_tiles %}
+      <li><a class="hx-brand" href="{{ url_for('catalog_page', q=b.brand) }}">
+        <span class="hx-brand-name">{{ b.brand }}</span>
+        {% if b.item %}<img src="{{ b.item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">{% endif %}
+      </a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if room_pics %}
+<section class="hx-mosaic-sec">
+  <div class="hx-wrap hx-mosaic">
+    <div class="hx-mosaic-text">
+      <h2 class="hx-h2">{{ t('hx_mosaic_t') }}</h2>
+      <p>{{ t('hx_mosaic_b') }}</p>
+    </div>
+    {% for r in rooms[:4] %}{% set c = room_pics.get(r.slug) %}{% if c %}
+    <a class="hx-mtile hx-mtile-{{ loop.index }}" href="{{ gift_category_url(r.slug) }}">
+      <img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
+      <span class="hx-mtile-btn">{{ cat_label(r.slug) }}</span>
+    </a>
+    {% endif %}{% endfor %}
+  </div>
+</section>
+{% endif %}
 
 {# ============ 6. tools ============ #}
 <section class="tools-sec hx-tools">

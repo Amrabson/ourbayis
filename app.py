@@ -1295,8 +1295,28 @@ def index():
     stores = [r["store"] for r in db.execute(
         "SELECT store, COUNT(*) AS n FROM catalog_items WHERE active=1 AND url != '' AND store != ''"
         " GROUP BY store ORDER BY n DESC, store LIMIT 8").fetchall()]
+    # store-style rows (2026-11-30, after The Knot's registry store): a most-wanted carousel, a picture per room,
+    # brands with one of their products. Only items a guest can buy today, with a store picture.
+    buyable = "active=1 AND image != '' AND url != '' AND COALESCE(availability, '') != 'unavailable'"
+    most_wanted = db.execute(
+        "SELECT * FROM catalog_items WHERE " + buyable +
+        " ORDER BY featured DESC, (COALESCE(starter_group, '') != '') DESC, sort LIMIT 12").fetchall()
+    room_pics = {}
+    for r in rooms:
+        row = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND category=?"
+                         " ORDER BY featured DESC, (COALESCE(starter_group, '') != '') DESC, sort LIMIT 1",
+                         (r["slug"],)).fetchone()
+        if row:
+            room_pics[r["slug"]] = row
+    brand_tiles = []
+    for b in db.execute("SELECT brand, COUNT(*) AS n FROM catalog_items WHERE " + buyable + " AND brand != ''"
+                        " GROUP BY brand HAVING n >= 2 ORDER BY (brand = 'Universe') DESC, n DESC, brand LIMIT 8"):
+        pic = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND brand=? ORDER BY featured DESC, sort"
+                         " LIMIT 1", (b["brand"],)).fetchone()
+        brand_tiles.append({"brand": b["brand"], "n": b["n"], "item": pic})
     return render_template("index.html", bundles=bundles, rooms=rooms, hero_items=hero, hero_stores=stores,
-                           ideas_bands=list(IDEAS_BANDS.items()))
+                           ideas_bands=list(IDEAS_BANDS.items()), most_wanted=most_wanted, room_pics=room_pics,
+                           brand_tiles=brand_tiles)
 
 
 HERO_KEYS = ("shabbos-candlesticks", "shabbos-urn-universe-nr713-13l", "stand-mixer-kenwood-kmix-kmx753",

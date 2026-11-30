@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a22dc2b29e">
+<link rel="stylesheet" href="../../../static/style.css?v=1a22dee2a98">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.vardinon.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
@@ -238,12 +238,15 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
+    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
+      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
-      <a href="../../../he/catalog/">קטלוג המתנות</a>
-      <a href="../../../he/find/">חיפוש רשימה</a>
+      <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
+      <a href="../../../he/find/" class="nav-find">חיפוש רשימה</a>
       <a href="../../../he/shana-rishonah/">שנה ראשונה</a>
       <a href="../../../he/how-it-works/">איך זה עובד</a>
-      <a href="../../../he/guides/">מדריכים</a>
+      <a href="../../../he/guides/" class="nav-guides">מדריכים</a>
       
         <a href="../../../he/demo-only/" class="nav-login">התחברות</a>
         <a href="../../../he/demo-only/" class="nav-cta">פתיחת רשימה</a>
@@ -255,6 +258,14 @@
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <nav class="cat-bar" aria-label="קנייה לפי חדר">
+    <div class="wrap cat-bar-inner">
+      <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a>
+      <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
+      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a href="../../../he/guides/">מדריכים</a>
+    </div>
+  </nav>
 </header>
 
 
@@ -1024,7 +1035,7 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a22db2f6aa"></script>
+<script src="../../../static/app.js?v=1a22dd9a66d"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

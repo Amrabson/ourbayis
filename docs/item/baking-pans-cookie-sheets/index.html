@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a22dc2b29e">
+<link rel="stylesheet" href="../../static/style.css?v=1a22dee2a98">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.ace.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
@@ -155,12 +155,15 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
+    <form class="hdr-find" method="get" action="../../find/" role="search">
+      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
-      <a href="../../catalog/">Gift catalog</a>
-      <a href="../../find/">Find a registry</a>
+      <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
+      <a href="../../find/" class="nav-find">Find a registry</a>
       <a href="../../shana-rishonah/">Shana Rishonah</a>
       <a href="../../how-it-works/">How it works</a>
-      <a href="../../guides/">Guides</a>
+      <a href="../../guides/" class="nav-guides">Guides</a>
       
         <a href="../../demo-only/" class="nav-login">Log in</a>
         <a href="../../demo-only/" class="nav-cta">Start a registry</a>
@@ -172,6 +175,14 @@
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <nav class="cat-bar" aria-label="Shop by room">
+    <div class="wrap cat-bar-inner">
+      <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a>
+      <a href="../../gift-ideas/">Gift ideas</a>
+      <a href="../../compare/">Compare before you choose</a>
+      <a href="../../guides/">Guides</a>
+    </div>
+  </nav>
 </header>
 
 
@@ -367,7 +378,7 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a22db2f6aa"></script>
+<script src="../../static/app.js?v=1a22dd9a66d"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

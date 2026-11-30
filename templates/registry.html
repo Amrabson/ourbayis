@@ -158,6 +158,7 @@
         <input type="hidden" name="form_key" value="{{ form_key }}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
+        {% if item['image'] %}<img class="modal-thumb" src="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96">{% endif %}
         <p class="modal-eyebrow">{{ t('claim_title') }}</p>
         <h3 id="claim-{{ item['id'] }}-title">{{ pick(item, 'name') }}</h3>
         {{ price_line(item, cls='gift-price modal-price') }}

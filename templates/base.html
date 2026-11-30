@@ -126,12 +126,15 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
+    <form class="hdr-find" method="get" action="{{ url_for('find') }}" role="search">
+      <input type="search" name="q" maxlength="120" placeholder="{{ t('hdr_find_ph') }}" aria-label="{{ t('hdr_find_ph') }}">
+    </form>
     <nav class="main-nav" id="main-nav" aria-label="{{ t('menu') }}">
-      <a href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>
-      <a href="{{ url_for('find') }}">{{ t('nav_find') }}</a>
+      <a href="{{ url_for('catalog_page') }}" class="nav-catalog">{{ t('nav_catalog') }}</a>
+      <a href="{{ url_for('find') }}" class="nav-find">{{ t('nav_find') }}</a>
       <a href="{{ url_for('shana') }}">{{ t('nav_shana') }}</a>
       <a href="{{ url_for('how') }}">{{ t('nav_how') }}</a>
-      <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
+      <a href="{{ url_for('guides') }}" class="nav-guides">{{ t('nav_guides') }}</a>
       {% if user %}
         <a href="{{ url_for('dashboard') }}" class="nav-cta">{{ t('nav_dashboard') }}</a>
         <form method="post" action="{{ url_for('logout') }}" class="nav-logout-form">
@@ -158,6 +161,14 @@
       <button class="hamburger" id="hamburger" aria-label="{{ t('menu') }}" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <nav class="cat-bar" aria-label="{{ t('cat_bar_label') }}">
+    <div class="wrap cat-bar-inner">
+      {% for _c in ('kitchen', 'appliances', 'dining', 'bedding', 'judaica', 'home') %}<a href="{{ gift_category_url(_c) }}">{{ cat_label(_c) }}</a>{% endfor %}
+      <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
+      <a href="{{ url_for('compare_index') }}">{{ t('home_tools_cmp_t') }}</a>
+      <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
+    </div>
+  </nav>
 </header>
 
 {% block flashes %}

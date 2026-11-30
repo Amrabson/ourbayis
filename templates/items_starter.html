@@ -28,6 +28,7 @@
             <div class="starter-card {% if added %}is-added{% endif %}">
               <label class="starter-card-top">
                 <input type="checkbox" name="add_{{ c['id'] }}" value="1" data-price="{{ c['price_nis'] or 0 }}" {% if added %}disabled{% endif %}>
+                {% if c['image'] %}<img class="starter-thumb" src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="56" height="56">{% else %}<svg class="starter-thumb starter-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>{% endif %}
                 <span>
                   <strong>{% if c['brand'] %}<span class="item-brand">{{ c['brand'] }}</span> {% endif %}{{ pick(c, 'name') }}</strong>
                   <span class="gift-meta bdi">{% if c['price_nis'] %}₪{{ '{:,}'.format(c['price_nis']) }}{% endif %}{% if c['store'] %} · {{ c['store'] }}{% endif %}</span>

@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a22dc2b29e">
+<link rel="stylesheet" href="../static/style.css?v=1a22dee2a98">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://www.homestyle.co.il">
@@ -142,12 +142,15 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
+    <form class="hdr-find" method="get" action="../he/find/" role="search">
+      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
-      <a href="../he/catalog/">קטלוג המתנות</a>
-      <a href="../he/find/">חיפוש רשימה</a>
+      <a href="../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
+      <a href="../he/find/" class="nav-find">חיפוש רשימה</a>
       <a href="../he/shana-rishonah/">שנה ראשונה</a>
       <a href="../he/how-it-works/">איך זה עובד</a>
-      <a href="../he/guides/">מדריכים</a>
+      <a href="../he/guides/" class="nav-guides">מדריכים</a>
       
         <a href="../he/demo-only/" class="nav-login">התחברות</a>
         <a href="../he/demo-only/" class="nav-cta">פתיחת רשימה</a>
@@ -159,6 +162,14 @@
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <nav class="cat-bar" aria-label="קנייה לפי חדר">
+    <div class="wrap cat-bar-inner">
+      <a href="../he/gifts/kitchen/">מטבח</a><a href="../he/gifts/appliances/">מוצרי חשמל</a><a href="../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../he/gifts/home-essentials/">ציוד לבית</a>
+      <a href="../he/gift-ideas/">רעיונות למתנות</a>
+      <a href="../he/compare/">משווים לפני שבוחרים</a>
+      <a href="../he/guides/">מדריכים</a>
+    </div>
+  </nav>
 </header>
 
 
@@ -177,7 +188,7 @@
   <div class="hx-wrap hx-hero-grid">
     <div class="hx-hero-copy">
       <h1 class="hx-title">כל מה שהבית החדש צריך.<br>קישור אחד לכל האורחים.</h1>
-      <p class="hx-lead"><strong>רשימה אחת למשפחה בירושלים ולדודה בטורונטו.</strong> רושמים מה הדירה צריכה, מהמיחם ועד מצעים 160×200. אורחים מכל מקום בוחרים מתנה ורואים מה כבר נלקח. האורחים קונים מחנויות מקושרות או שולחים כסף ישירות אליכם.</p>
+      <p class="hx-lead"><strong>רשימה אחת למשפחה בירושלים ולדודה בפייב טאונס.</strong> רושמים מה הדירה צריכה, מהמיחם ועד מצעים 160×200. אורחים מכל מקום בוחרים מתנה ורואים מה כבר נלקח. האורחים קונים מחנויות מקושרות או שולחים כסף ישירות אליכם.</p>
       <div class="hx-ctas">
         
         <a class="btn btn-accent btn-lg" href="#hx-start">פתחו רשימה</a>
@@ -246,6 +257,192 @@
     </article>
   </div>
 </section>
+
+
+<div class="hx-strip"><div class="hx-wrap"><span>חינם לזוגות</span><span>עברית ואנגלית</span><span>מתנות כספיות ישירות לזוג</span></div></div>
+
+
+<section class="hx-mw" aria-labelledby="hx-mw-h">
+  <div class="hx-wrap">
+    <div class="hx-row-head">
+      <h2 class="hx-h2" id="hx-mw-h">המתנות המבוקשות</h2>
+      <div class="hx-row-tools">
+        <a class="hx-see-all" href="../he/catalog/">לכל המתנות <span aria-hidden="true">←</span></a>
+        <button type="button" class="hx-arrow" data-scroll="hx-mw-track" data-dir="-1" aria-label="המתנות הקודמות"><span aria-hidden="true">›</span></button>
+        <button type="button" class="hx-arrow" data-scroll="hx-mw-track" data-dir="1" aria-label="עוד מתנות"><span aria-hidden="true">‹</span></button>
+      </div>
+    </div>
+    <ul class="hx-track" id="hx-mw-track">
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/340575.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/shabbos-hot-plate-platta/" aria-label="לצפייה ולהוספה: פלטת שבת"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Gold Line</p>
+        <a class="hx-pcard-name" href="../he/item/shabbos-hot-plate-platta/"><span class="bdi">פלטת שבת</span></a>
+        <p class="hx-pcard-price">₪144 <span>KSP</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/117602.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/shabbos-urn-meicham/" aria-label="לצפייה ולהוספה: מיחם מים לשבת"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Hidurit</p>
+        <a class="hx-pcard-name" href="../he/item/shabbos-urn-meicham/"><span class="bdi">מיחם מים לשבת</span></a>
+        <p class="hx-pcard-price">₪462 <span>KSP</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/dinnerware-set-fleishig/" aria-label="לצפייה ולהוספה: סט כלי אוכל — בשרי"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Luminarc</p>
+        <a class="hx-pcard-name" href="../he/item/dinnerware-set-fleishig/"><span class="bdi">סט כלי אוכל — בשרי</span></a>
+        <p class="hx-pcard-price">₪199 <span>Hakol LaBait</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/towel-set/" aria-label="לצפייה ולהוספה: סט מגבות — 4 חלקים, Homestyle ברצלונה"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Vardinon</p>
+        <a class="hx-pcard-name" href="../he/item/towel-set/"><span class="bdi">סט מגבות — 4 חלקים, Homestyle ברצלונה</span></a>
+        <p class="hx-pcard-price">₪89 <span>Homestyle</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/shabbos-candlesticks/" aria-label="לצפייה ולהוספה: פמוטי שבת"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Heichal Menachem</p>
+        <a class="hx-pcard-name" href="../he/item/shabbos-candlesticks/"><span class="bdi">פמוטי שבת</span></a>
+        <p class="hx-pcard-price">₪300 <span>Heichal Menachem</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/folding-table-6-chairs-shabbos-guests/" aria-label="לצפייה ולהוספה: שולחן מתקפל לאורחי שבת (180 ס״מ)"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Home Center</p>
+        <a class="hx-pcard-name" href="../he/item/folding-table-6-chairs-shabbos-guests/"><span class="bdi">שולחן מתקפל לאורחי שבת (180 ס״מ)</span></a>
+        <p class="hx-pcard-price">₪128 <span>Home Center</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/124966.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/slow-cooker-for-cholent/" aria-label="לצפייה ולהוספה: סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט)"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Gold Line</p>
+        <a class="hx-pcard-name" href="../he/item/slow-cooker-for-cholent/"><span class="bdi">סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט)</span></a>
+        <p class="hx-pcard-price">₪129 <span>KSP</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/441998.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/pots-pans-starter-set/" aria-label="לצפייה ולהוספה: סט סירים ומחבתות"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Food Appeal</p>
+        <a class="hx-pcard-name" href="../he/item/pots-pans-starter-set/"><span class="bdi">סט סירים ומחבתות</span></a>
+        <p class="hx-pcard-price">₪399 <span>KSP</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/408114.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/knife-set-with-block/" aria-label="לצפייה ולהוספה: סט סכינים עם בלוק — 5 סכינים במעמד, Fresco"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Fresco</p>
+        <a class="hx-pcard-name" href="../he/item/knife-set-with-block/"><span class="bdi">סט סכינים עם בלוק — 5 סכינים במעמד, Fresco</span></a>
+        <p class="hx-pcard-price">₪89 <span>KSP</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/101001.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/cutting-board-fleishig-red/" aria-label="לצפייה ולהוספה: קרש חיתוך — בשרי (אדום)"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Berox</p>
+        <a class="hx-pcard-name" href="../he/item/cutting-board-fleishig-red/"><span class="bdi">קרש חיתוך — בשרי (אדום)</span></a>
+        <p class="hx-pcard-price">₪69 <span>KSP</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/103039.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/cutting-board-milchig-blue/" aria-label="לצפייה ולהוספה: קרש חיתוך — חלבי (כחול)"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Su Chef</p>
+        <a class="hx-pcard-name" href="../he/item/cutting-board-milchig-blue/"><span class="bdi">קרש חיתוך — חלבי (כחול)</span></a>
+        <p class="hx-pcard-price">₪59 <span>KSP</span></p>
+      </li>
+      
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="https://ksp.co.il/shop/items/512/399180.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="../he/item/mixing-bowls-set/" aria-label="לצפייה ולהוספה: סט קערות ערבוב"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">Soltam</p>
+        <a class="hx-pcard-name" href="../he/item/mixing-bowls-set/"><span class="bdi">סט קערות ערבוב</span></a>
+        <p class="hx-pcard-price">₪49 <span>KSP</span></p>
+      </li>
+      
+    </ul>
+  </div>
+</section>
+
+
+
+<section class="hx-circles" aria-labelledby="hx-circles-h">
+  <div class="hx-wrap">
+    <h2 class="hx-h2" id="hx-circles-h">לפי חדר</h2>
+    <ul class="hx-circle-list">
+      
+      <li><a class="hx-circle" href="../he/gifts/kitchen/">
+        <span class="hx-circle-img"><img src="https://ksp.co.il/shop/items/512/441998.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-name">מטבח</span>
+      </a></li>
+      
+      <li><a class="hx-circle" href="../he/gifts/appliances/">
+        <span class="hx-circle-img"><img src="https://ksp.co.il/shop/items/512/340575.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-name">מוצרי חשמל</span>
+      </a></li>
+      
+      <li><a class="hx-circle" href="../he/gifts/shabbos-table/">
+        <span class="hx-circle-img"><img src="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-name">שולחן שבת ואירוח</span>
+      </a></li>
+      
+      <li><a class="hx-circle" href="../he/gifts/bedding-and-bath/">
+        <span class="hx-circle-img"><img src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-name">מצעים ואמבטיה</span>
+      </a></li>
+      
+      <li><a class="hx-circle" href="../he/gifts/judaica/">
+        <span class="hx-circle-img"><img src="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-name">יודאיקה ותשמישי קדושה</span>
+      </a></li>
+      
+      <li><a class="hx-circle" href="../he/gifts/home-essentials/">
+        <span class="hx-circle-img"><img src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-name">ציוד לבית</span>
+      </a></li>
+      
+      <li><a class="hx-circle hx-circle-text" href="../he/gift-ideas/under-200/">
+        <span class="hx-circle-img"><span>₪200</span></span><span class="hx-circle-name">עד ₪200</span></a></li>
+      <li><a class="hx-circle hx-circle-text" href="../he/compare/">
+        <span class="hx-circle-img"><span aria-hidden="true">⇄</span></span><span class="hx-circle-name">משווים לפני שבוחרים</span></a></li>
+    </ul>
+  </div>
+</section>
+
 
 
 
@@ -352,6 +549,94 @@
     </div>
   </div>
 </section>
+
+
+
+<section class="hx-brands" aria-labelledby="hx-brands-h">
+  <div class="hx-wrap hx-brands-grid">
+    <div class="hx-brands-copy">
+      <h2 class="hx-h2" id="hx-brands-h">המותגים</h2>
+      <p>שמות שזוגות בארץ כבר מכירים, ממיחמי Universe ועד מוצרי החשמל של Bosch, בחנויות שמספקות משלוחים בארץ.</p>
+      <a class="hx-see-all" href="../he/catalog/">לקטלוג המלא <span aria-hidden="true">←</span></a>
+    </div>
+    <ul class="hx-brand-list">
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">Universe</span>
+        <img src="https://www.soferavi.co.il/wp-content/uploads/NR-708-1.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">IKEA</span>
+        <img src="https://www.ikea.com/il/he/images/products/vidja-floor-lamp-white__0606512_pe682388_s5.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">Vardinon</span>
+        <img src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">Bosch</span>
+        <img src="https://ksp.co.il/shop/items/512/80976.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">Gold Line</span>
+        <img src="https://ksp.co.il/shop/items/512/340575.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">Yair Emanuel</span>
+        <img src="https://www.judaicawebstore.com/media/catalog/product/cache/f8158826193ba5faa8b862a9bd1eb9e9/p/c/pcf-21.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">Food Appeal</span>
+        <img src="https://ksp.co.il/shop/items/512/441998.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+      <li><a class="hx-brand" href="../he/catalog/">
+        <span class="hx-brand-name">Soltam</span>
+        <img src="https://ksp.co.il/shop/items/512/399180.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160">
+      </a></li>
+      
+    </ul>
+  </div>
+</section>
+
+
+
+<section class="hx-mosaic-sec">
+  <div class="hx-wrap hx-mosaic">
+    <div class="hx-mosaic-text">
+      <h2 class="hx-h2">בונים את זה חדר אחרי חדר</h2>
+      <p>מתחילים במטבח ומסיימים בדלת הכניסה. לכל מתנה יש חנות, מחיר בשקלים ותמונה.</p>
+    </div>
+    
+    <a class="hx-mtile hx-mtile-1" href="../he/gifts/kitchen/">
+      <img src="https://ksp.co.il/shop/items/512/441998.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
+      <span class="hx-mtile-btn">מטבח</span>
+    </a>
+    
+    <a class="hx-mtile hx-mtile-2" href="../he/gifts/appliances/">
+      <img src="https://ksp.co.il/shop/items/512/340575.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
+      <span class="hx-mtile-btn">מוצרי חשמל</span>
+    </a>
+    
+    <a class="hx-mtile hx-mtile-3" href="../he/gifts/shabbos-table/">
+      <img src="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
+      <span class="hx-mtile-btn">שולחן שבת ואירוח</span>
+    </a>
+    
+    <a class="hx-mtile hx-mtile-4" href="../he/gifts/bedding-and-bath/">
+      <img src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
+      <span class="hx-mtile-btn">מצעים ואמבטיה</span>
+    </a>
+    
+  </div>
+</section>
+
 
 
 <section class="tools-sec hx-tools">
@@ -856,7 +1141,7 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../static/app.js?v=1a22db2f6aa"></script>
+<script src="../static/app.js?v=1a22dd9a66d"></script>
 
 <script src="../demo.js"></script></body>
 </html>
