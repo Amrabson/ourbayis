@@ -1,6 +1,21 @@
 # Changelog
 
-## 2026-11-30, round 3 (v5.2: the couple's page and the product page in the store look)
+## 2026-12-01 (store links for 3 link-less items, a premium frying pan, KSP re-check, the last parchment colours)
+- Store links (Sonnet research, reviewed): seder plate -> Golf & Co clear-glass plate with 6 bowls (₪149 regular; Golf
+  shows a standing 50% sale), sponja -> ACE 60 cm silicone floor squeegee (renamed "Sponja squeegee"; no single
+  squeegee + bucket product found), challah knife -> Kdusha, engraved "לכבוד שבת קודש" (₪69, was a ₪180 estimate).
+  New: `frying-pan-wmf-durado-deep-28` (Cookshop, ₪450) as the frying-pan group's premium option. Turned down: a
+  napkins-only set (stock unknown, drops the placemats), a Golf spa robe (Golf's search showed robes out of stock),
+  the Koren Ani Tefilla weekday siddur (a school siddur, poor fit). STORE_NAMES += kdusha.co.il.
+- KSP re-check (14 pages, one load each, no challenge): glass-serving-bowls ₪139 and the jacquard tablecloth ₪239
+  confirmed (regular prices; KSP showed sale prices of ₪119 / ₪142); pitchers-carafes is now "not available right
+  now"; 11 items still unavailable (vacuum, microwave, cutlery set, sheet set, mattress protectors, shower shelf, fan,
+  heater, knife sharpener, 40-cup urn, food processor).
+- Colours: every parchment-era literal above the v5 layer (tan rgba(135,96,34,a), gold rgba(201,162,74,a), cream
+  #fffdf8) swapped for the store palette: grey lines on borders, soft rose for fills and highlights, white panels
+  (filter chips, forms, guides, the Shana page, starter cards, quiz). The floor plan uses grey furniture, plain doors
+  and rose room fills; its room names on the dashboard are now readable (17px in the drawing).
+
 - Couple's page (/r/<slug>, /sample): the centred "invitation card" hero is now a pastel band (`.reg-hero`) with the
   title and names on one side and a white status card on the other: countdown, progress bar, "See the registry" and,
   when the couple has a pay link, "Send a cash gift" right there (opens the existing cash dialog).

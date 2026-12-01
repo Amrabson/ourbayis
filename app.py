@@ -3196,6 +3196,7 @@ STORE_NAMES = {
     "soferavi.co.il": "Avi Sofer",
     "hazorfim.co.il": "Hazorfim",
     "homestyle.co.il": "Homestyle",
+    "kdusha.co.il": "Kdusha",
 }
 _HEBREW_RE = re.compile(r"[֐-׿]")
 LOOKUP_LIMIT = 20          # pasted-link lookups per couple per LOOKUP_PER seconds

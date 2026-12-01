@@ -102,15 +102,12 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
 
 ## Owner launch checklist (do these before going live)
 - [ ] **Re-check prices weekly/monthly.** Non-KSP stores: `python manage.py check-prices` (dry run), then
-  `--apply` or apply from `/admin/prices` (2026-11-17; schedule weekly, DEPLOY_AI.md). **2026-11-24 groups:** `frying-pan` has two options (find a premium pan, in stock, with one stated diameter — WMF/Tefal/Scanpan at a
-  store that ships itself; a ₪229 Berlinger Haus from an ACE outside seller was turned down 2026-11-29);
-  **link-less items (2026-11-29):** seder plate, challah knife, placemats & napkins, bathrobe set, sponja set
-  (squeegee + bucket, not a flat mop); chumashim -> the `chumash` group 2026-11-30 (ArtScroll + Oz Vehadar; siddurim
+  `--apply` or apply from `/admin/prices` (2026-11-17; schedule weekly, DEPLOY_AI.md). **2026-11-24 groups:** `frying-pan` has three options since 2026-12-01 (IKEA, Lock & Lock, WMF Durado at Cookshop);
+  **link-less items (2026-12-01):** placemats & napkins, bathrobe set (the seder plate, challah knife and sponja squeegee got links 2026-12-01; the frying-pan group has its premium WMF pan); chumashim -> the `chumash` group 2026-11-30 (ArtScroll + Oz Vehadar; siddurim
   still not in the catalog). **Redesign follow-ups (2026-11-30):** share cards redrawn and the signed-in dashboard / items / starter
   pages checked (round 2). Still open: the floor-plan drawing on the dashboard and registry pages keeps its
   line-drawing style (functional, not changed); a native-Hebrew read of the new hx_* strings;
-  `mayim-achronim` and `kiddush-fountain` still include a USD-estimated Yair Emanuel item. **KSP: 3 in-stock items are due now
-  (glass-serving-bowls, pitchers-carafes, shabbos-tablecloth-embroidered-premium, last checked 2026-10-20; 16 kitchen
+  `mayim-achronim` and `kiddush-fountain` still include a USD-estimated Yair Emanuel item. **KSP: re-read 2026-12-01: the 3 October items and 11 unavailable ones (12 now unavailable); 16 kitchen
   items and the 10 big-appliance options were read 2026-11-22, 14 starter items 2026-11-25, 14 more 2026-11-26,
   2026-11-28 and 2026-11-29; record the regular price when KSP shows a struck-through sale price; 21 items are marked
   unavailable — re-read those
