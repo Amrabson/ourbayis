@@ -1,5 +1,55 @@
 # Changelog
 
+## 2026-12-05 (Send a gift, Chessed registries, Baby & bris, product requests, deliver-after)
+SPEC_SEND_SIMCHA.md, after the owner asked for more products and La'Bayit's "send one gift to one address".
+- **Send a gift** (`/send`, `/send/for/<occ>`, `/send/<slug>`, `/send/<slug>/shown`): a visitor picks a catalog item
+  (active, store link, a price, not marked unavailable), types the family's address + a note, and gets four steps: order at
+  the store (`go_url` + `go_attrs`, so affiliate tagging works), the address block with Copy, the note with Copy, a
+  WhatsApp message (`wa.me/?text=`) with Copy. Nothing is stored and nothing is put in a URL. app.js fills the panel
+  from the form (`[data-send-form]`, works on the static export too: demo.js skips that form); without JS the form POSTs
+  and the server renders the same panel. The POST's rate limit is in memory (`_mem_rate_limited`) so the page writes no
+  row at all; only the no-PII `send_steps` counter moves (server path, or the JS beacon to `/send/<slug>/shown`).
+  Occasion -> categories in `SEND_CATS`; chips link to `/send/for/<occ>` (so they export); `?for=` still works.
+  Entry points: header nav, black cat-bar, a "Send it as a gift" link on product pages, a line in the homepage's
+  closing band (the tools section keeps its five tested links). Sitemap: /send + 7 occasion pages. Export: /send,
+  /send/for/<occ>, /send/<slug> for every active item with a url. `view:send_page` / `view:send_item` counted.
+- **Chessed registries**: `EVENT_TYPES["chessed"]`, hint under the select (app.js toggles `#event-chessed-hint`);
+  `event_baby` now reads "New baby / bris".
+- **Baby & bris category** (`baby`, last in order): `/gifts/baby-and-bris`, cat-bar, catalog filters, registry chips,
+  `item_know_baby_1..3`, `cat_h_baby`/`cat_intro_baby`, room_of -> bedroom, sprite symbols `i-baby`, `ill-baby` (pram),
+  `ill-crib` + illustration rules. Starter group `baby`: shown FIRST on the starter page only for a registry whose
+  event_type is "baby", never on /setup-cost (`NON_SETUP_GROUPS`). Admin catalog form offers the `baby` starter group.
+- **Can't find it? Ask us**: migration 39 `product_requests` (text, link, email, lang, status; no IP), `POST
+  /request-product` (csrf, honeypot, rate limit 5/10 min, `next` through `safe_next`), `templates/_request.html` band at
+  the bottom of /catalog, /send, /send/<slug> and /gifts/<slug>; `/admin/requests` (mark done / new) linked from the admin
+  nav; new-request count in /admin and `manage.py insights`.
+- **Deliver after**: `preferences_json.deliver_from` (registry form, delivery section); while in the future guests see
+  `deliver_from_line(reg)` in the claim dialog's buy step and on /g/<token>. Invalid dates are dropped on save.
+- Tests: tests/test_send_gift.py (19). Seed merge needs nothing: seed_sync is not category-validated.
+- Review fixes: the /send grid ranked cheapest first (₪12 salad servers led the wedding page); `send_items` now keeps
+  gift-sized items (₪80–2,500, with a picture) first, lets the occasion's categories take turns, and prefers
+  standard/premium options near a typical gift price. Phone: smaller picture on /send/<slug> so the form starts sooner.
+  Hebrew `item_know_baby_1` said "כסאות בטיחות" (banned word): now "סלקלים".
+- **102 new catalog products** (5 Sonnet research batches, reviewed: every picture checked on a contact sheet, out of
+  stock / special-order items dropped, double-bed toppers dropped, Hebrew ״ fixed): appliances 9 (Bug: hair dryers,
+  fans, Sauter gas hob, Midea steamer, Ninja grills, dehumidifier), home & bedding 27 (IKEA: laundry baskets, ironing
+  boards, drills, wall clocks, single duvets, bedspreads, throws, folding and dining chairs, step stool), judaica 26
+  (Heichal Menachem, Pomeranz, Kdusha, Judaica Gifts: ArtScroll siddurim Ashkenaz + Sefard, Tehillim, Kitzur Shulchan
+  Aruch, tallis, tallis/tefillin bags, seder covers, bris pillows, kos Eliyahu, klaf, oil kit), kitchen & dining 25
+  (Cookshop, ACE, IKEA: stockpots, woks, cake pans, roasting pans, saucepans, teapots, cake dome, bread box...), baby 15
+  (IKEA: cribs, high chairs, bath, changing table/mat, towel, nursing pillow, crib bedding, blanket, cot mattress).
+  25 new comparison groups (EN+HE cmp_name/cmp_intro); groups of two options are allowed. Two items whose picture links
+  were broken show the drawing. Store pages that refused automated reading: Home Center, Payngo, Shilav, Baby Star.
+- **+12 baby items read in the browser** (Shilav, Baby Star; every picture opened): strollers (new `stroller` group:
+  Shilav Smart ₪699 / Cybex Beezy ₪1,290 / Anex IQ Pro ₪6,099), infant car seat, Baby Brezza sterilizer, AVENT bottles,
+  bottle warmer, bouncer, travel cot, diaper bag, swaddles, bodysuits. No audio-only monitor or carrier in stock with a
+  product-only picture. Baby category: 30 items. Catalog: 409 active.
+- Fixes after the full run: drawing rules for the new types (drill, wall clock, chairs, tallis, Tehillim/Kitzur, stockpot,
+  wok, cake/roasting pans, teapot, cake dome, salad spinner, bread box/jar, serving tray; appended last); IKEA items
+  store "IKEA" with an empty brand like the older ones (was "IKEA · IKEA"); no straight quotes in new names.
+  STORE_NAMES += shilav.co.il, baby-star.co.il.
+
+
 ## 2026-12-01 (store links for 3 link-less items, a premium frying pan, KSP re-check, the last parchment colours)
 - Store links (Sonnet research, reviewed): seder plate -> Golf & Co clear-glass plate with 6 bowls (₪149 regular; Golf
   shows a standing 50% sale), sponja -> ACE 60 cm silicone floor squeegee (renamed "Sponja squeegee"; no single

@@ -1,1 +1,1 @@
-document.addEventListener('submit',function(e){e.preventDefault();alert(document.documentElement.lang==='he'?'זו תצוגה סטטית — הטופס אינו פעיל.':'This is a static preview — forms are disabled.');},true);
+document.addEventListener('submit',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-send-form'))return;e.preventDefault();alert(document.documentElement.lang==='he'?'זו תצוגה סטטית — הטופס אינו פעיל.':'This is a static preview — forms are disabled.');},true);

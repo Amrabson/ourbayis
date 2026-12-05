@@ -888,6 +888,22 @@ def _m038_price_checks(db):
     db.execute("CREATE INDEX IF NOT EXISTS idx_price_checks_item ON price_checks(item_id, id)")
 
 
+def _m039_product_requests(db):
+    """"Can't find it? Ask us" (2026-12-05): what visitors tell us they are looking for. No IP is stored
+    (the rate limit lives in rate_events); `link` and `email` are optional; the owner marks a row done."""
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS product_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      text TEXT NOT NULL,
+      link TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL DEFAULT '',
+      lang TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'new'
+    )""")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_product_requests_status ON product_requests(status, id)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -927,6 +943,7 @@ MIGRATIONS = [
     _m036_catalog_options,
     _m037_mail_body_html,
     _m038_price_checks,
+    _m039_product_requests,
 ]
 
 

@@ -3473,3 +3473,45 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .dash-plan .plan-labels text, .lost-plan .plan-labels text { font-size: 17px; font-weight: 700; }
 .dash-plan .plan-counts text { font-size: 16px; }
 html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-labels text { font-size: 19px; }
+
+/* =====================================================================================
+   2026-12-05: send one gift to one address (/send), "can't find it? ask us" band, deliver-from line
+   ===================================================================================== */
+.send-occ { margin: 18px 0 0; }
+.send-grid {
+  list-style: none; margin: 18px 0 8px; padding: 0; display: grid; gap: 22px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.send-card .hx-pcard-img { position: relative; }
+.send-ill { width: 100%; height: 100%; padding: 22%; box-sizing: border-box; }
+.send-more { margin: 18px 0 8px; }
+.item-send { margin: 10px 0 0; }
+.send-hero { align-items: start; }
+.send-title { margin-top: 16px; }
+.send-form label { display: block; margin: 0 0 12px; font-weight: 600; }
+.send-form input, .send-form select, .send-form textarea { width: 100%; margin-top: 4px; font-weight: 400; }
+.send-form .btn { margin-top: 6px; }
+.send-steps { margin-top: 36px; padding: clamp(18px, 3vw, 32px); border-radius: 20px; background: var(--sage); }
+.send-steps[hidden] { display: none; }
+.send-steps .gift-step-body p { overflow-wrap: anywhere; }
+.send-steps .delivery-box p { white-space: pre-line; }
+.send-steps .btn { margin-inline-end: 8px; margin-top: 4px; }
+.send-steps .gift-steps > li { border-color: rgba(0, 0, 0, .12); }
+
+.req-band { background: var(--sky); margin-top: clamp(32px, 5vw, 56px); padding: clamp(28px, 4vw, 48px) 0; }
+.req-inner { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(18px, 4vw, 48px); align-items: start; }
+.req-text .item-h { margin-bottom: 6px; }
+.req-text p { margin: 0; }
+.req-form label { display: block; margin: 0 0 10px; font-weight: 600; }
+.req-form input, .req-form textarea { width: 100%; margin-top: 4px; font-weight: 400; }
+@media (max-width: 760px) { .req-inner { grid-template-columns: minmax(0, 1fr); } }
+
+.hx-send-line { margin: 18px 0 0; text-align: center; }
+.hx-send-line a { color: inherit; font-weight: 700; }
+.deliver-from { font-weight: 600; }
+.event-chessed-hint[hidden] { display: none; }
+/* send page on a phone: a smaller picture beside the name, so the form starts on the first screen */
+@media (max-width: 760px) {
+  .send-hero .item-media .gift-ph, .send-hero .item-media .gift-img { max-width: 180px; margin-inline: auto; }
+  .send-hero .item-media .item-photo-credit { text-align: center; }
+}

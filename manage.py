@@ -339,6 +339,7 @@ def insights_lines(d):
             f" cost {l['cost']}, profit {l['profit']}, overdue {len(l['overdue'])})",
             f"catalog: {k['active']} active, {k['with_link']} linked, {k['verified']} verified,"
             f" {k['stale']} stale, {k['zero_clicks']} zero-click, {k['hosts_without_rule']} hosts without a rule",
+            f"product requests: {k['requests_new']} new",
             f"mail: {m['queued']} queued, {m['failed']} failed, SMTP {'configured' if m['smtp'] else 'not configured'}"]
     return out
 

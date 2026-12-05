@@ -99,6 +99,8 @@
   </nav>
   {% endif %}
 
+  {% include "_request.html" %}
+
   {% if not user %}
   <div class="cta-panel" style="margin-top:40px">
     <h2>{{ t('home_cta_title') }}</h2>

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media, price_line, gift_facts with context %}
+{% block title %}{{ tf('send_item_title', name=pick(item, 'name')) }}{% endblock %}
+{% block meta_desc %}{{ meta_desc }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(item) }}{% endblock %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+{% set _note0 = form.get('note') if form else t('send_note_' ~ occ) %}
+<article class="home item-page send-item-page">
+  <header class="sec-inner item-head">
+    <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
+      <ol>
+        <li><a href="{{ url_for('send_page') }}">{{ t('nav_send') }}</a></li>
+        <li aria-current="page" dir="auto">{{ pick(item, 'name') }}</li>
+      </ol>
+    </nav>
+
+    <div class="item-hero send-hero">
+      <div class="item-media">{{ gift_media(item, hero=True) }}
+        <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}</h1>
+        {{ price_line(item, 'item-price') }}
+        {{ gift_facts(item) }}
+        <p><a class="link-arrow" href="{{ item_url(item) }}">{{ t('send_back_item') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+      </div>
+      <div class="item-main">
+        <p class="kicker">{{ t('send_h1') }}</p>
+        <h2 class="item-h">{{ t('send_where_h') }}</h2>
+        <form id="send-form" class="send-form stack-form" method="post" action="{{ url_for('send_item', slug=slug) }}"
+              data-send-form data-shown-url="{{ url_for('send_shown', slug=slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label>{{ t('send_f_occasion') }}
+            <select name="occasion" id="send-occasion">
+              {% for o in occasions %}<option value="{{ o }}" data-note="{{ t('send_note_' ~ o) }}" {% if o == occ %}selected{% endif %}>{{ t('send_occ_' ~ o) }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>{{ t('send_f_recipient') }} *<input name="recipient" required maxlength="160" autocomplete="off" dir="auto" value="{{ form.get('recipient', '') }}"></label>
+          <label>{{ t('send_f_street') }} *<input name="street" required maxlength="160" autocomplete="off" dir="auto" value="{{ form.get('street', '') }}"></label>
+          <div class="form-2col">
+            <label>{{ t('send_f_city') }} *<input name="city" required maxlength="80" autocomplete="off" dir="auto" value="{{ form.get('city', '') }}"></label>
+            <label>{{ t('send_f_apt') }}<input name="apt" maxlength="80" autocomplete="off" dir="auto" value="{{ form.get('apt', '') }}"></label>
+          </div>
+          <label>{{ t('send_f_phone') }}<input name="phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value="{{ form.get('phone', '') }}"></label>
+          <label>{{ t('send_f_from') }} *<input name="from_name" required maxlength="120" autocomplete="name" dir="auto" value="{{ form.get('from_name', '') }}"></label>
+          <label>{{ t('send_f_note') }}<textarea name="note" id="send-note-field" rows="3" maxlength="600" dir="auto">{{ _note0 }}</textarea></label>
+          <p class="hint">{{ t('send_f_note_hint') }}</p>
+          <button class="btn btn-primary btn-lg" type="submit">{{ t('send_submit') }}</button>
+        </form>
+      </div>
+    </div>
+
+    <section class="send-steps" id="send-steps" aria-labelledby="send-steps-h" aria-live="polite"
+             data-msg-tpl="{{ t('send_msg') }}" data-item="{{ pick(item, 'name') }}" data-phone-tpl="{{ t('send_addr_phone') }}"{% if not steps %} hidden{% endif %}>
+      <h2 class="item-h" id="send-steps-h">{{ t('send_steps_h') }}</h2>
+      <ol class="gift-steps">
+        <li>
+          <span class="gift-step-n" aria-hidden="true">1</span>
+          <div class="gift-step-body">
+            <h3>{{ tf('send_s1_h', store=item['store']) if item['store'] else t('send_s1_h_nostore') }}</h3>
+            <a class="btn btn-primary store-cta bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
+              <svg class="ic"><use href="#i-link"/></svg> {{ tf('buy_at', store=item['store']) if item['store'] else t('buy_link') }} ↗</a>
+          </div>
+        </li>
+        <li>
+          <span class="gift-step-n" aria-hidden="true">2</span>
+          <div class="gift-step-body delivery-box">
+            <h3>{{ t('send_s2_h') }}</h3>
+            <p id="send-address" dir="auto">{{ steps.address if steps else '' }}</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="send-copy-address" data-copy="{{ steps.address if steps else '' }}" data-copied-label="{{ t('copied') }}">{{ t('send_copy_address') }}</button>
+          </div>
+        </li>
+        <li>
+          <span class="gift-step-n" aria-hidden="true">3</span>
+          <div class="gift-step-body delivery-box">
+            <h3>{{ t('send_s3_h') }}</h3>
+            <p id="send-note" dir="auto">{{ steps.note if steps else '' }}</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="send-copy-note" data-copy="{{ steps.note if steps else '' }}" data-copied-label="{{ t('copied') }}">{{ t('send_copy_note') }}</button>
+            <p class="hint">{{ t('send_s3_hint') }}</p>
+          </div>
+        </li>
+        <li>
+          <span class="gift-step-n" aria-hidden="true">4</span>
+          <div class="gift-step-body delivery-box">
+            <h3>{{ t('send_s4_h') }}</h3>
+            <p id="send-msg" dir="auto">{{ steps.msg if steps else '' }}</p>
+            <a class="btn btn-wa btn-sm" id="send-wa" target="_blank" rel="noopener" href="{{ steps.wa_url if steps else 'https://wa.me/' }}">
+              <svg class="ic"><use href="#i-wa"/></svg> {{ t('send_wa_btn') }}</a>
+            <button class="btn btn-ghost btn-sm" type="button" id="send-copy-msg" data-copy="{{ steps.msg if steps else '' }}" data-copied-label="{{ t('copied') }}">{{ t('send_copy_msg') }}</button>
+          </div>
+        </li>
+      </ol>
+      <p class="hint">{{ t('send_privacy') }}</p>
+      <p class="hint">{{ t('send_timing') }}</p>
+    </section>
+    <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+  </header>
+  {% include "_request.html" %}
+</article>
+{% endblock %}

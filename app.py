@@ -17,6 +17,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from datetime import date, datetime, timedelta, timezone
@@ -174,7 +175,8 @@ def gzip_response(resp):
 # ---------------------------------------------------------------- security
 PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "shana", "how", "about",
                          "find", "advertise", "privacy", "terms", "contact", "guides", "guide", "gift_ideas",
-                         "catalog_item", "gift_category", "setup_cost", "list_quiz", "compare_index", "compare_group"}
+                         "catalog_item", "gift_category", "setup_cost", "list_quiz", "compare_index", "compare_group",
+                         "send_page", "send_item"}
 
 
 @app.after_request
@@ -915,6 +917,9 @@ def gift_status(item, breakdown):
 # Only used when an item has no photo; falls back to the category drawing.
 _ILLUSTRATION_RULES = (
     (("shtender",), "shtender"),  # 2026-11-25; not the Hebrew: "סטנדר" is inside "סטנדרטי"
+    # 2026-12-05 baby & bris: pram / crib drawings; anything else in the baby category gets the category drawing
+    (("stroller", "pushchair", "pram ", "עגלת"), "baby"),
+    (("crib", "baby cot", "travel cot", "מיטת תינוק", "עריסה"), "crib"),
     # 2026-11-23 additions, checked first so a broader rule ("shabbos", "fan", "table") cannot steal them
     (("air conditioner", "מזגן"), "aircon"),
     (("water bar", "בר מים", "tami4", "tami 4"), "waterbar"),
@@ -981,6 +986,20 @@ _ILLUSTRATION_RULES = (
     (("lamp", "מנורה"), "lamp"),
     (("fan", "heater", "radiator", "dehumidifier", "מאוורר", "חימום", "רדיאטור", "לחות"), "fan"),
     (("couch", "sofa", "rug", "curtain", "mirror", "door mat", "ספה", "שטיח", "וילון", "מראה"), "sofa"),
+    # 2026-12-05 product batch: checked last, so they only catch names no rule above matched
+    (("cordless screwdriver", "cordless drill", "מברגה", "מקדחה"), "toolbox"),
+    (("wall clock", "שעון קיר"), "timer"),
+    (("folding chair", "dining chair", "כיסא מתקפל", "כיסא אוכל"), "stool"),
+    (("kos eliyahu", "כוס אליהו"), "kiddush"),
+    (("tallis", "טלית"), "towel"),
+    (("tehillim", "kitzur shulchan aruch", "תהילים", "קיצור שולחן ערוך"), "books"),
+    (("stockpot", "saucepan", "wok", "סיר", "ווק"), "pots"),
+    (("cake pan", "springform", "roasting pan", "תבנית"), "bakeware"),
+    (("teapot", "tea set", "קומקום תה", "סט תה"), "kettle"),
+    (("cake dome", "פעמון עוגה"), "cakestand"),
+    (("salad spinner", "מייבש חסה"), "bowls"),
+    (("bread box", "storage jar", "glass jar", "קופסת לחם", "צנצנת"), "boxes"),
+    (("serving tray", "מגש הגשה"), "board"),
 )
 
 
@@ -1131,6 +1150,7 @@ def inject_globals():
         gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)),
         item_url=item_url,
         gift_category_url=gift_category_url,
+        deliver_from_line=deliver_from_line,
         go_url=go_url,
         go_attrs=go_attrs,
         amazon_associate=amazon_associate_active(),
@@ -1437,6 +1457,7 @@ GIFT_CATS = {  # URL slug -> internal category slug
     "bedding-and-bath": "bedding",
     "judaica": "judaica",
     "home-essentials": "home",
+    "baby-and-bris": "baby",
 }
 GIFT_CAT_SLUG = {v: k for k, v in GIFT_CATS.items()}
 
@@ -1705,6 +1726,204 @@ def catalog_item(slug):
         band_slug=band_slug, guide_obj=guide_obj, more=more, options=options, have=have, has_reg=bool(reg),
         meta_desc=_item_description(item, lang),
         offer_ok=(item["price_status"] == "verified" and bool(item["url"]) and price > 0))
+
+
+# ---------------------------------------------------------------- send one gift to one address (2026-12-05)
+# Like La'Bayit's shop: no registry needed. The visitor picks a catalog item, types the family's address and a
+# note, and gets the steps to order it at the STORE (go_url / affiliate) with delivery to that address. OurBayis
+# takes no money and keeps nothing: the address is only echoed back (server-rendered without JS, filled in by
+# app.js with it), never stored, never put in a URL.
+SEND_OCCASIONS = ("bris", "girl", "bar", "wedding", "home", "chessed", "any")
+SEND_CATS = {  # occasion -> categories whose gifts come first
+    "bris": ("baby", "judaica"), "girl": ("baby", "judaica"), "bar": ("judaica",),
+    "wedding": ("dining", "judaica", "kitchen", "appliances"), "home": ("home", "kitchen", "appliances"),
+    "chessed": ("kitchen", "bedding", "home", "appliances"), "any": (),
+}
+SEND_GRID_MAX = 24
+_MEM_HITS = {}  # (bucket, ip) -> recent request times; kept in memory so /send writes nothing to the database
+
+
+def _mem_rate_limited(bucket, limit=30, per=600):
+    """Per-process sliding-window limiter for the /send forms (the usual rate_events table would be a row
+    written for a page that promises to store nothing)."""
+    now = time.time()
+    key = (bucket, request.remote_addr or "")
+    hits = [h for h in _MEM_HITS.get(key, ()) if now - h < per]
+    limited = len(hits) >= limit
+    if not limited:
+        hits.append(now)
+    _MEM_HITS[key] = hits
+    if len(_MEM_HITS) > 4000:
+        for k in [k for k, v in _MEM_HITS.items() if not v or now - v[-1] >= per]:
+            _MEM_HITS.pop(k, None)
+    return limited
+
+
+def _send_occ(raw):
+    raw = (raw or "").strip().lower()
+    return raw if raw in SEND_OCCASIONS else "any"
+
+
+def send_items(db, occ):
+    """Up to SEND_GRID_MAX gifts a visitor can order today (active, store link, a price, not out of stock).
+    Gift-sized first (GIFT_MIN-GIFT_MAX shekels, with a picture); the occasion's categories take turns so the grid
+    mixes them; inside a category: featured, then standard/premium options before basic ones, then nearest to a
+    typical gift price. The rest of the catalog fills any gap. (2026-12-05: was cheapest-first, which put ₪12 salad
+    servers at the top of the wedding page.)"""
+    cats = SEND_CATS.get(occ, ())
+    rows = db.execute(
+        "SELECT * FROM catalog_items WHERE active=1 AND url != '' AND price_nis > 0"
+        " AND COALESCE(availability, '') != 'unavailable'").fetchall()
+    tier_rank = {"premium": 0, "standard": 0, "": 1, "basic": 2}
+
+    def key(r):
+        return (not r["featured"], tier_rank.get(r["tier"] or "", 1), abs((r["price_nis"] or 0) - 350), r["id"])
+
+    giftish = [r for r in rows if r["image"] and SEND_GIFT_MIN <= (r["price_nis"] or 0) <= SEND_GIFT_MAX]
+    buckets = [sorted((r for r in giftish if r["category"] == c), key=key) for c in cats]
+    out, seen = [], set()
+    while any(buckets) and len(out) < SEND_GRID_MAX:
+        for bk in buckets:
+            if bk and len(out) < SEND_GRID_MAX:
+                r = bk.pop(0)
+                out.append(r)
+                seen.add(r["id"])
+    for r in sorted(giftish, key=key) + sorted(rows, key=key):
+        if len(out) >= SEND_GRID_MAX:
+            break
+        if r["id"] not in seen:
+            out.append(r)
+            seen.add(r["id"])
+    return out
+
+
+SEND_GIFT_MIN, SEND_GIFT_MAX = 80, 2500
+
+
+@app.route("/send")
+@app.route("/send/for/<occ>")
+def send_page(occ=None):
+    if occ is not None and occ not in SEND_OCCASIONS:
+        abort(404)
+    occ = occ or _send_occ(request.args.get("for"))
+    return render_template("send.html", occ=occ, occasions=SEND_OCCASIONS, items=send_items(get_db(), occ))
+
+
+def _send_address(f, lang):
+    """Address block lines from the cleaned form: name, street (+ apartment), city, phone."""
+    street = f["street"] + (", " + f["apt"] if f["apt"] else "")
+    lines = [f["recipient"], street, f["city"]]
+    if f["phone"]:
+        lines.append(tf("send_addr_phone", lang, phone=f["phone"]))
+    return lines
+
+
+@app.route("/send/<slug>", methods=["GET", "POST"])
+def send_item(slug):
+    db = get_db()
+    lang = current_lang()
+    item = _catalog_by_slug(db, slug)
+    if not item or not item["url"]:
+        abort(404)
+    occ = _send_occ(request.form.get("occasion") if request.method == "POST" else request.args.get("for"))
+    form, steps = {}, None
+    if request.method == "POST":
+        if _mem_rate_limited("send", limit=30, per=600):
+            abort(429)
+        if is_spam():
+            return redirect(url_for("send_item", slug=slug))
+        caps = dict(recipient=160, street=160, apt=80, city=80, phone=40, from_name=120, note=600)
+        form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
+        if all(form[k] for k in ("recipient", "street", "city", "from_name")):
+            lines = _send_address(form, lang)
+            note = form["note"] or _t("send_note_" + occ, lang)
+            if form["from_name"].lower() not in note.lower():
+                note += " — " + form["from_name"]
+            msg = tf("send_msg", lang, **{"from": form["from_name"], "item": pick(item, "name", lang)})
+            steps = dict(lines=lines, address="\n".join(lines), note=note, msg=msg,
+                         wa_url="https://wa.me/?text=" + quote(msg, safe=""))
+            track("send_steps")
+        else:
+            flash(_t("form_error", lang), "err")
+    return render_template("send_item.html", item=item, slug=catalog_slug(item), occ=occ, occasions=SEND_OCCASIONS,
+                           form=form, steps=steps, meta_desc=_send_item_meta(item, lang))
+
+
+def _send_item_meta(item, lang):
+    store = (item["store"] or "").strip() or _t("the_store", lang)
+    return tf("send_item_meta", lang, name=pick(item, "name", lang), store=store)[:200]
+
+
+@app.route("/send/<slug>/shown", methods=["POST"])
+def send_shown(slug):
+    """app.js fills the steps in the page itself; this beacon only bumps the `send_steps` counter
+    (no form data is sent)."""
+    if _mem_rate_limited("send_shown", limit=60, per=600):
+        abort(429)
+    item = _catalog_by_slug(get_db(), slug)
+    if not item or not item["url"]:
+        abort(404)
+    track("send_steps")
+    return "", 204
+
+
+# ---------------------------------------------------------------- "can't find it? ask us" (2026-12-05)
+@app.route("/request-product", methods=["POST"])
+def request_product():
+    if rate_limited("request_product", limit=5, per=600):
+        abort(429)
+    back = ob_security.safe_next(request.form.get("next")) or url_for("catalog_page")
+    if is_spam():
+        return redirect(back)
+    lang = current_lang()
+    text = (request.form.get("text") or "").strip()[:500]
+    if not text:
+        flash(_t("form_error", lang), "err")
+        return redirect(back)
+    link = (request.form.get("link") or "").strip()[:2000]
+    if link and not valid_http_url(link[:500]):
+        link = ""
+    email = (request.form.get("email") or "").strip()
+    db = get_db()
+    with ob_db.write_txn(db):
+        db.execute("INSERT INTO product_requests (text, link, email, lang) VALUES (?,?,?,?)",
+                   (text, link, email if ob_security.valid_email(email) else "", lang))
+    flash(_t("req_done", lang), "ok")
+    return redirect(back)
+
+
+@app.route("/admin/requests")
+@admin_required
+def admin_requests():
+    rows = get_db().execute("SELECT * FROM product_requests ORDER BY (status='new') DESC, id DESC LIMIT 300").fetchall()
+    return render_template("admin_requests.html", rows=rows)
+
+
+@app.route("/admin/requests/<int:req_id>/done", methods=["POST"])
+@admin_required
+def admin_request_done(req_id):
+    db = get_db()
+    with ob_db.write_txn(db):
+        db.execute("UPDATE product_requests SET status=CASE status WHEN 'done' THEN 'new' ELSE 'done' END WHERE id=?",
+                   (req_id,))
+    return redirect(url_for("admin_requests"))
+
+
+def deliver_from_line(reg):
+    """"Please time the delivery for 20 March 2027 or later — the couple is not in yet." while the couple's
+    optional `deliver_from` date (preferences_json) is still ahead; '' for no date or one that has passed.
+    Jinja global."""
+    try:
+        iso = ((_prefs(reg).get("deliver_from") or "")[:10])
+        if date.fromisoformat(iso) <= date.today():
+            return ""
+    except (ValueError, TypeError, KeyError, IndexError):
+        return ""
+    lang = current_lang()
+    shown = fmt_date(iso, lang)
+    heb = ob_hebcal.format_hebrew(iso, lang)
+    return tf("deliver_from_line", lang, date=shown + (" (%s)" % heb if heb else ""))
+
 
 
 # ---------------------------------------------------------------- comparison pages
@@ -2713,7 +2932,7 @@ def dashboard():
 
 # which room of the dashboard's floor plan each category's gifts live in
 ROOM_FOR_CATEGORY = {"kitchen": "kitchen", "appliances": "kitchen", "dining": "salon", "judaica": "salon",
-                     "bedding": "bedroom", "home": "entry"}
+                     "bedding": "bedroom", "home": "entry", "baby": "bedroom"}
 
 
 def room_of(category):
@@ -2910,7 +3129,7 @@ def registry_edit():
 
 
 PREFERENCE_FIELDS = ("bed_size", "colors", "apartment_size", "furnished",
-                     "arrival_date", "items_needed")
+                     "arrival_date", "items_needed", "deliver_from")
 VISIBILITY_VALUES = ("draft", "unlisted", "public")
 
 
@@ -3022,6 +3241,11 @@ def _save_registry(reg):
             prefs[pf] = val
         else:
             prefs.pop(pf, None)
+    try:  # "deliver gifts from" must be a real date, else it is dropped
+        if prefs.get("deliver_from"):
+            prefs["deliver_from"] = date.fromisoformat(prefs["deliver_from"][:10]).isoformat()
+    except ValueError:
+        prefs.pop("deliver_from", None)
     if "visibility" in f:
         prefs["visibility_reviewed_at"] = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
     if not reg and not title:  # first-time setup: the title can wait ("Our new home" until they change it)
@@ -3197,6 +3421,8 @@ STORE_NAMES = {
     "hazorfim.co.il": "Hazorfim",
     "homestyle.co.il": "Homestyle",
     "kdusha.co.il": "Kdusha",
+    "shilav.co.il": "Shilav",
+    "baby-star.co.il": "Baby Star",
 }
 _HEBREW_RE = re.compile(r"[֐-׿]")
 LOOKUP_LIMIT = 20          # pasted-link lookups per couple per LOOKUP_PER seconds
@@ -3610,7 +3836,9 @@ def registry_check():
     return render_template("list_check.html", reg=reg, check=list_check(get_db(), reg))
 
 
-STARTER_GROUPS_ORDER = ["first_week", "kitchen", "shabbos", "bedbath", "furniture", "appliances"]
+STARTER_GROUPS_ORDER = ["first_week", "kitchen", "shabbos", "bedbath", "furniture", "appliances", "baby"]
+# the baby pack is offered only to a baby / bris registry (first on its starter page), never on /setup-cost
+NON_SETUP_GROUPS = ("baby",)
 
 
 @app.route("/registry/items/starter", methods=["GET", "POST"])
@@ -3656,8 +3884,11 @@ def items_starter():
         flash(tf("starter_added", current_lang(), n=added), "ok")
         return redirect(url_for("items_manage") + "#mine")
     groups = starter_groups(db)
+    order = [g_ for g_ in STARTER_GROUPS_ORDER if g_ != "baby"]
+    if reg["event_type"] == "baby":
+        order.insert(0, "baby")
     return render_template("items_starter.html", reg=reg, groups=groups,
-                           group_order=STARTER_GROUPS_ORDER, have=have_catalog_ids)
+                           group_order=order, have=have_catalog_ids)
 
 
 def starter_groups(db):
@@ -3699,7 +3930,7 @@ def in_stock_stand_in(db, row):
 SETUP_PRESETS = {  # ?start=<key> -> starter groups ticked by default
     "minimum": ("first_week",),
     "home": ("first_week", "kitchen", "shabbos", "bedbath"),
-    "everything": tuple(STARTER_GROUPS_ORDER),
+    "everything": tuple(g_ for g_ in STARTER_GROUPS_ORDER if g_ not in NON_SETUP_GROUPS),
 }
 SETUP_DEFAULT_PRESET = "home"
 # Starter-picker options that are a second, pricier version of something already in the list (the
@@ -3717,7 +3948,7 @@ def setup_cost():
     if preset not in SETUP_PRESETS:
         preset = SETUP_DEFAULT_PRESET
     groups = {grp: [r for r in rows if r["seed_key"] not in SETUP_SKIP]
-              for grp, rows in starter_groups(db).items()}
+              for grp, rows in starter_groups(db).items() if grp not in NON_SETUP_GROUPS}
     checked_groups = SETUP_PRESETS[preset]
     group_totals = {g: sum(r["price_nis"] or 0 for r in rows) for g, rows in groups.items()}
     total = sum(group_totals[g] for g in checked_groups)
@@ -3727,7 +3958,8 @@ def setup_cost():
     appliances_guide = any(g["slug"] == "appliances-from-abroad-or-buy-in-israel" for g in ob_guides.GUIDES)
     est_rate, est_sym = _estimate_rate()
     return render_template(
-        "setup_cost.html", groups=groups, group_order=STARTER_GROUPS_ORDER, presets=SETUP_PRESETS,
+        "setup_cost.html", groups=groups, group_order=[g_ for g_ in STARTER_GROUPS_ORDER if g_ not in NON_SETUP_GROUPS],
+        presets=SETUP_PRESETS,
         preset=preset, checked_groups=checked_groups, group_totals=group_totals, total=total,
         n_items=n_items, last_checked=max(checked_dates) if checked_dates else "", bundles=bundles,
         appliances_guide=appliances_guide, est_rate=est_rate, est_sym=est_sym)
@@ -4930,6 +5162,7 @@ def admin_home():
         users=db.execute("SELECT COUNT(*) FROM users").fetchone()[0],
         claims=db.execute("SELECT COUNT(*) FROM claims").fetchone()[0],
         leads_new=db.execute("SELECT COUNT(*) FROM shana_requests WHERE status='new'").fetchone()[0],
+        requests_new=db.execute("SELECT COUNT(*) FROM product_requests WHERE status='new'").fetchone()[0],
         catalog=db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1").fetchone()[0],
         missing_store_link=db.execute(
             "SELECT COUNT(*) FROM catalog_items WHERE active=1 AND url=''").fetchone()[0],
@@ -5527,6 +5760,7 @@ INSIGHT_ENDPOINT_NAMES = {
     "gift_ideas": "Gift ideas", "catalog_item": "Item pages", "gift_category": "Category pages",
     "setup_cost": "Setup cost calculator", "list_quiz": "Build my list quiz",
     "compare_index": "Compare index", "compare_group": "Comparison pages",
+    "send_page": "Send a gift (landing)", "send_item": "Send a gift (item pages)",
 }
 
 
@@ -5695,7 +5929,8 @@ def insights_data(db, days=30, today=None):
     d["catalog"] = dict(
         active=n(""), with_link=n(" AND url!=''"), verified=n(" AND price_status='verified'"),
         stale=n(" AND " + STALE_PRICE_SQL), zero_clicks=n(" AND COALESCE(clicks,0)=0"),
-        hosts_without_rule=len(bare), price_check=ob_pricecheck.last_run_summary(db))
+        hosts_without_rule=len(bare), price_check=ob_pricecheck.last_run_summary(db),
+        requests_new=db.execute("SELECT COUNT(*) FROM product_requests WHERE status='new'").fetchone()[0])
 
     # 7. mail
     counts = ob_mail.outbox_counts(db)
@@ -5953,7 +6188,8 @@ def robots():
 def sitemap():
     pages = [ext_url(p) for p in
              ("index", "how", "find", "catalog_page", "sample", "shana", "about", "contact", "privacy", "terms",
-              "advertise", "guides", "gift_ideas", "setup_cost", "list_quiz")]
+              "advertise", "guides", "gift_ideas", "setup_cost", "list_quiz", "send_page")]
+    pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]
     pages += [ext_url("compare_index")] + [ext_url("compare_group", slug=s) for s in compare_groups(get_db())]

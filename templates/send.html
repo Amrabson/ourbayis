@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ t('send_title') }}{% endblock %}
+{% block meta_desc %}{{ t('send_meta') }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(items) }}{% endblock %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+<div class="home send-page">
+<section class="sheet-page catalog-head send-head">
+  <div class="sec-inner">
+    <h1 class="section-title catalog-title">{{ t('send_h1') }}</h1>
+    <p class="page-sub">{{ t('send_lead') }}</p>
+    <nav class="chip-row send-occ" aria-label="{{ t('send_occ_aria') }}">
+      {% for o in occasions %}<a class="chip {% if o == occ %}active{% endif %}" href="{{ url_for('send_page', occ=o) }}"{% if o == occ %} aria-current="page"{% endif %}>{{ t('send_occ_' ~ o) }}</a>{% endfor %}
+    </nav>
+  </div>
+</section>
+<div class="wrap section catalog-body">
+  <h2 class="item-h">{{ t('send_pick_h') }}</h2>
+  <p class="hint">{{ t('send_pick_sub') }}</p>
+  {% if items %}
+  <ul class="send-grid">
+    {% for c in items %}
+    <li class="hx-pcard send-card">
+      <div class="hx-pcard-img">
+        {% if c['image'] %}<img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        {% else %}<svg class="send-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>{% endif %}
+      </div>
+      <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
+      <a class="hx-pcard-name" href="{{ url_for('send_item', slug=c['seed_key'] or ('item-%d' % c['id']), **{'for': occ}) }}"><span class="bdi">{{ pick(c, 'name') }}</span></a>
+      <p class="hx-pcard-price">₪{{ '{:,}'.format(c['price_nis'] or 0) }}{% if c['store'] %} <span>{{ c['store'] }}</span>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-note">{{ t('send_empty') }}</p>
+  {% endif %}
+  <p class="send-more"><a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('send_see_catalog') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+  <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+</div>
+{% include "_request.html" %}
+</div>
+{% endblock %}

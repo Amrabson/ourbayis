@@ -135,6 +135,7 @@
           {% else %}
           <p>{{ t('guest_delivery_missing') }}</p>
           {% endif %}
+          {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
         </div>
       </li>
       <li>
@@ -163,6 +164,7 @@
       {% else %}
       <p>{{ t('guest_delivery_missing') }}</p>
       {% endif %}
+      {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
     </div>
     {% endif %}
     {% if item['url'] %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}

@@ -54,6 +54,7 @@ PAGES = {  # url -> output dir (relative)
     "/gift-ideas/500-1500": "gift-ideas/500-1500",
     "/gift-ideas/1500-plus": "gift-ideas/1500-plus",
     "/setup-cost": "setup-cost",
+    "/send": "send",
     "/build-my-list": "build-my-list",
 }
 # /catalog/<slug> item pages -> item/<slug>/ and /gifts/<slug> category pages -> gifts/<slug>/ are
@@ -80,6 +81,12 @@ def rewrite(html, out_dir, lang, go_map):
             return "item/" + path.rsplit("/", 1)[1] + "/"
         if path.startswith("/gifts/") and path.count("/") == 2:
             return "gifts/" + path.rsplit("/", 1)[1] + "/"
+        if path == "/send":
+            return "send/"
+        if path.startswith("/send/for/") and path.count("/") == 3:
+            return "send/for/" + path.rsplit("/", 1)[1] + "/"
+        if path.startswith("/send/") and path.count("/") == 2:
+            return "send/" + path.rsplit("/", 1)[1] + "/"
         if path == "/compare" or (path.startswith("/compare/") and path.count("/") == 2):
             return "compare/" + (path.rsplit("/", 1)[1] + "/" if path != "/compare" else "")
         if path == "/catalog":
@@ -155,7 +162,7 @@ def main():
     shutil.copytree(BASE / "static", out / "static", ignore=shutil.ignore_patterns("_preview_tmp"))
     (out / ".nojekyll").write_text("")
     (out / "demo.js").write_text(
-        "document.addEventListener('submit',function(e){e.preventDefault();"
+        "document.addEventListener('submit',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-send-form'))return;e.preventDefault();"
         "alert(document.documentElement.lang==='he'?'זו תצוגה סטטית — הטופס אינו פעיל.':"
         "'This is a static preview — forms are disabled.');},true);\n", encoding="utf-8")
     (out / "static" / "style.css").open("a", encoding="utf-8").write(
@@ -170,6 +177,8 @@ def main():
         go_map[f"/go/c/{cid}"] = url
     item_slugs = [seed_key or f"item-{cid}" for cid, seed_key in db.execute(
         "SELECT id, seed_key FROM catalog_items WHERE active=1 ORDER BY category, sort, id")]
+    send_slugs = [seed_key or f"item-{cid}" for cid, seed_key in db.execute(
+        "SELECT id, seed_key FROM catalog_items WHERE active=1 AND url != '' ORDER BY category, sort, id")]
     n_active = db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1").fetchone()[0]
     per_cat = dict(db.execute(
         "SELECT category, COUNT(*) FROM catalog_items WHERE active=1 GROUP BY category"))
@@ -191,6 +200,10 @@ def main():
         pages[f"/catalog/{_slug}"] = f"item/{_slug}"
     for _slug in A.GIFT_CATS:
         pages[f"/gifts/{_slug}"] = f"gifts/{_slug}"
+    for _occ in A.SEND_OCCASIONS:  # /send/for/<occasion>: the landing page per occasion (a query would not export)
+        pages[f"/send/for/{_occ}"] = f"send/for/{_occ}"
+    for _slug in send_slugs:
+        pages[f"/send/{_slug}"] = f"send/{_slug}"
     with A.app.app_context():
         _cmp = A.compare_groups(A.get_db())
     pages["/compare"] = "compare"

@@ -1,0 +1,20 @@
+{# "Can't find it? Ask us": a soft sky band with one small form. Posts to /request-product and comes back to this page. #}
+<section class="req-band" id="ask" aria-labelledby="req-h">
+  <div class="sec-inner req-inner">
+    <div class="req-text">
+      <h2 id="req-h" class="item-h">{{ t('req_h') }}</h2>
+      <p>{{ t('req_b') }}</p>
+    </div>
+    <form class="req-form" method="post" action="{{ url_for('request_product') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ request.path }}#ask">
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label>{{ t('req_label') }}<textarea name="text" rows="2" required maxlength="500" placeholder="{{ t('req_ph') }}"></textarea></label>
+      <div class="form-2col">
+        <label>{{ t('req_link') }}<input name="link" type="url" maxlength="2000" dir="ltr" autocomplete="off"></label>
+        <label>{{ t('req_email') }}<input name="email" type="email" maxlength="200" dir="ltr" autocomplete="email"></label>
+      </div>
+      <button class="btn btn-primary" type="submit">{{ t('req_submit') }}</button>
+    </form>
+  </div>
+</section>

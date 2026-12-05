@@ -376,6 +376,7 @@
       <a class="btn btn-accent btn-lg" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
       <a class="btn btn-ghost btn-lg" href="{{ url_for('sample') }}">{{ t('cta_sample') }}</a>
     </div>
+    <p class="hx-send-line"><a href="{{ url_for('send_page') }}">{{ t('send_home_link') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
   </div>
 </section>
 

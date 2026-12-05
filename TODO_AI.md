@@ -154,3 +154,8 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
 - [ ] Create the production admin with `manage.py create-admin` (strong password; there is no default account any more) (via
   the form at the bottom of `/admin`), and set `OB_SECRET_KEY` + `OB_SECURE_COOKIES=1` in prod.
 - [ ] Pick + buy a domain, follow DEPLOY_AI.md to deploy, add the custom domain.
+- [ ] Send a gift: no baby / bris products are in seed_catalog.json yet (another process is adding products), so the Baby & bris
+  page and /send/for/bris fall back to Judaica and the rest until they land. Add a `baby` starter_group to a few of them for the
+  baby registry's starter pack.
+- [ ] Send a gift: per-item `/send/<slug>` pages are in the static export but not the sitemap (thin content); add if wanted.
+- [ ] Product requests: nobody is emailed when one arrives (check /admin/requests or `manage.py insights`).

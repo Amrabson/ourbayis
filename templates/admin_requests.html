@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Product requests — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section admin">
+  <div class="admin-head">
+    <h1 class="section-title">Product requests</h1>
+    <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
+  </div>
+  {% if not rows %}<p class="empty-note">Nothing yet. Visitors can ask from /catalog, /send and the category pages.</p>{% endif %}
+  <table class="admin-table">
+    <thead><tr><th>when</th><th>what they are looking for</th><th>link</th><th>email</th><th>lang</th><th>status</th><th></th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r['created_at'][:16] }}</td>
+        <td dir="auto">{{ r['text'] }}</td>
+        <td>{% if r['link'] %}<a href="{{ r['link'] }}" rel="nofollow noopener noreferrer" target="_blank">{{ r['link'][:40] }}</a>{% endif %}</td>
+        <td>{{ r['email'] }}</td>
+        <td>{{ r['lang'] }}</td>
+        <td><span class="badge badge-{{ 'gold' if r['status'] == 'new' else 'plain' }}">{{ r['status'] }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('admin_request_done', req_id=r['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-ghost btn-sm" type="submit">{{ 'Mark new' if r['status'] == 'done' else 'Mark done' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

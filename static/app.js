@@ -319,6 +319,66 @@
     if (el && el.form) el.form.submit();
   });
 
+  // "Send a gift" (/send/<item>): the steps panel is filled in from the form, in this page only. Nothing is
+  // stored or sent (the address never reaches OurBayis); without JS the form posts and the server renders the same panel.
+  document.addEventListener("change", function (e) {
+    var sel = e.target.closest("#send-occasion");
+    if (!sel) return;
+    var field = document.getElementById("send-note-field");
+    if (!field) return;
+    var prev = field.getAttribute("data-auto-note") || "", cur = sel.options[sel.selectedIndex].getAttribute("data-note") || "";
+    var known = Array.prototype.map.call(sel.options, function (o) { return o.getAttribute("data-note") || ""; });
+    // swap the suggested note for the new occasion's, but never overwrite words the visitor typed
+    if (!field.value.trim() || field.value === prev || known.indexOf(field.value) !== -1) field.value = cur;
+    field.setAttribute("data-auto-note", cur);
+  });
+
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest ? e.target.closest("[data-send-form]") : null;
+    if (!form) return;
+    var panel = document.getElementById("send-steps");
+    if (!panel || !form.checkValidity()) return;  // no panel (or an invalid form): let the browser / server handle it
+    e.preventDefault();
+    var v = function (name) { var el = form.elements[name]; return el ? el.value.trim() : ""; };
+    var from = v("from_name");
+    var lines = [v("recipient"), v("street") + (v("apt") ? ", " + v("apt") : ""), v("city")];
+    if (v("phone")) lines.push((panel.getAttribute("data-phone-tpl") || "{phone}").replace("{phone}", function () { return v("phone"); }));
+    var sel = form.elements.occasion;
+    var note = v("note") || (sel ? sel.options[sel.selectedIndex].getAttribute("data-note") || "" : "");
+    if (from && note.toLowerCase().indexOf(from.toLowerCase()) === -1) note += " \u2014 " + from;
+    var msg = (panel.getAttribute("data-msg-tpl") || "")
+      .replace("{from}", function () { return from; }).replace("{item}", function () { return panel.getAttribute("data-item") || ""; });
+    var address = lines.join("\n");
+    function put(id, text) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+    }
+    put("send-address", address); put("send-note", note); put("send-msg", msg);
+    [["send-copy-address", address], ["send-copy-note", note], ["send-copy-msg", msg]].forEach(function (p) {
+      var b = document.getElementById(p[0]);
+      if (b) b.setAttribute("data-copy", p[1]);
+    });
+    var wa = document.getElementById("send-wa");
+    if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    // a counter beacon only: no form data leaves the page
+    var meta = document.querySelector('meta[name="csrf-token"]'), url = form.getAttribute("data-shown-url");
+    if (url && meta && meta.getAttribute("content") && window.fetch) {
+      var fd = new FormData();
+      fd.append("csrf_token", meta.getAttribute("content"));
+      fetch(url, { method: "POST", body: fd, credentials: "same-origin", keepalive: true }).catch(function () {});
+    }
+  });
+
+  // registry form: the chessed hint shows only while "Chessed / hachnasas kallah" is chosen
+  document.addEventListener("change", function (e) {
+    var sel = e.target.closest("select[name=event_type]");
+    var hint = document.getElementById("event-chessed-hint");
+    if (sel && hint) hint.hidden = sel.value !== "chessed";
+  });
+
   // data-confirm on the <form> itself (whole-form actions like /logout forms
   // don't need this, but a single-button "release this gift" form can use it)
   document.addEventListener("submit", function (e) {
@@ -327,7 +387,8 @@
       e.preventDefault();
       return;
     }
-    // prevent double submits
+    // prevent double submits (not for a form another handler already took over, like the /send steps)
+    if (e.defaultPrevented) return;
     var b = form.querySelector("button[type=submit]");
     if (b) setTimeout(function () { b.disabled = true; b.setAttribute("data-auto-disabled", ""); }, 0);
   });

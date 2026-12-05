@@ -355,6 +355,16 @@ the original as the starter, so flipping `availability` back restores it.
 Audience (owner, 2026-11-25): a chareidi registry — no televisions or similar media devices in the catalog, guides or
 comparison boxes. Universe (Nurlight) is the owner's preferred brand for Shabbos urns, kettles and plattas.
 
+## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
+`/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
+`SEND_CATS`, `send_items`), `send_item` (`/send/<slug>` GET + POST, the steps panel; fields never stored, never in a URL, rate
+limit in memory via `_mem_rate_limited`), `send_shown` (counter beacon). app.js fills the panel client-side
+(`[data-send-form]`, `#send-steps`, `data-copy` buttons) so the static export works; tools/export_static.py's demo.js lets
+that one form submit. `baby` is a normal category (`GIFT_CATS["baby-and-bris"]`); the `baby` starter group appears only for
+registries with `event_type='baby'` and is excluded from /setup-cost (`NON_SETUP_GROUPS`). `event_type='chessed'` has no
+special code beyond the label and hint. `product_requests` [m39] is filled by `/request-product` (`_request.html` band) and
+read at `/admin/requests`. `preferences_json.deliver_from` feeds the Jinja global `deliver_from_line(reg)`.
+
 ## Gift ideas by budget (2026-11-07)
 `/gift-ideas[/<slug>]` → `gift_ideas()`; `IDEAS_BANDS` maps URL slugs to `CATALOG_PRICE_BANDS` keys and
 `_band_items(db, key)` lists a band. Copy per band is `ideas_h_<key>` / `ideas_for_<key>` in i18n. Indexable
