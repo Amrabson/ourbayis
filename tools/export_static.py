@@ -98,6 +98,10 @@ def rewrite(html, out_dir, lang, go_map):
             return out
         if path.startswith("/guides/"):
             return "guides/" + path.rsplit("/", 1)[1] + "/"
+        if path == "/collections":
+            return "collections/"
+        if path.startswith("/collections/") and path.count("/") == 2:
+            return "collections/" + path.rsplit("/", 1)[1] + "/"
         if path.startswith("/r/") or path == "/sample":
             return "sample/"
         stripped = path.strip("/")
@@ -196,6 +200,10 @@ def main():
     import guides as _guides
     for _g in _guides.GUIDES:
         pages[f"/guides/{_g['slug']}"] = f"guides/{_g['slug']}"
+    pages["/collections"] = "collections"
+    import ob_collections as _oc
+    for _c in _oc.COLLECTIONS:
+        pages[f"/collections/{_c['slug']}"] = f"collections/{_c['slug']}"
     for _slug in item_slugs:
         pages[f"/catalog/{_slug}"] = f"item/{_slug}"
     for _slug in A.GIFT_CATS:

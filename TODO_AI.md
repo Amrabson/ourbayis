@@ -13,6 +13,7 @@ admin queues/CSV/outbox, draft/unlisted/public, canonical/hreflang/JSON-LD/og im
 parchment redesign, currency estimates with a rate note. 47 automated tests.
 
 ## Still open (code)
+- [ ] **Native Hebrew read of the collection texts** (ob_collections.py intros/meta, `coll_*`/`collections_*` strings), added 2026-12-08.
 - [x] **Homepage "Room by room" illustrations overflow into the text** (fixed 2026-10-30) (owner screenshot 2026-10-27,
   ~720px wide; also true at 1280). Cause: the v4 catalog rule `.gift-card .gift-ph.ill-box { height: auto;
   aspect-ratio: 16 / 9 }` (style.css "v4 pages", same specificity, later) beats `.home .room-grid .gift-ph`

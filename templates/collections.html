@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ t('collections_title') }} — {{ t('coll_title_suffix') }} | {{ brand }}{% endblock %}
+{% block meta_desc %}{{ t('collections_meta') }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(*preconnect) }}{% endblock %}
+{% block jsonld %}
+{%- set _root = ext_url('index')[:-1] -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": {{ t('nav_ideas') | tojson }},
+      "item": {{ (ext_url('gift_ideas') ~ ('?lang=he' if rtl else '')) | tojson }} },
+    { "@type": "ListItem", "position": 2, "name": {{ t('collections_title') | tojson }},
+      "item": {{ (ext_url('collections_index') ~ ('?lang=he' if rtl else '')) | tojson }} }
+  ]
+}
+</script>
+{% endblock %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+{% set tones = {'pesach-kitchen': 'sky', 'shabbos-table': 'peach', 'sukkos': 'sage', 'chanukah': 'sky', 'first-week': 'blush'} %}
+<div class="home ideas-page coll-index-page">
+  <header class="sec-inner ideas-head">
+    <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
+      <ol>
+        <li><a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a></li>
+        <li aria-current="page">{{ t('collections_title') }}</li>
+      </ol>
+    </nav>
+    <h1 class="ideas-title">{{ t('collections_title') }}</h1>
+    <p class="page-sub">{{ t('collections_sub') }}</p>
+  </header>
+
+  <div class="sec-inner coll-grid">
+    {% for card in cards %}
+    {% set c = card['c'] %}
+    <a class="coll-card coll-tone-{{ tones.get(c['slug'], 'peach') }}" href="{{ url_for('collection_page', slug=c['slug']) }}">
+      <span class="coll-card-pics" aria-hidden="true">
+        {% for p in card['pics'][:3] %}<span class="coll-pic"><img src="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>{% endfor %}
+        {% if not card['pics'] %}<svg class="ic ic-lg" aria-hidden="true"><use href="#{{ c['icon'] }}"/></svg>{% endif %}
+      </span>
+      {% if card['coming'] %}<span class="coll-tag">{{ t('coll_now' if card['occ']['started'] else 'coll_coming_up') }}</span>{% endif %}
+      <span class="coll-card-title">{{ gpick(c, 'title') }}</span>
+      <span class="coll-card-intro">{{ first_sentence(gpick(c, 'intro')) }}</span>
+      <span class="link-arrow">{{ tf('coll_count', n=card['n']) }} {{ arrow }}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="sec-inner ideas-ctas">
+    <div class="ideas-cta">
+      <h2>{{ t('ideas_cta_couple_h') }}</h2>
+      <p>{{ t('ideas_cta_couple_b') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
+    </div>
+    <div class="ideas-cta">
+      <h2>{{ t('ideas_cta_guest_h') }}</h2>
+      <p>{{ t('ideas_cta_guest_b') }}</p>
+      <a class="btn btn-ghost" href="{{ url_for('find') }}">{{ t('nav_find') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

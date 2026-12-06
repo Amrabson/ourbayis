@@ -374,6 +374,17 @@ registries with `event_type='baby'` and is excluded from /setup-cost (`NON_SETUP
 special code beyond the label and hint. `product_requests` [m39] is filled by `/request-product` (`_request.html` band) and
 read at `/admin/requests`. `preferences_json.deliver_from` feeds the Jinja global `deliver_from_line(reg)`.
 
+## Seasonal collections (2026-12-08)
+`ob_collections.py` holds the curated bilingual collections shown at `/collections` and `/collections/<slug>` (pesach-kitchen,
+shabbos-table, sukkos, chanukah, first-week). A collection's items come from `rules` (explicit `seed_keys` first in the
+given order, then lowercase `match` words found in name/name_he/seed_key, plus an optional `starter_group`), buyable ones
+before the rest, max 48. `season` = the Yom Tov's first day as `ob_hebcal` numbers it (1 Nisan ... 7 Tishrei, 9 Kislev) with
+weeks-before / days-after; `occurrence()` / `seasonal()` look at the Hebrew years around today (`ob_collections.today()` is
+the test seam). In season: tag on the index card, a homepage band (`season_bands()` in app.py, `.hx-season`) and a "Part of:"
+link on member product pages. Collection pages reuse `_cards.html`'s `gift_card` with `back='coll'`. Add a collection = one
+dict in COLLECTIONS (+ a tone in the two templates' `tones` maps if you want a colour); retire a product by marking it inactive
+(its key may stay in `keys`, missing/inactive keys are skipped).
+
 ## Gift ideas by budget (2026-11-07)
 `/gift-ideas[/<slug>]` → `gift_ideas()`; `IDEAS_BANDS` maps URL slugs to `CATALOG_PRICE_BANDS` keys and
 `_band_items(db, key)` lists a band. Copy per band is `ideas_h_<key>` / `ideas_for_<key>` in i18n. Indexable

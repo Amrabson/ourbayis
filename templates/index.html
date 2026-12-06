@@ -92,6 +92,25 @@
   </div>
 </section>
 
+{# ============ 2a. in season: the coming Yom Tov's collection (only when one is in season) ============ #}
+{% if season_bands %}
+{% from "_date.html" import simcha_date with context %}
+{% set _sb = season_bands[0] %}
+<section class="hx-season" aria-labelledby="hx-season-h">
+  <div class="hx-wrap hx-season-grid">
+    <div class="hx-season-text">
+      <p class="hx-season-date">{{ simcha_date(_sb['occ']['date'].isoformat()) }}</p>
+      <h2 class="hx-h2" id="hx-season-h">{{ tf('coll_now_title' if _sb['occ']['started'] else 'coll_coming_up_title', title=gpick(_sb['c'], 'title')) }}</h2>
+      <p>{{ t('coll_home_b') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('collection_page', slug=_sb['c']['slug']) }}">{{ t('coll_see') }}</a>
+    </div>
+    <ul class="hx-season-pics">
+      {% for p in _sb['pics'][:4] %}<li><a href="{{ item_url(p) }}" aria-label="{{ pick(p, 'name') }}"><img src="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"></a></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
 {# ============ 2b. a strip of promises, then the most-wanted carousel and the rooms ============ #}
 <div class="hx-strip"><div class="hx-wrap"><span>{{ t('trust1') }}</span><span>{{ t('trust2') }}</span><span>{{ t('trust3') }}</span></div></div>
 

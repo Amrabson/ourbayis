@@ -90,6 +90,7 @@
           <a class="btn btn-ghost btn-lg bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">{{ tf('item_view_at', store=item['store']) if item['store'] else t('view_store_page') }}</a>
           {% endif %}
         </div>
+        {% if part_of %}<p class="item-coll">{{ t('coll_part_of') }} <a class="link-arrow" href="{{ url_for('collection_page', slug=part_of['slug']) }}">{{ gpick(part_of, 'title') }}</a></p>{% endif %}
         {% if item['url'] %}<p class="item-send"><a class="link-arrow" href="{{ url_for('send_item', slug=slug) }}">{{ t('send_it_link') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
         <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
         {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_card with context %}
+{% from "_date.html" import simcha_date with context %}
+{% set _title = gpick(coll, 'title') %}
+{% block title %}{{ _title }} — {{ t('coll_title_suffix') }} | {{ brand }}{% endblock %}
+{% block meta_desc %}{{ gpick(coll, 'meta') }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(items) }}{% endblock %}
+{% block jsonld %}
+{%- set _self = ext_url('collection_page', slug=coll['slug']) ~ ('?lang=he' if rtl else '') -%}
+{%- set _root = ext_url('index')[:-1] -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": {{ t('nav_ideas') | tojson }},
+      "item": {{ (ext_url('gift_ideas') ~ ('?lang=he' if rtl else '')) | tojson }} },
+    { "@type": "ListItem", "position": 2, "name": {{ t('collections_title') | tojson }},
+      "item": {{ (ext_url('collections_index') ~ ('?lang=he' if rtl else '')) | tojson }} },
+    { "@type": "ListItem", "position": 3, "name": {{ _title | tojson }}, "item": {{ _self | tojson }} }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": {{ _title | tojson }},
+  "url": {{ _self | tojson }},
+  "numberOfItems": {{ items | length }},
+  "itemListElement": [
+    {%- for i in items %}
+    { "@type": "ListItem", "position": {{ loop.index }}, "name": {{ pick(i, 'name') | tojson }},
+      "url": {{ (_root ~ item_url(i) ~ ('?lang=he' if rtl else '')) | tojson }} }{{ ',' if not loop.last }}
+    {%- endfor %}
+  ]
+}
+</script>
+{% endblock %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+{% set tones = {'pesach-kitchen': 'sky', 'shabbos-table': 'peach', 'sukkos': 'sage', 'chanukah': 'sky', 'first-week': 'blush'} %}
+<div class="home ideas-page gift-cat-page coll-page">
+  <header class="coll-head coll-tone-{{ tones.get(coll['slug'], 'peach') }}">
+    <div class="sec-inner coll-head-in">
+      <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
+        <ol>
+          <li><a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a></li>
+          <li><a href="{{ url_for('collections_index') }}">{{ t('collections_title') }}</a></li>
+          <li aria-current="page">{{ _title }}</li>
+        </ol>
+      </nav>
+      <div class="coll-head-row">
+        <svg class="ic ic-lg coll-ic" aria-hidden="true"><use href="#{{ coll['icon'] }}"/></svg>
+        <div>
+          {% if occ %}<p class="coll-when"><span class="coll-tag">{{ t('coll_now' if occ['started'] else 'coll_coming_up') }}</span> {{ simcha_date(occ['date'].isoformat()) }}</p>{% endif %}
+          <h1 class="ideas-title">{{ _title }}</h1>
+          <p class="page-sub">{{ gpick(coll, 'intro') }}</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sec-inner ideas-body coll-body">
+    <h2 class="ideas-group-h" id="coll-items-h">{{ t('coll_items_h') }} <span class="list-count">{{ items | length }}</span></h2>
+    <div class="gift-grid" aria-labelledby="coll-items-h">
+      {% for item in items %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg, back='coll', back_args={'coll_slug': coll['slug']}) }}{% endfor %}
+    </div>
+    <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+    {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
+  </div>
+
+  <section class="sec-inner item-next" aria-labelledby="coll-next-h">
+    {% if cmp_groups %}
+    <h2 id="coll-cmp-h" class="item-h">{{ t('coll_compare_h') }}</h2>
+    <nav class="chip-row cat-links cat-compare" aria-labelledby="coll-cmp-h">
+      {% for s, n in cmp_groups %}<a class="chip" href="{{ compare_url(s) }}">{{ compare_name(s) }} <span class="list-count">{{ n }}</span></a>{% endfor %}
+    </nav>
+    {% endif %}
+    <h2 id="coll-next-h" class="item-h">{{ t('collections_title') }}</h2>
+    <nav class="chip-row cat-links" aria-label="{{ t('collections_title') }}">
+      {% for c in all_collections if c['slug'] != coll['slug'] %}<a class="chip" href="{{ url_for('collection_page', slug=c['slug']) }}">{{ gpick(c, 'title') }}</a>{% endfor %}
+    </nav>
+    <ul class="item-next-list">
+      <li><a class="link-arrow" href="{{ url_for('send_page') }}">{{ t('coll_send_link') }} <span aria-hidden="true">{{ arrow }}</span></a></li>
+    </ul>
+  </section>
+
+  {% include "_request.html" %}
+
+  <div class="sec-inner ideas-ctas">
+    <div class="ideas-cta">
+      <h2>{{ t('ideas_cta_couple_h') }}</h2>
+      <p>{{ t('ideas_cta_couple_b') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
+    </div>
+    <div class="ideas-cta">
+      <h2>{{ t('ideas_cta_guest_h') }}</h2>
+      <p>{{ t('ideas_cta_guest_b') }}</p>
+      <a class="btn btn-ghost" href="{{ url_for('find') }}">{{ t('nav_find') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

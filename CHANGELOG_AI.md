@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-08, round 2 (seasonal collections)
+- New `ob_collections.py` (bilingual data module, named so it does not shadow the stdlib `collections`): five
+  collections (pesach-kitchen, shabbos-table, sukkos, chanukah, first-week) with `rules` (explicit seed_keys shown first,
+  lowercase `match` words against name/name_he/seed_key, optional `starter_group`/`categories`) and an optional `season`
+  (Hebrew month/day of the Yom Tov's first day, weeks before, days after). `resolve()` = keys in order, then matches,
+  buyable (url + price + not unavailable) before the rest, max 48; `occurrence()`/`seasonal()` compute the window with
+  `ob_hebcal.from_hebrew` in the Hebrew years around today (`ob_collections.today()` is the seam tests patch).
+- Routes `GET /collections` (cards, in-season first with a "Coming up" tag) and `GET /collections/<slug>` (pastel head,
+  the same `gift_card` grid as /gifts/<slug> with `back=coll`, compare chips for option groups with 2+ items in the
+  collection, "Send one of these as a gift", request band; 404 for unknown). Canonical/hreflang, BreadcrumbList + ItemList
+  JSON-LD, sitemap (EN + `?lang=he`), `tools/export_static.py` exports both. `items_add` accepts `back=coll`.
+- Links in: /gift-ideas "Collections" row, footer, /guides line, a product page's "Part of:" link (only for an in-season
+  collection; membership via `belongs()` on the one row, no per-request collection loading). Homepage: a sage band after the
+  sign-up/find section with "Coming up: <title>", the Yom Tov's date (Gregorian + Hebrew) and up to 4 pictures, only while a
+  collection is in season (the static export bakes in the day it is built).
+- i18n: `nav_collections`, `collections_*`, `coll_*` (EN + HE). Tests: tests/test_collections.py.
+- Review fixes: while the Yom Tov is under way the band and tags say "Chanukah is here" / "Now" (`started` on the
+  season; it said "Coming up" during Chanukah itself). Drawing rule for Haggados and zemiros.
+- 8 more products (539 active): ArtScroll Family Haggadah and Simchon zemiros (Pomeranz), IKEA cutting boards and
+  3-piece knife sets (new groups cutting-board, knife-set). Dropped: a ₪15 Chanukah booklet and an ₪18 havdalah candle.
+  No sukkah tiers, basic menorah or Pesach-only kitchen items were in stock at a store that could be read.
+
 ## 2026-12-08 (price checker reads stock; product-feed importer)
 - `ob_linkinfo.lookup()`/`parse_html()` return `stock` ("in_stock" | "out_of_stock" | None) from JSON-LD offers or
   `product:availability`/`og:availability` meta (never from free text); all other keys unchanged.

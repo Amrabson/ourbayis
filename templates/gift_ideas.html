@@ -43,6 +43,13 @@
   </div>
   {% endif %}
 
+  <nav class="sec-inner ideas-cats ideas-colls" aria-labelledby="ideas-colls-h">
+    <h2 class="item-h" id="ideas-colls-h">{{ t('collections_title') }}</h2>
+    <div class="chip-row cat-links">
+      {% for c in all_collections %}<a class="chip" href="{{ url_for('collection_page', slug=c['slug']) }}">{{ gpick(c, 'title') }}</a>{% endfor %}
+    </div>
+  </nav>
+
   <nav class="sec-inner ideas-cats" aria-labelledby="ideas-cats-h">
     <h2 class="item-h" id="ideas-cats-h">{{ t('cat_by_kind_h') }}</h2>
     <div class="chip-row cat-links">

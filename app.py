@@ -33,6 +33,7 @@ from itsdangerous import BadSignature, URLSafeSerializer
 from markupsafe import Markup, escape
 
 import guides as ob_guides
+import ob_collections
 import i18n as i18n_mod
 import ob_affiliate
 import ob_db
@@ -176,7 +177,7 @@ def gzip_response(resp):
 PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "shana", "how", "about",
                          "find", "advertise", "privacy", "terms", "contact", "guides", "guide", "gift_ideas",
                          "catalog_item", "gift_category", "setup_cost", "list_quiz", "compare_index", "compare_group",
-                         "send_page", "send_item"}
+                         "send_page", "send_item", "collections_index", "collection_page"}
 
 
 @app.after_request
@@ -1020,6 +1021,7 @@ _ILLUSTRATION_RULES = (
     (("dish-soap dispenser", "oil bottle", "drinks dispenser", "מתקן סבון", "בקבוק שמן", "מתקן שתייה"), "glassware"),
     (("serving spoons", "כפות הגשה"), "cutlery"),
     (("storage ottoman", "shoe rack", "הדום אחסון", "מעמד נעליים"), "boxes"),
+    (("haggadah", "zemiros", "הגדה", "זמירות"), "books"),
 )
 
 
@@ -1177,6 +1179,8 @@ def inject_globals():
         ext_url=ext_url,
         estimate_note=lambda: estimate_note(lang),
         gpick=lambda obj, field: ob_guides.pick(obj, field, lang),
+        all_collections=ob_collections.COLLECTIONS,
+        first_sentence=ob_collections.first_sentence,
         guide_cta=guide_cta,
         gift_status=gift_status,
         illustration_for=illustration_for,
@@ -1365,7 +1369,7 @@ def index():
         brand_tiles.append({"brand": b["brand"], "n": b["n"], "item": pic})
     return render_template("index.html", bundles=bundles, rooms=rooms, hero_items=hero, hero_stores=stores,
                            ideas_bands=list(IDEAS_BANDS.items()), most_wanted=most_wanted, room_pics=room_pics,
-                           brand_tiles=brand_tiles, newest=newest)
+                           brand_tiles=brand_tiles, newest=newest, season_bands=season_bands(db))
 
 
 HERO_KEYS = ("shabbos-candlesticks", "shabbos-urn-universe-nr713-13l", "stand-mixer-kenwood-kmix-kmx753",
@@ -1536,6 +1540,68 @@ def guide(slug):
     others = [x for x in ob_guides.GUIDES if x["slug"] != slug][:3]
     cmp_cards = compare_cards(get_db(), ob_guides.GUIDE_COMPARE.get(slug, ()))
     return render_template("guide.html", guide=g, others=others, cmp_cards=cmp_cards)
+
+
+# ---------------------------------------------------------------- seasonal collections (2026-12-08)
+def _collection_card(db_rows, coll, occ=None):
+    """Index/homepage data for one collection: its items, count, up to `pics` store pictures (buyable first)."""
+    items = ob_collections.resolve(coll, db_rows)
+    pics = [r for r in items if r["image"]][:4]
+    return {"c": coll, "items": items, "n": len(items), "pics": pics, "occ": occ}
+
+
+def season_bands(db):
+    """Homepage "Coming up" data: one card per in-season collection (soonest Yom Tov first); [] when none."""
+    seas = ob_collections.seasonal()
+    if not seas:
+        return []
+    rows = ob_collections.active_rows(db)
+    out = []
+    for coll, occ in seas:
+        card = _collection_card(rows, coll, occ)
+        if len(card["pics"]) >= 1:
+            out.append(card)
+    return out
+
+
+@app.route("/collections")
+def collections_index():
+    db = get_db()
+    rows = ob_collections.active_rows(db)
+    today = ob_collections.today()
+    cards = []
+    for coll in ob_collections.COLLECTIONS:
+        occ = ob_collections.occurrence(coll, today)
+        card = _collection_card(rows, coll, occ)
+        card["coming"] = bool(occ and occ["in_season"])
+        cards.append(card)
+    cards.sort(key=lambda c: (not c["coming"], c["occ"]["date"] if c["coming"] else date.max))
+    preconnect = [c["pics"][:3] for c in cards]
+    return render_template("collections.html", cards=cards, preconnect=preconnect)
+
+
+@app.route("/collections/<slug>")
+def collection_page(slug):
+    coll = ob_collections.BY_SLUG.get(slug)
+    if not coll:
+        abort(404)
+    db = get_db()
+    items = ob_collections.collection_items(db, coll)
+    reg = user_registry()
+    have = set()
+    if reg:
+        have = {r["catalog_id"] for r in db.execute(
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+            (reg["id"],))}
+    present = {}
+    for r in items:
+        if r["option_group"]:
+            present[r["option_group"]] = present.get(r["option_group"], 0) + 1
+    groups = compare_groups(db)
+    cmp_groups = [(s, n) for s, n in present.items() if n >= 2 and s in groups]
+    occ = ob_collections.occurrence(coll)
+    return render_template("collection.html", coll=coll, items=items, have=have, has_reg=bool(reg),
+                           cmp_groups=cmp_groups, occ=occ if occ and occ["in_season"] else None)
 
 
 def guide_cta(g):
@@ -1750,8 +1816,9 @@ def catalog_item(slug):
         have = {r["catalog_id"] for r in db.execute(
             "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
             (reg["id"],))}
+    part_of = ob_collections.in_season_for_item(item)[:1]
     return render_template(
-        "catalog_item.html", item=item, slug=catalog_slug(item), cat=cat, band_key=band_key,
+        "catalog_item.html", part_of=part_of[0] if part_of else None, item=item, slug=catalog_slug(item), cat=cat, band_key=band_key,
         band_slug=band_slug, guide_obj=guide_obj, more=more, options=options, have=have, has_reg=bool(reg),
         meta_desc=_item_description(item, lang),
         offer_ok=(item["price_status"] == "verified" and bool(item["url"]) and price > 0))
@@ -3736,6 +3803,9 @@ def items_add():
             return redirect(url_for("compare_group", slug=grp))
     if request.args.get("back") == "cat" and request.args.get("cat_slug") in GIFT_CATS:
         return redirect(url_for("gift_category", cat_slug=request.args["cat_slug"])
+                        + (f"#c-{cat_id}" if cat_id else ""))
+    if request.args.get("back") == "coll" and request.args.get("coll_slug") in ob_collections.BY_SLUG:
+        return redirect(url_for("collection_page", slug=request.args["coll_slug"])
                         + (f"#c-{cat_id}" if cat_id else ""))
     if request.args.get("back") == "catalog":
         keep ={k: request.args.get(k) for k in ("cat", "q", "price", "kind", "sort", "tier", "page")
@@ -5799,6 +5869,7 @@ INSIGHT_ENDPOINT_NAMES = {
     "setup_cost": "Setup cost calculator", "list_quiz": "Build my list quiz",
     "compare_index": "Compare index", "compare_group": "Comparison pages",
     "send_page": "Send a gift (landing)", "send_item": "Send a gift (item pages)",
+    "collections_index": "Collections index", "collection_page": "Collection pages",
 }
 
 
@@ -6231,6 +6302,8 @@ def sitemap():
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]
     pages += [ext_url("compare_index")] + [ext_url("compare_group", slug=s) for s in compare_groups(get_db())]
+    pages += [ext_url("collections_index")] + [ext_url("collection_page", slug=c["slug"])
+                                               for c in ob_collections.COLLECTIONS]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in pages:
