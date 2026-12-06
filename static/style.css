@@ -3561,3 +3561,6 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
   .hx-season-grid { grid-template-columns: minmax(0, 1fr); }
   .coll-head-row { flex-direction: column; }
 }
+/* 2026-12-09: the collection picker has one list: let it use the full width, two cards per row on wide screens */
+.coll-pick-page .starter-lists { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .coll-pick-page .starter-group .starter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } }

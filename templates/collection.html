@@ -56,6 +56,7 @@
           {% if occ %}<p class="coll-when"><span class="coll-tag">{{ t('coll_now' if occ['started'] else 'coll_coming_up') }}</span> {{ simcha_date(occ['date'].isoformat()) }}</p>{% endif %}
           <h1 class="ideas-title">{{ _title }}</h1>
           <p class="page-sub">{{ gpick(coll, 'intro') }}</p>
+          <p class="coll-pick-cta"><a class="btn btn-gold" href="{{ url_for('collection_pick', slug=coll['slug']) }}">{{ t('coll_pick_cta') }}</a></p>
         </div>
       </div>
     </div>

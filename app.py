@@ -111,7 +111,7 @@ NO_STORE_ENDPOINTS = {
 NOINDEX_ENDPOINTS = {
     "dashboard", "dashboard_qr", "dashboard_print", "dashboard_shared",
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
-    "items_add", "items_starter", "item_edit", "guest_manage", "account",
+    "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
     "account_export", "account_delete", "admin_home", "admin_login",
     "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
 }
@@ -1022,6 +1022,7 @@ _ILLUSTRATION_RULES = (
     (("serving spoons", "כפות הגשה"), "cutlery"),
     (("storage ottoman", "shoe rack", "הדום אחסון", "מעמד נעליים"), "boxes"),
     (("haggadah", "zemiros", "הגדה", "זמירות"), "books"),
+    (("schach", "סכך"), "sukkah"),
 )
 
 
@@ -1602,6 +1603,82 @@ def collection_page(slug):
     occ = ob_collections.occurrence(coll)
     return render_template("collection.html", coll=coll, items=items, have=have, has_reg=bool(reg),
                            cmp_groups=cmp_groups, occ=occ if occ and occ["in_season"] else None)
+
+
+def _collection_pre_ticked(items, have):
+    """Catalog ids ticked by default on /collections/<slug>/pick. Buyable = url + price + not unavailable.
+    Per option_group: ONE buyable member (the "standard" tier if there is one, else the cheapest, ties
+    by id), and none when a member of that group is already on the registry. Ungrouped: every buyable
+    item. Items already on the registry and unavailable ones are never ticked."""
+    def buyable(r):
+        return bool(r["url"]) and bool(r["price_nis"]) and (r["availability"] or "") != "unavailable"
+    ticked, groups = set(), {}
+    for r in items:
+        if r["id"] in have:
+            if r["option_group"]:
+                groups.setdefault(r["option_group"], []).append(None)
+            continue
+        if r["option_group"]:
+            groups.setdefault(r["option_group"], []).append(r if buyable(r) else None)
+        elif buyable(r):
+            ticked.add(r["id"])
+    for members in groups.values():
+        cands = [m for m in members if m is not None]
+        if not cands:
+            continue
+        std = [m for m in cands if m["tier"] == "standard"]
+        ticked.add(min(std or cands, key=lambda m: (m["price_nis"], m["id"]))["id"])
+    return ticked
+
+
+@app.route("/collections/<slug>/pick", methods=["GET", "POST"])
+@login_required
+def collection_pick(slug):
+    """Add several gifts of a collection to the registry in one go (the starter picker's checklist and
+    POST rules: skip what is already on the registry, qty 1..99, then back to the registry items page)."""
+    coll = ob_collections.BY_SLUG.get(slug)
+    if not coll:
+        abort(404)
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    items = ob_collections.collection_items(db, coll)
+    have = {r["catalog_id"] for r in db.execute(
+        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL", (reg["id"],))}
+    if request.method == "POST":
+        offered = {r["id"] for r in items}  # only this collection's gifts can be added from here
+        added = 0
+        with ob_db.write_txn(db):
+            for key in list(request.form.keys()):
+                if not key.startswith("add_"):
+                    continue
+                try:
+                    cid = int(key[len("add_"):])
+                except ValueError:
+                    continue
+                if cid not in offered or cid in have:
+                    continue
+                c = db.execute("SELECT * FROM catalog_items WHERE id=? AND active=1", (cid,)).fetchone()
+                if not c:
+                    continue
+                try:
+                    qty = max(1, min(int(request.form.get(f"qty_{cid}", 1)), 99))
+                except ValueError:
+                    qty = 1
+                _insert_registry_item_from_catalog(db, reg["id"], c)
+                if qty > 1:
+                    db.execute("UPDATE registry_items SET qty_wanted=? WHERE registry_id=? AND catalog_id=?",
+                              (qty, reg["id"], cid))
+                have.add(cid)
+                added += 1
+            if added:
+                _maybe_track_first_gifts(db, reg["id"])
+        lang = current_lang()
+        flash(tf("coll_pick_added", lang, n=added, coll=ob_guides.pick(coll, "title", lang)), "ok")
+        return redirect(url_for("items_manage") + "#mine")
+    return render_template("collection_pick.html", coll=coll, items=items, have=have,
+                           ticked=_collection_pre_ticked(items, have))
 
 
 def guide_cta(g):

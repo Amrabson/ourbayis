@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_starter_card.html" import starter_card with context %}
+{% set _title = gpick(coll, 'title') %}
+{% block title %}{{ t('coll_pick_title') }}: {{ _title }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+<div class="home sheet-page starter-page coll-pick-page">
+  <div class="sec-inner">
+    <header class="starter-head">
+      <p class="kicker">{{ _title }}</p>
+      <h1 class="sheet-title">{{ t('coll_pick_title') }}</h1>
+      <p class="page-sub">{{ t('coll_pick_sub') }}</p>
+      <p class="hint">{{ t('coll_pick_note') }}</p>
+    </header>
+
+    <form method="post" action="{{ url_for('collection_pick', slug=coll['slug']) }}" id="starter-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="starter-lists">
+        <div class="starter-group sheet" data-group="collection">
+          <div class="starter-group-head">
+            <h2 class="sub-title">{{ _title }} <span class="list-count">{{ items | length }}</span></h2>
+            <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
+                    data-label-all="{{ t('starter_select_all') }}" data-label-none="{{ t('starter_clear_group') }}">{{ t('starter_select_all') }}</button>
+          </div>
+          <div class="starter-grid">
+            {% for c in items %}{{ starter_card(c, added=c['id'] in have, checked=c['id'] in ticked, note=(t('coll_pick_unavail') if (c['availability'] or '') == 'unavailable' else '')) }}{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="starter-bar">
+        <span class="starter-tally" id="starter-tally" aria-live="polite"
+              data-none="{{ t('starter_tally_none') }}" data-one="{{ t('starter_tally_one') }}" data-many="{{ t('starter_tally') }}"></span>
+        <button class="btn btn-gold btn-lg" type="submit">{{ t('starter_add_selected') }}</button>
+        <a class="link-arrow" href="{{ url_for('collection_page', slug=coll['slug']) }}">{{ t('coll_pick_back') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

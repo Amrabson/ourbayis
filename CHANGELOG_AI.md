@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-09 (add a whole collection to a registry)
+- New `GET/POST /collections/<slug>/pick` (`collection_pick`, login + registry required, noindex): a checklist of the
+  collection's gifts in the starter picker's look, with a sticky "N selected / Add selected / Back to the collection" bar.
+  The card markup was factored into the macro `templates/_starter_card.html` (now used by `items_starter.html` and the new
+  `collection_pick.html`); the existing `#starter-form` / `#starter-tally` JS in app.js is reused as is (no new JS).
+- Pre-tick rule (`_collection_pre_ticked`): buyable = url + price + not unavailable. Per `option_group` exactly ONE buyable
+  member is ticked (the "standard" tier if present, else the cheapest, ties by id), none if the group has no buyable member
+  or a member is already on the registry; ungrouped buyable items are ticked; unavailable items are never ticked; items
+  already on the registry show "Already on your registry" and are disabled.
+- POST follows the starter rules (skip items already on the registry, qty 1..99, `_maybe_track_first_gifts`) but only
+  accepts gifts that belong to that collection; flashes "Added N gifts from <collection>" and redirects to
+  `/registry/items#mine`. The button on `/collections/<slug>` goes through the normal login `next=` flow.
+- New strings `coll_pick_*` in T_EN and T_HE. Tests: `tests/test_collection_pick.py`.
+- Review: the picker's single list now uses the full width, two cards a row on wide screens (`.coll-pick-page`).
+- 7 more products (546 active), read in the browser: Home Center Hadar 3×3 m PE sukkah (basic; the existing Oxford
+  pop-up sukkah becomes standard of the new `sukkah` group), schach mats reed / wide reed / bamboo (new group `schach`;
+  the pages name a Badatz Agudas Yisrael hechsher, so the notes add "ask your rav"), a 10 m sukkah light string, a ₪60
+  silver-plated menorah (basic tier), Heichal three-tier Perspex matzah tray. Dropped: a ₪14 Chabad-edition Haggadah and
+  ₪18 Seder candles. No Pesach counter covers, basic oil menorah under ₪150 at a Judaica store, or Shabbos candle sets
+  were in stock. Drawing rule for schach.
+
 ## 2026-12-08, round 2 (seasonal collections)
 - New `ob_collections.py` (bilingual data module, named so it does not shadow the stdlib `collections`): five
   collections (pesach-kitchen, shabbos-table, sukkos, chanukah, first-week) with `rules` (explicit seed_keys shown first,
