@@ -175,6 +175,7 @@
         <a class="store-link" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
           <svg class="ic"><use href="#i-link"/></svg>
           {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} ↗</a>
+        {% set _conc = concierge_reg_url(reg, item) %}{% if _conc %}<p class="conc-reg-link"><a class="link-arrow" href="{{ _conc }}">{{ t('conc_reg_link') }}</a></p>{% endif %}
         {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
         {% endif %}
 

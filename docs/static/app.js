@@ -333,6 +333,25 @@
     field.setAttribute("data-auto-note", cur);
   });
 
+  // /concierge: the estimate under the summary follows the chosen currency
+  document.addEventListener("change", function (e) {
+    var sel = e.target.closest ? e.target.closest("#conc-cur") : null;
+    var est = document.getElementById("conc-est");
+    if (!sel || !est) return;
+    var v = sel.options[sel.selectedIndex].getAttribute("data-est") || "";
+    est.textContent = v ? (est.getAttribute("data-tpl") || "{amount}").replace("{amount}", function () { return v; }) : "";
+    est.hidden = !v;
+  });
+
+  // /send steps: the "have us order it" link follows the chosen occasion (the note it prefills)
+  document.addEventListener("change", function (e) {
+    var sel = e.target.closest ? e.target.closest("#send-occasion") : null;
+    var a = document.getElementById("conc-send-link");
+    if (!sel || !a) return;
+    var base = a.getAttribute("data-conc-base") || "";
+    a.setAttribute("href", sel.value && sel.value !== "any" ? base + (base.indexOf("?") < 0 ? "?" : "&") + "for=" + encodeURIComponent(sel.value) : base);
+  });
+
   document.addEventListener("submit", function (e) {
     var form = e.target.closest ? e.target.closest("[data-send-form]") : null;
     if (!form) return;

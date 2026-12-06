@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-07 (we'll order it for you: concierge requests)
+- Guests abroad (Israeli ID fields, Hebrew checkouts, foreign cards turned down) can ask the owner to order a catalog gift.
+  This is ONLY the request side: no payment on the site, no card fields; the owner emails a payment link by hand, then orders.
+  Spec: SPEC_CONCIERGE.md. Settings (read once at import): `OB_CONCIERGE` (default 1; 0 hides every button and 404s the
+  routes), `OB_CONCIERGE_FEE_PCT` (8), `OB_CONCIERGE_FEE_MIN` (35 shekels), `OB_CONCIERGE_TO` (default `OB_NOTIFY_EMAIL`).
+  fee = max(MIN, round(price * PCT / 100)), always computed server-side.
+- Migration 41 `concierge_requests` (status new/quoted/paid/ordered/delivered/cancelled, price + fee at request time,
+  guest, recipient address, note, currency, lang, admin_note, store_order_ref). Delivered/cancelled blank street, apt, city and
+  recipient phone. Privacy page: new "Orders we place for you" section (EN + HE).
+- Routes: `GET/POST /concierge/<slug>` (`?for=<occasion>`, `?reg=<registry slug>&ri=<registry item id>`), `GET /concierge/thanks`
+  (the request id lives in the session, so no personal data is ever in a URL), `/admin/concierge` (status chips),
+  `/admin/concierge/<id>` (+ `/status`, `/save`): the detail page shows the registry's delivery note, status buttons, order
+  reference, a note, and a copyable quote email in the request's language with a [PAYMENT LINK] placeholder.
+- Entry points: soft-sky box on /catalog/<slug>, a line under step 1 of the /send/<slug> steps panel (follows the chosen
+  occasion), a link under the store button in the registry gift dialog (catalog store items only; not custom links, funds or chip-in).
+- Registry reservation is shared, not copied: the claim INSERT in `claim_item` moved into `_insert_claim()`; the new
+  `_reserve_store_item()` (claim_item's registry-open / unit-left / chip-in checks + `_insert_claim`) is what the concierge form calls,
+  held 30 days instead of 14. Cancelling (guest, couple, or admin cancelling the request) goes through the new `_cancel_claim_row()`.
+  The couple gets the usual `mail_reserved_item` email; the guest gets the concierge confirmation instead of the /g/ link.
+- Emails: guest confirmation in their language, owner notification in English with the admin link (both through `send_mail`).
+- Counts: "Concierge (n)" on /admin, `concierge_new` in `insights_data()` / `manage.py insights`; funnel counters
+  `view:concierge_page` and `concierge_request`. tools/export_static.py sets OB_CONCIERGE=0 (the static demo has no server).
+- Tests: tests/test_concierge.py.
+
 ## 2026-12-09 (add a whole collection to a registry)
 - New `GET/POST /collections/<slug>/pick` (`collection_pick`, login + registry required, noindex): a checklist of the
   collection's gifts in the starter picker's look, with a sticky "N selected / Add selected / Back to the collection" bar.

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Concierge requests — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section admin">
+  <div class="admin-head">
+    <h1 class="section-title">Concierge requests</h1>
+    <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
+  </div>
+  <div class="chips" role="navigation" aria-label="Status">
+    <a class="chip {% if not status %}active{% endif %}" href="{{ url_for('admin_concierge') }}">All</a>
+    {% for s in statuses %}<a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('admin_concierge', status=s) }}">{{ s }} ({{ counts.get(s, 0) }})</a>{% endfor %}
+  </div>
+  {% if not rows %}<p class="empty-note">Nothing here yet.</p>{% endif %}
+  <table class="admin-table">
+    <thead><tr><th>when</th><th>item</th><th>price</th><th>fee</th><th>guest</th><th>pays in</th><th>goes to</th><th>status</th><th></th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r['created_at'][:16] }}</td>
+        <td>{% if r['item_name'] %}<a href="{{ url_for('catalog_item', slug=catalog_slug_of(r)) }}" dir="auto">{{ r['item_name'] }}</a>{% else %}(deleted){% endif %}</td>
+        <td>₪{{ '{:,}'.format(r['item_price_nis']) }}</td>
+        <td>₪{{ '{:,}'.format(r['fee_nis']) }}</td>
+        <td dir="auto">{{ r['guest_name'] }}<br>{{ r['guest_email'] }}{% if r['guest_country'] %}<br>{{ r['guest_country'] }}{% endif %}</td>
+        <td>{{ r['currency'] }}</td>
+        <td>{% if r['reg_slug'] %}<a href="{{ url_for('registry', slug=r['reg_slug']) }}">{{ r['couple'] or r['reg_slug'] }}</a>{% else %}{{ r['city'] or '—' }}{% endif %}</td>
+        <td><span class="badge badge-{{ 'gold' if r['status'] == 'new' else 'plain' }}">{{ r['status'] }}</span></td>
+        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -910,6 +910,40 @@ def _m040_price_checks_stock(db):
     _add_column(db, "price_checks", "stock TEXT")
 
 
+def _m041_concierge_requests(db):
+    """"We'll order it for you" (2026-12-07): a guest abroad asks the owner to order a catalog gift. The site takes
+    no payment; the owner emails a payment link by hand and moves `status` along. The recipient's address
+    columns are blanked when a request is delivered or cancelled."""
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS concierge_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      status TEXT NOT NULL DEFAULT 'new',
+      catalog_id INTEGER,
+      registry_id INTEGER,
+      claim_id INTEGER,
+      occasion TEXT NOT NULL DEFAULT '',
+      item_price_nis INTEGER NOT NULL DEFAULT 0,
+      fee_nis INTEGER NOT NULL DEFAULT 0,
+      guest_name TEXT NOT NULL DEFAULT '',
+      guest_email TEXT NOT NULL DEFAULT '',
+      guest_phone TEXT NOT NULL DEFAULT '',
+      guest_country TEXT NOT NULL DEFAULT '',
+      recipient_name TEXT NOT NULL DEFAULT '',
+      street TEXT NOT NULL DEFAULT '',
+      apt TEXT NOT NULL DEFAULT '',
+      city TEXT NOT NULL DEFAULT '',
+      recipient_phone TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      currency TEXT NOT NULL DEFAULT 'USD',
+      lang TEXT NOT NULL DEFAULT 'en',
+      admin_note TEXT NOT NULL DEFAULT '',
+      store_order_ref TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )""")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_status ON concierge_requests(status, id)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -951,6 +985,7 @@ MIGRATIONS = [
     _m038_price_checks,
     _m039_product_requests,
     _m040_price_checks_stock,
+    _m041_concierge_requests,
 ]
 
 

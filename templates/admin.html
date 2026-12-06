@@ -12,6 +12,7 @@
       <a class="btn btn-ghost" href="{{ url_for('admin_ads') }}">Ads</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_affiliates') }}">Affiliates</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_requests') }}">Requests{% if stats.requests_new %} ({{ stats.requests_new }}){% endif %}</a>
+      <a class="btn btn-ghost" href="{{ url_for('admin_concierge') }}">Concierge{% if stats.concierge_new %} ({{ stats.concierge_new }}){% endif %}</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_outbox') }}">Outbox</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_backup_download') }}">Backup .db</a>
       <form method="post" action="{{ url_for('admin_logout') }}" class="nav-logout-form">

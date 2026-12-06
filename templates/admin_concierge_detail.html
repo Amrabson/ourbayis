@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Concierge request #{{ row['id'] }} — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section admin">
+  <div class="admin-head">
+    <h1 class="section-title">Concierge request #{{ row['id'] }}</h1>
+    <a class="btn btn-ghost" href="{{ url_for('admin_concierge') }}">← All requests</a>
+  </div>
+  <p><span class="badge badge-{{ 'gold' if row['status'] == 'new' else 'plain' }}">{{ row['status'] }}</span>
+     created {{ row['created_at'][:16] }}, updated {{ row['updated_at'][:16] }}</p>
+  <table class="admin-table">
+    <tbody>
+      <tr><th>Item</th><td>{% if item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}</td></tr>
+      <tr><th>Price at request</th><td>₪{{ '{:,}'.format(row['item_price_nis']) }} + fee ₪{{ '{:,}'.format(row['fee_nis']) }} = ₪{{ '{:,}'.format(row['item_price_nis'] + row['fee_nis']) }}</td></tr>
+      <tr><th>Guest</th><td dir="auto">{{ row['guest_name'] }} &lt;{{ row['guest_email'] }}&gt;</td></tr>
+      <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}</td></tr>
+      <tr><th>Country</th><td>{{ row['guest_country'] or '—' }}</td></tr>
+      <tr><th>Payment link currency</th><td>{{ row['currency'] }}</td></tr>
+      <tr><th>Language</th><td>{{ row['lang'] }}</td></tr>
+      <tr><th>Occasion</th><td>{{ row['occasion'] or '—' }}</td></tr>
+      <tr><th>Gift note</th><td dir="auto">{{ row['note'] or '—' }}</td></tr>
+      {% if reg %}
+      <tr><th>Registry</th><td><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ reg['couple_names'] or reg['slug'] }}</a>
+        {% if claim %}(reservation: {{ claim['status'] }}){% endif %}</td></tr>
+      <tr><th>Registry delivery note</th><td dir="auto">{{ reg['delivery_note'] or reg['delivery_note_he'] or '— none given' }}</td></tr>
+      {% else %}
+      <tr><th>Deliver to</th><td dir="auto">{% if row['street'] or row['city'] %}{{ row['recipient_name'] }}<br>{{ row['street'] }}{% if row['apt'] %}, {{ row['apt'] }}{% endif %}<br>{{ row['city'] }}<br>{{ row['recipient_phone'] }}{% else %}{{ row['recipient_name'] }} (address deleted: the request is closed){% endif %}</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <h2 class="item-h">Move it along</h2>
+  <div class="dash-actions">
+    {% for s in statuses %}
+    <form method="post" action="{{ url_for('admin_concierge_status', req_id=row['id']) }}"{% if s in closed %} data-confirm="Mark as {{ s }}? The recipient's address is deleted when a request is {{ s }}."{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="status" value="{{ s }}">
+      <button class="btn {{ 'btn-primary' if s == row['status'] else 'btn-ghost' }} btn-sm" type="submit">{{ s }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  <p class="hint">Cancelling a request that came from a registry also frees that reservation.</p>
+
+  <form method="post" action="{{ url_for('admin_concierge_save', req_id=row['id']) }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Store order reference<input name="store_order_ref" maxlength="200" value="{{ row['store_order_ref'] }}"></label>
+    <label>Note to self<textarea name="admin_note" rows="4" maxlength="2000">{{ row['admin_note'] }}</textarea></label>
+    <button class="btn btn-primary" type="submit">Save</button>
+  </form>
+
+  <h2 class="item-h">Quote email ({{ row['lang'] }})</h2>
+  <p class="hint">Paste into your own email, replace [PAYMENT LINK] with the link from your registered business.</p>
+  <p><strong>Subject:</strong> <span dir="auto">{{ quote['subject'] }}</span></p>
+  <textarea readonly rows="14" class="conc-quote" dir="auto">{{ quote['body'] }}</textarea>
+  <p><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ quote['subject'] }}&#10;&#10;{{ quote['body'] }}" data-copied-label="Copied">Copy subject and text</button>
+     <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}">Open mail</a></p>
+</div>
+{% endblock %}

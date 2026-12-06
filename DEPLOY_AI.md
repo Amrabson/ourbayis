@@ -68,6 +68,15 @@ Gmail allows roughly 500 messages a day, plenty for launch. For mail from your o
 later (e.g. hello@ourbayis.com), a provider like Zoho Mail works the same way (host
 `smtp.zoho.com`, port 465) — check that your plan includes SMTP access; free tiers often do not.
 
+## 4c. "We'll order it for you" (concierge requests)
+Three optional settings in `instance/ob.env` (all have defaults): `OB_CONCIERGE=1` (set `0` to hide the buttons and switch the
+routes off), `OB_CONCIERGE_FEE_PCT=8`, `OB_CONCIERGE_FEE_MIN=35` (shekels), and optionally `OB_CONCIERGE_TO` (where new requests
+are mailed; defaults to `OB_NOTIFY_EMAIL`). The site only takes the request; the owner does the rest by hand:
+1. A request arrives by email and at `/admin/concierge` (status `new`).
+2. Open it, copy the quote email, paste it into your own mail, add the payment link from a registered business, send (status `quoted`).
+3. When the guest has paid, mark `paid`; then place the order at the store (put the order number in the reference box), mark `ordered`.
+4. When it arrives, mark `delivered` (this deletes the recipient's address). `cancelled` also frees a registry reservation.
+
 ## 5. Reload and check
 Click the big green **Reload** button, then open the app's `*.pythonanywhere.com` URL. Check the **Error log** and **Server log** links on the Web tab if anything 500s — importing `app.py` also runs migrations + catalog seed-sync, so the SQLite file, its schema, and its 117 catalog items get created automatically on first load; no manual DB step needed (but you do still need step 5b to create an admin).
 

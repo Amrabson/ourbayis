@@ -59,6 +59,7 @@
             <h3>{{ tf('send_s1_h', store=item['store']) if item['store'] else t('send_s1_h_nostore') }}</h3>
             <a class="btn btn-primary store-cta bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
               <svg class="ic"><use href="#i-link"/></svg> {{ tf('buy_at', store=item['store']) if item['store'] else t('buy_link') }} ↗</a>
+            {% if concierge_ok(item) %}<p class="conc-send-line"><a class="link-arrow" id="conc-send-link" href="{{ concierge_url(item, occ) }}" data-conc-base="{{ concierge_url(item) }}">{{ t('conc_send_line') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
           </div>
         </li>
         <li>

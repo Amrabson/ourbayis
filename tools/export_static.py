@@ -32,6 +32,7 @@ os.environ["OB_DB_PATH"] = str(TMP / "demo.db")
 os.environ["OB_SECRET_KEY"] = "static-export-only"
 os.environ["OB_RATES_DATE"] = os.environ.get("OB_RATES_DATE", "2026-09-01")
 os.environ.pop("OB_SMTP_HOST", None)
+os.environ["OB_CONCIERGE"] = "0"  # the request form needs the server: no buttons in the static demo
 
 import app as A  # noqa: E402
 

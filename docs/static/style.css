@@ -3564,5 +3564,23 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 /* 2026-12-09: the collection picker has one list: let it use the full width, two cards per row on wide screens */
 .coll-pick-page .starter-lists { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .coll-pick-page .starter-group .starter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } }
+/* 2026-12-07: "we'll order it for you" (concierge requests) */
+.conc-box { margin: 18px 0 0; padding: 18px 20px; border-radius: 20px; background: var(--sky); }
+.conc-box h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.conc-box p { margin: 0 0 8px; }
+.conc-box .btn { margin-top: 6px; }
+.conc-send-line, .conc-reg-link { margin: 10px 0 0; }
+.conc-page .send-form .item-h { margin: 22px 0 10px; }
+.conc-sum { margin: 20px 0; padding: 16px 20px; border-radius: 20px; background: var(--sky); }
+.conc-sum dl { margin: 0 0 8px; }
+.conc-sum dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.conc-sum dt, .conc-sum dd { margin: 0; }
+.conc-sum-total { border-top: 1px solid rgba(0, 0, 0, .15); font-weight: 700; }
+.conc-sum .conc-est[hidden] { display: none; }
+.conc-promise { margin: 8px 0 0; }
+.send-form label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.send-form label.check input { width: auto; margin-top: 4px; }
+.conc-thanks { max-width: 640px; }
+.conc-quote { width: 100%; font: inherit; }
 
 .demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;padding:8px 16px;letter-spacing:.2px}

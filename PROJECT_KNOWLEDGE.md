@@ -364,6 +364,18 @@ the original as the starter, so flipping `availability` back restores it.
 Audience (owner, 2026-11-25): a chareidi registry — no televisions or similar media devices in the catalog, guides or
 comparison boxes. Universe (Nurlight) is the owner's preferred brand for Shabbos urns, kettles and plattas.
 
+## We'll order it for you: concierge requests (2026-12-07)
+A guest abroad asks the owner to order a catalog gift (`/concierge/<slug>`, SPEC_CONCIERGE.md). The site takes NO payment: the
+request is a `concierge_requests` row [m41] plus two emails (guest confirmation in their language, owner notification in English
+to `OB_CONCIERGE_TO`, default `OB_NOTIFY_EMAIL`); the owner emails a payment link by hand, orders, and moves `status`
+(new/quoted/paid/ordered/delivered/cancelled) at `/admin/concierge`. Settings: `OB_CONCIERGE` (0 = off, routes 404),
+`OB_CONCIERGE_FEE_PCT` (8), `OB_CONCIERGE_FEE_MIN` (35 shekels); `concierge_fee()` is the only fee calculation and the form never
+trusts a posted fee. Eligible item = `concierge_ok(row)` (active, store url, price, not unavailable); Jinja globals
+`concierge_ok/fee/url/reg_url`. From a registry item the form takes `reg`+`ri`, asks no address, and reserves the item through
+`_reserve_store_item()` -> `_insert_claim()` (the same code `claim_item` uses; 30-day hold); admin cancelling the request calls
+`_cancel_claim_row()` to free it. Delivered/cancelled blank the recipient's street/apt/city/phone. The thanks page reads the id from
+`session["conc_done"]`, never from the URL.
+
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
 `SEND_CATS`, `send_items`), `send_item` (`/send/<slug>` GET + POST, the steps panel; fields never stored, never in a URL, rate

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media, price_line, gift_facts with context %}
+{% block title %}{{ tf('conc_title', name=pick(item, 'name')) }}{% endblock %}
+{% block meta_desc %}{{ meta_desc }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(item) }}{% endblock %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+{% set store = item['store'] or t('the_store') %}
+<article class="home item-page send-item-page conc-page">
+  <header class="sec-inner item-head">
+    <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
+      <ol>
+        <li><a href="{{ item_url(item) }}" dir="auto">{{ pick(item, 'name') }}</a></li>
+        <li aria-current="page">{{ t('conc_kicker') }}</li>
+      </ol>
+    </nav>
+
+    <div class="item-hero send-hero">
+      <div class="item-media">{{ gift_media(item, hero=True) }}
+        <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}</h1>
+        {{ price_line(item, 'item-price') }}
+        {{ gift_facts(item) }}
+        <p><a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+      </div>
+      <div class="item-main">
+        <p class="kicker">{{ t('conc_kicker') }}</p>
+        <form id="conc-form" class="send-form stack-form" method="post" action="{{ url_for('concierge_form', slug=slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" name="occasion" value="{{ occ }}">
+          {% if reg %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}">{% endif %}
+
+          <h2 class="item-h">{{ t('conc_about_h') }}</h2>
+          <label>{{ t('conc_f_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value="{{ form.get('guest_name', '') }}"></label>
+          <label>{{ t('conc_f_email') }} *<input name="guest_email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ form.get('guest_email', '') }}"></label>
+          <div class="form-2col">
+            <label>{{ t('conc_f_phone') }}<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value="{{ form.get('guest_phone', '') }}"></label>
+            <label>{{ t('conc_f_country') }}<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value="{{ form.get('guest_country', '') }}"></label>
+          </div>
+          <label>{{ t('conc_f_cur') }}
+            <select name="currency" id="conc-cur">
+              {% for c in currencies %}<option value="{{ c }}" data-est="{{ ests[c] }}" {% if c == cur0 %}selected{% endif %}>{{ c }}</option>{% endfor %}
+            </select>
+          </label>
+
+          <h2 class="item-h">{{ t('conc_where_h') }}</h2>
+          {% if reg %}
+          <p class="conc-dest">{{ tf('conc_reg_dest', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>
+          <p class="hint">{{ t('conc_reg_dest_hint') }}</p>
+          {% else %}
+          <label>{{ t('send_f_recipient') }} *<input name="recipient_name" required maxlength="160" autocomplete="off" dir="auto" value="{{ form.get('recipient_name', '') }}"></label>
+          <label>{{ t('send_f_street') }} *<input name="street" required maxlength="160" autocomplete="off" dir="auto" value="{{ form.get('street', '') }}"></label>
+          <div class="form-2col">
+            <label>{{ t('send_f_city') }} *<input name="city" required maxlength="80" autocomplete="off" dir="auto" value="{{ form.get('city', '') }}"></label>
+            <label>{{ t('send_f_apt') }}<input name="apt" maxlength="80" autocomplete="off" dir="auto" value="{{ form.get('apt', '') }}"></label>
+          </div>
+          <label>{{ t('send_f_phone') }}<input name="recipient_phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value="{{ form.get('recipient_phone', '') }}"></label>
+          {% endif %}
+          <label>{{ t('send_f_note') }}<textarea name="note" rows="3" maxlength="600" dir="auto">{{ note0 }}</textarea></label>
+
+          <section class="conc-sum" aria-labelledby="conc-sum-h">
+            <h2 class="item-h" id="conc-sum-h">{{ t('conc_sum_h') }}</h2>
+            <dl>
+              <div><dt>{{ t('conc_sum_item') }}</dt><dd class="bdi">₪{{ '{:,}'.format(price) }}</dd></div>
+              <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ '{:,}'.format(fee) }}</dd></div>
+              <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ '{:,}'.format(total) }}</dd></div>
+            </dl>
+            <p class="hint conc-est" id="conc-est" data-tpl="{{ t('conc_sum_est') }}"{% if not ests[cur0] %} hidden{% endif %}>{{ tf('conc_sum_est', amount=ests[cur0]) if ests[cur0] else '' }}</p>
+            <p class="conc-promise">{{ t('conc_promise') }}</p>
+            <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
+          </section>
+
+          <label class="check"><input type="checkbox" name="consent" value="1" required {% if form.get('consent') %}checked{% endif %}> <span>{{ t('conc_consent') }} *</span></label>
+          <button class="btn btn-primary btn-lg" type="submit">{{ t('conc_submit') }}</button>
+        </form>
+      </div>
+    </div>
+  </header>
+</article>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('conc_thanks_title') }}{% endblock %}
+{% block content %}
+<article class="home conc-page">
+  <section class="sec-inner conc-thanks">
+    <p class="kicker">{{ t('conc_kicker') }}</p>
+    <h1 class="section-title">{{ t('conc_thanks_h') }}</h1>
+    {% if item %}<p dir="auto"><strong>{{ pick(item, 'name') }}</strong> — ₪{{ '{:,}'.format(total) }}</p>{% endif %}
+    <p>{{ t('conc_thanks_b') }}</p>
+    <h2 class="item-h">{{ t('conc_next_h') }}</h2>
+    <ol class="gift-steps">
+      {% for n in (1, 2, 3) %}
+      <li><span class="gift-step-n" aria-hidden="true">{{ n }}</span><div class="gift-step-body"><p>{{ t('conc_next_' ~ n) }}</p></div></li>
+      {% endfor %}
+    </ol>
+    <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
+    <p>{% if item %}<a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% else %}<a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>{% endif %}</p>
+  </section>
+</article>
+{% endblock %}
