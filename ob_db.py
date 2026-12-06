@@ -904,6 +904,12 @@ def _m039_product_requests(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_product_requests_status ON product_requests(status, id)")
 
 
+def _m040_price_checks_stock(db):
+    """Price checker reads stock too (2026-12-08): the page's availability ('in_stock' |
+    'out_of_stock' | NULL = unknown) for each check row."""
+    _add_column(db, "price_checks", "stock TEXT")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -944,6 +950,7 @@ MIGRATIONS = [
     _m037_mail_body_html,
     _m038_price_checks,
     _m039_product_requests,
+    _m040_price_checks_stock,
 ]
 
 

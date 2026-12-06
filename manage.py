@@ -11,6 +11,8 @@ stats          -- print basic counts (no PII)
 seed-sync      -- adopt/insert catalog rows from seed_catalog.json by seed_key;
                   with --fields, explicitly overwrite those fields from the seed
                   (both default to a dry run printing a diff table; pass --apply to write)
+import-feed    -- read a store's product feed file (Google Merchant/Zap XML or CSV): update price+stock of
+                  matching catalog items (--apply, --write-seed), --candidates out.csv lists the rest
 check-prices   -- re-read store product pages, report price changes, --apply to write them
                   (never requests ksp/payngo/homecenter; --write-seed also edits seed_catalog.json)
 refresh-registry-links -- copy url/image/store/brand from catalog to registry_items
@@ -432,7 +434,7 @@ def cmd_check_prices(args):
           + f", {counts.get('skipped', 0) + sum(res['skipped'].values())} skipped"
           + (f"; {pics} with a different picture (never replaced)" if pics else ""))
     if args.apply:
-        ids = [r["check_id"] for r in rows if r["check_id"] and r["status"] in ("same", "changed")]
+        ids = [r["check_id"] for r in rows if r["check_id"] and r["status"] in pc.APPLICABLE]
         counts2, seed_pairs = pc.apply_rows(db, ids)
         print(f"Applied {counts2['applied']} (not applied: {sum(counts2.values()) - counts2['applied']}).")
         if args.write_seed:
@@ -440,7 +442,51 @@ def cmd_check_prices(args):
             done = pc.write_seed(seed_path, pc.merge_changes(seed_pairs))
             print(f"Seed file updated for {len(done)} item(s): {seed_path}")
     else:
-        print("Dry run: nothing changed except the price_checks log. Add --apply to write the prices.")
+        print("Dry run: nothing changed except the price_checks log. Add --apply to write the prices and stock changes.")
+    return 0
+
+
+def cmd_import_feed(args):
+    import ob_feed
+    import ob_pricecheck as pc
+    if args.write_seed and not args.apply:
+        print("--write-seed only works together with --apply.", file=sys.stderr)
+        return 2
+    try:
+        products = ob_feed.parse_feed(args.file)
+    except (OSError, ob_feed.FeedError) as e:
+        print(f"import-feed failed: {e}", file=sys.stderr)
+        return 1
+    db = _open()
+    store = pc.norm_host(args.store_host)
+    rows = ob_feed.match(db, products, store)
+    print(f"Feed: {len(products)} product(s); catalog items for {store}: {len(rows)}")
+    shown = [r for r in rows if r["status"] in ("changed", "out of stock", "back in stock", "mismatch", "no price")]
+    if shown:
+        print(f"{'item':<38} {'old':>6} {'new':>6} {'change':>8}  status")
+    for r in shown:
+        new = "-" if r["new"] is None else str(r["new"])
+        ch = "-" if r["pct"] is None else f"{r['pct']:+.1f}%"
+        print(f"{r['item']['name'][:37]:<38} {r['old']:>6} {new:>6} {ch:>8}  "
+              f"{r['status']}{' - ' + r['detail'] if r['detail'] else ''}")
+    counts = {}
+    for r in rows:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    print("\nSummary: " + ", ".join(f"{counts.get(s, 0)} {s}" for s in
+                                   ("same", "changed", "out of stock", "back in stock", "no price", "mismatch", ob_feed.NOT_IN_FEED)))
+    if args.apply:
+        counts2, seed_pairs = ob_feed.apply(db, rows, store)
+        print(f"Applied {counts2['applied']} (not applied: {sum(counts2.values()) - counts2['applied']}).")
+        if args.write_seed:
+            seed_path = Path(args.seed_file) if args.seed_file else BASE / "seed_catalog.json"
+            done = pc.write_seed(seed_path, pc.merge_changes(seed_pairs))
+            print(f"Seed file updated for {len(done)} item(s): {seed_path}")
+    else:
+        print("Dry run: nothing changed except the price_checks log. Add --apply to write the prices and stock changes.")
+    if args.candidates:
+        cands = ob_feed.candidates(products, db)
+        ob_feed.write_candidates_csv(args.candidates, cands)
+        print(f"Wrote {len(cands)} candidate product(s) not in the catalog to {args.candidates} (review by hand; nothing was added).")
     return 0
 
 
@@ -522,6 +568,17 @@ def main():
     sp.add_argument("--delay", type=float, default=3.0, help="seconds between requests to one host (min 2)")
     sp.add_argument("--seed-file", default="", help=argparse.SUPPRESS)
     sp.set_defaults(fn=cmd_check_prices)
+
+    sp = sub.add_parser("import-feed",
+                        help="read a store's Google Merchant/Zap product feed file (XML or CSV): update matching "
+                             "catalog items' price+stock (dry run unless --apply); never adds items")
+    sp.add_argument("file", help="the downloaded feed file")
+    sp.add_argument("--store-host", required=True, help="store host, e.g. www.vardinon.co.il")
+    sp.add_argument("--apply", action="store_true", help="write the prices and stock changes to the catalog")
+    sp.add_argument("--write-seed", action="store_true", help="with --apply: also edit seed_catalog.json")
+    sp.add_argument("--candidates", default="", help="write feed products not in the catalog to this CSV (for review)")
+    sp.add_argument("--seed-file", default="", help=argparse.SUPPRESS)
+    sp.set_defaults(fn=cmd_import_feed)
 
     sp = sub.add_parser("refresh-registry-links")
     sp.add_argument("--apply", action="store_true",

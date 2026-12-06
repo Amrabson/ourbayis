@@ -572,6 +572,43 @@ def _offer_price(o, cur=None, depth=0):
     return None
 
 
+_STOCK_IN = {"instock", "limitedavailability", "onlineonly", "instoreonly"}
+_STOCK_OUT = {"outofstock", "soldout", "discontinued"}
+
+
+def _stock_word(v):
+    """One availability value (schema.org URL or bare word, or a meta string) -> 'in_stock' |
+    'out_of_stock' | None. Never guesses: PreOrder, BackOrder and anything unknown are None."""
+    if not isinstance(v, str):
+        return None
+    w = v.strip().rsplit("/", 1)[-1].lower()
+    w = re.sub(r"[\s_\-]+", "", w)
+    if w in _STOCK_IN:
+        return "in_stock"
+    if w in _STOCK_OUT or w == "oos":
+        return "out_of_stock"
+    return None
+
+
+def _offer_stock(o, depth=0):
+    """Availability over a JSON-LD offers value; in_stock wins when several offers disagree."""
+    if depth > 6:
+        return None
+    vals = []
+    if isinstance(o, list):
+        vals = [_offer_stock(x, depth + 1) for x in o]
+    elif isinstance(o, dict):
+        if "availability" in o:
+            vals.append(_stock_word(o["availability"]))
+        if "offers" in o:
+            vals.append(_offer_stock(o["offers"], depth + 1))
+    if "in_stock" in vals:
+        return "in_stock"
+    if "out_of_stock" in vals:
+        return "out_of_stock"
+    return None
+
+
 def _json_image(v, base_url, depth=0):
     if depth > 4:
         return None
@@ -606,7 +643,7 @@ def _json_name(v, depth=0):
 def parse_html(html, base_url):
     """Extract product info from HTML. Pure; never raises on bad markup."""
     out = {"name": None, "price": None, "currency": None, "image": None,
-           "brand": None, "site_name": None, "canonical": None}
+           "brand": None, "site_name": None, "canonical": None, "stock": None}
     if not isinstance(html, str):
         return out
     base_url = base_url or ""
@@ -669,6 +706,19 @@ def parse_html(html, base_url):
             cur = _currency_code(ip_.get("pricecurrency"))
         out["price"], out["currency"] = price, cur
 
+    # stock: JSON-LD offers first, else the product:/og: availability meta tags
+    stock = None
+    for p in products:
+        stock = _offer_stock(p.get("offers"))
+        if stock:
+            break
+    if not stock:
+        for k in ("product:availability", "og:availability"):
+            stock = _stock_word(meta.get(k))
+            if stock:
+                break
+    out["stock"] = stock
+
     # image
     img = None
     for p in products:
@@ -711,7 +761,7 @@ def parse_html(html, base_url):
 def _result(ok=False, error=None, url="", host="", **kw):
     r = {"ok": ok, "error": error, "url": url, "host": host, "name": None,
          "price": None, "currency": None, "image": None, "brand": None,
-         "site_name": None}
+         "site_name": None, "stock": None}
     r.update(kw)
     return r
 
@@ -785,7 +835,7 @@ def lookup(url, *, timeout=6.0, resolver=None, opener=None):
                 pass
         res = _result(url=stored, host=_display_host(final),
                       **{k: info.get(k) for k in
-                         ("name", "price", "currency", "image", "brand", "site_name")})
+                         ("name", "price", "currency", "image", "brand", "site_name", "stock")})
         if res["name"]:
             res["ok"] = True
         else:

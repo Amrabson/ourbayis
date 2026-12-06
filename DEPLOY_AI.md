@@ -101,7 +101,7 @@ work from anywhere (manage.py finds the database and `instance/ob.env` next to i
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py backup
 
 # weekly: re-reads store pages that can be read (never ksp / payngo / homecenter), writes unchanged
-# and changed prices to the catalog; review the result at /admin/prices. Drop --apply for a report only.
+# and changed prices and out-of-stock / back-in-stock changes (availability) to the catalog; review the result at /admin/prices. Drop --apply for a report only.
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py check-prices --apply
 ```
 `manage.py check` is worth running after any deploy — it checks DB integrity, foreign keys, that at least one admin exists, and secret-key/cookie config sanity; exits 1 if anything's wrong (including email half set up). It also prints WARNING lines for settings that fail quietly: email off, `OB_BASE_URL` / `OB_NOTIFY_EMAIL` missing, failed emails in the outbox, stale exchange rates. Read them before going live.
@@ -133,6 +133,14 @@ work from anywhere (manage.py finds the database and `instance/ob.env` next to i
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py refresh-registry-links           # dry run
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py refresh-registry-links --apply
 ```
+### When a store sends a product feed
+Stores usually already produce a Google Merchant (Google Shopping / Zap) XML or CSV feed. Download it to your PC, upload it to the server (Files tab), then:
+```bash
+/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py import-feed ~/feed.xml --store-host www.store.co.il --candidates ~/store_candidates.csv   # dry run
+/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py import-feed ~/feed.xml --store-host www.store.co.il --apply --write-seed
+```
+It updates price + stock of every catalog item from that store (regular price, not sale price; results also appear on /admin/prices) and never adds items: open the candidates CSV in Excel, pick what you want, and add those by hand. It reads the file only, no network.
+
 The web app also runs `seed_sync()`/`bundle_sync()` automatically on every import (i.e. every
 `Reload`), so a `seed_catalog.json` edit that only *adds new items* (new `seed_key`s) needs no
 manual command at all — reload the web app and it's picked up. The `--fields`/`--apply` commands

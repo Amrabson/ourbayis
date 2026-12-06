@@ -27,7 +27,8 @@ DEFAULT_OLDER_THAN = 21
 DEFAULT_LIMIT = 60
 CUTOFF_FAILS = 2
 HARD_STOP_STATUSES = (429, 403, 999)
-STATUSES = ("same", "changed", "no price", "failed", "mismatch", "skipped")
+STATUSES = ("same", "changed", "out of stock", "back in stock", "no price", "failed", "mismatch", "skipped")
+APPLICABLE = ("same", "changed", "out of stock", "back in stock")   # rows the apply buttons can write
 
 _WORD_RE = re.compile(r"[0-9a-z֐-׿]+")
 _STOP = {"the", "and", "with", "for", "set", "pcs", "piece", "pieces", "pack", "size", "from",
@@ -83,8 +84,55 @@ def _img_key(u):
         return u or ""
 
 
+def _page_price(r):
+    """The page's price as whole shekels, or None when missing / not ILS / not positive."""
+    if r.get("price") is None:
+        return None
+    if (r.get("currency") or "ILS").upper() not in ("ILS", "NIS"):
+        return None
+    try:
+        new = int(round(float(r["price"])))
+    except (TypeError, ValueError):
+        return None
+    return new if new > 0 else None
+
+
+_PACK_RES = (
+    re.compile(r"\bset of (\d{1,3})\b"), re.compile(r"\((\d{1,3})\)"), re.compile(r"\bpack of (\d{1,3})\b"),
+    re.compile(r"\b(\d{1,3})[- ]?(?:pack|pcs|pieces|piece)\b"), re.compile(r"\bx\s?(\d{1,2})\b"),
+)
+
+
+def pack_count(item):
+    """How many pieces the catalog item is (from "set of 20", "(6)", "5-pack", "x2" in its name or model), else 1.
+    Store pages often price one piece of what the catalog lists as a set."""
+    keys = item.keys() if hasattr(item, "keys") else item
+    text = " ".join((item[k] or "") for k in ("name", "model") if k in keys).lower()
+    for rx in _PACK_RES:
+        m = rx.search(text)
+        if m and 1 < int(m.group(1)) <= 200:
+            return int(m.group(1))
+    return 1
+
+
+def per_set(item, page_price):
+    """(price for the whole catalog item, note). When the page price times the item's piece count lands within 2% of
+    the catalog price, or the page price is under half the catalog price while times the count is within 40% of it,
+    the page is pricing one piece: compare the set price instead."""
+    old = item["price_nis"] or 0
+    n = pack_count(item)
+    if page_price is None or n == 1 or not old:
+        return page_price, ""
+    total = page_price * n
+    if abs(total - old) <= max(2, round(old * 0.02)) or (page_price < old * 0.5 and abs(total - old) <= old * 0.4):
+        return total, "page price is for one piece (%d x %d)" % (n, page_price)
+    return page_price, ""
+
+
 def classify(item, r):
-    """(status, new_price_or_None, detail) for one catalog row and the lookup() result."""
+    """(status, new_price_or_None, detail) for one catalog row and the lookup() result.
+    Stock changes outrank price statuses: 'out of stock' (item not already unavailable, page says
+    out of stock) and 'back in stock' (item unavailable, page says in stock and shows a price)."""
     if not r or not r.get("ok"):
         return "failed", None, (r or {}).get("error") or "fetch_failed"
     notes = []
@@ -92,15 +140,25 @@ def classify(item, r):
         notes.append("picture differs")
     if not name_matches(item, r.get("name"), r.get("brand")):
         return "mismatch", None, "page shows a different product? (" + (r.get("name") or "")[:60] + ")"
+    stock = r.get("stock")
+    avail = (item["availability"] or "") if "availability" in item.keys() else ""
+    page_new, pack_note = per_set(item, _page_price(r))
+    old = item["price_nis"] or 0
+    if pack_note:
+        notes.insert(0, pack_note)
+    if stock == "out_of_stock" and avail != "unavailable":
+        return "out of stock", page_new, "; ".join(["page says out of stock"] + notes)
+    if stock == "in_stock" and avail == "unavailable" and page_new is not None:
+        pd = "price same" if page_new == old else "price %s -> %s" % (old, page_new)
+        return "back in stock", page_new, "; ".join(["page says in stock", pd] + notes)
     cur = (r.get("currency") or "ILS").upper()
     if r.get("price") is None:
         return "no price", None, "; ".join(["no price on page"] + notes)
     if cur not in ("ILS", "NIS"):
         return "no price", None, "; ".join(["currency %s, not compared" % cur] + notes)
-    new = int(round(float(r["price"])))
+    new = page_new if page_new is not None else int(round(float(r["price"])))
     if new <= 0:
         return "no price", None, "; ".join(["no price on page"] + notes)
-    old = item["price_nis"] or 0
     if new == old:
         return "same", new, "; ".join(notes)
     return "changed", new, "; ".join(notes)
@@ -187,24 +245,26 @@ def run(db, stores=None, older_than=DEFAULT_OLDER_THAN, limit=DEFAULT_LIMIT,
             elif fails >= CUTOFF_FAILS:
                 stopped = True
                 detail = (detail + "; host stopped").strip("; ")
-            rows.append(_row(it, host, status, new, detail))
+            stock = (r or {}).get("stock") if status not in ("failed", "mismatch") else None
+            rows.append(_row(it, host, status, new, detail, stock))
     with ob_db.write_txn(db):
         for row in rows:
             if row["status"] == "skipped":
                 continue          # never attempted: nothing to record
             cur = db.execute(
-                "INSERT INTO price_checks (run_at, item_id, host, old_minor, new_minor, status, applied, detail)"
-                " VALUES (?,?,?,?,?,?,0,?)",
+                "INSERT INTO price_checks (run_at, item_id, host, old_minor, new_minor, status, applied, detail, stock)"
+                " VALUES (?,?,?,?,?,?,0,?,?)",
                 (run_at, row["item"]["id"], row["host"], (row["old"] or 0) * 100,
-                 None if row["new"] is None else row["new"] * 100, row["status"], row["detail"]))
+                 None if row["new"] is None else row["new"] * 100, row["status"], row["detail"],
+                 row["stock"]))
             row["check_id"] = cur.lastrowid
     return {"rows": rows, "skipped": skipped, "delay": delay}
 
 
-def _row(item, host, status, new, detail):
+def _row(item, host, status, new, detail, stock=None):
     old = item["price_nis"] or 0
     return {"item": item, "host": host, "old": old, "new": new, "pct": pct(old, new),
-            "status": status, "detail": detail, "check_id": None}
+            "status": status, "detail": detail, "check_id": None, "stock": stock}
 
 
 # ------------------------------------------------------------------ applying
@@ -219,7 +279,7 @@ def apply_check(db, check_id, today=None):
     today = (today or date.today()).isoformat()
     with ob_db.write_txn(db):
         pc = db.execute("SELECT * FROM price_checks WHERE id=?", (check_id,)).fetchone()
-        if not pc or pc["status"] not in ("same", "changed"):
+        if not pc or pc["status"] not in APPLICABLE:
             return "not-applicable", {}
         if pc["applied"]:
             return "already", {}
@@ -227,8 +287,19 @@ def apply_check(db, check_id, today=None):
         item = db.execute("SELECT * FROM catalog_items WHERE id=?", (pc["item_id"],)).fetchone()
         if not item or latest != pc["id"] or (item["price_nis"] or 0) * 100 != (pc["old_minor"] or 0):
             return "stale", {}
+        host = norm_host(url_host(item["url"])) or pc["host"]
         if pc["status"] == "same":
             fields = {"price_checked_at": today, "price_status": "verified"}
+        elif pc["status"] == "out of stock":
+            fields = {"availability": "unavailable",
+                      "price_source": "%s page said out of stock %s (check-prices)" % (host, today)}
+        elif pc["status"] == "back in stock":
+            new = int(pc["new_minor"]) // 100
+            old = item["price_nis"] or 0
+            fields = {"availability": "in_stock", "price_nis": new, "price_checked_at": today,
+                      "price_status": "verified",
+                      "price_source": "%s page back in stock %s by check-prices%s"
+                                      % (host, today, "" if new == old else " (was ₪%s)" % old)}
         else:
             old = item["price_nis"] or 0
             fields = {"price_nis": int(pc["new_minor"]) // 100, "price_checked_at": today,
@@ -259,18 +330,21 @@ def latest_checks(db):
         " c.seed_key AS seed_key, c.active AS active FROM price_checks pc"
         " JOIN catalog_items c ON c.id = pc.item_id"
         " WHERE pc.id = (SELECT MAX(id) FROM price_checks p2 WHERE p2.item_id = pc.item_id)"
-        " ORDER BY CASE pc.status WHEN 'changed' THEN 0 WHEN 'mismatch' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END,"
+        " ORDER BY CASE pc.status WHEN 'changed' THEN 0 WHEN 'out of stock' THEN 1 WHEN 'back in stock' THEN 1"
+        " WHEN 'mismatch' THEN 2 WHEN 'failed' THEN 3 ELSE 4 END,"
         " c.name").fetchall()
 
 
 def last_run_summary(db):
-    """{'run_at','changed','failed'} for the most recent run, or None."""
+    """{'run_at','changed','failed','out_of_stock','back_in_stock'} for the most recent run, or None."""
     last = db.execute("SELECT MAX(run_at) FROM price_checks").fetchone()[0]
     if not last:
         return None
     q = "SELECT COUNT(*) FROM price_checks WHERE run_at=? AND status=?"
     return {"run_at": last, "changed": db.execute(q, (last, "changed")).fetchone()[0],
-            "failed": db.execute(q, (last, "failed")).fetchone()[0]}
+            "failed": db.execute(q, (last, "failed")).fetchone()[0],
+            "out_of_stock": db.execute(q, (last, "out of stock")).fetchone()[0],
+            "back_in_stock": db.execute(q, (last, "back in stock")).fetchone()[0]}
 
 
 # ------------------------------------------------------------------ seed file

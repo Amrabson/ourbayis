@@ -6003,7 +6003,7 @@ def admin_prices():
         read_hosts=sorted(h for h in hosts if h not in ob_pricecheck.NO_FETCH_HOSTS),
         skipped_hosts=sorted(h for h in hosts if h in ob_pricecheck.NO_FETCH_HOSTS),
         no_fetch_why=ob_pricecheck.NO_FETCH_WHY,
-        n_unchanged=sum(1 for r in rows if r["status"] in ("same", "changed") and not r["applied"]),
+        n_unchanged=sum(1 for r in rows if r["status"] in ob_pricecheck.APPLICABLE and not r["applied"]),
         today=datetime.now(timezone.utc).date().isoformat())
 
 
@@ -6028,7 +6028,7 @@ def admin_prices_apply(check_id):
 def admin_prices_apply_all():
     db = get_db()
     ids = [r["id"] for r in ob_pricecheck.latest_checks(db)
-           if r["status"] in ("same", "changed") and not r["applied"]]
+           if r["status"] in ob_pricecheck.APPLICABLE and not r["applied"]]
     counts, _ = ob_pricecheck.apply_rows(db, ids)
     _prices_flash(counts)
     return redirect(url_for("admin_prices"))

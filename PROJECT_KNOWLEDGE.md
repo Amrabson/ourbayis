@@ -311,6 +311,15 @@ from the homepage components wrap in `<div class="home">` (shana.html, how.html)
 - `ob_linkinfo.lookup(url)` is the only place the server fetches a user-supplied URL — keep all such fetching
   there (SSRF rules in its docstring). `items_lookup` → `link_prefill()` → `session["link_prefill"]` → the custom
   form in items.html. Custom items can now carry an `image` (https only).
+- **Price checker reads stock too (2026-12-08, migration 40 `price_checks.stock`).** `lookup()` returns `stock`
+  (`in_stock`/`out_of_stock`/None) from JSON-LD offers `availability` (in_stock wins across offers; PreOrder/BackOrder/unknown
+  = None) else `product:availability`/`og:availability` meta; never guessed from free text. `ob_pricecheck.classify` adds
+  statuses `out of stock` (item not already `unavailable`, page out of stock; checked before price, since such pages often
+  have none) and `back in stock` (item `unavailable`, page in stock with an ILS price); mismatch/failed never touch stock.
+  `APPLICABLE` = same/changed/out of stock/back in stock: applying sets `availability` (`unavailable` + a dated
+  `price_source` note, price untouched / `in_stock` + page price, verified) and the same fields go to `seed_catalog.json`
+- **Product-feed importer (2026-12-08):** `ob_feed.py` reads a store's Google Merchant / Zap product feed that the owner downloaded (RSS 2.0 or Atom XML with the `g:` namespace, or CSV/TSV with those field names; local files only, no network, files with DOCTYPE/ENTITY refused, 200 MB cap). `manage.py import-feed <file> --store-host <host> [--apply] [--write-seed] [--candidates out.csv]` matches every active catalog item on that host to a feed product by normalised URL (host without www, path without trailing slash, no query/fragment; a unique numeric id in both URLs as fallback) and classifies with ob_pricecheck's own statuses/rules (same/changed/out of stock/back in stock/no price/mismatch; extra status "not in feed", not logged). Regular price is used (a sale price is only named in `price_source`: "product feed from <store>, <date>"). Runs are logged in `price_checks`, so /admin/prices shows and applies them; apply = `ob_pricecheck.apply_check`. `--candidates` writes feed products not in the catalog (minus TVs, tablets, consoles, smart speakers, radios, monitors and safe/safety/secure/בטיחות titles) to a UTF-8-BOM CSV for the owner to pick from; the importer NEVER adds catalog items.
+  via `--apply --write-seed`. NO_FETCH_HOSTS (ksp, payngo, homecenter) are still never read.
 
 ## Setup cost, category pages, funds (2026-11-12)
 - `/setup-cost` → `setup_cost` / `setup_cost_start`; items come from `starter_groups(db)` minus `SETUP_SKIP`; the

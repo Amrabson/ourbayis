@@ -511,7 +511,7 @@ def test_canonical_returned():
 def test_malformed_html_does_not_raise(html):
     out = parse_html(html, BASE)
     assert set(out) == {"name", "price", "currency", "image", "brand",
-                        "site_name", "canonical"}
+                        "site_name", "canonical", "stock"}
 
 
 def test_unquoted_attrs():

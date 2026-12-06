@@ -100,9 +100,11 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
 - [ ] **Sample registry title/names** ("Our new bayis in Yerushalayim" / "Chana & Moshe" since 2026-11-07) — change
   in i18n `sample_reg_*` if you prefer different wording; keep the "Sample registry" flag.
 
+- [ ] **Ask each store for its Google Merchant / Zap feed URL** (KSP via its affiliate team), download it and run `manage.py import-feed` (DEPLOY_AI.md, "When a store sends a product feed") - keeps price + stock current without page-reading and works for the NO_FETCH stores.
+
 ## Owner launch checklist (do these before going live)
 - [ ] **Re-check prices weekly/monthly.** Non-KSP stores: `python manage.py check-prices` (dry run), then
-  `--apply` or apply from `/admin/prices` (2026-11-17; schedule weekly, DEPLOY_AI.md). **2026-11-24 groups:** `frying-pan` has three options since 2026-12-01 (IKEA, Lock & Lock, WMF Durado at Cookshop);
+  `--apply` or apply from `/admin/prices` (2026-11-17; schedule weekly, DEPLOY_AI.md; since 2026-12-08 it also keeps `availability` current: "out of stock" / "back in stock" rows). **2026-11-24 groups:** `frying-pan` has three options since 2026-12-01 (IKEA, Lock & Lock, WMF Durado at Cookshop);
   **link-less items (2026-12-01):** placemats & napkins, bathrobe set (the seder plate, challah knife and sponja squeegee got links 2026-12-01; the frying-pan group has its premium WMF pan); chumashim -> the `chumash` group 2026-11-30 (ArtScroll + Oz Vehadar; siddurim
   still not in the catalog). **Redesign follow-ups (2026-11-30):** share cards redrawn and the signed-in dashboard / items / starter
   pages checked (round 2). Still open: the floor-plan drawing on the dashboard and registry pages keeps its

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08 (price checker reads stock; product-feed importer)
+- `ob_linkinfo.lookup()`/`parse_html()` return `stock` ("in_stock" | "out_of_stock" | None) from JSON-LD offers or
+  `product:availability`/`og:availability` meta (never from free text); all other keys unchanged.
+- Migration 40 adds `price_checks.stock`. `ob_pricecheck`: new statuses "out of stock" and "back in stock", `APPLICABLE`
+  tuple used by `manage.py check-prices --apply`, /admin/prices (filters, Apply, Apply all, last-run line) and
+  `last_run_summary`. Applying sets `catalog_items.availability` (and the seed with `--write-seed`). Politeness rules and
+  NO_FETCH_HOSTS unchanged. Tests: tests/test_stock_check.py; test_linkinfo's parse_html key-set assertion gained "stock".
+- New `ob_feed.py` + `manage.py import-feed <file> --store-host H [--apply] [--write-seed] [--candidates out.csv]`: parses a downloaded Google Merchant/Zap feed (RSS/Atom XML with `g:` fields, or CSV/TSV with or without `g:`), matches catalog items on that host by normalised URL (+ unique numeric id fallback), classifies with ob_pricecheck's statuses (plus "not in feed"), logs matched rows to `price_checks` (visible/applicable on /admin/prices), applies via `apply_check` with price_source "product feed from <store>, <date>" (sale price named, regular price stored), `--write-seed` reuses ob_pricecheck's CRLF-safe seed writer. `--candidates` lists feed products not in the catalog minus a skip list (TV/tablet/console/smart speaker/radio/monitor, safe/safety/secure/בטיחות) as a BOM CSV; never adds items. No network, DOCTYPE/ENTITY refused, 200 MB cap. Tests: tests/test_feed_import.py.
+- Sets priced per piece: `ob_pricecheck.pack_count()` reads "set of 20", "(6)", "5-pack", "x2" from the item name/model
+  and `per_set()` compares the page price times that count when it fits (within 2%, or under half the catalog price and
+  within 40% once multiplied). Found on the first real run: Heichal prices one bentcher (₪8), one mezuzah case (₪25),
+  one guest kiddush cup (₪17), so "Bentchers — set of 20" at ₪160 had shown as a 95% drop.
+- First real run with stock reading (heichal.co.il, vardinon.co.il, judaicawebstore.com; 24 pages): 14 prices confirmed,
+  Vardinon quilted mattress protector ₪164 -> ₪205, applied with --write-seed. Judaica WebStore shows USD: not compared.
+  Why not a full "live mirror": no store here offers a public product feed (research in the local AFFILIATE_PROGRAMS.md);
+  KSP, Home Center and payngo block reading, so they stay manual / browser. The importer is ready for any feed a store sends.
+
 ## 2026-12-07 (occasion pages with their own titles, homepage "Sending one gift?" band, 13 more products)
 - /send/for/<occ> (bris, girl, bar, wedding, home, chessed) each get their own <title>, meta description, h1 and lead
   (`send_title_<occ>` / `send_meta_<occ>` / `send_h1_<occ>` / `send_lead_<occ>`, EN+HE; the view passes `sfx`), and a
