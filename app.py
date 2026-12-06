@@ -1014,6 +1014,12 @@ _ILLUSTRATION_RULES = (
     (("mishnayos", "rambam", "ein yaakov", "midrash", "tanach", "משניות", "רמב״ם", "עין יעקב", "מדרש", "תנ״ך"), "books"),
     (("besamim", "בשמים"), "havdalah"),
     (("candle tray", "מגש נרות"), "candlesticks"),
+    # 2026-12-07 batch
+    (("meat grinder", "egg cooker", "ice cream maker", "humidifier", "מטחנת בשר", "מכשיר לבישול ביצים", "מכונת גלידה", "מכשיר אדים"), "blender"),
+    (("steam floor cleaner", "dustpan", "מנקה קיטור", "יעה"), "cleaning"),
+    (("dish-soap dispenser", "oil bottle", "drinks dispenser", "מתקן סבון", "בקבוק שמן", "מתקן שתייה"), "glassware"),
+    (("serving spoons", "כפות הגשה"), "cutlery"),
+    (("storage ottoman", "shoe rack", "הדום אחסון", "מעמד נעליים"), "boxes"),
 )
 
 
@@ -1335,6 +1341,15 @@ def index():
     most_wanted = db.execute(
         "SELECT * FROM catalog_items WHERE " + buyable +
         " ORDER BY featured DESC, (COALESCE(starter_group, '') != '') DESC, sort LIMIT 12").fetchall()
+    # "New in the catalog": the 120 newest buyable items, taken in turn from each category so one store's batch
+    # doesn't fill the row (2026-12-07)
+    newest, by_cat = [], {}
+    for r in db.execute("SELECT * FROM catalog_items WHERE " + buyable + " ORDER BY id DESC LIMIT 120"):
+        by_cat.setdefault(r["category"], []).append(r)
+    while any(by_cat.values()) and len(newest) < 12:
+        for c in list(by_cat):
+            if by_cat[c] and len(newest) < 12:
+                newest.append(by_cat[c].pop(0))
     room_pics = {}
     for r in rooms:
         row = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND category=?"
@@ -1350,7 +1365,7 @@ def index():
         brand_tiles.append({"brand": b["brand"], "n": b["n"], "item": pic})
     return render_template("index.html", bundles=bundles, rooms=rooms, hero_items=hero, hero_stores=stores,
                            ideas_bands=list(IDEAS_BANDS.items()), most_wanted=most_wanted, room_pics=room_pics,
-                           brand_tiles=brand_tiles)
+                           brand_tiles=brand_tiles, newest=newest)
 
 
 HERO_KEYS = ("shabbos-candlesticks", "shabbos-urn-universe-nr713-13l", "stand-mixer-kenwood-kmix-kmx753",
@@ -2114,6 +2129,7 @@ CATALOG_SORTS = {
     "price_asc": "price_nis, sort",
     "price_desc": "price_nis DESC, sort",
     "name": "name COLLATE NOCASE",
+    "newest": "id DESC",  # 2026-12-07: seed merges append, so the newest items have the highest ids
 }
 
 

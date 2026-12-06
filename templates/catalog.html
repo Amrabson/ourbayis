@@ -45,6 +45,7 @@
           <option value="">{{ t('sort_default') }}</option>
           <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>{{ t('sort_price_asc') }}</option>
           <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>{{ t('sort_price_desc') }}</option>
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>{{ t('sort_newest') }}</option>
           <option value="name" {% if sort == 'name' %}selected{% endif %}>{{ t('sort_name') }}</option>
         </select></label>
       <button class="btn btn-ghost" type="submit"><svg class="ic"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>

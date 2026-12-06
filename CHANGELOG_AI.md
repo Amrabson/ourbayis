@@ -10,7 +10,20 @@
   kiddush cup, besamim, tzedakah box; Machsanei Chashmal Ninja air fryers (three), a 10 L Hamilton Beach slow cooker,
   Ninja and Magimix food processors. Added standalone (their comparison groups already have every tier filled). Naaman
   would not load; payngo.co.il started a Cloudflare check part-way, so the agent stopped there.
-- tests/test_send_gift.py: 2 more tests.
+- **New in the catalog**: a second homepage carousel (`newest`, after "Most-wanted gifts") with the 12 newest buyable
+  items taken in turn from each category (from the 120 highest ids: seed merges append, so a fresh DB numbers new items
+  last), "See all" -> /catalog?sort=newest; catalog sort "Newest first" (`CATALOG_SORTS["newest"] = "id DESC"`).
+- **41 more products** (531 active), reviewed on a picture sheet: Bug (19, all in stock): room heaters (new group),
+  SodaStream Terra / Art / E-Terra (new group soda-maker), a basic Normande stand mixer and a BaByliss premium hair dryer
+  and Electro Hanan tower fan (filling those groups), Tefal iron (standalone: the iron group's basic tier is taken),
+  De'Longhi desk heater, Tefal food steamer, meat grinder, hand vacuum, Levoit humidifier, Leifheit steam mop, single
+  induction hob, Caso egg cooker, Ninja Creami (picture link broken: drawing). ACE / Golf & Co / Lastprice in the
+  browser (22): Vileda spin mop + bucket, Vileda drying rack (premium tier), canisters, soap dispenser, vegetable
+  trolley, dustpan set, silicone broom, pedal bins (new group), drinks dispenser, knife magnet; Golf towel set
+  (standard tier), bath mat, tablecloth, serving spoons, oven mitts, oil bottle, glass dinnerware 18 pc; Lastprice
+  storage ottoman, shoe rack, vegetable chopper. ACE prices with agorot are truncated (109.90 -> 109) like before.
+  Drawing rules for the new types appended.
+- tests/test_send_gift.py: 3 more tests.
 
 ## 2026-12-06 (68 more products, three simcha guides, KSP re-check)
 - **68 new catalog products** (477 active), reviewed the same way (picture sheet, drops, Hebrew ״):

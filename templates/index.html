@@ -121,6 +121,34 @@
     </ul>
   </div>
 </section>
+
+{% if newest %}
+<section class="hx-mw hx-new" aria-labelledby="hx-new-h">
+  <div class="hx-wrap">
+    <div class="hx-row-head">
+      <h2 class="hx-h2" id="hx-new-h">{{ t('hx_new_t') }}</h2>
+      <div class="hx-row-tools">
+        <a class="hx-see-all" href="{{ url_for('catalog_page', sort='newest') }}">{{ t('hx_see_all') }} <span aria-hidden="true">{{ arrow }}</span></a>
+        <button type="button" class="hx-arrow" data-scroll="hx-new-track" data-dir="-1" aria-label="{{ t('hx_prev') }}"><span aria-hidden="true">{{ '›' if rtl else '‹' }}</span></button>
+        <button type="button" class="hx-arrow" data-scroll="hx-new-track" data-dir="1" aria-label="{{ t('hx_next') }}"><span aria-hidden="true">{{ '‹' if rtl else '›' }}</span></button>
+      </div>
+    </div>
+    <ul class="hx-track" id="hx-new-track">
+      {% for c in newest %}
+      <li class="hx-pcard">
+        <div class="hx-pcard-img">
+          <img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        </div>
+        <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
+        <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
+        <a class="hx-pcard-name" href="{{ url_for('catalog_item', slug=c['seed_key']) }}"><span class="bdi">{{ pick(c, 'name') }}</span></a>
+        <p class="hx-pcard-price">₪{{ '{:,}'.format(c['price_nis'] or 0) }}{% if c['store'] %} <span>{{ c['store'] }}</span>{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
 {% endif %}
 
 {% if room_pics %}
