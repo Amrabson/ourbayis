@@ -1,6 +1,26 @@
 # Changelog
 
-## 2026-12-05 (Send a gift, Chessed registries, Baby & bris, product requests, deliver-after)
+## 2026-12-06 (68 more products, three simcha guides, KSP re-check)
+- **68 new catalog products** (477 active), reviewed the same way (picture sheet, drops, Hebrew ״):
+  - IKEA (26, store "IKEA", brand ""): desks, desk chairs, lamps, kitchen trolleys, dish drainers, glass food
+    containers, mixing bowls, bathroom cabinets, guest beds (single / trundle / extendable), storage boxes, clothes rack.
+  - Home Center + Machsanei Chashmal, read in the browser (20): Suzuki step ladders, Nisko extension cords/reel, shower
+    heads, hand tool sets, flashlight kit, juicers (citrus / slow), toasters, popcorn maker. Home Center shows a "branch
+    price" next to a lower web price: the branch price is the regular price, the web price is named in price_source.
+  - Heichal Menachem + Kdusha (22): Shas sets (small / Oz Vehadar / new Vilna), Mishnayos, Rambam, Mikraos Gedolos,
+    Ein Yaakov, Midrash Rabbah, Koren Tanach, besamim holders, a challah board (premium tier), bentcher stand, candle trays.
+  - Turned down: special-order Haggados, the Steinsaltz Rambam (contested in parts of the audience), a duplicate
+    mattress protector. 23 new comparison groups.
+  - Drawing rules for the new types (desk/desk chair, trolley, dish drainer, bathroom cabinet, ladder, tool set,
+    flashlight, juicer, popcorn, seforim sets, besamim, candle tray), appended last.
+- **Three guides** (guides.py): gifts-for-a-bris-in-israel, bar-mitzvah-gifts-that-last,
+  chessed-registry-helping-a-kallah-or-family, each with GUIDE_COMPARE boxes. `_CTAS` entries may carry url_for
+  kwargs; the bris and bar mitzvah guides end with "Send a gift for a bris" / "Send a bar mitzvah gift"
+  (/send/for/<occ>) instead of naming paths in the text.
+- **KSP re-check** (14 pages, one load each, no challenge): small freezer (₪799, sale ₪639) and guest linen set (₪79)
+  back in stock; knife block ₪89 and both cutting boards confirmed; pots-pans-starter-set now "not available right now";
+  9 still unavailable. KSP's wine-glasses page now sells a 6-pack (the item says 12 at ₪178): fix when it restocks.
+
 SPEC_SEND_SIMCHA.md, after the owner asked for more products and La'Bayit's "send one gift to one address".
 - **Send a gift** (`/send`, `/send/for/<occ>`, `/send/<slug>`, `/send/<slug>/shown`): a visitor picks a catalog item
   (active, store link, a price, not marked unavailable), types the family's address + a note, and gets four steps: order at

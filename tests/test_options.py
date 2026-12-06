@@ -284,7 +284,8 @@ def test_setup_cost_unchanged_by_tiers(client):
     m = re.search(r'id="starter-tally"[^>]*>([^<]*)<', before)
     db = _db()
     ids = [r[0] for r in db.execute(
-        "SELECT id FROM catalog_items WHERE active=1 AND starter_group != '' ORDER BY id LIMIT 6")]
+        "SELECT id FROM catalog_items WHERE active=1 AND starter_group != ''"
+        " AND COALESCE(availability, '') != 'unavailable' ORDER BY id LIMIT 6")]  # an out-of-stock starter gets a stand-in from its group
     for n, i in enumerate(ids):
         db.execute("UPDATE catalog_items SET option_group='zzopt-setup', tier=? WHERE id=?",
                    (("premium", "basic", "standard")[n % 3], i))

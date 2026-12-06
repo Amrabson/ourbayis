@@ -107,7 +107,7 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
   still not in the catalog). **Redesign follow-ups (2026-11-30):** share cards redrawn and the signed-in dashboard / items / starter
   pages checked (round 2). Still open: the floor-plan drawing on the dashboard and registry pages keeps its
   line-drawing style (functional, not changed); a native-Hebrew read of the new hx_* strings;
-  `mayim-achronim` and `kiddush-fountain` still include a USD-estimated Yair Emanuel item. **KSP: re-read 2026-12-01: the 3 October items and 11 unavailable ones (12 now unavailable); 16 kitchen
+  `mayim-achronim` and `kiddush-fountain` still include a USD-estimated Yair Emanuel item. **KSP: re-read 2026-12-01 and 2026-12-06 (every unavailable item read once in the last week; 22 unavailable now; wine-glasses-12: KSP's page is a 6-pack now — fix the item when it restocks); 16 kitchen
   items and the 10 big-appliance options were read 2026-11-22, 14 starter items 2026-11-25, 14 more 2026-11-26,
   2026-11-28 and 2026-11-29; record the regular price when KSP shows a struck-through sale price; 21 items are marked
   unavailable — re-read those

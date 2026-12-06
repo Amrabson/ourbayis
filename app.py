@@ -1000,6 +1000,20 @@ _ILLUSTRATION_RULES = (
     (("salad spinner", "מייבש חסה"), "bowls"),
     (("bread box", "storage jar", "glass jar", "קופסת לחם", "צנצנת"), "boxes"),
     (("serving tray", "מגש הגשה"), "board"),
+    # 2026-12-06 batch
+    (("desk chair", "office chair", "כיסא משרדי", "כיסא מחשב"), "stool"),
+    (("desk", "שולחן כתיבה"), "table"),
+    (("kitchen trolley", "עגלת מטבח"), "boxes"),
+    (("dish drainer", "מתקן ייבוש כלים"), "dishrack"),
+    (("bathroom cabinet", "ארון אמבטיה"), "wardrobe"),
+    (("step ladder", "סולם"), "stool"),
+    (("hand tool set", "סט כלי עבודה"), "toolbox"),
+    (("flashlight", "פנס"), "lamp"),
+    (("juicer", "מסחטה", "מסחטת"), "blender"),
+    (("popcorn", "פופקורן"), "bowls"),
+    (("mishnayos", "rambam", "ein yaakov", "midrash", "tanach", "משניות", "רמב״ם", "עין יעקב", "מדרש", "תנ״ך"), "books"),
+    (("besamim", "בשמים"), "havdalah"),
+    (("candle tray", "מגש נרות"), "candlesticks"),
 )
 
 
@@ -1511,8 +1525,8 @@ def guide(slug):
 
 def guide_cta(g):
     """(url, i18n key) for the button at the end of a guide."""
-    endpoint, key = ob_guides._CTAS.get(g.get("cta", "start"), ("signup", "cta_start"))
-    return url_for(endpoint), key
+    endpoint, key, *kw = ob_guides._CTAS.get(g.get("cta", "start"), ("signup", "cta_start"))
+    return url_for(endpoint, **(kw[0] if kw else {})), key
 
 
 @app.route("/advertise")

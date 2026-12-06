@@ -26,6 +26,9 @@ _CTAS = {
     "catalog": ("catalog_page", "cta_explore"),
     "sample": ("sample", "cta_sample"),
     "shana": ("shana", "shana_intro_cta"),
+    # 2026-12-06: endpoint, label key, url_for kwargs
+    "send_bris": ("send_page", "guide_cta_send_bris", {"occ": "bris"}),
+    "send_bar": ("send_page", "guide_cta_send_bar", {"occ": "bar"}),
 }
 
 GUIDES = [
@@ -1857,6 +1860,296 @@ GUIDES = [
         ],
         "cta": "catalog",
     },
+    {
+        "slug": "gifts-for-a-bris-in-israel",
+        "icon": "i-gift",
+        "updated": "2026-12-06",
+        "title": "Gifts for a bris in Israel: what a family needs in the first weeks",
+        "title_he": "מתנות לברית בישראל: מה משפחה צריכה בשבועות הראשונים",
+        "summary": "What families tend to need after a birth, what to check before you order, why timing "
+                   "matters when a bris is eight days after the birth, and how to send one gift to the "
+                   "family's address.",
+        "summary_he": "מה משפחות נוטות להצטרך אחרי לידה, מה כדאי לבדוק לפני שמזמינים, למה התזמון חשוב "
+                      "כשהברית היא שמונה ימים אחרי הלידה, ואיך שולחים מתנה אחת לכתובת המשפחה.",
+        "sections": [
+            {
+                "h": "What families actually need in the first weeks",
+                "h_he": "מה משפחות באמת צריכות בשבועות הראשונים",
+                "p": ["A new baby arrives with a long list of needs and very little time to shop. "
+                      "Parents usually appreciate something that takes one job off their plate more "
+                      "than something for the shelf. If you know the family, ask a relative what is "
+                      "already covered, so you do not give a second of something big.",
+                      "Items that families commonly look for are below. A family's own registry, if "
+                      "they have one, will say what they have already."],
+                "p_he": ["תינוק חדש מגיע עם רשימת צרכים ארוכה ועם מעט מאוד זמן לקניות. הורים מעריכים "
+                         "בדרך כלל משהו שמוריד מהם משימה אחת יותר ממשהו למדף. אם אתם מכירים את המשפחה, "
+                         "שאלו קרוב משפחה מה כבר יש, כדי לא לתת עוד אחד מדבר גדול.",
+                         "הפריטים שמשפחות מחפשות בדרך כלל מופיעים למטה. אם למשפחה יש רשימת מתנות, היא "
+                         "תגיד מה כבר יש להם."],
+                "list": ["A stroller",
+                         "A crib",
+                         "A baby bath",
+                         "A bottle sterilizer",
+                         "Swaddles and muslin cloths",
+                         "A bris pillow for the kvatter",
+                         "A sefer or a Judaica keepsake for the baby's room or the family's shelf"],
+                "list_he": ["עגלה",
+                            "עריסה או מיטת תינוק",
+                            "אמבטיה לתינוק",
+                            "מעקר בקבוקים",
+                            "חיתולי עטיפה ומוסלין",
+                            "כרית ברית לכוואטער",
+                            "ספר או מזכרת יודאיקה לחדר התינוק או למדף של המשפחה"],
+            },
+            {
+                "h": "What to check before you order",
+                "h_he": "מה לבדוק לפני שמזמינים",
+                "p": ["Check that the store will deliver to the door, and what happens with a large "
+                      "box. Many Israeli apartments are on upper floors, so ask the family whether "
+                      "there is a lift, and how many flights of stairs there are. A stroller or crib "
+                      "that arrives in a big carton is a lot easier if somebody can carry it up.",
+                      "Items such as cribs and car seats are covered by an Israeli standard. Check "
+                      "the store page names the standard (ת״י) before you order, and if the page "
+                      "does not say, ask the store.",
+                      "Check the size against the room. A crib in a small bedroom, or a stroller in a "
+                      "narrow entrance, is easy to get wrong from a photo."],
+                "p_he": ["בדקו שהחנות מוסרת עד הדלת, ומה קורה עם קרטון גדול. הרבה דירות בישראל בקומות "
+                         "גבוהות, אז שאלו את המשפחה אם יש מעלית וכמה קומות מדרגות. עגלה או עריסה שמגיעות "
+                         "בקרטון גדול הרבה יותר קלות אם יש מי שיעלה אותן.",
+                         "פריטים כמו עריסות ומושבי רכב לתינוקות כפופים לתקן ישראלי. בדקו שבדף החנות "
+                         "מצוין התקן (ת״י) לפני שמזמינים, ואם הדף לא אומר, שאלו את החנות.",
+                         "בדקו את המידות מול החדר. עריסה בחדר שינה קטן, או עגלה בכניסה צרה, קל לטעות "
+                         "בהן מתמונה."],
+            },
+            {
+                "h": "Timing: a bris is eight days after the birth",
+                "h_he": "תזמון: ברית היא שמונה ימים אחרי הלידה",
+                "p": ["A bris is held eight days after the birth, and sometimes later for a reason "
+                      "the family and their rav know. That leaves little time, so order early rather "
+                      "than on the day. Delivery times differ from store to store, so ask the "
+                      "store before you rely on a date.",
+                      "Send the gift to the family's home rather than to the hall, unless the family "
+                      "tells you otherwise. The home is where the baby will be, and a parcel at a hall "
+                      "can easily be lost in the day. If the gift is for the bris itself, such as a "
+                      "bris pillow, ask the family where and when it is needed."],
+                "p_he": ["ברית נעשית שמונה ימים אחרי הלידה, ולפעמים מאוחר יותר מסיבה שהמשפחה והרב שלהם "
+                         "מכירים. נשאר מעט זמן, אז הזמינו מוקדם ולא ביום עצמו. זמני המשלוח שונים מחנות "
+                         "לחנות, אז שאלו את החנות לפני שסומכים על תאריך.",
+                         "שלחו את המתנה לבית המשפחה ולא לאולם, אלא אם המשפחה אמרה אחרת. הבית הוא המקום "
+                         "שבו התינוק יהיה, וחבילה באולם קל לאבד ביום האירוע. אם המתנה היא לברית עצמה, "
+                         "כמו כרית ברית, שאלו את המשפחה איפה ומתי היא נחוצה."],
+            },
+            {
+                "h": "Sending one gift to the family's address",
+                "h_he": "לשלוח מתנה אחת לכתובת המשפחה",
+                "p": ["You do not need a registry to give. On the Send a gift page, choose the "
+                      "bris occasion, pick one gift from a store's own page, and "
+                      "enter the family's address. The site never sells anything and does not take "
+                      "payment: you buy from the store, and the gift goes to one address.",
+                      "Ask the family for the address and a phone number for the courier before you "
+                      "start, and add a short note so they know who it is from."],
+                "p_he": ["אתם לא צריכים רשימת מתנות כדי לתת. בעמוד שליחת מתנה, בחרו את אירוע הברית "
+                         ", בחרו מתנה אחת מדף של חנות, והזינו את כתובת המשפחה. האתר לא "
+                         "מוכר דבר ולא מקבל תשלום: אתם קונים מהחנות, והמתנה נשלחת לכתובת אחת.",
+                         "בקשו מהמשפחה כתובת וטלפון לשליח לפני שמתחילים, והוסיפו ברכה קצרה כדי שיידעו "
+                         "ממי זה."],
+            },
+            {
+                "h": "Where to look",
+                "h_he": "איפה לחפש",
+                "p": ["The baby and bris gifts page lists what the catalog has. "
+                      "Below you can compare strollers, cribs and bris pillows side by side before you "
+                      "choose."],
+                "p_he": ["עמוד מתנות לתינוק ולברית מציג מה יש בקטלוג. למטה "
+                         "אפשר להשוות עגלות, עריסות וכריות ברית זו לצד זו לפני שבוחרים."],
+            },
+        ],
+        "cta": "send_bris",
+    },
+    {
+        "slug": "bar-mitzvah-gifts-that-last",
+        "icon": "i-gift",
+        "updated": "2026-12-06",
+        "title": "Bar mitzvah gifts that last",
+        "title_he": "מתנות לבר מצווה שנשארות",
+        "summary": "Seforim, a tallis and tefillin bag, a shtender and a kiddush cup: gifts a bar mitzvah "
+                   "boy keeps for years, with rough budget bands and how to send one gift to the family.",
+        "summary_he": "ספרים, תיק לטלית ותפילין, שטנדר וגביע קידוש: מתנות שבחור בר מצווה שומר שנים, "
+                      "עם טווחי תקציב כלליים ואיך שולחים מתנה אחת למשפחה.",
+        "sections": [
+            {
+                "h": "Seforim he will use",
+                "h_he": "ספרים שישתמש בהם",
+                "p": ["A sefer is the classic bar mitzvah gift, and it lasts because it gets used. "
+                      "Choose one he will open at home or in shul, rather than one for a shelf. If "
+                      "you can, ask the family which nusach and which language they use, because "
+                      "that changes the right edition.",
+                      "Common choices are below."],
+                "p_he": ["ספר הוא מתנת הבר מצווה הקלאסית, והוא נשאר כי משתמשים בו. בחרו ספר שיפתח בבית "
+                         "או בבית הכנסת ולא ספר למדף. אם אפשר, שאלו את המשפחה באיזה נוסח ובאיזו שפה הם "
+                         "משתמשים, כי זה משנה את המהדורה המתאימה.",
+                         "בחירות נפוצות מופיעות למטה."],
+                "list": ["A siddur in the family's nusach",
+                         "A Chumash with a commentary the family uses",
+                         "A set of Mishnayos",
+                         "A Kitzur Shulchan Aruch"],
+                "list_he": ["סידור בנוסח של המשפחה",
+                            "חומש עם פירוש שהמשפחה משתמשת בו",
+                            "סט משניות",
+                            "קיצור שולחן ערוך"],
+            },
+            {
+                "h": "A tallis and tefillin bag, and a note on the tefillin themselves",
+                "h_he": "תיק לטלית ותפילין, והערה על התפילין עצמן",
+                "p": ["A bag set for the tallis and tefillin is a gift that is used every morning. Check "
+                      "the size against what the family has, and the nusach if the set has a design on "
+                      "it.",
+                      "The tefillin themselves are a different matter. They are chosen together with "
+                      "the family and their rav, so we do not recommend specific tefillin. If you "
+                      "would like to contribute toward them, ask the family."],
+                "p_he": ["סט תיקים לטלית ולתפילין הוא מתנה שמשתמשים בה בכל בוקר. בדקו את הגודל מול מה "
+                         "שיש למשפחה, ואת הנוסח אם יש עיצוב על הסט.",
+                         "התפילין עצמן הן עניין אחר. הן נבחרות יחד עם המשפחה והרב שלהם, ולכן אנחנו לא "
+                         "ממליצים על תפילין מסוימות. אם תרצו לתרום לקראתן, שאלו את המשפחה."],
+            },
+            {
+                "h": "A shtender and a kiddush cup",
+                "h_he": "שטנדר וגביע קידוש",
+                "p": ["A shtender gives a boy a place to learn that is his own. Check the height and the "
+                      "size of the surface against the sefer he will learn from, and where it will stand.",
+                      "A kiddush cup is something he will use for decades. If the family has a "
+                      "custom about the kind of cup, ask before you choose, and ask your rav if a "
+                      "halachic question comes up."],
+                "p_he": ["שטנדר נותן לבחור מקום משלו ללמוד בו. בדקו את הגובה ואת גודל המשטח מול הספר "
+                         "שילמד ממנו ואת המקום שבו הוא יעמוד.",
+                         "גביע קידוש הוא משהו שישתמש בו עשרות שנים. אם למשפחה יש מנהג לגבי סוג הגביע, "
+                         "שאלו לפני שבוחרים, ושאלו את הרב שלכם אם עולה שאלה הלכתית."],
+            },
+            {
+                "h": "Budget bands",
+                "h_he": "טווחי תקציב",
+                "p": ["We do not give prices, because what feels right depends on how close you are to "
+                      "the family. In general terms the choices group like this, and each store page "
+                      "shows its own price."],
+                "p_he": ["אנחנו לא נותנים מחירים, כי מה שנכון תלוי בקרבה שלכם למשפחה. באופן כללי "
+                         "האפשרויות מתקבצות כך, ובדף של כל חנות מופיע המחיר שלה."],
+                "list": ["Smaller: a single sefer, a pocket siddur, a bag for one item",
+                         "Middle: a matching tallis and tefillin bag set, a Chumash, a set of Mishnayos",
+                         "Larger, often together with others: a shtender, a sterling or "
+                         "silver-plated kiddush cup, a full set of seforim"],
+                "list_he": ["קטן: ספר אחד, סידור כיס, תיק לפריט אחד",
+                            "בינוני: סט תיקים תואם לטלית ותפילין, חומש, סט משניות",
+                            "גדול, לעיתים יחד עם אחרים: שטנדר, גביע קידוש מכסף או מצופה כסף, סט "
+                            "ספרים מלא"],
+            },
+            {
+                "h": "Sending one gift to the family",
+                "h_he": "לשלוח מתנה אחת למשפחה",
+                "p": ["On the Send a gift page, choose the bar mitzvah occasion, pick one "
+                      "gift from a store's own page, and enter the family's address. The site never "
+                      "sells anything: you buy from the store, and the gift goes to one address.",
+                      "Check delivery to the door and the date of the bar mitzvah with the family before "
+                      "you order, and ask the store about its delivery time, since we do not know it. "
+                      "Below you can compare siddurim, tallis and tefillin bags, and a Kitzur "
+                      "Shulchan Aruch, and the Judaica gifts page shows the rest."],
+                "p_he": ["בעמוד שליחת מתנה, בחרו את אירוע הבר מצווה, בחרו מתנה אחת "
+                         "מדף של חנות, והזינו את כתובת המשפחה. האתר לא מוכר דבר: אתם קונים מהחנות, "
+                         "והמתנה נשלחת לכתובת אחת.",
+                         "בדקו מול המשפחה משלוח עד הדלת ואת תאריך הבר מצווה לפני שמזמינים, ושאלו את "
+                         "החנות מה זמן המשלוח. למטה אפשר להשוות סידורים, תיקים "
+                         "לטלית ותפילין וקיצור שולחן ערוך, ועמוד מתנות היודאיקה מציג "
+                         "את השאר."],
+            },
+        ],
+        "cta": "send_bar",
+    },
+    {
+        "slug": "chessed-registry-helping-a-kallah-or-family",
+        "icon": "i-house",
+        "updated": "2026-12-06",
+        "title": "Helping a kallah or a family in need: a chessed registry",
+        "title_he": "לעזור לכלה או למשפחה במצוקה: רשימת חסד",
+        "summary": "How a chessed or hachnasas kallah registry works, what a new home needs first, how "
+                   "to give together toward big items, and how to send one gift to the address given.",
+        "summary_he": "איך עובדת רשימת חסד או הכנסת כלה, מה בית חדש צריך קודם, איך נותנים יחד לפריטים "
+                      "גדולים, ואיך שולחים מתנה אחת לכתובת שניתנה.",
+        "sections": [
+            {
+                "h": "How a chessed registry works",
+                "h_he": "איך עובדת רשימת חסד",
+                "p": ["When you start a registry, choose the event type “Chessed / hachnasas kallah”. "
+                      "It is for a kallah, or a family, that you are helping. You, the organiser, "
+                      "create the registry and add the items. Guests send gifts to the address you give, "
+                      "and you can keep the family's names off the page.",
+                      "Check with the family before you start, so the list reflects what they need and "
+                      "they are comfortable with how it is shared. Give a delivery address that the "
+                      "family agrees to, and a phone number for the courier."],
+                "p_he": ["כשפותחים רשימה, בחרו את סוג האירוע ״חסד / הכנסת כלה״. הוא מיועד לכלה, או "
+                         "למשפחה, שאתם עוזרים לה. אתם, המארגנים, יוצרים את הרשימה ומוסיפים את הפריטים. "
+                         "האורחים שולחים מתנות לכתובת שתמסרו, ואפשר לא להציג בדף את שמות המשפחה.",
+                         "תאמו עם המשפחה לפני שמתחילים, כדי שהרשימה תשקף מה שהם צריכים והם יהיו נוחים "
+                         "עם הדרך שבה היא משותפת. תנו כתובת משלוח שהמשפחה מסכימה לה, וטלפון לשליח."],
+            },
+            {
+                "h": "What a new home needs first",
+                "h_he": "מה בית חדש צריך קודם",
+                "p": ["Start with what makes the first week work: somewhere to sleep, a way to eat and "
+                      "make Shabbos, and a way to clean up. Our guide on what a first apartment in "
+                      "Israel needs has a room-by-room list, and the starter packs, the list check and "
+                      "the setup cost page can help you see what is covered and what is still missing.",
+                      "Ask what the family already has. A used fridge from a relative, or an apartment "
+                      "that comes with an oven, changes the list."],
+                "p_he": ["התחילו ממה שגורם לשבוע הראשון לעבוד: מקום לישון, דרך לאכול ולעשות שבת, ודרך "
+                         "לנקות. המדריך שלנו על מה שדירה ראשונה בישראל צריכה כולל רשימה חדר-חדר, וחבילות "
+                         "ההתחלה, בדיקת הרשימה ועמוד עלות ההקמה יכולים לעזור לראות מה מכוסה ומה עדיין חסר.",
+                         "שאלו מה כבר יש למשפחה. מקרר משומש מקרוב משפחה, או דירה שמגיעה עם תנור, משנים "
+                         "את הרשימה."],
+                "list": ["Bed, mattress and bedding",
+                         "Pots, plates and cutlery, milchig and fleishig if the family keeps two sets",
+                         "A platta and an urn for Shabbos",
+                         "A fridge and a washing machine, if the apartment has none",
+                         "A kettle, towels and cleaning basics"],
+                "list_he": ["מיטה, מזרן ומצעים",
+                            "סירים, צלחות וסכו״ם, חלבי ובשרי אם המשפחה שומרת שני סטים",
+                            "פלטה ומיחם לשבת",
+                            "מקרר ומכונת כביסה, אם אין בדירה",
+                            "קומקום, מגבות וחומרי ניקוי בסיסיים"],
+            },
+            {
+                "h": "Giving together toward big items",
+                "h_he": "לתת יחד לפריטים גדולים",
+                "p": ["A fridge or a washing machine is more than most people give alone. A registry can "
+                      "let several guests chip in toward one big item, so each gives what they can and "
+                      "the family gets the whole thing. The site does not hold the money; check how a "
+                      "contribution is passed on before you give.",
+                      "If you are organising, it helps to say in the description what the fund is for, "
+                      "so people know where their share is going."],
+                "p_he": ["מקרר או מכונת כביסה הם יותר ממה שרוב האנשים נותנים לבד. רשימה יכולה לאפשר "
+                         "לכמה אורחים להשתתף בפריט גדול אחד, כך שכל אחד נותן מה שהוא יכול והמשפחה "
+                         "מקבלת את הפריט כולו. האתר לא מחזיק את הכסף; בדקו איך התרומה מועברת לפני "
+                         "שנותנים.",
+                         "אם אתם המארגנים, כדאי לכתוב בתיאור למה הקרן מיועדת, כדי שאנשים ידעו לאן "
+                         "החלק שלהם הולך."],
+            },
+            {
+                "h": "Sending one gift",
+                "h_he": "לשלוח מתנה אחת",
+                "p": ["If you want to send a single gift without a registry, choose the chessed "
+                      "occasion on the Send a gift page, pick one gift from a "
+                      "store's own page, and enter the address you were given. The site never sells "
+                      "anything: you buy from the store, and the gift goes to one address.",
+                      "Add a short, kind note, and ask the store about its delivery time before you "
+                      "rely on a date. Below you can compare a few of the first things a new home "
+                      "usually needs."],
+                "p_he": ["אם רוצים לשלוח מתנה אחת בלי רשימה, בחרו באירוע החסד בעמוד שליחת מתנה "
+                         ", בחרו מתנה אחת מדף של חנות, והזינו את הכתובת שקיבלתם. "
+                         "האתר לא מוכר דבר: אתם קונים מהחנות, והמתנה נשלחת לכתובת אחת.",
+                         "הוסיפו ברכה קצרה וטובה, ושאלו את החנות מה זמן המשלוח לפני שסומכים על תאריך. "
+                         "למטה אפשר להשוות כמה מהדברים הראשונים שבית חדש צריך בדרך כלל."],
+            },
+        ],
+        "cta": "start",
+    },
 ]
 
 BY_SLUG = {g["slug"]: g for g in GUIDES}
@@ -1888,6 +2181,11 @@ GUIDE_COMPARE = {
                                                      "dutch-oven"),
     "chanukas-habayis-and-aliyah-gifts": ("mezuzah-case", "candlesticks", "havdalah-set", "shtender",
                                           "tzedakah-box", "netilas-yadayim"),
+    "gifts-for-a-bris-in-israel": ("stroller", "baby-crib", "bris-pillow"),
+    "bar-mitzvah-gifts-that-last": ("siddur-ashkenaz", "tallis-tefillin-bags", "kitzur-shulchan-aruch", "shtender",
+                                    "kiddush-cup"),
+    "chessed-registry-helping-a-kallah-or-family": ("fridge", "washing-machine", "mattress", "pots-set", "kettle",
+                                                    "platta"),
 }
 
 
