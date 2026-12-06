@@ -1,14 +1,15 @@
 {% extends "base.html" %}
-{% block title %}{{ t('send_title') }}{% endblock %}
-{% block meta_desc %}{{ t('send_meta') }}{% endblock %}
+{% block title %}{{ t('send_title' ~ sfx) }}{% endblock %}
+{% block meta_desc %}{{ t('send_meta' ~ sfx) }}{% endblock %}
 {% block head_extra %}{{ preconnect_links(items) }}{% endblock %}
 {% block content %}
 {% set arrow = '←' if rtl else '→' %}
 <div class="home send-page">
 <section class="sheet-page catalog-head send-head">
   <div class="sec-inner">
-    <h1 class="section-title catalog-title">{{ t('send_h1') }}</h1>
-    <p class="page-sub">{{ t('send_lead') }}</p>
+    <h1 class="section-title catalog-title">{{ t('send_h1' ~ sfx) }}</h1>
+    <p class="page-sub">{{ t('send_lead' ~ sfx) }}</p>
+    {% if guide_obj %}<p class="send-guide"><a class="link-arrow" href="{{ url_for('guide', slug=guide_obj['slug']) }}">{{ tf('send_guide_link', title=gpick(guide_obj, 'title')) }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
     <nav class="chip-row send-occ" aria-label="{{ t('send_occ_aria') }}">
       {% for o in occasions %}<a class="chip {% if o == occ %}active{% endif %}" href="{{ url_for('send_page', occ=o) }}"{% if o == occ %} aria-current="page"{% endif %}>{{ t('send_occ_' ~ o) }}</a>{% endfor %}
     </nav>

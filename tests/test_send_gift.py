@@ -344,3 +344,25 @@ def test_deliver_from_past_empty_or_garbage_shows_nothing(client, app_module):
     db = _db()
     assert "deliver_from" not in db.execute("SELECT preferences_json FROM registries").fetchone()[0]
     db.close()
+
+
+# ------------------------------------------------------------------ 2026-12-07: occasion pages + homepage band
+def test_each_occasion_page_has_its_own_title_and_heading(client):
+    titles = set()
+    for o in ("bris", "girl", "bar", "wedding", "home", "chessed"):
+        for lang in ("en", "he"):
+            html = client.get(f"/send/for/{o}?lang={lang}").get_data(as_text=True)
+            title = re.search(r"<title>([^<]*)", html).group(1)
+            T = i18n.T_EN if lang == "en" else i18n.T_HE
+            assert T["send_h1_" + o] in html and title not in titles
+            titles.add(title)
+    bris = client.get("/send/for/bris?lang=en").get_data(as_text=True)
+    assert 'class="send-guide"' in bris and "/guides/gifts-for-a-bris-in-israel" in bris
+    plain = client.get("/send?lang=en").get_data(as_text=True)
+    assert i18n.T_EN["send_h1"] in plain and 'class="send-guide"' not in plain
+
+
+def test_homepage_has_the_send_a_gift_band(client):
+    home = client.get("/?lang=en").get_data(as_text=True)
+    band = home.split('class="hx-send"', 1)[1].split("</section>", 1)[0]
+    assert 'href="/send/for/bris"' in band and 'href="/send"' in band

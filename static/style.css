@@ -3515,3 +3515,12 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
   .send-hero .item-media .gift-ph, .send-hero .item-media .gift-img { max-width: 180px; margin-inline: auto; }
   .send-hero .item-media .item-photo-credit { text-align: center; }
 }
+
+/* 2026-12-07: homepage "Sending one gift?" band and the guide link on the occasion pages */
+.hx-send { background: var(--blush); padding: clamp(40px, 5vw, 72px) 0; }
+.hx-send-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
+.hx-send-grid p { color: var(--ink); font-size: 1.05rem; max-width: 46ch; margin: 0; }
+.hx-send-occ .chip-row { margin: 0 0 16px; }
+.hx-send-occ .chip { background: #fff; }
+.send-guide { margin: 6px 0 0; }
+@media (max-width: 800px) { .hx-send-grid { grid-template-columns: minmax(0, 1fr); } }

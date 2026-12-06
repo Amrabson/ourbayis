@@ -1819,8 +1819,16 @@ SEND_GIFT_MIN, SEND_GIFT_MAX = 80, 2500
 def send_page(occ=None):
     if occ is not None and occ not in SEND_OCCASIONS:
         abort(404)
+    occ_page = occ is not None and occ != "any"  # /send/for/<occ>: its own title, description and heading
     occ = occ or _send_occ(request.args.get("for"))
-    return render_template("send.html", occ=occ, occasions=SEND_OCCASIONS, items=send_items(get_db(), occ))
+    guide_obj = ob_guides.BY_SLUG.get(SEND_GUIDES.get(occ, "")) if occ_page else None
+    return render_template("send.html", occ=occ, occasions=SEND_OCCASIONS, items=send_items(get_db(), occ),
+                           sfx=("_" + occ) if occ_page else "", guide_obj=guide_obj)
+
+
+SEND_GUIDES = {"bris": "gifts-for-a-bris-in-israel", "girl": "gifts-for-a-bris-in-israel",
+               "bar": "bar-mitzvah-gifts-that-last", "chessed": "chessed-registry-helping-a-kallah-or-family",
+               "home": "first-apartment-checklist"}
 
 
 def _send_address(f, lang):

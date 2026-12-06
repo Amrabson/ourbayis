@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-07 (occasion pages with their own titles, homepage "Sending one gift?" band, 13 more products)
+- /send/for/<occ> (bris, girl, bar, wedding, home, chessed) each get their own <title>, meta description, h1 and lead
+  (`send_title_<occ>` / `send_meta_<occ>` / `send_h1_<occ>` / `send_lead_<occ>`, EN+HE; the view passes `sfx`), and a
+  "Read first: <guide>" link where a guide fits (`SEND_GUIDES`). /send and /send/for/any keep the generic strings. They
+  all shared one title before, which wasted the "bris gift" / "bar mitzvah gift" searches.
+- Homepage: a blush "Sending one gift?" band after "Shop by room" with five occasion chips and a Send a gift button.
+- 13 more products read in the browser (490 active): Hazorfim silver-plated candlesticks (two), menorah, challah tray,
+  kiddush cup, besamim, tzedakah box; Machsanei Chashmal Ninja air fryers (three), a 10 L Hamilton Beach slow cooker,
+  Ninja and Magimix food processors. Added standalone (their comparison groups already have every tier filled). Naaman
+  would not load; payngo.co.il started a Cloudflare check part-way, so the agent stopped there.
+- tests/test_send_gift.py: 2 more tests.
+
 ## 2026-12-06 (68 more products, three simcha guides, KSP re-check)
 - **68 new catalog products** (477 active), reviewed the same way (picture sheet, drops, Hebrew ״):
   - IKEA (26, store "IKEA", brand ""): desks, desk chairs, lamps, kitchen trolleys, dish drainers, glass food

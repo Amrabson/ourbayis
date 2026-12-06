@@ -143,6 +143,22 @@
 </section>
 {% endif %}
 
+{# ============ 2b. one gift to one address (La'Bayit-style), 2026-12-07 ============ #}
+<section class="hx-send" aria-labelledby="hx-send-h">
+  <div class="hx-wrap hx-send-grid">
+    <div>
+      <h2 class="hx-h2" id="hx-send-h">{{ t('hx_send_t') }}</h2>
+      <p>{{ t('hx_send_b') }}</p>
+    </div>
+    <div class="hx-send-occ">
+      <nav class="chip-row" aria-label="{{ t('send_occ_aria') }}">
+        {% for o in ('bris', 'bar', 'wedding', 'home', 'chessed') %}<a class="chip" href="{{ url_for('send_page', occ=o) }}">{{ t('send_occ_' ~ o) }}</a>{% endfor %}
+      </nav>
+      <a class="btn btn-primary" href="{{ url_for('send_page') }}">{{ t('hx_send_cta') }}</a>
+    </div>
+  </div>
+</section>
+
 {# ============ 3. the stores behind the catalog ============ #}
 {% if hero_stores %}
 <section class="hx-stores" aria-labelledby="hx-stores-h">
