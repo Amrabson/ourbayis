@@ -12,3 +12,6 @@ _preview_tmp/
 shots/
 # owner-only research notes (personal tax/registration details): never commit
 AFFILIATE_PROGRAMS.md
+
+# owner's private notes (business options etc.) - never commit
+private_notes/

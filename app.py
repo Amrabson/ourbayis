@@ -1037,6 +1037,7 @@ _ILLUSTRATION_RULES = (
     (("storage ottoman", "shoe rack", "הדום אחסון", "מעמד נעליים"), "boxes"),
     (("haggadah", "zemiros", "הגדה", "זמירות"), "books"),
     (("schach", "סכך"), "sukkah"),
+    (("birkas habayis", "eishes chayil", "hafrashas challah", "brachon", "plaque", "ברכת הבית", "אשת חיל", "הפרשת חלה", "שלט"), "mezuzah"),
 )
 
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-07, round 2 (picture-link check, 7 more products)
+- Picture-link check of every active item except KSP (438 links, polite: one request at a time, 0.5 s per host, a
+  1-byte range GET): one real 404 (Morphy Richards rose-gold slow cooker, Bug CDN) -> image cleared, the drawing shows.
+  The rest that failed are Machsanei Chashmal refusing scripts (403; the pictures load in a browser), one URL with
+  Hebrew letters (WMF pan, loads fine) and one served as octet-stream (Kehati Mishnayos, loads fine).
+- 7 more products (553 active), read in the browser: Kdusha Birkas Habayis plaques in three tiers (new group
+  birkas-habayis; "from" prices = the lowest size on each page), an Eishes Chayil plaque, a Hafrashas Challah plaque,
+  a candle-lighting / hafrashas challah brachon, and a Minimonkey mini sling (Shilav). Dropped: two Cookshop dinnerware
+  sets sold for in-store pickup only (no good for a gift sent to a couple). Still missing: an audio-only baby monitor
+  and a Mizrach plaque. Drawing rule for the plaques.
+
 ## 2026-12-07 (we'll order it for you: concierge requests)
 - Guests abroad (Israeli ID fields, Hebrew checkouts, foreign cards turned down) can ask the owner to order a catalog gift.
   This is ONLY the request side: no payment on the site, no card fields; the owner emails a payment link by hand, then orders.
