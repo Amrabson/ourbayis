@@ -453,7 +453,7 @@ def test_check_flags_quiet_config_mistakes(app_module, tmp_path):
     assert "WARNING: OB_NOTIFY_EMAIL is not set" in r.stdout
 
     r = run("check", OB_SMTP_HOST="", OB_SMTP_USER="", OB_SMTP_PASS="",
-            OB_BASE_URL="https://ourbayis.example", OB_ENV="production", OB_SECRET_KEY="k",
+            OB_BASE_URL="https://ourbayis.example", OB_ENV="production", OB_SECRET_KEY="k" * 40,
             OB_NOTIFY_EMAIL="owner@example.com", OB_RATES='{"USD":3.7}')
     assert r.returncode == 0, r.stdout
     assert "WARNING: email is off" in r.stdout and "OB_BASE_URL" not in r.stdout

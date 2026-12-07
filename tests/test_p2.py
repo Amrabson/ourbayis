@@ -1844,7 +1844,7 @@ def test_error_pages_draw_the_room_that_was_never_built(client):
 
 
 def test_privacy_and_terms_contents_point_at_real_sections(client):
-    for path, n in (("/privacy?lang=en", 7), ("/terms?lang=he", 10)):  # 7: + concierge requests (2026-12-07)
+    for path, n in (("/privacy?lang=en", 7), ("/terms?lang=he", 11)):  # 7 / 11: + concierge requests (2026-12-07)
         html = client.get(path).get_data(as_text=True)
         links = re.findall(r'<a href="#([pt]-[a-z]+)" data-rail-link>', html)
         assert len(links) == n

@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav_terms') }} — {{ brand }}{% endblock %}
 {% block content %}
-{% set sections = ['what', 'buy', 'cash', 'prices', 'reserve', 'couples', 'accounts', 'links', 'shana', 'site'] %}
+{% set sections = ['what', 'buy', 'cash', 'prices', 'reserve', 'couples', 'accounts', 'links', 'shana']
+                  + (['conc'] if concierge_on else []) + ['site'] %}
 <div class="home legal-page">
   <section class="sheet-page legal-head">
     <div class="sec-inner">

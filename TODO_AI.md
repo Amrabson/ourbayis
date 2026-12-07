@@ -159,9 +159,12 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
   edit).
 - [ ] Create the production admin with `manage.py create-admin` (strong password; there is no default account any more) (via
   the form at the bottom of `/admin`), and set `OB_SECRET_KEY` + `OB_SECURE_COOKIES=1` in prod.
-- [ ] Pick + buy a domain, follow DEPLOY_AI.md to deploy, add the custom domain.
-- [ ] Send a gift: no baby / bris products are in seed_catalog.json yet (another process is adding products), so the Baby & bris
-  page and /send/for/bris fall back to Judaica and the rest until they land. Add a `baby` starter_group to a few of them for the
-  baby registry's starter pack.
+- [ ] **Go live:** pick + buy a domain, then follow DEPLOY_AI.md "Go live in one evening" (2026-12-07: one script,
+  `deploy/pa_first_run.sh`, does the server side; one daily task, `manage.py daily`).
+- [ ] **Decide before launch: "We'll order it for you".** It needs someone with a registered business to send the
+  payment links (accountant check). Until then answer **n** in setup-server (`OB_CONCIERGE=0`): the buttons and routes
+  disappear, and the Terms section about it is hidden.
+- [ ] Send a gift: baby & bris products are in the catalog since 2026-12-05; still to do: add a `baby` starter_group to a few
+  of them for the baby registry's starter pack.
 - [ ] Send a gift: per-item `/send/<slug>` pages are in the static export but not the sitemap (thin content); add if wanted.
-- [ ] Product requests: nobody is emailed when one arrives (check /admin/requests or `manage.py insights`).
+- [x] Product requests are emailed to `OB_NOTIFY_EMAIL` (2026-12-07); the list is at /admin/requests.

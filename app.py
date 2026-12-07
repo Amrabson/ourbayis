@@ -83,11 +83,16 @@ if ob_security.env_bool("OB_TRUST_PROXY"):
 
 # ---------------------------------------------------------------- secret key
 _secret = os.environ.get("OB_SECRET_KEY")
+if _secret and ob_security.weak_secret(_secret) and (
+        ob_security.env_bool("OB_SECURE_COOKIES") or os.environ.get("OB_ENV") == "production"):
+    raise RuntimeError(
+        "OB_SECRET_KEY is a placeholder or shorter than 32 characters. Run "
+        "`python manage.py setup-server` to write a random one into instance/ob.env, then Reload.")
 if not _secret:
     if ob_security.env_bool("OB_SECURE_COOKIES") or os.environ.get("OB_ENV") == "production":
         raise RuntimeError(
             "OB_SECRET_KEY is required (OB_SECURE_COOKIES/OB_ENV=production is set). "
-            "Set it in the environment before starting the app.")
+            "Run `python manage.py setup-server` (writes instance/ob.env), then Reload.")
     _instance = BASE / "instance"
     _instance.mkdir(exist_ok=True)
     _secret_file = _instance / "dev_secret.txt"
@@ -1450,7 +1455,7 @@ def privacy():
 @app.route("/terms")
 def terms():
     return render_template("terms.html", terms_updated=i18n_mod.TERMS_UPDATED,
-                           terms_reviewed=i18n_mod.TERMS_REVIEWED)
+                           terms_reviewed=i18n_mod.TERMS_REVIEWED, concierge_on=CONCIERGE_ON)
 
 
 # ---------------------------------------------------------------- gift ideas by budget
@@ -2084,6 +2089,15 @@ def request_product():
     with ob_db.write_txn(db):
         db.execute("INSERT INTO product_requests (text, link, email, lang) VALUES (?,?,?,?)",
                    (text, link, email if ob_security.valid_email(email) else "", lang))
+    if NOTIFY_EMAIL:
+        r_text = (f"Someone asked for a product: {text}\nLink: {link or '-'}\n"
+                  f"Email: {email if ob_security.valid_email(email) else '-'}, language {lang}\n\n"
+                  f"Admin: {ext_url('admin_requests')}")
+        send_mail(NOTIFY_EMAIL, "OurBayis product request", r_text,
+                  reply_to=email if ob_security.valid_email(email) else "",
+                  html=ob_mailhtml.safe_html("en", [r_text.split("\n\nAdmin:")[0]],
+                                             button=(_t("mail_btn_admin", "en"), ext_url("admin_requests")),
+                                             typed=(text, link, email)))
     flash(_t("req_done", lang), "ok")
     return redirect(back)
 

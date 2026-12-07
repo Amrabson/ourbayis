@@ -149,6 +149,8 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
   elsewhere (tests point it at a missing file). `manage.py test-mail <to>` sends one mail now.
 - `manage.py`: `create-admin`, `backup`, `send-mail` (flush the outbox — run on a schedule),
   `expire-claims` (run daily), `check` (integrity + config sanity, exit 1 on problems), `stats`.
+- Going live: `deploy/pa_first_run.sh` + `manage.py setup-server` (writes instance/ob.env, random secret) +
+  one scheduled `manage.py daily`; DEPLOY_AI.md "Go live in one evening".
 - Deploy target: PythonAnywhere like BashertBench. See [DEPLOY_AI.md](DEPLOY_AI.md) for the full walkthrough — `passenger_wsgi.py` is the ready-to-paste WSGI file (fix `project_home`, real `OB_SECRET_KEY`, `OB_BASE_URL` before using). Static mapping `/static/` → project static dir. Importing `app.py` runs migrations + catalog seed-sync automatically on first load; you still need `manage.py create-admin` once.
 
 ## Catalog rules (v3 phase 3)

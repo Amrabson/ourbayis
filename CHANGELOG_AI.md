@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-07, round 4 (ready to go live)
+- `manage.py setup-server`: asks for the domain, the Gmail address + app password (hidden typing), the owner's email
+  and whether to show "We'll order it for you"; writes `instance/ob.env` (chmod 600) with a random 64-character
+  `OB_SECRET_KEY`, `OB_SECURE_COOKIES=1`, `OB_TRUST_PROXY=1`. Re-runnable: keeps saved values and any line added by hand,
+  replaces a placeholder/short secret, never prints the password. `--yes` + flags for scripted runs. Concierge defaults
+  to off (payment links need a registered business).
+- `manage.py daily`: expire-claims, remind-claims, weekly-summary, send-mail (200), fetch-rates, backup in one scheduled
+  task; each job runs even if an earlier one failed; exit 1 names the failed jobs.
+- `deploy/pa_first_run.sh`: virtualenv + packages, setup-server, database, rates, first admin, test email, check, then
+  prints the Web-tab and Tasks-tab values. Refuses to run from the home folder (BashertBench lives there).
+- `passenger_wsgi.py` no longer carries placeholder `OB_SECRET_KEY` / `OB_BASE_URL` (a placeholder set there would have
+  won over instance/ob.env). `ob_security.weak_secret()`: the app refuses to start in production with a placeholder or
+  <32-character key; `manage.py check` reports it and a placeholder `OB_BASE_URL` as PROBLEMs.
+- Product requests are emailed to `OB_NOTIFY_EMAIL`.
+- Terms: new section "Orders we place for you" (EN + HE), shown only while `OB_CONCIERGE` is on.
+- DEPLOY_AI.md: "Go live in one evening" at the top. Tests: tests/test_launch_setup.py.
+
 ## 2026-12-07, round 3 (three more guides)
 - guides.py: sheva-brachos-gifts (button: Send a wedding gift -> /send/for/wedding), a-first-seforim-shelf (button:
   the catalog; compare boxes siddur-ashkenaz, tehillim, mishnayos, shas-set, mikraos-gedolos, bookcase) and

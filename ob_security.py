@@ -37,6 +37,13 @@ def load_env_file(path):
     return n
 
 
+def weak_secret(value):
+    """True for a missing, placeholder or short OB_SECRET_KEY. Anyone who knows the key can
+    forge a signed-in cookie, so production needs a long random one (setup-server makes it)."""
+    value = (value or "").strip()
+    return len(value) < 32 or "REPLACE" in value.upper()
+
+
 def env_file_path(base):
     import os
     return os.environ.get("OB_ENV_FILE") or os.path.join(base, "instance", "ob.env")

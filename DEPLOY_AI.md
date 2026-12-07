@@ -7,6 +7,35 @@
 > folder itself. A second web app needs a plan with room for it — check the Web tab shows
 > "Add a new web app" before starting.
 
+## Go live in one evening (the short path)
+Everything below is the long explanation; this is the order to do it in.
+
+1. **Domain.** Buy one (e.g. `ourbayis.com` or `ourbayis.co.il`) at any registrar. Check the PythonAnywhere
+   **Web** tab shows "Add a new web app": if not, the plan needs one more web app first (Account page).
+2. **Gmail for the site.** On the Google account that will send the mail: turn on 2-Step Verification, then make an
+   app password at https://myaccount.google.com/apppasswords (name it OurBayis). Keep the 16 letters handy.
+3. **Code + settings, one script.** PythonAnywhere **Bash console**:
+   ```bash
+   cd /home/bashertbench && git clone https://github.com/amrabson/ourbayis.git ourbayis
+   bash /home/bashertbench/ourbayis/deploy/pa_first_run.sh
+   ```
+   It makes the virtualenv, asks for the domain, the Gmail address + app password, your email for messages, and
+   whether to show "We'll order it for you" (answer **n** until someone with a registered business sends the payment
+   links), writes `instance/ob.env` with a random secret key, creates the database, the first admin and a test email,
+   runs `manage.py check`, and prints what to paste next. Safe to run again.
+4. **Web tab.** Add a new web app -> your domain -> Manual configuration -> the same Python. Paste the three things the
+   script printed (virtualenv, `/static/` mapping, WSGI file contents). Reload.
+5. **Domain records.** The Web tab shows a CNAME (e.g. `webapp-XXXX.pythonanywhere.com`): add it at the registrar for
+   `www`, and forward the bare domain to `www`. When the certificate is issued, turn on **Force HTTPS**.
+6. **Tasks tab.** One daily task: `/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py daily`
+   (expires old reservations, sends reminders, weekly summaries and the mail queue, refreshes exchange rates, backs up).
+   A second, weekly if the plan allows: `... manage.py check-prices --apply`.
+7. **Before telling anyone:** read `/terms` and `/privacy` (then set `TERMS_REVIEWED = True` in i18n.py and redeploy),
+   log in at `/admin/login`, make a test registry, reserve a gift from another browser, and check the emails arrive.
+
+Changing a setting later: `cd /home/bashertbench/ourbayis && venv/bin/python manage.py setup-server` (keeps what you
+don't change), then Reload. Updating the code: `git pull`, then Reload.
+
 Mirrors the BashertBench setup (same host, same pattern). Free tier works to start; upgrade to a paid plan when you're ready for a custom domain (needed for Amazon Associates approval and to look credible to couples).
 
 ## 1. Get the code onto PythonAnywhere
@@ -32,10 +61,9 @@ PythonAnywhere dashboard → **Web** tab → **Add a new web app** → choose **
 
 ## 4. Point it at the code
 - **Virtualenv** field: `/home/bashertbench/ourbayis/venv`
-- **WSGI configuration file**: click it, delete everything, paste in the contents of [`passenger_wsgi.py`](passenger_wsgi.py) from this repo — but:
-  - fix `project_home` to your real path (`/home/bashertbench/ourbayis`)
-  - replace `OB_SECRET_KEY` with a real random value — generate one locally with `python -c "import secrets; print(secrets.token_hex(32))"` and paste the result in, don't leave the placeholder
-  - put email (SMTP) settings in `instance/ob.env`, not here — see **4b** below, so the scheduled tasks get them too
+- **WSGI configuration file**: click it, delete everything, paste in the contents of [`passenger_wsgi.py`](passenger_wsgi.py) from this repo. Nothing in it needs editing (`project_home` is already `/home/bashertbench/ourbayis`).
+  - the secret key, site address and email settings live in `instance/ob.env`, written by `python manage.py setup-server` (see **4b**); don't add secrets to the WSGI file, since a value set there wins over the file
+  - the app refuses to start with a missing, placeholder or short (<32 characters) `OB_SECRET_KEY`, and `manage.py check` reports a placeholder `OB_BASE_URL`
 - **Static files** section: add a mapping
   - URL: `/static/`
   - Directory: `/home/bashertbench/ourbayis/static/`
@@ -49,6 +77,9 @@ PythonAnywhere dashboard → **Web** tab → **Add a new web app** → choose **
 Without this, password-reset links, guest "save this link" emails, reminders and lead
 notifications are queued in `mail_outbox` but never sent. Settings go in one private file that
 the web app **and** `manage.py` (scheduled tasks) both read:
+
+Quickest: `python manage.py setup-server` asks for everything below and writes the file (it keeps saved values you
+don't change, and never prints the password). By hand:
 
 1. **Gmail app password** — on the Google account that will send the mail: turn on
    2-Step Verification, then open https://myaccount.google.com/apppasswords, create one

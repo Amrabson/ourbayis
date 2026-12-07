@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """OurBayis ops CLI. Run with `python manage.py <command>`.
 
+setup-server   -- first run on the server: asks for the domain + Gmail details and writes
+                  instance/ob.env (random secret key included); safe to run again
+daily          -- every daily job in one go (one scheduled task): expire-claims, remind-claims,
+                  weekly-summary, send-mail, fetch-rates, backup; keeps going past a failure
 create-admin   -- interactively (or via OB_ADMIN_PASSWORD) create an admin user
 backup         -- online backup of the live DB with an integrity check
 send-mail      -- flush the mail outbox (run this on a schedule if SMTP is set)
@@ -67,6 +71,111 @@ def cmd_create_admin(args):
     return 0
 
 
+_SETUP_ORDER = ("OB_BASE_URL", "OB_SECRET_KEY", "OB_SECURE_COOKIES", "OB_TRUST_PROXY",
+                "OB_SMTP_HOST", "OB_SMTP_PORT", "OB_SMTP_USER", "OB_SMTP_PASS", "OB_NOTIFY_EMAIL",
+                "OB_CONCIERGE")
+_SETUP_NOTES = {
+    "OB_BASE_URL": "the site's address, used in every email link and the sitemap",
+    "OB_SECRET_KEY": "signs login cookies; never share it, never put it in git",
+    "OB_SMTP_HOST": "Gmail: needs an app password (https://myaccount.google.com/apppasswords)",
+    "OB_NOTIFY_EMAIL": "where contact messages, leads and product requests go",
+    "OB_CONCIERGE": "1 shows 'We'll order it for you' (someone with a registered business sends the payment links)",
+}
+
+
+def _read_env(path):
+    vals = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, _, v = line.partition("=")
+            k, v = k.strip().removeprefix("export ").strip(), v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                v = v[1:-1]
+            vals[k] = v
+    return vals
+
+
+def _site_url(raw):
+    raw = (raw or "").strip().rstrip("/")
+    raw = re.sub(r"^https?://", "", raw, flags=re.I)
+    return f"https://{raw}" if raw else ""
+
+
+def cmd_setup_server(args):
+    """Write instance/ob.env for the live server. Keeps every value already in the file unless a
+    new one is given, keeps a strong existing secret key, never prints the email password."""
+    import secrets
+    path = Path(ob_security.env_file_path(BASE))
+    old = _read_env(path)
+    vals = dict(old)
+
+    def ask(key, prompt, flag, default=""):
+        cur = old.get(key) or default
+        if flag is not None:
+            return flag
+        if args.yes:
+            return cur
+        got = input(f"{prompt} [{cur}]: " if cur else f"{prompt}: ").strip()
+        return got or cur
+
+    print(f"Settings file: {path}" + (" (updating it)" if old else " (new)"))
+    vals["OB_BASE_URL"] = _site_url(ask("OB_BASE_URL", "Site address, e.g. www.ourbayis.com", args.domain))
+    if ob_security.weak_secret(old.get("OB_SECRET_KEY")):
+        vals["OB_SECRET_KEY"] = secrets.token_hex(32)
+        print("Made a new random secret key.")
+    vals["OB_SECURE_COOKIES"] = "1"
+    vals["OB_TRUST_PROXY"] = "1"
+    user = ask("OB_SMTP_USER", "Gmail address that sends the site's email (blank = no email yet)", args.email)
+    if user:
+        vals.update(OB_SMTP_HOST=old.get("OB_SMTP_HOST") or "smtp.gmail.com",
+                    OB_SMTP_PORT=old.get("OB_SMTP_PORT") or "587", OB_SMTP_USER=user)
+        pw = "" if args.yes else getpass.getpass(
+            "Gmail app password, 16 letters (typing is hidden; Enter keeps the saved one): ").strip()
+        pw = pw or old.get("OB_SMTP_PASS", "")
+        if pw:
+            vals["OB_SMTP_PASS"] = pw
+        else:
+            print("No app password yet: email stays off until you run setup-server again with one.")
+            for k in ("OB_SMTP_HOST", "OB_SMTP_PORT", "OB_SMTP_USER"):
+                vals.pop(k, None)
+    vals["OB_NOTIFY_EMAIL"] = ask("OB_NOTIFY_EMAIL", "Your email for messages and requests", args.notify,
+                                  default=user)
+    if not ob_security.valid_email(vals["OB_NOTIFY_EMAIL"]):
+        vals.pop("OB_NOTIFY_EMAIL")
+    conc = args.concierge
+    if conc is None and not args.yes:
+        got = input("Show 'We'll order it for you'? Only if someone with a registered business will send the "
+                    f"payment links (y/n) [{'y' if old.get('OB_CONCIERGE', '0') != '0' else 'n'}]: ").strip().lower()
+        conc = {"y": "1", "yes": "1", "n": "0", "no": "0"}.get(got)
+    vals["OB_CONCIERGE"] = conc or old.get("OB_CONCIERGE") or "0"
+
+    lines = ["# OurBayis live settings, written by `python manage.py setup-server`. Private: never commit or share.",
+             "# Run setup-server again to change them (it keeps what you don't change), then Reload the web app.", ""]
+    for k in _SETUP_ORDER:
+        if k in vals and vals[k] != "":
+            if k in _SETUP_NOTES:
+                lines.append(f"# {_SETUP_NOTES[k]}")
+            v = vals[k]
+            lines.append(f'{k}="{v}"' if " " in v else f"{k}={v}")
+    extra = [k for k in vals if k not in _SETUP_ORDER and vals[k] != ""]
+    if extra:
+        lines += ["", "# other settings you added"] + [f"{k}={vals[k]}" for k in extra]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+    print(f"Wrote {path}: site {vals['OB_BASE_URL'] or '(no address yet)'}, email "
+          f"{'on' if vals.get('OB_SMTP_PASS') else 'off'}, 'We'll order it for you' "
+          f"{'on' if vals['OB_CONCIERGE'] != '0' else 'off'}.")
+    print("Next: Reload the web app, then `python manage.py check`.")
+    return 0
+
+
 def cmd_backup(args):
     """Verified copy into backups/ (or --dest). Then, only for the default folder, delete the
     oldest `ourbayis-*.db` beyond the newest --keep (default 14) so a scheduled backup can't
@@ -85,6 +194,29 @@ def cmd_backup(args):
         if old:
             print(f"Removed {len(old)} older backup(s); keeping the newest {args.keep}.")
     return 0
+
+
+def cmd_daily(args):
+    """One scheduled task for all the daily jobs (hosting plans limit how many tasks you get).
+    Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it."""
+    jobs = [("expire-claims", cmd_expire_claims, {}),
+            ("remind-claims", cmd_remind_claims, {"dry_run": False}),
+            ("weekly-summary", cmd_weekly_summary, {}),
+            ("send-mail", cmd_send_mail, {"limit": 200}),
+            ("fetch-rates", cmd_fetch_rates, {}),
+            ("backup", cmd_backup, {"dest": None, "keep": 14})]
+    failed = []
+    for name, fn, kw in jobs:
+        print(f"== {name}")
+        try:
+            rc = fn(argparse.Namespace(**kw)) or 0
+        except Exception as e:  # noqa: BLE001 — one broken job must not stop the rest
+            print(f"{name} failed: {type(e).__name__}: {e}")
+            rc = 1
+        if rc:
+            failed.append(name)
+    print("daily: all done." if not failed else f"daily: finished, but these failed: {', '.join(failed)}")
+    return 1 if failed else 0
 
 
 def cmd_send_mail(args):
@@ -238,9 +370,15 @@ def cmd_check(args):
     n_admins = db.execute("SELECT COUNT(*) FROM admins").fetchone()[0]
     if n_admins == 0:
         problems.append("no admins exist — run `python manage.py create-admin <username>`")
-    secure = os.environ.get("OB_SECURE_COOKIES")
+    secure = os.environ.get("OB_SECURE_COOKIES") or os.environ.get("OB_ENV") == "production"
     if secure and not os.environ.get("OB_SECRET_KEY"):
         problems.append("OB_SECURE_COOKIES set but OB_SECRET_KEY missing")
+    elif secure and ob_security.weak_secret(os.environ.get("OB_SECRET_KEY")):
+        problems.append("OB_SECRET_KEY is a placeholder or under 32 characters — run "
+                        "`python manage.py setup-server` to make a random one, then Reload")
+    base_url = os.environ.get("OB_BASE_URL", "")
+    if re.search(r"REPLACE|example\.com", base_url, re.I):
+        problems.append(f"OB_BASE_URL is still a placeholder ({base_url}) — run `python manage.py setup-server`")
     warnings = _config_warnings(db, problems)
     for w in warnings:
         print(f"WARNING: {w}")
@@ -506,6 +644,17 @@ def cmd_fetch_rates(args):
 def main():
     p = argparse.ArgumentParser(prog="manage.py")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    sp = sub.add_parser("setup-server", help="write instance/ob.env for the live server (asks questions)")
+    sp.add_argument("--domain", default=None, help="e.g. www.ourbayis.com")
+    sp.add_argument("--email", default=None, help="Gmail address that sends the mail ('' = none)")
+    sp.add_argument("--notify", default=None, help="where messages/requests go (default: the Gmail address)")
+    sp.add_argument("--concierge", choices=("0", "1"), default=None)
+    sp.add_argument("--yes", action="store_true", help="ask nothing: keep saved values, use the flags given")
+    sp.set_defaults(fn=cmd_setup_server)
+
+    sp = sub.add_parser("daily", help="all the daily jobs in one scheduled task")
+    sp.set_defaults(fn=cmd_daily)
 
     sp = sub.add_parser("create-admin")
     sp.add_argument("username")
