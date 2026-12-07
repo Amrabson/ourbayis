@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07, round 3 (three more guides)
+- guides.py: sheva-brachos-gifts (button: Send a wedding gift -> /send/for/wedding), a-first-seforim-shelf (button:
+  the catalog; compare boxes siddur-ashkenaz, tehillim, mishnayos, shas-set, mikraos-gedolos, bookcase) and
+  a-first-pesach-kitchen (button: the Pesach collection; kashering left to "ask your rav"). `_CTAS` += send_wedding,
+  pesach_collection; i18n guide_cta_send_wedding / guide_cta_pesach (EN+HE). 22 guides in all.
+
 ## 2026-12-07, round 2 (picture-link check, 7 more products)
 - Picture-link check of every active item except KSP (438 links, polite: one request at a time, 0.5 s per host, a
   1-byte range GET): one real 404 (Morphy Richards rose-gold slow cooker, Bug CDN) -> image cleared, the drawing shows.

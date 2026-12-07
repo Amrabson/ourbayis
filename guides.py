@@ -29,6 +29,8 @@ _CTAS = {
     # 2026-12-06: endpoint, label key, url_for kwargs
     "send_bris": ("send_page", "guide_cta_send_bris", {"occ": "bris"}),
     "send_bar": ("send_page", "guide_cta_send_bar", {"occ": "bar"}),
+    "send_wedding": ("send_page", "guide_cta_send_wedding", {"occ": "wedding"}),
+    "pesach_collection": ("collection_page", "guide_cta_pesach", {"slug": "pesach-kitchen"}),
 }
 
 GUIDES = [
@@ -2150,6 +2152,243 @@ GUIDES = [
         ],
         "cta": "start",
     },
+    {
+        "slug": "sheva-brachos-gifts",
+        "icon": "i-gift",
+        "updated": "2026-12-07",
+        "title": "Sheva brachos gifts: what to bring the new couple",
+        "title_he": "מתנות לשבע ברכות: מה להביא לזוג החדש",
+        "summary": "Practical gifts for the week after the chasuna and for hosting sheva brachos: Shabbos "
+                   "table items, serving pieces, a kiddush cup, an urn and a platta, and how to avoid "
+                   "duplicates.",
+        "summary_he": "מתנות מעשיות לשבוע שאחרי החתונה ולאירוח שבע ברכות: פריטים לשולחן שבת, כלי הגשה, "
+                      "גביע קידוש, מיחם ופלטה, ואיך נמנעים מכפילויות.",
+        "sections": [
+            {
+                "h": "The week after the chasuna",
+                "h_he": "השבוע שאחרי החתונה",
+                "p": ["The first week of marriage is full of meals: sheva brachos at friends' homes, "
+                      "and often at the couple's own table as well. A gift that helps them host, or "
+                      "simply eat and make Shabbos in their new home, is used straight away.",
+                      "Think about what they will reach for in the first few weeks, rather than what "
+                      "looks good in a box."],
+                "p_he": ["השבוע הראשון של הנישואין מלא בסעודות: שבע ברכות בבתי חברים, ולעיתים גם בשולחן "
+                         "של הזוג עצמו. מתנה שעוזרת להם לארח, או פשוט לאכול ולעשות שבת בבית החדש, "
+                         "נכנסת לשימוש מיד.",
+                         "חשבו על מה שהם ישתמשו בו בשבועות הראשונים, ולא על מה שנראה יפה בקופסה."],
+            },
+            {
+                "h": "Gifts for the Shabbos table and for hosting",
+                "h_he": "מתנות לשולחן השבת ולאירוח",
+                "p": ["If the couple will host a sheva brachos, these are the pieces that tend to be "
+                      "wanted. None of them is required, and what they already own, or received from "
+                      "family, changes the picture."],
+                "p_he": ["אם הזוג יארח שבע ברכות, אלה הפריטים שנוטים להיות רצויים. אף אחד מהם אינו "
+                         "חובה, ומה שכבר יש להם או שקיבלו מהמשפחה משנה את התמונה."],
+                "list": ["A kiddush cup, or a set of cups for the table",
+                         "Candlesticks, if they do not have their own yet",
+                         "A challah board and a challah cover",
+                         "A tablecloth sized for their table: measure the table first",
+                         "Serving dishes, platters and bowls for a larger meal",
+                         "An urn and a platta, so hot water and warm food are ready for Shabbos",
+                         "A havdalah set"],
+                "list_he": ["גביע קידוש, או סט גביעים לשולחן",
+                            "פמוטים, אם עדיין אין להם משלהם",
+                            "קרש חלה וכיסוי חלה",
+                            "מפת שולחן במידה של השולחן שלהם: מדדו את השולחן קודם",
+                            "קערות הגשה, מגשים וקערות לסעודה גדולה יותר",
+                            "מיחם ופלטה, כדי שמים חמים ואוכל חם יהיו מוכנים לשבת",
+                            "סט הבדלה"],
+            },
+            {
+                "h": "Coordinate so nothing is duplicated",
+                "h_he": "לתאם כדי שלא יהיו כפילויות",
+                "p": ["Before you buy, ask the family, or a close friend of the couple, what has "
+                      "already been given. Candlesticks and kiddush cups are the items most often "
+                      "received more than once.",
+                      "If the couple has a registry, give from it. That is the simplest way to make "
+                      "sure the gift is wanted and that it is marked as taken for everyone else."],
+                "p_he": ["לפני שקונים, שאלו את המשפחה, או חבר קרוב של הזוג, מה כבר ניתן. פמוטים וגביעי "
+                         "קידוש הם הפריטים שמקבלים הכי הרבה פעמים יותר מפעם אחת.",
+                         "אם לזוג יש רשימת מתנות, תנו מתוכה. זו הדרך הפשוטה ביותר לוודא שהמתנה רצויה "
+                         "ושהיא מסומנת כנלקחה בשביל כל השאר."],
+            },
+            {
+                "h": "Sending a gift to the couple's address",
+                "h_he": "לשלוח מתנה לכתובת הזוג",
+                "p": ["On the Send a gift page, choose the wedding occasion, pick one gift from a "
+                      "store's own page, and enter the couple's address. The site never sells "
+                      "anything: you buy from the store, and the gift goes to one address.",
+                      "A newly married couple may not be at the new address yet, so confirm where and "
+                      "when they can receive a delivery, and ask the store about its delivery time, "
+                      "since we do not know it. Below you can compare a few Shabbos table items."],
+                "p_he": ["בעמוד שליחת מתנה, בחרו את אירוע החתונה, בחרו מתנה אחת מדף של חנות, והזינו "
+                         "את כתובת הזוג. האתר לא מוכר דבר: אתם קונים מהחנות, והמתנה נשלחת לכתובת אחת.",
+                         "ייתכן שזוג טרי עדיין לא נמצא בכתובת החדשה, לכן ודאו איפה ומתי אפשר לקבל "
+                         "משלוח, ושאלו את החנות מה זמן המשלוח, כי אנחנו לא יודעים אותו. למטה אפשר "
+                         "להשוות כמה פריטים לשולחן השבת."],
+            },
+        ],
+        "cta": "send_wedding",
+    },
+    {
+        "slug": "a-first-seforim-shelf",
+        "icon": "i-house",
+        "updated": "2026-12-07",
+        "title": "A first seforim shelf for a new home",
+        "title_he": "מדף ספרים ראשון לבית חדש",
+        "summary": "The seforim a new home usually starts with, how to think about sizes and bindings, a "
+                   "bookcase, and how guests can split a set between them.",
+        "summary_he": "הספרים שבית חדש בדרך כלל מתחיל איתם, איך חושבים על גדלים וכריכות, ארון ספרים, "
+                      "ואיך אורחים יכולים לחלוק ביניהם סט.",
+        "sections": [
+            {
+                "h": "Where a new home usually starts",
+                "h_he": "מאיפה בית חדש בדרך כלל מתחיל",
+                "p": ["A first shelf is built over years, so it is fine to begin small. The couple "
+                      "will usually want the books they use every day first, and add the larger sets "
+                      "as they learn and as people give.",
+                      "These are the seforim a new home commonly begins with."],
+                "p_he": ["מדף ראשון נבנה לאורך שנים, ולכן אפשר להתחיל בקטן. בדרך כלל הזוג ירצה קודם "
+                         "את הספרים שמשתמשים בהם כל יום, ויוסיף את הסטים הגדולים עם הזמן, ככל שילמדו "
+                         "וככל שיקבלו.",
+                         "אלה הספרים ששם בית חדש מתחיל בדרך כלל."],
+                "list": ["Siddurim, one for each of them",
+                         "A Chumash, and Tehillim",
+                         "A set of Mishnayos",
+                         "A Kitzur Shulchan Aruch or a Mishna Berura",
+                         "A Shas, when the couple is ready for one",
+                         "A Rambam",
+                         "Mikraos Gedolos, for a family that learns with the commentaries"],
+                "list_he": ["סידורים, אחד לכל אחד מהם",
+                            "חומש ותהילים",
+                            "סט משניות",
+                            "קיצור שולחן ערוך או משנה ברורה",
+                            "ש״ס, כשהזוג מוכן לכך",
+                            "רמב״ם",
+                            "מקראות גדולות, למשפחה שלומדת עם המפרשים"],
+            },
+            {
+                "h": "Sizes and bindings",
+                "h_he": "גדלים וכריכות",
+                "p": ["A pocket siddur travels well; a larger one is easier on the eyes at home. A "
+                      "Chumash or a Shas comes in different sizes and bindings, and a bigger page is "
+                      "easier to read but takes more shelf and more table.",
+                      "Look at the size and the binding on the store's own page, and compare the "
+                      "number of volumes, because sets differ."],
+                "p_he": ["סידור כיס נוח לנסיעות; סידור גדול יותר קל לעין בבית. חומש או ש״ס מגיעים "
+                         "בגדלים ובכריכות שונים, ודף גדול קל יותר לקריאה אך תופס יותר מדף ויותר שולחן.",
+                         "הסתכלו על הגודל ועל הכריכה בדף של החנות, והשוו את מספר הכרכים, כי סטים "
+                         "שונים זה מזה."],
+            },
+            {
+                "h": "A bookcase for the seforim",
+                "h_he": "ארון ספרים",
+                "p": ["Seforim are heavy, so a bookcase should be sturdy and deep enough for the "
+                      "largest volume. Measure the wall first, and think about how many shelves you "
+                      "will fill in the first year and how many you hope to fill later.",
+                      "A bookcase is a reasonable gift to give together, and it is worth asking the "
+                      "couple where it will stand."],
+                "p_he": ["ספרים כבדים, ולכן ארון ספרים צריך להיות יציב ועמוק מספיק לכרך הגדול ביותר "
+                         "שלהם. מדדו את הקיר קודם, וחשבו כמה מדפים יתמלאו בשנה הראשונה וכמה תקווה "
+                         "למלא אחר כך.",
+                         "ארון ספרים הוא מתנה סבירה לתת יחד, וכדאי לשאול את הזוג איפה הוא יעמוד."],
+            },
+            {
+                "h": "Splitting a set between guests",
+                "h_he": "לחלק סט בין אורחים",
+                "p": ["A full Shas or a set of Mikraos Gedolos is more than most guests give alone. "
+                      "On a registry, big items can be given together through a chip-in, so each "
+                      "guest gives what they can and the couple receives the whole set. The site does "
+                      "not hold the money; check how a contribution is passed on before you give.",
+                      "Which editions and which nuschaos to choose is for the couple and their rav to "
+                      "decide, so if the couple has not listed a specific edition, ask them first. "
+                      "Below you can compare a few of the seforim and the Shas sets."],
+                "p_he": ["ש״ס שלם או סט מקראות גדולות הוא יותר ממה שרוב האורחים נותנים לבד. ברשימה "
+                         "אפשר לתת פריטים גדולים יחד באמצעות השתתפות משותפת, כך שכל אורח נותן מה שהוא "
+                         "יכול והזוג מקבל את הסט כולו. האתר לא מחזיק את הכסף; בדקו איך התרומה מועברת "
+                         "לפני שנותנים.",
+                         "באילו מהדורות ובאילו נוסחים לבחור הוא עניין של הזוג והרב שלהם, ולכן אם הזוג "
+                         "לא רשם מהדורה מסוימת, שאלו אותם קודם. למטה אפשר להשוות כמה מהספרים וסטי "
+                         "הש״ס."],
+            },
+        ],
+        "cta": "catalog",
+    },
+    {
+        "slug": "a-first-pesach-kitchen",
+        "icon": "i-house",
+        "updated": "2026-12-07",
+        "title": "A first Pesach kitchen: what a new couple needs",
+        "title_he": "מטבח פסח ראשון: מה זוג חדש צריך",
+        "summary": "What a newly married couple needs for their first Pesach: pots, dishes, cutlery, a "
+                   "seder plate and covers, what can wait for a later year, and why to buy early.",
+        "summary_he": "מה זוג טרי צריך לפסח הראשון שלו: סירים, כלים, סכו״ם, קערת סדר וכיסויים, מה "
+                      "יכול לחכות לשנה מאוחרת יותר, ולמה כדאי לקנות מוקדם.",
+        "sections": [
+            {
+                "h": "What the first Pesach really needs",
+                "h_he": "מה הפסח הראשון באמת צריך",
+                "p": ["A first Pesach in a new home can be simple. The couple needs enough to cook, "
+                      "serve and eat for the week, and what is needed for the seder. Anything beyond "
+                      "that can be added in later years.",
+                      "Start with what you would use every day of the holiday."],
+                "p_he": ["פסח ראשון בבית חדש יכול להיות פשוט. הזוג צריך מספיק כדי לבשל, להגיש ולאכול "
+                         "במשך השבוע, ומה שנדרש לסדר. כל מה שמעבר לכך אפשר להוסיף בשנים הבאות.",
+                         "התחילו ממה שישתמשו בו בכל יום של החג."],
+                "list": ["Pots and a frying pan kept for Pesach",
+                         "Dishes and bowls, in the number the couple will host",
+                         "Cutlery",
+                         "A cutting board and a knife",
+                         "A seder plate and a seder cover",
+                         "A matzah tray and matzah covers"],
+                "list_he": ["סירים ומחבת המיועדים לפסח",
+                            "צלחות וקערות, במספר שהזוג יארח",
+                            "סכו״ם",
+                            "קרש חיתוך וסכין",
+                            "קערת סדר וכיסוי לקערה",
+                            "מגש מצות וכיסויי מצות"],
+            },
+            {
+                "h": "Kasher or buy new: ask your rav",
+                "h_he": "להכשיר או לקנות חדש: שאלו את הרב",
+                "p": ["Which items can be kashered for Pesach and which are better bought new depends "
+                      "on the material, on how the item was used, and on the family's custom. This is a "
+                      "question for your rav, and we do not rule on it.",
+                      "It helps to ask before you buy, so you do not spend on something that you "
+                      "then cannot use."],
+                "p_he": ["אילו פריטים אפשר להכשיר לפסח ואילו עדיף לקנות חדשים תלוי בחומר, באופן "
+                         "שבו השתמשו בפריט ובמנהג המשפחה. זו שאלה לרב שלכם, ואנחנו לא פוסקים בה.",
+                         "כדאי לשאול לפני שקונים, כדי שלא תשקיעו במשהו שאחר כך אי אפשר להשתמש בו."],
+            },
+            {
+                "h": "What can wait for a later year",
+                "h_he": "מה יכול לחכות לשנה הבאה",
+                "p": ["Specialty serving pieces, a second set of dishes for each of milchig and fleishig, "
+                      "or small appliances kept just for Pesach can all wait. A couple that hosts "
+                      "little in the first year can start with one set and add over time."],
+                "p_he": ["כלי הגשה מיוחדים, סט כלים שני לחלבי ולבשרי, או מכשירי חשמל קטנים השמורים "
+                         "לפסח בלבד, כולם יכולים לחכות. זוג שמארח מעט בשנה הראשונה יכול להתחיל בסט "
+                         "אחד ולהוסיף עם הזמן."],
+            },
+            {
+                "h": "Buy early",
+                "h_he": "לקנות מוקדם",
+                "p": ["Stores tend to run low on Pesach items in the weeks before the holiday, so it "
+                      "is worth ordering early. Ask the store about its delivery time, since we do "
+                      "not know it, and give the couple time to unpack and check what arrived.",
+                      "The Pesach collection gathers the kitchen items in one place. The site never "
+                      "sells anything: you buy from the store. Below you can compare pots, dishes, "
+                      "cutlery and a seder cover."],
+                "p_he": ["חנויות נוטות להישאר עם מעט פריטי פסח בשבועות שלפני החג, ולכן כדאי להזמין "
+                         "מוקדם. שאלו את החנות מה זמן המשלוח, כי אנחנו לא יודעים אותו, ותנו לזוג זמן "
+                         "לפרוק ולבדוק מה הגיע.",
+                         "אוסף פסח מרכז את פריטי המטבח במקום אחד. האתר לא מוכר דבר: אתם קונים "
+                         "מהחנות. למטה אפשר להשוות סירים, כלים, סכו״ם וכיסוי לקערה."],
+            },
+        ],
+        "cta": "pesach_collection",
+    },
 ]
 
 BY_SLUG = {g["slug"]: g for g in GUIDES}
@@ -2186,6 +2425,10 @@ GUIDE_COMPARE = {
                                     "kiddush-cup"),
     "chessed-registry-helping-a-kallah-or-family": ("fridge", "washing-machine", "mattress", "pots-set", "kettle",
                                                     "platta"),
+    "sheva-brachos-gifts": ("kiddush-cup", "candlesticks", "challah-board", "shabbos-urn", "platta", "havdalah-set"),
+    "a-first-seforim-shelf": ("siddur-ashkenaz", "tehillim", "mishnayos", "shas-set", "mikraos-gedolos", "bookcase"),
+    "a-first-pesach-kitchen": ("pots-set", "dinnerware-fleishig", "cutlery", "seder-cover", "cutting-board",
+                               "knife-set"),
 }
 
 
