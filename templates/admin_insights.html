@@ -75,6 +75,7 @@
   <div class="stat-row">
     <div class="stat-card"><strong>{{ c.period[0] }}</strong><span>outbound clicks in the period{{ was(c.period[1]) }}</span></div>
     <div class="stat-card"><strong>{{ c.tagged[0] }}</strong><span>of them tagged with an affiliate rule{{ was(c.tagged[1]) }}</span></div>
+    <div class="stat-card"><strong>{{ c.transfer[0] }}</strong><span>"Sending from abroad?" clicks (Wise, Remitly){{ was(c.transfer[1]) }}</span></div>
     <div class="stat-card"><strong>{{ pc(c.covered_pct) }}</strong><span>of lifetime clicks covered by an active rule</span></div>
   </div>
   <p class="hint">Click counters on items and hosts below are lifetime totals, not limited to the period. Only the two figures above come from daily counters. Tagged clicks are those sent through /go/ with a rule; "linked directly" rules are not counted there.</p>

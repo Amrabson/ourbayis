@@ -31,7 +31,7 @@
       {# on a phone the list starts ~1.5 screens down, below the cash card and notes #}
       <div class="reg-hero-ctas">
         <a class="btn btn-primary reg-jump" href="#gifts">{{ t('reg_jump') }} ↓</a>
-        {% if pay_links %}<button class="btn btn-ghost" type="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>{% endif %}
+        {% if cash_ok %}<button class="btn btn-ghost" type="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>{% endif %}
       </div>
       {% endif %}
     </div>
@@ -66,7 +66,7 @@
   </div>
   {% endif %}
 
-  {% if pay_links %}
+  {% if cash_ok %}
   <div class="cash-card">
     <div>
       <h2><svg class="ic"><use href="#i-gift"/></svg> {{ t('reg_cash_title') }}</h2>
@@ -95,7 +95,7 @@
         <p class="empty-note">{{ t('reg_empty') }}</p>
       {% elif total and done >= total %}
         {# every gift is spoken for: say so up front instead of letting guests scroll a list of "reserved" #}
-        <p class="empty-note all-taken">{{ t('reg_all_taken') }}{% if pay_links %} <a href="#" data-modal="cash-modal">{{ t('reg_all_taken_cash') }}</a>{% endif %}</p>
+        <p class="empty-note all-taken">{{ t('reg_all_taken') }}{% if cash_ok %} <a href="#" data-modal="cash-modal">{{ t('reg_all_taken_cash') }}</a>{% endif %}</p>
       {% endif %}
 
       {% set cats_present = items | map(attribute='category') | unique | list %}
@@ -156,9 +156,9 @@
   <div class="gift-grid">
     {% for item in items %}
     {% set st = gift_status(item, breakdown) %}
-    {{ gift_card(item, mode=('sample' if is_sample else 'registry'), st=st, pay_links=pay_links, n=loop.index) }}
+    {{ gift_card(item, mode=('sample' if is_sample else 'registry'), st=st, pay_links=pay_links, cash_ok=cash_ok, n=loop.index) }}
 
-    {% if not is_sample and st.left > 0 and (item['url'] or pay_links) %}
+    {% if not is_sample and st.left > 0 and (item['url'] or cash_ok) %}
     {% set _chip = st.chip and item['chip_in'] and pay_links and st.chip.remaining_minor > 0 %}
     <dialog class="modal" id="claim-{{ item['id'] }}" aria-labelledby="claim-{{ item['id'] }}-title">
       <form method="post" action="{{ url_for('claim_item', slug=reg['slug'], item_id=item['id']) }}" class="modal-body">
@@ -200,7 +200,7 @@
           </label>
           <small class="hint">{{ tf('chip_min_hint', min=fmt_money([_rem, 20] | min * 100, 'ILS'), max=fmt_money(st.chip.remaining_minor, 'ILS')) }}</small>
         </fieldset>
-        {% elif item['url'] and pay_links %}
+        {% elif item['url'] and cash_ok %}
         <fieldset class="give-choice">
           <legend>{{ t('claim_how') }}</legend>
           <label class="radio"><input type="radio" name="give" value="buy" checked>
@@ -283,7 +283,7 @@
   </section>
 </div>
 
-{% if pay_links and not is_sample and not reg['closed_at'] %}
+{% if cash_ok and not is_sample and not reg['closed_at'] %}
 <dialog class="modal" id="cash-modal" aria-labelledby="cash-modal-title">
   <div class="modal-body">
     <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
@@ -302,7 +302,30 @@
             <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small></a>
           {% endfor %}
           </div>
-          <p class="hint">{{ t('cash_s1_hint') }}</p>
+          {% if pay_links %}<p class="hint">{{ t('cash_s1_hint') }}</p>{% endif %}
+          {% if bank %}
+          <details class="he-fields abroad"{% if not pay_links %} open{% endif %}>
+            <summary>{{ t('abroad_h') }}</summary>
+            <p>{{ tf('abroad_intro', couple=(pick(reg, 'couple_names') or reg['couple_names'])) }}</p>
+            <dl class="bank-dl">
+              {% macro bank_row(label, value, shown=None) %}
+              <div><dt>{{ label }}</dt><dd><bdi dir="ltr">{{ shown or value }}</bdi>
+                <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ value }}" data-copied-label="{{ t('copied') }}">{{ t('bank_copy') }}</button></dd></div>
+              {% endmacro %}
+              {{ bank_row(t('bank_holder'), bank.holder) }}
+              <div><dt>{{ t('bank_bank') }}</dt><dd><bdi>{{ bank.name_he if rtl else bank.name_en }} ({{ bank.code }})</bdi></dd></div>
+              {{ bank_row(t('bank_branch'), bank.branch) }}
+              {{ bank_row(t('bank_account'), bank.account) }}
+              {% if bank.iban %}{{ bank_row(t('bank_iban'), bank.iban, bank.iban_display) }}{% endif %}
+              {% if bank.bic %}{{ bank_row(t('bank_bic'), bank.bic) }}{% endif %}
+            </dl>
+            <div class="cash-pay-links">
+              <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='wise') }}" target="_blank" rel="nofollow sponsored noopener">Wise ↗</a>
+              <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='remitly') }}" target="_blank" rel="nofollow sponsored noopener">Remitly ↗</a>
+            </div>
+            <p class="hint">{{ t('abroad_disclosure') }}</p>
+          </details>
+          {% endif %}
         </div>
       </li>
       <li>

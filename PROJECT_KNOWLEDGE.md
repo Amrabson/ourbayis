@@ -388,6 +388,13 @@ registries with `event_type='baby'` and is excluded from /setup-cost (`NON_SETUP
 special code beyond the label and hint. `product_requests` [m39] is filled by `/request-product` (`_request.html` band) and
 read at `/admin/requests`. `preferences_json.deliver_from` feeds the Jinja global `deliver_from_line(reg)`.
 
+## Sending from abroad? (2026-12-08)
+Optional Israeli bank account on `registries` (migration 42: `bank_*`), validated by `ob_security.validate_bank`, read by
+`reg_bank(reg)` (None unless complete). `cash_ok` (pay links or bank) gates the cash card/modal/"send money" routes;
+chip-in still needs a pay link. The cash modal's `details.abroad` shows copyable bank rows + `/go/transfer/wise|remitly`
+(destination from `TRANSFER_SERVICES`, tagged by an admin affiliate rule on wise.com / remitly.com). The site still never
+handles money. A bank-only registry's guest page (`/g/<token>`) shows no pay buttons, as there are none.
+
 ## Seasonal collections (2026-12-08)
 `ob_collections.py` holds the curated bilingual collections shown at `/collections` and `/collections/<slug>` (pesach-kitchen,
 shabbos-table, sukkos, chanukah, first-week). A collection's items come from `rules` (explicit `seed_keys` first in the

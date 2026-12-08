@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-08, round 2 (16 products, a guide, bank rows on phones)
+- 16 products (569 active), read today: Shilav baby baths in three tiers (new group `baby-bath`), NutriBullet Baby food
+  blender (Bug), IKEA LEN muslin blanket, IKEA serving bowls in three tiers (new group `serving-bowls`), IKEA TUVHÄTTA
+  serving plate, Soltam salad bowl (Cookshop), Golf & Co table runners (new group `table-runner`), MAM and Philips Avent
+  microwave sterilizers (Baby Star; new group `bottle-sterilizer` with the Baby Brezza as premium), Ergobaby Embrace and
+  Omni Deluxe carriers (Baby Star; new group `baby-carrier` with the Minimonkey sling as basic). Two IKEA limited
+  editions dropped (they will disappear). Drawing rule for serving plates. Still not found in stock: an audio-only
+  baby monitor, a Mizrach plaque at an Israeli store, Pesach counter covers, an oil menorah under ₪150.
+- Guide `sending-a-cash-gift-to-israel-from-abroad` (EN + HE; button: Find a registry; `_CTAS["find"]`). 23 guides.
+- Bank rows in the cash window: label above, value + Copy on one line (the IBAN Copy button no longer wraps on phones).
+
+## 2026-12-08, "Sending from abroad?" (bank details + transfer-service links)
+- Migration 42: `registries` += `bank_holder`, `bank_code`, `bank_branch`, `bank_account`, `bank_iban`.
+- Registry form (payment section, `#rf-bank`): optional fieldset for the couple's Israeli bank account. Validation in
+  `ob_security.validate_bank` (IBAN `IL` + 21 digits with mod-97 check, fill-from-IBAN, mismatch/partial = error, nothing
+  saved); the bank list is `ob_security.IL_BANKS` (code, EN, HE, BIC). Changing the bank details needs the current
+  password and emails the owner, like the pay links; helpers cannot change them.
+- Registry page: `cash_ok = pay links or complete bank details` gates the cash card, cash modal and "send money" options
+  (chip-in still needs a real pay link). The cash modal has a `<details class="abroad">` block with copyable bank rows and
+  Wise / Remitly buttons plus the referral-fee disclosure. `/sample` never shows bank details.
+- `GET /go/transfer/<wise|remitly>`: 302 to the fixed destination (`TRANSFER_SERVICES`) through `_affiliate_destination`,
+  so a `wise.com` / `remitly.com` affiliate rule tags it; counts `transfer_click` (shown in /admin/insights; hint line on
+  /admin/affiliates). Dashboard tip links to `#rf-bank` until bank details exist; the checklist's payment item counts them.
+- Privacy ("What we store", affiliate), Terms (couples, affiliate links) updated EN + HE. The data export includes the five
+  fields (it dumps the whole registry row); account deletion removes them with the row.
+- Tests: tests/test_transfers.py.
+
 ## 2026-12-07, round 4 (ready to go live)
 - `manage.py setup-server`: asks for the domain, the Gmail address + app password (hidden typing), the owner's email
   and whether to show "We'll order it for you"; writes `instance/ob.env` (chmod 600) with a random 64-character

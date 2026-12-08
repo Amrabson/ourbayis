@@ -202,6 +202,7 @@
   </div>
 
   <aside class="dash-aside">
+    {% if reg and not has_bank and is_reg_owner(reg) %}<p class="hint abroad-tip"><a href="{{ url_for('registry_edit') }}#rf-bank">{{ t('bank_tip') }}</a></p>{% endif %}
     {% set _todo = checklist | selectattr(1, 'equalto', false) | list if checklist else [] %}
     {% set _done = checklist | selectattr(1, 'equalto', true) | list if checklist else [] %}
     {% if _todo %}

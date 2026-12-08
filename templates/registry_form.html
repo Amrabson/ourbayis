@@ -143,6 +143,22 @@
             <label>{{ t('r_stripe') }}<input name="stripe_url" maxlength="300" placeholder="buy.stripe.com/…" value="{{ val('stripe_url') }}"{% if pay_locked %} disabled{% endif %}></label>
             <label>{{ t('r_bit') }}<input name="bit_url" maxlength="300" placeholder="bitpay.co.il/app/me/… / payboxapp.com/…" value="{{ val('bit_url') }}"{% if pay_locked %} disabled{% endif %}></label>
           </div>
+          <fieldset class="bank-fields" id="rf-bank">
+            <legend class="bank-legend">{{ t('bank_legend') }}</legend>
+            <p class="hint">{{ t('bank_hint') }}</p>
+            <div class="form-2col">
+              <label>{{ t('bank_holder') }}<input name="bank_holder" maxlength="120" dir="auto" autocomplete="off" value="{{ val('bank_holder') }}"{% if pay_locked %} disabled{% endif %}></label>
+              {% set _bc = val('bank_code') %}
+              <label>{{ t('bank_bank') }}<select name="bank_code"{% if pay_locked %} disabled{% endif %}>
+                <option value="">—</option>
+                {% for code, b in il_banks.items() %}<option value="{{ code }}"{% if _bc == code %} selected{% endif %}>{{ code }} · {{ b[1] if rtl else b[0] }}</option>{% endfor %}
+                {% if _bc and _bc not in il_banks %}<option value="{{ _bc }}" selected>{{ _bc }}</option>{% endif %}
+              </select></label>
+              <label>{{ t('bank_branch') }}<input name="bank_branch" maxlength="3" inputmode="numeric" pattern="[0-9]{1,3}" dir="ltr" autocomplete="off" value="{{ val('bank_branch') }}"{% if pay_locked %} disabled{% endif %}></label>
+              <label>{{ t('bank_account') }}<input name="bank_account" maxlength="13" inputmode="numeric" pattern="[0-9]{2,13}" dir="ltr" autocomplete="off" value="{{ val('bank_account') }}"{% if pay_locked %} disabled{% endif %}></label>
+              <label>{{ t('bank_iban') }} ({{ t('bank_optional') }})<input name="bank_iban" maxlength="40" dir="ltr" autocomplete="off" placeholder="IL00 0000 0000 0000 0000 000" value="{{ val('bank_iban') }}"{% if pay_locked %} disabled{% endif %}></label>
+            </div>
+          </fieldset>
           {% if reg and not pay_locked %}
           <label>{{ t('r_current_password') }}<input name="current_password" type="password" autocomplete="current-password"></label>
           <p class="hint">{{ t('r_current_password_hint') }}</p>

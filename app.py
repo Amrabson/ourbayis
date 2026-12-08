@@ -683,6 +683,25 @@ def reg_pay_links(reg):
     return links
 
 
+TRANSFER_SERVICES = {"wise": "https://wise.com/", "remitly": "https://www.remitly.com/"}
+
+
+def reg_bank(reg):
+    """The couple's complete Israeli bank details as a dict for the registry page, or None when they added none
+    (or only part of them). Re-validated on every read, so a bad row can never show."""
+    if not reg or "bank_holder" not in reg.keys():
+        return None
+    data, err = ob_security.validate_bank(reg["bank_holder"], reg["bank_code"], reg["bank_branch"],
+                                          reg["bank_account"], reg["bank_iban"])
+    if err or not data["bank_holder"]:
+        return None
+    en, he, bic = ob_security.IL_BANKS.get(data["bank_code"], ("Bank " + data["bank_code"], "בנק " + data["bank_code"], ""))
+    iban = data["bank_iban"]
+    return dict(holder=data["bank_holder"], code=data["bank_code"], name_en=en, name_he=he, bic=bic,
+                branch=data["bank_branch"], account=data["bank_account"], iban=iban,
+                iban_display=" ".join(iban[i:i + 4] for i in range(0, len(iban), 4)))
+
+
 def item_routes(item, pay_links):
     """Card-rule plumbing (SPEC_V3 "Catalog" -> "Card rules"): what can a
     guest actually do with this gift?
@@ -1043,6 +1062,8 @@ _ILLUSTRATION_RULES = (
     (("haggadah", "zemiros", "הגדה", "זמירות"), "books"),
     (("schach", "סכך"), "sukkah"),
     (("birkas habayis", "eishes chayil", "hafrashas challah", "brachon", "plaque", "ברכת הבית", "אשת חיל", "הפרשת חלה", "שלט"), "mezuzah"),
+    # 2026-12-08 batch
+    (("serving plate", "צלחת הגשה"), "board"),
 )
 
 
@@ -1189,6 +1210,7 @@ def inject_globals():
         whatsapp_contact=CONTACT_WHATSAPP,
         now_year=datetime.now().year,
         classify_pay_url=ob_security.classify_pay_url,
+        il_banks=ob_security.IL_BANKS,
         form_key=secrets.token_urlsafe(16),
         gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)),
         item_url=item_url,
@@ -1225,7 +1247,7 @@ def reg_pay_links_for_item(item):
     if "registry_id" not in item.keys():
         return []
     reg = get_db().execute("SELECT * FROM registries WHERE id=?", (item["registry_id"],)).fetchone()
-    return reg_pay_links(reg) if reg else []
+    return (reg_pay_links(reg) or reg_bank(reg) or []) if reg else []
 
 
 # ---------------------------------------------------------------- public pages
@@ -2681,6 +2703,18 @@ def go_item(item_id):
     return redirect(_affiliate_destination(db, row["url"], owner_uid=owner_uid), code=302)
 
 
+@app.route("/go/transfer/<provider>")
+def go_transfer(provider):
+    """"Sending from abroad?" buttons: a transfer service's home page, tagged by an admin affiliate rule once one
+    exists. The destination comes from TRANSFER_SERVICES only, never from the query string."""
+    dest = TRANSFER_SERVICES.get(provider)
+    if not dest:
+        abort(404)
+    if not is_bot():
+        track("transfer_click")
+    return redirect(_affiliate_destination(get_db(), dest), code=302)
+
+
 # A "direct" affiliate link goes straight to the store (no /go/ redirect), so app.js beacons one of
 # these on click instead. Same counting as the GET routes; the CSRF token rides in the beacon body.
 @app.route("/go/c/<int:catalog_id>/ping", methods=["POST"])
@@ -2867,6 +2901,7 @@ def registry(slug):
                            breakdown=breakdown, is_sample=False,
                            total=total, done=done, bought_item=bought_item,
                            pay_links=reg_pay_links(reg), days_to_go=days_to_go, after_days=after_days,
+                           bank=reg_bank(reg), cash_ok=bool(reg_pay_links(reg) or reg_bank(reg)),
                            is_owner=is_owner, is_preview=is_preview,
                            bracha_sent=request.args.get("bracha") == "sent",
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
@@ -2921,7 +2956,7 @@ def claim_item(slug, item_id):
             except ValueError:
                 qty = 1
             qty = 0 if chip_minor else max(1, min(qty, left))
-            routes = item_routes(item, pay_links)
+            routes = item_routes(item, pay_links or reg_bank(reg))
             if not routes["store"] and not routes["cash"]:
                 # an "idea" with nowhere to buy and no payment link — never reservable
                 flash(_t("claim_no_route", lang), "err")
@@ -3419,7 +3454,7 @@ def _dashboard_checklist(db, reg, n_items, n_usable, gifts):
     n_cash_only = db.execute(
         "SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0 AND url=''",
         (reg["id"],)).fetchone()[0]
-    has_pay_link = bool(reg_pay_links(reg))
+    has_pay_link = bool(reg_pay_links(reg) or reg_bank(reg))
     return [
         ("details", bool(reg["title"] and reg["couple_names"])),
         ("gifts", n_usable >= 5),
@@ -3503,6 +3538,7 @@ def dashboard():
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
                            after_days=after_days, to_thank=to_thank,
                            checklist=checklist, queues=queues, room_fills=room_fills,
+                           has_bank=bool(reg_bank(reg)) if reg else False,
                            helping_owner=(_people(reg)[0] if reg and not is_reg_owner(reg) else None),
                            shana_arrival=_shana_offer(get_db(), current_user(), reg) if reg else None)
 
@@ -3783,6 +3819,9 @@ def hdate_form(form, reg, lang):
                 months=[(c, ob_hebcal.choice_label(c, lang)) for c in ob_hebcal.MONTH_CHOICES])
 
 
+BANK_COLS = ("bank_holder", "bank_code", "bank_branch", "bank_account", "bank_iban")
+
+
 def _save_registry(reg):
     """4-section form: Details -> Israel preferences -> Payment (optional) ->
     Visibility. On any validation error, re-render with `request.form` so the
@@ -3804,9 +3843,14 @@ def _save_registry(reg):
         except ValueError as e:
             pay[col] = u  # keep what they typed so they can fix it
             pay_errors.append(_t(str(e), lang))
+    bank, bank_err = ob_security.validate_bank(f.get("bank_holder"), f.get("bank_code"), f.get("bank_branch"),
+                                               f.get("bank_account"), f.get("bank_iban"))
+    if bank_err:
+        pay_errors.append(_t(bank_err, lang))
     if reg and not is_reg_owner(reg):
         # a helper edits everything else; where guests' money goes stays the owner's decision
         pay = {c: (reg[c] or "") for c in ("paypal_url", "stripe_url", "bit_url")}
+        bank = {c: (reg[c] or "") for c in BANK_COLS}
         pay_errors = []
     event_type = f.get("event_type") if f.get("event_type") in EVENT_TYPES else "wedding"
     visibility = f.get("visibility") if f.get("visibility") in VISIBILITY_VALUES else (
@@ -3844,8 +3888,9 @@ def _save_registry(reg):
     # require the couple to re-enter their current password whenever any pay
     # field actually changes, per SPEC_V3 "Security".
     if reg:
-        changed_pay = any(pay[c] != (reg[c] if c in reg.keys() else "") for c in
-                          ("paypal_url", "stripe_url", "bit_url"))
+        changed_bank = any(bank[c] != ((reg[c] if c in reg.keys() else "") or "") for c in BANK_COLS)
+        changed_pay = changed_bank or any(pay[c] != (reg[c] if c in reg.keys() else "") for c in
+                                          ("paypal_url", "stripe_url", "bit_url"))
         if changed_pay:
             if rate_limited("pay_reauth", limit=8, per=900):
                 abort(429)
@@ -3867,17 +3912,17 @@ def _save_registry(reg):
               1 if visibility == "public" else 0, visibility,
               (f.get("delivery_note") or "").strip()[:1000],
               (f.get("delivery_note_he") or "").strip()[:1000],
-              json.dumps(prefs))
+              json.dumps(prefs)) + tuple(bank[c] for c in BANK_COLS)
     if reg:
         with ob_db.write_txn(db):
             db.execute(
                 "UPDATE registries SET title=?, title_he=?, couple_names=?, couple_names_he=?,"
                 " event_type=?, event_date=?, city=?, message=?, message_he=?, paypal_url=?,"
                 " stripe_url=?, bit_url=?, is_public=?, visibility=?, delivery_note=?,"
-                " delivery_note_he=?, preferences_json=? WHERE id=?",
+                " delivery_note_he=?, preferences_json=?, bank_holder=?, bank_code=?, bank_branch=?,"
+                " bank_account=?, bank_iban=? WHERE id=?",
                 fields + (reg["id"],))
-            if any(pay[c] != (reg[c] if c in reg.keys() else "") for c in
-                  ("paypal_url", "stripe_url", "bit_url")):
+            if changed_pay:
                 db.execute("UPDATE users SET session_ver=session_ver+1 WHERE id=?", (session["uid"],))
                 session["sv"] = db.execute("SELECT session_ver FROM users WHERE id=?",
                                            (session["uid"],)).fetchone()[0]
@@ -3890,6 +3935,10 @@ def _save_registry(reg):
             if owner and owner["email"]:
                 links = ("\n".join(u for u in (pay["paypal_url"], pay["stripe_url"], pay["bit_url"]) if u)
                          or _t("mail_paylinks_none", lang))
+                if bank["bank_holder"]:
+                    links += "\n" + _t("mail_bank_line", lang).format(
+                        holder=bank["bank_holder"], bank=bank["bank_code"],
+                        account=bank["bank_iban"] or (bank["bank_branch"] + "/" + bank["bank_account"]))
                 pl_body = _t("mail_paylinks_body", lang).format(links=links, contact=ext_url("contact"))
                 send_mail(owner["email"], _t("mail_paylinks_subj", lang), pl_body,
                           html=mail_html(lang, pl_body,
@@ -3908,8 +3957,8 @@ def _save_registry(reg):
             "INSERT INTO registries (user_id, slug, title, title_he, couple_names,"
             " couple_names_he, event_type, event_date, city, message, message_he,"
             " paypal_url, stripe_url, bit_url, is_public, visibility, delivery_note,"
-            " delivery_note_he, preferences_json)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " delivery_note_he, preferences_json, bank_holder, bank_code, bank_branch, bank_account, bank_iban)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (session["uid"], slug) + fields)
         reg_id = cur.lastrowid
         pending = session.pop("pending_add", None) or []
@@ -6451,7 +6500,7 @@ def insights_data(db, days=30, today=None):
     top_items = db.execute(
         "SELECT id, name, clicks FROM catalog_items WHERE clicks>0 ORDER BY clicks DESC, name LIMIT 10").fetchall()
     d["clicks"] = dict(
-        period=pair("handoff_click"), tagged=pair("handoff_click_tagged"),
+        period=pair("handoff_click"), tagged=pair("handoff_click_tagged"), transfer=pair("transfer_click"),
         hosts=hosts[:10], lifetime=total_c, covered=covered, covered_pct=_pct(covered, total_c),
         top_items=[dict(id=r["id"], name=r["name"], clicks=r["clicks"]) for r in top_items])
 

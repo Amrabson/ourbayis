@@ -31,6 +31,7 @@ _CTAS = {
     "send_bar": ("send_page", "guide_cta_send_bar", {"occ": "bar"}),
     "send_wedding": ("send_page", "guide_cta_send_wedding", {"occ": "wedding"}),
     "pesach_collection": ("collection_page", "guide_cta_pesach", {"slug": "pesach-kitchen"}),
+    "find": ("find", "nav_find"),
 }
 
 GUIDES = [
@@ -2230,6 +2231,99 @@ GUIDES = [
             },
         ],
         "cta": "send_wedding",
+    },
+    {
+        "slug": "sending-a-cash-gift-to-israel-from-abroad",
+        "icon": "i-gift",
+        "updated": "2026-12-08",
+        "title": "Sending a cash gift to a couple in Israel from abroad",
+        "title_he": "לשלוח מתנה כספית לזוג בישראל מחו״ל",
+        "summary": "The ways guests abroad send money to a couple in Israel: the couple's own PayPal link, a "
+                   "transfer service to their Israeli bank account, or a wire from your bank, and what to "
+                   "check so more of the gift arrives.",
+        "summary_he": "הדרכים שבהן אורחים מחו״ל שולחים כסף לזוג בישראל: קישור ה-PayPal של הזוג, שירות העברות "
+                      "לחשבון הבנק הישראלי שלהם, או העברה בנקאית מהבנק שלכם, ומה כדאי לבדוק כדי שיותר "
+                      "מהמתנה יגיע.",
+        "sections": [
+            {
+                "h": "Why it matters how you send",
+                "h_he": "למה חשוב איך שולחים",
+                "p": ["A gift sent in dollars, pounds or euros reaches the couple in shekels. Somewhere on "
+                      "the way the money is converted, and every route charges for that differently: "
+                      "some as a visible fee, some inside the exchange rate. Two guests who send the same "
+                      "amount can see quite different sums arrive.",
+                      "The simple check is the same for every route: before you confirm, look at how many "
+                      "shekels the couple will receive, not only what you pay."],
+                "p_he": ["מתנה שנשלחת בדולרים, בליש״ט או ביורו מגיעה לזוג בשקלים. איפשהו בדרך הכסף מומר, "
+                         "וכל דרך גובה על זה אחרת: חלק כעמלה גלויה, חלק בתוך שער ההמרה. שני אורחים "
+                         "ששולחים אותו סכום יכולים לראות סכומים שונים למדי מגיעים.",
+                         "הבדיקה הפשוטה זהה לכל דרך: לפני שמאשרים, בדקו כמה שקלים הזוג יקבל, ולא רק כמה "
+                         "אתם משלמים."],
+            },
+            {
+                "h": "The couple's own payment link",
+                "h_he": "קישור התשלום של הזוג",
+                "p": ["Many couples add a PayPal link to their registry. It is quick if you already use "
+                      "PayPal. When you pay in another currency, PayPal converts it and adds its own "
+                      "currency-conversion fee; its fee page for your country lists the current amount.",
+                      "Bit and PayBox links work only with an Israeli bank account and phone number, so "
+                      "they suit family and friends in Israel rather than guests abroad."],
+                "p_he": ["זוגות רבים מוסיפים לרשימה קישור PayPal. זה מהיר אם אתם כבר משתמשים ב-PayPal. "
+                         "כשמשלמים במטבע אחר, PayPal ממיר ומוסיף עמלת המרה משלו; דף העמלות שלו במדינה "
+                         "שלכם מציג את הסכום העדכני.",
+                         "קישורי Bit ו-PayBox עובדים רק עם חשבון בנק ומספר טלפון ישראליים, ולכן הם "
+                         "מתאימים למשפחה ולחברים בארץ יותר מאשר לאורחים מחו״ל."],
+            },
+            {
+                "h": "A transfer service to their Israeli bank account",
+                "h_he": "שירות העברות לחשבון הבנק הישראלי שלהם",
+                "p": ["Services such as Wise and Remitly take money from your bank account or card abroad "
+                      "and pay it into an Israeli bank account in shekels. They show the exchange rate "
+                      "and the fee before you send, which makes it easy to compare.",
+                      "You need the couple's bank details. If their registry has them, open the cash-gift "
+                      "window on the registry and tap \u201cSending from abroad?\u201d; otherwise ask the "
+                      "family. A first transfer can take longer while the service checks your identity, "
+                      "so do not leave it to the day before the chasuna."],
+                "p_he": ["שירותים כמו Wise ו-Remitly לוקחים כסף מחשבון הבנק או מהכרטיס שלכם בחו״ל ומפקידים "
+                         "אותו בשקלים בחשבון בנק ישראלי. הם מציגים את שער ההמרה ואת העמלה לפני השליחה, "
+                         "כך שקל להשוות.",
+                         "צריך את פרטי הבנק של הזוג. אם הם ברשימה שלהם, פתחו את חלון המתנה הכספית "
+                         "ברשימה ולחצו על ״שולחים מחו״ל?״; אחרת שאלו את המשפחה. העברה ראשונה יכולה "
+                         "לקחת יותר זמן בזמן שהשירות מאמת את הזהות שלכם, אז אל תשאירו את זה ליום "
+                         "שלפני החתונה."],
+                "list": ["Account holder's name, as the bank has it",
+                         "Bank name and number, branch number and account number",
+                         "The IBAN (it starts with IL and has 23 characters), which most services ask for",
+                         "Sometimes the bank's SWIFT/BIC code"],
+                "list_he": ["שם בעל החשבון, כפי שהוא רשום בבנק",
+                            "שם הבנק ומספרו, מספר הסניף ומספר החשבון",
+                            "מספר ה-IBAN (מתחיל ב-IL ויש בו 23 תווים), שרוב השירותים מבקשים",
+                            "לפעמים קוד ה-SWIFT/BIC של הבנק"],
+            },
+            {
+                "h": "A wire from your own bank",
+                "h_he": "העברה בנקאית מהבנק שלכם",
+                "p": ["Your bank can send an international wire with the same details. Banks often charge "
+                      "a fixed fee for the wire, and the couple's bank in Israel may charge a fee for "
+                      "receiving it, so ask your bank what the couple will actually receive."],
+                "p_he": ["הבנק שלכם יכול לשלוח העברה בינלאומית עם אותם פרטים. בנקים גובים לעיתים קרובות "
+                         "עמלה קבועה על ההעברה, וייתכן שהבנק של הזוג בישראל יגבה עמלה על קבלתה, אז "
+                         "שאלו את הבנק שלכם כמה הזוג יקבל בפועל."],
+            },
+            {
+                "h": "Tell the couple it came from you",
+                "h_he": "ספרו לזוג שהמתנה מכם",
+                "p": ["A bank transfer arrives with little or no message. After you send, record the gift "
+                      "on the registry with your name and a few words, so the couple knows who to thank.",
+                      "If you would rather send something they will use every day, the same registry "
+                      "lists gifts you can buy from Israeli stores and have delivered to them."],
+                "p_he": ["העברה בנקאית מגיעה עם מעט מידע או בלי הודעה בכלל. אחרי שליחת הכסף, רשמו את "
+                         "המתנה ברשימה עם השם שלכם וכמה מילים, כדי שהזוג ידע למי להודות.",
+                         "אם אתם מעדיפים לשלוח משהו שישתמשו בו כל יום, באותה רשימה יש מתנות שאפשר לקנות "
+                         "בחנויות בישראל ולשלוח אליהם."],
+            },
+        ],
+        "cta": "find",
     },
     {
         "slug": "a-first-seforim-shelf",

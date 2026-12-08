@@ -1,5 +1,11 @@
 # TODO
 
+## Owner tasks: transfer-service affiliate links (2026-12-08)
+- [ ] Join Wise's affiliate program (via Partnerize) and Remitly's (via Impact); both accept individual site owners.
+- [ ] Once approved, add `wrap` rules in /admin/affiliates for `wise.com` and `remitly.com` (until then the "Sending from
+      abroad?" buttons go to the plain home pages).
+- [ ] Check the disclosure wording (`abroad_disclosure`) matches what Wise and Remitly approve.
+
 Rules (from CLAUDE.md): all public text in BOTH `T_EN`/`T_HE`; "Shabbos" never "Shabbat"; no new
 pip deps beyond `segno`; site never touches money; keep PROJECT_KNOWLEDGE/CHANGELOG/TODO updated.
 

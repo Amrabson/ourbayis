@@ -786,6 +786,19 @@ dialog:focus-visible { outline: none; }
 .pay-block { margin-block: 18px; }
 .pay-amount { font-size: 1.1rem; margin-bottom: 10px; }
 .pay-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; }
+.bank-fields { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper-deep); padding: 4px 16px 14px; margin: 14px 0; min-inline-size: 0; }
+.bank-legend { font-weight: 700; color: var(--navy); padding: 0 6px; }
+.bank-fields .hint { margin-top: 0; }
+.bank-dl { margin: 10px 0; display: grid; gap: 6px; }
+.bank-dl { gap: 0; }
+.bank-dl > div { display: grid; gap: 2px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.bank-dl > div:last-child { border-bottom: 0; }
+.bank-dl dt { color: var(--ink-soft); font-size: .88rem; }
+.bank-dl dd { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; min-height: 32px; }
+.bank-dl dd bdi { min-width: 0; overflow-wrap: anywhere; }
+.bank-dl dd .btn { flex: none; white-space: nowrap; }
+.abroad > .cash-pay-links { margin-top: 10px; }
+.abroad-tip { margin: 0 0 12px; }
 .pay-btn small { font-weight: 400; opacity: .85; font-size: .78rem; letter-spacing: 0; }
 
 /* ---------------------------------------------------------------- phase 3 pages

@@ -201,3 +201,74 @@ def rate_limited(db, bucket, key, limit, per):
     if _rate_call_count % 100 == 0:
         db.execute("DELETE FROM rate_events WHERE ts < ?", (now - 3600,))
     return over
+
+
+# ---------------------------------------------------------------- Israeli bank details (display only)
+# code -> (English name, Hebrew name, SWIFT/BIC or ""). Code "0" = a bank not in this list (needs an IBAN).
+IL_BANKS = {
+    "10": ("Bank Leumi", "בנק לאומי", "LUMIILIT"),
+    "12": ("Bank Hapoalim", "בנק הפועלים", "POALILIT"),
+    "11": ("Israel Discount Bank", "בנק דיסקונט", "IDBLILIT"),
+    "20": ("Mizrahi-Tefahot", "מזרחי טפחות", "MIZBILIT"),
+    "31": ("First International Bank", "הבינלאומי", "FIRBILIT"),
+    "17": ("Mercantile Discount", "מרכנתיל דיסקונט", ""),
+    "14": ("Otsar Ha-Hayal", "אוצר החייל", ""),
+    "54": ("Bank of Jerusalem", "בנק ירושלים", ""),
+    "46": ("Bank Massad", "בנק מסד", ""),
+    "4": ("Bank Yahav", "בנק יהב", ""),
+    "9": ("Postal Bank", "בנק הדואר", ""),
+    "18": ("One Zero", "וואן זירו", ""),
+    "0": ("Other", "אחר", ""),
+}
+
+
+def normalize_iban(s):
+    """Strip spaces/dashes and upper-case."""
+    return re.sub(r"[\s\-]", "", s or "").upper()
+
+
+def iban_ok(s):
+    """True for a well-formed Israeli IBAN (IL + 21 digits) that passes the ISO 13616 mod-97 check."""
+    s = normalize_iban(s)
+    if not re.fullmatch(r"IL[0-9]{21}", s):
+        return False
+    digits = "".join(str(int(c, 36)) for c in s[4:] + s[:4])
+    return int(digits) % 97 == 1
+
+
+def validate_bank(holder, code, branch, account, iban):
+    """Validate the optional 'bank account for guests abroad' form fields.
+    Returns (data, error_key). `data` is a dict of the five stored columns (all '' when the feature is off);
+    error_key is an i18n key or None. Partial input is an error; an IBAN fills missing bank/branch/account."""
+    holder = " ".join((holder or "").split())[:120]
+    code = re.sub(r"\s", "", code or "")
+    branch = re.sub(r"[\s\-]", "", branch or "")
+    account = re.sub(r"[\s\-]", "", account or "")
+    iban = normalize_iban(iban)
+    empty = dict(bank_holder="", bank_code="", bank_branch="", bank_account="", bank_iban="")
+    if not (holder or code or branch or account or iban):
+        return empty, None
+    keep = dict(bank_holder=holder, bank_code=code, bank_branch=branch, bank_account=account, bank_iban=iban)
+    if iban:
+        if not iban_ok(iban):
+            return keep, "bank_err_iban"
+        i_bank, i_branch, i_acct = str(int(iban[4:7])), str(int(iban[7:10])), str(int(iban[10:]))
+        if code in ("", "0"):
+            code = i_bank
+        if not branch:
+            branch = i_branch
+        if not account:
+            account = i_acct
+        if (code != i_bank or not branch.isdigit() or int(branch) != int(i_branch)
+                or not account.isdigit() or int(account) != int(i_acct)):
+            return keep, "bank_err_mismatch"
+    if not holder:
+        return keep, "bank_err_incomplete"
+    if code not in IL_BANKS and not (iban and code.isdigit()):
+        return keep, "bank_err_incomplete"
+    if not iban and code == "0":
+        return keep, "bank_err_incomplete"
+    if not re.fullmatch(r"[0-9]{1,3}", branch) or not re.fullmatch(r"[0-9]{2,13}", account):
+        return keep, "bank_err_incomplete"
+    return dict(bank_holder=holder, bank_code=code, bank_branch=branch,
+                bank_account=account, bank_iban=iban), None

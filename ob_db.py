@@ -944,6 +944,13 @@ def _m041_concierge_requests(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_status ON concierge_requests(status, id)")
 
 
+def _m042_bank_details(db):
+    """"Sending from abroad?" (2026-12-08): an optional Israeli bank account the couple adds so guests abroad can
+    send with a transfer service. Display only; the site never touches the money."""
+    for col in ("bank_holder", "bank_code", "bank_branch", "bank_account", "bank_iban"):
+        _add_column(db, "registries", col + " TEXT DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -986,6 +993,7 @@ MIGRATIONS = [
     _m039_product_requests,
     _m040_price_checks_stock,
     _m041_concierge_requests,
+    _m042_bank_details,
 ]
 
 
