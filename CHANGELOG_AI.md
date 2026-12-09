@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-09 (11 products, a baby registry guide, bank details on the guest's gift page)
+- 11 products (580 active), read in the browser today: Fox Home gravy boat, cloth napkins (+ Golf & Co; new group
+  `cloth-napkins`), two cheese boards (new group `cheese-board`), two glass jugs (new group `water-jug` with the KSP
+  `pitchers-carafes` as standard), an embossed cotton bath mat (new group `bath-mat` with `bath-mat-non-slip` basic and
+  the Golf & Co Nir mat premium), two bowl sets, and a Golf & Co wall mirror. Notes no longer repeat the "struck-through
+  price" remark (it stays in price_source). Drawing rules for cheese boards and cloth napkins. Still not found: an
+  audio-only baby monitor (every store's are cameras/screens), a bread basket, a mattress topper.
+- Guide `baby-registry-checklist-israel` (EN + HE; sleeping 60x120 cots, lifts and stairs, car seat standard named on the
+  page, bathing/feeding, chip-in for big items; compare boxes: crib, stroller, carrier, bath, sterilizer, high chair). 24 guides.
+- `templates/_abroad.html`: the "Sending from abroad?" block is one macro, used in the registry's cash window and now also
+  on the guest's own gift page (`/g/<token>`), so a guest who chose "send money" on a bank-only registry sees the bank
+  details there (before, that page showed no way to pay). Test in tests/test_transfers.py.
+
 ## 2026-12-08, round 2 (16 products, a guide, bank rows on phones)
 - 16 products (569 active), read today: Shilav baby baths in three tiers (new group `baby-bath`), NutriBullet Baby food
   blender (Bug), IKEA LEN muslin blanket, IKEA serving bowls in three tiers (new group `serving-bowls`), IKEA TUVHÄTTA

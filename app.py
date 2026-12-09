@@ -1064,6 +1064,8 @@ _ILLUSTRATION_RULES = (
     (("birkas habayis", "eishes chayil", "hafrashas challah", "brachon", "plaque", "ברכת הבית", "אשת חיל", "הפרשת חלה", "שלט"), "mezuzah"),
     # 2026-12-08 batch
     (("serving plate", "צלחת הגשה"), "board"),
+    (("cheese board", "מגש גבינות"), "board"),
+    (("cloth napkins", "מפיות בד"), "towel"),
 )
 
 
@@ -3220,7 +3222,8 @@ def guest_manage(token):
         except ValueError:
             pass
     return render_template("guest_manage.html", claim=claim, reg=reg, item=item, days_to_simcha=days_to_simcha,
-                           token=token, pay_links=reg_pay_links(reg), can_email=ob_mail.configured())
+                           token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg),
+                           can_email=ob_mail.configured())
 
 
 @app.route("/g/<token>/email", methods=["POST"])

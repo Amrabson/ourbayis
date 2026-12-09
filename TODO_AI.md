@@ -170,7 +170,6 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
 - [ ] **Decide before launch: "We'll order it for you".** It needs someone with a registered business to send the
   payment links (accountant check). Until then answer **n** in setup-server (`OB_CONCIERGE=0`): the buttons and routes
   disappear, and the Terms section about it is hidden.
-- [ ] Send a gift: baby & bris products are in the catalog since 2026-12-05; still to do: add a `baby` starter_group to a few
-  of them for the baby registry's starter pack.
+- [x] Send a gift: baby & bris products are in the catalog since 2026-12-05, and 10 carry the `baby` starter_group.
 - [ ] Send a gift: per-item `/send/<slug>` pages are in the static export but not the sitemap (thin content); add if wanted.
 - [x] Product requests are emailed to `OB_NOTIFY_EMAIL` (2026-12-07); the list is at /admin/requests.

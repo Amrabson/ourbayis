@@ -2326,6 +2326,90 @@ GUIDES = [
         "cta": "find",
     },
     {
+        "slug": "baby-registry-checklist-israel",
+        "icon": "i-baby",
+        "updated": "2026-12-09",
+        "title": "A baby registry in Israel: what to put on it",
+        "title_he": "רשימת מתנות לתינוק בישראל: מה לשים בה",
+        "summary": "What parents expecting a baby usually list, grouped by what it is for: sleeping, getting "
+                   "around, bathing, feeding and carrying, with the sizes and checks that matter in Israel "
+                   "and what can wait until later.",
+        "summary_he": "מה הורים שמצפים לתינוק רושמים בדרך כלל, לפי מה שהדבר משמש: שינה, יציאות מהבית, "
+                      "רחצה, האכלה ונשיאה, עם המידות והבדיקות שחשובות בישראל ומה יכול לחכות.",
+        "sections": [
+            {
+                "h": "Start with what the first weeks need",
+                "h_he": "מתחילים ממה שצריך בשבועות הראשונים",
+                "p": ["A baby registry is easiest for guests when the first page is what you will use in the first "
+                      "month: somewhere to sleep, a way to go out, a bath and the feeding basics. Guests "
+                      "who want to help usually look at the start of the list first.",
+                      "Things a baby uses from about six months, such as a high chair, can go further down "
+                      "or on the registry later. Hand-me-downs from family change the picture too, so "
+                      "check what is coming before you list something big."],
+                "p_he": ["רשימת מתנות לתינוק נוחה יותר לאורחים כשהעמוד הראשון הוא מה שתשתמשו בו בחודש הראשון: "
+                         "מקום לישון, דרך לצאת מהבית, אמבטיה ובסיס להאכלה. אורחים שרוצים לעזור מסתכלים "
+                         "בדרך כלל קודם על תחילת הרשימה.",
+                         "דברים שתינוק משתמש בהם מגיל חצי שנה בערך, כמו כיסא אוכל, יכולים לרדת נמוך יותר "
+                         "ברשימה או להיכנס אליה מאוחר יותר. גם בגדים וציוד שעוברים מהמשפחה משנים את "
+                         "התמונה, אז בדקו מה מגיע לפני שרושמים משהו גדול."],
+            },
+            {
+                "h": "Sleeping",
+                "h_he": "שינה",
+                "p": ["Most cots sold in Israel take a 60×120 cm mattress, and the cot, the mattress and "
+                      "the sheets are usually bought separately. If you list a cot, list a mattress and "
+                      "two sheet sets in the same size next to it, so the gift arrives complete."],
+                "p_he": ["רוב מיטות התינוק שנמכרות בארץ מתאימות למזרן 60×120 ס״מ, ובדרך כלל קונים את "
+                         "המיטה, המזרן והסדינים בנפרד. אם רושמים מיטה, רשמו לידה מזרן ושני סטים של "
+                         "מצעים באותה מידה, כדי שהמתנה תגיע שלמה."],
+                "list": ["A cot (60×120 cm is the common size)", "A cot mattress in the same size",
+                         "Two or three sheet sets", "Swaddles or a light blanket"],
+                "list_he": ["מיטת תינוק (60×120 ס״מ היא המידה הנפוצה)", "מזרן למיטה באותה מידה",
+                            "שניים או שלושה סטים של מצעים", "חיתולי עטיפה או שמיכה קלה"],
+            },
+            {
+                "h": "Getting around",
+                "h_he": "יציאות מהבית",
+                "p": ["Before choosing a stroller, measure the building's lift and think about stairs: many "
+                      "apartment buildings have a small lift or none, and a light stroller that folds with "
+                      "one hand is used more than a large one that stays downstairs.",
+                      "For a car seat, check the Israeli standard named on the product page (ת״י) and that "
+                      "it fits the car you will use. A carrier or sling helps on stairs and in places a "
+                      "stroller does not go."],
+                "p_he": ["לפני שבוחרים עגלה, מדדו את המעלית בבניין וחשבו על המדרגות: בהרבה בניינים יש מעלית "
+                         "קטנה או שאין בכלל, ועגלה קלה שמתקפלת ביד אחת משמשת יותר מעגלה גדולה שנשארת "
+                         "למטה.",
+                         "בסלקל, בדקו את התקן הישראלי שמופיע בעמוד המוצר (ת״י) ושהוא מתאים לרכב שתשתמשו "
+                         "בו. מנשא או מנשא בד עוזר במדרגות ובמקומות שעגלה לא נכנסת אליהם."],
+            },
+            {
+                "h": "Bathing and feeding",
+                "h_he": "רחצה והאכלה",
+                "p": ["A baby bath on a stand saves bending over a full-size bath; a foldable one suits a "
+                      "small bathroom. For feeding, a bottle sterilizer and a few bottles are the usual "
+                      "first items, and a bottle warmer helps at night. A food maker and a high chair can "
+                      "wait until the baby starts solids."],
+                "p_he": ["אמבטיה על מעמד חוסכת כיפוף מעל אמבטיה רגילה; אמבטיה מתקפלת מתאימה לחדר רחצה "
+                         "קטן. בהאכלה, מעקר בקבוקים וכמה בקבוקים הם בדרך כלל הפריטים הראשונים, ומחמם "
+                         "בקבוקים עוזר בלילה. מכשיר להכנת מזון וכיסא אוכל יכולים לחכות עד שהתינוק מתחיל "
+                         "לאכול מוצקים."],
+            },
+            {
+                "h": "Let guests share the big items",
+                "h_he": "לתת לאורחים להתחלק בפריטים הגדולים",
+                "p": ["A stroller or a cot is more than most guests give alone. On OurBayis you can let "
+                      "guests chip in toward one item, so several people can give part of it. Family "
+                      "abroad can send money too; the registry shows them how.",
+                      "Below you can compare the options in the catalog for the main items."],
+                "p_he": ["עגלה או מיטה הן יותר ממה שרוב האורחים נותנים לבד. ב-OurBayis אפשר לאפשר לאורחים "
+                         "להשתתף בפריט אחד, כך שכמה אנשים יכולים לתת חלק ממנו. גם משפחה בחו״ל יכולה לשלוח "
+                         "כסף; הרשימה מסבירה להם איך.",
+                         "למטה אפשר להשוות את האפשרויות בקטלוג לפריטים העיקריים."],
+            },
+        ],
+        "cta": "start",
+    },
+    {
         "slug": "a-first-seforim-shelf",
         "icon": "i-house",
         "updated": "2026-12-07",
@@ -2519,6 +2603,8 @@ GUIDE_COMPARE = {
                                     "kiddush-cup"),
     "chessed-registry-helping-a-kallah-or-family": ("fridge", "washing-machine", "mattress", "pots-set", "kettle",
                                                     "platta"),
+    "baby-registry-checklist-israel": ("baby-crib", "stroller", "baby-carrier", "baby-bath", "bottle-sterilizer",
+                                       "high-chair"),
     "sheva-brachos-gifts": ("kiddush-cup", "candlesticks", "challah-board", "shabbos-urn", "platta", "havdalah-set"),
     "a-first-seforim-shelf": ("siddur-ashkenaz", "tehillim", "mishnayos", "shas-set", "mikraos-gedolos", "bookcase"),
     "a-first-pesach-kitchen": ("pots-set", "dinnerware-fleishig", "cutlery", "seder-cover", "cutting-board",

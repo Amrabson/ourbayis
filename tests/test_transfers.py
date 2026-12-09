@@ -226,3 +226,17 @@ def test_new_keys_in_both_languages_without_banned_words(app_module):
         assert not any(w in i18n.T_HE[k] for w in banned_he), k
         assert "Shabbat" not in i18n.T_EN[k]
     assert "{couple}" in i18n.T_EN["abroad_intro"] and "{couple}" in i18n.T_HE["abroad_intro"]
+
+
+def test_guest_gift_page_shows_bank_details_for_a_bank_only_registry(client, app_module):
+    from conftest import get_form_key
+    slug = _setup(client, paypal=False, **FULL)
+    g = app_module.app.test_client()
+    page = g.get(f"/r/{slug}").get_data(as_text=True)
+    r = g.post(f"/r/{slug}/cash", data=dict(csrf_token=get_csrf(page), form_key=get_form_key(page),
+                                             guest_name="Cousin Dov", amount="50", currency="USD"))
+    assert r.status_code == 302 and "/g/" in r.headers["Location"]
+    html = g.get(r.headers["Location"]).get_data(as_text=True)
+    assert 'class="he-fields abroad" open' in html and "Dina Cohen" in html
+    assert 'class="pay-btn-row"' not in html  # no pay links: no empty button row
+    assert "/go/transfer/wise" in html

@@ -303,29 +303,7 @@
           {% endfor %}
           </div>
           {% if pay_links %}<p class="hint">{{ t('cash_s1_hint') }}</p>{% endif %}
-          {% if bank %}
-          <details class="he-fields abroad"{% if not pay_links %} open{% endif %}>
-            <summary>{{ t('abroad_h') }}</summary>
-            <p>{{ tf('abroad_intro', couple=(pick(reg, 'couple_names') or reg['couple_names'])) }}</p>
-            <dl class="bank-dl">
-              {% macro bank_row(label, value, shown=None) %}
-              <div><dt>{{ label }}</dt><dd><bdi dir="ltr">{{ shown or value }}</bdi>
-                <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ value }}" data-copied-label="{{ t('copied') }}">{{ t('bank_copy') }}</button></dd></div>
-              {% endmacro %}
-              {{ bank_row(t('bank_holder'), bank.holder) }}
-              <div><dt>{{ t('bank_bank') }}</dt><dd><bdi>{{ bank.name_he if rtl else bank.name_en }} ({{ bank.code }})</bdi></dd></div>
-              {{ bank_row(t('bank_branch'), bank.branch) }}
-              {{ bank_row(t('bank_account'), bank.account) }}
-              {% if bank.iban %}{{ bank_row(t('bank_iban'), bank.iban, bank.iban_display) }}{% endif %}
-              {% if bank.bic %}{{ bank_row(t('bank_bic'), bank.bic) }}{% endif %}
-            </dl>
-            <div class="cash-pay-links">
-              <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='wise') }}" target="_blank" rel="nofollow sponsored noopener">Wise ↗</a>
-              <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='remitly') }}" target="_blank" rel="nofollow sponsored noopener">Remitly ↗</a>
-            </div>
-            <p class="hint">{{ t('abroad_disclosure') }}</p>
-          </details>
-          {% endif %}
+          {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not pay_links) }}{% endif %}
         </div>
       </li>
       <li>
