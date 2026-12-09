@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09, round 2 (paste a tracking link)
+- /admin/affiliates: "Joined a program? Paste your tracking link". Pick Wise, Remitly, KSP, Judaica WebStore or another
+  host, paste one link from the network's dashboard, and `ob_affiliate.rule_from_tracking_link()` builds the rule:
+  Partnerize `…prf.hn/click/camref:X` -> wrap `…/camref:X/destination:{url}`; Impact `…/c/<id>/<id>/<id>` -> wrap
+  `…?u={url}`; the store's own link with exactly one parameter -> a param rule. Pasting again for the same host
+  replaces the rule. A short "How to join each program" list with the exact sign-up links. Tests in
+  tests/test_affiliate.py. The owner's own step-by-step (tax forms, application text) is in private_notes/ (git-ignored).
+
 ## 2026-12-09 (11 products, a baby registry guide, bank details on the guest's gift page)
 - 11 products (580 active), read in the browser today: Fox Home gravy boat, cloth napkins (+ Golf & Co; new group
   `cloth-napkins`), two cheese boards (new group `cheese-board`), two glass jugs (new group `water-jug` with the KSP

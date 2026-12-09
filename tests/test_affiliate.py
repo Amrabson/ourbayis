@@ -312,3 +312,48 @@ def test_admin_direct_checkbox_and_amazon_presets(app_module, client):
                                                            param="tag", value="ob-20"))  # box left unticked
     with app_module.app.app_context():
         assert app_module.get_db().execute("SELECT direct FROM affiliate_rules WHERE id=?", (rid,)).fetchone()[0] == 0
+
+
+# ------------------------------------------------------------------ paste a tracking link (2026-12-09)
+@pytest.mark.parametrize("link, host, expected", [
+    ("https://wise.prf.hn/click/camref:1101lABCD", "wise.com",
+     ("wrap", "", "https://wise.prf.hn/click/camref:1101lABCD/destination:{url}")),
+    ("https://wise.prf.hn/click/camref:1101lABCD/pubref:x/destination:https%3A%2F%2Fwise.com", "wise.com",
+     ("wrap", "", "https://wise.prf.hn/click/camref:1101lABCD/destination:{url}")),
+    ("https://remitly.pxf.io/c/1234567/890123/45678?subId1=x", "remitly.com",
+     ("wrap", "", "https://remitly.pxf.io/c/1234567/890123/45678?u={url}")),
+    ("https://ksp.co.il/web/?uin=777", "ksp.co.il", ("param", "uin", "777")),
+])
+def test_tracking_link_becomes_a_rule(app_module, link, host, expected):
+    import ob_affiliate
+    assert ob_affiliate.rule_from_tracking_link(link, host) == expected
+
+
+@pytest.mark.parametrize("link", ["", "wise.prf.hn/click/camref:1", "http://wise.prf.hn/click/camref:1",
+                                  "https://example.com/aff?id=1", "https://ksp.co.il/web/?a=1&b=2",
+                                  "https://user@wise.prf.hn/click/camref:1", "https://x.com/a b"])
+def test_unrecognised_tracking_links_are_refused(app_module, link):
+    import ob_affiliate
+    with pytest.raises(ValueError):
+        ob_affiliate.rule_from_tracking_link(link, "ksp.co.il")
+
+
+def test_quick_form_adds_then_replaces_and_tags_transfer_links(app_module, client):
+    from conftest import get_csrf
+    admin_login(client)
+    tok = get_csrf(client.get("/admin/affiliates").get_data(as_text=True))
+    r = client.post("/admin/affiliates/quick", data=dict(csrf_token=tok, store="wise.com",
+                                                         link="https://wise.prf.hn/click/camref:1101lAAA"),
+                    follow_redirects=True)
+    assert "Added a rule for wise.com" in r.get_data(as_text=True)
+    client.post("/admin/affiliates/quick", data=dict(csrf_token=tok, store="wise.com",
+                                                     link="https://wise.prf.hn/click/camref:1101lBBB"))
+    with app_module.app.app_context():
+        rows = app_module.get_db().execute("SELECT value, label FROM affiliate_rules WHERE host='wise.com'").fetchall()
+    assert len(rows) == 1 and "camref:1101lBBB" in rows[0]["value"] and rows[0]["label"] == "Wise (Partnerize)"
+    go = app_module.app.test_client().get("/go/transfer/wise")
+    assert go.status_code == 302
+    assert go.headers["Location"] == "https://wise.prf.hn/click/camref:1101lBBB/destination:https%3A%2F%2Fwise.com%2F"
+    bad = client.post("/admin/affiliates/quick", data=dict(csrf_token=tok, store="other", other_host="shop.example",
+                                                           link="https://elsewhere.example/x"), follow_redirects=True)
+    assert "Link not saved" in bad.get_data(as_text=True)

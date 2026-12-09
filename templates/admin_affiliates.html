@@ -8,7 +8,36 @@
   </div>
   <p class="hint">Every outbound store click (catalog items and items couples add themselves) is tagged at redirect time by the first matching active rule. Stored links are never changed. Paste each program's ID once here. Amazon rules also switch on the required "Amazon Associate" sentence beside the affiliate note.</p>
 
-  <p class="hint">Transfer services: after joining Wise (Partnerize) or Remitly (Impact), add a rule for wise.com / remitly.com so the "Sending from abroad?" buttons carry your link.</p>
+  <h2 class="sub-title">Joined a program? Paste your tracking link</h2>
+  <div class="form-panel">
+    <p class="hint">Copy any one tracking link from the program's dashboard (Partnerize: <code>…prf.hn/click/camref:…</code>;
+      Impact: <code>…/c/123/456/789</code>; a store's own program: its link with one tracking parameter, e.g. <code>?aff=123</code>).
+      The rule is built for you, and pasting a new link for the same store replaces the old rule.
+      Wise and Remitly links power the "Sending from abroad?" buttons in the cash-gift window.</p>
+    <form method="post" action="{{ url_for('admin_affiliates_quick') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-2col">
+        <label>Program
+          <select name="store">
+            {% for host, label in quick %}<option value="{{ host }}">{{ label }}</option>{% endfor %}
+            <option value="other">Other store (type its host)</option>
+          </select>
+        </label>
+        <label>Other store's host (only for "Other")<input name="other_host" maxlength="120" placeholder="store.co.il"></label>
+      </div>
+      <label>Tracking link *<input name="link" required maxlength="500" dir="ltr" placeholder="https://wise.prf.hn/click/camref:…"></label>
+      <button class="btn btn-primary" type="submit">Save the link</button>
+    </form>
+    <details>
+      <summary>How to join each program</summary>
+      <ul>
+        <li><strong>Remitly</strong>: apply at app.impact.com/campaign-promo-signup/Remitly.brand (Impact; individuals in Israel may join). After approval, in Impact open Remitly, copy a tracking link, paste it here.</li>
+        <li><strong>Wise</strong>: apply at signup.partnerize.com/signup/en/wise (the "website partnerships" route on wise.com/gb/affiliate-program). After approval, copy your link from Partnerize, paste it here. Use the disclosure wording Wise approves.</li>
+        <li><strong>KSP</strong>: sign up at ksp.co.il/af/; KSP asks for tax documents by email before paying. Paste the link the panel gives you.</li>
+        <li><strong>Judaica WebStore</strong>: its own program; paste the link it gives you.</li>
+      </ul>
+    </details>
+  </div>
 
   <h2 class="sub-title">Add a rule</h2>
   <div class="form-panel">

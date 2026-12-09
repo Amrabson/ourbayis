@@ -11,7 +11,7 @@ A rule is a dict/Row with: id, host, kind ('param' | 'wrap'), param, value, acti
          "{url}" is replaced by the fully percent-encoded original URL.
 """
 import re
-from urllib.parse import quote, unquote_plus, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, unquote_plus, urlsplit, urlunsplit
 
 _HOST_RE = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}")
 _PARAM_RE = re.compile(r"[A-Za-z0-9_-]{1,40}")
@@ -125,3 +125,38 @@ def validate_rule(host, kind, param, value):
         if not _template_ok(value):
             raise ValueError("Wrap template must be an https URL containing {url}")
     return host, kind, param, value
+
+
+# Tracking links as the networks hand them out, turned into a rule (2026-12-09). The owner copies one link from
+# the network's dashboard; we build the {url} template so they never have to.
+_IMPACT_PATH_RE = re.compile(r"^/c/\d+/\d+/\d+/?$")          # https://brand.pxf.io/c/123/456/789
+_PARTNERIZE_RE = re.compile(r"^/click/(camref:[A-Za-z0-9]+)")   # https://brand.prf.hn/click/camref:1100lXYZ
+
+
+def rule_from_tracking_link(link, store_host):
+    """-> (kind, param, value) for a rule on `store_host`, from a tracking link copied from an affiliate dashboard.
+    Partnerize (…prf.hn/click/camref:X) and Impact (…/c/<id>/<id>/<id>) become wrap templates; a link on the store's
+    own site with exactly one query parameter (…?aff=123) becomes a param rule. Raises ValueError otherwise."""
+    link = (link or "").strip()
+    if not link or len(link) > 500 or _BAD_VALUE_RE.search(link):
+        raise ValueError("Paste the whole tracking link, starting with https://")
+    try:
+        p = urlsplit(link)
+    except ValueError:
+        raise ValueError("That doesn't look like a link") from None
+    host = (p.hostname or "").lower()
+    if p.scheme != "https" or not _HOST_RE.fullmatch(host) or "@" in p.netloc:
+        raise ValueError("Paste the whole tracking link, starting with https://")
+    m = _PARTNERIZE_RE.match(p.path)
+    if host.endswith("prf.hn") and m:
+        return "wrap", "", f"https://{host}/click/{m.group(1)}/destination:{{url}}"
+    if _IMPACT_PATH_RE.match(p.path):
+        return "wrap", "", f"https://{host}{p.path.rstrip('/')}?u={{url}}"
+    if host_matches(host, store_host):
+        pairs = parse_qsl(p.query)
+        if len(pairs) == 1 and _PARAM_RE.fullmatch(pairs[0][0]) and pairs[0][1]:
+            return "param", pairs[0][0], pairs[0][1]
+        raise ValueError("That link is on the store's own site but doesn't carry exactly one tracking parameter; "
+                         "add the rule by hand below")
+    raise ValueError("We don't recognise this kind of link (Partnerize, Impact, or the store's own link with one "
+                     "parameter); add the rule by hand below")

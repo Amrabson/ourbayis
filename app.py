@@ -6294,7 +6294,7 @@ def _render_affiliates(test_url="", test_result=None):
     db = get_db()
     rows = db.execute("SELECT * FROM affiliate_rules ORDER BY active DESC, host").fetchall()
     return render_template("admin_affiliates.html", rows=rows, hosts=_outbound_click_hosts(db),
-                           test_url=test_url, test_result=test_result)
+                           test_url=test_url, test_result=test_result, quick=QUICK_AFFILIATES)
 
 
 def _affiliate_direct(kind):
@@ -6326,6 +6326,38 @@ def admin_affiliates():
             flash("Rule added.", "ok")
         return redirect(url_for("admin_affiliates"))
     return _render_affiliates()
+
+
+# Programs the quick form offers (host -> label). "other" takes a typed host.
+QUICK_AFFILIATES = (("wise.com", "Wise (Partnerize)"), ("remitly.com", "Remitly (Impact)"),
+                    ("ksp.co.il", "KSP (own program)"), ("judaicawebstore.com", "Judaica WebStore (own program)"))
+
+
+@app.route("/admin/affiliates/quick", methods=["POST"])
+@admin_required
+def admin_affiliates_quick():
+    """Paste one tracking link from a network's dashboard; the rule (and its {url} template) is built for you.
+    An existing rule for that store is replaced, since pasting a new link is how you update it."""
+    store = (request.form.get("store") or "").strip().lower()
+    if store == "other":
+        store = (request.form.get("other_host") or "").strip().lower()
+    label = dict(QUICK_AFFILIATES).get(store, store)
+    try:
+        kind, param, value = ob_affiliate.rule_from_tracking_link(request.form.get("link"), store)
+        host, kind, param, value = ob_affiliate.validate_rule(store, kind, param, value)
+    except ValueError as e:
+        flash(f"Link not saved: {e}", "err")
+        return redirect(url_for("admin_affiliates"))
+    db = get_db()
+    if db.execute("SELECT 1 FROM affiliate_rules WHERE host=?", (host,)).fetchone():
+        db.execute("UPDATE affiliate_rules SET kind=?, param=?, value=?, label=?, direct=0, active=1 WHERE host=?",
+                   (kind, param, value, label, host))
+        flash(f"Updated the rule for {host}. Try it with the tester below.", "ok")
+    else:
+        db.execute("INSERT INTO affiliate_rules (host, kind, param, value, label, direct) VALUES (?,?,?,?,?,0)",
+                   (host, kind, param, value, label))
+        flash(f"Added a rule for {host}. Try it with the tester below.", "ok")
+    return redirect(url_for("admin_affiliates"))
 
 
 @app.route("/admin/affiliates/test", methods=["POST"])
