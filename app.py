@@ -38,6 +38,7 @@ import i18n as i18n_mod
 import ob_affiliate
 import ob_db
 import ob_hebcal
+import ob_linkcheck
 import ob_linkinfo
 import ob_mail
 import ob_mailhtml
@@ -5939,6 +5940,7 @@ def admin_home():
         requests_new=db.execute("SELECT COUNT(*) FROM product_requests WHERE status='new'").fetchone()[0],
         concierge_new=db.execute("SELECT COUNT(*) FROM concierge_requests WHERE status='new'").fetchone()[0],
         catalog=db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1").fetchone()[0],
+        links_broken=ob_linkcheck.broken_count(db),
         missing_store_link=db.execute(
             "SELECT COUNT(*) FROM catalog_items WHERE active=1 AND url=''").fetchone()[0],
     )
@@ -6757,6 +6759,18 @@ def admin_insights():
     days = insights_days(request.args.get("days"))
     return render_template("admin_insights.html", d=insights_data(get_db(), days),
                            choice=("all" if days is None else str(days)))
+
+
+@app.route("/admin/links")
+@admin_required
+def admin_links():
+    """Latest `manage.py check-links` results: broken first, then moved, refused, error. Reads the link_checks
+    table only - a web request never contacts a store."""
+    db = get_db()
+    broken_only = request.args.get("broken") == "1"
+    return render_template("admin_links.html", rows=ob_linkcheck.latest(db, broken_only=broken_only),
+                           broken_only=broken_only, counts=ob_linkcheck.counts(db),
+                           last=ob_linkcheck.last_run(db), no_fetch=sorted(ob_pricecheck.NO_FETCH_HOSTS))
 
 
 @app.route("/admin/prices")

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Link checks — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section admin">
+  <div class="admin-head">
+    <h1 class="section-title">Link and picture checks</h1>
+    <nav class="dash-actions">
+      {% if broken_only %}<a class="btn btn-ghost" href="{{ url_for('admin_links') }}">Show all problems</a>
+      {% else %}<a class="btn btn-ghost" href="{{ url_for('admin_links', broken=1) }}">Broken only</a>{% endif %}
+      <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
+    </nav>
+  </div>
+
+  <div class="hint">
+    <p>This page only shows the results of a run; it never contacts a store. Run it from the console:
+      <code>python manage.py check-links</code> (add <code>--apply</code> to clear broken pictures so the drawing shows; store links are never changed automatically; <code>--limit 50</code>, <code>--host www.example.co.il</code>).
+      Weekly scheduled task: <code>/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py check-links --apply</code></p>
+    <p><strong>Never requested:</strong> {{ no_fetch | join(', ') }}.
+      <strong>Refused</strong> means the store blocks scripts (403/429): not an error, check by hand if you care.</p>
+    <p>{% if last %}Last run: <strong>{{ last }}</strong> — {% else %}No run recorded yet. {% endif %}
+      {{ counts.ok }} ok, {{ counts.moved }} moved, {{ counts.broken }} broken, {{ counts.refused }} refused, {{ counts.error }} error.</p>
+  </div>
+
+  {% if not rows %}<p class="empty-note">Nothing to fix.</p>{% else %}
+  <div class="ins-scroll"><table class="admin-table">
+    <thead><tr><th scope="col">Item</th><th scope="col">What</th><th scope="col">Status</th><th scope="col">HTTP</th><th scope="col">Link</th><th scope="col">Checked</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('admin_catalog_edit', item_id=r['item_id']) }}">{{ r['item_name'] }}</a></td>
+        <td>{{ 'store link' if r['kind'] == 'url' else 'picture' }}</td>
+        <td>{{ r['status'] }}{% if r['applied'] %} (picture cleared){% endif %}
+          {% if r['detail'] %}<br><span class="hint">{{ r['detail'] }}</span>{% endif %}</td>
+        <td>{{ r['http_status'] or '–' }}</td>
+        <td><a href="{{ r['url'] }}" rel="noopener nofollow" target="_blank">{{ r['url'][:70] }}</a>
+          {% if r['status'] == 'moved' %}<br>now: <a href="{{ r['final_url'] }}" rel="noopener nofollow" target="_blank">{{ r['final_url'][:70] }}</a>{% endif %}</td>
+        <td>{{ r['checked_at'][:10] }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</div>
+{% endblock %}

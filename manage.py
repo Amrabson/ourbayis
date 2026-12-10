@@ -17,6 +17,7 @@ seed-sync      -- adopt/insert catalog rows from seed_catalog.json by seed_key;
                   (both default to a dry run printing a diff table; pass --apply to write)
 import-feed    -- read a store's product feed file (Google Merchant/Zap XML or CSV): update price+stock of
                   matching catalog items (--apply, --write-seed), --candidates out.csv lists the rest
+check-links    -- check store links and pictures (404s etc.); --apply clears broken pictures only
 check-prices   -- re-read store product pages, report price changes, --apply to write them
                   (never requests ksp/payngo/homecenter; --write-seed also edits seed_catalog.json)
 refresh-registry-links -- copy url/image/store/brand from catalog to registry_items
@@ -589,6 +590,35 @@ def cmd_check_prices(args):
     return 0
 
 
+def cmd_check_links(args):
+    import ob_linkcheck as lc
+    db = _open()
+    try:
+        res = lc.run(db, limit=args.limit, host=args.host, apply=args.apply)
+    except Exception as e:  # internal error
+        print(f"check-links failed: {e!r}", file=sys.stderr)
+        return 1
+    rows = res["rows"]
+    counts = {s: 0 for s in lc.STATUSES}
+    for r in rows:
+        counts[r["status"]] += 1
+    for st in ("broken", "moved", "refused", "error"):
+        for r in rows:
+            if r["status"] == st:
+                extra = f" -> {r['final_url']}" if st == "moved" else ""
+                print(f"{st:<8} {r['kind']:<5} {r['name'][:36]:<36} {r['http_status'] or '-':>4}  "
+                      f"{r['url']}{extra}{' (' + r['detail'] + ')' if r['detail'] else ''}")
+    for h, n in sorted(res["not_checked"].items()):
+        print(f"not checked: {h} - {n} link(s)/picture(s)")
+    print("\nSummary: " + ", ".join(f"{counts[s]} {s}" for s in lc.STATUSES)
+          + f", {sum(res['not_checked'].values())} not checked ({res['requests']} requests)")
+    if args.apply:
+        print(f"Cleared {len(res['cleared'])} broken picture(s); store links are never changed.")
+    else:
+        print("Report only: nothing changed except the link_checks log. Add --apply to clear broken pictures.")
+    return 0
+
+
 def cmd_import_feed(args):
     import ob_feed
     import ob_pricecheck as pc
@@ -722,6 +752,13 @@ def main():
     sp.add_argument("--delay", type=float, default=3.0, help="seconds between requests to one host (min 2)")
     sp.add_argument("--seed-file", default="", help=argparse.SUPPRESS)
     sp.set_defaults(fn=cmd_check_prices)
+
+    sp = sub.add_parser("check-links",
+                        help="check store links and pictures (never ksp / payngo / homecenter); report only unless --apply")
+    sp.add_argument("--limit", type=int, default=None, help="max links/pictures to check (oldest checked first)")
+    sp.add_argument("--host", default="", help="only this store/picture host")
+    sp.add_argument("--apply", action="store_true", help="clear broken pictures (store links are never changed)")
+    sp.set_defaults(fn=cmd_check_links)
 
     sp = sub.add_parser("import-feed",
                         help="read a store's Google Merchant/Zap product feed file (XML or CSV): update matching "

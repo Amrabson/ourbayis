@@ -982,6 +982,26 @@ def _m044_registry_indexes(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_registries_visibility ON registries(visibility, closed_at)")
 
 
+def _m045_link_checks(db):
+    """Store link / picture check (2026-12-11): the latest `manage.py check-links` result per (item, kind), kind 'url'
+    or 'image'. `url` is the address that was checked (so a later edit hides a stale row); `applied`=1 when --apply
+    cleared a broken picture. Only the latest row per (item, kind) is kept."""
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS link_checks (
+      item_id INTEGER NOT NULL,
+      kind TEXT NOT NULL,
+      checked_at TEXT NOT NULL,
+      status TEXT NOT NULL,
+      http_status INTEGER,
+      final_url TEXT DEFAULT '',
+      url TEXT DEFAULT '',
+      detail TEXT DEFAULT '',
+      applied INTEGER DEFAULT 0,
+      PRIMARY KEY (item_id, kind)
+    )""")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_link_checks_status ON link_checks(status)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1027,6 +1047,7 @@ MIGRATIONS = [
     _m042_bank_details,
     _m043_members_many_registries,
     _m044_registry_indexes,
+    _m045_link_checks,
 ]
 
 

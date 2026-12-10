@@ -8,6 +8,7 @@
       <a class="btn btn-ghost" href="{{ url_for('admin_insights') }}">Insights</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_catalog') }}">Catalog</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_prices') }}">Prices</a>
+      <a class="btn btn-ghost" href="{{ url_for('admin_links') }}">Links{% if stats.links_broken %} ({{ stats.links_broken }}){% endif %}</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_bundles') }}">Bundles</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_ads') }}">Ads</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_affiliates') }}">Affiliates</a>

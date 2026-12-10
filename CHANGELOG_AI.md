@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-11 (link and picture check)
+- `manage.py check-links [--limit N] [--host H] [--apply]` + new `ob_linkcheck.py` (SPEC_LINK_CHECK.md). Checks every active
+  item's store `url` and `image`: HEAD, then a 1-byte ranged GET on 403/405/501; one request at a time, >= 0.5 s per host,
+  10 s timeout, <= 3 redirects, each hop re-validated with `ob_linkinfo.check_url` (a redirect to a private address is
+  "refused" and never requested). Never requests NO_FETCH_HOSTS (counted "not checked"). Statuses: ok / moved (different
+  host or path; reported, never rewritten) / broken (404, 410, DNS failure, or a "picture" that is not an image) / refused
+  (401/403/429/blocked; a 429 stops that host for the run) / error (timeout, 5xx, redirect loop). `--apply` clears only broken
+  `image` values (drawing shows); store URLs are never changed. Oldest-checked first so `--limit` rotates.
+- Migration 45 `link_checks` (PK item_id+kind, so only the latest row is kept; extra columns `url` = what was checked, `detail`,
+  `applied`). `/admin/links` (English only; broken, moved, refused, error; "Broken only" filter; read-only) and a "Links (n)"
+  button with the broken count on `/admin`. tests/test_link_check.py (14, fake fetcher/resolver/clock). DEPLOY_AI.md: optional
+  weekly task. `daily` unchanged.
+
 ## 2026-12-11 (load check; baby girl guide)
 - Guide `gifts-for-a-new-baby-girl` (EN + HE; button "Send a gift for a new baby girl" -> /send/for/girl; compare boxes:
   stroller, carrier, bath, sterilizer, serving bowls, tzedakah box). The send page's "girl" occasion linked to the bris
