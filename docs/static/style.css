@@ -3622,4 +3622,22 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .inline-form { display: inline; }
 .dash-another-hint { margin: -12px 0 24px; }
 
+/* ---------- accessibility, couple-facing pages (2026-12-10) ---------- */
+/* the dark "next step" card: the later `.kicker` / `.home .link-arrow` rules had beaten the card's own colours */
+.dash-next .kicker, .home .dash-next .kicker { color: var(--gold-bright); }
+.dash-next .link-arrow, .home .dash-next .link-arrow { color: var(--gold-bright); }
+/* visibility stamps: dimmed with opacity they were 2.45:1; keep them full strength, the chosen one is still pressed down and tilted */
+.vis-stamp { opacity: 1; }
+/* the "ready-made messages" link sat dark on the dark share card (1.00:1) */
+.dash-page .share-ticket .share-more a { color: var(--gold-bright); text-decoration: underline; text-underline-offset: 3px; }
+.dash-page .share-ticket .share-more a:hover { color: #fff; }
+/* "already on your list" cards were faded to 0.6 opacity (2.7:1 text); only the picture fades now */
+.starter-card.is-added { opacity: 1; background: var(--paper-deep); }
+.starter-card.is-added .starter-thumb { opacity: .55; }
+/* keyboard focus ring on the dark cards of the couple pages: the ink ring vanished on a black background */
+.dash-next :focus-visible, .dash-page .share-ticket-main :focus-visible, .dash-page .shana-offer :focus-visible,
+.items-page .starter-panel :focus-visible, .starter-page .starter-bar :focus-visible {
+  outline: 2px solid #fff !important; outline-offset: 2px; box-shadow: none;
+}
+
 .demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;padding:8px 16px;letter-spacing:.2px}
