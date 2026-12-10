@@ -8,6 +8,32 @@
       <p class="kicker">{{ t('dash_title') }}</p>
       <h1 class="sheet-title">{{ t('account_title') }}</h1>
 
+      <section class="account-row" id="my-registries">
+        <div>
+          <h2>{{ t('account_regs_title') }}</h2>
+          {% if owned %}
+          <ul class="account-regs">
+            {% for r in owned %}
+            <li>
+              <strong dir="auto">{{ pick(r, 'title') }}</strong>
+              <a href="{{ url_for('registry', slug=r['slug']) }}">/r/{{ r['slug'] }}</a>
+              {% if reg and reg['id'] == r['id'] %}<em>{{ t('reg_switch_active') }}</em>
+              {% else %}
+              <form method="post" action="{{ url_for('registry_switch', rid=r['id']) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ url_for('dashboard') }}">
+                <button type="submit" class="link-btn">{{ t('reg_switch_to') }}</button>
+              </form>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          <p class="hint">{{ t('reg_another_hint') }}</p>
+        </div>
+        {% if can_add %}<a class="btn btn-ghost" href="{{ url_for('registry_new', another=1) }}">{{ t('reg_another') }}</a>{% endif %}
+      </section>
+
       <section class="account-row">
         <div>
           <h2>{{ t('account_export_title') }}</h2>
@@ -38,10 +64,10 @@
       <section class="account-row account-danger">
         <div>
           <h2>{{ t('account_delete_title') }}</h2>
-          {% if reg and not is_reg_owner(reg) %}
+          {% if reg and not is_reg_owner(reg) and not owned %}
           <p class="hint">{{ tf('account_delete_hint_member', owner=reg_owner['name']) }}</p>
           {% else %}
-          <p class="hint">{{ t('account_delete_hint') }}</p>
+          <p class="hint">{{ t('account_delete_hint') }}{% if owned | length > 1 %} {{ t('account_delete_hint_many') }}{% endif %}</p>
           {% if helpers %}<p class="hint account-helpers">{{ tf('account_delete_helpers', names=helpers | map(attribute='name') | join(', ')) }}
             <a href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a></p>{% endif %}
           {% endif %}

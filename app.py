@@ -611,9 +611,35 @@ def user_registry():
     if not uid or not current_user():
         return None
     db = get_db()
+    rid = session.get("rid")
+    if rid:
+        # the registry picked in the switcher, while this account still owns it or helps with it
+        row = db.execute(
+            "SELECT * FROM registries WHERE id=? AND (user_id=? OR EXISTS"
+            " (SELECT 1 FROM registry_members m WHERE m.registry_id = registries.id AND m.user_id=?))",
+            (rid, uid, uid)).fetchone()
+        if row:
+            return row
+        session.pop("rid", None)  # deleted, or no longer ours
     return (db.execute("SELECT * FROM registries WHERE user_id=? ORDER BY id LIMIT 1", (uid,)).fetchone()
             or db.execute("SELECT r.* FROM registries r JOIN registry_members m ON m.registry_id = r.id"
-                          " WHERE m.user_id=?", (uid,)).fetchone())
+                          " WHERE m.user_id=? ORDER BY m.added_at, r.id", (uid,)).fetchone())
+
+
+MAX_REGISTRIES = 10   # registries one account can own (anti-abuse); it can help with any number
+
+
+def user_registries(uid=None):
+    """Every registry the account owns or helps with, each with a `role` ('owner' / 'helper'):
+    owned first, newest first within each group."""
+    uid = uid or session.get("uid")
+    if not uid:
+        return []
+    return get_db().execute(
+        "SELECT r.*, 'owner' AS role FROM registries r WHERE r.user_id=?"
+        " UNION ALL SELECT r.*, 'helper' AS role FROM registries r JOIN registry_members m ON m.registry_id = r.id"
+        " WHERE m.user_id=? AND r.user_id != ?"
+        " ORDER BY role DESC, id DESC", (uid, uid, uid)).fetchall()
 
 
 def is_reg_owner(reg):
@@ -1222,6 +1248,7 @@ def inject_globals():
         csrf_token=_ensure_csrf(),
         user=current_user(),
         my_registry=user_registry(),
+        my_registries=user_registries(),
         site_ad=get_db().execute(
             "SELECT * FROM ads WHERE active=1 ORDER BY RANDOM() LIMIT 1").fetchone(),
         whatsapp_contact=CONTACT_WHATSAPP,
@@ -3735,10 +3762,25 @@ def registry_share():
     return render_template("share.html", reg=reg, groups=groups)
 
 
+@app.route("/registry/switch/<int:rid>", methods=["POST"])
+@login_required
+def registry_switch(rid):
+    """Make one of the account's registries the active one for this browser session."""
+    if not any(r["id"] == rid for r in user_registries()):
+        abort(404)
+    session["rid"] = rid
+    return redirect(ob_security.safe_next(request.form.get("next")) or url_for("dashboard"))
+
+
 @app.route("/registry/new", methods=["GET", "POST"])
 @login_required
 def registry_new():
-    if user_registry():
+    another = request.args.get("another") == "1"
+    if another:
+        if sum(1 for r in user_registries() if r["role"] == "owner") >= MAX_REGISTRIES:
+            flash(tf("reg_cap", current_lang(), n=MAX_REGISTRIES), "err")
+            return redirect(url_for("dashboard"))
+    elif user_registry():
         return redirect(url_for("registry_edit"))
     if request.method == "POST":
         return _save_registry(None)
@@ -3969,7 +4011,12 @@ def _save_registry(reg):
     while db.execute("SELECT 1 FROM registries WHERE slug=?", (slug,)).fetchone():
         slug = slugify(couple)[:40] + "-" + secrets.token_hex(2)
     with ob_db.write_txn(db):
-        if (db.execute("SELECT 1 FROM registries WHERE user_id=?", (session["uid"],)).fetchone()
+        if request.args.get("another") == "1":
+            if db.execute("SELECT COUNT(*) FROM registries WHERE user_id=?",
+                          (session["uid"],)).fetchone()[0] >= MAX_REGISTRIES:
+                flash(tf("reg_cap", lang, n=MAX_REGISTRIES), "err")
+                return redirect(url_for("dashboard"))
+        elif (db.execute("SELECT 1 FROM registries WHERE user_id=?", (session["uid"],)).fetchone()
                 or db.execute("SELECT 1 FROM registry_members WHERE user_id=?", (session["uid"],)).fetchone()):
             return redirect(url_for("registry_edit"))  # a double-submitted create form, or already helping
         cur = db.execute(
@@ -3980,6 +4027,8 @@ def _save_registry(reg):
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (session["uid"], slug) + fields)
         reg_id = cur.lastrowid
+        if request.args.get("another") == "1":
+            session["rid"] = reg_id
         pending = session.pop("pending_add", None) or []
         if pending:
             _apply_pending_add(db, reg_id, pending)
@@ -5330,7 +5379,7 @@ def people_make_owner(user_id):
                          " WHERE m.registry_id=? AND m.user_id=?", (reg["id"], user_id)).fetchone()
         if not row:
             abort(404)
-        db.execute("DELETE FROM registry_members WHERE user_id=?", (user_id,))
+        db.execute("DELETE FROM registry_members WHERE registry_id=? AND user_id=?", (reg["id"], user_id))
         db.execute("UPDATE registries SET user_id=? WHERE id=?", (user_id, reg["id"]))
         db.execute("INSERT INTO registry_members (registry_id, user_id, added_at) VALUES (?,?,?)",
                    (reg["id"], me["id"], _utc_stamp()))
@@ -5376,7 +5425,7 @@ def _live_invite(db, token):
 
 
 def _join_state(db, inv, user):
-    """bad | signin | already | own (has a registry of their own) | other (helps elsewhere) | ok"""
+    """bad | signin | already | ok (an account can own or help with several registries)"""
     if not inv:
         return "bad"
     if not user:
@@ -5385,10 +5434,6 @@ def _join_state(db, inv, user):
             "SELECT 1 FROM registry_members WHERE registry_id=? AND user_id=?",
             (inv["registry_id"], user["id"])).fetchone():
         return "already"
-    if db.execute("SELECT 1 FROM registries WHERE user_id=?", (user["id"],)).fetchone():
-        return "own"
-    if db.execute("SELECT 1 FROM registry_members WHERE user_id=?", (user["id"],)).fetchone():
-        return "other"
     return "ok"
 
 
@@ -5417,6 +5462,7 @@ def join_registry(token):
                 notify_owner(db, reg, "mail_member_joined", lang, name=user["name"], email=user["email"])
         if state == "ok":
             session.pop("pending_join", None)
+            session["rid"] = inv["registry_id"]
             track("helper_joined")
             flash(tf("join_done", lang, title=pick(inv, "title", lang), name=inv["inviter"]), "ok")
             return redirect(url_for("dashboard"))
@@ -5460,7 +5506,9 @@ def dashboard_claims_csv():
 def account():
     reg = user_registry()
     owner, helpers = _people(reg) if reg else (None, [])
-    return render_template("account.html", reg=reg, reg_owner=owner, helpers=helpers, me=current_user())
+    owned = [r for r in user_registries() if r["role"] == "owner"]
+    return render_template("account.html", reg=reg, reg_owner=owner, helpers=helpers, me=current_user(),
+                           owned=owned, can_add=len(owned) < MAX_REGISTRIES)
 
 
 # ---------------------------------------------------------------- the weekly summary
@@ -5506,29 +5554,49 @@ def digest_lines(db, reg, lang, since):
     return lines, days
 
 
-def digest_mail(db, user, reg, now):
-    """(subject, text body, html) of one person's weekly summary, or None when there's nothing to say."""
+def digest_mail(db, user, regs, now):
+    """(subject, text body, html) of one person's weekly summary, or None when there's nothing to say.
+    `regs` is one registry or a list: with several that have news the one email has a section for each."""
+    regs = [regs] if hasattr(regs, "keys") else list(regs)
     lang = user["lang"] if user["lang"] in ("en", "he") else "en"
     week_ago = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
     since = max(user["digest_at"] or week_ago, week_ago)
-    lines, days = digest_lines(db, reg, lang, since)
-    if not lines:
+    sections = []
+    for reg in regs:
+        lines, days = digest_lines(db, reg, lang, since)
+        if lines:
+            sections.append((reg, lines, days))
+    if not sections:
         return None
-    title = reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"]
     q = "?lang=he" if lang == "he" else ""
     head = _t("digest_intro", lang)
-    if days is not None and 0 < days <= DIGEST_SOON_DAYS:
-        head += " " + (_t("digest_days_one", lang) if days == 1 else tf("digest_days", lang, n=days))
+    soon = lambda days: days is not None and 0 < days <= DIGEST_SOON_DAYS  # noqa: E731
+    days_text = lambda days: _t("digest_days_one", lang) if days == 1 else tf("digest_days", lang, n=days)  # noqa: E731
+    if len(sections) == 1:
+        reg, lines, days = sections[0]
+        title = reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"]
+        if soon(days):
+            head += " " + days_text(days)
+        subject = tf("digest_subj", lang, title=title)
+        blocks = ["\n".join("• " + ln for ln in lines)]
+    else:
+        head = _t("digest_intro_many", lang)
+        subject = tf("digest_subj_many", lang, n=len(sections))
+        blocks = []
+        for reg, lines, days in sections:
+            title = reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"]
+            sec_head = title + (" — " + days_text(days) if soon(days) else "")
+            blocks.append(sec_head + "\n" + "\n".join("• " + ln for ln in lines))
     dash, thanks = ext_url("dashboard") + q, ext_url("dashboard_thanks") + q
     off = tf("digest_off", lang, link=ext_url("digest_off", token=_digest_signer().dumps(user["id"])) + q)
-    body = "\n".join([head, ""] + ["• " + ln for ln in lines] + [
+    body = "\n".join([head, ""] + ["\n\n".join(blocks)] + [
         "", tf("digest_links", lang, dashboard=dash, thanks=thanks), "", off])
     # the two "Your dashboard / Thank-you notes" links become the buttons, so the paragraphs skip that block
     html = ob_mailhtml.safe_html(
-        lang, [head, "\n".join("• " + ln for ln in lines)],
+        lang, [head] + blocks,
         button=[(_t("mail_btn_dashboard", lang), dash), (_t("mail_btn_thanks", lang), thanks)],
         footer=off)
-    return tf("digest_subj", lang, title=title), body, html
+    return subject, body, html
 
 
 def send_digests(db, now=None):
@@ -5543,9 +5611,13 @@ def send_digests(db, now=None):
         " WHERE m.notify=1 AND u.digest=1 AND (u.digest_at IS NULL OR u.digest_at <= ?)",
         (due, due)).fetchall()
     sent = 0
+    by_person = {}   # one email per account, a section for each registry it owns or helps with
     for person in people:
-        reg = db.execute("SELECT * FROM registries WHERE id=?", (person["reg_id"],)).fetchone()
-        mail = digest_mail(db, person, reg, now) if reg and person["email"] else None
+        by_person.setdefault(person["id"], (person, []))[1].append(person["reg_id"])
+    for person, reg_ids in by_person.values():
+        regs = [r for r in (db.execute("SELECT * FROM registries WHERE id=?", (i,)).fetchone()
+                            for i in sorted(set(reg_ids))) if r]
+        mail = digest_mail(db, person, regs, now) if regs and person["email"] else None
         if not mail:
             continue
         with ob_db.write_txn(db):  # mark first, then queue: a crash loses one summary, never repeats it
@@ -5593,23 +5665,34 @@ def account_export():
         user=dict(email=user["email"], name=user["name"], created_at=user["created_at"]),
         registry=None, items=[], claims=[],
     )
-    if reg and not is_reg_owner(reg):
+    mine = user_registries()
+    owned = [r for r in mine if r["role"] == "owner"]
+    if reg and not is_reg_owner(reg) and not owned:
         # a helper's own data is their account and which registry they help with, not the couple's guests
-        data["helping_with"] = dict(title=reg["title"], slug=reg["slug"])
+        helping = [dict(title=r["title"], slug=r["slug"]) for r in mine]
+        data["helping_with"] = helping if len(helping) > 1 else helping[0]
         reg = None
+    elif owned:
+        reg = reg if (reg and is_reg_owner(reg)) else owned[-1]
     if reg:
-        data["registry"] = {k: reg[k] for k in reg.keys() if k not in ("id", "user_id")}
-        data["items"] = [dict(r) for r in db.execute(
-            "SELECT * FROM registry_items WHERE registry_id=?", (reg["id"],))]
-        data["claims"] = [
-            {k: v for k, v in dict(r).items() if k not in ("token_hash",)}
-            for r in db.execute("SELECT * FROM claims WHERE registry_id=?", (reg["id"],))]
-        data["outside_gifts"] = [
-            {k: v for k, v in dict(r).items() if k not in ("id", "registry_id", "created_by")}
-            for r in db.execute("SELECT * FROM outside_gifts WHERE registry_id=?", (reg["id"],))]
-        data["brachos"] = [
-            {k: r[k] for k in ("guest_name", "message", "lang", "created_at")}
-            for r in db.execute("SELECT * FROM brachos WHERE registry_id=?", (reg["id"],))]
+        def one_registry(reg):
+            return dict(
+                registry={k: reg[k] for k in reg.keys() if k not in ("id", "user_id", "role")},
+                items=[dict(r) for r in db.execute(
+                    "SELECT * FROM registry_items WHERE registry_id=?", (reg["id"],))],
+                claims=[{k: v for k, v in dict(r).items() if k not in ("token_hash",)}
+                        for r in db.execute("SELECT * FROM claims WHERE registry_id=?", (reg["id"],))],
+                outside_gifts=[
+                    {k: v for k, v in dict(r).items() if k not in ("id", "registry_id", "created_by")}
+                    for r in db.execute("SELECT * FROM outside_gifts WHERE registry_id=?", (reg["id"],))],
+                brachos=[{k: r[k] for k in ("guest_name", "message", "lang", "created_at")}
+                         for r in db.execute("SELECT * FROM brachos WHERE registry_id=?", (reg["id"],))])
+        data.update(one_registry(reg))   # the active (or first owned) registry, as before
+        if len(owned) > 1:
+            data["registries"] = [one_registry(r) for r in sorted(owned, key=lambda r: r["id"])]
+        helping = [dict(title=r["title"], slug=r["slug"]) for r in mine if r["role"] == "helper"]
+        if helping:
+            data["helping_with"] = helping if len(helping) > 1 else helping[0]
     resp = app.response_class(json.dumps(data, indent=2, default=str), mimetype="application/json")
     resp.headers["Content-Disposition"] = "attachment; filename=ourbayis-data.json"
     resp.headers["Cache-Control"] = "no-store"
@@ -5816,7 +5899,10 @@ def admin_home():
     )
     today = date.today().isoformat()
     stats["followups_due"] = sum(1 for l in leads if _lead_due(l, today))
-    recent = db.execute("SELECT * FROM registries ORDER BY created_at DESC LIMIT 15").fetchall()
+    recent = db.execute(
+        "SELECT r.*, u.name AS owner_name, u.email AS owner_email,"
+        " (SELECT COUNT(*) FROM registries r2 WHERE r2.user_id = r.user_id) AS owner_regs"
+        " FROM registries r JOIN users u ON u.id = r.user_id ORDER BY r.created_at DESC LIMIT 15").fetchall()
     mail_stats = ob_mail.outbox_counts(db)
     since = (date.today() - timedelta(days=30)).isoformat()
     funnel = db.execute(
