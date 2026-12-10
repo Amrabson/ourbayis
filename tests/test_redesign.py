@@ -40,7 +40,7 @@ def test_signed_in_couple_sees_their_dashboard_instead_of_the_form(client):
 def test_hero_shows_real_products_linked_to_their_pages(client):
     home = client.get("/?lang=en").get_data(as_text=True)
     hero = home.split('class="hx-table"', 1)[1].split("</figure>", 1)[0]
-    tiles = re.findall(r'<a class="hx-tile hx-tile-\d" href="(/catalog/[^"]+)">\s*<img src="(https://[^"]+)" alt="([^"]+)"', hero)
+    tiles = re.findall(r'<a class="hx-tile hx-tile-\d" href="(/catalog/[^"]+)">\s*<img src="(https://[^"]+)"(?: data-full="[^"]+")? alt="([^"]+)"', hero)
     assert len(tiles) == 4
     assert "/catalog/shabbos-candlesticks" == tiles[0][0]
     assert "₪" in hero

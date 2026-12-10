@@ -27,6 +27,7 @@
       </li>
       {% endfor %}
     </ol>
+    <p class="guides-coll-line"><a class="link-arrow" href="{{ url_for('checklist_page') }}">{{ t('ck_guides_line') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
     <p class="guides-coll-line"><a class="link-arrow" href="{{ url_for('collections_index') }}">{{ t('coll_guides_line') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
   </div>
 

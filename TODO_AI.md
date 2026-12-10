@@ -1,5 +1,9 @@
 # TODO
 
+## New home checklist (2026-12-11)
+- [ ] Look at the printed A4 layout in a real browser (two columns, ~2 pages) and tune `@media print` at the end of style.css.
+- [ ] Watch /checklist in Search Console; add lines to `ob_checklist.LINES` for types people ask about.
+
 ## Paste your list (2026-12-11)
 - [ ] Watch what couples paste: when a common word finds nothing, add a family to `_FAMILIES` in ob_match.py.
 

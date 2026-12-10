@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-11, new home checklist (/checklist)
+- Public, printable "new home checklist": `checklist_page` (app.py) + templates/checklist.html + `ob_checklist.py` (the line
+  list: 89 product TYPES in 8 sections - Kitchen 11, Shabbos & Yom Tov 14, Dining 8, Bedroom & bath 12, Appliances 16,
+  Furniture & home 13, Cleaning & laundry 7, Baby 8, collapsed `<details>`). A line is a comparison group (name =
+  `cmp_name_<group>`) or a hand-written type (`ckl_<id>` strings + seed_keys for its price and registry item).
+  Each line shows the min-max regular `price_nis` of its catalog items and links to /compare/<group> (or a /catalog
+  search / the Pesach collection); "Most homes start with this" = a starter_group item in the type (never baby).
+- Ticking: real labelled checkboxes in one form; app.js keeps ids in localStorage `ob_checklist_v1` (language-independent
+  line ids), "x of y ticked" in an aria-live=polite status, "Clear ticks", print button (JS reveals those two).
+  Works as a plain list without JS. Print CSS (end of style.css, `.ck-page` named page): two columns, empty tick boxes,
+  no header/footer/bar; app.js opens the baby section on `beforeprint`.
+- `POST /checklist/start` (CSRF, honeypot, rate limit): the ticked boxes are named `add_<catalog id>` (the line's
+  cheapest available standard-tier item), read by `_setup_ticked_ids(db, 60)` (active ids only); then
+  `_start_registry_from_ids(..., cap=60)` - signed in with a registry adds directly (flash + /registry/items), else
+  session["pending_add"] (cap 60) and signup; `registry_new` applies it exactly as before. `_start_registry_from_ids`
+  gained a `cap` argument (default 50 = old behaviour).
+- Linked from the footer, guides index, homepage tools card (a second, smaller link: the 5-link test still holds), and
+  the first-apartment guide's first section (new optional per-section `"cta"` key, rendered in guide.html through
+  `_CTAS["checklist"]`). In the sitemap, PUBLIC_VIEW_ENDPOINTS and admin insights names. i18n: `ck_*`, `ckl_*`,
+  `guide_cta_checklist` in T_EN and T_HE.
+- Static export: `/checklist` in PAGES, `checklist/` in AUTH_STUBS, and `data-ck-start` buttons are rendered disabled.
+- Tests: tests/test_checklist.py (17).
+
 ## 2026-12-11, lighter product pictures
 - Cards and lists showed the stores' full pictures (1,200-1,400 px, often 200+ KB) at ~92-260 px. New Jinja filter
   `thumb` (`img_thumb` in app.py) asks the store's own image server for a 600 px copy where it makes one on request:

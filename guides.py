@@ -33,6 +33,7 @@ _CTAS = {
     "pesach_collection": ("collection_page", "guide_cta_pesach", {"slug": "pesach-kitchen"}),
     "find": ("find", "nav_find"),
     "send_girl": ("send_page", "guide_cta_send_girl", {"occ": "girl"}),
+    "checklist": ("checklist_page", "guide_cta_checklist"),  # 2026-12-11; also used by one section (guide.html)
 }
 
 GUIDES = [
@@ -79,6 +80,7 @@ GUIDES = [
                             "סט ספונג׳ה — מגב, מקל, סמרטוטים ודלי",
                             "נטלה",
                             "פח, שקיות, חומרי ניקוי בסיסיים, כמה נורות ומברג"],
+                "cta": "checklist",  # link under this section
             },
             {
                 "h": "What usually comes with the apartment — and what doesn't",

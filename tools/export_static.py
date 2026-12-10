@@ -56,12 +56,13 @@ PAGES = {  # url -> output dir (relative)
     "/gift-ideas/500-1500": "gift-ideas/500-1500",
     "/gift-ideas/1500-plus": "gift-ideas/1500-plus",
     "/setup-cost": "setup-cost",
+    "/checklist": "checklist",
     "/send": "send",
     "/build-my-list": "build-my-list",
 }
 # /catalog/<slug> item pages -> item/<slug>/ and /gifts/<slug> category pages -> gifts/<slug>/ are
 # added to the page list in main() (from the demo DB and A.GIFT_CATS) and mapped in page_path().
-AUTH_STUBS = ("signup", "login", "forgot", "dashboard", "account", "registry/new", "setup-cost/", "build-my-list/")
+AUTH_STUBS = ("signup", "login", "forgot", "dashboard", "account", "registry/new", "setup-cost/", "checklist/", "build-my-list/")
 
 
 def rel_prefix(out_dir):
@@ -139,6 +140,8 @@ def rewrite(html, out_dir, lang, go_map):
     html = re.sub(r'(href|action|src)="(/[^"]*)"', sub, html)
     # server-only head tags that carry localhost URLs
     html = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', "", html)
+    # "Turn this into my registry" needs the server: render it disabled, as the sample's buttons are
+    html = html.replace("data-ck-start>", 'data-ck-start disabled aria-disabled="true">')
     html = re.sub(r'<meta property="og:image"[^>]*>\n?', "", html)
     html = html.replace("http://localhost", "")
     # a static copy can't submit anything, and a fresh token per run rewrote every page on each export

@@ -36,6 +36,7 @@ import guides as ob_guides
 import ob_collections
 import i18n as i18n_mod
 import ob_affiliate
+import ob_checklist
 import ob_db
 import ob_hebcal
 import ob_linkcheck
@@ -206,7 +207,7 @@ def gzip_response(resp):
 # ---------------------------------------------------------------- security
 PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "shana", "how", "about",
                          "find", "advertise", "privacy", "terms", "accessibility", "contact", "guides", "guide", "gift_ideas",
-                         "catalog_item", "gift_category", "setup_cost", "list_quiz", "compare_index", "compare_group",
+                         "catalog_item", "gift_category", "setup_cost", "checklist_page", "list_quiz", "compare_index", "compare_group",
                          "send_page", "send_item", "collections_index", "collection_page"}
 
 
@@ -4906,10 +4907,114 @@ def setup_cost_start():
     return _start_registry_from_ids(db, ids, lang)
 
 
-def _start_registry_from_ids(db, ids, lang, qtys=None):
-    """Shared by /setup-cost/start and /build-my-list/start: ids straight onto the couple's list
-    (no duplicates) when they have a registry, else queued in session['pending_add'] (cap 50, as
-    items_add) until they sign up and create one. `qtys` {id: n} (n > 1) is applied the same way."""
+# ---------------------------------------------------------------- new home checklist (2026-12-11)
+# /checklist: one public, printable, tick-off page of product TYPES by room (ob_checklist.LINES).
+# Ticks live in the visitor's localStorage only; the form posts the ticked lines' catalog ids to
+# /checklist/start, which uses the same pending_add path as the setup-cost calculator.
+def _checklist_start_item(rows):
+    """The catalog row a ticked line adds to the registry: the cheapest available standard-tier item,
+    else a starter item, else the middle-priced one."""
+    ok = [r for r in rows if (r["availability"] or "") != "unavailable"] or list(rows)
+    std = [r for r in ok if r["tier"] == "standard"]
+    if std:
+        return min(std, key=lambda r: (r["price_nis"] or 0, r["id"]))
+    starter = [r for r in ok if r["starter_group"]]
+    if starter:
+        return starter[0]
+    ok = sorted(ok, key=lambda r: (r["price_nis"] or 0, r["id"]))
+    return ok[len(ok) // 2]
+
+
+def checklist_sections(db, lang):
+    """Page data for /checklist: [{id, label, collapsed, lines: [{id, name, price, href, link_kind,
+    starter, start_id}]}] in ob_checklist.SECTION_ORDER. Lines whose catalog items are all gone are
+    dropped (a retired type simply leaves the page)."""
+    specs = [sp for sec in ob_checklist.SECTION_ORDER for sp in ob_checklist.LINES[sec]]
+    groups = sorted({sp[1] for sp in specs if sp[0] == "g"})
+    seeds = sorted({k for sp in specs if sp[0] == "h" for k in sp[2]})
+    rows = db.execute(
+        "SELECT * FROM catalog_items WHERE active=1 AND (option_group IN (%s) OR seed_key IN (%s))"
+        % (",".join("?" * len(groups)), ",".join("?" * len(seeds))), groups + seeds).fetchall()
+    by_group, by_seed = {}, {}
+    for r in rows:
+        if r["option_group"] in groups:
+            by_group.setdefault(r["option_group"], []).append(r)
+        if r["seed_key"] in seeds:
+            by_seed[r["seed_key"]] = r
+    cmp = compare_groups(db)
+    sections = []
+    for sec in ob_checklist.SECTION_ORDER:
+        lines = []
+        for sp in ob_checklist.LINES[sec]:
+            if sp[0] == "g":
+                items = by_group.get(sp[1], [])
+                if not items:
+                    continue
+                name = compare_name(sp[1], lang)
+                if sp[1] in cmp:
+                    href, kind = url_for("compare_group", slug=sp[1]), "compare"
+                else:
+                    href, kind = url_for("catalog_page", cat=compare_cat(items)), "catalog"
+                start = _checklist_start_item(items)
+            else:
+                items = [by_seed[k] for k in sp[2] if k in by_seed]
+                if not items:
+                    continue
+                name = _t("ckl_" + sp[1], lang)
+                if len(sp) > 4 and sp[4][0] == "collection":
+                    href, kind = url_for("collection_page", slug=sp[4][1]), "collection"
+                else:
+                    href, kind = url_for("catalog_page", q=sp[3]), "catalog"
+                start = next((by_seed[k] for k in sp[2] if k in by_seed
+                              and (by_seed[k]["availability"] or "") != "unavailable"), items[0])
+            prices = [r["price_nis"] for r in items if r["price_nis"]]
+            lo, hi = (min(prices), max(prices)) if prices else (0, 0)
+            price = ("" if not prices else "₪{:,}".format(lo) if lo == hi
+                     else "₪{:,}–₪{:,}".format(lo, hi))
+            lines.append({
+                "id": ob_checklist.line_id(sp), "name": name, "price": price, "href": href, "kind": kind,
+                "starter": sec != "baby" and any(r["starter_group"] and r["starter_group"] not in NON_SETUP_GROUPS
+                                                 for r in items),
+                "start_id": start["id"]})
+        if lines:
+            sections.append({"id": sec, "label": _t("ck_sec_" + sec, lang), "lines": lines,
+                             "collapsed": sec in ob_checklist.COLLAPSED})
+    return sections
+
+
+@app.route("/checklist")
+def checklist_page():
+    """Public printable "new home checklist": product types by room, ticks kept in the browser,
+    price ranges from the catalog, each linked to its comparison page."""
+    sections = checklist_sections(get_db(), current_lang())
+    return render_template("checklist.html", sections=sections,
+                           total=sum(len(s_["lines"]) for s_ in sections))
+
+
+@app.route("/checklist/start", methods=["POST"])
+def checklist_start():
+    """"Turn this into my registry": the ticked lines' catalog ids (`add_<id>` fields, active ids only,
+    at most ob_checklist.START_CAP) go onto the couple's list, or into session['pending_add'] until
+    they sign up and create one (same helper as /setup-cost/start)."""
+    if rate_limited("checklist_start", limit=20, per=600):
+        abort(429)
+    if is_spam():
+        return redirect(url_for("checklist_page"))
+    lang = current_lang()
+    db = get_db()
+    ids = _setup_ticked_ids(db, ob_checklist.START_CAP)
+    if not ids:
+        flash(_t("setup_none_selected", lang), "err")
+        return redirect(url_for("checklist_page"))
+    track("checklist_start")
+    return _start_registry_from_ids(db, ids, lang, cap=ob_checklist.START_CAP)
+
+
+def _start_registry_from_ids(db, ids, lang, qtys=None, cap=50):
+    """Shared by /setup-cost/start, /build-my-list/start and /checklist/start: ids straight onto the
+    couple's list (no duplicates) when they have a registry, else queued in session['pending_add']
+    (cap 50, as items_add; the checklist passes 60) until they sign up and create one. `qtys`
+    {id: n} (n > 1) is applied the same way."""
     qtys = {str(i): q for i, q in (qtys or {}).items() if i in ids and isinstance(q, int) and 1 < q < 100}
     reg = user_registry() if current_user() else None
     if reg:
@@ -4924,7 +5029,7 @@ def _start_registry_from_ids(db, ids, lang, qtys=None):
         flash(tf("starter_added", lang, n=added) if added else _t("setup_nothing_new", lang), "ok")
         return redirect(url_for("items_manage") + "#mine")
     pending = [i for i in (session.get("pending_add") or []) if i not in ids] + ids
-    session["pending_add"] = pending[-50:]
+    session["pending_add"] = pending[-cap:]
     if qtys:
         session["pending_qty"] = {**(session.get("pending_qty") or {}), **qtys}
     flash(_t("pending_add_signup", lang), "ok")
@@ -6702,7 +6807,7 @@ INSIGHT_ENDPOINT_NAMES = {
     "find": "Find a registry", "advertise": "Advertise", "privacy": "Privacy", "terms": "Terms", "accessibility": "Accessibility statement",
     "contact": "Contact", "guides": "Guides index", "guide": "Guide articles",
     "gift_ideas": "Gift ideas", "catalog_item": "Item pages", "gift_category": "Category pages",
-    "setup_cost": "Setup cost calculator", "list_quiz": "Build my list quiz",
+    "setup_cost": "Setup cost calculator", "checklist_page": "New home checklist", "list_quiz": "Build my list quiz",
     "compare_index": "Compare index", "compare_group": "Comparison pages",
     "send_page": "Send a gift (landing)", "send_item": "Send a gift (item pages)",
     "collections_index": "Collections index", "collection_page": "Collection pages",
@@ -7148,7 +7253,7 @@ def robots():
 def sitemap():
     pages = [ext_url(p) for p in
              ("index", "how", "find", "catalog_page", "sample", "shana", "about", "contact", "privacy", "terms", "accessibility",
-              "advertise", "guides", "gift_ideas", "setup_cost", "list_quiz", "send_page")]
+              "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page")]
     pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]

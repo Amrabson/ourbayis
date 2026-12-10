@@ -65,6 +65,7 @@
         {% if bullets %}
         <ul class="guide-bullets guide-checklist">{% for li in bullets %}<li>{{ li }}</li>{% endfor %}</ul>
         {% endif %}
+        {% if s.get('cta') %}{% set sc = guide_cta(s) %}<p class="guide-sec-cta"><a class="link-arrow" href="{{ sc[0] }}">{{ t(sc[1]) }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>{% endif %}
       </section>
       {% endfor %}
 

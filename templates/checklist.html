@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ck_title') }}{% endblock %}
+{% block meta_desc %}{{ t('ck_meta') }}{% endblock %}
+{% block jsonld %}
+{%- set _suffix = '?lang=he' if rtl else '' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": {{ t('ck_h1') | tojson }},
+  "numberOfItems": {{ sections | length }},
+  "itemListElement": [
+    {% for s in sections %}
+    { "@type": "ListItem", "position": {{ loop.index }}, "name": {{ s.label | tojson }},
+      "url": {{ (ext_url('checklist_page') ~ _suffix ~ '#ck-sec-' ~ s.id) | tojson }} }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+{% macro ck_lines(sec) %}
+<ul class="ck-list">
+  {% for l in sec.lines %}
+  <li class="ck-line">
+    <input type="checkbox" id="ck-{{ l.id }}" data-ck="{{ l.id }}" {% if l.start_id %}name="add_{{ l.start_id }}" value="1"{% endif %}>
+    <label for="ck-{{ l.id }}">{{ l.name }}</label>
+    {% if l.starter %}<span class="ck-tag">{{ t('ck_tag_start') }}</span>{% endif %}
+    {% if l.price %}
+    <a class="ck-price" href="{{ l.href }}"><bdi>{{ l.price }}</bdi><span class="sr-only"> — {{ tf('ck_compare_sr', name=l.name) if l.kind == 'compare' else tf('ck_see_sr', name=l.name) }}</span></a>
+    {% else %}
+    <a class="ck-price ck-price-none" href="{{ l.href }}"><span aria-hidden="true">…</span><span class="sr-only">{{ tf('ck_see_sr', name=l.name) }}</span></a>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+{% block content %}
+<div class="home ck-page">
+  <header class="ck-head">
+    <div class="sec-inner">
+      <p class="kicker">{{ t('ck_kicker') }}</p>
+      <h1 class="sheet-title">{{ t('ck_h1') }}</h1>
+      <p class="page-sub">{{ t('ck_sub') }}</p>
+      <p class="hint ck-note">{{ t('ck_note') }}</p>
+      <p class="hint ck-note">{{ t('ck_rav') }}</p>
+    </div>
+  </header>
+
+  <div class="sec-inner">
+    <form method="post" action="{{ url_for('checklist_start') }}" id="ck-form" data-total="{{ total }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="ck-print-note">{{ t('ck_print_note') }}</p>
+      <div class="ck-sections">
+        {% for sec in sections %}
+        {% if sec.collapsed %}
+        <details class="ck-sec ck-sec-collapsed" id="ck-sec-{{ sec.id }}">
+          <summary><h2>{{ sec.label }} <span class="ck-n">{{ tf('ck_lines_n', n=sec.lines | length) }}</span></h2><span class="ck-sum-hint hint">{{ t('ck_baby_hint') }}</span></summary>
+          {{ ck_lines(sec) }}
+        </details>
+        {% else %}
+        <section class="ck-sec" id="ck-sec-{{ sec.id }}" aria-labelledby="ck-h-{{ sec.id }}">
+          <h2 id="ck-h-{{ sec.id }}">{{ sec.label }} <span class="ck-n">{{ tf('ck_lines_n', n=sec.lines | length) }}</span></h2>
+          {{ ck_lines(sec) }}
+        </section>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="ck-bar no-print">
+        <p class="ck-count" id="ck-count" aria-live="polite" data-tpl="{{ t('ck_count') }}">{{ t('ck_count').replace('{n}', '0').replace('{total}', total | string) }}</p>
+        <div class="ck-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="ck-clear" hidden>{{ t('ck_clear') }}</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="ck-print" data-print hidden>{{ t('ck_print') }}</button>
+          <button class="btn btn-gold" type="submit" data-ck-start>{{ t('ck_to_registry') }}</button>
+        </div>
+      </div>
+      <p class="hint ck-bar-hint no-print">{{ t('ck_start_hint') }}</p>
+    </form>
+  </div>
+</div>
+{% endblock %}
