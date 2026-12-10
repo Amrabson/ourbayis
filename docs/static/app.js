@@ -209,6 +209,11 @@
     "error",
     function (e) {
       var img = e.target;
+      // a store's smaller copy failed (see the `thumb` filter): try its full-size picture once first
+      if (img.tagName === "IMG" && img.dataset && img.dataset.full && img.getAttribute("src") !== img.dataset.full) {
+        img.src = img.dataset.full;
+        return;
+      }
       if (img.tagName === "IMG" && img.classList.contains("gift-img-img")) {
         var box = img.closest(".gift-img");
         if (box) { box.classList.add("ill-box"); }
@@ -680,4 +685,51 @@
     bar.classList.toggle("is-shown", off);
     bar.setAttribute("aria-hidden", off ? "false" : "true");
   }).observe(main);
+})();
+
+// 2026-12-11: /checklist. Ticks live only in this browser (localStorage, one array of language-independent
+// line ids); the page is a plain list that posts its ticked boxes without any of this.
+(function () {
+  var form = document.getElementById("ck-form");
+  if (!form) return;
+  var KEY = "ob_checklist_v1";
+  var boxes = Array.prototype.slice.call(form.querySelectorAll("input[data-ck]"));
+  var count = document.getElementById("ck-count");
+  var clearBtn = document.getElementById("ck-clear");
+  var printBtn = document.getElementById("ck-print");
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { saved = []; }
+  if (!Array.isArray(saved)) saved = [];
+  boxes.forEach(function (cb) { cb.checked = saved.indexOf(cb.getAttribute("data-ck")) !== -1; });
+  // a closed section (baby) opens by itself when something in it was ticked before
+  form.querySelectorAll("details.ck-sec").forEach(function (d) {
+    if (d.querySelector("input[data-ck]:checked")) d.open = true;
+  });
+  function render() {
+    var ids = boxes.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.getAttribute("data-ck"); });
+    if (count) {
+      count.textContent = count.getAttribute("data-tpl").replace("{n}", ids.length).replace("{total}", boxes.length);
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) { /* private mode: nothing to keep */ }
+  }
+  form.addEventListener("change", function (e) { if (e.target.hasAttribute && e.target.hasAttribute("data-ck")) render(); });
+  if (clearBtn) {
+    clearBtn.hidden = false;
+    clearBtn.addEventListener("click", function () {
+      boxes.forEach(function (cb) { cb.checked = false; });
+      render();
+    });
+  }
+  if (printBtn) printBtn.hidden = false;
+  render();
+  // print every section, including the closed one, then put the page back
+  var reopened = [];
+  window.addEventListener("beforeprint", function () {
+    reopened = Array.prototype.slice.call(form.querySelectorAll("details.ck-sec:not([open])"));
+    reopened.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    reopened.forEach(function (d) { d.open = false; });
+    reopened = [];
+  });
 })();
