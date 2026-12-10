@@ -306,6 +306,12 @@ from the homepage components wrap in `<div class="home">` (shana.html, how.html)
   print their qty. `item_claim_breakdown` → `chip_minor/chip_count/chip_full…`, `gift_status(...).chip`; validation in
   `_chip_amount_minor()` inside the claim transaction; card/dialog via `chip_progress` in `_cards.html`.
 
+## Paste your list (2026-12-11)
+- `ob_match.py` (pure: `parse_lines`, `build_index`, `match`; synonym families in `_FAMILIES`, add a family when a
+  pasted word finds nothing). Routes `items_paste` (review page `items_paste.html`) and `items_paste_confirm` in
+  app.py, next to `items_starter`. The form on `/registry/items` is `<details id="paste-list">`. Catalog items are
+  always re-read by id on confirm; unmatched lines become `kind='idea'` rows. Nothing is stored between steps.
+
 ## Item pages + paste a link (2026-11-11)
 - `/catalog/<slug>` → `catalog_item` (`catalog_slug(row)`, `item_url(row)`; `catalog_item.html`). Indexable, in the
   sitemap; per-category copy is `item_know_<cat>_1..3`; `ITEM_GUIDES` maps category → guide. Never render catalog

@@ -42,6 +42,7 @@ import ob_linkcheck
 import ob_linkinfo
 import ob_mail
 import ob_mailhtml
+import ob_match
 import ob_pricecheck
 import ob_quiz
 import ob_money
@@ -4630,6 +4631,110 @@ def items_starter():
         order.insert(0, "baby")
     return render_template("items_starter.html", reg=reg, groups=groups,
                            group_order=order, have=have_catalog_ids)
+
+
+PASTE_LIMIT, PASTE_PER = 20, 600     # pasted lists per account per PASTE_PER seconds
+PASTE_NAME_MAX = 200
+
+
+@app.route("/registry/items/paste", methods=["POST"])
+@login_required
+def items_paste():
+    """Paste a list (notes app, WhatsApp, spreadsheet): match every line to the catalog and show the review
+    page. Nothing is stored here; the review form carries the lines (SPEC_PASTE_LIST.md)."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    lang = current_lang()
+    back = url_for("items_manage", paste=1, _anchor="paste-list")
+    if ob_security.rate_limited(db, "paste", f"u{session.get('uid')}", PASTE_LIMIT, PASTE_PER):
+        flash(_t("paste_limited", lang), "err")
+        return redirect(back)
+    lines = ob_match.parse_lines(request.form.get("list") or "")
+    if not lines:
+        flash(_t("paste_empty", lang), "err")
+        return redirect(back)
+    rows = db.execute("SELECT * FROM catalog_items WHERE active=1").fetchall()
+    index = ob_match.build_index(rows)
+    by_id = {r["id"]: r for r in rows}
+    review = []
+    for i, ln in enumerate(lines):
+        res = ob_match.match(ln["text"], index, lang)
+        review.append(dict(
+            i=i, text=ln["text"], qty=ln["qty"],
+            best=by_id.get(res["best"]["id"]) if res["best"] else None,
+            alts=[by_id[a["id"]] for a in res["alternatives"] if a["id"] in by_id]))
+    have = {r["catalog_id"] for r in db.execute(
+        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
+        (reg["id"],))}
+    return render_template("items_paste.html", reg=reg, rows=review, have=have,
+                           truncated=len(lines) >= ob_match.MAX_LINES, max_lines=ob_match.MAX_LINES)
+
+
+@app.route("/registry/items/paste/confirm", methods=["POST"])
+@login_required
+def items_paste_confirm():
+    """Add what the couple confirmed on the review page. Catalog items are read from the database by id
+    (a name or price in the form is never used); an own idea is only the pasted text."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    lang = current_lang()
+    f_ = request.form
+    try:
+        n = max(0, min(int(f_.get("n", "0")), ob_match.MAX_LINES))
+    except ValueError:
+        n = 0
+    added = dupes = 0
+    with ob_db.write_txn(db):
+        have = {r["catalog_id"] for r in db.execute(
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+            (reg["id"],))}
+        for i in range(n):
+            choice = f_.get(f"choice_{i}", "")
+            text = " ".join((f_.get(f"text_{i}") or "").split())[:PASTE_NAME_MAX]
+            try:
+                qty = max(1, min(int(f_.get(f"qty_{i}", 1)), ob_match.MAX_QTY))
+            except ValueError:
+                qty = 1
+            if choice.startswith("c:"):
+                try:
+                    cid = int(choice[2:])
+                except ValueError:
+                    continue
+                c = db.execute("SELECT * FROM catalog_items WHERE id=? AND active=1", (cid,)).fetchone()
+                if not c:
+                    continue
+                if cid in have:
+                    dupes += 1
+                    continue
+                _insert_registry_item_from_catalog(db, reg["id"], c)
+                have.add(cid)
+                if qty > 1:
+                    db.execute("UPDATE registry_items SET qty_wanted=? WHERE registry_id=? AND catalog_id=?",
+                               (qty, reg["id"], cid))
+                added += 1
+            elif choice == "idea" and len(text) >= 2:
+                if db.execute("SELECT 1 FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NULL"
+                              " AND name=? AND url=''", (reg["id"], text)).fetchone():
+                    dupes += 1
+                    continue
+                cur = db.execute(
+                    "INSERT INTO registry_items (registry_id, name, name_he, category, price_nis, store, url, kind, image)"
+                    " VALUES (?,?,?,?,?,?,?,?,?)",
+                    (reg["id"], text, text if _HEBREW_RE.search(text) else "", "home", 0, "", "", "idea", ""))
+                if qty > 1:
+                    db.execute("UPDATE registry_items SET qty_wanted=? WHERE id=?", (qty, cur.lastrowid))
+                added += 1
+        if added:
+            _maybe_track_first_gifts(db, reg["id"])
+    msg = tf("paste_done", lang, n=added) if added else _t("paste_none_added", lang)
+    if dupes:
+        msg += " " + tf("paste_dupes", lang, n=dupes)
+    flash(msg, "ok" if added else "err")
+    return redirect(url_for("items_manage") + "#mine")
 
 
 def starter_groups(db):

@@ -12,6 +12,24 @@
   `applied`). `/admin/links` (English only; broken, moved, refused, error; "Broken only" filter; read-only) and a "Links (n)"
   button with the broken count on `/admin`. tests/test_link_check.py (14, fake fetcher/resolver/clock). DEPLOY_AI.md: optional
   weekly task. `daily` unchanged.
+## 2026-12-11 (paste your list)
+- SPEC_PASTE_LIST.md built. `/registry/items` has a `<details id="paste-list">` "Already have a list? Paste it" (also a
+  third link in the dashboard's empty-registry "Next step" card, `?paste=1#paste-list` opens it). POST
+  `/registry/items/paste` (login, owner or helper of the active registry, rate limit 20 per 10 min per account) parses
+  and matches the text and renders `items_paste.html`: one card per line with the closest match (picture, price,
+  store), a select (the match, up to 2 alternatives, "Add as my own idea", "Skip") and a quantity. POST
+  `/registry/items/paste/confirm` adds the choices: catalog items are re-read from the database by id (a name or price
+  in the form is never used) through `_insert_registry_item_from_catalog`; ones already on the registry are counted
+  and reported ("Added N gifts. M were already on your registry."); own ideas are `kind='idea'` rows named with the
+  pasted text. Nothing is stored between the steps (hidden fields only).
+- New `ob_match.py`, pure: `parse_lines` (bullets/numbers, short comma/semicolon lists, quantities 2x / x2 / 2 x /
+  (2) / "2 sets of", cap 10, max 80 lines and 4,000 characters), `build_index`, `match`. Matching = share of the line's
+  words found in an item's name, name_he, model, model_he, brand, comparison-group slug and EN/HE group name
+  (`cmp_name_<group>`); category label counts 0.4; Hebrew loses niqqud, quote marks and ה/ו/ל/ב prefixes; sizes
+  (160x200 / 160×200) are normalised and only add to the score. `_FAMILIES` is the synonym table (plata, meicham,
+  becher, leichter, mixer, sheets, ... and the Hebrew words). Threshold 0.7 of the line's words. Ties: group with
+  the shorter name, then the "standard" tier, in stock, featured. Alternatives: other groups first.
+- New strings `paste_*` (EN + HE). Tests: tests/test_paste_list.py.
 
 ## 2026-12-11 (load check; baby girl guide)
 - Guide `gifts-for-a-new-baby-girl` (EN + HE; button "Send a gift for a new baby girl" -> /send/for/girl; compare boxes:
