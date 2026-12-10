@@ -1,5 +1,8 @@
 # TODO
 
+## Paste your list (2026-12-11)
+- [ ] Watch what couples paste: when a common word finds nothing, add a family to `_FAMILIES` in ob_match.py.
+
 ## Owner tasks: accessibility (2026-12-10)
 - [ ] Set `OB_ACCESSIBILITY_CONTACT` in instance/ob.env (free text, e.g. "Name, phone, email"), then Reload; the
       accessibility statement shows it and `python manage.py check` stops warning.

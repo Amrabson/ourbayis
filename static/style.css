@@ -3639,3 +3639,11 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .items-page .starter-panel :focus-visible, .starter-page .starter-bar :focus-visible {
   outline: 2px solid #fff !important; outline-offset: 2px; box-shadow: none;
 }
+
+/* paste your list (2026-12-11): the review page, one card per pasted line */
+.paste-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.paste-wrote { margin: 0 0 8px; }
+.paste-controls { display: grid; gap: 6px; margin-top: 10px; }
+.paste-controls select { width: 100%; }
+.paste-best .starter-thumb { margin-top: 2px; }
+.paste-form textarea { width: 100%; min-height: 9rem; }

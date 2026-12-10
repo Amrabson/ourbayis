@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ t('paste_page_title') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+<div class="home sheet-page starter-page paste-page">
+  <div class="sec-inner">
+    <header class="starter-head">
+      <h1 class="sheet-title">{{ t('paste_page_title') }}</h1>
+      <p class="page-sub">{{ t('paste_page_sub') }}</p>
+      {% if truncated %}<p class="hint">{{ tf('paste_first_n', n=max_lines) }}</p>{% endif %}
+    </header>
+
+    <form method="post" action="{{ url_for('items_paste_confirm') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="n" value="{{ rows | length }}">
+      <ol class="paste-rows">
+        {% for r in rows %}
+        {% set b = r['best'] %}
+        <li class="paste-row starter-card">
+          <input type="hidden" name="text_{{ r['i'] }}" value="{{ r['text'] }}">
+          <p class="paste-wrote"><span class="hint">{{ t('paste_wrote') }}</span> <strong dir="auto">{{ r['text'] }}</strong></p>
+          {% if b %}
+          <div class="starter-card-top paste-best">
+            {% if b['image'] %}<img class="starter-thumb" src="{{ b['image'] }}" alt="{{ pick(b, 'name') }}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="56" height="56">{% else %}<svg class="starter-thumb starter-thumb-ill" viewBox="0 0 120 90" role="img" aria-label="{{ pick(b, 'name') }}"><use href="#ill-{{ illustration_for(b) }}"/></svg>{% endif %}
+            <span>
+              <span class="hint">{{ t('paste_closest') }}</span>
+              <strong>{% if b['brand'] %}<span class="item-brand">{{ b['brand'] }}</span> {% endif %}{{ pick(b, 'name') }}</strong>
+              <span class="gift-meta bdi">{% if b['price_nis'] %}₪{{ '{:,}'.format(b['price_nis']) }}{% endif %}{% if b['store'] %} · {{ b['store'] }}{% endif %}</span>
+              {% if b['id'] in have %}<span class="hint">{{ t('already_added') }}</span>{% endif %}
+            </span>
+          </div>
+          {% else %}
+          <p class="hint paste-nomatch">{{ t('paste_no_match') }}</p>
+          {% endif %}
+          <div class="paste-controls">
+            <label for="choice-{{ r['i'] }}">{{ tf('paste_choice_label', text=r['text']) }}</label>
+            <select id="choice-{{ r['i'] }}" name="choice_{{ r['i'] }}">
+              {% if b %}<option value="c:{{ b['id'] }}" selected>{{ pick(b, 'name') }}{% if b['price_nis'] %} — ₪{{ '{:,}'.format(b['price_nis']) }}{% endif %}{% if b['store'] %} · {{ b['store'] }}{% endif %}</option>{% endif %}
+              {% for a in r['alts'] %}<option value="c:{{ a['id'] }}">{{ pick(a, 'name') }}{% if a['price_nis'] %} — ₪{{ '{:,}'.format(a['price_nis']) }}{% endif %}{% if a['store'] %} · {{ a['store'] }}{% endif %}</option>{% endfor %}
+              <option value="idea" {% if not b %}selected{% endif %}>{{ t('paste_opt_idea') }}</option>
+              <option value="skip">{{ t('paste_opt_skip') }}</option>
+            </select>
+            <label class="mine-qty">{{ t('qty') }}
+              <input name="qty_{{ r['i'] }}" type="number" min="1" max="10" value="{{ r['qty'] }}" aria-label="{{ tf('paste_qty_label', text=r['text']) }}"></label>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="starter-bar">
+        <button class="btn btn-gold btn-lg" type="submit">{{ t('paste_confirm') }}</button>
+        <a class="link-arrow" href="{{ url_for('items_manage') }}">{{ t('paste_back') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -13,6 +13,17 @@
     <p>{{ t('starter_hint') }}</p>
   </div>
 
+  <details class="add-anywhere paste-form" id="paste-list" {% if request.args.get('paste') %}open{% endif %}>
+    <summary>{{ t('paste_summary') }}</summary>
+    <form method="post" action="{{ url_for('items_paste') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="paste-list-text">{{ t('paste_label') }}</label>
+      <textarea id="paste-list-text" name="list" rows="6" maxlength="4000" dir="auto" aria-describedby="paste-list-help" required></textarea>
+      <p class="hint" id="paste-list-help">{{ t('paste_help') }}</p>
+      <button class="btn btn-gold" type="submit">{{ t('paste_btn') }}</button>
+    </form>
+  </details>
+
   {% if mine %}
   <p class="hint items-status-row">
     {{ tf('items_status_summary', total=mine|length, committed=n_committed) }}
