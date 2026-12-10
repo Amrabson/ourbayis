@@ -26,6 +26,22 @@
       }
     });
 
+    // the registry switcher is a <details> popover: Esc closes it and returns focus to its summary,
+    // and focus moving out of it (Tab) closes it too
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var d = document.querySelector("details.reg-switch[open]");
+      if (!d) return;
+      d.open = false;
+      var sm = d.querySelector("summary");
+      if (sm) sm.focus();
+    });
+    document.addEventListener("focusin", function (e) {
+      document.querySelectorAll("details.reg-switch[open]").forEach(function (d) {
+        if (!d.contains(e.target)) d.open = false;
+      });
+    });
+
     // registry browsing: category chips + "available only" + price sort, all client-side
     // (the whole list is already on the page; nothing here changes server state)
     var chips = document.getElementById("cat-chips");

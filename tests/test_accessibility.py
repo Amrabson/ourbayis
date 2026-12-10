@@ -187,3 +187,136 @@ def test_manage_check_warns_without_accessibility_contact(app_module, tmp_path):
     assert "WARNING: OB_ACCESSIBILITY_CONTACT is not set" in r.stdout
     r = _check(tmp_path, OB_ACCESSIBILITY_CONTACT="Dana, 050-0000000")
     assert "OB_ACCESSIBILITY_CONTACT" not in r.stdout
+
+
+# ---- logged-in (couple-facing) pages, 2026-12-10 ----
+
+class _Deep(_Page):
+    """Adds: progress elements with a text alternative, ids that fields point at with aria-describedby."""
+
+    def __init__(self):
+        super().__init__()
+        self.progress_bad = []
+        self.ids = set()
+        self.described = []
+        self.heading_levels = []
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        a = dict(attrs)
+        if a.get("id"):
+            self.ids.add(a["id"])
+        if a.get("aria-describedby"):
+            self.described.append(a["aria-describedby"])
+        if tag in ("h1", "h2", "h3", "h4"):
+            self.heading_levels.append(int(tag[1]))
+        if tag == "progress" or a.get("role") == "progressbar":
+            if not (a.get("aria-label") or a.get("aria-labelledby") or a.get("title")):
+                self.progress_bad.append(a)
+            if a.get("role") == "progressbar" and "aria-valuenow" not in a:
+                self.progress_bad.append(a)
+
+
+def _deep(html):
+    p = _Deep()
+    p.feed(html)
+    return p
+
+
+def _setup_couple(client, app_module):
+    import sqlite3
+    from conftest import add_item, create_registry
+    signup(client, email="couple@example.com")
+    create_registry(client, couple="Dina & Yossi")
+    add_item(client, name="Electric kettle", price_nis="64", url="https://ksp.co.il/item/1")
+    add_item(client, name="Platta", price_nis="300", url="https://example.com/p")
+    db = sqlite3.connect(os.environ["OB_DB_PATH"])
+    db.row_factory = sqlite3.Row
+    db.execute("UPDATE registries SET delivery_note='Nachal Dolev 12', paypal_url='https://paypal.me/dinayossi', "
+               "bank_holder='Dina Cohen', bank_code='12', bank_branch='600', bank_account='123456'")
+    db.commit()
+    slug = db.execute("SELECT slug FROM registries").fetchone()["slug"]
+    item_id = db.execute("SELECT id FROM registry_items ORDER BY id").fetchone()["id"]
+    guest = app_module.app.test_client()
+    page = guest.get(f"/r/{slug}").get_data(as_text=True)
+    r = guest.post(f"/r/{slug}/claim/{item_id}", data=dict(
+        csrf_token=get_csrf(page), form_key=get_form_key_(page), guest_name="Aunt Malka",
+        message="Mazel tov!", give="buy"))
+    token = r.headers["Location"].rsplit("/", 1)[-1]
+    return guest, token, item_id
+
+
+def get_form_key_(html):
+    from conftest import get_form_key
+    return get_form_key(html)
+
+
+COUPLE_PATHS = ["/dashboard", "/registry/edit", "/registry/items", "/registry/items/starter", "/registry/people",
+                "/dashboard/thanks", "/registry/check", "/account", "/registry/share", "/setup-cost",
+                "/dashboard/print"]
+
+
+@pytest.mark.parametrize("lang", ["en", "he"])
+def test_logged_in_pages_alt_labels_one_h1_progress(client, app_module, lang):
+    guest, token, item_id = _setup_couple(client, app_module)
+    paths = COUPLE_PATHS + [f"/registry/items/{item_id}/edit"]
+    for path in paths:
+        r = client.get(path + ("&" if "?" in path else "?") + "lang=" + lang, follow_redirects=True)
+        assert r.status_code == 200, (path, r.status_code)
+        p = _deep(r.get_data(as_text=True))
+        assert not p.imgs_no_alt, (path, p.imgs_no_alt)
+        assert not p.problems(), (path, p.problems())
+        if path != "/dashboard/print":
+            assert p.h1 == 1, (path, p.h1)
+        assert not p.progress_bad, (path, p.progress_bad)
+        for ref in p.described:
+            for i in ref.split():
+                assert i in p.ids, (path, "aria-describedby points nowhere", i)
+        lv = p.heading_levels
+        for a, b in zip(lv, lv[1:]):
+            assert b <= a + 1, (path, "heading level skipped", lv)
+    r = guest.get(f"/g/{token}?lang={lang}")
+    p = _deep(r.get_data(as_text=True))
+    assert not p.imgs_no_alt and not p.problems() and p.h1 == 1 and not p.progress_bad, ("guest gift page", p.problems())
+
+
+def test_registry_form_bank_and_chip_in_fields_are_labelled(client, app_module):
+    _setup_couple(client, app_module)
+    html = client.get("/registry/edit?lang=en").get_data(as_text=True)
+    for name in ("bank_holder", "bank_code", "bank_branch", "bank_account", "bank_iban"):
+        m = re.search(r'<(?:input|select)[^>]*name="%s"[^>]*>' % name, html)
+        assert m, name
+        tag = m.group(0)
+        i = re.search(r'id="([^"]+)"', tag)
+        assert ("aria-label" in tag) or (i and re.search(r'<label[^>]*for="%s"' % re.escape(i.group(1)), html)) \
+            or re.search(r'<label[^>]*>[^<]*(?:<[^>]+>[^<]*)*?%s' % re.escape(tag[:30]), html), name
+
+
+def test_concierge_form_labelled(client, app_module):
+    with app_module.app.app_context():
+        rows = app_module.get_db().execute("SELECT * FROM catalog_items WHERE active=1").fetchall()
+        row = next(r for r in rows if app_module.concierge_ok(r))
+        slug = app_module.catalog_slug(row)
+    for lang in ("en", "he"):
+        r = client.get(f"/concierge/{slug}?lang={lang}")
+        assert r.status_code == 200
+        p = _deep(r.get_data(as_text=True))
+        assert not p.imgs_no_alt and not p.problems() and p.h1 == 1, (lang, p.problems())
+
+
+def test_hints_are_tied_to_their_fields_and_row_buttons_name_the_gift(client, app_module):
+    _setup_couple(client, app_module)
+    form = client.get("/registry/edit?lang=en").get_data(as_text=True)
+    for hint_id in ("bank-hint", "pay-hint", "delivery-hint", "pw-hint"):
+        assert f'id="{hint_id}"' in form and f'aria-describedby="{hint_id}"' in form, hint_id
+    items = client.get("/registry/items?lang=en").get_data(as_text=True)
+    assert 'aria-label="Save \u2014 Electric kettle"' in items
+    assert 'aria-label="Remove \u2014 Electric kettle"' in items
+    assert 'aria-label="Add \u2014 ' in items  # the catalog "Add" buttons say which gift
+
+
+def test_focus_ring_and_stamp_contrast_rules_exist():
+    css = open(os.path.join(BASE, "static", "style.css"), encoding="utf-8").read()
+    assert ".dash-next .kicker, .home .dash-next .kicker" in css
+    assert ".vis-stamp { opacity: 1; }" in css
+    assert ".dash-page .share-ticket .share-more a" in css

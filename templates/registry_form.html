@@ -123,10 +123,10 @@
             <label>{{ t('pref_arrival_date') }}<input name="arrival_date" type="date" value="{{ prefs.get('arrival_date', '') }}"></label>
           </div>
           <label>{{ t('pref_items_needed') }}<textarea name="items_needed" rows="2" maxlength="300" placeholder="{{ t('pref_items_needed_ph') }}">{{ prefs.get('items_needed', '') }}</textarea></label>
-          <label id="delivery">{{ t('r_delivery_note') }}<textarea name="delivery_note" rows="3" maxlength="1000" placeholder="{{ t('r_delivery_note_ph') }}">{{ val('delivery_note') }}</textarea></label>
-          <p class="hint">{{ t('r_delivery_note_hint') }}</p>
-          <label>{{ t('r_deliver_from') }}<input name="deliver_from" type="date" value="{{ prefs.get('deliver_from', '') }}"></label>
-          <p class="hint">{{ t('r_deliver_from_hint') }}</p>
+          <label id="delivery">{{ t('r_delivery_note') }}<textarea name="delivery_note" aria-describedby="delivery-hint" rows="3" maxlength="1000" placeholder="{{ t('r_delivery_note_ph') }}">{{ val('delivery_note') }}</textarea></label>
+          <p class="hint" id="delivery-hint">{{ t('r_delivery_note_hint') }}</p>
+          <label>{{ t('r_deliver_from') }}<input name="deliver_from" aria-describedby="deliver-from-hint" type="date" value="{{ prefs.get('deliver_from', '') }}"></label>
+          <p class="hint" id="deliver-from-hint">{{ t('r_deliver_from_hint') }}</p>
           <details class="he-fields" {% if val('delivery_note_he') %}open{% endif %}>
             <summary>{{ t('r_hebrew_details') }}</summary>
             <label dir="rtl">{{ t('r_delivery_note_he') }}<textarea name="delivery_note_he" rows="3" maxlength="1000" placeholder="{{ t('r_delivery_note_ph_he') }}">{{ val('delivery_note_he') }}</textarea></label>
@@ -136,16 +136,16 @@
         <section class="rform-sec" id="rf-payment" data-rail-sec>
           <h2 class="rform-h"><span class="rail-n">03</span>{{ t('rform_step_payment') }}</h2>
           {% set pay_locked = reg and not is_reg_owner(reg) %}
-          <p class="hint">{{ t('r_pay_hint') }}</p>
+          <p class="hint" id="pay-hint">{{ t('r_pay_hint') }}</p>
           {% if pay_locked %}<p class="pay-locked">{{ tf('r_pay_owner_only', owner=registry_owner_name(reg)) }}</p>{% endif %}
           <div class="form-2col">
-            <label>{{ t('r_paypal') }}<input name="paypal_url" maxlength="300" placeholder="paypal.me/yourname" value="{{ val('paypal_url') }}"{% if pay_locked %} disabled{% endif %}></label>
-            <label>{{ t('r_stripe') }}<input name="stripe_url" maxlength="300" placeholder="buy.stripe.com/…" value="{{ val('stripe_url') }}"{% if pay_locked %} disabled{% endif %}></label>
-            <label>{{ t('r_bit') }}<input name="bit_url" maxlength="300" placeholder="bitpay.co.il/app/me/… / payboxapp.com/…" value="{{ val('bit_url') }}"{% if pay_locked %} disabled{% endif %}></label>
+            <label>{{ t('r_paypal') }}<input name="paypal_url" aria-describedby="pay-hint" maxlength="300" placeholder="paypal.me/yourname" value="{{ val('paypal_url') }}"{% if pay_locked %} disabled{% endif %}></label>
+            <label>{{ t('r_stripe') }}<input name="stripe_url" aria-describedby="pay-hint" maxlength="300" placeholder="buy.stripe.com/…" value="{{ val('stripe_url') }}"{% if pay_locked %} disabled{% endif %}></label>
+            <label>{{ t('r_bit') }}<input name="bit_url" aria-describedby="pay-hint" maxlength="300" placeholder="bitpay.co.il/app/me/… / payboxapp.com/…" value="{{ val('bit_url') }}"{% if pay_locked %} disabled{% endif %}></label>
           </div>
-          <fieldset class="bank-fields" id="rf-bank">
+          <fieldset class="bank-fields" id="rf-bank" aria-describedby="bank-hint">
             <legend class="bank-legend">{{ t('bank_legend') }}</legend>
-            <p class="hint">{{ t('bank_hint') }}</p>
+            <p class="hint" id="bank-hint">{{ t('bank_hint') }}</p>
             <div class="form-2col">
               <label>{{ t('bank_holder') }}<input name="bank_holder" maxlength="120" dir="auto" autocomplete="off" value="{{ val('bank_holder') }}"{% if pay_locked %} disabled{% endif %}></label>
               {% set _bc = val('bank_code') %}
@@ -160,8 +160,8 @@
             </div>
           </fieldset>
           {% if reg and not pay_locked %}
-          <label>{{ t('r_current_password') }}<input name="current_password" type="password" autocomplete="current-password"></label>
-          <p class="hint">{{ t('r_current_password_hint') }}</p>
+          <label>{{ t('r_current_password') }}<input name="current_password" aria-describedby="pw-hint" type="password" autocomplete="current-password"></label>
+          <p class="hint" id="pw-hint">{{ t('r_current_password_hint') }}</p>
           {% endif %}
         </section>
 

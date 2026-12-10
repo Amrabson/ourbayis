@@ -183,3 +183,11 @@ def test_double_clicked_create_makes_one_registry(client):
     _another(client, "Baby Registry", couple="Dov & Chana")  # the second click of a double-click
     n = _db().execute("SELECT COUNT(*) FROM registries WHERE couple_names='Dov & Chana'").fetchone()[0]
     assert n == 1
+
+
+def test_migration_44_indexes_registries_by_owner(app_module):
+    db = _db()
+    names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='registries'")}
+    assert {"ix_registries_user", "ix_registries_visibility"} <= names
+    plan = " ".join(r[-1] for r in db.execute("EXPLAIN QUERY PLAN SELECT * FROM registries WHERE user_id=1"))
+    assert "ix_registries_user" in plan

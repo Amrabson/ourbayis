@@ -84,10 +84,10 @@
           {% if room_left > 0 %}
           <form method="post" action="{{ url_for('people_invite') }}" class="people-invite-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <label>{{ t('people_invite_label') }}<input name="label" maxlength="60" autocomplete="off"></label>
+            <label>{{ t('people_invite_label') }}<input name="label" maxlength="60" autocomplete="off" aria-describedby="invite-label-hint"></label>
             <button class="btn btn-primary" type="submit">{{ t('people_invite_btn') }}</button>
           </form>
-          <p class="hint">{{ t('people_invite_label_hint') }}</p>
+          <p class="hint" id="invite-label-hint">{{ t('people_invite_label_hint') }}</p>
           {% else %}
           <p class="hint">{{ tf('people_invite_full', n=max_helpers) }}</p>
           {% endif %}

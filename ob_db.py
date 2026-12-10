@@ -974,6 +974,14 @@ def _m043_members_many_registries(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_registry_members_user ON registry_members(user_id)")
 
 
+def _m044_registry_indexes(db):
+    """Load check 2026-12-11 (22,000 registries, 880,000 items): every signed-in page looked up "your registry"
+    with a full scan of registries (no index on user_id); the sitemap and the public registry search scanned it
+    for visibility. Two indexes; no data change."""
+    db.execute("CREATE INDEX IF NOT EXISTS ix_registries_user ON registries(user_id)")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_registries_visibility ON registries(visibility, closed_at)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1018,6 +1026,7 @@ MIGRATIONS = [
     _m041_concierge_requests,
     _m042_bank_details,
     _m043_members_many_registries,
+    _m044_registry_indexes,
 ]
 
 

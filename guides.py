@@ -32,6 +32,7 @@ _CTAS = {
     "send_wedding": ("send_page", "guide_cta_send_wedding", {"occ": "wedding"}),
     "pesach_collection": ("collection_page", "guide_cta_pesach", {"slug": "pesach-kitchen"}),
     "find": ("find", "nav_find"),
+    "send_girl": ("send_page", "guide_cta_send_girl", {"occ": "girl"}),
 }
 
 GUIDES = [
@@ -2410,6 +2411,74 @@ GUIDES = [
         "cta": "start",
     },
     {
+        "slug": "gifts-for-a-new-baby-girl",
+        "icon": "i-baby",
+        "updated": "2026-12-11",
+        "title": "Gifts for a new baby girl in Israel",
+        "title_he": "מתנות לבת שנולדה בישראל",
+        "summary": "What families with a new baby girl usually need, gifts for the kiddush and for the mother, "
+                   "how to time a delivery when the family is busy, and how to send one gift to their address.",
+        "summary_he": "מה משפחות שנולדה להן בת צריכות בדרך כלל, מתנות לקידוש ולאמא, איך לתזמן משלוח כשהמשפחה "
+                      "עסוקה, ואיך שולחים מתנה אחת לכתובת שלהם.",
+        "sections": [
+            {
+                "h": "A girl is named, and the family celebrates",
+                "h_he": "נותנים שם, והמשפחה חוגגת",
+                "p": ["A baby girl is usually named when her father is called up to the Torah, and many families "
+                      "make a kiddush in shul or at home soon after. Customs differ between communities, so "
+                      "follow the family's lead on when and how they celebrate.",
+                      "There is no single date to aim for. A gift that arrives in the first weeks, while the "
+                      "family is setting up for the baby, is used straight away."],
+                "p_he": ["בדרך כלל נותנים שם לבת כשאביה עולה לתורה, ומשפחות רבות עורכות קידוש בבית הכנסת או "
+                         "בבית זמן קצר אחר כך. המנהגים שונים מקהילה לקהילה, אז כדאי ללכת לפי המשפחה בשאלה "
+                         "מתי ואיך הם חוגגים.",
+                         "אין תאריך אחד שצריך לכוון אליו. מתנה שמגיעה בשבועות הראשונים, כשהמשפחה מתארגנת "
+                         "לתינוקת, נכנסת לשימוש מיד."],
+            },
+            {
+                "h": "What families usually need",
+                "h_he": "מה משפחות צריכות בדרך כלל",
+                "p": ["The practical needs are the same as for any new baby. If the family has older children, "
+                      "much of the big equipment may already be at home, so ask a relative what is missing "
+                      "before choosing something large."],
+                "p_he": ["הצרכים המעשיים זהים לכל תינוק חדש. אם במשפחה יש ילדים גדולים יותר, ייתכן שחלק גדול "
+                         "מהציוד הגדול כבר נמצא בבית, אז שאלו קרוב משפחה מה חסר לפני שבוחרים משהו גדול."],
+                "list": ["A stroller or a carrier", "A cot, or sheets for the cot they have (60×120 cm is common)",
+                         "A baby bath", "A bottle sterilizer or bottle warmer", "Swaddles and muslin cloths",
+                         "Clothes in a size or two up, since newborn sizes are outgrown quickly"],
+                "list_he": ["עגלה או מנשא", "מיטת תינוק, או מצעים למיטה שכבר יש להם (60×120 ס״מ נפוץ)",
+                            "אמבטיה לתינוק", "מעקר בקבוקים או מחמם בקבוקים", "חיתולי עטיפה וחיתולי טטרה",
+                            "בגדים במידה או שתיים מעל, כי בגדי לידה נעשים קטנים מהר"],
+            },
+            {
+                "h": "For the kiddush, and for the mother",
+                "h_he": "לקידוש, ולאמא",
+                "p": ["If the family is hosting a kiddush, serving platters, a cake stand or a drinks dispenser "
+                      "are useful on the day and long after. A gift for the mother, something for the home "
+                      "that makes the first weeks easier, is often appreciated as much as one for the baby.",
+                      "Judaica that stays with the girl, such as a tzedakah box or a sefer for later, is a "
+                      "keepsake rather than something for the first weeks."],
+                "p_he": ["אם המשפחה עורכת קידוש, מגשי הגשה, מעמד לעוגה או מתקן שתייה שימושיים ביום עצמו והרבה "
+                         "אחריו. מתנה לאמא, משהו לבית שמקל על השבועות הראשונים, מתקבלת לא פעם בהערכה כמו "
+                         "מתנה לתינוקת.",
+                         "יודאיקה שנשארת עם הבת, כמו קופת צדקה או ספר לעתיד, היא מזכרת יותר מאשר משהו "
+                         "לשבועות הראשונים."],
+            },
+            {
+                "h": "Sending one gift to their address",
+                "h_he": "לשלוח מתנה אחת לכתובת שלהם",
+                "p": ["On the Send a gift page, choose \u201cKiddush / new baby girl\u201d, pick one gift from a store's own "
+                      "page, and enter the family's address. You can ask for it to come after a date you choose, "
+                      "so it doesn't arrive while the mother is still in hospital. The site never sells "
+                      "anything: you buy from the store, which delivers to one address."],
+                "p_he": ["בעמוד שליחת מתנה, בחרו ״קידוש / בת חדשה״, בחרו מתנה אחת מדף של חנות, והזינו את כתובת "
+                         "המשפחה. אפשר לבקש שהמתנה תגיע אחרי תאריך שתבחרו, כדי שלא תגיע כשהאמא עדיין בבית "
+                         "החולים. האתר לא מוכר דבר: אתם קונים מהחנות, והיא שולחת לכתובת אחת."],
+            },
+        ],
+        "cta": "send_girl",
+    },
+    {
         "slug": "a-first-seforim-shelf",
         "icon": "i-house",
         "updated": "2026-12-07",
@@ -2605,6 +2674,8 @@ GUIDE_COMPARE = {
                                                     "platta"),
     "baby-registry-checklist-israel": ("baby-crib", "stroller", "baby-carrier", "baby-bath", "bottle-sterilizer",
                                        "high-chair"),
+    "gifts-for-a-new-baby-girl": ("stroller", "baby-carrier", "baby-bath", "bottle-sterilizer", "serving-bowls",
+                                  "tzedakah-box"),
     "sheva-brachos-gifts": ("kiddush-cup", "candlesticks", "challah-board", "shabbos-urn", "platta", "havdalah-set"),
     "a-first-seforim-shelf": ("siddur-ashkenaz", "tehillim", "mishnayos", "shas-set", "mikraos-gedolos", "bookcase"),
     "a-first-pesach-kitchen": ("pots-set", "dinnerware-fleishig", "cutlery", "seder-cover", "cutting-board",

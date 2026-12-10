@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-11 (load check; baby girl guide)
+- Guide `gifts-for-a-new-baby-girl` (EN + HE; button "Send a gift for a new baby girl" -> /send/for/girl; compare boxes:
+  stroller, carrier, bath, sterilizer, serving bowls, tzedakah box). The send page's "girl" occasion linked to the bris
+  guide; it now links here, and "wedding" (which had none) links to the guests-from-abroad wedding guide. 25 guides.
+- Seeded a throwaway DB with 20,000 accounts (22,000 registries, 880,000 items, 220,000 reservations) and timed the
+  busiest pages with the test client. Every signed-in page scanned `registries` to find "your registry" (no index on
+  `user_id`). Migration 44: `ix_registries_user (user_id)`, `ix_registries_visibility (visibility, closed_at)`.
+  Medians before -> after: home 124 -> 73 ms, a registry page 101 -> 54 ms, dashboard 36 -> 8 ms, public search
+  59 -> 28 ms; /registry/items ~155 ms and /sitemap.xml ~100 ms (lists every public registry) unchanged. The public
+  search still reads every public registry (substring match); fine at this size.
+
 ## 2026-12-10, round 3 (several registries per account)
 - An account can own up to 10 registries (`MAX_REGISTRIES`) and help with any number. `session["rid"]` is the active one;
   `user_registry()` returns it while the account still owns/helps with it, else falls back as before (first owned, then
@@ -58,6 +69,37 @@
 - Files: app.py (route, sitemap, endpoint names), i18n.py, manage.py, ob.env.example, static/style.css,
   static/app.js, templates/accessibility.html (new), base.html, contact.html and the 17 templates with new-tab links or
   icons.
+- Logged-in pages (2026-12-10, same entry): dashboard, registry switcher, items + item edit, starter lists, registry form
+  (incl. bank details), people, thank-you notes, list check, account, share kit, setup-cost, the guest's `/g/<token>`
+  page, concierge form (+ printable insert). Method: a throwaway account in the dev DB with a registry, starter items, a
+  chip-in gift, a guest reservation and a second registry; contrast computed from rendered colours with every `<details>`
+  open, EN + HE, text (4.5:1, 3:1 large) and field borders (3:1).
+  Already fine (verified): one h1 and ordered headings, every field labelled (bank fields in a fieldset+legend, qty,
+  chip-in checkbox with `aria-describedby`), chip-in bar is `role=progressbar` with value + label, registry progress has
+  text, list-check bars are `aria-hidden` next to a visible number, guest page and concierge form clean, honeypots hidden,
+  no `<dialog>` on these pages. Errors on these forms are flashes (`role=alert`), none renders beside a field.
+  Fixed:
+  1. Dashboard "Next step" card: `.home .kicker` (later, same specificity) beat `.dash-next .kicker`:
+     `#5c5c5c` on `#141414` 2.76:1 -> `#e05a70` 5.15:1.
+  2. Dashboard share card: "Ready-made messages" link was `#141414` on `#141414` 1.00:1 -> `#e05a70` 5.15:1, underlined.
+  3. Registry form visibility stamps (Draft/Unlisted/Public) were dimmed with `opacity .55`: `#a5a5a5` on `#fff` 2.45:1 ->
+     `#5c5c5c` 6.69:1 (the chosen one is still tilted, ringed and coloured).
+  4. Starter list "already added" cards were faded with `opacity .6` (brand text `#9d9d9d` 2.71:1) -> full opacity on a
+     `--paper-deep` card (hint 6.08:1), only the picture fades.
+  5. Focus ring on the dark cards (next step, share card, shana offer, starter panel/bar): the ink ring was invisible on
+     black -> 2px white ring.
+  6. Registry switcher (`<details>`): Esc closes it and returns focus to the summary; moving focus out of it closes it
+     (checked by keyboard in the browser: Enter opens, Tab reaches the first registry button, Esc closes + refocuses).
+  7. Repeated buttons said only "Add" / "Save" / "Remove" / "Edit" and the qty and priority fields only "Quantity":
+     each now has `aria-label="<word> — <gift name>"` (label text still starts the name).
+  8. Hints tied to their fields with `aria-describedby`: bank details (fieldset), payment links, delivery note, deliver-from
+     date, current password, helper invite label.
+  Not changed: the empty chip-in track border (`#e4e2dd`, 1.3:1) because the percentage is in the progressbar value and
+  the visible text; ghost-button outlines (label identifies them), as in the public pass.
+  Tests: `tests/test_accessibility.py` now also covers the 11 couple pages + item edit + the guest gift page in EN and HE
+  (alt, labels, one h1, heading order, progress text alternatives, `aria-describedby` targets exist), the bank fields, the
+  concierge form, hint wiring, row button names and the new CSS rules.
+  Files: static/style.css, static/app.js, templates/items.html, registry_form.html, people.html, tests/test_accessibility.py.
 
 ## 2026-12-10, round 2 (30 products of 11 missing types)
 - A gap pass over the catalog found common registry types missing altogether; 30 products added (619 active), each type

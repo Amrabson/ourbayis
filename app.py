@@ -2081,7 +2081,8 @@ def send_page(occ=None):
                            sfx=("_" + occ) if occ_page else "", guide_obj=guide_obj)
 
 
-SEND_GUIDES = {"bris": "gifts-for-a-bris-in-israel", "girl": "gifts-for-a-bris-in-israel",
+SEND_GUIDES = {"bris": "gifts-for-a-bris-in-israel", "girl": "gifts-for-a-new-baby-girl",
+               "wedding": "wedding-gifts-israel-guests-from-abroad",
                "bar": "bar-mitzvah-gifts-that-last", "chessed": "chessed-registry-helping-a-kallah-or-family",
                "home": "first-apartment-checklist"}
 

@@ -61,12 +61,12 @@
         {% endif %}
       </div>
       <label class="mine-qty">{{ t('qty') }}
-        <input name="qty_wanted" type="number" min="{{ [1, st.committed] | max }}" max="{{ 1 if m['chip_in'] else 99 }}" value="{{ m['qty_wanted'] }}"></label>
-      <label class="check-label"><input type="checkbox" name="priority" {% if m['priority'] %}checked{% endif %}> <svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ t('priority') }}</label>
+        <input name="qty_wanted" aria-label="{{ t('qty') }} — {{ pick(m, 'name') }}" type="number" min="{{ [1, st.committed] | max }}" max="{{ 1 if m['chip_in'] else 99 }}" value="{{ m['qty_wanted'] }}"></label>
+      <label class="check-label"><input type="checkbox" name="priority" aria-label="{{ t('priority') }} — {{ pick(m, 'name') }}" {% if m['priority'] %}checked{% endif %}> <svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ t('priority') }}</label>
       <div class="mine-actions">
-        <a class="btn btn-ghost btn-sm" href="{{ url_for('item_edit', item_id=m['id']) }}">{{ t('edit') }}</a>
-        <button class="btn btn-ghost btn-sm" type="submit">{{ t('save') }}</button>
-        <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" formnovalidate
+        <a class="btn btn-ghost btn-sm" aria-label="{{ t('edit') }} — {{ pick(m, 'name') }}" href="{{ url_for('item_edit', item_id=m['id']) }}">{{ t('edit') }}</a>
+        <button class="btn btn-ghost btn-sm" type="submit" aria-label="{{ t('save') }} — {{ pick(m, 'name') }}">{{ t('save') }}</button>
+        <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="{{ t('remove') }} — {{ pick(m, 'name') }}" formnovalidate
                 data-confirm="{{ t('remove_claimed_confirm') if st.committed else t('remove') ~ '?' }}">{{ t('remove') }}</button>
       </div>
     </form>
@@ -107,7 +107,7 @@
       <form method="post" action="{{ url_for('items_add', cat=cat, q=q) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="catalog_id" value="{{ c['id'] }}">
-        <button class="btn btn-primary btn-sm" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
+        <button class="btn btn-primary btn-sm" type="submit" aria-label="{{ t('add_btn') }} — {{ pick(c, 'name') }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
       </form>
       {% endif %}
     </div>
