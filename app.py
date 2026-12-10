@@ -1076,6 +1076,11 @@ _ILLUSTRATION_RULES = (
     (("cloth napkins", "מפיות בד"), "towel"),
     # 2026-12-10 batch
     (("utensil holder", "can opener", "whisk", "cooking utensils", "מעמד לכלי מטבח", "פותחן", "מטרפה", "כלי בישול"), "cutlery"),
+    (("chest of drawers", "שידת מגירות"), "wardrobe"),
+    (("pressure cooker", "סיר לחץ"), "pots"),
+    (("wall shelf", "hook rack", "מדף לקיר", "מתלה לקיר"), "boxes"),
+    (("vase", "אגרטל"), "glassware"),
+    (("scissors", "shears", "מספריים"), "cutlery"),
 )
 
 

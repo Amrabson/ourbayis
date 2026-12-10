@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-10, round 2 (30 products of 11 missing types)
+- A gap pass over the catalog found common registry types missing altogether; 30 products added (619 active), each type
+  as a comparison group: bedside tables and chests of drawers (IKEA, three tiers each), pressure cookers (Arcosteel,
+  Naaman, WMF at Cookshop), wall shelves, spice mills, vases, wall hook racks and fridge organisers (IKEA), kitchen and
+  poultry scissors (Cookshop), corkscrews (Cookshop; the WEST MARK picture link was dead, so it shows the drawing), and
+  Kdusha Shabbos table sets (kiddush cup + candlesticks, two with salt shakers). Lunch boxes dropped (not gift-like).
+  IKEA "checking availability" remarks removed from notes. Drawing rules for the new types.
+
 ## 2026-12-10 (search-engine checks, bank transfers on the homepage, 9 kitchen products)
 - `OB_GOOGLE_SITE_VERIFICATION` / `OB_BING_SITE_VERIFICATION` (instance/ob.env): the token from Search Console's /
   Bing's "HTML tag" is rendered as a meta tag on every page; only `[A-Za-z0-9_-]{8,100}` is accepted, so a pasted
