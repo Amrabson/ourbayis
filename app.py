@@ -549,6 +549,33 @@ def days_until(iso):
 app.jinja_env.filters["days_until"] = days_until
 
 
+def img_thumb(url):
+    """A smaller copy of a store's product picture for cards and lists, where the store's image server makes one on
+    request: IKEA (`?f=s`, 600 px, ~32 KB instead of ~220 KB) and Shopify stores (`width=600`; cdn.shopify.com and
+    the stores' own /cdn/shop/ paths). Anything else is returned unchanged. Templates pair it with
+    data-full="<original>" so app.js swaps back to the full picture if the small one ever fails to load."""
+    if not url or not isinstance(url, str):
+        return url
+    try:
+        p = urlsplit(url)
+    except ValueError:
+        return url
+    host = (p.hostname or "").lower()
+    if p.scheme != "https":
+        return url
+    pairs = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)]
+    if host.endswith("ikea.com") and "/images/products/" in p.path:
+        pairs = [(k, v) for k, v in pairs if k != "f"] + [("f", "s")]
+    elif host == "cdn.shopify.com" or p.path.startswith("/cdn/shop/"):
+        pairs = [(k, v) for k, v in pairs if k != "width"] + [("width", "600")]
+    else:
+        return url
+    return urlunsplit((p.scheme, p.netloc, p.path, urlencode(pairs), p.fragment))
+
+
+app.jinja_env.filters["thumb"] = img_thumb
+
+
 def ext_url(endpoint, **kw):
     """External URL for emails/sitemap/robots/share links — uses OB_BASE_URL
     when set (so it's correct behind a proxy without OB_TRUST_PROXY), else

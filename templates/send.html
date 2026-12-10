@@ -23,7 +23,7 @@
     {% for c in items %}
     <li class="hx-pcard send-card">
       <div class="hx-pcard-img">
-        {% if c['image'] %}<img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        {% if c['image'] %}<img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
         {% else %}<svg class="send-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>{% endif %}
       </div>
       <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>

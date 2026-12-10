@@ -46,7 +46,7 @@
     <figure class="hx-table" aria-label="{{ t('hx_table_label') }}">
       {% for c in hero_items %}
       <a class="hx-tile hx-tile-{{ loop.index }}" href="{{ url_for('catalog_item', slug=c['seed_key']) }}">
-        <img src="{{ c['image'] }}" alt="{{ pick(c, 'name') }}" loading="{{ 'eager' if loop.first else 'lazy' }}" referrerpolicy="no-referrer" decoding="async" width="480" height="480">
+        <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="{{ pick(c, 'name') }}" loading="{{ 'eager' if loop.first else 'lazy' }}" referrerpolicy="no-referrer" decoding="async" width="480" height="480">
         <span class="hx-tag"><span class="hx-dot" aria-hidden="true"></span><span class="hx-tag-text"><span class="bdi">{{ pick(c, 'name') | truncate(34, True, '…') }}</span> <strong>₪{{ '{:,}'.format(c['price_nis'] or 0) }}</strong></span></span>
       </a>
       {% endfor %}
@@ -105,7 +105,7 @@
       <a class="btn btn-primary" href="{{ url_for('collection_page', slug=_sb['c']['slug']) }}">{{ t('coll_see') }}</a>
     </div>
     <ul class="hx-season-pics">
-      {% for p in _sb['pics'][:4] %}<li><a href="{{ item_url(p) }}" aria-label="{{ pick(p, 'name') }}"><img src="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"></a></li>{% endfor %}
+      {% for p in _sb['pics'][:4] %}<li><a href="{{ item_url(p) }}" aria-label="{{ pick(p, 'name') }}"><img src="{{ p['image'] | thumb }}" data-full="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"></a></li>{% endfor %}
     </ul>
   </div>
 </section>
@@ -129,7 +129,7 @@
       {% for c in most_wanted %}
       <li class="hx-pcard">
         <div class="hx-pcard-img">
-          <img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+          <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
         </div>
         <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
         <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
@@ -156,7 +156,7 @@
       {% for c in newest %}
       <li class="hx-pcard">
         <div class="hx-pcard-img">
-          <img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+          <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
         </div>
         <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
         <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
@@ -177,7 +177,7 @@
     <ul class="hx-circle-list">
       {% for r in rooms %}{% set c = room_pics.get(r.slug) %}{% if c %}
       <li><a class="hx-circle" href="{{ gift_category_url(r.slug) }}">
-        <span class="hx-circle-img"><img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-img"><img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
         <span class="hx-circle-name">{{ cat_label(r.slug) }}</span>
       </a></li>
       {% endif %}{% endfor %}
@@ -322,7 +322,7 @@
     </div>
     {% for r in rooms[:4] %}{% set c = room_pics.get(r.slug) %}{% if c %}
     <a class="hx-mtile hx-mtile-{{ loop.index }}" href="{{ gift_category_url(r.slug) }}">
-      <img src="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
+      <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
       <span class="hx-mtile-btn">{{ cat_label(r.slug) }}</span>
     </a>
     {% endif %}{% endfor %}

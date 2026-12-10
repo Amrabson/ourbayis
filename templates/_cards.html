@@ -8,7 +8,7 @@
   {%- set _cat = item['category'] if item['category'] in categories else 'home' -%}
   {%- if item['image'] -%}
   <div class="gift-ph gift-img ph-{{ _cat }} {% if small %}gift-ph-sm{% endif %}">
-    <img class="gift-img-img" src="{{ item['image'] }}" alt="{{ pick(item, 'name') }}" {% if hero %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" referrerpolicy="no-referrer" width="{{ 54 if small else 240 }}" height="{{ 54 if small else 180 }}">
+    <img class="gift-img-img" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="{{ pick(item, 'name') }}" {% if hero %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" referrerpolicy="no-referrer" width="{{ 54 if small else 240 }}" height="{{ 54 if small else 180 }}">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-{{ illustration_for(item) }}"/></svg>
   </div>
   {%- else -%}

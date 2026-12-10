@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-11, lighter product pictures
+- Cards and lists showed the stores' full pictures (1,200-1,400 px, often 200+ KB) at ~92-260 px. New Jinja filter
+  `thumb` (`img_thumb` in app.py) asks the store's own image server for a 600 px copy where it makes one on request:
+  IKEA `?f=s` (~32 KB instead of ~220 KB) and Shopify stores (`width=600`; cdn.shopify.com and /cdn/shop/ paths: Fox
+  Home, Shilav and others). Other hosts unchanged (KSP never requested; Heichal already serves 420 px copies). Used on
+  cards (_cards), starter cards, collections, the homepage rows, the send grid, the registry's reserve window, the
+  couple's item list and the paste-list review; product pages keep the full picture. Every resized `<img>` carries
+  `data-full` with the original, and app.js swaps to it once if the small copy fails, before the existing
+  swap-to-drawing. Measured on /gifts/kitchen: 46 of 104 cards resized; a 12-picture sample 957 KB -> 237 KB (-76%).
+  Tests: tests/test_thumbs.py.
+
 ## 2026-12-11, paste-list matching tuned on the real catalog
 - `ob_match.match`: a Latin-script word typed exactly as it appears in a product's own name breaks ties before the
   standard-tier rule ("meicham" -> "Shabbos urn (meicham)"); Hebrew words don't (a generic word would favour whichever

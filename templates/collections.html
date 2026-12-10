@@ -37,7 +37,7 @@
     {% set c = card['c'] %}
     <a class="coll-card coll-tone-{{ tones.get(c['slug'], 'peach') }}" href="{{ url_for('collection_page', slug=c['slug']) }}">
       <span class="coll-card-pics" aria-hidden="true">
-        {% for p in card['pics'][:3] %}<span class="coll-pic"><img src="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>{% endfor %}
+        {% for p in card['pics'][:3] %}<span class="coll-pic"><img src="{{ p['image'] | thumb }}" data-full="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>{% endfor %}
         {% if not card['pics'] %}<svg class="ic ic-lg" aria-hidden="true"><use href="#{{ c['icon'] }}"/></svg>{% endif %}
       </span>
       {% if card['coming'] %}<span class="coll-tag">{{ t('coll_now' if card['occ']['started'] else 'coll_coming_up') }}</span>{% endif %}

@@ -21,7 +21,7 @@
           <p class="paste-wrote"><span class="hint">{{ t('paste_wrote') }}</span> <strong dir="auto">{{ r['text'] }}</strong></p>
           {% if b %}
           <div class="starter-card-top paste-best">
-            {% if b['image'] %}<img class="starter-thumb" src="{{ b['image'] }}" alt="{{ pick(b, 'name') }}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="56" height="56">{% else %}<svg class="starter-thumb starter-thumb-ill" viewBox="0 0 120 90" role="img" aria-label="{{ pick(b, 'name') }}"><use href="#ill-{{ illustration_for(b) }}"/></svg>{% endif %}
+            {% if b['image'] %}<img class="starter-thumb" src="{{ b['image'] | thumb }}" data-full="{{ b['image'] }}" alt="{{ pick(b, 'name') }}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="56" height="56">{% else %}<svg class="starter-thumb starter-thumb-ill" viewBox="0 0 120 90" role="img" aria-label="{{ pick(b, 'name') }}"><use href="#ill-{{ illustration_for(b) }}"/></svg>{% endif %}
             <span>
               <span class="hint">{{ t('paste_closest') }}</span>
               <strong>{% if b['brand'] %}<span class="item-brand">{{ b['brand'] }}</span> {% endif %}{{ pick(b, 'name') }}</strong>

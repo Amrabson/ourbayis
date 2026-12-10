@@ -209,6 +209,11 @@
     "error",
     function (e) {
       var img = e.target;
+      // a store's smaller copy failed (see the `thumb` filter): try its full-size picture once first
+      if (img.tagName === "IMG" && img.dataset && img.dataset.full && img.getAttribute("src") !== img.dataset.full) {
+        img.src = img.dataset.full;
+        return;
+      }
       if (img.tagName === "IMG" && img.classList.contains("gift-img-img")) {
         var box = img.closest(".gift-img");
         if (box) { box.classList.add("ill-box"); }
