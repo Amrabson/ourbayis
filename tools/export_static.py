@@ -45,6 +45,7 @@ PAGES = {  # url -> output dir (relative)
     "/find": "find",
     "/privacy": "privacy",
     "/terms": "terms",
+    "/accessibility": "accessibility",
     "/contact": "contact",
     "/sample": "sample",
     "/advertise": "advertise",

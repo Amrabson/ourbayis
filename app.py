@@ -4025,6 +4025,13 @@ def _save_registry(reg):
                           (session["uid"],)).fetchone()[0] >= MAX_REGISTRIES:
                 flash(tf("reg_cap", lang, n=MAX_REGISTRIES), "err")
                 return redirect(url_for("dashboard"))
+            # a double-clicked "create": the same title + names made by this account seconds ago -> that one
+            twin = db.execute("SELECT id FROM registries WHERE user_id=? AND title=? AND couple_names=?"
+                              " AND created_at >= datetime('now', '-30 seconds') ORDER BY id DESC LIMIT 1",
+                              (session["uid"], title, couple)).fetchone()
+            if twin:
+                session["rid"] = twin["id"]
+                return redirect(url_for("dashboard"))
         elif (db.execute("SELECT 1 FROM registries WHERE user_id=?", (session["uid"],)).fetchone()
                 or db.execute("SELECT 1 FROM registry_members WHERE user_id=?", (session["uid"],)).fetchone()):
             return redirect(url_for("registry_edit"))  # a double-submitted create form, or already helping

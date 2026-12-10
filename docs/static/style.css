@@ -28,6 +28,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
   background: var(--paper);
@@ -2985,6 +2986,8 @@ input, select, textarea { border-radius: 10px; }
 .footer-signoff { border-bottom: 1px solid var(--line); }
 .footer-mega { font-family: var(--font-display); font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
 .footer-legal { color: var(--ink-soft); }
+.footer-tag { color: var(--ink-soft); }  /* was #97a1b6 (2.36:1 on the light footer) */
+.site-footer a.btn-gold { color: #fff; }  /* footer link colour made the sign-off button 3.4:1 */
 .brand-footer .brand-name { color: var(--ink); }
 
 /* =====================================================================================
@@ -3054,7 +3057,7 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-store-list {
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px;
 }
-.hx-store-list li { font-weight: 800; font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.02em; color: #7d7d79; white-space: nowrap; }
+.hx-store-list li { font-weight: 800; font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.02em; color: #757571; white-space: nowrap; }  /* was #7d7d79 (4.13:1 on white) */
 
 /* 4. steps */
 .hx-steps { padding: clamp(48px, 7vw, 96px) 0; }
@@ -3200,6 +3203,16 @@ input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus
 }
 select.cur-toggle { border-radius: 999px; padding: 6px 28px 6px 14px; }
 input[type=checkbox], input[type=radio] { accent-color: var(--ink); }
+
+/* ---------- accessibility pass 2026-12-10 ---------- */
+/* form-field boundaries: --line (#e4e2dd) was 1.29:1 on white; WCAG 1.4.11 wants 3:1 */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea,
+.sheet input:not([type=checkbox]):not([type=radio]), .sheet select, .sheet textarea { border-color: #8a8984; }
+input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus,
+.sheet input:not([type=checkbox]):not([type=radio]):focus, .sheet select:focus, .sheet textarea:focus { border-color: var(--ink); }
+/* the soft focus halo alone is too faint for keyboard users: always draw a ring on :focus-visible */
+input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--ink) !important; outline-offset: 2px; }
+.hx-band-dark :focus-visible, .board-sec :focus-visible { outline-color: #fff; box-shadow: none; }
 
 /* ---------- v5: the route (how it works) as numbered circles, no dashed track ---------- */
 .route::before, .route-stop::before, .route-end::before { display: none; }
@@ -3595,5 +3608,18 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .send-form label.check input { width: auto; margin-top: 4px; }
 .conc-thanks { max-width: 640px; }
 .conc-quote { width: 100%; font: inherit; }
+/* several registries per account: the switcher on the dashboard and in the header */
+.reg-switch { margin: 0 0 12px; font-family: inherit; }
+.reg-switch summary { cursor: pointer; font-weight: 600; }
+.reg-switch-list { list-style: none; margin: 8px 0 0; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: #fff; display: grid; gap: 4px; }
+.reg-switch-list .link-btn { display: grid; gap: 2px; width: 100%; text-align: start; padding: 8px 10px; border-radius: 12px; }
+.reg-switch-list .link-btn[aria-current] { background: #f6f6f6; }
+.reg-switch-list .link-btn span, .reg-switch-list .link-btn em { font-size: .85rem; font-style: normal; font-weight: 400; color: #555; }
+.nav-reg-switch { margin: 0; }
+.account-regs { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.account-regs li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.account-regs em { font-style: normal; color: #555; }
+.inline-form { display: inline; }
+.dash-another-hint { margin: -12px 0 24px; }
 
 .demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;padding:8px 16px;letter-spacing:.2px}

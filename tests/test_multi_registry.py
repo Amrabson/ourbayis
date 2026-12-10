@@ -174,3 +174,12 @@ def test_migration_43_keeps_memberships_and_allows_several(tmp_path):
     db.execute("INSERT INTO registry_members (registry_id, user_id) VALUES (2, 2)")   # no longer UNIQUE(user_id)
     assert db.execute("SELECT COUNT(*) FROM registry_members").fetchone()[0] == 2
     assert not ob_db.pending_migrations(db)
+
+
+def test_double_clicked_create_makes_one_registry(client):
+    signup(client)
+    create_registry(client, title="First Home")
+    _another(client, "Baby Registry", couple="Dov & Chana")
+    _another(client, "Baby Registry", couple="Dov & Chana")  # the second click of a double-click
+    n = _db().execute("SELECT COUNT(*) FROM registries WHERE couple_names='Dov & Chana'").fetchone()[0]
+    assert n == 1
