@@ -255,3 +255,18 @@ def test_helper_can_paste_into_the_registry_they_help_with_and_strangers_cannot(
     assert r.status_code in (302, 400)
     stranger.post("/registry/items/paste/confirm", data=dict(csrf_token=get_csrf(page), n="1", choice_0="idea", text_0="x"))
     assert _db().execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=?", (rid,)).fetchone()[0] == 1
+
+
+def test_real_catalog_picks_the_product_not_its_accessory(app_module):
+    import sqlite3, ob_match
+    db = sqlite3.connect(os.environ["OB_DB_PATH"]); db.row_factory = sqlite3.Row
+    rows = db.execute("SELECT * FROM catalog_items WHERE active=1").fetchall()
+    idx = ob_match.build_index(rows)
+    name = {r["id"]: r["name"] for r in rows}
+    best = lambda line: name[ob_match.match(line, idx)["best"]["id"]]
+    assert best("meicham") == "Shabbos urn (meicham)"           # the word typed is in the product's own name
+    assert best("mattress").startswith("Mattress —")              # not a mattress protector
+    assert "protector" in best("mattress protector").lower()
+    assert best("והפלטה").startswith("Shabbos hot plate")         # not the platta cover
+    assert best("dishes").startswith("Dinnerware")                # not a dish drainer or a dishwasher
+    assert best("high chair").startswith("High chair — IKEA SANDKATT")   # the standard tier

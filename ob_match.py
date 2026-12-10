@@ -18,6 +18,7 @@ MAX_LINES = 80
 MAX_QTY = 10
 THRESHOLD = 0.7          # share of the line's words the item must cover
 MAX_ALTERNATIVES = 2
+ALT_MARGIN = 0.3         # an alternative must score within this of the best match
 
 # ---------------------------------------------------------------- parsing
 _BULLET_RE = re.compile(r"^\s*(?:[-–—•*·▪●◦➢>]+|\d{1,3}[.)])\s+")
@@ -147,6 +148,9 @@ def tokens(text):
 
 _STOP = set(map(_stem, """a an the of and for with my our to in on or some x
     של עם או גם את על לי""".split()))
+# words that make a product an accessory of another one ("mattress protector", "platta cover", "dish drainer")
+_ACCESSORY = set(map(_stem, """protector cover drainer rack holder stand organizer organiser case bag mat
+    dishwasher כיסוי מגן מדיח מתקן מעמד מתלה נרתיק מתקן""".split()))
 _WEAK = set(map(_stem, """set sets pair pairs new white black nice big small large gift gifts סט""".split()))
 
 # ---------------------------------------------------------------- synonyms
@@ -160,7 +164,7 @@ _FAMILIES = [
     ["sheets", "sheet", "sheet set", "bed sheets", "bedsheets", "מצעים", "מצע"],
     ["towels", "towel", "מגבות", "מגבת"],
     ["pots", "pot", "pots and pans", "pots pans", "cookware", "סירים", "סיר"],
-    ["dishes", "dinnerware", "dish set", "כלים"],
+    ["dishes", "dinnerware", "dish set", "כלים", "כלי אוכל", "צלחות"],
     ["cutlery", "silverware", "flatware", "סכום"],
     ["fridge", "refrigerator", "מקרר"],
     ["washing machine", "washer", "מכונת כביסה"],
@@ -262,6 +266,8 @@ class Index:
                 "id": _get(r, "id"), "group": grp, "core": core, "cat": cat - core, "labels": labels,
                 "sizes": {t for t in core if _SIZE_TOKEN_RE.match(t)},
                 "label_len": label_len, "name_len": len(tokens(str(_get(r, "name")))),
+                "name_toks": {t for t in tokens(str(_get(r, "name"))) if t.isascii()},
+                "accessory": set(tokens(str(_get(r, "name")) + " " + str(_get(r, "name_he")))) & _ACCESSORY,
                 "tier": _TIER_RANK.get(_get(r, "tier"), 3), "avail": _AVAIL_RANK.get(_get(r, "availability"), 1),
                 "featured": 0 if _get(r, "featured") else 1,
             })
@@ -300,21 +306,33 @@ def match(line, catalog, lang="en"):
     group's 'standard' tier, then in-stock, then featured. Returns the best item and up to 2 alternatives
     (other groups first, then other tiers of the same group); `best` is None below the threshold."""
     idx = catalog if isinstance(catalog, Index) else Index(catalog)
-    units, sizes = _units(line if isinstance(line, str) else line.get("text", ""))
+    text = line if isinstance(line, str) else line.get("text", "")
+    units, sizes = _units(text)
+    # only Latin-script words: a transliterated term ("meicham") points at the product that uses it, while a
+    # generic Hebrew word ("עגלה") would just favour whichever product's Hebrew name happens to use that form
+    typed_all = set(tokens(text))
+    typed = {t for t in typed_all if t.isascii()}
     scored = []
     if units:
         for e in idx.entries:
             s = _score(units, sizes, e)
             if s is not None:
-                scored.append((s, e))
+                # "mattress" should find a mattress before a mattress protector, "plata" a platta before its cover
+                if e["accessory"] - typed_all:
+                    s = round(s - 0.25, 2)
+                # tie-break: a word typed exactly as it appears in the product's own name ("meicham" ->
+                # "Shabbos urn (meicham)") wins over the standard-tier preference between equal scores
+                scored.append((s, e, 0 if typed & e["name_toks"] else 1))
     if not scored:
         return {"best": None, "alternatives": []}
-    scored.sort(key=lambda se: (-se[0], 0 if se[1]["group"] else 1, se[1]["label_len"], se[1]["tier"],
+    scored.sort(key=lambda se: (-se[0], 0 if se[1]["group"] else 1, se[2], se[1]["label_len"], se[1]["tier"],
                                 se[1]["avail"], se[1]["featured"], se[1]["name_len"], se[1]["id"]))
+    scored = [(sc, e) for sc, e, _lit in scored]
     best_s, best = scored[0]
     rest = scored[1:]
     seen_groups = {best["group"]} if best["group"] else set()
     alts = []
+    rest = [(s, e) for s, e in rest if s >= best_s - ALT_MARGIN]
     for s, e in rest:
         if len(alts) >= MAX_ALTERNATIVES:
             break

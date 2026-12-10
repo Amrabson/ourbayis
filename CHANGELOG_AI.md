@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-11, paste-list matching tuned on the real catalog
+- `ob_match.match`: a Latin-script word typed exactly as it appears in a product's own name breaks ties before the
+  standard-tier rule ("meicham" -> "Shabbos urn (meicham)"); Hebrew words don't (a generic word would favour whichever
+  Hebrew name happens to use that form, e.g. "עגלה" picking the ₪6,099 stroller). Accessories (protector, cover,
+  drainer, rack, holder, stand, organiser, case, bag, mat, dishwasher, כיסוי/מגן/מדיח/מתקן/מעמד/מתלה/נרתיק) score 0.25
+  lower unless that word was typed ("mattress" -> a mattress, not a protector; "והפלטה" -> the platta, not its cover).
+  "dishes"/"כלים"/"צלחות"/"כלי אוכל" -> dinnerware. Alternatives must score within 0.3 of the best. Test on the real
+  catalog. Tried end to end in the browser: six pasted lines (EN, HE, Yeshivish, one unmatched) -> "Added 6 gifts".
+
 ## 2026-12-11 (link and picture check)
 - `manage.py check-links [--limit N] [--host H] [--apply]` + new `ob_linkcheck.py` (SPEC_LINK_CHECK.md). Checks every active
   item's store `url` and `image`: HEAD, then a 1-byte ranged GET on 403/405/501; one request at a time, >= 0.5 s per host,
