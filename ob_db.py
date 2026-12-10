@@ -951,6 +951,29 @@ def _m042_bank_details(db):
         _add_column(db, "registries", col + " TEXT DEFAULT ''")
 
 
+def _m043_members_many_registries(db):
+    """Several registries per account (2026-12-10): `registry_members` loses UNIQUE(user_id) so one account can
+    help with any number of registries (it already could own several: registries.user_id was never unique).
+    Rebuilt by copy; PRIMARY KEY (registry_id, user_id) and the foreign keys stay, rows keep every column."""
+    row = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='registry_members'").fetchone()
+    db.execute("DROP TABLE IF EXISTS registry_members_new")
+    db.execute("""
+        CREATE TABLE registry_members_new (
+          registry_id INTEGER NOT NULL REFERENCES registries(id) ON DELETE CASCADE,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          added_at TEXT NOT NULL DEFAULT (datetime('now')),
+          notify INTEGER NOT NULL DEFAULT 0,
+          PRIMARY KEY (registry_id, user_id)
+        )
+    """)
+    if row:
+        db.execute("INSERT INTO registry_members_new (registry_id, user_id, added_at, notify)"
+                   " SELECT registry_id, user_id, added_at, notify FROM registry_members")
+        db.execute("DROP TABLE registry_members")
+    db.execute("ALTER TABLE registry_members_new RENAME TO registry_members")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_registry_members_user ON registry_members(user_id)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -994,6 +1017,7 @@ MIGRATIONS = [
     _m040_price_checks_stock,
     _m041_concierge_requests,
     _m042_bank_details,
+    _m043_members_many_registries,
 ]
 
 

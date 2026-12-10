@@ -81,6 +81,7 @@
   {% for r in recent %}
   <div class="gift-row">
     <div><strong>{{ r['couple_names'] }}</strong> · {{ r['event_type'] }} · {{ r['city'] }} · {{ r['created_at'] }}
+      · owner {{ r['owner_name'] or r['owner_email'] }} ({{ r['owner_regs'] }} {{ 'registry' if r['owner_regs'] == 1 else 'registries' }})
       <p class="gift-msg"><a href="{{ url_for('registry', slug=r['slug']) }}">/r/{{ r['slug'] }}</a>{% if not r['is_public'] %} · (unlisted){% endif %}</p>
     </div>
   </div>

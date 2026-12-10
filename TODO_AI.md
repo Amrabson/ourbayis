@@ -83,7 +83,8 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
   form, gentle note for a wedding set on Shabbos / Yom Tov.
 - [x] Guest's private gift page as order / send / tell steps, with Copy address and the simcha date (2026-11-10).
 - [x] Cash-gift dialog as send / tell steps; double-tap no longer records two gifts (2026-11-10).
-- [ ] Multiple registries per account, live inventory — deferred.
+- [x] Multiple registries per account (2026-12-10; SPEC_MULTI_REGISTRY.md).
+- [ ] Live inventory — deferred.
 
 ## Owner decisions from the 2026-09-17 review pass (publication blockers for the affected claims)
 - [x] **Full Nest installation** — decided 2026-09-22: included. Washer/fridge/microwave are

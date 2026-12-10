@@ -108,7 +108,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 ## Auth & admin
 - Couples: email+password (werkzeug hashes), session `uid` + `sv` (must match `users.session_ver`
   or the session is treated as logged out — bumped by password reset/change and by any payment-link
-  edit). One registry per user. Password reset: `password_resets` table, single-use token (hash
+  edit). Several registries per account (m43; max 10 owned, any number helped; active one = `session["rid"]`, see `user_registry()` / `user_registries()` / `/registry/switch/<id>`). Password reset: `password_resets` table, single-use token (hash
   stored), 2h expiry, invalidates sibling tokens, bumps `session_ver`. Without SMTP configured,
   `/forgot` explains that and points to `/contact`.
 - Anti-spam: hidden `website` honeypot field on all public forms; `is_spam()` silently redirects bots. Registry `views` counter increments on guest (non-owner) page loads.

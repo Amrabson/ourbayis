@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-10, round 3 (several registries per account)
+- An account can own up to 10 registries (`MAX_REGISTRIES`) and help with any number. `session["rid"]` is the active one;
+  `user_registry()` returns it while the account still owns/helps with it, else falls back as before (first owned, then
+  first helped) and clears a stale `rid`; every existing route is unchanged. New `user_registries()` (rows with `role`).
+- Migration 43 rebuilds `registry_members` without UNIQUE(user_id) (rows and `notify` kept).
+- `POST /registry/switch/<id>` (CSRF, 404 unless owner/member, `safe_next`); switcher on the dashboard and in the header
+  (`templates/_reg_switch.html`, shown only with 2+); "Start another registry" -> `/registry/new?another=1` (dashboard and
+  account page); the cap flashes and returns to the dashboard.
+- Invites: accepting no longer refuses accounts that own/help elsewhere and makes the invited registry active
+  (the `join_has_own` / `join_has_other` strings are now unused). `people_make_owner` only removes the new owner's
+  membership of that registry.
+- Account page lists owned registries; export: `registries` list when 2+ owned (top-level keys stay the active one);
+  delete already cascades. Weekly summary: one email per account with a section per registry that has news
+  (`digest_mail` takes a registry or a list; single-registry text unchanged). Admin "Recent registries" shows owner and
+  how many registries they own.
+- tests/test_multi_registry.py; tests/test_people.py updated (an owner may now accept an invite).
 ## 2026-12-10, accessibility pass (SPEC_ACCESSIBILITY.md): statement page, audit, contrast fixes
 - New `/accessibility` page (EN + HE, `templates/accessibility.html`, keys `a11y_*`, `ACCESSIBILITY_UPDATED` in
   i18n.py): target IS 5568 / WCAG 2.0 AA, what was done, assistive-tech use, known limits, how to report. In the sitemap

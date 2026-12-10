@@ -143,6 +143,7 @@
       <a href="{{ url_for('send_page') }}" class="nav-send">{{ t('nav_send') }}</a>
       {% if user %}
         <a href="{{ url_for('dashboard') }}" class="nav-cta">{{ t('nav_dashboard') }}</a>
+        {% if my_registries | length > 1 %}{% from "_reg_switch.html" import reg_switch with context %}{{ reg_switch(my_registries, my_registry, request.path, 'nav-reg-switch') }}{% endif %}
         <form method="post" action="{{ url_for('logout') }}" class="nav-logout-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <button type="submit" class="link-btn">{{ t('nav_logout') }}</button>

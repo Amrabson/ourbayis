@@ -132,9 +132,11 @@ def test_invites_refuse_accounts_that_already_manage_a_registry_and_can_be_cance
     signup(other, email="dov@example.com", name="Dov")
     create_registry(other, title="Dov's Home", couple="Dov & Chana")
     page = other.get("/" + path).get_data(as_text=True)
-    assert "already has a registry of its own" in page and "Join and start helping" not in page
-    assert other.post("/" + path, data=dict(csrf_token=get_csrf(page))).status_code == 200
-    assert _db().execute("SELECT COUNT(*) FROM registry_members").fetchone()[0] == 0
+    # since 2026-12-10 an account that owns a registry can help with another one too
+    assert "Join and start helping" in page
+    other.post("/registry/switch/%d" % _db().execute("SELECT id FROM registries WHERE user_id="
+               "(SELECT id FROM users WHERE email='dov@example.com')").fetchone()["id"],
+               data=dict(csrf_token=get_csrf(page)))
     # the owner cancels it: the link closes
     inv = _db().execute("SELECT id FROM registry_invites").fetchone()["id"]
     people = owner.get("/registry/people").get_data(as_text=True)

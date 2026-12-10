@@ -1,0 +1,21 @@
+{# The registries this account owns or helps with: choosing one POSTs to /registry/switch/<id> (CSRF). #}
+{% macro reg_switch(regs, active, next_url, klass='') %}
+<details class="reg-switch {{ klass }}">
+  <summary>{{ t('reg_switch_title') }} <span class="reg-switch-n">({{ regs | length }})</span></summary>
+  <ul class="reg-switch-list">
+    {% for r in regs %}
+    <li>
+      <form method="post" action="{{ url_for('registry_switch', rid=r['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <button type="submit" class="link-btn"{% if active and active['id'] == r['id'] %} aria-current="true"{% endif %}>
+          <strong dir="auto">{{ pick(r, 'title') }}</strong>
+          <span dir="auto">{{ pick(r, 'couple_names') }} · {{ t('event_' ~ r['event_type']) }}{% if r['role'] == 'helper' %} · {{ t('reg_switch_helper') }}{% endif %}</span>
+          {% if active and active['id'] == r['id'] %}<em>{{ t('reg_switch_active') }}</em>{% endif %}
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endmacro %}
