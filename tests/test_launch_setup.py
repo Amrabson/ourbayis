@@ -100,3 +100,15 @@ def test_product_request_is_emailed_to_the_owner(client, app_module, monkeypatch
     db.close()
     assert len(mail) == 1
     assert mail[0]["subject"] == "OurBayis product request" and "A double stroller" in mail[0]["body"]
+
+
+def test_search_engine_verification_tags(app_module, monkeypatch):
+    monkeypatch.setenv("OB_GOOGLE_SITE_VERIFICATION", "abcDEF123_-xyz")
+    monkeypatch.setenv("OB_BING_SITE_VERIFICATION", '"><script>x</script>')  # a pasted tag / junk is ignored
+    for mod in list(sys.modules):
+        if mod == "app" or mod.startswith("ob_"):
+            del sys.modules[mod]
+    import app as fresh
+    html = fresh.app.test_client().get("/").get_data(as_text=True)
+    assert '<meta name="google-site-verification" content="abcDEF123_-xyz">' in html
+    assert "msvalidate.01" not in html and "<script>x" not in html

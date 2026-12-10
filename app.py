@@ -72,6 +72,14 @@ def _env_int(name, default):
 
 # "We'll order it for you" (concierge requests, 2026-12-07): OB_CONCIERGE=0 hides it and 404s its routes
 CONCIERGE_ON = os.environ.get("OB_CONCIERGE", "1").strip() != "0"
+# Search-engine ownership checks (Google Search Console "HTML tag", Bing Webmaster Tools): the token from the
+# meta tag they give you goes in instance/ob.env. Only plain token characters are accepted, so a pasted whole
+# tag or a stray quote is ignored rather than injected into every page's <head>.
+SITE_VERIFY = tuple(
+    (meta, tok) for meta, tok in (
+        ("google-site-verification", os.environ.get("OB_GOOGLE_SITE_VERIFICATION", "").strip()),
+        ("msvalidate.01", os.environ.get("OB_BING_SITE_VERIFICATION", "").strip()))
+    if re.fullmatch(r"[A-Za-z0-9_-]{8,100}", tok))
 CONCIERGE_FEE_PCT = _env_int("OB_CONCIERGE_FEE_PCT", 8)
 CONCIERGE_FEE_MIN = _env_int("OB_CONCIERGE_FEE_MIN", 35)  # shekels
 CONCIERGE_TO = os.environ.get("OB_CONCIERGE_TO", "").strip()  # default: OB_NOTIFY_EMAIL
@@ -1066,6 +1074,8 @@ _ILLUSTRATION_RULES = (
     (("serving plate", "צלחת הגשה"), "board"),
     (("cheese board", "מגש גבינות"), "board"),
     (("cloth napkins", "מפיות בד"), "towel"),
+    # 2026-12-10 batch
+    (("utensil holder", "can opener", "whisk", "cooking utensils", "מעמד לכלי מטבח", "פותחן", "מטרפה", "כלי בישול"), "cutlery"),
 )
 
 
@@ -1210,6 +1220,7 @@ def inject_globals():
         site_ad=get_db().execute(
             "SELECT * FROM ads WHERE active=1 ORDER BY RANDOM() LIMIT 1").fetchone(),
         whatsapp_contact=CONTACT_WHATSAPP,
+        site_verify=SITE_VERIFY,
         now_year=datetime.now().year,
         classify_pay_url=ob_security.classify_pay_url,
         il_banks=ob_security.IL_BANKS,

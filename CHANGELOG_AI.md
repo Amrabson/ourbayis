@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-10 (search-engine checks, bank transfers on the homepage, 9 kitchen products)
+- `OB_GOOGLE_SITE_VERIFICATION` / `OB_BING_SITE_VERIFICATION` (instance/ob.env): the token from Search Console's /
+  Bing's "HTML tag" is rendered as a meta tag on every page; only `[A-Za-z0-9_-]{8,100}` is accepted, so a pasted
+  whole tag is ignored. DEPLOY_AI.md "Go live" step 8: Search Console Domain property by DNS, submit sitemap.xml.
+- Homepage cash feature and /how "Who pays whom?" now mention bank transfers from abroad (and that transfer-service
+  links are affiliate links); new pill `hx_ui_bank`.
+- 9 kitchen products (589 active), read in the browser: Fox Home utensil holders (new group `utensil-holder`), box
+  grater, can opener, whisk, silicone utensil sets (+ Soltam 12-piece at Cookshop; new group `silicone-utensil-set`),
+  OXO and West Mark peelers (new group `vegetable-peeler`). Eight items under ₪40 (lunch boxes, mashers, scissors,
+  vacuum bags, a peeler) and a toilet brush were dropped as not gift-like. Hebrew "כלי ששת" -> "כלי בישול". Drawing rule
+  for utensils.
+
 ## 2026-12-09, round 2 (paste a tracking link)
 - /admin/affiliates: "Joined a program? Paste your tracking link". Pick Wise, Remitly, KSP, Judaica WebStore or another
   host, paste one link from the network's dashboard, and `ob_affiliate.rule_from_tracking_link()` builds the rule:

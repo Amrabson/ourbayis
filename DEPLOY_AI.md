@@ -33,6 +33,11 @@ Everything below is the long explanation; this is the order to do it in.
 7. **Before telling anyone:** read `/terms` and `/privacy` (then set `TERMS_REVIEWED = True` in i18n.py and redeploy),
    log in at `/admin/login`, make a test registry, reserve a gift from another browser, and check the emails arrive.
 
+8. **Search engines (the day it is live).** Google Search Console -> Add property -> **Domain** -> add the TXT
+   record it shows at the registrar (covers http/https/www). Then Sitemaps -> submit `sitemap.xml`. Bing Webmaster
+   Tools can import the site from Search Console. If you prefer a "URL prefix" property, put the token from its
+   HTML tag in `instance/ob.env` as `OB_GOOGLE_SITE_VERIFICATION=` (Bing: `OB_BING_SITE_VERIFICATION=`) and Reload.
+
 Changing a setting later: `cd /home/bashertbench/ourbayis && venv/bin/python manage.py setup-server` (keeps what you
 don't change), then Reload. Updating the code: `git pull`, then Reload.
 
