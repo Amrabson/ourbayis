@@ -124,13 +124,14 @@ CONTENT_SECURITY_POLICY = (
     "font-src 'self' https://fonts.gstatic.com; "
     "script-src 'self'; "
     "img-src 'self' https: data:; "
-    "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 )
 
 NO_STORE_ENDPOINTS = {
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
+    "account", "registry_share", "dashboard_print", "concierge_thanks",
 }
 
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
@@ -252,6 +253,9 @@ def set_security_headers(resp):
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
+    if app.config["SESSION_COOKIE_SECURE"]:  # live site (https only): browsers stay on https for a year
+        resp.headers["Strict-Transport-Security"] = "max-age=31536000"
     if request.endpoint in NO_STORE_ENDPOINTS or (request.path.startswith("/g/")):
         resp.headers["Cache-Control"] = "no-store"
     elif request.endpoint == "static" and request.args.get("v") and resp.status_code == 200:
@@ -286,7 +290,8 @@ def csrf_protect():
     if request.method == "POST":
         token = session.get("_csrf")
         sent = request.form.get("csrf_token", "")
-        if not token or not secrets.compare_digest(token, sent):
+        # bytes: compare_digest raises TypeError (a 500) on a str with non-ASCII characters
+        if not token or not secrets.compare_digest(token.encode("utf-8"), sent.encode("utf-8", "replace")):
             # almost always a page left open past a sign-out or a server restart: say that, not "something went wrong"
             abort(app.make_response((render_template("error.html", code=400, csrf_failed=True,
                                                      signed_out=not session.get("uid")), 400)))
@@ -549,6 +554,13 @@ def ext_url(endpoint, **kw):
     if BASE_URL:
         return BASE_URL + url_for(endpoint, **kw)
     return url_for(endpoint, _external=True, **kw)
+
+
+def _mail_host_trusted():
+    """True when emailed account links (password reset) get their address from settings, not from the
+    request's Host header: OB_BASE_URL, or OB_ALLOWED_HOSTS rejecting any other Host. Always true off the
+    live (https-cookie) setup, where there is no proxy to forge a Host through."""
+    return bool(BASE_URL or ALLOWED_HOSTS) or not app.config["SESSION_COOKIE_SECURE"]
 
 
 def registry_share_url(slug):
@@ -2883,21 +2895,22 @@ def contact():
             return redirect(url_for("contact"))
         body = (request.form.get("body") or "").strip()
         if body:
+            c_name = " ".join((request.form.get("name") or "").split())[:120]
+            c_email = (request.form.get("email") or "").strip()[:200]
+            c_topic = " ".join((request.form.get("topic") or "general").split())[:40]
             get_db().execute(
                 "INSERT INTO messages (name, email, topic, body) VALUES (?,?,?,?)",
-                ((request.form.get("name") or "").strip()[:120],
-                 (request.form.get("email") or "").strip()[:200],
-                 (request.form.get("topic") or "general")[:40], body[:4000]))
-            c_from = f"From: {request.form.get('name', '')} <{request.form.get('email', '')}>"
+                (c_name, c_email, c_topic, body[:4000]))
+            c_from = f"From: {c_name} <{c_email}>"
             send_mail(
                 NOTIFY_EMAIL,
-                f"OurBayis contact: {(request.form.get('topic') or 'general')}",
+                f"OurBayis contact: {c_topic}",
                 f"{c_from}\n\n"
                 f"{body[:4000]}\n\nAdmin: {ext_url('admin_home')}",
-                reply_to=(request.form.get("email") or "").strip(),
+                reply_to=c_email,
                 html=ob_mailhtml.safe_html(
                     "en", [c_from, body[:4000]], button=(_t("mail_btn_admin", "en"), ext_url("admin_home")),
-                    typed=(request.form.get("name"), request.form.get("email"), body[:4000])))
+                    typed=(c_name, c_email, body[:4000])))
             flash(_t("contact_done", current_lang()), "ok")
             return redirect(url_for("contact"))
     return render_template("contact.html")
@@ -2986,6 +2999,8 @@ def claim_item(slug, item_id):
                 (item_id, reg["id"] if reg else -1)).fetchone()
             if not reg or not item:
                 abort(404)
+            if reg["visibility"] == "draft" and not can_manage(reg):
+                abort(404)  # an unpublished registry takes no reservations from strangers who guessed its link
             if reg["closed_at"]:
                 flash(_t("reg_closed_flash", lang), "err")
                 raise _Abort()
@@ -3201,7 +3216,7 @@ def cash_gift(slug):
     lang = current_lang()
     db = get_db()
     reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
-    if not reg:
+    if not reg or (reg["visibility"] == "draft" and not can_manage(reg)):
         abort(404)
     if reg["closed_at"]:
         flash(_t("reg_closed_flash", lang), "err")
@@ -3406,10 +3421,19 @@ def login():
     if request.method == "POST":
         if rate_limited("login", limit=10, per=600):
             abort(429)
-        email = (request.form.get("email") or "").strip().lower()
+        email = (request.form.get("email") or "").strip().lower()[:200]
         pw = request.form.get("password") or ""
-        row = get_db().execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
-        if row and check_password_hash(row["pw_hash"], pw):
+        db = get_db()
+        # per-account, whatever the IP: many addresses guessing one password still run out of tries
+        acct_key = ob_security.hash_token(email)[:32]
+        if ob_security.rate_count(db, "login_fail", acct_key, 900) >= 10:
+            abort(429)
+        row = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+        # hash-check even for an unknown email so response time doesn't reveal which accounts exist
+        pw_ok = check_password_hash(row["pw_hash"] if row else _DUMMY_PW_HASH, pw)
+        if not (row and pw_ok):
+            ob_security.rate_hit(db, "login_fail", acct_key)
+        if row and pw_ok:
             nxt = ob_security.safe_next(request.form.get("next") or request.args.get("next", ""))
             _fresh_session("pending_join", "pending_link")
             session["uid"] = row["id"]
@@ -3434,10 +3458,12 @@ def forgot():
         if rate_limited("forgot", limit=5, per=3600):
             abort(429)
         lang = current_lang()
-        email = (request.form.get("email") or "").strip().lower()
-        if rate_limited(f"forgot_email:{email}", limit=5, per=3600):
+        email = (request.form.get("email") or "").strip().lower()[:200]
+        if rate_limited("forgot_email:" + ob_security.hash_token(email)[:32], limit=5, per=3600):
             abort(429)
-        if not ob_mail.configured():  # host AND user AND password — a half-set ob.env sends nothing
+        # host AND user AND password — a half-set ob.env sends nothing; and the link must come from
+        # OB_BASE_URL (or a pinned host list), never from a request's own Host header
+        if not ob_mail.configured() or not _mail_host_trusted():
             flash(_t("forgot_noemail", lang), "err")
             return redirect(url_for("contact"))
         db = get_db()
@@ -5724,6 +5750,8 @@ def account_delete():
     rows for this address are purged; funnel_events are aggregate, no PII, kept."""
     lang = current_lang()
     user = current_user()
+    if rate_limited("acct_reauth", limit=8, per=900):
+        abort(429)
     pw = request.form.get("current_password") or ""
     if not check_password_hash(user["pw_hash"], pw):
         flash(_t("reauth_required", lang), "err")
@@ -6784,6 +6812,8 @@ def admin_prices_apply_all():
 @admin_required
 def admin_password():
     admin_row = current_admin()
+    if rate_limited("admin_reauth", limit=8, per=900):
+        abort(429)
     cur_pw = request.form.get("current_password") or ""
     pw = request.form.get("password") or ""
     if not check_password_hash(admin_row["pw_hash"], cur_pw):

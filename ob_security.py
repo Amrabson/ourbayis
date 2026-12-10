@@ -203,6 +203,17 @@ def rate_limited(db, bucket, key, limit, per):
     return over
 
 
+def rate_count(db, bucket, key, per):
+    """How many events `key` has in `bucket` in the last `per` seconds (read-only)."""
+    return db.execute("SELECT COUNT(*) FROM rate_events WHERE bucket=? AND key=? AND ts>?",
+                      (bucket, key, time.time() - per)).fetchone()[0]
+
+
+def rate_hit(db, bucket, key):
+    """Record one event for `key` in `bucket` (pair with rate_count to count only failures)."""
+    db.execute("INSERT INTO rate_events (bucket, key, ts) VALUES (?,?,?)", (bucket, key, time.time()))
+
+
 # ---------------------------------------------------------------- Israeli bank details (display only)
 # code -> (English name, Hebrew name, SWIFT/BIC or ""). Code "0" = a bank not in this list (needs an IBAN).
 IL_BANKS = {

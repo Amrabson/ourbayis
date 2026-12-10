@@ -10,6 +10,34 @@
   Medians before -> after: home 124 -> 73 ms, a registry page 101 -> 54 ms, dashboard 36 -> 8 ms, public search
   59 -> 28 ms; /registry/items ~155 ms and /sitemap.xml ~100 ms (lists every public registry) unchanged. The public
   search still reads every public registry (substring match); fine at this size.
+## 2026-12-11 (pre-launch security audit)
+Audited authorization, CSRF, auth/session, injection, redirects/SSRF, headers, data in URLs/logs/exports, rate limits. Tests: tests/test_security_audit.py.
+
+| Area | Finding | Fix / why OK |
+|---|---|---|
+| Authz / IDOR | items, claims, thanks, outside gifts, brachos, CSV/export, people, invites | OK: every id is looked up with `registry_id = user_registry()["id"]` (`_owned_claim`, `_owned_outside`, item queries); `registry_switch` 404s unless owner/member; `user_registry()` re-checks ownership/membership on every request; people/invite/owner-handover use `_owned_registry_or_403` and invite revoke is scoped by registry_id |
+| Authz | `claim_item` / `cash_gift` accepted reservations and cash gifts on a draft (unpublished) registry from anyone who guessed the slug | Fixed: 404 unless `can_manage` (bracha and concierge already refused drafts) |
+| Bank / pay links | shown only on the public registry cash window and the guest's own `/g/<token>`; changes are owner-only (helpers' values are overwritten from the DB), need the current password, bump `session_ver`, and email the owner | OK |
+| Guest links | `/g/<token>`: 32-byte token, only its sha256 stored, `no-store`; report/cancel/email all look up by token hash | OK |
+| Concierge / `/go/transfer` | destination only from `TRANSFER_SERVICES` / DB, never the query string; concierge reg/ri pair re-validated (not draft/closed, item belongs to registry) | OK |
+| CSRF | global `before_request` on every POST (incl. admin, beacons); no GET handler changes anything except analytics counters, view counts and the user's own language | OK. Fixed: a non-ASCII `csrf_token` made `compare_digest` raise TypeError (500); now compares bytes (400) |
+| Auth | werkzeug password hashes; `_fresh_session()` clears the session on login/signup/logout; admin login clears and expires after 12 h; `session_ver` bumped on reset/password/pay-link change; reset tokens hashed, 2 h, single use, others voided | OK |
+| Login brute force | only a per-IP limit; unknown emails skipped the hash check (timing) | Fixed: per-account failure limit (10 / 15 min, any IP) + dummy hash for unknown emails |
+| Reset email | `forgot` rate-limit key held the raw, unbounded email; reset link built from the request Host when `OB_BASE_URL` unset | Fixed: key is a hash of the first 200 chars; with https cookies on and neither `OB_BASE_URL` nor `OB_ALLOWED_HOSTS`, no reset mail is sent (same message as email-off) |
+| Re-auth guesses | `/account/delete` and `/admin/password` check the password with no limit | Fixed: 8 tries / 15 min per IP |
+| Contact form | mail subject used the untrimmed topic, body the untrimmed name | Fixed: name/email/topic capped and whitespace-collapsed once. Header injection otherwise OK: `ob_mail.enqueue` collapses subject whitespace, validates `to` / `reply_to` as one address, EmailMessage rejects newlines |
+| SQL injection | f-string SQL only with whitelisted column names / ORDER BY (`CATALOG_SORTS`, `_CSV_IMPORT_FIELDS`) and `?` placeholders; LIKE input escaped | OK |
+| XSS | no safe filter / autoescape off in templates; the only `Markup` is escaped hosts/paths; JSON-LD via `tojson`; no inline `<script>` or `on*=`; item/pay/image URLs validated http(s)/https | OK |
+| Redirects | `next` goes through `safe_next` (login, switch, request-product); `/lang`, `/currency` use `same_origin_referrer`; `/go/*` read the target from the DB / fixed table | OK |
+| SSRF | `ob_linkinfo.lookup` is the only fetch of user URLs: public IPs only, socket pinned to the validated IP, redirects re-validated, size/time caps; `ob_pricecheck` uses it; `fetch_rates` uses a fixed frankfurter.app URL; `ob_feed` opens no sockets | OK |
+| Uploads | only the admin catalog CSV; `MAX_CONTENT_LENGTH` 2 MB | OK |
+| Headers | CSP, nosniff, X-Frame-Options DENY, Referrer-Policy already set; no HSTS, no `object-src` / `form-action`, no Permissions-Policy | Fixed: `object-src 'none'; form-action 'self'`, Permissions-Policy, HSTS (`max-age=31536000`, no subdomains/preload) only when `OB_SECURE_COOKIES`. `style-src 'unsafe-inline'` stays (inline style attributes); scripts stay `'self'` |
+| Caching | account, share kit, print page and concierge thanks lacked `no-store` | Fixed (added to `NO_STORE_ENDPOINTS`) |
+| Cookies | HttpOnly, SameSite=Lax, Secure when `OB_SECURE_COOKIES` (passenger_wsgi defaults it on) | OK |
+| Errors / logs | no debug outside `python app.py` + `OB_DEBUG`; 400/403/404/413/429/500 render `error.html` with a bare fallback; no request data logged; capability tokens in URLs only for the intended `/g/`, `/reset/`, `/join/` links (hashed in the DB; Referrer-Policy leaks only the origin cross-site) | OK |
+| Static export | `tools/export_static.py` boots a throwaway DB with the `/sample` fixture and strips csrf tokens; no emails in docs/ | OK |
+| Rate limits | signup, login, forgot (IP + email), contact, request-product, concierge, claim, cash, bracha, join, invite, shana, setup, lookup, go-ping all limited | OK. `guest_report` / `guest_cancel` are token-bound, unlimited by design |
+| Accepted | `/go/i/<id>` redirects to any registry item's store link (no person data); signup says "email taken" (usual UX trade-off); signed-cookie sessions can only be revoked via `session_ver` | Noted |
 
 ## 2026-12-10, round 3 (several registries per account)
 - An account can own up to 10 registries (`MAX_REGISTRIES`) and help with any number. `session["rid"]` is the active one;
