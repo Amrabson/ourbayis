@@ -39,11 +39,11 @@
   </div>
 </section>
 
-<div class="wrap reg-body">{% if is_owner and not is_sample %}<div class="notice-panel owner-notice"><svg class="ic"><use href="#i-star"/></svg><p>{{ t('owner_view_note') }} <a href="{{ url_for('dashboard') }}">{{ t('back_to_dashboard') }} {{ '←' if rtl else '→' }}</a></p></div>{% endif %}
+<div class="wrap reg-body">{% if is_owner and not is_sample %}<div class="notice-panel owner-notice"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><p>{{ t('owner_view_note') }} <a href="{{ url_for('dashboard') }}">{{ t('back_to_dashboard') }} {{ '←' if rtl else '→' }}</a></p></div>{% endif %}
 
   {% if is_sample %}
   <div class="notice-panel sample-notice">
-    <svg class="ic"><use href="#i-star"/></svg>
+    <svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>
     <p>{{ t('sample_notice') }} <a href="{{ url_for('signup') }}">{{ t('cta_start') }}</a></p>
   </div>
   {% endif %}
@@ -62,14 +62,14 @@
   <div class="flash flash-ok buy-next">
     <strong>{{ pick(bought_item, 'name') }}</strong> —
     <a href="{{ go_url(bought_item) }}"{{ go_attrs(bought_item) }} target="_blank" rel="nofollow sponsored noopener">
-      {{ tf('buy_at', store=bought_item['store']) if bought_item['store'] else t('buy_link') }} {{ '←' if rtl else '→' }}</a>
+      {{ tf('buy_at', store=bought_item['store']) if bought_item['store'] else t('buy_link') }} {{ '←' if rtl else '→' }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
   </div>
   {% endif %}
 
   {% if cash_ok %}
   <div class="cash-card">
     <div>
-      <h2><svg class="ic"><use href="#i-gift"/></svg> {{ t('reg_cash_title') }}</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('reg_cash_title') }}</h2>
       <p>{{ t('reg_cash_body') }}</p>
     </div>
     <button class="btn btn-gold" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>
@@ -77,7 +77,7 @@
   {% elif is_sample %}
   <div class="cash-card">
     <div>
-      <h2><svg class="ic"><use href="#i-gift"/></svg> {{ t('reg_cash_title') }}</h2>
+      <h2><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('reg_cash_title') }}</h2>
       <p>{{ t('reg_cash_body') }}</p>
     </div>
     <span class="sample-btn-disabled sample-btn-inline" aria-disabled="true">{{ t('reg_cash_btn') }}</span>
@@ -173,8 +173,8 @@
         {{ gift_facts(item) }}
         {% if item['url'] %}
         <a class="store-link" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
-          <svg class="ic"><use href="#i-link"/></svg>
-          {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} ↗</a>
+          <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>
+          {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         {% set _conc = concierge_reg_url(reg, item) %}{% if _conc %}<p class="conc-reg-link"><a class="link-arrow" href="{{ _conc }}">{{ t('conc_reg_link') }}</a></p>{% endif %}
         {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
         {% endif %}
@@ -247,7 +247,7 @@
   <div class="share-row">
     <a class="btn btn-wa" target="_blank" rel="noopener"
        href="https://wa.me/?text={{ (pick(reg, 'title') ~ ' — ' ~ registry_share_url(reg['slug'])) | urlencode }}">
-      <svg class="ic"><use href="#i-wa"/></svg> {{ t('share_whatsapp') }}</a>
+      <svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('share_whatsapp') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
     <button class="btn btn-ghost" data-copy="{{ registry_share_url(reg['slug']) }}" data-copied-label="{{ t('copied') }}">{{ t('copy_link') }}</button>
   </div>
   <p class="hint viral-note"><a href="{{ url_for('index') }}">{{ t('reg_make_your_own') }}</a></p>
@@ -298,8 +298,8 @@
           <div class="cash-pay-links">
           {% for key, url in pay_links %}
           <a class="btn btn-primary btn-block pay-btn" href="{{ url }}" target="_blank" rel="noopener">
-            <span>{{ t('guest_open_provider') }} {{ t(key) }} ↗</span>
-            <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small></a>
+            <span>{{ t('guest_open_provider') }} {{ t(key) }} <span aria-hidden="true">↗</span></span>
+            <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
           {% endfor %}
           </div>
           {% if pay_links %}<p class="hint">{{ t('cash_s1_hint') }}</p>{% endif %}

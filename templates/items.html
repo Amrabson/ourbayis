@@ -7,7 +7,7 @@
   <p class="page-sub">{{ t('items_sub') }}</p><p class="hint items-back"><a class="link-arrow" href="{{ url_for('dashboard') }}">{{ t('back_to_dashboard') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
 
   <div class="notice-panel starter-panel">
-    <a class="btn btn-gold" href="{{ url_for('items_starter') }}"><svg class="ic"><use href="#i-star"/></svg> {{ t('starter_btn') }}</a>
+    <a class="btn btn-gold" href="{{ url_for('items_starter') }}"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg> {{ t('starter_btn') }}</a>
     <a class="link-arrow" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>
     <a class="link-arrow" href="#custom">{{ t('paste_jump') }} <span aria-hidden="true">↓</span></a>
     <p>{{ t('starter_hint') }}</p>
@@ -62,7 +62,7 @@
       </div>
       <label class="mine-qty">{{ t('qty') }}
         <input name="qty_wanted" type="number" min="{{ [1, st.committed] | max }}" max="{{ 1 if m['chip_in'] else 99 }}" value="{{ m['qty_wanted'] }}"></label>
-      <label class="check-label"><input type="checkbox" name="priority" {% if m['priority'] %}checked{% endif %}> <svg class="ic ic-sm"><use href="#i-star"/></svg> {{ t('priority') }}</label>
+      <label class="check-label"><input type="checkbox" name="priority" {% if m['priority'] %}checked{% endif %}> <svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ t('priority') }}</label>
       <div class="mine-actions">
         <a class="btn btn-ghost btn-sm" href="{{ url_for('item_edit', item_id=m['id']) }}">{{ t('edit') }}</a>
         <button class="btn btn-ghost btn-sm" type="submit">{{ t('save') }}</button>
@@ -107,7 +107,7 @@
       <form method="post" action="{{ url_for('items_add', cat=cat, q=q) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="catalog_id" value="{{ c['id'] }}">
-        <button class="btn btn-primary btn-sm" type="submit"><svg class="ic ic-sm"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
+        <button class="btn btn-primary btn-sm" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
       </form>
       {% endif %}
     </div>
@@ -158,7 +158,7 @@
           </select>
         </label>
       </div>
-      <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
+      <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
     </form>
   </div>
 
@@ -179,7 +179,7 @@
       </div>
       <label>{{ t('fund_note') }}<input name="note" maxlength="120"></label>
       <p class="hint">{{ t('fund_note_hint') }}</p>
-      <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-plus"/></svg> {{ t('fund_add_btn') }}</button>
+      <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('fund_add_btn') }}</button>
     </form>
   </div>
 

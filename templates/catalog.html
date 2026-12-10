@@ -48,7 +48,7 @@
           <option value="newest" {% if sort == 'newest' %}selected{% endif %}>{{ t('sort_newest') }}</option>
           <option value="name" {% if sort == 'name' %}selected{% endif %}>{{ t('sort_name') }}</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
+      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>{{ tf('result_count', n=total) }}</strong>

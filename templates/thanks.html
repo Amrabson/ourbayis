@@ -116,7 +116,7 @@
         <div class="thanks-actions">
           <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ g['notes'][nl]['body'] }}" data-copied-label="{{ t('copied') }}" data-note-copy>{{ t('thanks_copy') }}</button>
           <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-note-wa
-             href="https://wa.me/?text={{ g['notes'][nl]['body'] | urlencode }}"><svg class="ic"><use href="#i-wa"/></svg> {{ t('thanks_whatsapp') }}</a>
+             href="https://wa.me/?text={{ g['notes'][nl]['body'] | urlencode }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('thanks_whatsapp') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
           {% if g['guest_email'] %}
           <a class="btn btn-ghost btn-sm" data-note-mail
              href="mailto:{{ g['guest_email'] }}?subject={{ g['notes'][nl]['subject'] | urlencode }}&amp;body={{ g['notes'][nl]['body'] | urlencode }}">{{ t('thanks_email') }}</a>
@@ -124,7 +124,7 @@
           <form method="post" action="{{ g['toggle_url'] }}" class="thanks-mark">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="back" value="thanks">
-            <button class="btn btn-gold btn-sm" type="submit"><svg class="ic ic-sm"><use href="#i-check"/></svg> {{ t('dash_mark_thanked') }}</button>
+            <button class="btn btn-gold btn-sm" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_mark_thanked') }}</button>
           </form>
         </div>
         <p class="hint thanks-privacy">{{ t('thanks_send_note') }}</p>

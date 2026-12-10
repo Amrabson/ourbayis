@@ -417,6 +417,10 @@ def _config_warnings(db, problems):
     if not ob_security.valid_email(notify):
         warnings.append("OB_NOTIFY_EMAIL is not set to one valid address — Shana Rishonah leads and "
                         "contact messages only show up in /admin, with no email to you")
+    if not os.environ.get("OB_ACCESSIBILITY_CONTACT", "").strip():
+        warnings.append("OB_ACCESSIBILITY_CONTACT is not set — the accessibility statement (/accessibility) "
+                        "shows no named contact; the regulations expect one (free text, e.g. "
+                        "\"Name, phone, email\"; set it in instance/ob.env)")
     failed = db.execute("SELECT COUNT(*) FROM mail_outbox WHERE status='failed'").fetchone()[0]
     if failed:
         warnings.append(f"{failed} email(s) failed for good — see /admin/outbox (Retry is there)")

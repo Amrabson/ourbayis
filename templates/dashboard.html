@@ -49,7 +49,7 @@
       </div>
       {% endif %}
       <div class="dash-actions">
-        <a class="btn btn-primary" href="{{ url_for('items_manage') }}"><svg class="ic"><use href="#i-gift"/></svg> {{ t('dash_items') }}</a>
+        <a class="btn btn-primary" href="{{ url_for('items_manage') }}"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('dash_items') }}</a>
         <a class="link-arrow" href="{{ url_for('registry_edit') }}">{{ t('dash_edit') }}</a>
         <a class="link-arrow" href="{{ url_for('registry', slug=reg['slug'], preview=1) }}">{{ t('dash_view_public') }}</a>
         <a class="link-arrow" href="{{ url_for('dashboard_thanks') }}">{{ t('thanks_title') }}</a>
@@ -163,8 +163,8 @@
           {% if gft['item_availability'] == 'unavailable' and gft['status'] != 'received' %}<p class="gift-msg warn-note">{{ t('availability_unavailable_tag') }} — {{ t('dash_unavailable_hint') }}</p>{% endif %}
           {% if gft['kind'] == 'cash' and gft['item_url'] %}
           <a class="btn btn-gold btn-sm order-link" href="{{ gft['item_url'] }}" target="_blank" rel="noopener">
-            <svg class="ic ic-sm"><use href="#i-link"/></svg>
-            {{ tf('buy_at', store=gft['item_store']) if gft['item_store'] else t('buy_link') }} {{ '←' if rtl else '→' }}</a>
+            <svg class="ic ic-sm" aria-hidden="true"><use href="#i-link"/></svg>
+            {{ tf('buy_at', store=gft['item_store']) if gft['item_store'] else t('buy_link') }} {{ '←' if rtl else '→' }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
           {% endif %}
         </div>
         <div class="mine-actions">
@@ -188,7 +188,7 @@
           <form method="post" action="{{ url_for('claim_thanked', claim_id=gft['id']) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="btn {% if gft['thanked'] %}btn-ghost{% else %}btn-gold{% endif %} btn-sm" type="submit">
-              {% if gft['thanked'] %}<svg class="ic ic-sm"><use href="#i-check"/></svg> {{ t('dash_thanked') }}{% else %}{{ t('dash_mark_thanked') }}{% endif %}
+              {% if gft['thanked'] %}<svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_thanked') }}{% else %}{{ t('dash_mark_thanked') }}{% endif %}
             </button>
           </form>
           {% endif %}
@@ -210,7 +210,7 @@
       <h2>{{ t('dash_checklist_title') }} <span class="checklist-count">{{ tf('dash_checklist_progress', done=_done | length, total=checklist | length) }}</span></h2>
       <ol class="check-dots" aria-hidden="true">{% for key, done in checklist %}<li class="{{ 'is-done' if done else '' }}"></li>{% endfor %}</ol>
       {% if _done %}
-      <p class="hint checklist-done-line"><svg class="ic ic-sm"><use href="#i-check"/></svg> {{ t('dash_checklist_done_label') }}: {% for key, done in _done %}{{ t('dash_checklist_' ~ key) | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      <p class="hint checklist-done-line"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_checklist_done_label') }}: {% for key, done in _done %}{{ t('dash_checklist_' ~ key) | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
       {% endif %}
       <ul class="checklist">
         {% for key, done in _todo %}
@@ -241,7 +241,7 @@
                   data-copied-label="{{ t('copied') }}" data-share-beacon="{{ url_for('dashboard_shared') }}">{{ t('copy_link') }}</button>
           <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-share-beacon="{{ url_for('dashboard_shared') }}"
              href="https://wa.me/?text={{ (pick(reg, 'title') ~ ' — ' ~ registry_share_url(reg['slug'])) | urlencode }}">
-            <svg class="ic"><use href="#i-wa"/></svg> {{ t('share_whatsapp') }}</a>
+            <svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('share_whatsapp') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         </div>
         <p class="share-more"><a href="{{ url_for('registry_share') }}">{{ t('share_more') }} {{ arrow }}</a></p>
       </div>
@@ -250,7 +250,7 @@
         <div>
           <strong>{{ t('qr_title') }}</strong>
           <p class="hint">{{ t('qr_hint') }}</p>
-          <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard_print') }}" target="_blank">{{ t('dash_print_insert') }}</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard_print') }}" target="_blank">{{ t('dash_print_insert') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         </div>
       </div>
     </div>

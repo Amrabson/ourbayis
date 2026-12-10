@@ -1,5 +1,12 @@
 # TODO
 
+## Owner tasks: accessibility (2026-12-10)
+- [ ] Set `OB_ACCESSIBILITY_CONTACT` in instance/ob.env (free text, e.g. "Name, phone, email"), then Reload; the
+      accessibility statement shows it and `python manage.py check` stops warning.
+- [ ] Have someone who uses a screen reader (NVDA/JAWS/VoiceOver/TalkBack) try the main flows: find a registry, reserve a
+      gift, create a registry, the contact form; fix what they report and bump `ACCESSIBILITY_UPDATED` in i18n.py.
+- [ ] Re-run the contrast check after any colour change (see the 2026-12-10 CHANGELOG entry for the method).
+
 ## Owner tasks: transfer-service affiliate links (2026-12-08)
 - [ ] Join Wise's affiliate program (via Partnerize) and Remitly's (via Impact); both accept individual site owners.
 - [ ] Once approved, add `wrap` rules in /admin/affiliates for `wise.com` and `remitly.com` (until then the "Sending from

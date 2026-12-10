@@ -12,6 +12,10 @@ English-only by design (single admin) and don't use this module.
 TERMS_UPDATED = "2026-10-22"
 TERMS_REVIEWED = False
 
+# Accessibility statement (templates/accessibility.html, keys a11y_*), reviewed against IS 5568 / WCAG 2.0 AA.
+# Update the date whenever the site is re-audited. The named contact comes from OB_ACCESSIBILITY_CONTACT.
+ACCESSIBILITY_UPDATED = "2026-12-10"
+
 T_EN = {
     # Brand / nav
     "nav_find": "Find a registry",
@@ -1042,7 +1046,22 @@ T_EN = {
     "reg_how_note": "Reserve a gift, buy it from the linked store or send the couple the money, then let them know it's on its way. A reservation holds the gift for 14 days.",
     "reg_make_your_own": "Setting up a home in Israel too? Create your own registry",
     "close": "Close",
-    "skip_to_content": "Skip to the content",
+    "skip_to_content": "Skip to main content",
+    "new_tab_sr": "(opens in a new tab)",
+    "nav_accessibility": "Accessibility",
+    "topic_accessibility": "Accessibility",
+    "a11y_title": "Accessibility statement",
+    "a11y_intro": "We want everyone to be able to use OurBayis, including people who use a keyboard or a screen reader, people who zoom in, and older relatives who read the registry from abroad. We aim to meet Israeli Standard IS 5568, which follows WCAG 2.0 level AA, and we reviewed the site against it on the date shown below.",
+    "a11y_updated": "Last reviewed and updated {date}.",
+    "a11y_did_t": "What we did",
+    "a11y_did_b": "Every page starts with a link that skips to the main content, and has a clear heading structure and labelled page areas. Pictures have text descriptions, and form fields have visible labels. Buttons, menus, filters and pop-up windows work from the keyboard, and an outline shows where you are on the page. We checked the contrast between text or button colours and their backgrounds. Messages such as \"saved\" or \"that did not work\" are announced to screen readers. Links that open in a new tab say so. If your device is set to reduce motion, animations and automatic scrolling are turned off, and you can zoom the page to 200% without losing content.",
+    "a11y_tech_t": "Using the site with assistive technology",
+    "a11y_tech_b": "The site is built from ordinary web pages, so it works with the keyboard (Tab, Shift+Tab, Enter, Space and Esc), with screen readers, and with your browser's zoom and text-size settings. It is available in English and in Hebrew, and each page declares its language and direction.",
+    "a11y_limits_t": "Known limits",
+    "a11y_limits_b": "When you go to a store or to a payment page such as PayPal, you leave OurBayis, and we do not control how accessible those sites are. Product pictures come from the stores, and we describe them by the product name only. Some text written by couples, such as a note on a registry, may not be marked with its language, so a screen reader may read it with the wrong accent. We are still improving, and we do not claim that every page fully meets the standard.",
+    "a11y_report_t": "Report a problem or ask for help",
+    "a11y_report_b": "If something on the site is hard to use, write to us through the contact page and choose the topic \"Accessibility\". Tell us which page it was and which device or assistive tool you used, and we will reply and fix it as soon as we can.",
+    "a11y_contact_label": "Accessibility contact:",
     "view_at_store": "View product details at {store}",
     "view_store_page": "View product details",
     "the_store": "the store",
@@ -3112,7 +3131,22 @@ T_HE = {
     "reg_how_note": "משריינים מתנה, קונים אותה בחנות המקושרת או שולחים לזוג את הכסף, ואז מודיעים להם שהיא בדרך. שריון שומר את המתנה ל-14 יום.",
     "reg_make_your_own": "גם אתם מקימים בית בישראל? פתחו רשימה משלכם",
     "close": "סגירה",
-    "skip_to_content": "דילוג לתוכן",
+    "skip_to_content": "דילוג לתוכן הראשי",
+    "new_tab_sr": "(נפתח בכרטיסייה חדשה)",
+    "nav_accessibility": "הצהרת נגישות",
+    "topic_accessibility": "נגישות",
+    "a11y_title": "הצהרת נגישות",
+    "a11y_intro": "אנחנו רוצים שכל אחד ואחת יוכלו להשתמש ב-OurBayis: מי שגולש עם מקלדת או קורא מסך, מי שמגדיל את העמוד, וקרובים מבוגרים שקוראים את הרשימה מחו״ל. אנחנו שואפים לעמוד בתקן הישראלי ת״י 5568, שמבוסס על WCAG 2.0 ברמה AA, ובדקנו את האתר מולו בתאריך המופיע בהמשך.",
+    "a11y_updated": "נבדק ועודכן לאחרונה ב-{date}.",
+    "a11y_did_t": "מה עשינו",
+    "a11y_did_b": "כל עמוד נפתח בקישור לדילוג לתוכן הראשי, ויש בו מבנה כותרות ברור ואזורים מסומנים. לתמונות יש תיאור טקסטואלי, ולשדות בטפסים יש תוויות גלויות. כפתורים, תפריטים, מסננים וחלונות קופצים עובדים מהמקלדת, ומסגרת מדגישה את המקום שבו אתם נמצאים בעמוד. בדקנו את הניגודיות בין צבעי הטקסט והכפתורים לבין הרקע. הודעות כמו ״נשמר״ או ״הפעולה לא הצליחה״ מוקראות לקוראי מסך. קישורים שנפתחים בכרטיסייה חדשה מציינים זאת. אם המכשיר שלכם מוגדר להפחתת תנועה, האנימציות והגלילה האוטומטית כבויות, ואפשר להגדיל את העמוד עד 200% בלי לאבד תוכן.",
+    "a11y_tech_t": "שימוש באתר עם טכנולוגיה מסייעת",
+    "a11y_tech_b": "האתר בנוי מדפי אינטרנט רגילים, ולכן הוא עובד עם המקלדת (Tab,‏ Shift+Tab,‏ Enter, רווח ו-Esc), עם קוראי מסך ועם הגדלת העמוד והטקסט בדפדפן. האתר זמין בעברית ובאנגלית, וכל עמוד מצהיר על השפה ועל הכיוון שלו.",
+    "a11y_limits_t": "מגבלות ידועות",
+    "a11y_limits_b": "כשעוברים לחנות או לדף תשלום כמו PayPal יוצאים מ-OurBayis, ואין לנו שליטה בנגישות של האתרים האלה. תמונות המוצרים מגיעות מהחנויות, ואנחנו מתארים אותן בשם המוצר בלבד. בטקסטים שהזוגות כותבים, למשל הערה ברשימה, לא תמיד מסומנת השפה, ולכן קורא מסך עלול להקריא אותם במבטא לא מתאים. אנחנו ממשיכים לשפר, ואיננו טוענים שכל עמוד עומד בתקן במלואו.",
+    "a11y_report_t": "דיווח על בעיה או בקשת עזרה",
+    "a11y_report_b": "אם משהו באתר קשה לשימוש, כתבו לנו דרך עמוד יצירת הקשר ובחרו בנושא ״נגישות״. ציינו באיזה עמוד מדובר ובאיזה מכשיר או כלי עזר השתמשתם, ונחזור אליכם ונתקן בהקדם האפשרי.",
+    "a11y_contact_label": "איש הקשר לנגישות:",
     "view_at_store": "לפרטי המוצר ב{store}",
     "view_store_page": "לפרטי המוצר",
     "the_store": "החנות",

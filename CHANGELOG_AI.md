@@ -1,5 +1,48 @@
 # Changelog
 
+## 2026-12-10, accessibility pass (SPEC_ACCESSIBILITY.md): statement page, audit, contrast fixes
+- New `/accessibility` page (EN + HE, `templates/accessibility.html`, keys `a11y_*`, `ACCESSIBILITY_UPDATED` in
+  i18n.py): target IS 5568 / WCAG 2.0 AA, what was done, assistive-tech use, known limits, how to report. In the sitemap
+  (+ `?lang=he`), footer link "Accessibility" / "הצהרת נגישות" on every page, funnel name in admin insights. Shows the
+  named contact from `OB_ACCESSIBILITY_CONTACT` (free text, escaped, `<bdi>`); `manage.py check` warns when unset
+  (warning only, exit code unchanged). Contact form has a new topic "Accessibility" / "נגישות"
+  (`/contact?topic=accessibility` preselects it). No claim of full compliance.
+- Audit findings and fixes. Already fine (verified, left alone): `<html lang dir>`, one h1 and ordered headings on the
+  public pages, every `<img>` has alt, every visible field labelled, honeypot `aria-hidden` + `tabindex=-1`, viewport
+  without maximum-scale, hamburger `aria-expanded`, `<dialog>` focus in/Esc/focus return, `:focus-visible` ring,
+  reduced-motion for the CSS animations and the reveal-on-scroll, landmarks, flash `role=status/alert`.
+  Fixed:
+  1. Links with `target="_blank"` (store/PayPal/WhatsApp/print/ad band, ~20 in 17 templates) now end with a visually
+     hidden "(opens in a new tab)" / "(נפתח בכרטיסייה חדשה)" (`new_tab_sr`); the "↗" glyphs are `aria-hidden`.
+  2. Decorative `<svg class="ic">` icons beside text got `aria-hidden="true"` (they were announced as unnamed graphics).
+  3. Skip link text now "Skip to main content" / "דילוג לתוכן הראשי" (was shorter); target `<main id="main">` unchanged.
+  4. Flash stack is itself a polite live region (`aria-live="polite"`, each message keeps role status/alert); the two
+     footer `<nav>`s have real labels (were the English words "Footer"/"More" on Hebrew pages).
+  5. Smooth scrolling ignored `prefers-reduced-motion`: `html { scroll-behavior }` is now `auto` under reduce and the
+     three JS `scrollIntoView/scrollBy` calls use `scrollMode()`.
+  6. Esc closes the open mobile menu and returns focus to the menu button.
+  7. Form-field focus: the v5 input rule removed the outline (only a faint halo); inputs/selects/textareas/summary now
+     always draw a 2px ink ring on `:focus-visible`; white ring on the dark homepage band.
+  8. Contrast (computed from rendered colours in the browser on the main pages in EN + HE, text and large text
+     thresholds):
+     - footer tagline `#97a1b6` on `#f5f4f1` 2.36:1 -> `var(--ink-soft)` `#5c5c5c` 6.08:1
+     - footer sign-off button (`.site-footer a` overrode `.btn-gold`) `#141414` on `#c4314b` 3.41:1 -> `#fff` 5.40:1
+     - homepage store list `#7d7d79` on `#fff` 4.13:1 -> `#757571` 4.63:1
+     - form-field borders (UI component boundary, 3:1) `#e4e2dd` on `#fff` 1.29:1 -> `#8a8984` 3.50:1 (3.19:1 on
+       `#f5f4f1`); focus border stays `--ink`.
+     Everything else checked passes (body ink `#141414` on white 18.4:1, muted text `#5c5c5c` on `#f5f4f1` 6.08:1,
+     primary buttons white on `#c4314b` 5.40:1, accent text `#a3243b` on white, text on the pastel bands). Not
+     changed: ghost-button outlines (`--line`), because the label text identifies the control.
+  9. Zoom: at a 640px viewport (200% of 1280) home, catalog, sample, signup and the statement have no horizontal scroll.
+- Not done / left for the owner: real screen-reader run-through; admin pages only got the shared icon/new-tab fixes;
+  couple-entered text is not language-marked (stated on the page).
+- Tests: `tests/test_accessibility.py` (statement EN/HE + sitemap, escaped contact, footer link, skip link first and
+  targets `#main`, alt/labels/one h1 on home, catalog, an item, sample, send, a guide, signup, login, contact, how and
+  the registry form in both languages, flash live region, viewport, contact topic, new-tab text, `check` warning).
+- Files: app.py (route, sitemap, endpoint names), i18n.py, manage.py, ob.env.example, static/style.css,
+  static/app.js, templates/accessibility.html (new), base.html, contact.html and the 17 templates with new-tab links or
+  icons.
+
 ## 2026-12-10, round 2 (30 products of 11 missing types)
 - A gap pass over the catalog found common registry types missing altogether; 30 products added (619 active), each type
   as a comparison group: bedside tables and chests of drawers (IKEA, three tiers each), pressure cookers (Arcosteel,

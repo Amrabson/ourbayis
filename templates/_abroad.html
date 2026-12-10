@@ -18,8 +18,8 @@
     {% if bank.bic %}{{ bank_row(t('bank_bic'), bank.bic) }}{% endif %}
   </dl>
   <div class="cash-pay-links">
-    <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='wise') }}" target="_blank" rel="nofollow sponsored noopener">Wise ↗</a>
-    <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='remitly') }}" target="_blank" rel="nofollow sponsored noopener">Remitly ↗</a>
+    <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='wise') }}" target="_blank" rel="nofollow sponsored noopener">Wise <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+    <a class="btn btn-ghost btn-block" href="{{ url_for('go_transfer', provider='remitly') }}" target="_blank" rel="nofollow sponsored noopener">Remitly <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
   </div>
   <p class="hint">{{ t('abroad_disclosure') }}</p>
 </details>

@@ -41,8 +41,7 @@
         {% for key, url in pay_links %}
         <a class="btn btn-gold pay-btn" href="{{ url }}" target="_blank" rel="noopener">
           <span>{{ t('guest_open_provider') }} {{ t(key) }} {{ '←' if rtl else '→' }}</span>
-          <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small>
-        </a>
+          <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         {% endfor %}
       </div>
       {# "the amount shown is what the couple listed" only fits money for a listed gift #}
@@ -124,7 +123,7 @@
         <div class="gift-step-body">
           <h3>{{ tf('guest_s1_h', store=item['store']) if item['store'] else t('guest_s1_h_nostore') }}</h3>
           <a class="btn btn-primary store-cta bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
-            <svg class="ic"><use href="#i-link"/></svg> {{ tf('buy_at', store=item['store']) if item['store'] else t('buy_link') }} ↗</a>
+            <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> {{ tf('buy_at', store=item['store']) if item['store'] else t('buy_link') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
           <p class="hint">{{ t('guest_s1_hint') }}</p>
         </div>
       </li>
@@ -157,7 +156,7 @@
     </ol>
     {% elif item['url'] %}
     <a class="store-link bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
-      <svg class="ic"><use href="#i-link"/></svg> {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} ↗</a>
+      <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
     {% endif %}
     {% if _to_buy and not _steps_mode %}
     <div class="delivery-box">

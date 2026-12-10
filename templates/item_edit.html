@@ -48,7 +48,7 @@
             <label>{{ t('qty') }}<input name="qty_wanted" type="number" min="{{ [1, committed or 0] | max }}" max="{{ 1 if item['chip_in'] else 99 }}" value="{{ item['qty_wanted'] }}">
               {% if committed %}<span class="hint">{{ tf('item_edit_committed_hint', n=committed) }}</span>{% endif %}</label>
             <label class="check-label sheet-check"><input type="checkbox" name="priority" {% if item['priority'] %}checked{% endif %}>
-              <svg class="ic ic-sm"><use href="#i-star"/></svg> {{ t('priority') }}</label>
+              <svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ t('priority') }}</label>
           </div>
           <label>{{ t('item_note') }}<textarea name="note" maxlength="1000" rows="2">{{ item['note'] }}</textarea></label>
         </fieldset>

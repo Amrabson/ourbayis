@@ -5,12 +5,25 @@
   // .reveal sections are only hidden once this runs (html.js), so a failed script never blanks the page
   document.documentElement.classList.add("js");
 
+  // programmatic scrolling jumps instead of gliding when the visitor asked for reduced motion
+  function scrollMode() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     // hamburger nav toggle
     var burger = document.getElementById("hamburger"), nav = document.getElementById("main-nav");
     if (burger) burger.addEventListener("click", function () {
       var open = nav.classList.toggle("open");
       burger.setAttribute("aria-expanded", open);
+    });
+    // Esc closes the open menu and hands focus back to the menu button (keyboard users)
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && burger && nav && nav.classList.contains("open")) {
+        nav.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+        burger.focus();
+      }
     });
 
     // registry browsing: category chips + "available only" + price sort, all client-side
@@ -115,7 +128,7 @@
       applyRegistryView();
       // on a phone the list sits below the drawing: bring its first gift into view
       if (roomFilter !== "all" && window.matchMedia("(max-width: 900px)").matches && grid) {
-        grid.scrollIntoView({ behavior: "smooth", block: "start" });
+        grid.scrollIntoView({ behavior: scrollMode(), block: "start" });
       }
     });
     var roomClear = document.getElementById("reg-room-clear");
@@ -381,7 +394,7 @@
     var wa = document.getElementById("send-wa");
     if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(msg);
     panel.hidden = false;
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.scrollIntoView({ behavior: scrollMode(), block: "start" });
     // a counter beacon only: no form data leaves the page
     var meta = document.querySelector('meta[name="csrf-token"]'), url = form.getAttribute("data-shown-url");
     if (url && meta && meta.getAttribute("content") && window.fetch) {
@@ -638,7 +651,7 @@
     if (!track) return;
     var dir = parseInt(btn.getAttribute("data-dir"), 10) || 1;
     if (document.documentElement.dir === "rtl") dir = -dir;
-    track.scrollBy({ left: dir * Math.max(track.clientWidth * 0.8, 240), behavior: "smooth" });
+    track.scrollBy({ left: dir * Math.max(track.clientWidth * 0.8, 240), behavior: scrollMode() });
   });
 })();
 

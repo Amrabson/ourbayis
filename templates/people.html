@@ -17,7 +17,7 @@
         <div class="people-link-actions">
           <button type="button" class="btn btn-primary btn-sm" data-copy="{{ new_link['url'] }}" data-copied-label="{{ t('copied') }}">{{ t('people_copy_link') }}</button>
           <a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
-             href="https://wa.me/?text={{ tf('people_wa_text', link=new_link['url']) | urlencode }}"><svg class="ic"><use href="#i-wa"/></svg> {{ t('thanks_whatsapp') }}</a>
+             href="https://wa.me/?text={{ tf('people_wa_text', link=new_link['url']) | urlencode }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('thanks_whatsapp') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         </div>
         <p class="hint">{{ t('people_new_link_note') }}</p>
       </section>

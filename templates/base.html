@@ -181,7 +181,7 @@
 {% block flashes %}
 {% with msgs = get_flashed_messages(with_categories=true) %}
   {% if msgs %}
-    <div class="wrap flash-stack" data-close-label="{{ t('close') }}">
+    <div class="wrap flash-stack" aria-live="polite" data-close-label="{{ t('close') }}">
       {% for cat, m in msgs %}<div class="flash flash-{{ cat }}" role="{{ 'alert' if cat == 'err' else 'status' }}">{{ m }}</div>{% endfor %}
     </div>
   {% endif %}
@@ -197,8 +197,7 @@
 <div class="wrap"><a class="ad-band" href="{{ site_ad['link_url'] or '#' }}" {% if site_ad['link_url'] %}target="_blank" rel="noopener sponsored"{% endif %}>
   <span class="ad-tag">{{ t('sponsored') }}</span>
   <strong>{{ site_ad['title'] }}</strong>
-  {% if site_ad['body'] %}<span class="ad-body">{{ site_ad['body'] }}</span>{% endif %}
-</a></div>
+  {% if site_ad['body'] %}<span class="ad-body">{{ site_ad['body'] }}</span>{% endif %}{% if site_ad['link_url'] %}<span class="sr-only"> {{ t('new_tab_sr') }}</span>{% endif %}</a></div>
 {% endif %}
 {% endblock %}
 
@@ -215,7 +214,7 @@
       </a>
       <p class="footer-tag">{{ t('footer_tag') }}</p>
     </div>
-    <nav class="footer-links" aria-label="Footer">
+    <nav class="footer-links" aria-label="{{ t('footer_links') }}">
       <strong>{{ t('footer_links') }}</strong>
       <a href="{{ url_for('signup') }}">{{ t('nav_start') }}</a>
       <a href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>
@@ -227,13 +226,14 @@
       <a href="{{ url_for('collections_index') }}">{{ t('nav_collections') }}</a>
       <a href="{{ url_for('setup_cost') }}">{{ t('setup_nav') }}</a>
     </nav>
-    <nav class="footer-links" aria-label="More">
+    <nav class="footer-links" aria-label="{{ brand }}">
       <strong>{{ brand }}</strong>
       <a href="{{ url_for('about') }}">{{ t('nav_about') }}</a>
       <a href="{{ url_for('contact') }}">{{ t('nav_contact') }}</a>
       <a href="{{ url_for('advertise') }}">{{ t('footer_advertise') }}</a>
       <a href="{{ url_for('privacy') }}">{{ t('nav_privacy') }}</a>
       <a href="{{ url_for('terms') }}">{{ t('nav_terms') }}</a>
+      <a href="{{ url_for('accessibility') }}">{{ t('nav_accessibility') }}</a>
     </nav>
   </div>
   <div class="wrap footer-legal">© {{ now_year }} {{ brand }} · {{ t('footer_rights') }}</div>

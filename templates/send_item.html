@@ -58,7 +58,7 @@
           <div class="gift-step-body">
             <h3>{{ tf('send_s1_h', store=item['store']) if item['store'] else t('send_s1_h_nostore') }}</h3>
             <a class="btn btn-primary store-cta bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
-              <svg class="ic"><use href="#i-link"/></svg> {{ tf('buy_at', store=item['store']) if item['store'] else t('buy_link') }} ↗</a>
+              <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> {{ tf('buy_at', store=item['store']) if item['store'] else t('buy_link') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
             {% if concierge_ok(item) %}<p class="conc-send-line"><a class="link-arrow" id="conc-send-link" href="{{ concierge_url(item, occ) }}" data-conc-base="{{ concierge_url(item) }}">{{ t('conc_send_line') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
           </div>
         </li>
@@ -85,7 +85,7 @@
             <h3>{{ t('send_s4_h') }}</h3>
             <p id="send-msg" dir="auto">{{ steps.msg if steps else '' }}</p>
             <a class="btn btn-wa btn-sm" id="send-wa" target="_blank" rel="noopener" href="{{ steps.wa_url if steps else 'https://wa.me/' }}">
-              <svg class="ic"><use href="#i-wa"/></svg> {{ t('send_wa_btn') }}</a>
+              <svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('send_wa_btn') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
             <button class="btn btn-ghost btn-sm" type="button" id="send-copy-msg" data-copy="{{ steps.msg if steps else '' }}" data-copied-label="{{ t('copied') }}">{{ t('send_copy_msg') }}</button>
           </div>
         </li>

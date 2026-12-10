@@ -395,6 +395,14 @@ chip-in still needs a pay link. The cash modal's `details.abroad` shows copyable
 (destination from `TRANSFER_SERVICES`, tagged by an admin affiliate rule on wise.com / remitly.com). The site still never
 handles money. A bank-only registry's guest page (`/g/<token>`) shows no pay buttons, as there are none.
 
+## Accessibility (2026-12-10, SPEC_ACCESSIBILITY.md)
+- Target IS 5568 / WCAG 2.0 AA, no overlay widget. Statement at `/accessibility` (keys `a11y_*`,
+  `ACCESSIBILITY_UPDATED` in i18n.py, named contact from env `OB_ACCESSIBILITY_CONTACT`, `manage.py check` warns when
+  unset). Rules for new templates: every `<img>` has alt (decorative `alt=""`), `aria-hidden="true"` on icon SVGs,
+  every `target="_blank"` link ends with `<span class="sr-only"> {{ t('new_tab_sr') }}</span>`, visible label per
+  field, one h1, JS scrolling via `scrollMode()`, check contrast >= 4.5:1 (3:1 for UI borders). Update
+  `ACCESSIBILITY_UPDATED` after each re-audit. Tests: tests/test_accessibility.py.
+
 ## Seasonal collections (2026-12-08)
 `ob_collections.py` holds the curated bilingual collections shown at `/collections` and `/collections/<slug>` (pesach-kitchen,
 shabbos-table, sukkos, chanukah, first-week). A collection's items come from `rules` (explicit `seed_keys` first in the

@@ -15,7 +15,7 @@
       {% endif %}
       <form class="find-form err-find" method="get" action="{{ url_for('find') }}">
         <input type="search" name="q" placeholder="{{ t('find_placeholder') }}" aria-label="{{ t('notfound_search_label') }}">
-        <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
+        <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
       </form>
       <p class="lost-links">
         <a class="link-arrow" href="{{ url_for('index') }}">{{ t('back_home') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>

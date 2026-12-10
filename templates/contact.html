@@ -16,7 +16,7 @@
         </div>
         <label>{{ t('topic') }}
           <select name="topic">
-            {% for val in ['general', 'registry', 'shana', 'partner'] %}
+            {% for val in ['general', 'registry', 'shana', 'partner', 'accessibility'] %}
             <option value="{{ val }}" {% if request.args.get('topic') == val %}selected{% endif %}>{{ t('topic_' ~ val) }}</option>
             {% endfor %}
           </select>

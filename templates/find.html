@@ -9,7 +9,7 @@
     <p class="page-sub">{{ t('find_sub') }}</p>
     <form class="find-form find-big" method="get" action="{{ url_for('find') }}">
       <input type="search" name="q" value="{{ q }}" placeholder="{{ t('find_placeholder') }}" aria-label="{{ t('find_title') }}">
-      <button class="btn btn-primary btn-lg" type="submit"><svg class="ic"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
+      <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
     </form>
 
     {% if results is not none %}

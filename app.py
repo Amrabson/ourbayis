@@ -202,7 +202,7 @@ def gzip_response(resp):
 
 # ---------------------------------------------------------------- security
 PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "shana", "how", "about",
-                         "find", "advertise", "privacy", "terms", "contact", "guides", "guide", "gift_ideas",
+                         "find", "advertise", "privacy", "terms", "accessibility", "contact", "guides", "guide", "gift_ideas",
                          "catalog_item", "gift_category", "setup_cost", "list_quiz", "compare_index", "compare_group",
                          "send_page", "send_item", "collections_index", "collection_page"}
 
@@ -1496,6 +1496,15 @@ def privacy():
 def terms():
     return render_template("terms.html", terms_updated=i18n_mod.TERMS_UPDATED,
                            terms_reviewed=i18n_mod.TERMS_REVIEWED, concierge_on=CONCIERGE_ON)
+
+
+@app.route("/accessibility")
+def accessibility():
+    """Accessibility statement (IS 5568 / WCAG 2.0 AA). The named contact is free text from the
+    environment, shown as is (Jinja escapes it)."""
+    contact = (os.environ.get("OB_ACCESSIBILITY_CONTACT") or "").strip()[:300]
+    return render_template("accessibility.html", a11y_updated=i18n_mod.ACCESSIBILITY_UPDATED,
+                           a11y_contact=contact)
 
 
 # ---------------------------------------------------------------- gift ideas by budget
@@ -6434,7 +6443,7 @@ def admin_affiliate_delete(rule_id):
 INSIGHT_ENDPOINT_NAMES = {
     "index": "Home", "catalog_page": "Catalog", "registry": "Registry pages (guest view)",
     "sample": "Sample registry", "shana": "Shana Rishonah", "how": "How it works", "about": "About",
-    "find": "Find a registry", "advertise": "Advertise", "privacy": "Privacy", "terms": "Terms",
+    "find": "Find a registry", "advertise": "Advertise", "privacy": "Privacy", "terms": "Terms", "accessibility": "Accessibility statement",
     "contact": "Contact", "guides": "Guides index", "guide": "Guide articles",
     "gift_ideas": "Gift ideas", "catalog_item": "Item pages", "gift_category": "Category pages",
     "setup_cost": "Setup cost calculator", "list_quiz": "Build my list quiz",
@@ -6868,7 +6877,7 @@ def robots():
 @app.route("/sitemap.xml")
 def sitemap():
     pages = [ext_url(p) for p in
-             ("index", "how", "find", "catalog_page", "sample", "shana", "about", "contact", "privacy", "terms",
+             ("index", "how", "find", "catalog_page", "sample", "shana", "about", "contact", "privacy", "terms", "accessibility",
               "advertise", "guides", "gift_ideas", "setup_cost", "list_quiz", "send_page")]
     pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]

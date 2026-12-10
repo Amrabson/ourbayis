@@ -8,7 +8,7 @@
             dir="{{ 'rtl' if mlang == 'he' else 'ltr' }}" aria-label="{{ t('share_k_' ~ m.kind) }}">{{ m.text }}</textarea>
   <div class="share-msg-actions">
     <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-share-wa data-share-beacon="{{ url_for('dashboard_shared') }}"
-       href="https://wa.me/?text={{ m.text | urlencode }}"><svg class="ic"><use href="#i-wa"/></svg> {{ t('share_whatsapp') }}</a>
+       href="https://wa.me/?text={{ m.text | urlencode }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('share_whatsapp') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
     <a class="btn btn-ghost btn-sm" data-share-mail data-subject="{{ m.subject }}" data-share-beacon="{{ url_for('dashboard_shared') }}"
        href="mailto:?subject={{ m.subject | urlencode }}&amp;body={{ m.text | urlencode }}">{{ t('share_email') }}</a>
     <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ m.text }}" data-copied-label="{{ t('copied') }}"
@@ -48,7 +48,7 @@
           <p class="hint">{{ t('share_paper_b') }}</p>
           <p class="share-msg-actions">
             <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard_qr') }}" download="qr-{{ reg['slug'] }}.svg">{{ t('share_qr_download') }}</a>
-            <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard_print') }}" target="_blank">{{ t('dash_print_insert') }}</a>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard_print') }}" target="_blank">{{ t('dash_print_insert') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
           </p>
         </div>
       </section>

@@ -65,11 +65,11 @@
 {# Status label for a registry item (public registry + sample). `st` is gift_status(item, breakdown). #}
 {% macro status_label(st) -%}
   {%- if st.state == 'received' -%}
-    <span class="gifted-tag state-received"><svg class="ic"><use href="#i-check"/></svg> {{ t('status_received') }}</span>
+    <span class="gifted-tag state-received"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('status_received') }}</span>
   {%- elif st.state == 'reported' -%}
-    <span class="gifted-tag state-reported"><svg class="ic"><use href="#i-check"/></svg> {{ t('status_reported') }}</span>
+    <span class="gifted-tag state-reported"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('status_reported') }}</span>
   {%- elif st.state == 'reserved' -%}
-    <span class="gifted-tag state-reserved"><svg class="ic"><use href="#i-gift"/></svg> {{ t('status_reserved') }}</span>
+    <span class="gifted-tag state-reserved"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('status_reserved') }}</span>
   {%- endif -%}
 {%- endmacro %}
 
@@ -122,7 +122,7 @@
     <div class="gift-body">
       {%- if n %}<span class="lot-no">{{ tf('lot_no', n='%02d' % n) }}</span>{% endif -%}
       {%- if mode in ('registry', 'sample') and item['priority'] -%}
-      <span class="badge badge-gold"><svg class="ic ic-sm"><use href="#i-star"/></svg> {{ t('priority_high') }}</span>
+      <span class="badge badge-gold"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ t('priority_high') }}</span>
       {%- endif -%}
       <h3 dir="auto">{% if _page and mode == 'catalog' %}<a class="gift-name-link" href="{{ _page }}">{{ pick(item, 'name') }}</a>{% else %}{{ pick(item, 'name') }}{% endif %}</h3>
       {{ price_line(item) }}
@@ -142,12 +142,12 @@
       {%- if mode == 'catalog' -%}
         {%- if has_reg -%}
           {%- if item['id'] in have -%}
-          <span class="gifted-tag state-added"><svg class="ic"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
+          <span class="gifted-tag state-added"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
           {%- else -%}
           <form method="post" action="{{ url_for('items_add', back=back, **back_args) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="catalog_id" value="{{ item['id'] }}">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
+            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
           </form>
           {%- endif -%}
         {%- elif user -%}
@@ -156,20 +156,20 @@
           <form method="post" action="{{ url_for('items_add', back=back, **back_args) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="catalog_id" value="{{ item['id'] }}">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic"><use href="#i-plus"/></svg> {{ t('catalog_signup_add') }}</button>
+            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('catalog_signup_add') }}</button>
           </form>
         {%- endif -%}
 
       {%- elif mode == 'registry' -%}
         {%- if st.left > 0 -%}
           {%- if st.chip and item['chip_in'] and pay_links and st.chip.remaining_minor > 0 -%}
-          <button class="btn btn-gold btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic"><use href="#i-gift"/></svg> {{ t('chip_in_btn') }}</button>
+          <button class="btn btn-gold btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('chip_in_btn') }}</button>
           {%- elif item['url'] and (pay_links or cash_ok) -%}
-          <button class="btn btn-primary btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic"><use href="#i-gift"/></svg> {{ t('gift_this') }}</button>
+          <button class="btn btn-primary btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('gift_this') }}</button>
           {%- elif item['url'] -%}
-          <button class="btn btn-primary btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic"><use href="#i-link"/></svg> {{ t('reserve_buy_btn') }}</button>
+          <button class="btn btn-primary btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> {{ t('reserve_buy_btn') }}</button>
           {%- elif pay_links or cash_ok -%}
-          <button class="btn btn-gold btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic"><use href="#i-gift"/></svg> {{ t('send_money_btn') }}</button>
+          <button class="btn btn-gold btn-block" data-modal="claim-{{ item['id'] }}"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('send_money_btn') }}</button>
           {%- else -%}
           <p class="hint idea-note">{{ t('item_idea_note') }}</p>
           {%- endif -%}

@@ -15,3 +15,6 @@ AFFILIATE_PROGRAMS.md
 
 # owner's private notes (business options etc.) - never commit
 private_notes/
+
+# agent worktrees (local only)
+.claude/worktrees/

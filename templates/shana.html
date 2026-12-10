@@ -55,10 +55,10 @@
           <h3>{{ pick(b, 'name') }}</h3>
           <p class="bundle-desc">{{ pick(b, 'description') }}</p>
           <ul class="bundle-facts">
-            <li><svg class="ic ic-sm"><use href="#i-check"/></svg> {{ t('pkg_delivery_' ~ tier['delivery']) }}</li>
-            <li class="{{ '' if tier['setup'] else 'is-no' }}"><svg class="ic ic-sm"><use href="#{{ 'i-check' if tier['setup'] else 'i-plus' }}"/></svg> {{ t('pkg_setup_yes') if tier['setup'] else t('pkg_setup_no') }}</li>
-            <li class="{{ '' if tier['appliances'] == 'included' else 'is-no' }}"><svg class="ic ic-sm"><use href="#{{ 'i-check' if tier['appliances'] == 'included' else 'i-plus' }}"/></svg> {{ t('pkg_appliances_' ~ tier['appliances']) }}</li>
-            <li><svg class="ic ic-sm"><use href="#i-star"/></svg> {{ tf('pkg_lead_weeks', n=tier['lead_weeks']) }}</li>
+            <li><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('pkg_delivery_' ~ tier['delivery']) }}</li>
+            <li class="{{ '' if tier['setup'] else 'is-no' }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#{{ 'i-check' if tier['setup'] else 'i-plus' }}"/></svg> {{ t('pkg_setup_yes') if tier['setup'] else t('pkg_setup_no') }}</li>
+            <li class="{{ '' if tier['appliances'] == 'included' else 'is-no' }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#{{ 'i-check' if tier['appliances'] == 'included' else 'i-plus' }}"/></svg> {{ t('pkg_appliances_' ~ tier['appliances']) }}</li>
+            <li><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ tf('pkg_lead_weeks', n=tier['lead_weeks']) }}</li>
           </ul>
           <p class="bundle-top"><strong>{{ t('shana_includes') }}:</strong> {{ lines[:4] | join(' · ') }}{% if lines | length > 4 %} …{% endif %}</p>
           {% if lines | length > 4 %}

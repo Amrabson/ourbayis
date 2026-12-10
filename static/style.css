@@ -28,6 +28,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
   background: var(--paper);
@@ -2985,6 +2986,8 @@ input, select, textarea { border-radius: 10px; }
 .footer-signoff { border-bottom: 1px solid var(--line); }
 .footer-mega { font-family: var(--font-display); font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
 .footer-legal { color: var(--ink-soft); }
+.footer-tag { color: var(--ink-soft); }  /* was #97a1b6 (2.36:1 on the light footer) */
+.site-footer a.btn-gold { color: #fff; }  /* footer link colour made the sign-off button 3.4:1 */
 .brand-footer .brand-name { color: var(--ink); }
 
 /* =====================================================================================
@@ -3054,7 +3057,7 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-store-list {
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px;
 }
-.hx-store-list li { font-weight: 800; font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.02em; color: #7d7d79; white-space: nowrap; }
+.hx-store-list li { font-weight: 800; font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.02em; color: #757571; white-space: nowrap; }  /* was #7d7d79 (4.13:1 on white) */
 
 /* 4. steps */
 .hx-steps { padding: clamp(48px, 7vw, 96px) 0; }
@@ -3200,6 +3203,16 @@ input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus
 }
 select.cur-toggle { border-radius: 999px; padding: 6px 28px 6px 14px; }
 input[type=checkbox], input[type=radio] { accent-color: var(--ink); }
+
+/* ---------- accessibility pass 2026-12-10 ---------- */
+/* form-field boundaries: --line (#e4e2dd) was 1.29:1 on white; WCAG 1.4.11 wants 3:1 */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea,
+.sheet input:not([type=checkbox]):not([type=radio]), .sheet select, .sheet textarea { border-color: #8a8984; }
+input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus,
+.sheet input:not([type=checkbox]):not([type=radio]):focus, .sheet select:focus, .sheet textarea:focus { border-color: var(--ink); }
+/* the soft focus halo alone is too faint for keyboard users: always draw a ring on :focus-visible */
+input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--ink) !important; outline-offset: 2px; }
+.hx-band-dark :focus-visible, .board-sec :focus-visible { outline-color: #fff; box-shadow: none; }
 
 /* ---------- v5: the route (how it works) as numbered circles, no dashed track ---------- */
 .route::before, .route-stop::before, .route-end::before { display: none; }
