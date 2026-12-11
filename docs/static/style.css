@@ -257,6 +257,9 @@ img, svg { vertical-align: middle; }
 .gift-meta { color: var(--ink-soft); font-size: .92rem; margin: 0; }
 .gift-meta strong { color: var(--navy); }
 .usd { color: var(--ink-soft); font-size: .85em; }
+.price-was { color: var(--ink-soft); font-size: .9em; }
+.price-was s { text-decoration: line-through; }
+.price-lower { vertical-align: middle; }
 .gift-qty { font-size: .88rem; color: var(--gold); font-weight: 700; margin: 0; }
 .gifted-tag {
   display: inline-flex; align-items: center; gap: 6px; justify-content: center;
@@ -3706,5 +3709,9 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 }
 .hx-tool-alt { margin: 8px 0 0; font-size: .95rem; }
 .guide-sec-cta { margin: 14px 0 0; }
+
+/* guest reminder block on the registry page */
+.remind-block .remind-h { font-size: 1.1rem; margin: 0; }
+.remind-block .hint { margin: 0; }
 
 .demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;padding:8px 16px;letter-spacing:.2px}
