@@ -189,7 +189,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
   a new one) and `price_nis` isn't overridden — then price_nis/price_status/price_checked_at come too;
   a price move on the same product keeps the couple's snapshot. Never touches name/qty/priority/note
   or any claim. Dry run by default. Same-product price moves are offered to the couple instead:
-  `_catalog_price_news()` drives a "Store price now ₪… / Use it" line on /registry/items.
+  `_catalog_price_news()` drives a "Store price now ₪… / Use the new price" line on /registry/items. The guest registry reuses it via `_with_price_drops()`: a >=5% and >=NIS 10 drop verified within 45 days shows the new price, the old struck through and a "Lower now" tag (+ "Price dropped first" sort); never auto-applied.
 
 ## Key flows added in v3 phase 3
 - **Pending add while logged out**: `/registry/items/add` is no longer `@login_required` — if

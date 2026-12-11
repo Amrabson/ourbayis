@@ -121,6 +121,7 @@
               <option value="">{{ t('reg_sort_default') }}</option>
               <option value="price_asc">{{ t('sort_price_asc') }}</option>
               <option value="price_desc">{{ t('sort_price_desc') }}</option>
+              {% if any_drop %}<option value="drop">{{ t('sort_price_drop') }}</option>{% endif %}
             </select></label>
           <span class="hint reg-count" id="reg-count" aria-live="polite" data-label="{{ t('result_count') }}" data-label-one="{{ t('result_count_one') }}"></span>
         </div>

@@ -3023,6 +3023,7 @@ def registry(slug):
     items = db.execute(
         "SELECT * FROM registry_items WHERE registry_id=? AND archived=0"
         " ORDER BY priority DESC, category, id", (reg["id"],)).fetchall()
+    items, any_drop = _with_price_drops(db, items)
     breakdown = item_claim_breakdown(reg["id"])
     claimed = {k: v["committed"] for k, v in breakdown.items()}
     total = sum(i["qty_wanted"] for i in items)
@@ -3048,7 +3049,7 @@ def registry(slug):
                 if mine:
                     remind.update(set_for=mine["send_on"], token=tok)
     return render_template("registry.html", reg=reg, items=items, claimed=claimed, remind=remind,
-                           breakdown=breakdown, is_sample=False,
+                           breakdown=breakdown, is_sample=False, any_drop=any_drop,
                            total=total, done=done, bought_item=bought_item,
                            pay_links=reg_pay_links(reg), days_to_go=days_to_go, after_days=after_days,
                            bank=reg_bank(reg), cash_ok=bool(reg_pay_links(reg) or reg_bank(reg)),
@@ -4550,6 +4551,44 @@ def _catalog_price_news(db, items):
                 and (c["price_checked_at"] or "") > (m["price_checked_at"] or "")):
             news[m["id"]] = c
     return news
+
+
+PRICE_DROP_MIN_PCT = 5       # guests see "lower now" only for a real drop: at least 5% ...
+PRICE_DROP_MIN_NIS = 10      # ... and at least 10 shekels,
+PRICE_DROP_MAX_AGE_DAYS = 45  # ... on a store price checked within the last 45 days
+
+
+def _price_drops(db, items):
+    """{registry_item_id: catalog row} for items whose catalog product (same link, couple did not type their
+    own price) is verifiably cheaper now. Uses _catalog_price_news for identity, then the guest thresholds.
+    A price that went up shows nothing; chip-in gifts keep their goal price."""
+    cand = [m for m in items if m["catalog_id"] and not m["chip_in"] and m["price_nis"]]
+    cutoff = (_today() - timedelta(days=PRICE_DROP_MAX_AGE_DAYS)).isoformat()
+    out = {}
+    for mid, c in _catalog_price_news(db, cand).items():
+        m = next(i for i in cand if i["id"] == mid)
+        diff = m["price_nis"] - c["price_nis"]
+        if (diff >= PRICE_DROP_MIN_NIS and diff * 100 >= PRICE_DROP_MIN_PCT * m["price_nis"]
+                and (c["price_checked_at"] or "")[:10] >= cutoff):
+            out[mid] = c
+    return out
+
+
+def _with_price_drops(db, items):
+    """(items, any_drop): dropped items become dicts showing the catalog's price (`price_nis`), with the
+    couple's old one in `was_price`. Nothing is written; the couple still decides on /registry/items."""
+    drops = _price_drops(db, items)
+    if not drops:
+        return items, False
+    out = []
+    for m in items:
+        c = drops.get(m["id"])
+        if c:
+            m = dict(m)
+            m.update(was_price=m["price_nis"], price_nis=c["price_nis"], price_status="verified",
+                     price_checked_at=c["price_checked_at"])
+        out.append(m)
+    return out, True
 
 
 @app.route("/registry/items/add", methods=["POST"])

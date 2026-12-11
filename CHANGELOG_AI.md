@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-12, two guides
+- `first-home-on-a-kollel-budget` (what a first home cannot run without, what can wait, a gemach / hand-me-downs / the
+  basic tier, sharing big items through chip-in; button: the checklist) and `gifts-for-the-chassan-and-kallah`
+  (customs differ, ask the family; seforim, tallis and tefillin bags, a kiddush cup for the chassan; candlesticks,
+  an engraved siddur/tehillim, havdalah set, jewellery for the kallah; button: send a wedding gift). Six compare boxes
+  each. 27 guides.
+
+## 2026-12-12, guest "Lower now" price
+- `/r/<slug>`: a registry item copied from the catalog whose catalog price is now lower by at least 5% and at least
+  NIS 10, verified (`price_status='verified'`) within 45 days, shows the current price, the old one struck through and a
+  "Lower now" / "מחיר נמוך יותר עכשיו" tag. `_price_drops()` / `_with_price_drops()` in app.py reuse
+  `_catalog_price_news()` (same link, couple did not type their own price) and add the thresholds; chip-in gifts, ideas,
+  items without `catalog_id` and price rises are unchanged. The ≈ $ estimate, `data-price` and the claim dialog follow
+  the shown price. Nothing is written to the DB.
+- `price_line` macro (`_cards.html`): old price in `<s>` plus visually hidden "was" / "קודם"; `.price-was` in style.css.
+  Card gets `data-drop`; registry sort gets "Price dropped first" (`value="drop"`, app.js) only when `any_drop`.
+- /registry/items: the existing price-news button now reads "Use the new price" / "להשתמש במחיר החדש" (POST
+  `items_update` with `use_catalog_price`, CSRF, owner or helper; price re-read from the catalog). No JSON-LD carries a price.
+- New keys: `price_was_sr`, `price_lower_tag`, `sort_price_drop` (EN+HE). Tests: tests/test_price_drop.py.
+
 ## 2026-12-11, guest "Remind me before the simcha"
 - Registry page (`/r/<slug>`, not `/sample`, not draft or closed, only with an `event_date` 3+ days away): a small block
   (`#remind`, `.notice-panel`) with one labelled email field, a honeypot and a note. POST `/r/<slug>/remind`

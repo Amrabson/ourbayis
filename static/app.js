@@ -80,6 +80,10 @@
         var dir = regSort.value === "price_desc" ? -1 : 1;
         var key = regSort.value ? "data-price" : "data-order";
         cards.slice().sort(function (a, b) {
+          if (regSort.value === "drop") {
+            return ((+b.getAttribute("data-drop") || 0) - (+a.getAttribute("data-drop") || 0)) ||
+                   (+a.getAttribute("data-order") - +b.getAttribute("data-order"));
+          }
           return dir * ((+a.getAttribute(key) || 0) - (+b.getAttribute(key) || 0)) ||
                  (+a.getAttribute("data-order") - +b.getAttribute("data-order"));
         }).forEach(function (card) {
