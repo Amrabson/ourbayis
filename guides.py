@@ -2481,6 +2481,139 @@ GUIDES = [
         "cta": "send_girl",
     },
     {
+        "slug": "first-home-on-a-kollel-budget",
+        "icon": "i-house",
+        "updated": "2026-12-12",
+        "title": "Setting up a first home on a kollel budget",
+        "title_he": "להקים בית ראשון בתקציב של כולל",
+        "summary": "What to buy first, what can wait, where a gemach or family hand-me-downs make sense, and how "
+                   "a registry lets several relatives share the big items.",
+        "summary_he": "מה קונים קודם, מה יכול לחכות, מתי גמ״ח או ציוד מהמשפחה מתאימים, ואיך רשימת מתנות "
+                      "מאפשרת לכמה קרובים להתחלק בפריטים הגדולים.",
+        "sections": [
+            {
+                "h": "Start with what the home cannot run without",
+                "h_he": "מתחילים ממה שהבית לא יכול בלעדיו",
+                "p": ["A first apartment needs only a short list on day one: a fridge, somewhere to sleep, a way to "
+                      "cook and keep food warm for Shabbos, and a way to wash clothes. Everything else can come "
+                      "later, as you see how you actually live in the apartment.",
+                      "Buying the essentials first also stops money going on things that turn out not to fit: "
+                      "a sofa that doesn't go up the stairs, or a second set of pots you rarely use."],
+                "p_he": ["דירה ראשונה צריכה ביום הראשון רק רשימה קצרה: מקרר, מקום לישון, דרך לבשל ולשמור אוכל "
+                         "חם לשבת, ודרך לכבס. כל השאר יכול לבוא אחר כך, כשרואים איך באמת חיים בדירה.",
+                         "קנייה של הדברים ההכרחיים קודם גם מונעת הוצאה על דברים שמתבררים כלא מתאימים: ספה "
+                         "שלא עולה במדרגות, או סט סירים שני שכמעט לא משתמשים בו."],
+                "list": ["A fridge", "Beds and mattresses (a double is usually 160×200 cm in Israel)",
+                         "A platta and an urn for Shabbos", "A washing machine", "A basic set of pots and a frying pan",
+                         "Dishes and cutlery, milchig and fleishig"],
+                "list_he": ["מקרר", "מיטות ומזרנים (זוגי בישראל הוא בדרך כלל 160×200 ס״מ)", "פלטה ומיחם לשבת",
+                            "מכונת כביסה", "סט סירים בסיסי ומחבת", "כלי אוכל וסכו״ם, חלבי ובשרי"],
+            },
+            {
+                "h": "What can wait",
+                "h_he": "מה יכול לחכות",
+                "p": ["A dryer, a dishwasher, a stand mixer, a second fridge for Pesach or a sofa set can usually "
+                      "wait a few months. Many couples find the space and the habits of the home decide these "
+                      "better than a list made before the chasuna."],
+                "p_he": ["מייבש, מדיח כלים, מיקסר, מקרר שני לפסח או סלון יכולים בדרך כלל לחכות כמה חודשים. "
+                         "זוגות רבים מגלים שהמקום וההרגלים בבית מכריעים בדברים האלה טוב יותר מרשימה שנכתבה "
+                         "לפני החתונה."],
+            },
+            {
+                "h": "A gemach, hand-me-downs and the basic option",
+                "h_he": "גמ״ח, ציוד מהמשפחה והאפשרות הבסיסית",
+                "p": ["Many communities have a gemach for furniture, appliances or simcha equipment, and family "
+                      "often has things to pass on. For items that last decades, such as a table, a bookcase or a "
+                      "bed frame, a good second-hand piece can be a sensible start.",
+                      "For new items, the catalog's comparisons show a basic, a standard and a premium option side "
+                      "by side. The basic option is often all a first home needs; check the size, the warranty and "
+                      "the delivery terms on the store's page before deciding."],
+                "p_he": ["בקהילות רבות יש גמ״ח לרהיטים, למכשירי חשמל או לציוד לשמחות, ובמשפחה יש לעיתים קרובות "
+                         "דברים להעביר הלאה. לפריטים שמחזיקים עשרות שנים, כמו שולחן, ספרייה או מסגרת מיטה, פריט "
+                         "יד שנייה טוב יכול להיות התחלה הגיונית.",
+                         "לפריטים חדשים, ההשוואות בקטלוג מציגות אפשרות בסיסית, רגילה ומשודרגת זו לצד זו. האפשרות "
+                         "הבסיסית היא לא פעם כל מה שבית ראשון צריך; בדקו את המידה, האחריות ותנאי המשלוח בדף "
+                         "החנות לפני שמחליטים."],
+            },
+            {
+                "h": "Let the family share the big items",
+                "h_he": "לתת למשפחה להתחלק בפריטים הגדולים",
+                "p": ["A fridge or a washing machine is more than most relatives give alone. On a registry you can "
+                      "let guests chip in toward one item, so a few uncles or a group of friends can give it "
+                      "together, and family abroad can send money straight to your account.",
+                      "Writing everything down in one registry also means two aunts don't buy the same urn. The "
+                      "checklist below is a quick way to tick what you need and turn it into a registry."],
+                "p_he": ["מקרר או מכונת כביסה הם יותר ממה שרוב הקרובים נותנים לבד. ברשימת מתנות אפשר לאפשר "
+                         "לאורחים להשתתף בפריט אחד, כך שכמה דודים או קבוצת חברים יכולים לתת אותו יחד, ומשפחה "
+                         "בחו״ל יכולה לשלוח כסף ישירות לחשבון שלכם.",
+                         "רשימה אחת שבה הכול כתוב גם מונעת ששתי דודות יקנו אותו מיחם. רשימת הציוד למטה היא דרך "
+                         "מהירה לסמן מה צריך ולהפוך את זה לרשימת מתנות."],
+            },
+        ],
+        "cta": "checklist",
+    },
+    {
+        "slug": "gifts-for-the-chassan-and-kallah",
+        "icon": "i-gift",
+        "updated": "2026-12-12",
+        "title": "Gifts for the chassan and kallah: what families usually give",
+        "title_he": "מתנות לחתן ולכלה: מה משפחות נותנות בדרך כלל",
+        "summary": "The gifts the two families often exchange around the engagement and the chasuna, how customs "
+                   "differ between communities, and gifts for the new home they will use every day.",
+        "summary_he": "המתנות שהמשפחות מחליפות לעיתים קרובות סביב האירוסין והחתונה, איך המנהגים שונים בין "
+                      "קהילות, ומתנות לבית החדש שישתמשו בהן כל יום.",
+        "sections": [
+            {
+                "h": "Every family has its own customs",
+                "h_he": "לכל משפחה המנהגים שלה",
+                "p": ["Which gifts are given, by whom and when differs a lot between communities, and even between "
+                      "families in the same shul. Before buying anything significant, ask the parents what is "
+                      "expected and what has already been arranged, so nothing is bought twice and nobody is "
+                      "caught off guard."],
+                "p_he": ["אילו מתנות נותנים, מי נותן ומתי, שונה מאוד בין קהילות, ואפילו בין משפחות באותו בית כנסת. "
+                         "לפני שקונים משהו משמעותי, שאלו את ההורים מה מקובל ומה כבר סודר, כדי שלא ייקנה דבר "
+                         "פעמיים ואף אחד לא יופתע."],
+            },
+            {
+                "h": "Gifts often given to the chassan",
+                "h_he": "מתנות שנותנים לחתן לעיתים קרובות",
+                "p": ["In many families the kallah's side gives the chassan seforim or items he will use every day "
+                      "in shul and in learning. Sizes, nusach and bindings vary, so check with the chassan or his "
+                      "family first."],
+                "p_he": ["במשפחות רבות צד הכלה נותן לחתן ספרים או חפצים שישמשו אותו כל יום בבית הכנסת ובלימוד. "
+                         "הגדלים, הנוסח והכריכות שונים, אז כדאי לבדוק קודם עם החתן או עם משפחתו."],
+                "list": ["A set of Shas or other seforim for his shelf", "A siddur, chumash or tehillim in his nusach",
+                         "Tallis and tefillin bags", "A kiddush cup for his own Shabbos table", "A watch"],
+                "list_he": ["ש״ס או ספרים אחרים למדף שלו", "סידור, חומש או תהילים בנוסח שלו", "תיקים לטלית ולתפילין",
+                            "גביע קידוש לשולחן השבת שלו", "שעון"],
+            },
+            {
+                "h": "Gifts often given to the kallah",
+                "h_he": "מתנות שנותנים לכלה לעיתים קרובות",
+                "p": ["The chassan's side often gives the kallah candlesticks for lighting Shabbos candles in her "
+                      "new home, and many families add a piece of jewellery or a siddur or tehillim with her name. "
+                      "Here too, ask what the family has planned."],
+                "p_he": ["צד החתן נותן לכלה לעיתים קרובות פמוטים להדלקת נרות שבת בביתה החדש, ומשפחות רבות מוסיפות "
+                         "תכשיט או סידור או תהילים עם שמה. גם כאן, שאלו מה המשפחה תכננה."],
+                "list": ["Candlesticks", "A siddur or tehillim, often engraved with her name", "A havdalah set",
+                         "A piece of jewellery"],
+                "list_he": ["פמוטים", "סידור או תהילים, לעיתים קרובות עם שמה חרוט", "סט הבדלה", "תכשיט"],
+            },
+            {
+                "h": "Gifts for the home they will share",
+                "h_he": "מתנות לבית המשותף",
+                "p": ["Friends and the wider family usually give for the home itself: the Shabbos table, the "
+                      "kitchen and the appliances. If the couple has a registry, give from it, so the gift is "
+                      "wanted and marked as taken for everyone else. Below you can compare a few of the usual "
+                      "items."],
+                "p_he": ["חברים והמשפחה המורחבת נותנים בדרך כלל לבית עצמו: לשולחן השבת, למטבח ולמכשירי החשמל. "
+                         "אם לזוג יש רשימת מתנות, תנו מתוכה, כדי שהמתנה תהיה רצויה ותסומן כנלקחה בשביל כל השאר. "
+                         "למטה אפשר להשוות כמה מהפריטים המקובלים."],
+            },
+        ],
+        "cta": "send_wedding",
+    },
+    {
         "slug": "a-first-seforim-shelf",
         "icon": "i-house",
         "updated": "2026-12-07",
@@ -2678,6 +2811,9 @@ GUIDE_COMPARE = {
                                        "high-chair"),
     "gifts-for-a-new-baby-girl": ("stroller", "baby-carrier", "baby-bath", "bottle-sterilizer", "serving-bowls",
                                   "tzedakah-box"),
+    "first-home-on-a-kollel-budget": ("fridge", "washing-machine", "platta", "shabbos-urn", "mattress", "pots-set"),
+    "gifts-for-the-chassan-and-kallah": ("shas-set", "siddur-ashkenaz", "tallis-tefillin-bags", "kiddush-cup",
+                                         "candlesticks", "havdalah-set"),
     "sheva-brachos-gifts": ("kiddush-cup", "candlesticks", "challah-board", "shabbos-urn", "platta", "havdalah-set"),
     "a-first-seforim-shelf": ("siddur-ashkenaz", "tehillim", "mishnayos", "shas-set", "mikraos-gedolos", "bookcase"),
     "a-first-pesach-kitchen": ("pots-set", "dinnerware-fleishig", "cutlery", "seder-cover", "cutting-board",
