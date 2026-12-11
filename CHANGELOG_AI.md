@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11, search falls back to the list matcher
+- When the catalog's word search (`ob_search`) finds fewer than 3 products, `/catalog` and the couple's add-gifts list
+  append `ob_match.ranked()` results (same scoring and tie-breaks as paste-your-list, the other filters still apply):
+  Hebrew prefixes ("והפלטה" 0 -> 6), sizes after a word ("sheets 160x200" 0 -> 12), transliterations ("meicham" 1 -> 7);
+  a nonsense word still finds nothing. The catalog's non-search filters are built once (`fsql`) and reused.
+
 ## 2026-12-11, new home checklist (/checklist)
 - Public, printable "new home checklist": `checklist_page` (app.py) + templates/checklist.html + `ob_checklist.py` (the line
   list: 89 product TYPES in 8 sections - Kitchen 11, Shabbos & Yom Tov 14, Dining 8, Bedroom & bath 12, Appliances 16,

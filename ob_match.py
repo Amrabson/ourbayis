@@ -347,3 +347,25 @@ def match(line, catalog, lang="en"):
         if e["id"] not in {a["id"] for a in alts}:
             alts.append({"id": e["id"], "score": s})
     return {"best": {"id": best["id"], "score": best_s}, "alternatives": alts}
+
+
+def ranked(line, catalog, limit=24):
+    """Catalog ids that match `line`, best first (the same scoring and tie-breaks as `match`, without grouping
+    alternatives). Used by the catalog search as a fallback when its word search finds little."""
+    idx = catalog if isinstance(catalog, Index) else Index(catalog)
+    units, sizes = _units(line or "")
+    if not units:
+        return []
+    typed_all = set(tokens(line))
+    typed = {t for t in typed_all if t.isascii()}
+    scored = []
+    for e in idx.entries:
+        s = _score(units, sizes, e)
+        if s is None:
+            continue
+        if e["accessory"] - typed_all:
+            s = round(s - 0.25, 2)
+        scored.append((s, e, 0 if typed & e["name_toks"] else 1))
+    scored.sort(key=lambda se: (-se[0], 0 if se[1]["group"] else 1, se[2], se[1]["label_len"], se[1]["tier"],
+                                se[1]["avail"], se[1]["featured"], se[1]["name_len"], se[1]["id"]))
+    return [e["id"] for _s, e, _l in scored[:limit]]

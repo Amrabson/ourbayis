@@ -1846,34 +1846,38 @@ def catalog_page():
         page = max(1, int(request.args.get("page", 1)))
     except ValueError:
         page = 1
+    # the filters other than the search words, kept apart so the fallback search below can reuse them
+    fsql, fparams = "", []
+    if cat in CATEGORIES:
+        fsql += " AND category=?"
+        fparams.append(cat)
+    if price in CATALOG_PRICE_BANDS:
+        lo, hi = CATALOG_PRICE_BANDS[price]
+        fsql += " AND price_nis >= ?"
+        fparams.append(lo)
+        if hi is not None:
+            fsql += " AND price_nis < ?"
+            fparams.append(hi)
+    else:
+        price = ""
+    if kind in ("product", "idea"):
+        fsql += " AND kind=?"
+        fparams.append(kind)
+    else:
+        kind = ""
+    if tier in ob_db.TIERS:
+        fsql += " AND tier=?"
+        fparams.append(tier)
+    else:
+        tier = ""
     sql = "SELECT * FROM catalog_items WHERE active=1"
     params = []
-    if cat in CATEGORIES:
-        sql += " AND category=?"
-        params.append(cat)
     if q:
         clause, qparams = ob_search.search_clause(q)
         sql += clause
         params += qparams
-    if price in CATALOG_PRICE_BANDS:
-        lo, hi = CATALOG_PRICE_BANDS[price]
-        sql += " AND price_nis >= ?"
-        params.append(lo)
-        if hi is not None:
-            sql += " AND price_nis < ?"
-            params.append(hi)
-    else:
-        price = ""
-    if kind in ("product", "idea"):
-        sql += " AND kind=?"
-        params.append(kind)
-    else:
-        kind = ""
-    if tier in ob_db.TIERS:
-        sql += " AND tier=?"
-        params.append(tier)
-    else:
-        tier = ""
+    sql += fsql
+    params += fparams
     order = CATALOG_SORTS.get(sort)
     if order is None:
         sort, order = "", CATALOG_SORTS[""]
@@ -1884,6 +1888,16 @@ def catalog_page():
     rank, rank_params = ob_search.rank_expr(q) if q and not sort else ("", [])
     items = db.execute(sql + f" ORDER BY {rank + ', ' if rank else ''}{order} LIMIT ? OFFSET ?",
                        params + rank_params + [CATALOG_PAGE_SIZE, (page - 1) * CATALOG_PAGE_SIZE]).fetchall()
+    # few word matches: add the paste-list matcher's results, which also know Hebrew prefixes ("והפלטה"),
+    # sizes ("sheets 160x200") and transliterations ("meicham"); the other filters still apply
+    if q and total < 3 and page == 1:
+        pool = db.execute("SELECT * FROM catalog_items WHERE active=1" + fsql, fparams).fetchall()
+        by_id = {r["id"]: r for r in pool}
+        seen = {it["id"] for it in items}
+        extra = [by_id[i] for i in ob_match.ranked(q, pool, limit=CATALOG_PAGE_SIZE) if i not in seen]
+        if extra:
+            items = list(items) + extra[:CATALOG_PAGE_SIZE - len(items)]
+            total, pages = len(items), 1
     have = set()
     reg = user_registry()
     if reg:
@@ -4136,6 +4150,11 @@ def items_manage():
         sql += clause
         params += qparams
     catalog = db.execute(sql + " ORDER BY category, sort", params).fetchall()
+    if q and len(catalog) < 3:   # same fallback as the public catalog search
+        pool = db.execute("SELECT * FROM catalog_items WHERE active=1" + (" AND category=?" if cat in CATEGORIES else ""),
+                          [cat] if cat in CATEGORIES else []).fetchall()
+        by_id, seen = {r["id"]: r for r in pool}, {c["id"] for c in catalog}
+        catalog = list(catalog) + [by_id[i] for i in ob_match.ranked(q, pool, limit=24) if i not in seen]
     mine = db.execute(
         "SELECT * FROM registry_items WHERE registry_id=? AND archived=0"
         " ORDER BY priority DESC, category, id", (reg["id"],)).fetchall()

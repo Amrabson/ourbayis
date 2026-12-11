@@ -270,3 +270,12 @@ def test_real_catalog_picks_the_product_not_its_accessory(app_module):
     assert best("והפלטה").startswith("Shabbos hot plate")         # not the platta cover
     assert best("dishes").startswith("Dinnerware")                # not a dish drainer or a dishwasher
     assert best("high chair").startswith("High chair — IKEA SANDKATT")   # the standard tier
+
+
+def test_catalog_search_falls_back_to_the_matcher(client):
+    def cards(q):
+        return len(re.findall(r'class="gift-img', client.get("/catalog?q=" + q).get_data(as_text=True)))
+    assert cards("והפלטה") >= 3          # Hebrew prefixes: the word search found nothing
+    assert cards("sheets 160x200") >= 3  # a size after the word
+    assert cards("meicham") >= 3         # a transliteration the word search knew only once
+    assert cards("xylophone") == 0       # nothing invented
