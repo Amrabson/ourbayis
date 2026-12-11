@@ -3706,3 +3706,7 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 }
 .hx-tool-alt { margin: 8px 0 0; font-size: .95rem; }
 .guide-sec-cta { margin: 14px 0 0; }
+
+/* guest reminder block on the registry page */
+.remind-block .remind-h { font-size: 1.1rem; margin: 0; }
+.remind-block .hint { margin: 0; }

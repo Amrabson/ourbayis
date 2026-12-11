@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ t('remind_off_title') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+<div class="home sheet-page">
+  <div class="sec-inner sheet-grid sheet-solo">
+    <div class="sheet">
+      <p class="kicker">{{ t('remind_title') }}</p>
+      {% if found %}
+      <h1 class="sheet-title">{{ t('remind_off_h') }}</h1>
+      <p>{{ t('remind_off_body') }}</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-primary" type="submit">{{ t('remind_off_btn') }}</button>
+      </form>
+      {% else %}
+      <h1 class="sheet-title">{{ t('remind_off_none_h') }}</h1>
+      <p>{{ t('remind_off_none') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

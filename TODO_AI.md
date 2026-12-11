@@ -1,5 +1,9 @@
 # TODO
 
+## Guest reminder (2026-12-11)
+- [ ] After deploy, Reload (the app applies migration 46 on start); the existing `daily` task now also runs `remind-guests`.
+- [ ] Optional: a cancel link inside the reminder would need the row kept until after the date; the spec deletes it at send time.
+
 ## New home checklist (2026-12-11)
 - [ ] Look at the printed A4 layout in a real browser (two columns, ~2 pages) and tune `@media print` at the end of style.css.
 - [ ] Watch /checklist in Search Console; add lines to `ob_checklist.LINES` for types people ask about.

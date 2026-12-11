@@ -28,7 +28,8 @@ Everything below is the long explanation; this is the order to do it in.
 5. **Domain records.** The Web tab shows a CNAME (e.g. `webapp-XXXX.pythonanywhere.com`): add it at the registrar for
    `www`, and forward the bare domain to `www`. When the certificate is issued, turn on **Force HTTPS**.
 6. **Tasks tab.** One daily task: `/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py daily`
-   (expires old reservations, sends reminders, weekly summaries and the mail queue, refreshes exchange rates, backs up).
+   (expires old reservations, sends reminders - including the guests' "remind me before the simcha" emails - weekly
+   summaries and the mail queue, refreshes exchange rates, backs up).
    A second, weekly if the plan allows: `... manage.py check-prices --apply`.
 7. **Before telling anyone:** read `/terms` and `/privacy` (then set `TERMS_REVIEWED = True` in i18n.py and redeploy),
    log in at `/admin/login`, make a test registry, reserve a gift from another browser, and check the emails arrive.
@@ -169,6 +170,11 @@ work from anywhere (manage.py finds the database and `instance/ob.env` next to i
 # daily, after expire-claims: one bilingual nudge to guests who reserved 5+ days ago with an
 # email and haven't reported; never sends twice (claims.reminded_at). Needs SMTP to actually go out.
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-claims
+
+# daily, part of `daily` (migration 46): the one email each guest asked for on a registry page ("Remind me before
+# the simcha"), sent on its day, then the row is deleted; rows for closed/draft/past registries are deleted unsent.
+# Needs OB_BASE_URL (refuses without it) and SMTP. No new task: the existing `daily` task runs it after remind-claims.
+/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-guests
 
 # daily (any hour): the couples' weekly summary — each person gets at most one a week, only when
 # something is new or waiting; needs OB_BASE_URL in instance/ob.env (refuses without it) and SMTP

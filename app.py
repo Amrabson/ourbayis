@@ -718,6 +718,32 @@ def is_spam():
     return bool(request.form.get("website"))
 
 
+def _today():
+    """Today's date; one place so tests can pin it (guest reminders count in days)."""
+    return date.today()
+
+
+REMIND_MIN_DAYS = 3   # a registry whose simcha is closer than this offers no reminder
+
+
+def _event_day(iso):
+    """The registry's event_date as a date, or None."""
+    try:
+        return date.fromisoformat((iso or "")[:10])
+    except ValueError:
+        return None
+
+
+def reminder_send_on(event, today):
+    """The day a guest's "remind me" email goes out: a week before the simcha, two days before when it is
+    less than 9 days away, never earlier than tomorrow. None when the event is under REMIND_MIN_DAYS away."""
+    days = (event - today).days
+    if days < REMIND_MIN_DAYS:
+        return None
+    send = event - timedelta(days=2 if days < 9 else 7)
+    return max(send, today + timedelta(days=1))
+
+
 def _remember_claim_token(form_key, token):
     """After a successful reservation/cash-gift, remember form_key -> raw
     token in the session (capped at 10) so a retried/double-click POST with
@@ -3009,7 +3035,19 @@ def registry(slug):
                 (int(request.args["bought"]), reg["id"])).fetchone()
         except ValueError:
             pass
-    return render_template("registry.html", reg=reg, items=items, claimed=claimed,
+    remind = None   # "remind me before the simcha": only an open, non-draft registry with a date 3+ days away
+    if reg["visibility"] != "draft" and not reg["closed_at"]:
+        today, ev = _today(), _event_day(reg["event_date"])
+        send_on = reminder_send_on(ev, today) if ev else None
+        if send_on:
+            remind = dict(event=ev.isoformat(), soon=(ev - today).days < 9, set_for=None)
+            tok = (session.get("remind_tokens") or {}).get(slug)
+            if tok:   # this browser already set one: say when, and offer the cancel link
+                mine = db.execute("SELECT send_on FROM guest_reminders WHERE registry_id=? AND token_hash=?",
+                                  (reg["id"], ob_security.hash_token(tok))).fetchone()
+                if mine:
+                    remind.update(set_for=mine["send_on"], token=tok)
+    return render_template("registry.html", reg=reg, items=items, claimed=claimed, remind=remind,
                            breakdown=breakdown, is_sample=False,
                            total=total, done=done, bought_item=bought_item,
                            pay_links=reg_pay_links(reg), days_to_go=days_to_go, after_days=after_days,
@@ -3018,6 +3056,113 @@ def registry(slug):
                            bracha_sent=request.args.get("bracha") == "sent",
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
                            noindex=(reg["visibility"] != "public"))
+
+
+@app.route("/r/<slug>/remind", methods=["POST"])
+def remind_guest(slug):
+    """"Remind me before the simcha": stores one row (email, language, send date, hash of a cancel token) that
+    `manage.py remind-guests` turns into ONE email and deletes. The same address twice keeps one row and shows the
+    same message, so the form never tells anyone whether an address was already there."""
+    if rate_limited("remind", limit=10, per=600):
+        abort(429)
+    db = get_db()
+    reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
+    if not reg or reg["visibility"] == "draft":
+        abort(404)
+    if ob_security.rate_limited(db, "remind_reg", str(reg["id"]), 40, 3600):
+        abort(429)
+    back = redirect(url_for("registry", slug=slug, _anchor="remind"))
+    if is_spam():
+        return back
+    lang = current_lang()
+    ev = _event_day(reg["event_date"])
+    send_on = reminder_send_on(ev, _today()) if ev and not reg["closed_at"] else None
+    if not send_on:
+        flash(_t("remind_unavailable", lang), "err")
+        return back
+    email = (request.form.get("email") or "").strip().lower()[:200]
+    if not ob_security.valid_email(email):
+        flash(_t("remind_bad_email", lang), "err")
+        return back
+    token = ob_security.new_token()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT send_on FROM guest_reminders WHERE registry_id=? AND email=?",
+                         (reg["id"], email)).fetchone()
+        if row:
+            shown, token = row["send_on"], None
+        else:
+            db.execute("INSERT INTO guest_reminders (registry_id, email, lang, send_on, token_hash)"
+                       " VALUES (?,?,?,?,?)",
+                       (reg["id"], email, lang if lang in ("en", "he") else "en", send_on.isoformat(),
+                        ob_security.hash_token(token)))
+            shown = send_on.isoformat()
+    if token:   # the raw cancel token lives only in this guest's session; the database keeps its hash
+        tokens = session.get("remind_tokens") or {}
+        tokens[slug] = token
+        if len(tokens) > 10:
+            for k in list(tokens)[:len(tokens) - 10]:
+                del tokens[k]
+        session["remind_tokens"] = tokens
+    flash(tf("remind_done", lang, date=format_date(shown, lang)), "ok")
+    return back
+
+
+@app.route("/reminders/<token>/off", methods=["GET", "POST"])
+def reminder_off(token):
+    """Cancel a reminder. GET only shows a button (mail scanners and prefetching open links); the POST
+    (CSRF-checked) deletes the row."""
+    db = get_db()
+    row = db.execute("SELECT g.id, r.slug FROM guest_reminders g JOIN registries r ON r.id = g.registry_id"
+                     " WHERE g.token_hash=?", (ob_security.hash_token(token),)).fetchone()
+    if request.method == "POST" and row:
+        with ob_db.write_txn(db):
+            db.execute("DELETE FROM guest_reminders WHERE id=?", (row["id"],))
+        flash(_t("remind_off_done", current_lang()), "ok")
+        return redirect(url_for("registry", slug=row["slug"]))
+    return render_template("reminder_off.html", found=bool(row))
+
+
+REMIND_SEND_LIMIT = 500   # per run, so a backlog never floods the outbox
+
+
+def send_guest_reminders(db, today=None):
+    """Queue the one "remind me" email for every reminder due today or earlier, then delete the row. A row whose
+    registry is a draft, closed, or past its date is deleted without sending. Needs a request context (ext_url).
+    Returns (sent, dropped)."""
+    today = today or _today()
+    rows = db.execute(
+        "SELECT g.id AS gid, g.email, g.lang AS glang, r.id AS rid, r.slug, r.couple_names, r.couple_names_he,"
+        " r.event_type, r.event_date, r.visibility, r.closed_at FROM guest_reminders g"
+        " JOIN registries r ON r.id = g.registry_id WHERE g.send_on <= ? ORDER BY g.send_on, g.id LIMIT ?",
+        (today.isoformat(), REMIND_SEND_LIMIT)).fetchall()
+    sent = dropped = 0
+    for r in rows:
+        ev = _event_day(r["event_date"])
+        if r["visibility"] == "draft" or r["closed_at"] or not ev or ev < today:
+            with ob_db.write_txn(db):
+                db.execute("DELETE FROM guest_reminders WHERE id=?", (r["gid"],))
+            dropped += 1
+            continue
+        lang = r["glang"] if r["glang"] in ("en", "he") else "en"
+        couple = pick(r, "couple_names", lang) or _t("the_couple", lang)
+        word = _t({"wedding": "remind_ev_wedding", "bar": "remind_ev_bar"}.get(r["event_type"], "remind_ev_other"), lang)
+        date_txt = format_date(ev.isoformat(), lang)
+        heb = ob_hebcal.format_hebrew(ev, lang)
+        bd = item_claim_breakdown(r["rid"])
+        left = sum(gift_status(i, bd)["left"] for i in db.execute(
+            "SELECT * FROM registry_items WHERE registry_id=? AND archived=0", (r["rid"],)))
+        link = ext_url("registry", slug=r["slug"], **({"lang": "he"} if lang == "he" else {}))
+        subject = _t("remind_mail_subj", lang).format(couple=couple, event=word, date=date_txt)
+        body = _t("remind_mail_body", lang).format(
+            couple=couple, event=word, date=date_txt + (f" ({heb})" if heb else ""),
+            open=(t_count("remind_open", left, lang).format(n=left) if left else _t("remind_open_none", lang)),
+            link=link)
+        html = mail_html(lang, body, button=(_t("mail_btn_registry", lang), link), typed=(couple,))
+        with ob_db.write_txn(db):   # delete and queue together: nothing is kept, and it never goes out twice
+            db.execute("DELETE FROM guest_reminders WHERE id=?", (r["gid"],))
+            ob_mail.enqueue(db, r["email"], subject, body, html=html)
+        sent += 1
+    return sent, dropped
 
 
 @app.route("/r/<slug>/claim/<int:item_id>", methods=["POST"])
@@ -3661,8 +3806,10 @@ def dashboard():
             to_thank = (sum(1 for gft in gifts if gft["status"] in ("reported", "received") and not gft["thanked"])
                         + get_db().execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0",
                                            (reg["id"],)).fetchone()[0])
+    remind_count = get_db().execute("SELECT COUNT(*) FROM guest_reminders WHERE registry_id=?",
+                                    (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
-                           after_days=after_days, to_thank=to_thank,
+                           after_days=after_days, to_thank=to_thank, remind_count=remind_count,
                            checklist=checklist, queues=queues, room_fills=room_fills,
                            has_bank=bool(reg_bank(reg)) if reg else False,
                            helping_owner=(_people(reg)[0] if reg and not is_reg_owner(reg) else None),

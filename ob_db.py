@@ -1002,6 +1002,25 @@ def _m045_link_checks(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_link_checks_status ON link_checks(status)")
 
 
+def _m046_guest_reminders(db):
+    """"Remind me before the simcha" (2026-12-11): a guest leaves an email on a registry page and gets ONE email
+    before the event. `send_on` is an ISO date; `token_hash` is the sha256 of the random cancel token (the raw token
+    only lives in the guest's own session). Rows are deleted as soon as the email is queued or cancelled."""
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS guest_reminders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      registry_id INTEGER NOT NULL REFERENCES registries(id) ON DELETE CASCADE,
+      email TEXT NOT NULL,
+      lang TEXT NOT NULL DEFAULT 'en',
+      send_on TEXT NOT NULL,
+      token_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (registry_id, email)
+    )""")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_guest_reminders_send_on ON guest_reminders(send_on)")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_guest_reminders_token ON guest_reminders(token_hash)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1048,6 +1067,7 @@ MIGRATIONS = [
     _m043_members_many_registries,
     _m044_registry_indexes,
     _m045_link_checks,
+    _m046_guest_reminders,
 ]
 
 

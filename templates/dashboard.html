@@ -108,6 +108,9 @@
       </form>
     </div>
     {% endif %}
+    {% if remind_count %}
+    <p class="notice-panel">{{ tf('dash_remind', n=remind_count) }}</p>
+    {% endif %}
     {% if stats['all_taken'] %}
     <p class="notice-panel">{{ t('dash_all_taken') }} <a href="{{ url_for('items_manage', _anchor='add-more') }}">{{ t('items_add_more') }} {{ arrow }}</a></p>
     {% endif %}

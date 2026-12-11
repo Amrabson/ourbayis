@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-11, guest "Remind me before the simcha"
+- Registry page (`/r/<slug>`, not `/sample`, not draft or closed, only with an `event_date` 3+ days away): a small block
+  (`#remind`, `.notice-panel`) with one labelled email field, a honeypot and a note. POST `/r/<slug>/remind`
+  (`remind_guest`, CSRF, rate limits 10 per 10 min per IP and 40 per hour per registry, honeypot) validates with
+  `ob_security.valid_email` and stores one row in `guest_reminders` (migration 46: registry_id CASCADE, email, lang,
+  `send_on`, `token_hash`, UNIQUE(registry_id, email)). `send_on` = event - 7 days, event - 2 days when under 9 days away,
+  never before tomorrow (`reminder_send_on`). The same address twice keeps one row and flashes the same message. No email
+  ever appears in a URL; the raw cancel token is kept only in the guest's session (a "set for {date} - cancel" line shows
+  in that browser), the database holds its hash.
+- `manage.py remind-guests` (also in `daily`, right after `remind-claims`; refuses without `OB_BASE_URL`) ->
+  `app.send_guest_reminders`: for each row due today or earlier it queues one email in the guest's language (designed HTML via
+  `mail_html`; date + Hebrew date, "{n} gifts are still open", the registry button, "this is the only reminder") and deletes
+  the row in the same transaction. Rows of closed, draft or past registries are deleted unsent.
+- `/reminders/<token>/off` (`reminder_off`, template `reminder_off.html`): GET only shows a button (scanners/prefetch change
+  nothing), POST (CSRF) deletes the row; an unknown or used token says there is nothing to cancel.
+- Dashboard: "{n} guests asked to be reminded before the simcha" (count only). Privacy page: new "Reminder emails" section.
+- `app._today()` is the single date source for this feature (tests pin it). Tests: tests/test_guest_reminder.py.
+- Changed from the spec: the spec's cancel link in the reminder email could not work (the row is deleted when the email is
+  queued, and no second email is allowed), so cancelling is offered on the page right after signing up; the form note says so.
+
 ## 2026-12-11, search falls back to the list matcher
 - When the catalog's word search (`ob_search`) finds fewer than 3 products, `/catalog` and the couple's add-gifts list
   append `ob_match.ranked()` results (same scoring and tie-breaks as paste-your-list, the other filters still apply):

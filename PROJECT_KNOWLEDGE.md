@@ -513,6 +513,12 @@ messages, delivery note, lead notes) is either `dir="auto"` (whole block, quotes
 
 ## Batch 2026-09-22
 - `manage.py remind-claims` (daily, after `expire-claims`): see CHANGELOG; `claims.reminded_at`.
+- Guest reminder (2026-12-11, migration 46 `guest_reminders`): registry page block "Remind me before the simcha" (only open,
+  non-draft registries with a date 3+ days away) -> POST `/r/<slug>/remind` (`remind_guest`; stores email+lang+`send_on`+
+  sha256 of a cancel token; the raw token lives only in the guest's session) -> `manage.py remind-guests` (inside `daily`, after
+  `remind-claims`; `app.send_guest_reminders`) queues ONE email and deletes the row (closed/draft/past rows deleted unsent).
+  Cancel: `/reminders/<token>/off` (GET = button only, POST deletes). Dashboard shows a count only. `app._today()` is the date
+  helper tests pin. Spec: SPEC_GUEST_REMINDER.md.
 - `count_page_views` after_request → `funnel_events` rows named `view:<endpoint>` for
   `PUBLIC_VIEW_ENDPOINTS`; `g.registry_owner_uid` is set by the registry route so owner self-views are skipped.
   `is_bot()` (User-Agent regex; empty UA counts as a bot) makes `track()` and the `/go/` click

@@ -4,7 +4,7 @@
 setup-server   -- first run on the server: asks for the domain + Gmail details and writes
                   instance/ob.env (random secret key included); safe to run again
 daily          -- every daily job in one go (one scheduled task): expire-claims, remind-claims,
-                  weekly-summary, send-mail, fetch-rates, backup; keeps going past a failure
+                  remind-guests, weekly-summary, send-mail, fetch-rates, backup; keeps going past a failure
 create-admin   -- interactively (or via OB_ADMIN_PASSWORD) create an admin user
 backup         -- online backup of the live DB with an integrity check
 send-mail      -- flush the mail outbox (run this on a schedule if SMTP is set)
@@ -202,6 +202,7 @@ def cmd_daily(args):
     Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it."""
     jobs = [("expire-claims", cmd_expire_claims, {}),
             ("remind-claims", cmd_remind_claims, {"dry_run": False}),
+            ("remind-guests", cmd_remind_guests, {}),
             ("weekly-summary", cmd_weekly_summary, {}),
             ("send-mail", cmd_send_mail, {"limit": 200}),
             ("fetch-rates", cmd_fetch_rates, {}),
@@ -330,6 +331,22 @@ def cmd_remind_claims(args):
             ob_mail.enqueue(db, r["guest_email"], subject, body, html=html)
         sent += 1
     print(f"Queued {sent} reminder(s).")
+    return 0
+
+
+def cmd_remind_guests(args):
+    """Queue the one "remind me before the simcha" email for each guest whose date has come (app.send_guest_reminders)
+    and delete the row; rows for closed, draft or past registries are deleted unsent. Safe to run daily."""
+    base = os.environ.get("OB_BASE_URL", "").rstrip("/")
+    if not base:
+        print("OB_BASE_URL is not set (instance/ob.env) — not queuing reminders with broken links.")
+        return 1
+    import app as A
+    with A.app.test_request_context("/", base_url=base):
+        db = _open()
+        A.g.db = db
+        sent, dropped = A.send_guest_reminders(db)
+    print(f"Queued {sent} guest reminder(s); dropped {dropped} for closed or past registries.")
     return 0
 
 
@@ -715,6 +732,10 @@ def main():
                         help="queue one nudge per stale reservation that has a guest email")
     sp.add_argument("--dry-run", action="store_true")
     sp.set_defaults(fn=cmd_remind_claims)
+
+    sp = sub.add_parser("remind-guests",
+                        help="queue the one 'remind me before the simcha' email per due guest request (schedule daily)")
+    sp.set_defaults(fn=cmd_remind_guests)
 
     sp = sub.add_parser("weekly-summary", help="queue the couples' weekly summary email (schedule daily)")
     sp.set_defaults(fn=cmd_weekly_summary)
