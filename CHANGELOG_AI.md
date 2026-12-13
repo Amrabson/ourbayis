@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-13, catalog quality pass
+- Pictures added from the stores' own pages for 7 items that had none (4 Bug, Culinartica Dutch oven, Kdusha tallis,
+  Cookshop corkscrew).
+- 9 of the 11 price "estimates" now verified in shekels at Israeli stores (they were Judaica WebStore items priced in
+  dollars, or Fox Home items with no link): bathrobe (Fox Home Bianca, one robe per person, ₪250), table runner (Fox
+  Home Bloom), tzedakah box (Kdusha), platta cover, salt cellar, tallis bag, honey dish, matzah/afikomen covers and
+  mayim achronim (Judaica Gifts; notes say the store states a ₪200 minimum order and a delivery charge, and that its
+  web stock may be out of date, so availability is "unknown"). Some names corrected to what the store sells.
+- `placemats-napkins-set` retired (`active: false`): the only matching product is the Fox Home Elena napkin set already
+  in the catalog. Still an estimate: the Yair Emanuel kiddush fountain (no comparable shekel listing found).
+
 ## 2026-12-13 (owner request: the whole Shana Rishonah setup service removed)
 Removed (the `shana_requests` and `bundles` tables, their migrations and the `seed_catalog.json` bundles stay untouched; no migration added, no data dropped):
 - Public: `/shana-rishonah` (page, lead form, `/shana-rishonah/list/remove`), `templates/shana.html`, the bundle-picker JS in `static/app.js`, the matching CSS in `static/style.css` (bundles, packages/tickets, arrivals board, terms panel, dashboard offer, setup-pk), nav and footer links, the contact topic "Shana Rishonah setup", the guide CTA `_CTAS["shana"]` (the sizes-plugs-delivery guide now ends with the checklist CTA) and the sentence about the service in the building-your-registry guide, the FAQ answer "Is Shana Rishonah part of the registry?" (the chip-in FAQ is now question 6), and the audience wording "shana-rishonah arrivals" on /advertise.
