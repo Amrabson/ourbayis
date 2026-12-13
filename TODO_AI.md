@@ -1,5 +1,13 @@
 # TODO
 
+## Concierge delivery (2026-12-13)
+- [ ] Owner: for the stores where the delivery charge is only an estimate (ACE, Cookshop, Lastprice, Pomeranz Books,
+      Home Center, Judaica Gifts, Hakol LaBait, Culinartica, Classica Asher, Avi Sofer, Lev HaBayit, Moonled, Machsanei
+      Chashmal, and Kdusha / Baby Star / Motsesim below their free threshold), place a test basket, note the delivery
+      charge at checkout, and fill the real rule into `RULES` in `ob_delivery.py`. Also confirm KSP (35, read from a
+      policy PDF; third-party pages say about 28-30) and the large-item charges (Shilav 200-850, stairs/crane extras).
+- [ ] After deploy, Reload (migration 47 is applied on start). Optional: `OB_DELIVERY_ESTIMATE_SMALL/LARGE` in instance/ob.env.
+
 ## Guest reminder (2026-12-11)
 - [ ] After deploy, Reload (the app applies migration 46 on start); the existing `daily` task now also runs `remind-guests`.
 - [ ] Optional: a cancel link inside the reminder would need the row kept until after the date; the spec deletes it at send time.

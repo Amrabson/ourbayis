@@ -38,6 +38,7 @@ import i18n as i18n_mod
 import ob_affiliate
 import ob_checklist
 import ob_db
+import ob_delivery
 import ob_hebcal
 import ob_linkcheck
 import ob_linkinfo
@@ -2373,12 +2374,34 @@ def _concierge_item_row(db, row):
     return db.execute("SELECT * FROM catalog_items WHERE id=?", (row["catalog_id"],)).fetchone()
 
 
-def _concierge_amounts_text(row, lang, key_approx="conc_mail_approx"):
-    """(price, fee, total, approx) strings for the emails: shekel figures plus ' (about $59 in USD)'."""
-    total = (row["item_price_nis"] or 0) + (row["fee_nis"] or 0)
+def _concierge_total(row):
+    """Item price + the store's delivery charge + the service fee, in whole shekels."""
+    return (row["item_price_nis"] or 0) + (row["delivery_nis"] or 0) + (row["fee_nis"] or 0)
+
+
+def _concierge_amounts_text(row, lang, store="", key_approx="conc_mail_approx"):
+    """The single place the quote figures become text, for the emails, the copy-ready quote, the thanks page and
+    the admin detail: a dict of price, delivery ('₪35' / 'free' / 'about ₪40 (estimate)'), fee, total, approx
+    (' (about $59 in USD)') and extra (notes that follow the sum: delivery still an estimate, import charges)."""
+    total = _concierge_total(row)
     est = _concierge_estimate(total, row["currency"], lang)
     approx = _t(key_approx, lang).format(amount=est, cur=row["currency"]) if est else ""
-    return _concierge_money(row["item_price_nis"]), _concierge_money(row["fee_nis"]), _concierge_money(total), approx
+    d = row["delivery_nis"] or 0
+    exact = bool(row["delivery_exact"])
+    if exact and not d:
+        delivery = _t("conc_deliv_free", lang)
+    elif exact:
+        delivery = "₪" + _concierge_money(d)
+    else:
+        delivery = tf("conc_deliv_est_amt", lang, n=_concierge_money(d))
+    notes = []
+    if not exact:
+        notes.append(_t("conc_deliv_hint", lang))
+    if ob_delivery.is_foreign(store):
+        notes.append(_t("conc_deliv_foreign", lang))
+    return dict(price=_concierge_money(row["item_price_nis"]), delivery=delivery, fee=_concierge_money(row["fee_nis"]),
+                total=_concierge_money(total), approx=approx, extra="".join("\n\n" + n for n in notes),
+                delivery_free=exact and not d, delivery_exact=exact)
 
 
 def _concierge_where(db, row, lang):
@@ -2398,9 +2421,9 @@ def _concierge_quote(db, row):
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
     cat = _concierge_item_row(db, row)
     item = (pick(cat, "name", lang) if cat else "") or "?"
-    price, fee, total, approx = _concierge_amounts_text(row, lang)
-    kw = dict(name=row["guest_name"], item=item, price=price, fee=fee, total=total, approx=approx,
-              pay_link="[PAYMENT LINK]")
+    am = _concierge_amounts_text(row, lang, (cat["store"] if cat else "") or "")
+    kw = dict(name=row["guest_name"], item=item, price=am["price"], delivery=am["delivery"], fee=am["fee"],
+              total=am["total"], approx=am["approx"], extra=am["extra"], pay_link="[PAYMENT LINK]")
     return dict(subject=tf("conc_quote_subj", lang, **kw), body=tf("conc_quote_body", lang, **kw))
 
 
@@ -2408,21 +2431,23 @@ def _concierge_mails(db, row_id, item, reg):
     """The guest's confirmation (their language) and the owner's notification (English) for a new request."""
     row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (row_id,)).fetchone()
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
-    price, fee, total, approx = _concierge_amounts_text(row, lang)
+    am = _concierge_amounts_text(row, lang, item["store"])
     store = (item["store"] or "").strip() or _t("the_store", lang)
     body = tf("conc_mail_guest_body", lang, name=row["guest_name"], item=pick(item, "name", lang), store=store,
-              where=_concierge_where(db, row, lang), price=price, fee=fee, total=total, approx=approx,
+              where=_concierge_where(db, row, lang), price=am["price"], delivery=am["delivery"], fee=am["fee"],
+              total=am["total"], approx=am["approx"], extra=am["extra"],
               promise=_t("conc_promise", lang), nocard=_t("conc_nocard", lang))
     send_mail(row["guest_email"], tf("conc_mail_guest_subj", lang, item=pick(item, "name", lang)), body,
               html=mail_html(lang, body, item=item))
     # the owner reads English
-    p_en, f_en, t_en, a_en = _concierge_amounts_text(row, "en")
+    en = _concierge_amounts_text(row, "en", item["store"])
     admin_url = ext_url("admin_concierge_detail", req_id=row_id)
     where = ("Registry: %s (delivery note on the admin page)" % (reg["couple_names"] or reg["slug"]) if reg else
              "Deliver to: %s, %s %s, %s, phone %s" % (row["recipient_name"], row["street"], row["apt"], row["city"],
                                                        row["recipient_phone"] or "-"))
     text = (f"Item: {item['name']} ({item['store'] or 'store'}), {ext_url('catalog_item', slug=catalog_slug(item))}\n"
-            f"Item price ₪{p_en} + fee ₪{f_en} = ₪{t_en}{a_en}\n"
+            f"Item price ₪{en['price']} + delivery {en['delivery']} + fee ₪{en['fee']} = ₪{en['total']}{en['approx']}"
+            f"{en['extra']}\n"
             f"Guest: {row['guest_name']} <{row['guest_email']}>, phone {row['guest_phone'] or '-'},"
             f" country {row['guest_country'] or '-'}, pays in {row['currency']}, language {row['lang']}\n"
             f"{where}\nNote: {row['note'] or '-'}\n\nAdmin: {admin_url}")
@@ -2449,6 +2474,7 @@ def concierge_form(slug):
     occ = _send_occ(src.get("occasion") if posting else src.get("for"))
     price = int(item["price_nis"])
     fee = concierge_fee(price)
+    deliv, deliv_exact = ob_delivery.delivery_quote(item["store"], price, item)  # never from the form
     currencies = _concierge_currencies()
     form = {}
     if posting:
@@ -2480,10 +2506,11 @@ def concierge_form(slug):
                                                              days=CONCIERGE_HOLD_DAYS)
                     ins = db.execute(
                         "INSERT INTO concierge_requests (status, catalog_id, registry_id, claim_id, occasion,"
-                        " item_price_nis, fee_nis, guest_name, guest_email, guest_phone, guest_country,"
-                        " recipient_name, street, apt, city, recipient_phone, note, currency, lang)"
-                        " VALUES ('new',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (item["id"], reg["id"] if reg else None, claim_id, occ, price, fee,
+                        " item_price_nis, fee_nis, delivery_nis, delivery_exact, guest_name, guest_email, guest_phone,"
+                        " guest_country, recipient_name, street, apt, city, recipient_phone, note, currency, lang)"
+                        " VALUES ('new',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (item["id"], reg["id"] if reg else None, claim_id, occ, price, fee, deliv,
+                         1 if deliv_exact else 0,
                          form["guest_name"], form["guest_email"], form["guest_phone"], form["guest_country"],
                          "" if reg else form["recipient_name"], "" if reg else form["street"],
                          "" if reg else form["apt"], "" if reg else form["city"],
@@ -2501,12 +2528,13 @@ def concierge_form(slug):
                 return redirect(url_for("concierge_thanks"))
     else:
         track("view:concierge_page")
-    total = price + fee
+    total = price + deliv + fee
     note0 = form.get("note") if posting else (_t("send_note_" + occ, lang) if occ != "any" else "")
     cur0 = form.get("currency") or _concierge_default_currency()
     ests = {c: _concierge_estimate(total, c, lang) for c in currencies}
     return render_template("concierge.html", item=item, slug=catalog_slug(item), occ=occ, reg=reg, ritem=ritem,
-                           price=price, fee=fee, total=total, currencies=currencies, cur0=cur0, ests=ests,
+                           price=price, fee=fee, total=total, deliv=deliv, deliv_exact=deliv_exact,
+                           foreign=ob_delivery.is_foreign(item["store"]), currencies=currencies, cur0=cur0, ests=ests,
                            form=form, note0=note0, meta_desc=tf("conc_meta", lang, name=pick(item, "name", lang),
                                                                   store=(item["store"] or "").strip() or _t("the_store", lang))[:200])
 
@@ -2523,7 +2551,8 @@ def concierge_thanks():
         return redirect(url_for("catalog_page"))
     item = _concierge_item_row(db, row)
     return render_template("concierge_thanks.html", row=row, item=item, slug=catalog_slug(item) if item else "",
-                           total=(row["item_price_nis"] or 0) + (row["fee_nis"] or 0))
+                           total=_concierge_total(row), foreign=ob_delivery.is_foreign(item["store"] if item else ""),
+                           am=_concierge_amounts_text(row, current_lang(), (item["store"] if item else "") or ""))
 
 
 # ---- admin
@@ -2560,7 +2589,9 @@ def admin_concierge_detail(req_id):
     item = _concierge_item_row(db, row)
     return render_template("admin_concierge_detail.html", row=row, reg=reg, claim=claim, item=item,
                            slug=catalog_slug(item) if item else "", statuses=CONCIERGE_STATUSES,
-                           closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row))
+                           closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row),
+                           am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
+                           total=_concierge_total(row))
 
 
 @app.route("/admin/concierge/<int:req_id>/status", methods=["POST"])
@@ -2601,7 +2632,32 @@ def admin_concierge_save(req_id):
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
 
-app.jinja_env.globals.update(concierge_ok=concierge_ok, concierge_fee=concierge_fee, concierge_url=concierge_url,
+@app.route("/admin/concierge/<int:req_id>/delivery", methods=["POST"])
+@admin_required
+def admin_concierge_delivery(req_id):
+    """The operator's correction of the delivery charge once the store has said what it charges: recomputes the
+    total (it is always item + delivery + fee) and marks the amount as no longer an estimate."""
+    raw = (request.form.get("delivery_nis") or "").strip()
+    if not raw.isdigit() or len(raw) > 5:
+        flash("Enter the delivery charge as a whole number of shekels (0 for free).", "err")
+        return redirect(url_for("admin_concierge_detail", req_id=req_id))
+    db = get_db()
+    with ob_db.write_txn(db):
+        n = db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=1, updated_at=datetime('now')"
+                       " WHERE id=?", (int(raw), req_id)).rowcount
+    if not n:
+        abort(404)
+    flash("Delivery saved; the total and the quote are updated.", "ok")
+    return redirect(url_for("admin_concierge_detail", req_id=req_id))
+
+
+def concierge_delivery(item):
+    """(shekels, exact, free, foreign) for a catalog row, for the item page's box. Jinja global."""
+    nis, exact = ob_delivery.delivery_quote(item["store"], item["price_nis"], item)
+    return nis, exact, (exact and not nis), ob_delivery.is_foreign(item["store"])
+
+
+app.jinja_env.globals.update(concierge_ok=concierge_ok, concierge_delivery=concierge_delivery, concierge_fee=concierge_fee, concierge_url=concierge_url,
                              concierge_reg_url=concierge_reg_url)
 
 

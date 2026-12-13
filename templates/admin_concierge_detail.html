@@ -11,7 +11,7 @@
   <table class="admin-table">
     <tbody>
       <tr><th>Item</th><td>{% if item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}</td></tr>
-      <tr><th>Price at request</th><td>₪{{ '{:,}'.format(row['item_price_nis']) }} + fee ₪{{ '{:,}'.format(row['fee_nis']) }} = ₪{{ '{:,}'.format(row['item_price_nis'] + row['fee_nis']) }}</td></tr>
+      <tr><th>Price at request</th><td>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = ₪{{ am['total'] }}</td></tr>
       <tr><th>Guest</th><td dir="auto">{{ row['guest_name'] }} &lt;{{ row['guest_email'] }}&gt;</td></tr>
       <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}</td></tr>
       <tr><th>Country</th><td>{{ row['guest_country'] or '—' }}</td></tr>
@@ -28,6 +28,13 @@
       {% endif %}
     </tbody>
   </table>
+
+  <form method="post" action="{{ url_for('admin_concierge_delivery', req_id=row['id']) }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Delivery charge from the store (shekels, 0 for free){% if not row['delivery_exact'] %} <strong>(still an estimate)</strong>{% endif %}<input name="delivery_nis" type="number" min="0" max="99999" step="1" required value="{{ row['delivery_nis'] }}"></label>
+    <p class="hint">Saving recomputes the total and the quote email below, and marks the delivery as confirmed.</p>
+    <button class="btn btn-ghost btn-sm" type="submit">Save delivery</button>
+  </form>
 
   <h2 class="item-h">Move it along</h2>
   <div class="dash-actions">

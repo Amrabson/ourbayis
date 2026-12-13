@@ -997,6 +997,14 @@ def _m046_guest_reminders(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_guest_reminders_token ON guest_reminders(token_hash)")
 
 
+def _m047_concierge_delivery(db):
+    """The store's delivery charge in a concierge quote (2026-12-13, SPEC_CONCIERGE_DELIVERY.md). `delivery_exact`
+    is 0 while the amount is only an estimate (the operator corrects it on the admin page). Old rows: 0 / 1, so
+    their totals stay exactly as quoted."""
+    _add_column(db, "concierge_requests", "delivery_nis INTEGER NOT NULL DEFAULT 0")
+    _add_column(db, "concierge_requests", "delivery_exact INTEGER NOT NULL DEFAULT 1")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1044,6 +1052,7 @@ MIGRATIONS = [
     _m044_registry_indexes,
     _m045_link_checks,
     _m046_guest_reminders,
+    _m047_concierge_delivery,
 ]
 
 

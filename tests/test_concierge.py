@@ -140,8 +140,8 @@ def test_form_shows_fee_estimate_and_fee_formula(client, app_module):
     _catalog(price=400)  # 8% = 32 -> the 35 minimum
     _catalog(key="big", price=1000)  # 8% = 80
     page = _html(client, "/concierge/test-kettle")
-    assert "₪435" in page and "₪35" in page
-    assert "₪1,080" in _html(client, "/concierge/big")
+    assert "₪475" in page and "₪35" in page
+    assert "₪1,120" in _html(client, "/concierge/big")
     assert app_module.concierge_fee(400) == 35 and app_module.concierge_fee(1000) == 80
     assert re.search(r'data-est="\$\d+', page)  # the USD estimate is there
     assert 'name="street"' in page and 'name="consent"' in page
@@ -170,7 +170,7 @@ def test_post_stores_server_fee_and_sends_both_emails(client, app_module, monkey
     mails = {m["to_addr"]: m for m in _mails()}
     assert set(mails) == {"dan@example.com", OWNER}
     assert "Nothing is charged now" in mails["dan@example.com"]["body"]
-    assert "₪435" in mails["dan@example.com"]["body"]
+    assert "₪475" in mails["dan@example.com"]["body"]
     assert "/admin/concierge/%d" % row["id"] in mails[OWNER]["body"]
     thanks = client.get("/concierge/thanks")
     assert thanks.status_code == 200 and "Request received" in thanks.get_data(as_text=True)
@@ -294,7 +294,7 @@ def test_admin_list_status_changes_notes_and_quote(client, app_module):
     assert "Glass kettle" in lst and "dan@example.com" in lst
     assert "Glass kettle" not in admin.get("/admin/concierge?status=paid").get_data(as_text=True)
     detail = admin.get("/admin/concierge/1").get_data(as_text=True)
-    assert "[PAYMENT LINK]" in detail and "₪435" in detail and "Herzl 12" in detail
+    assert "[PAYMENT LINK]" in detail and "₪475" in detail and "Herzl 12" in detail
     tok = get_csrf(detail)
     for s in ("quoted", "paid", "ordered"):
         admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status=s))

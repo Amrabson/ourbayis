@@ -93,7 +93,8 @@
         {% if concierge_ok(item) %}
         <aside class="conc-box" id="conc-box" aria-labelledby="conc-box-h">
           <h2 id="conc-box-h">{{ t('conc_box_h') }}</h2>
-          <p>{{ tf('conc_box_b', fee=concierge_fee(item['price_nis']), store=item['store'] or t('the_store')) }}</p>
+          {% set _d = concierge_delivery(item) %}{% set _st = item['store'] or t('the_store') %}
+          <p>{% if _d[2] %}{{ tf('conc_box_b_free', fee=concierge_fee(item['price_nis']), store=_st) }}{% elif _d[1] %}{{ tf('conc_box_b', fee=concierge_fee(item['price_nis']), store=_st, d=_d[0]) }}{% else %}{{ tf('conc_box_b_est', fee=concierge_fee(item['price_nis']), store=_st, d=_d[0]) }}{% endif %}{% if _d[3] %} {{ t('conc_deliv_foreign') }}{% endif %}</p>
           <p class="hint">{{ t('conc_box_nopay') }}</p>
           <a class="btn btn-ghost" href="{{ concierge_url(item) }}">{{ t('conc_box_btn') }}</a>
         </aside>

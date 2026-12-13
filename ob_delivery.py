@@ -1,0 +1,125 @@
+# -*- coding: utf-8 -*-
+"""The store's own delivery charge, for the "We'll order it for you" quote (2026-12-13, SPEC_CONCIERGE_DELIVERY.md).
+
+When the operator orders ONE gift for a guest, the store charges the operator for delivery, so the quote has to
+include it. Pure functions, no I/O: `delivery_quote(store, price_nis, item)` -> (shekels, exact).
+
+Table keys are the catalog's `store` names. Every rule was read from the store's own delivery page on 2026-12-13
+(the URL is in `source`). A store with no published rule falls back to a flat estimate, flagged `exact=False`, and
+the operator corrects it on the admin page once the store has said what it charges at checkout.
+
+Rule fields (all optional):
+  tiers      [(below, fee), ...]  price < below -> fee (checked in order)
+  rest       fee once every tier is passed (0 = free)
+  pct, minimum   percentage of the price with a floor (IKEA)
+  free_from  price >= free_from -> free; below it the charge is unknown (estimate) when `tiers`/`rest` are absent
+  large      (shekels, exact) the store's own rule for big items; absent -> the large-item estimate
+  covers_large   the normal rule already applies to furniture and appliances (IKEA)
+  estimate_only  nothing usable is published: always an estimate
+  foreign    ships from abroad: import charges may apply
+"""
+import os
+
+
+def _env_int(name, default):
+    try:
+        return max(0, int(float(os.environ.get(name, "").strip() or default)))
+    except ValueError:
+        return default
+
+
+DELIVERY_ESTIMATE_SMALL = _env_int("OB_DELIVERY_ESTIMATE_SMALL", 40)
+DELIVERY_ESTIMATE_LARGE = _env_int("OB_DELIVERY_ESTIMATE_LARGE", 250)
+
+LARGE_APPLIANCE_FROM = 1000  # shekels: an `appliances` item at or above this is a big appliance
+
+# option groups (catalog `option_group`) that are furniture or big appliances, whatever they cost
+LARGE_GROUPS = frozenset((
+    "fridge", "washing-machine", "dryer", "dishwasher", "oven", "air-conditioner", "small-freezer",
+    "couch", "bed-frame", "bed-frame-single", "guest-bed", "wardrobe", "mattress", "mattress-single",
+    "dining-set", "dining-chair", "chest-of-drawers", "baby-crib", "stroller", "bookcase", "desk",
+    "coffee-table", "bedside-table", "shoe-cabinet", "bathroom-cabinet", "sukkah", "area-rug",
+))
+
+RULES = {
+    "KSP": dict(rest=35, source="https://ksp.co.il/files/policy_w/pdf_687e2fa0da5ff.pdf"),
+    "IKEA": dict(pct=5, minimum=290, covers_large=True,
+                 source="https://www.ikea.com/il/he/customer-service/services/delivery/"),
+    "Heichal Menachem": dict(tiers=[(251, 35), (401, 30)], rest=22,
+                             source="https://www.heichal.co.il/articles/משלוחים/11"),
+    "Bug": dict(tiers=[(249, 29), (399, 19)], rest=0, source="https://www.bug.co.il/delivery/"),
+    "Vardinon": dict(tiers=[(299, 30)], rest=0, source="https://www.vardinon.co.il/customer-service/orders"),
+    "Golf & Co": dict(tiers=[(199, 24), (349, 14)], rest=0,
+                      source="https://www.golfco.co.il/customer-service/deliveries"),
+    "Shilav": dict(tiers=[(199, 29)], rest=0, large=(200, False),  # furniture: carrier charges 200-850
+                   source="https://www.shilav.co.il/pages/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-"
+                          "%D7%9E%D7%A9%D7%9C%D7%95%D7%97%D7%99%D7%9D"),
+    "Fox Home": dict(tiers=[(249, 25)], rest=0, source="https://www.foxhome.co.il/pages/deliveries"),
+    "Hazorfim": dict(tiers=[(399, 39)], rest=0,
+                     source="https://hazorfim.co.il/customer%20service/shipping/shipping.html"),
+    "Homestyle": dict(tiers=[(299, 25)], rest=0, source="https://www.homestyle.co.il/policies/shipping-policy"),
+    "Kdusha": dict(free_from=599, source="https://www.kdusha.co.il"),
+    "Baby Star": dict(free_from=199, source="https://www.baby-star.co.il"),
+    "Motsesim": dict(free_from=199,
+                     source="https://motsesim.co.il/pages/%D7%AA%D7%A7%D7%A0%D7%95%D7%9F-"
+                            "%D7%9E%D7%A9%D7%9C%D7%95%D7%97%D7%99%D7%9D"),
+    # appliances are "free delivery" only per product, and stairs / crane / fridge-door extras are paid to the
+    # carrier: nothing dependable, so every quote is an estimate (large items use the large estimate)
+    "Machsanei Chashmal": dict(estimate_only=True, source="https://www.payngo.co.il/delivery_terms"),
+    # ships from abroad: USD 9.95, about 35 shekels, plus possible import charges
+    "Judaica WebStore": dict(rest=35, foreign=True, source="https://www.judaicawebstore.com/shippingpolicy.aspx"),
+    # no published delivery terms found (2026-12-13): ACE, Cookshop, Lastprice, Pomeranz Books, Home Center,
+    # Judaica Gifts, Hakol LaBait, Culinartica, Classica Asher, Avi Sofer, Lev HaBayit, Moonled -> estimate
+}
+
+
+def _rule(store):
+    return RULES.get((store or "").strip())
+
+
+def is_large(item, price_nis=None):
+    """True for furniture and big appliances: an `appliances` item from LARGE_APPLIANCE_FROM shekels, or an option
+    group (fridge, couch, bed frame, mattress, crib, stroller ...) on the large list."""
+    if item is None:
+        return False
+    try:
+        group = (item["option_group"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        group = ""
+    if group in LARGE_GROUPS:
+        return True
+    try:
+        cat = item["category"]
+        price = price_nis if price_nis is not None else item["price_nis"]
+    except (KeyError, IndexError, TypeError):
+        return False
+    return cat == "appliances" and (price or 0) >= LARGE_APPLIANCE_FROM
+
+
+def is_foreign(store):
+    """True when the store ships from abroad, so import charges may come on top of the delivery charge."""
+    rule = _rule(store)
+    return bool(rule and rule.get("foreign"))
+
+
+def delivery_quote(store, price_nis, item=None):
+    """(shekels, exact) for ONE item at `price_nis` from `store`. A known rule gives its charge with exact=True
+    (0 = free); an unknown store, or a price a store's page doesn't cover, gives a flat estimate with exact=False."""
+    price = int(price_nis or 0)
+    rule = _rule(store)
+    if is_large(item, price) and not (rule and rule.get("covers_large")):
+        if rule and rule.get("large"):
+            return int(rule["large"][0]), bool(rule["large"][1])
+        return DELIVERY_ESTIMATE_LARGE, False
+    if not rule or rule.get("estimate_only"):
+        return DELIVERY_ESTIMATE_SMALL, False
+    if rule.get("pct") is not None:
+        return max(int(rule.get("minimum", 0)), int(round(price * rule["pct"] / 100.0))), True
+    if "rest" not in rule:  # only a free threshold is known
+        if price >= rule["free_from"]:
+            return 0, True
+        return DELIVERY_ESTIMATE_SMALL, False
+    for below, fee in rule.get("tiers", ()):
+        if price < below:
+            return int(fee), True
+    return int(rule["rest"]), True

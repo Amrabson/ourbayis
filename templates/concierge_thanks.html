@@ -5,7 +5,18 @@
   <section class="sec-inner conc-thanks">
     <p class="kicker">{{ t('conc_kicker') }}</p>
     <h1 class="section-title">{{ t('conc_thanks_h') }}</h1>
-    {% if item %}<p dir="auto"><strong>{{ pick(item, 'name') }}</strong> — ₪{{ '{:,}'.format(total) }}</p>{% endif %}
+    {% if item %}<p dir="auto"><strong>{{ pick(item, 'name') }}</strong></p>{% endif %}
+    <section class="conc-sum" aria-labelledby="conc-thanks-sum-h">
+      <h2 class="item-h" id="conc-thanks-sum-h">{{ t('conc_sum_h') }}</h2>
+      <dl>
+        <div><dt>{{ t('conc_sum_item') }}</dt><dd class="bdi">₪{{ am['price'] }}</dd></div>
+        <div><dt>{% if am['delivery_exact'] %}{{ tf('conc_sum_deliv', store=(item['store'] if item and item['store'] else t('the_store'))) }}{% else %}{{ t('conc_sum_deliv_est') }}{% endif %}</dt><dd class="bdi">{{ am['delivery'] }}</dd></div>
+        <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ am['fee'] }}</dd></div>
+        <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ am['total'] }}</dd></div>
+      </dl>
+      {% if not am['delivery_exact'] %}<p class="hint">{{ t('conc_deliv_hint') }}</p>{% endif %}
+      {% if foreign %}<p class="hint">{{ t('conc_deliv_foreign') }}</p>{% endif %}
+    </section>
     <p>{{ t('conc_thanks_b') }}</p>
     <h2 class="item-h">{{ t('conc_next_h') }}</h2>
     <ol class="gift-steps">

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-13, the store's delivery charge in "We'll order it for you" quotes (SPEC_CONCIERGE_DELIVERY.md)
+- New pure module `ob_delivery.py`: per-store delivery rules read from the stores' own pages on 2026-12-13 (source URL
+  per store in the table) and `delivery_quote(store, price, item) -> (shekels, exact)`. KSP flat 35; IKEA 5% (min 290);
+  Heichal Menachem / Bug / Golf & Co tiers; Vardinon, Shilav, Fox Home, Hazorfim, Homestyle flat with a free threshold;
+  Kdusha, Baby Star, Motsesim free above a threshold (estimate below); Judaica WebStore 35 and flagged foreign (import
+  charges may apply). Every other store, and Machsanei Chashmal, is an estimate (`OB_DELIVERY_ESTIMATE_SMALL`, 40);
+  furniture and big appliances (appliances from 1,000 shekels, or an option group such as fridge, couch, mattress,
+  crib, stroller) use the store's large-item rule (Shilav 200) or `OB_DELIVERY_ESTIMATE_LARGE` (250).
+- Migration 47: `concierge_requests.delivery_nis` (default 0) and `delivery_exact` (default 1); old rows keep their
+  totals. Total = item price + delivery + service fee; the fee is still computed on the item price only.
+- `_concierge_amounts_text` now returns a dict (price, delivery, fee, total, approx, extra) and is the one place the
+  figures become text: guest confirmation, owner notification, copy-ready quote, thanks page, admin detail. The request
+  page summary (still a definition list) gains "Delivery from {store}" or "Delivery (estimate)" with a hint; the item
+  page's concierge box names the delivery (three wordings: known, free, estimate). Foreign stores add an import-charges line.
+- Admin detail: a small form (POST `/admin/concierge/<id>/delivery`, CSRF) corrects the delivery amount, recomputes the
+  quote and sets `delivery_exact=1`.
+- `tests/test_concierge_delivery.py` (new); `tests/test_concierge.py` totals now include the 40 estimate for its
+  unknown "Example Store". Old rows show "Delivery: Free" (0 / exact) with unchanged totals.
+
 ## 2026-12-13, catalog quality pass
 - Pictures added from the stores' own pages for 7 items that had none (4 Bug, Culinartica Dutch oven, Kdusha tallis,
   Cookshop corkscrew).

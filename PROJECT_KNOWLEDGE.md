@@ -374,6 +374,10 @@ trusts a posted fee. Eligible item = `concierge_ok(row)` (active, store url, pri
 `_reserve_store_item()` -> `_insert_claim()` (the same code `claim_item` uses; 30-day hold); admin cancelling the request calls
 `_cancel_claim_row()` to free it. Delivered/cancelled blank the recipient's street/apt/city/phone. The thanks page reads the id from
 `session["conc_done"]`, never from the URL.
+Delivery (2026-12-13, SPEC_CONCIERGE_DELIVERY.md, m47 `delivery_nis`/`delivery_exact`): total = item + the store's delivery
+charge + fee (fee on the item only). `ob_delivery.py` (pure) holds per-store rules with source URLs and `delivery_quote()`; an
+unknown store or a large item is an estimate (`delivery_exact=0`, env `OB_DELIVERY_ESTIMATE_SMALL/LARGE`) until the operator
+corrects it on `/admin/concierge/<id>`. `_concierge_amounts_text()` (returns a dict) builds every figure shown or emailed.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

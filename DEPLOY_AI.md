@@ -108,7 +108,8 @@ later (e.g. hello@ourbayis.com), a provider like Zoho Mail works the same way (h
 ## 4c. "We'll order it for you" (concierge requests)
 Three optional settings in `instance/ob.env` (all have defaults): `OB_CONCIERGE=1` (set `0` to hide the buttons and switch the
 routes off), `OB_CONCIERGE_FEE_PCT=8`, `OB_CONCIERGE_FEE_MIN=35` (shekels), and optionally `OB_CONCIERGE_TO` (where new requests
-are mailed; defaults to `OB_NOTIFY_EMAIL`). The site only takes the request; the owner does the rest by hand:
+are mailed; defaults to `OB_NOTIFY_EMAIL`). Two more optional settings set the delivery estimate used when a store's charge
+isn't known: `OB_DELIVERY_ESTIMATE_SMALL=40` and `OB_DELIVERY_ESTIMATE_LARGE=250` (shekels; furniture and big appliances). The site only takes the request; the owner does the rest by hand:
 1. A request arrives by email and at `/admin/concierge` (status `new`).
 2. Open it, copy the quote email, paste it into your own mail, add the payment link from a registered business, send (status `quoted`).
 3. When the guest has paid, mark `paid`; then place the order at the store (put the order number in the reference box), mark `ordered`.
