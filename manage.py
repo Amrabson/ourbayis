@@ -79,7 +79,7 @@ _SETUP_NOTES = {
     "OB_BASE_URL": "the site's address, used in every email link and the sitemap",
     "OB_SECRET_KEY": "signs login cookies; never share it, never put it in git",
     "OB_SMTP_HOST": "Gmail: needs an app password (https://myaccount.google.com/apppasswords)",
-    "OB_NOTIFY_EMAIL": "where contact messages, leads and product requests go",
+    "OB_NOTIFY_EMAIL": "where contact messages and product requests go",
     "OB_CONCIERGE": "1 shows 'We'll order it for you' (someone with a registered business sends the payment links)",
 }
 
@@ -433,8 +433,8 @@ def _config_warnings(db, problems):
                         "set — login cookies aren't marked Secure")
     notify = os.environ.get("OB_NOTIFY_EMAIL", "")
     if not ob_security.valid_email(notify):
-        warnings.append("OB_NOTIFY_EMAIL is not set to one valid address — Shana Rishonah leads and "
-                        "contact messages only show up in /admin, with no email to you")
+        warnings.append("OB_NOTIFY_EMAIL is not set to one valid address — contact messages and "
+                        "product requests only show up in /admin, with no email to you")
     if not os.environ.get("OB_ACCESSIBILITY_CONTACT", "").strip():
         warnings.append("OB_ACCESSIBILITY_CONTACT is not set — the accessibility statement (/accessibility) "
                         "shows no named contact; the regulations expect one (free text, e.g. "
@@ -473,7 +473,6 @@ def cmd_stats(args):
         ("registries", "SELECT COUNT(*) FROM registries"),
         ("claims", "SELECT COUNT(*) FROM claims"),
         ("claims reserved", "SELECT COUNT(*) FROM claims WHERE status='reserved'"),
-        ("shana leads", "SELECT COUNT(*) FROM shana_requests"),
         ("mail queued", "SELECT COUNT(*) FROM mail_outbox WHERE status='queued'"),
     ):
         n = db.execute(sql).fetchone()[0]
@@ -485,7 +484,7 @@ def insights_lines(d):
     """Plain-text headline numbers from app.insights_data() (same figures as /admin/insights)."""
     def pc(p):
         return "-" if p is None else f"{p}%"
-    g, c, l, k, m = d["guests"], d["clicks"], d["leads"], d["catalog"], d["mail"]
+    g, c, k, m = d["guests"], d["clicks"], d["catalog"], d["mail"]
     out = [f"Insights: {'all time' if d['days'] is None else 'last %d days' % d['days']}",
            f"page views: {d['views_total']}"]
     out += [f"  {s['label']}: {s['n']} ({pc(s['pct'])} of previous step)" for s in d["funnel"]]
@@ -497,8 +496,6 @@ def insights_lines(d):
             f"brachos: {g['brachos']}",
             f"store clicks: {c['period'][0]} (tagged {c['tagged'][0]}); lifetime {c['lifetime']},"
             f" covered by a rule {pc(c['covered_pct'])}",
-            f"shana leads: {l['total']} (rush {l['rush']}, quoted {l['quotes']}, price {l['price']},"
-            f" cost {l['cost']}, profit {l['profit']}, overdue {len(l['overdue'])})",
             f"catalog: {k['active']} active, {k['with_link']} linked, {k['verified']} verified,"
             f" {k['stale']} stale, {k['zero_clicks']} zero-click, {k['hosts_without_rule']} hosts without a rule",
             f"product requests: {k['requests_new']} new",
@@ -538,7 +535,6 @@ def cmd_seed_sync(args):
     else:
         with ob_db.write_txn(db):
             counters = ob_db.seed_sync(db, seed.get("items", []), dry_run=(not args.apply))
-            ob_db.bundle_sync(db, seed.get("bundles", []))
         verb = "would be" if (not args.apply) else ""
         print(f"Adopted {counters['adopted']} legacy row(s), inserted {counters['inserted']}"
               f" new row(s) {verb}, {counters['unchanged']} already in sync.")

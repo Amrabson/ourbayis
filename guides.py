@@ -25,7 +25,6 @@ _CTAS = {
     "start": ("signup", "cta_start"),
     "catalog": ("catalog_page", "cta_explore"),
     "sample": ("sample", "cta_sample"),
-    "shana": ("shana", "shana_intro_cta"),
     # 2026-12-06: endpoint, label key, url_for kwargs
     "send_bris": ("send_page", "guide_cta_send_bris", {"occ": "bris"}),
     "send_bar": ("send_page", "guide_cta_send_bar", {"occ": "bar"}),
@@ -350,7 +349,7 @@ GUIDES = [
                          "חשמל, אם בכלל מוצעת, היא בדרך כלל שורה נוספת בהזמנה. בדקו את שניהם בקנייה."],
             },
         ],
-        "cta": "shana",
+        "cta": "checklist",
     },
     {
         "slug": "building-your-registry",
@@ -1336,18 +1335,13 @@ GUIDES = [
                             "אוכל, אלא אם שאלתם קודם את המשפחה, כי רמות הכשרות שונות"],
             },
             {
-                "h": "Two things OurBayis offers",
-                "h_he": "שני דברים ש-OurBayis מציע",
+                "h": "What OurBayis does",
+                "h_he": "מה OurBayis עושה",
                 "p": ["OurBayis is a registry where each gift can be bought at an Israeli store or "
                       "paid for through the couple's own payment link. The site never holds the "
-                      "money.",
-                      "There is also a separate Shana Rishonah setup service, for couples arriving in "
-                      "Israel: the basics are ordered and delivered to the apartment before they "
-                      "land, for a quoted price. Details are on its own page."],
+                      "money."],
                 "p_he": ["OurBayis הוא רשימת מתנות שבה כל מתנה אפשר לקנות בחנות ישראלית או לשלם "
-                         "עליה דרך קישור התשלום של הזוג עצמו. האתר אף פעם לא מחזיק את הכסף.",
-                         "יש גם שירות נפרד, הקמה לשנה ראשונה, לזוגות שמגיעים לארץ: הדברים "
-                         "הבסיסיים מוזמנים ומגיעים לדירה לפני הנחיתה, לפי הצעת מחיר. הפרטים בעמוד שלו."],
+                         "עליה דרך קישור התשלום של הזוג עצמו. האתר אף פעם לא מחזיק את הכסף."],
             },
         ],
         "cta": "start",

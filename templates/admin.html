@@ -9,7 +9,6 @@
       <a class="btn btn-ghost" href="{{ url_for('admin_catalog') }}">Catalog</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_prices') }}">Prices</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_links') }}">Links{% if stats.links_broken %} ({{ stats.links_broken }}){% endif %}</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_bundles') }}">Bundles</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_ads') }}">Ads</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_affiliates') }}">Affiliates</a>
       <a class="btn btn-ghost" href="{{ url_for('admin_requests') }}">Requests{% if stats.requests_new %} ({{ stats.requests_new }}){% endif %}</a>
@@ -24,41 +23,11 @@
   </div>
 
   <div class="stat-row">
-    <div class="stat-card"><strong>{{ stats.leads_new }}</strong><span>new shana leads</span></div>
-    <div class="stat-card {% if stats.followups_due %}stat-warn{% endif %}"><strong>{{ stats.followups_due }}</strong><span>follow-ups due</span></div>
     <div class="stat-card"><strong>{{ stats.registries }}</strong><span>registries</span></div>
     <div class="stat-card"><strong>{{ stats.users }}</strong><span>users</span></div>
     <div class="stat-card"><strong>{{ stats.claims }}</strong><span>gifts reserved</span></div>
     <div class="stat-card {% if stats.missing_store_link %}stat-warn{% endif %}"><strong>{{ stats.missing_store_link }}</strong><span>catalog items missing store link</span></div>
   </div>
-
-  <h2 class="sub-title">Shana Rishonah leads
-    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_leads_csv') }}" style="margin-inline-start:12px">Export CSV</a></h2>
-  {% if not leads %}<p class="empty-note">No leads yet.</p>{% endif %}
-  {% for l in leads %}
-  {% set _due = l['next_action_date'] and l['next_action_date'][:10] <= today and l['status'] not in lead_closed %}
-  <div class="gift-row {% if l['status'] in lead_closed %}is-thanked{% endif %} {% if _due %}is-due{% endif %}">
-    <div>
-      <strong><a href="{{ url_for('admin_lead', lead_id=l['id']) }}">{{ l['name'] }}</a></strong> · {{ bundle_label(l['bundle_slug']) }}{% if l['budget'] %} · {{ budget_label(l['budget']) }}{% endif %} · <span class="badge badge-{{ 'gold' if l['status'] == 'new' else 'plain' }}">{{ l['status'] }}</span>
-      <p class="gift-msg">
-        {% if l['whatsapp'] %}<a href="https://wa.me/{{ l['whatsapp'] | wa_number }}" target="_blank" rel="noopener">WhatsApp {{ l['whatsapp'] }}</a> · {% endif %}
-        {%- set _days = l['arrival'] | days_until %}
-        {{ l['email'] }} · arrives {{ l['arrival'] or '?' }}{% if _days is not none and _days >= 0 and l['status'] not in lead_closed %}
-        {% if _days < 21 %}<strong class="warn-note">(in {{ _days }} days)</strong>{% else %}(in {{ _days }} days){% endif %}{% endif %} · {{ l['city'] }}
-        {% if l['next_action_date'] %} · {% if _due %}<strong class="warn-note">due: {{ l['next_action'] or 'follow up' }} ({{ l['next_action_date'] }})</strong>{% else %}next: {{ l['next_action'] }} ({{ l['next_action_date'] }}){% endif %}{% endif %}</p>
-      {% if l['notes'] %}<p class="gift-msg" dir="auto">“{{ l['notes'] }}”</p>{% endif %}
-      <p class="gift-msg">{{ l['created_at'] }}</p>
-    </div>
-    <form method="post" action="{{ url_for('admin_lead_status', lead_id=l['id']) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <select name="status" data-autosubmit>
-        {% for s in lead_statuses %}
-        <option value="{{ s }}" {% if l['status'] == s %}selected{% endif %}>{{ s }}</option>
-        {% endfor %}
-      </select>
-    </form>
-  </div>
-  {% endfor %}
 
   <h2 class="sub-title">Messages</h2>
   {% if not msgs %}<p class="empty-note">No messages.</p>{% endif %}

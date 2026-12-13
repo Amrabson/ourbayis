@@ -63,7 +63,7 @@ BASE_URL = os.environ.get("OB_BASE_URL", "").rstrip("/")
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("OB_ALLOWED_HOSTS", "").split(",") if h.strip()]
 
 # Optional SMTP — leave unset and the site works fine, mail just stays queued.
-NOTIFY_EMAIL = os.environ.get("OB_NOTIFY_EMAIL", "")  # owner: shana leads + contact msgs
+NOTIFY_EMAIL = os.environ.get("OB_NOTIFY_EMAIL", "")  # owner: contact msgs
 
 
 def _env_int(name, default):
@@ -205,7 +205,7 @@ def gzip_response(resp):
 
 
 # ---------------------------------------------------------------- security
-PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "shana", "how", "about",
+PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "how", "about",
                          "find", "advertise", "privacy", "terms", "accessibility", "contact", "guides", "guide", "gift_ideas",
                          "catalog_item", "gift_category", "setup_cost", "checklist_page", "list_quiz", "compare_index", "compare_group",
                          "send_page", "send_item", "collections_index", "collection_page"}
@@ -469,7 +469,7 @@ def close_db(_exc):
 
 
 def init_db():
-    """Run migrations once at import time, then seed-sync the catalog/bundles
+    """Run migrations once at import time, then seed-sync the catalog
     (catalog seeding stays here — it's not part of the Phase 1 module split).
     See ob_db.seed_sync() for the adoption/insert rules (SPEC_V3 "Catalog")."""
     db = ob_db.connect(DB_PATH)
@@ -480,7 +480,6 @@ def init_db():
             seed = json.loads(seed_path.read_text(encoding="utf-8"))
             with ob_db.write_txn(db):
                 ob_db.seed_sync(db, seed.get("items", []))
-                ob_db.bundle_sync(db, seed.get("bundles", []))
     finally:
         db.close()
 
@@ -1473,7 +1472,6 @@ def plan_pins(db):
 @app.route("/")
 def index():
     db = get_db()
-    bundles = db.execute("SELECT * FROM bundles WHERE active=1 ORDER BY sort").fetchall()
     # "Room by room": per category, its best four (featured first, in stock, with a store link)
     rooms = []
     for slug in CATEGORIES:
@@ -1523,7 +1521,7 @@ def index():
         pic = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND brand=? ORDER BY featured DESC, sort"
                          " LIMIT 1", (b["brand"],)).fetchone()
         brand_tiles.append({"brand": b["brand"], "n": b["n"], "item": pic})
-    return render_template("index.html", bundles=bundles, rooms=rooms, hero_items=hero, hero_stores=stores,
+    return render_template("index.html", rooms=rooms, hero_items=hero, hero_stores=stores,
                            ideas_bands=list(IDEAS_BANDS.items()), most_wanted=most_wanted, room_pics=room_pics,
                            brand_tiles=brand_tiles, newest=newest, season_bands=season_bands(db))
 
@@ -3813,8 +3811,7 @@ def dashboard():
                            after_days=after_days, to_thank=to_thank, remind_count=remind_count,
                            checklist=checklist, queues=queues, room_fills=room_fills,
                            has_bank=bool(reg_bank(reg)) if reg else False,
-                           helping_owner=(_people(reg)[0] if reg and not is_reg_owner(reg) else None),
-                           shana_arrival=_shana_offer(get_db(), current_user(), reg) if reg else None)
+                           helping_owner=(_people(reg)[0] if reg and not is_reg_owner(reg) else None))
 
 
 # which room of the dashboard's floor plan each category's gifts live in
@@ -3845,38 +3842,6 @@ def _room_fills(db, reg, committed):
     return room_fills_for(db.execute(
         "SELECT id, category, qty_wanted FROM registry_items WHERE registry_id=? AND archived=0",
         (reg["id"],)).fetchall(), committed)
-
-
-def _shana_offer(db, user, reg):
-    """The couple's arrival date (ISO) when it is still ahead, the apartment isn't marked fully
-    furnished and they haven't sent a Shana Rishonah request yet — the dashboard then mentions the
-    setup service once, quietly. None otherwise."""
-    prefs = _prefs(reg)
-    if prefs.get("furnished") == "furnished":
-        return None
-    try:
-        arrival = date.fromisoformat((prefs.get("arrival_date") or "")[:10])
-    except ValueError:
-        return None
-    if arrival < datetime.now(timezone.utc).date():
-        return None
-    if user and user["email"] and db.execute(
-            "SELECT 1 FROM shana_requests WHERE lower(email)=lower(?) LIMIT 1", (user["email"],)).fetchone():
-        return None
-    return arrival.isoformat()
-
-
-def _shana_prefill():
-    """A signed-in couple's request form starts with what their registry already knows."""
-    user = current_user()
-    reg = user_registry() if user else None
-    if not reg:
-        return {}
-    prefs = _prefs(reg)
-    furnishing = prefs.get("furnished")
-    return {"name": user["name"] or reg["couple_names"], "email": user["email"],
-            "arrival": (prefs.get("arrival_date") or "")[:10], "city": reg["city"] or "",
-            "furnishing": furnishing if furnishing in ("empty", "partly", "furnished") else ""}
 
 
 @app.route("/dashboard/shared", methods=["POST"])
@@ -5033,14 +4998,13 @@ def setup_cost():
     total = sum(group_totals[g] for g in checked_groups)
     n_items = sum(len(groups[g]) for g in checked_groups)
     checked_dates = [r["price_checked_at"] for rows in groups.values() for r in rows if r["price_checked_at"]]
-    bundles = db.execute("SELECT * FROM bundles WHERE active=1 ORDER BY sort").fetchall()
     appliances_guide = any(g["slug"] == "appliances-from-abroad-or-buy-in-israel" for g in ob_guides.GUIDES)
     est_rate, est_sym = _estimate_rate()
     return render_template(
         "setup_cost.html", groups=groups, group_order=[g_ for g_ in STARTER_GROUPS_ORDER if g_ not in NON_SETUP_GROUPS],
         presets=SETUP_PRESETS,
         preset=preset, checked_groups=checked_groups, group_totals=group_totals, total=total,
-        n_items=n_items, last_checked=max(checked_dates) if checked_dates else "", bundles=bundles,
+        n_items=n_items, last_checked=max(checked_dates) if checked_dates else "",
         appliances_guide=appliances_guide, est_rate=est_rate, est_sym=est_sym)
 
 
@@ -5060,37 +5024,6 @@ def _setup_ticked_ids(db, cap):
         "SELECT id FROM catalog_items WHERE active=1 AND id IN (%s)" % ",".join("?" * len(wanted)),
         wanted)}
     return [i for i in wanted if i in ok][:cap]
-
-
-@app.route("/setup-cost/request", methods=["POST"])
-def setup_cost_request():
-    """"Have it done for you": carry the ticked list (ids only, max 60) in the session to the Shana
-    Rishonah request form, which attaches it to the lead if the visitor sends it."""
-    if rate_limited("setup_request", limit=20, per=600):
-        abort(429)
-    if is_spam():
-        return redirect(url_for("setup_cost"))
-    ids = _setup_ticked_ids(get_db(), 60)
-    if ids:
-        session["shana_list"] = ids
-        track("setup_cost_request")
-    return redirect(url_for("shana") + "#request")
-
-
-@app.route("/shana-rishonah/list/remove", methods=["POST"])
-def shana_list_remove():
-    session.pop("shana_list", None)
-    return redirect(url_for("shana") + "#request")
-
-
-def _shana_list_items(db):
-    """Active catalog rows for the session's carried list, in saved order (prices read fresh)."""
-    ids = [i for i in (session.get("shana_list") or []) if isinstance(i, int)][:60]
-    if not ids:
-        return []
-    rows = {r["id"]: r for r in db.execute(
-        "SELECT * FROM catalog_items WHERE active=1 AND id IN (%s)" % ",".join("?" * len(ids)), ids)}
-    return [rows[i] for i in ids if i in rows]
 
 
 @app.route("/setup-cost/start", methods=["POST"])
@@ -6210,125 +6143,15 @@ def account_delete():
 
 
 
-# ---------------------------------------------------------------- shana rishonah
-@app.route("/shana-rishonah", methods=["GET", "POST"])
-def shana():
-    db = get_db()
-    if request.method == "POST":
-        if rate_limited("shana", limit=5, per=3600):
-            abort(429)
-        if is_spam():
-            return redirect(url_for("shana"))
-        lang = current_lang()
-        f = request.form
-        name = (f.get("name") or "").strip()[:120]
-        email = (f.get("email") or "").strip()[:200]
-        whatsapp_digits = re.sub(r"\D", "", f.get("whatsapp") or "")
-        has_contact = ob_security.valid_email(email) or len(whatsapp_digits) >= 8
-        if not name or not has_contact:
-            flash(_t("shana_contact_required", lang) if name else _t("form_error", lang), "err")
-        else:
-            bundle = db.execute("SELECT slug, tier FROM bundles WHERE slug=? AND active=1",
-                                (f.get("bundle") or "",)).fetchone()
-            bundle_slug = bundle["slug"] if bundle else "custom"
-            lead_weeks = PACKAGE_TIERS.get(bundle["tier"] if bundle else "basic", PACKAGE_TIERS["basic"])["lead_weeks"]
-            try:
-                arrival = datetime.strptime((f.get("arrival") or "").strip(), "%Y-%m-%d").date()
-                days_left = (arrival - datetime.now(timezone.utc).date()).days
-            except ValueError:
-                days_left = None
-            # sooner than the package's planning lead time (a past date may just mean "already here")
-            rush = days_left is not None and 0 <= days_left < lead_weeks * 7
-            wanted_list = ""
-            if f.get("with_list"):
-                # prices and names are re-read from the catalog now; the owner reads English
-                items = _shana_list_items(db)
-                if items:
-                    wanted_list = "\n".join(
-                        f"{r['name']} — ₪{r['price_nis'] or 0:,} ({r['store'] or 'store'})" for r in items
-                    ) + f"\nTotal at store prices: ₪{sum(r['price_nis'] or 0 for r in items):,}" \
-                        f"\nItems: {len(items)}"
-            db.execute(
-                "INSERT INTO shana_requests (name, email, whatsapp, arrival, city, neighborhood,"
-                " furnishing, budget, bundle_slug, notes, lang, wanted_list) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                (name, email, (f.get("whatsapp") or "").strip()[:40],
-                 (f.get("arrival") or "").strip()[:40],
-                 (f.get("city") or "").strip()[:120],
-                 (f.get("neighborhood") or "").strip()[:120],
-                 f.get("furnishing") if f.get("furnishing") in
-                     ("unknown", "empty", "partly", "furnished") else "unknown",
-                 f.get("budget") if f.get("budget") in SHANA_BUDGETS else "",
-                 bundle_slug,
-                 (f.get("notes") or "").strip()[:2000], lang, wanted_list))
-            lead_subject = f"{'[RUSH] ' if rush else ''}New shana rishonah lead: {name} ({bundle_slug})"
-            lead_admin = ext_url('admin_home')
-            lead_text = (
-                f"Name: {name}\nWhatsApp: {f.get('whatsapp', '')}\nEmail: {email}\n"
-                f"Arrival: {f.get('arrival', '')}"
-                + (f" — {days_left} days away (package lead time {lead_weeks} weeks)" if rush else "")
-                + f"\nCity: {f.get('city', '')}\n"
-                f"Neighborhood: {f.get('neighborhood', '')}\nFurnishing: {f.get('furnishing', '')}\n"
-                f"Budget: {budget_label(f.get('budget'))}\nBundle: {bundle_slug}\n"
-                f"Notes: {f.get('notes', '')}\n"
-                + (f"\nList from the cost calculator:\n{wanted_list}\n" if wanted_list else "")
-                + f"\nAdmin: {lead_admin}")
-            send_mail(NOTIFY_EMAIL, lead_subject, lead_text, reply_to=email,
-                      html=ob_mailhtml.safe_html(
-                          "en", [lead_text.replace(f"\nAdmin: {lead_admin}", "")],
-                          button=(_t("mail_btn_admin", "en"), lead_admin),
-                          typed=(name, email, f.get("notes"), f.get("city"), f.get("neighborhood"))))
-            if f.get("with_list"):
-                session.pop("shana_list", None)
-            track("concierge_inquiry")
-            flash(_t("sr_done_t", lang) + " " + _t("sr_done_b", lang), "ok")
-            if rush:
-                flash(tf("sr_rush_note_today" if days_left == 0 else "sr_rush_note", lang,
-                         n=days_left, weeks=lead_weeks), "ok")
-            return redirect(url_for("shana"))
-    bundles = db.execute("SELECT * FROM bundles WHERE active=1 ORDER BY sort").fetchall()
-    # a rejected POST re-renders with what was typed (up to 2000 chars of notes) instead of blanking it
-    list_items = _shana_list_items(db)
-    return render_template("shana.html", bundles=bundles, package_tiers=PACKAGE_TIERS,
-                           shana_budgets=SHANA_BUDGETS, list_items=list_items,
-                           list_total=sum(r["price_nis"] or 0 for r in list_items),
-                           form=request.form if request.method == "POST" else _shana_prefill())
+@app.route("/shana-rishonah")
+def shana_gone():
+    """The Shana Rishonah setup service was removed (2026-12-13); old links go to the homepage."""
+    return redirect(url_for("index"), code=301)
 
 
-# Shana Rishonah package definition, per tier (review 2026-09-15). The goods
-# list lives in `bundles.items_text` (admin-editable); these are the service
-# terms that differ between tiers and must stay consistent between the cards,
-# the shared terms panel and the lead-time guidance. Values map to i18n keys
-# pkg_delivery_<delivery>, pkg_setup_yes/no, pkg_appliances_<appliances>,
-# Shana Rishonah budget bands, in order. Bands reach past the top package's starting price
-# (The Full Nest, from ₪17,900) so those leads don't all land in one "10,000+" bucket.
-# "10000_plus" is the pre-2026-10 top band: no longer offered, still labelled for old leads.
-SHANA_BUDGETS = ("under_3000", "3000_6000", "6000_10000", "10000_20000", "20000_plus", "not_sure")
-
-
-def budget_label(key):
-    """English label for a stored budget key (admin + lead email); the raw value if unknown."""
-    return _t("budget_" + key, "en") if key in SHANA_BUDGETS + ("10000_plus",) else (key or "—")
-
-
-def bundle_label(slug):
-    """A lead's package by its English name (admin); "custom" = the "not sure yet" choice."""
-    row = get_db().execute("SELECT name FROM bundles WHERE slug=?", (slug or "",)).fetchone()
-    return row["name"] if row else "Custom / not sure"
-
-
-app.jinja_env.globals.update(budget_label=budget_label, bundle_label=bundle_label, room_of=room_of,
+app.jinja_env.globals.update(room_of=room_of,
                              hdate_form=hdate_form, hnumeral=ob_hebcal.numeral,
                              is_reg_owner=is_reg_owner, registry_owner_name=registry_owner_name)
-
-
-# pkg_lead_weeks. Owner decision 2026-09-22: Full Nest's price includes standard
-# installation of the washer/fridge/microwave (existing hookups); other
-# installation, and new plumbing/electrical work, is quoted per item.
-PACKAGE_TIERS = {
-    "basic": dict(delivery="before", setup=False, appliances="none", lead_weeks=3),
-    "standard": dict(delivery="before", setup=False, appliances="ask", lead_weeks=3),
-    "premium": dict(delivery="received", setup=True, appliances="included", lead_weeks=6),
-}
 
 
 # ---------------------------------------------------------------- admin
@@ -6367,18 +6190,11 @@ def admin_logout():
 @admin_required
 def admin_home():
     db = get_db()
-    today = date.today().isoformat()
-    # due follow-ups first, then new leads, then everything else still open, closed ones last
-    leads = sorted(
-        db.execute("SELECT * FROM shana_requests ORDER BY created_at DESC LIMIT 200").fetchall(),
-        key=lambda l: (not _lead_due(l, today), l["status"] != "new",
-                       l["status"] in LEAD_CLOSED))[:50]
     msgs = db.execute("SELECT * FROM messages ORDER BY resolved, created_at DESC LIMIT 50").fetchall()
     stats = dict(
         registries=db.execute("SELECT COUNT(*) FROM registries").fetchone()[0],
         users=db.execute("SELECT COUNT(*) FROM users").fetchone()[0],
         claims=db.execute("SELECT COUNT(*) FROM claims").fetchone()[0],
-        leads_new=db.execute("SELECT COUNT(*) FROM shana_requests WHERE status='new'").fetchone()[0],
         requests_new=db.execute("SELECT COUNT(*) FROM product_requests WHERE status='new'").fetchone()[0],
         concierge_new=db.execute("SELECT COUNT(*) FROM concierge_requests WHERE status='new'").fetchone()[0],
         catalog=db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1").fetchone()[0],
@@ -6386,8 +6202,6 @@ def admin_home():
         missing_store_link=db.execute(
             "SELECT COUNT(*) FROM catalog_items WHERE active=1 AND url=''").fetchone()[0],
     )
-    today = date.today().isoformat()
-    stats["followups_due"] = sum(1 for l in leads if _lead_due(l, today))
     recent = db.execute(
         "SELECT r.*, u.name AS owner_name, u.email AS owner_email,"
         " (SELECT COUNT(*) FROM registries r2 WHERE r2.user_id = r.user_id) AS owner_regs"
@@ -6397,125 +6211,8 @@ def admin_home():
     funnel = db.execute(
         "SELECT name, SUM(n) AS n FROM funnel_events WHERE day>=? GROUP BY name ORDER BY n DESC",
         (since,)).fetchall()
-    return render_template("admin.html", leads=leads, msgs=msgs, stats=stats, recent=recent,
-                           mail_stats=mail_stats, funnel=funnel, today=today,
-                           lead_closed=LEAD_CLOSED, lead_statuses=LEAD_STATUSES)
-
-
-def _lead_due(lead, today):
-    """Open lead whose next-action date has arrived (ISO dates compare as strings)."""
-    return bool(lead["next_action_date"]) and lead["next_action_date"][:10] <= today \
-        and lead["status"] not in LEAD_CLOSED
-
-
-@app.route("/admin/leads.csv")
-@admin_required
-def admin_leads_csv():
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(["id", "name", "email", "whatsapp", "arrival", "city", "address",
-               "bundle", "notes", "status", "created_at"])
-    for r in get_db().execute("SELECT * FROM shana_requests ORDER BY created_at DESC"):
-        w.writerow([csv_safe(r["id"]), csv_safe(r["name"]), csv_safe(r["email"]),
-                   csv_safe(r["whatsapp"]), csv_safe(r["arrival"]), csv_safe(r["city"]),
-                   csv_safe(r["address"]), csv_safe(r["bundle_slug"]), csv_safe(r["notes"]),
-                   csv_safe(r["status"]), csv_safe(r["created_at"])])
-    resp = app.response_class(buf.getvalue(), mimetype="text/csv")
-    resp.headers["Content-Disposition"] = "attachment; filename=shana-leads.csv"
-    resp.headers["Cache-Control"] = "no-store"
-    return resp
-
-
-LEAD_STATUSES = ("new", "contacted", "quoted", "accepted", "arranging", "completed", "cancelled")
-LEAD_CLOSED = ("completed", "cancelled")
-
-
-@app.route("/admin/lead/<int:lead_id>/status", methods=["POST"])
-@admin_required
-def admin_lead_status(lead_id):
-    status = request.form.get("status", "new")
-    if status in LEAD_STATUSES:
-        get_db().execute("UPDATE shana_requests SET status=? WHERE id=?", (status, lead_id))
-    return redirect(ob_security.same_origin_referrer() or url_for("admin_home"))
-
-
-@app.route("/admin/lead/<int:lead_id>")
-@admin_required
-def admin_lead(lead_id):
-    db = get_db()
-    lead = db.execute("SELECT * FROM shana_requests WHERE id=?", (lead_id,)).fetchone()
-    if not lead:
-        abort(404)
-    dupes = []
-    if lead["email"] or lead["whatsapp"]:
-        clauses, params = [], []
-        if lead["email"]:
-            clauses.append("email=?")
-            params.append(lead["email"])
-        if lead["whatsapp"]:
-            clauses.append("whatsapp=?")
-            params.append(lead["whatsapp"])
-        dupes = db.execute(
-            f"SELECT * FROM shana_requests WHERE id!=? AND ({' OR '.join(clauses)})"
-            " ORDER BY created_at DESC", [lead_id] + params).fetchall()
-    try:
-        quote = json.loads(lead["quote_json"] or "{}")
-    except (ValueError, TypeError):
-        quote = {}
-    return render_template("admin_lead.html", lead=lead, dupes=dupes, quote=quote, budget_label=budget_label,
-                           statuses=LEAD_STATUSES, reply=_lead_first_reply(db, lead))
-
-
-def _lead_first_reply(db, lead):
-    """(subject, text) for the owner's first message to a lead — in the language they wrote in,
-    naming their package, arrival date and city so it doesn't read like a form letter."""
-    lang = lead["lang"] if lead["lang"] in ("en", "he") else "en"
-    b = db.execute("SELECT name, name_he FROM bundles WHERE slug=?", (lead["bundle_slug"] or "",)).fetchone()
-    details = [(b["name_he"] if lang == "he" and b["name_he"] else b["name"]) if b else _t("lead_reply_custom", lang)]
-    if lead["arrival"]:
-        details.append(tf("lead_reply_arrival", lang, date=format_date(lead["arrival"], lang)))
-    if lead["city"]:
-        details.append(lead["city"])
-    text = tf("lead_reply_body", lang, name=(lead["name"] or "").split(" ")[0] or lead["name"],
-              details=", ".join(details))
-    return _t("lead_reply_subj", lang), text
-
-
-@app.route("/admin/lead/<int:lead_id>/update", methods=["POST"])
-@admin_required
-def admin_lead_update(lead_id):
-    """Internal notes, next action + date, and the cost-breakdown editor
-    (goods/delivery/assembly/labour/contingency/quoted_price -> total cost,
-    profit, margin % computed server-side and stored in quote_json)."""
-    db = get_db()
-    lead = db.execute("SELECT * FROM shana_requests WHERE id=?", (lead_id,)).fetchone()
-    if not lead:
-        abort(404)
-    f = request.form
-    cost_fields = ("goods", "delivery", "assembly", "labour", "contingency", "quoted_price")
-
-    def _num(key):
-        try:
-            return max(0.0, float(f.get(key) or 0))
-        except ValueError:
-            return 0.0
-    quote = {k: _num(k) for k in cost_fields}
-    total_cost = quote["goods"] + quote["delivery"] + quote["assembly"] + quote["labour"] + quote["contingency"]
-    quote["total_cost"] = round(total_cost, 2)
-    quote["profit"] = round(quote["quoted_price"] - total_cost, 2)
-    quote["margin_pct"] = round((quote["profit"] / quote["quoted_price"]) * 100, 1) if quote["quoted_price"] else 0
-    quote["needs_reconfirmation"] = request.form.getlist("needs_reconfirmation")
-    status = f.get("status", lead["status"])
-    if status not in LEAD_STATUSES:
-        status = lead["status"]
-    db.execute(
-        "UPDATE shana_requests SET status=?, notes_internal=?, next_action=?, next_action_date=?,"
-        " quote_json=? WHERE id=?",
-        (status, (f.get("notes_internal") or "").strip()[:4000],
-         (f.get("next_action") or "").strip()[:200], (f.get("next_action_date") or "").strip()[:20],
-         json.dumps(quote), lead_id))
-    flash("Lead updated", "ok")
-    return redirect(url_for("admin_lead", lead_id=lead_id))
+    return render_template("admin.html", msgs=msgs, stats=stats, recent=recent,
+                           mail_stats=mail_stats, funnel=funnel)
 
 
 @app.route("/admin/message/<int:msg_id>/resolve", methods=["POST"])
@@ -6776,50 +6473,6 @@ def _catalog_csv_diff(db, reader, write):
     return diffs, errors
 
 
-@app.route("/admin/bundles")
-@admin_required
-def admin_bundles():
-    rows = get_db().execute("SELECT * FROM bundles ORDER BY sort").fetchall()
-    return render_template("admin_bundles.html", rows=rows)
-
-
-@app.route("/admin/bundles/new", methods=["GET", "POST"])
-@app.route("/admin/bundles/<int:bundle_id>/edit", methods=["GET", "POST"])
-@admin_required
-def admin_bundle_edit(bundle_id=None):
-    db = get_db()
-    row = db.execute("SELECT * FROM bundles WHERE id=?", (bundle_id,)).fetchone() if bundle_id else None
-    if bundle_id and not row:
-        abort(404)
-    if request.method == "POST":
-        f = request.form
-        try:
-            price = max(0, int(f.get("price_from") or 0))
-        except ValueError:
-            price = 0
-        vals = ((f.get("name") or "").strip()[:160], (f.get("name_he") or "").strip()[:160],
-                (f.get("tier") or "basic")[:20], price,
-                (f.get("description") or "").strip()[:2000],
-                (f.get("description_he") or "").strip()[:2000],
-                (f.get("items_text") or "").strip()[:4000],
-                (f.get("items_text_he") or "").strip()[:4000],
-                1 if f.get("active") else 0, int(f.get("sort") or 0))
-        if not vals[0]:
-            flash("Name is required", "err")
-        elif row:
-            db.execute("UPDATE bundles SET name=?, name_he=?, tier=?, price_from=?,"
-                       " description=?, description_he=?, items_text=?, items_text_he=?,"
-                       " active=?, sort=? WHERE id=?", vals + (bundle_id,))
-            return redirect(url_for("admin_bundles"))
-        else:
-            slug = slugify(vals[0])
-            db.execute("INSERT INTO bundles (slug, name, name_he, tier, price_from, description,"
-                       " description_he, items_text, items_text_he, active, sort)"
-                       " VALUES (?,?,?,?,?,?,?,?,?,?,?)", (slug,) + vals)
-            return redirect(url_for("admin_bundles"))
-    return render_template("admin_bundle_form.html", row=row)
-
-
 @app.route("/admin/ads", methods=["GET", "POST"])
 @admin_required
 def admin_ads():
@@ -7008,7 +6661,7 @@ def admin_affiliate_delete(rule_id):
 # ---------------------------------------------------------------- admin insights (read-only business view)
 INSIGHT_ENDPOINT_NAMES = {
     "index": "Home", "catalog_page": "Catalog", "registry": "Registry pages (guest view)",
-    "sample": "Sample registry", "shana": "Shana Rishonah", "how": "How it works", "about": "About",
+    "sample": "Sample registry", "how": "How it works", "about": "About",
     "find": "Find a registry", "advertise": "Advertise", "privacy": "Privacy", "terms": "Terms", "accessibility": "Accessibility statement",
     "contact": "Contact", "guides": "Guides index", "guide": "Guide articles",
     "gift_ideas": "Gift ideas", "catalog_item": "Item pages", "gift_category": "Category pages",
@@ -7130,45 +6783,7 @@ def insights_data(db, days=30, today=None):
         hosts=hosts[:10], lifetime=total_c, covered=covered, covered_pct=_pct(covered, total_c),
         top_items=[dict(id=r["id"], name=r["name"], clicks=r["clicks"]) for r in top_items])
 
-    # 5. Shana Rishonah leads
-    tiers = {r["slug"]: r["tier"] for r in db.execute("SELECT slug, tier FROM bundles")}
-    leads = db.execute("SELECT * FROM shana_requests WHERE substr(created_at,1,10)>=?", (since,)).fetchall()
-    by_status = {}
-    rush = 0
-    q_n = q_price = q_cost = q_profit = 0
-    margins = []
-    for l in leads:
-        by_status[l["status"]] = by_status.get(l["status"], 0) + 1
-        try:
-            left = (datetime.strptime((l["arrival"] or "")[:10], "%Y-%m-%d").date()
-                    - datetime.strptime(l["created_at"][:10], "%Y-%m-%d").date()).days
-            weeks = PACKAGE_TIERS.get(tiers.get(l["bundle_slug"], "basic"), PACKAGE_TIERS["basic"])["lead_weeks"]
-            rush += 1 if 0 <= left < weeks * 7 else 0
-        except (ValueError, TypeError):
-            pass
-        try:
-            q = json.loads(l["quote_json"] or "{}")
-            price = float(q.get("quoted_price") or 0)
-        except (ValueError, TypeError, AttributeError):
-            continue
-        if price > 0:
-            q_n += 1
-            q_price += price
-            q_cost += float(q.get("total_cost") or 0)
-            q_profit += float(q.get("profit") or 0)
-            margins.append(float(q.get("margin_pct") or 0))
-    overdue = db.execute(
-        "SELECT id, name, next_action, next_action_date FROM shana_requests"
-        " WHERE next_action_date!='' AND substr(next_action_date,1,10)<? AND status NOT IN ('completed','cancelled')"
-        " ORDER BY next_action_date", (today.isoformat(),)).fetchall()
-    d["leads"] = dict(
-        total=len(leads), by_status=[(s, by_status[s]) for s in LEAD_STATUSES if s in by_status],
-        rush=rush, quotes=q_n, price=round(q_price), cost=round(q_cost), profit=round(q_profit),
-        avg_margin=round(sum(margins) / len(margins), 1) if margins else None,
-        overdue=[dict(id=r["id"], name=r["name"], next_action=r["next_action"], date=r["next_action_date"][:10])
-                 for r in overdue])
-
-    # 6. catalog health
+    # 5. catalog health
     def n(where):
         return db.execute(f"SELECT COUNT(*) FROM catalog_items WHERE active=1{where}").fetchone()[0]
     rules = db.execute("SELECT host FROM affiliate_rules WHERE active=1").fetchall()
@@ -7188,7 +6803,7 @@ def insights_data(db, days=30, today=None):
         requests_new=db.execute("SELECT COUNT(*) FROM product_requests WHERE status='new'").fetchone()[0],
         concierge_new=db.execute("SELECT COUNT(*) FROM concierge_requests WHERE status='new'").fetchone()[0])
 
-    # 7. mail
+    # 6. mail
     counts = ob_mail.outbox_counts(db)
     d["mail"] = dict(queued=counts.get("queued", 0), failed=counts.get("failed", 0),
                      smtp=ob_mail.configured())
@@ -7312,7 +6927,7 @@ MAIL_PREVIEW_KINDS = [
     ("guest_manage", "Guest: reservation with a store link"), ("guest_cash", "Guest: cash gift thank-you"),
     ("guest_received", "Guest: your gift arrived"), ("guest_released", "Guest: reservation released"),
     ("remind", "Guest: gentle reminder"), ("reset", "Password reset"), ("paylinks", "Payment links changed"),
-    ("digest", "Weekly summary"), ("lead", "Site owner: new shana lead"), ("contact", "Site owner: contact message"),
+    ("digest", "Weekly summary"), ("contact", "Site owner: contact message"),
 ]
 
 
@@ -7375,11 +6990,6 @@ def _mail_preview_html(db, kind, lang):
             lang, [_t("digest_intro", lang) + " " + tf("digest_days", lang, n=12), "\n".join("• " + x for x in lines)],
             button=[(_t("mail_btn_dashboard", lang), dash), (_t("mail_btn_thanks", lang), ext_url("dashboard_thanks"))],
             footer=off)
-    if kind == "lead":
-        return ob_mailhtml.safe_html(
-            "en", ["Name: Rivka Levi\nWhatsApp: +1 555 0100\nEmail: rivka@example.com\nArrival: 2027-01-10\nCity: Jerusalem\n"
-                   "Budget: up to ₪15,000\nBundle: starter-apartment\nNotes: Two bedrooms, arriving with two kids."],
-            button=(_t("mail_btn_admin", "en"), ext_url("admin_home")))
     if kind == "contact":
         return ob_mailhtml.safe_html(
             "en", ["From: Rivka Levi <rivka@example.com>", "Hi, how do I add a gift from a store you don't list?"],
@@ -7457,7 +7067,7 @@ def robots():
 @app.route("/sitemap.xml")
 def sitemap():
     pages = [ext_url(p) for p in
-             ("index", "how", "find", "catalog_page", "sample", "shana", "about", "contact", "privacy", "terms", "accessibility",
+             ("index", "how", "find", "catalog_page", "sample", "about", "contact", "privacy", "terms", "accessibility",
               "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page")]
     pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]

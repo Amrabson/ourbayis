@@ -86,7 +86,7 @@ def test_logged_in_pages_markup(client, app_module):
     admin = app_module.app.test_client()
     admin_login(admin)
     for path in ["/admin", "/admin/catalog", "/admin/catalog/new", "/admin/catalog/1/edit",
-                 "/admin/catalog/import", "/admin/bundles", "/admin/bundles/1/edit",
+                 "/admin/catalog/import",
                  "/admin/ads", "/admin/outbox"]:
         _check(path, admin.get(path))
 

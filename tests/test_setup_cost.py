@@ -98,16 +98,6 @@ def test_faq_jsonld_parses(client):
     assert len(faq["mainEntity"]) == 4
 
 
-def test_packages_listed_with_prices(client, app_module):
-    html = client.get("/setup-cost").get_data(as_text=True)
-    with app_module.app.app_context():
-        bundles = app_module.get_db().execute("SELECT slug, price_from FROM bundles WHERE active=1").fetchall()
-    assert bundles
-    for b in bundles:
-        assert f"₪{b['price_from']:,}" in html
-        assert f"#pkg-{b['slug']}" in html
-
-
 def test_item_names_link_to_catalog_pages(client):
     html = client.get("/setup-cost").get_data(as_text=True)
     assert len(re.findall(r'<a href="/catalog/[^"]+">', html)) >= 40

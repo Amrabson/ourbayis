@@ -273,17 +273,6 @@ def test_account_delete_removes_registry_and_claims(client, app_module):
         assert db.execute("SELECT COUNT(*) FROM claims").fetchone()[0] == 0
 
 
-# ------------------------------------------------------------------ concierge
-def test_shana_requires_contact_method(client, app_module):
-    r = client.get("/shana-rishonah")
-    tok = get_csrf(r.get_data(as_text=True))
-    client.post("/shana-rishonah", data=dict(csrf_token=tok, name="No Contact"),
-               follow_redirects=True)
-    with app_module.app.app_context():
-        db = app_module.get_db()
-        assert db.execute("SELECT COUNT(*) FROM shana_requests WHERE name='No Contact'").fetchone()[0] == 0
-
-
 def test_shana_legacy_done_maps_to_completed_on_migration(app_module):
     import ob_db
     with app_module.app.app_context():
@@ -294,30 +283,6 @@ def test_shana_legacy_done_maps_to_completed_on_migration(app_module):
         ob_db._m013_shana_extra(db)
         status = db.execute("SELECT status FROM shana_requests WHERE name='Legacy Lead'").fetchone()[0]
         assert status == "completed"
-
-
-# ------------------------------------------------------------------ admin
-def test_admin_lead_quote_margin_math(client, app_module):
-    r = client.get("/shana-rishonah")
-    tok = get_csrf(r.get_data(as_text=True))
-    client.post("/shana-rishonah", data=dict(csrf_token=tok, name="Quote Lead", email="q@example.com"),
-               follow_redirects=True)
-    admin_login(client)
-    with app_module.app.app_context():
-        db = app_module.get_db()
-        lead_id = db.execute("SELECT id FROM shana_requests WHERE name='Quote Lead'").fetchone()[0]
-    r = client.get(f"/admin/lead/{lead_id}")
-    tok2 = get_csrf(r.get_data(as_text=True))
-    r = client.post(f"/admin/lead/{lead_id}/update", data=dict(
-        csrf_token=tok2, status="quoted", goods="1000", delivery="100", assembly="50",
-        labour="200", contingency="50", quoted_price="2000"), follow_redirects=True)
-    assert r.status_code == 200
-    with app_module.app.app_context():
-        db = app_module.get_db()
-        quote = json.loads(db.execute("SELECT quote_json FROM shana_requests WHERE id=?", (lead_id,)).fetchone()[0])
-    assert quote["total_cost"] == 1400
-    assert quote["profit"] == 600
-    assert quote["margin_pct"] == 30.0
 
 
 def test_catalog_admin_search(client, app_module):
@@ -374,7 +339,7 @@ def test_bilingual_render_of_new_pages(client, app_module, lang):
     signup(client, email=f"bilingual-{lang}@example.com")
     create_registry(client, couple=f"Bilingual {lang}")
     for path in ("/dashboard", "/registry/items", "/registry/items/starter",
-                "/shana-rishonah", "/registry/edit"):
+                "/registry/edit"):
         r = client.get(f"{path}?lang={lang}")
         assert r.status_code == 200, (path, lang)
 
@@ -435,60 +400,6 @@ def test_admin_ad_urls_are_validated(client, app_module):
     with app_module.app.app_context():
         rows = app_module.get_db().execute("SELECT title, link_url FROM ads").fetchall()
     assert [tuple(r) for r in rows] == [("Movers", "https://movers.example.co.il/deal")]
-
-
-def test_admin_leads_flag_due_followups_and_fix_whatsapp_links(client, app_module):
-    admin_login(client)
-    with app_module.app.app_context():
-        db = app_module.get_db()
-        db.execute("INSERT INTO shana_requests (name, email, whatsapp, bundle_slug, status, next_action,"
-                   " next_action_date) VALUES ('Due Couple', 'd@example.com', '050-123-4567',"
-                   " 'full-nest', 'quoted', 'Send quote', '2000-01-01')")
-        db.execute("INSERT INTO shana_requests (name, email, bundle_slug, status) VALUES"
-                   " ('Done Couple', 'x@example.com', 'full-nest', 'completed')")
-    html = client.get("/admin").get_data(as_text=True)
-    assert "follow-ups due" in html and "due: Send quote" in html
-    assert 'href="https://wa.me/972501234567"' in html
-    assert html.index("Due Couple") < html.index("Done Couple")
-    # only closed leads are dimmed
-    assert re.search(r'class="gift-row\s+is-due"', html)
-    assert re.search(r'class="gift-row is-thanked\s*"', html)
-
-
-def test_admin_lead_list_shows_days_until_arrival(client, app_module):
-    from datetime import date, timedelta
-    import sqlite3
-    db = sqlite3.connect(os.environ["OB_DB_PATH"])
-    db.execute("INSERT INTO shana_requests (name, email, arrival) VALUES ('Soon', 's@x.com', ?)",
-               ((date.today() + timedelta(days=9)).isoformat(),))
-    db.execute("INSERT INTO shana_requests (name, email, arrival) VALUES ('Later', 'l@x.com', ?)",
-               ((date.today() + timedelta(days=60)).isoformat(),))
-    db.commit(); db.close()
-    admin_login(client)
-    html = client.get("/admin").get_data(as_text=True)
-    assert '<strong class="warn-note">(in 9 days)</strong>' in html and "(in 60 days)" in html
-    assert app_module.days_until("not a date") is None
-
-
-def test_admin_lead_has_a_first_reply_in_the_leads_language(client, app_module):
-    from urllib.parse import unquote
-    guest = app_module.app.test_client()
-    page = guest.get("/shana-rishonah?lang=he").get_data(as_text=True)
-    guest.post("/shana-rishonah", data=dict(csrf_token=get_csrf(page), form_key=get_form_key(page),
-               name="Rivka Levi", whatsapp="+972 50-123-4567", email="rivka@example.com",
-               bundle="full-nest", arrival="2027-01-10", city="Yerushalayim"))
-    import sqlite3
-    db = sqlite3.connect(os.environ["OB_DB_PATH"])
-    lead_id, lang = db.execute("SELECT id, lang FROM shana_requests").fetchone()
-    db.close()
-    assert lang == "he"
-    admin_login(client)
-    html = client.get(f"/admin/lead/{lead_id}").get_data(as_text=True)
-    m = re.search(r'href="https://wa.me/972501234567\?text=([^"]+)"', html)
-    assert m, "WhatsApp reply link"
-    text = unquote(m.group(1))
-    assert text.startswith("שלום Rivka, כאן OurBayis") and "10 בינואר 2027" in text and "Yerushalayim" in text
-    assert 'href="mailto:rivka@example.com?subject=' in html
 
 
 def test_admin_catalog_queues_prices_due_for_a_recheck(client, app_module):

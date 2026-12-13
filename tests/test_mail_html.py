@@ -217,16 +217,8 @@ def test_weekly_summary_mail(client, app_module):
     assert f'href="{dash}"' in html
 
 
-def test_shana_lead_and_contact_mail_to_the_site_owner(client, app_module, monkeypatch):
+def test_contact_mail_to_the_site_owner(client, app_module, monkeypatch):
     monkeypatch.setattr(app_module, "NOTIFY_EMAIL", "owner@example.com")
-    html_page = client.get("/shana-rishonah").get_data(as_text=True)
-    client.post("/shana-rishonah", data=dict(csrf_token=get_csrf(html_page), name="Rivka <i>Levi</i>",
-                                             email="rivka@example.com", whatsapp="+972501234567",
-                                             city="Jerusalem"))
-    text, html = _both(_row("owner@example.com", "%shana rishonah lead%"))
-    assert "Jerusalem" in html and "&lt;i&gt;Levi&lt;/i&gt;" in html and "Open the admin" in html
-    admin = [u for u in _urls(text) if "/admin" in u][0]
-    assert f'href="{admin}"' in html
     page = client.get("/contact").get_data(as_text=True)
     client.post("/contact", data=dict(csrf_token=get_csrf(page), name="Rivka", email="rivka@example.com",
                                       body="Question about shipping"))
@@ -322,7 +314,7 @@ def test_preview_renders_every_kind_in_both_languages(client, app_module):
             assert r.status_code == 200, (kind, lang)
             html = r.get_data(as_text=True)
             assert "<!doctype html>" in html.lower() and "Bayis" in html
-            assert ('dir="rtl"' in html) == (lang == "he" and kind not in ("lead", "contact")), (kind, lang)
+            assert ('dir="rtl"' in html) == (lang == "he" and kind != "contact"), (kind, lang)
     assert client.get("/admin/mail-preview/nonsense").status_code == 404
     assert _db().execute("SELECT COUNT(*) FROM mail_outbox").fetchone()[0] == 0  # previews never send
 

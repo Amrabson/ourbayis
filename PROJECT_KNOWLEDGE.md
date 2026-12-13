@@ -11,12 +11,12 @@ page hero is `.reg-hero` (pastel band + status card with "See the registry" / "S
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
 ## What it is
-Gift registry site for couples building a home in Israel (main crowd: Americans and American-Israelis, chassanim/kallahs, olim). Fully bilingual EN/HE with RTL. Plus a **Shana Rishonah setup service**: newlyweds landing in Israel request a package (basics ordered/delivered/set up before arrival) — this is a concierge/lead-gen business, coordinated manually over WhatsApp.
+Gift registry site for couples building a home in Israel (main crowd: Americans and American-Israelis, chassanim/kallahs, olim). Fully bilingual EN/HE with RTL. **Removed 2026-12-13 at the owner's request: the Shana Rishonah setup service** (the /shana-rishonah page, lead form, admin leads, setup packages/bundles, the /setup-cost "have it done for you" hand-off, the dashboard arrival card, its Terms/Privacy text). `/shana-rishonah` is now a 301 to `/` (`shana_gone`). The `shana_requests` and `bundles` tables (and their migrations) are kept in the database untouched; nothing reads or writes them.
 
 ## Money model (owner is South African — NO Stripe **for the site itself**)
 - **The site never touches guest money.** Store gifts: guests buy directly at the store via (affiliate) links. Cash gifts: go to the couple's **own** payment links — `paypal_url`, `stripe_url` (their Stripe Payment Link — allowed, it's the couple's account not ours), `bit_url` (Bit/PayBox for Israeli guests). `reg_pay_links()` builds the button list. The registry's "send a cash gift" dialog (`#cash-modal`, POST `/r/<slug>/cash`) is two numbered steps: the pay buttons (each showing the account it opens), then a report form carrying `form_key` so a double tap records one gift; the couple's `mail_cash` email quotes the guest's message.
 - **Cash-for-item flow:** in the gift modal guests choose "buy myself at the store" or "send the couple the money for it" (radio `give=cash`). The cash path creates a claim (kind='cash', item_id set, amount=price×qty) and shows a pay banner (`?pc=<claim_id>`) with the couple's payment buttons — so guests never have to face an Israeli store checkout.
-- Revenue: (1) affiliate links on catalog items (Amazon Associates etc. — admin pastes URLs), (2) ad slots (`ads` table, one random active ad in a band above the footer, sold manually), (3) Shana Rishonah concierge margin — client pays owner by PayPal or Israeli (Leumi) bank transfer, owner orders the goods.
+- Revenue: (1) affiliate links on catalog items (Amazon Associates etc. — admin pastes URLs), (2) ad slots (`ads` table, one random active ad in a band above the footer, sold manually).
 
 ## Stack & layout (v3 phase 1)
 Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as BashertBench.
@@ -38,7 +38,7 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
 - `ob_mail.py` — `mail_outbox` table; `enqueue()` always queues, fires a best-effort background
   send only if SMTP env vars are set; `attempt()` handles backoff/failure; `flush()` is what
   `manage.py send-mail` calls. Never logs a message body. `enqueue()` drops any recipient that
-  isn't exactly one address (`ob_security.valid_email`, also used by signup/guest/shana forms) and
+  isn't exactly one address (`ob_security.valid_email`, also used by signup/guest/contact forms) and
   flattens the subject to one line; `attempt()` first takes a 10-minute lease on the row
   (`next_attempt_at`), so the background thread and a scheduled flush never both send it.
 - `ob_money.py` — everything in integer minor units (agorot/cents). `to_minor`, `fmt_minor`,
@@ -58,7 +58,7 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
 - `i18n.py` — `T_EN`/`T_HE` dicts, `t(key, lang)` (falls back EN → key), `CATEGORIES` (slug → icon/EN/HE), `EVENT_TYPES`,
   `format_date(iso, lang)`, and `t_count(key, n, lang)`: a string with `{n}` can have `<key>_one` (n == 1) and
   `<key>_two` (n == 2, Hebrew dual) forms per language; `tf(key, lang, n=…)` picks them automatically.
-- `seed_catalog.json` — ~117 curated catalog items incl. quality/size variants (Israel-specific: platta, meicham, Shabbos lamp, sponja set, Shas set, sukkah…) + 3 shana bundles. **Seed-sync**: on every start, items whose `name` isn't in the DB are inserted (existing rows untouched — retire seed items by marking inactive in admin, not deleting). Seed items with `"active": false` are inserted retired (retire on a live DB via `seed-sync --fields active`). Bundles: inserted by slug; a text field on an existing bundle is refreshed only while it still equals one of the seed's `replaces` values (the seed's own earlier wording), so admin edits survive.
+- `seed_catalog.json` — ~117 curated catalog items incl. quality/size variants (Israel-specific: platta, meicham, Shabbos lamp, sponja set, Shas set, sukkah…) (the file still lists 3 old setup bundles; nothing reads them any more). **Seed-sync**: on every start, items whose `name` isn't in the DB are inserted (existing rows untouched — retire seed items by marking inactive in admin, not deleting). Seed items with `"active": false` are inserted retired (retire on a live DB via `seed-sync --fields active`).
 - `templates/` — base.html has the inline SVG icon sprite (nav icons + 6 category + 27 item illustrations), nav, footer. `_cards.html` holds the shared gift-card macros. Public pages use `t()`; admin pages are English-only.
 - `static/style.css` — "wedding invitation" aesthetic: parchment `#faf6ec`, navy `#223354`, gold `#a5762a`/`#c9a24a`; hairline borders + `3px double` gold frames on highlight panels; Bellefair (display serif) + Assistant (body) from Google Fonts (both cover Hebrew). RTL via `dir=rtl` on `<html>` + CSS logical properties. Homepage hero: gold line-art Jerusalem skyline + chuppah SVG with twinkling lights (`.tw` animation). Phones (<=560px): `.gift-card` switches to a compact row (92px thumb beside the text) and filter chips scroll in one line; `.reveal` sections are only hidden under `html.js` (set by app.js).
 
@@ -74,8 +74,7 @@ bilingual fields `*_he`, `paypal_url`/`stripe_url`/`bit_url`, `visibility` draft
 (guest reservations; full lifecycle — see below — plus `amount_minor`/`currency` in integer minor
 units, `token_hash` for the guest's recovery link, `idempotency_key` for one-claim-per-form-key,
 `legacy=1` on rows migrated from the pre-v3 free-text `amount` field). `claim_events` is the audit
-trail (event/actor/note per status change). Also: `catalog_items`, `bundles`, `shana_requests`
-(leads), `messages`, `ads`, `admins` (`session_ver` too), `password_resets`, `rate_events`,
+trail (event/actor/note per status change). Also: `catalog_items`, `messages`, `ads`, `admins` (`session_ver` too), `password_resets`, `rate_events`,
 `mail_outbox`, `funnel_events` (no-PII daily counters), `schema_migrations`, `registry_members` /
 `registry_invites` [m26] (co-managers, see "Managing it together"), `outside_gifts` [m28] (gifts the couple
 notes from outside the list, thank-you page only), `brachos` [m29] (guests' wishes without a gift; couple-only).
@@ -115,7 +114,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 - Admin: `/admin/login` — **no default admin anymore**; create one with `python manage.py Admin sessions expire after 12 h (`ADMIN_SESSION_HOURS`).
   create-admin <username>` (12+ char password). The login page shows that command when the
   `admins` table is empty. Session `admin` + `admin_sv`. Admin password change requires the current
-  password. Manages: shana leads, messages, catalog CRUD (`/admin/catalog`), bundles, ads, mail
+  password. Manages: messages, catalog CRUD (`/admin/catalog`), ads, mail
   outbox counts.
 - Payment-link edits (`paypal_url`/`stripe_url`/`bit_url` on the registry form) require the
   couple's current password whenever any of the three actually changes — this is where guest
@@ -227,15 +226,6 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
   (own data only, no `pw_hash`/`token_hash`) and account deletion (current-password confirm,
   cascades registry→items→claims via `ON DELETE CASCADE`, purges the user's `mail_outbox` rows,
   leaves `funnel_events` alone since those carry no PII).
-- **Shana offer on the dashboard** (`_shana_offer`): shown while `preferences_json.arrival_date` is in the
-  future, `furnished` isn't "furnished", and no `shana_requests` row has the couple's email; the request
-  form is prefilled for signed-in couples (`_shana_prefill`).
-- **Concierge admin** (`/admin/lead/<id>`): prefilled first reply (WhatsApp `?text=` / mailto) in the
-  lead's language (`shana_requests.lang`, m24; `_lead_first_reply`); [RUSH] lead emails and "(in N days)"
-  on /admin when arrival is inside the package lead time; internal notes, next action + date, a dedup hint (other
-  leads sharing the same email/whatsapp), and a cost-breakdown editor
-  (goods/delivery/assembly/labour/contingency/quoted_price) stored in `shana_requests.quote_json`
-  with `total_cost`/`profit`/`margin_pct` computed server-side on every save.
 - **Admin catalog**: search/category/price-status/missing-url/missing-image filters, queue counts,
   CSV export (`/admin/catalog.csv`) and import (`/admin/catalog/import` — always shows a dry-run
   diff first; a second POST with the *same re-uploaded file* and `mode=apply` writes; nothing is
@@ -246,8 +236,8 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 
 ## Design system v4 (2026-10-26, site-wide)
 The last two blocks of style.css ("Design system v4", "v4 pages") override the earlier layers. Pages built
-from the homepage components wrap in `<div class="home">` (shana.html, how.html) to get `.sec-inner`,
-`.route`, `.faq-cols`, `.board*`, `.closing`, `.link-arrow`, `.kicker`. Registry hero = `.invite` /
+from the homepage components wrap in `<div class="home">` (how.html) to get `.sec-inner`,
+`.route`, `.faq-cols`, `.closing`, `.link-arrow`, `.kicker`. Registry hero = `.invite` /
 `.invite-card` (keeps `<h1 dir="auto">`, `.reg-couple bdi`, `.reg-message` for tests); stamps =
 `.stamp.stamp-<state>` (`.stamp-inline` for static use); gift numbers = `gift_card(n=)` + `lot_no`.
 
@@ -338,11 +328,9 @@ from the homepage components wrap in `<div class="home">` (shana.html, how.html)
 - `/gifts/<slug>` → `gift_category`; URL slug ↔ internal category in `GIFT_CATS`; link with `gift_category_url(cat)`.
 - A fund is just a registry item with no url and `chip_in=1` (`items_fund`); there is no separate table.
 
-## Insights + calculator leads (2026-11-13)
+## Insights (2026-11-13)
 - `/admin/insights` and `manage.py insights` both render `insights_data()`; add new headline numbers there, not in
   the template. Funnel step counts are table cohorts; `funnel_events` counters are shown beside them.
-- `/setup-cost` → `setup_cost_request` → `session["shana_list"]` → the Shana form's `with_list` marker →
-  `shana_requests.wanted_list` [m35] (English names, prices re-read at POST). Shown on the admin lead page.
 
 ## Options and tiers (2026-11-15)
 `catalog_items.option_group` (slug shared by alternatives) + `tier` [m36]. `option_group_items(db, item)` (≥2 active
@@ -493,8 +481,6 @@ messages, delivery note, lead notes) is either `dir="auto"` (whole block, quotes
   absolutely positioned `contain`) and falls back to the drawing on error. Registry items copied before that date
   get pictures from `manage.py refresh-registry-links --apply`.
 - Catalog: `CATALOG_PRICE_BANDS`, `CATALOG_SORTS`, `CATALOG_PAGE_SIZE=24`; filters live in the URL.
-- Shana packages: `PACKAGE_TIERS` in app.py (per tier delivery/setup/appliances/lead weeks) + i18n
-  `pkg_*`/`shana_term_*`; goods lists stay in `bundles.items_text` (admin-editable, insert-only sync).
 - `fmt_date(iso)` Jinja global for human dates (EN/HE); stored dates stay ISO.
 - Tooling: `tools/screenshots.py` (headless Chrome; needs ≥520px windows, phone checks in the Browser
   pane), `tools/render_private.py` (logged-in pages on a temp DB), `tools/export_static.py` (docs/).

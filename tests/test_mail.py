@@ -100,19 +100,16 @@ def test_failed_send_is_retried_after_backoff_not_lease(app_module, monkeypatch)
 
 
 def test_owner_notifications_reply_to_the_sender(client, app_module, monkeypatch):
-    """Contact messages and Shana leads: hitting Reply answers the person, not the site."""
+    """Contact messages: hitting Reply answers the person, not the site."""
     import ob_mail
     monkeypatch.setattr(app_module, "NOTIFY_EMAIL", "owner@example.com")
     from conftest import get_csrf
     html = client.get("/contact").get_data(as_text=True)
     client.post("/contact", data=dict(csrf_token=get_csrf(html), name="Rivka",
                                       email="rivka@example.com", body="Question about shipping"))
-    html = client.get("/shana-rishonah").get_data(as_text=True)
-    client.post("/shana-rishonah", data=dict(csrf_token=get_csrf(html), name="Lead",
-                                             email="bad, list@x.com", whatsapp="+972501234567"))
     rows = _db().execute("SELECT subject, reply_to FROM mail_outbox WHERE to_addr='owner@example.com'"
                          " ORDER BY id").fetchall()
-    assert [r["reply_to"] for r in rows] == ["rivka@example.com", ""]    # invalid address dropped
+    assert [r["reply_to"] for r in rows] == ["rivka@example.com"]
 
     sent = {}
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-13 (owner request: the whole Shana Rishonah setup service removed)
+Removed (the `shana_requests` and `bundles` tables, their migrations and the `seed_catalog.json` bundles stay untouched; no migration added, no data dropped):
+- Public: `/shana-rishonah` (page, lead form, `/shana-rishonah/list/remove`), `templates/shana.html`, the bundle-picker JS in `static/app.js`, the matching CSS in `static/style.css` (bundles, packages/tickets, arrivals board, terms panel, dashboard offer, setup-pk), nav and footer links, the contact topic "Shana Rishonah setup", the guide CTA `_CTAS["shana"]` (the sizes-plugs-delivery guide now ends with the checklist CTA) and the sentence about the service in the building-your-registry guide, the FAQ answer "Is Shana Rishonah part of the registry?" (the chip-in FAQ is now question 6), and the audience wording "shana-rishonah arrivals" on /advertise.
+- `/shana-rishonah` is now `shana_gone`, a 301 to `/`. Removed from the sitemap, `PUBLIC_VIEW_ENDPOINTS`, the insights page names, `tools/export_static.py` and `tools/screenshots.py`.
+- Hand-offs: `/setup-cost/request` and the `shana_list` session key, the "Have it done for you" buttons on /setup-cost and /build-my-list, the setup packages section on /setup-cost, the dashboard arrival card (`_shana_offer`, `_shana_prefill`).
+- Bundles: `/admin/bundles` pages and templates, `ob_db.bundle_sync` (and its call at import and in `manage.py seed-sync`), `PACKAGE_TIERS`, budget bands, the homepage `bundles` query.
+- Admin: `/admin/lead/<id>` (+ status/update), `/admin/leads.csv`, `admin_lead.html`, the leads list and counters on /admin, the leads section of /admin/insights (and `d["leads"]`), the lead notification email and its mail-preview kind; `manage.py` stats/insights lines about shana leads, the `check` warning now says "contact messages and product requests".
+- Legal: Terms section "shana" and the Privacy sentence about Shana Rishonah inquiries (EN + HE).
+- i18n: about 180 keys per language (`shana_*`, `sr_*`, `dash_shana_*`, `terms_shana_*`, `nav_shana`, `setup_pk_*`, `pkg_*`, `budget_*`, `bundle_*`, `lead_reply_*`, `topic_shana`, `setup_do_for_you`, `board_*` from the old homepage band); `adv_fmt3_t` reworded.
+- Tests: deleted `tests/test_setup_request.py` and every lead/package/dashboard-offer test in test_p1, test_p2, test_mail, test_mail_html, test_admin_insights, test_setup_cost, test_list_quiz; added `tests/test_shana_removed.py`.
+
 ## 2026-12-13 (weekly KSP re-read, 14 pages)
 - One load per page in the browser, no Cloudflare check. The 10 oldest in-stock prices (from 2026-11-22) and 4
   unavailable starter items. Changes: electric kettle ₪63 -> ₪61; microwave back in stock at ₪479 (was ₪475,

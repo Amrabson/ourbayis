@@ -158,16 +158,6 @@
     window.addEventListener("pageshow", function () {
       if (grid && ((onlyAvail && onlyAvail.checked) || (regSort && regSort.value) || (regPrice && regPrice.value))) applyRegistryView();
     });
-
-    // shana bundle-picker: clicking a bundle's CTA pre-selects it in the form
-    var bundleSelect = document.getElementById("bundle-select");
-    if (bundleSelect) document.addEventListener("click", function (e) {
-      var a = e.target.closest("[data-bundle]");
-      if (!a) return;
-      bundleSelect.value = a.getAttribute("data-bundle");
-      // keep the chosen package visible: the select sits at the top of the form
-      setTimeout(function () { bundleSelect.focus({ preventScroll: true }); }, 0);
-    });
   });
 
   // Messages render at the top of the page, but many actions send you back to a spot lower down

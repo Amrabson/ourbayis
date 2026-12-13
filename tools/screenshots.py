@@ -20,7 +20,7 @@ CANDIDATES = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     "google-chrome", "chromium", "chrome",
 ]
-PAGES = {"home": "/", "sample": "/sample", "catalog": "/catalog", "shana": "/shana-rishonah",
+PAGES = {"home": "/", "sample": "/sample", "catalog": "/catalog",
          "how": "/how-it-works", "about": "/about", "privacy": "/privacy", "terms": "/terms", "advertise": "/advertise", "guides": "/guides",
          "guide": "/guides/sizes-plugs-delivery", "ideas": "/gift-ideas", "ideas-band": "/gift-ideas/200-500"}
 # headless Chrome on Windows won't lay out narrower than ~500px, so phone-width

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""/build-my-list: the six-question quiz, ob_quiz.quiz_pick, and its start / Shana handoff POSTs.
+"""/build-my-list: the six-question quiz, ob_quiz.quiz_pick, and its start POST.
 Expectations are built from the DB at test time, never from fixed seed contents."""
 import re
 
@@ -194,14 +194,6 @@ def test_start_logged_in_no_duplicates(client, app_module):
     with app_module.app.app_context():
         got = [r[0] for r in app_module.get_db().execute("SELECT catalog_id FROM registry_items")]
     assert sorted(got) == sorted(ids)
-
-
-def test_shana_handoff_carries_ids(client, app_module):
-    ids = _ids(_pick(app_module))[:10]
-    r = _post(client, ids, path="/setup-cost/request")
-    assert r.status_code == 302 and "/shana-rishonah" in r.headers["Location"]
-    with client.session_transaction() as s:
-        assert s["shana_list"] == ids
 
 
 def test_csrf_honeypot_and_empty(client, app_module):

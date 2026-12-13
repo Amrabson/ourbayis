@@ -826,30 +826,6 @@ def refresh_registry_links(db, dry_run=False, notes=None):
     return diffs
 
 
-_BUNDLE_TEXT_FIELDS = ("description", "description_he", "items_text", "items_text_he")
-
-
-def bundle_sync(db, bundles):
-    """Insert bundles that aren't there yet (matched by slug). An existing row is
-    only updated field-by-field when its value is still one of the seed's own
-    earlier texts (`replaces` in seed_catalog.json) — so reworded seed copy
-    reaches a live DB, but anything edited in /admin/bundles is never touched."""
-    for b in bundles:
-        for field, old_values in (b.get("replaces") or {}).items():
-            if field in _BUNDLE_TEXT_FIELDS and old_values:
-                marks = ",".join("?" * len(old_values))
-                db.execute(f"UPDATE bundles SET {field}=? WHERE slug=? AND {field} IN ({marks})",
-                           (b.get(field, ""), b["slug"], *old_values))
-    for i, b in enumerate(bundles):
-        db.execute(
-            "INSERT OR IGNORE INTO bundles (slug, name, name_he, tier, price_from,"
-            " description, description_he, items_text, items_text_he, sort)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (b["slug"], b["name"], b.get("name_he", ""), b.get("tier", "basic"),
-             b.get("price_from", 0), b.get("description", ""), b.get("description_he", ""),
-             b.get("items_text", ""), b.get("items_text_he", ""), i))
-
-
 def _m035_shana_wanted_list(db):
     """The itemised list a visitor carried over from /setup-cost into a Shana Rishonah request
     (plain text, English names + store prices, written by the server)."""

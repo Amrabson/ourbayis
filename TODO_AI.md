@@ -68,8 +68,7 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
   Associates, Awin; paste each ID as a rule in `/admin/affiliates`. Email Home Center to ask which network runs theirs.
 - [ ] Once KSP approves: note its link format, add a rule for `ksp.co.il`, and try it in "Test a link".
 - [x] A page per catalog item, `/catalog/<slug>` (2026-11-11); static export covers them (2026-11-12).
-- [x] Owner insights `/admin/insights` + `manage.py insights`; calculator list travels with a Shana request;
-  homepage tools section; five more guides (2026-11-13). [ ] Native Hebrew read of all 11 new guides.
+- [x] Owner insights `/admin/insights` + `manage.py insights`; homepage tools section; five more guides (2026-11-13). [ ] Native Hebrew read of all 11 new guides.
 - [x] Setup-cost calculator `/setup-cost`, category pages `/gifts/<slug>`, cash funds (2026-11-12).
 - [x] Paste a link from any store on the custom-gift form (2026-11-11).
 - [x] **Owner decision 2026-11-11: keep pictures from pasted links.** A pasted link prefills the store's own
@@ -98,17 +97,10 @@ parchment redesign, currency estimates with a rate note. 47 automated tests.
 - [ ] Live inventory — deferred.
 
 ## Owner decisions from the 2026-09-17 review pass (publication blockers for the affected claims)
-- [x] **Full Nest installation** — decided 2026-09-22: included. Washer/fridge/microwave are
-  "delivered and installed" on a standard hookup (existing water/drain/power points); new
-  plumbing/electrical work and installing/assembling anything else is quoted per item.
+- [x] **Shana Rishonah setup service removed** — owner decision 2026-12-13. The package/installation/pricing decisions
+  that used to be listed here (Full Nest installation, bundle text sync, starting prices) are closed with it.
 - [x] **Who receives deliveries** — decided 2026-09-17: everything is delivered to the couple's
   apartment; with access (key/code/someone to open) deliveries are placed inside. Copy updated.
-- [x] **Bundle text on an existing database** — fixed 2026-09-22: `bundle_sync` now also refreshes a
-  text field whose value is still one of the seed's own earlier texts (`replaces` in
-  seed_catalog.json); admin edits are never overwritten. When rewording a bundle in the seed, add
-  the old text to its `replaces` list. Any pre-git wording not in that list: edit in `/admin/bundles`.
-- [x] **Starting prices** ₪2,450 / ₪6,900 / ₪17,900 — confirmed by the owner 2026-09-22. Copy now says
-  "Starting price — final quote after we talk" (no longer "indicative").
 - [x] **Product photos — owner decision 2026-11-15: show the stores' own pictures.** 106 of 129 active items now
   hot-link the linked store's product picture (KSP, Heichal Menachem, Judaica WebStore, Home Center), credited as
   "Photo: <store>" on the item page. The 23 without one (no store link, or a store that blocks reading) keep the

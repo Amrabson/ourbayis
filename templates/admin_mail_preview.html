@@ -14,7 +14,7 @@
       <tr>
         <td>{{ label }}</td>
         <td><a href="{{ url_for('admin_mail_preview_kind', kind=kind, lang='en') }}" target="_blank" rel="noopener">EN</a></td>
-        <td>{% if kind not in ('lead', 'contact') %}<a href="{{ url_for('admin_mail_preview_kind', kind=kind, lang='he') }}" target="_blank" rel="noopener">HE</a>{% else %}<span class="hint">English only</span>{% endif %}</td>
+        <td>{% if kind != 'contact' %}<a href="{{ url_for('admin_mail_preview_kind', kind=kind, lang='he') }}" target="_blank" rel="noopener">HE</a>{% else %}<span class="hint">English only</span>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

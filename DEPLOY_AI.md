@@ -80,7 +80,7 @@ PythonAnywhere dashboard → **Web** tab → **Add a new web app** → choose **
     downloads them once.
 
 ## 4b. Email (SMTP) — `instance/ob.env`
-Without this, password-reset links, guest "save this link" emails, reminders and lead
+Without this, password-reset links, guest "save this link" emails, reminders and contact-message
 notifications are queued in `mail_outbox` but never sent. Settings go in one private file that
 the web app **and** `manage.py` (scheduled tasks) both read:
 
@@ -93,7 +93,7 @@ don't change, and never prints the password). By hand:
 2. **Create the file** — in the PythonAnywhere Files tab, open the project folder, then the
    `instance` folder (create it if missing), and add a new file `ob.env`. Paste the contents of
    [`ob.env.example`](ob.env.example) and fill in your address, the app password, your domain
-   (`OB_BASE_URL`) and where leads should go (`OB_NOTIFY_EMAIL`). `instance/` is gitignored, so
+   (`OB_BASE_URL`) and where contact messages should go (`OB_NOTIFY_EMAIL`). `instance/` is gitignored, so
    the password never goes into git.
 3. **Test it** — Bash console in the project folder, venv active:
    `python manage.py test-mail you@gmail.com` → prints `Sent to …`, or the exact SMTP error
@@ -195,7 +195,7 @@ Stores usually already produce a Google Merchant (Google Shopping / Zap) XML or 
 ```
 It updates price + stock of every catalog item from that store (regular price, not sale price; results also appear on /admin/prices) and never adds items: open the candidates CSV in Excel, pick what you want, and add those by hand. It reads the file only, no network.
 
-The web app also runs `seed_sync()`/`bundle_sync()` automatically on every import (i.e. every
+The web app also runs `seed_sync()` automatically on every import (i.e. every
 `Reload`), so a `seed_catalog.json` edit that only *adds new items* (new `seed_key`s) needs no
 manual command at all — reload the web app and it's picked up. The `--fields`/`--apply` commands
 above are only for the two cases the app never does on its own: overwriting an existing row's
@@ -207,8 +207,7 @@ value from the seed, and pushing catalog edits out to registries.
 - **2026-09-17 deploy note**: migration 18 (`registry_items.model/availability/notes/notes_he`) applies
   itself on the first import after deploy and backfills from the catalog. Run
   `manage.py refresh-registry-links` (dry run, then `--apply`) afterwards so existing registries pick up
-  the stock flags, and edit the three bundles in `/admin/bundles` to the new wording (bundle sync is
-  insert-only). New public route: `/sample` (in the sitemap).
+  the stock flags. New public route: `/sample` (in the sitemap).
 - **Rollback after a bad migration/deploy**: restore the most recent `backups/ourbayis-*.db` copy from *before* the deploy (see above), `git checkout` (or re-upload) the previous commit's code, `python manage.py check`, then Reload. Migrations in `ob_db.py` are additive and idempotent (`ALTER TABLE ... ADD COLUMN`, `CREATE TABLE IF NOT EXISTS`) — there is no automatic down-migration, so a schema rollback always means restoring a pre-deploy DB backup, never rolling the schema back in place.
 
 ## 7. Custom domain (when ready)

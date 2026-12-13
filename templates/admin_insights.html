@@ -104,34 +104,7 @@
   </table></div>
   {% else %}<p class="hint">Nothing yet.</p>{% endif %}
 
-  <h2 class="sub-title">5. Shana Rishonah leads</h2>
-  {% set l = d.leads %}
-  <div class="stat-row">
-    <div class="stat-card"><strong>{{ l.total }}</strong><span>leads</span></div>
-    <div class="stat-card"><strong>{{ l.rush }}</strong><span>rush (arrival inside the lead time)</span></div>
-    <div class="stat-card"><strong>{{ l.quotes }}</strong><span>with a quote</span></div>
-    <div class="stat-card"><strong>{{ pc(l.avg_margin | round | int if l.avg_margin is not none else none) }}</strong><span>average margin</span></div>
-  </div>
-  {% if l.by_status %}
-  <p class="hint">By status: {% for s, n in l.by_status %}{{ s }} {{ n }}{{ ', ' if not loop.last }}{% endfor %}</p>
-  {% else %}<p class="hint">No leads in this period.</p>{% endif %}
-  <div class="ins-scroll"><table class="admin-table">
-    <thead><tr><th scope="col">Quoted leads ({{ l.quotes }})</th><th scope="col">Quoted price</th><th scope="col">Cost</th><th scope="col">Profit</th></tr></thead>
-    <tbody><tr><td>Total</td><td>₪{{ '{:,}'.format(l.price) }}</td><td>₪{{ '{:,}'.format(l.cost) }}</td><td>₪{{ '{:,}'.format(l.profit) }}</td></tr></tbody>
-  </table></div>
-  <h3 class="ins-sub">Next action overdue (any date)</h3>
-  {% if l.overdue %}
-  <div class="ins-scroll"><table class="admin-table">
-    <thead><tr><th scope="col">Lead</th><th scope="col">Next action</th><th scope="col">Was due</th></tr></thead>
-    <tbody>
-    {% for o in l.overdue %}
-      <tr><td><a href="{{ url_for('admin_lead', lead_id=o.id) }}">{{ o.name }}</a></td><td>{{ o.next_action or '–' }}</td><td>{{ o.date }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-  {% else %}<p class="hint">Nothing overdue.</p>{% endif %}
-
-  <h2 class="sub-title">6. Catalog health</h2>
+  <h2 class="sub-title">5. Catalog health</h2>
   {% set k = d.catalog %}
   <div class="stat-row">
     <div class="stat-card"><strong>{{ k.active }}</strong><span>active items</span></div>
@@ -146,7 +119,7 @@
   <p class="hint">{% if k.price_check %}Last price check: {{ k.price_check.run_at[:10] }}, {{ k.price_check.changed }} changed, {{ k.price_check.failed }} failed.{% else %}Last price check: never run.{% endif %} <a href="{{ url_for('admin_prices') }}">Price checks</a></p>
   <p class="hint"><a href="{{ url_for('admin_catalog', stale=1) }}">Review stale prices</a> ·<a href="{{ url_for('admin_affiliates') }}">Affiliate rules</a> · <a href="{{ url_for('admin_requests') }}">Product requests</a> · <a href="{{ url_for('admin_concierge') }}">Concierge requests</a></p>
 
-  <h2 class="sub-title">7. Mail</h2>
+  <h2 class="sub-title">6. Mail</h2>
   <div class="stat-row">
     <div class="stat-card"><strong>{{ d.mail.queued }}</strong><span>queued</span></div>
     <div class="stat-card"><strong>{{ d.mail.failed }}</strong><span>failed</span></div>

@@ -296,35 +296,6 @@ def test_sample_registry_is_consistent_and_inert(client, app_module):
     assert "רשימה לדוגמה" in he
 
 
-# ------------------------------------------------------------------ package definitions
-def test_package_tiers_cover_every_bundle_and_copy_is_consistent(client, app_module):
-    with app_module.app.app_context():
-        tiers = {r["tier"] for r in app_module.get_db().execute("SELECT tier FROM bundles WHERE active=1")}
-    assert tiers <= set(app_module.PACKAGE_TIERS)
-    page = client.get("/shana-rishonah").get_data(as_text=True)
-    for bad in ("Most popular", "most popular", "No response-time guarantee", "within one business day",
-                "coordinated and installed"):
-        assert bad not in page
-    assert page.count("How every package works") == 1
-    assert "Ask at least 6 weeks before arrival" in page and "Ask at least 3 weeks before arrival" in page
-    assert "confirm your package and price in writing before any payment" in page
-    assert "Not sure yet" in page
-    he = client.get("/shana-rishonah?lang=he").get_data(as_text=True)
-    assert "איך כל חבילה עובדת" in he
-
-
-def test_shana_inquiry_form_still_works(client, app_module):
-    r = client.get("/shana-rishonah")
-    tok = get_csrf(r.get_data(as_text=True))
-    r = client.post("/shana-rishonah", data=dict(csrf_token=tok, name="Test", whatsapp="+972501234567",
-                                                 bundle="custom", city="Yerushalayim"),
-                    follow_redirects=True)
-    assert "send a quote" in r.get_data(as_text=True)
-    with app_module.app.app_context():
-        row = app_module.get_db().execute("SELECT bundle_slug FROM shana_requests").fetchone()
-    assert row["bundle_slug"] == "custom"
-
-
 # ------------------------------------------------------------------ translations
 def test_every_template_key_exists_in_both_languages():
     import glob
@@ -343,7 +314,7 @@ def test_every_template_key_exists_in_both_languages():
         assert "[owner" not in v and "legal review]" not in v, k
 
 
-@pytest.mark.parametrize("path", ["/", "/sample", "/catalog", "/shana-rishonah", "/privacy", "/about"])
+@pytest.mark.parametrize("path", ["/", "/sample", "/catalog", "/privacy", "/about"])
 def test_public_copy_has_no_internal_notes_or_unsupported_claims(client, path):
     for lang in ("en", "he"):
         html = client.get(f"{path}?lang={lang}").get_data(as_text=True)
@@ -598,29 +569,6 @@ def test_hebrew_fields_are_collapsed_until_filled(client, app_module):
     assert reg["title_he"] == "הבית שלנו"  # still saved by the same form post
     page = client.get(f"/r/{reg['slug']}?lang=he").get_data(as_text=True)
     assert "הבית שלנו" in page
-
-
-def test_bundle_sync_refreshes_only_untouched_seed_text(app_module):
-    import ob_db
-    seed = [dict(slug="full-nest", name="The Full Nest", tier="premium", price_from=17900,
-                 items_text="new list", description="new desc",
-                 replaces={"items_text": ["old list"], "description": ["old desc"],
-                           "price_from": [1]})]
-    with app_module.app.app_context():
-        db = app_module.get_db()
-        db.execute("UPDATE bundles SET items_text='old list', description='edited in admin',"
-                   " price_from=17900 WHERE slug='full-nest'")
-        ob_db.bundle_sync(db, seed)
-        row = db.execute("SELECT * FROM bundles WHERE slug='full-nest'").fetchone()
-    assert row["items_text"] == "new list"            # still the old seed text -> refreshed
-    assert row["description"] == "edited in admin"    # admin edit -> never overwritten
-    assert row["price_from"] == 17900                 # only text fields are ever synced
-
-
-def test_full_nest_says_appliances_are_installed(client):
-    html = client.get("/shana-rishonah").get_data(as_text=True)
-    assert "delivered and installed" in html
-    assert "installation confirmed in your quote" not in html
 
 
 def test_env_file_fills_unset_vars_only(tmp_path, monkeypatch):
@@ -891,7 +839,7 @@ def test_error_page_survives_a_database_outage(app_module, monkeypatch):
 
 
 @pytest.mark.parametrize("path", ["/", "/catalog", "/catalog?cat=kitchen", "/sample", "/sample?lang=he",
-                                  "/shana-rishonah", "/guides", "/find?q=a", "/advertise", "/about",
+                                  "/guides", "/find?q=a", "/advertise", "/about",
                                   "/how-it-works", "/login", "/signup"])
 def test_public_pages_have_sound_heading_outline_and_unique_ids(client, path):
     """One h1, no skipped heading levels (screen-reader navigation), no duplicate ids."""
@@ -1039,26 +987,6 @@ def test_share_link_and_preview_follow_the_couples_language(client, app_module):
     assert "עדיין פנויה" in desc or "עדיין פנויות" in desc
     page = app_module.app.test_client().get(f"/r/{slug}?lang=en").get_data(as_text=True)
     assert "See the gifts they&#39;d love and reserve one." in page
-
-
-def test_shana_form_keeps_what_was_typed_and_shows_messages_at_the_form(client):
-    """The form posts to #request, so the page opens at the form: the message must be there
-    (not at the top, off-screen), and a rejected request must not blank 2000 chars of notes."""
-    html = client.get("/shana-rishonah").get_data(as_text=True)
-    r = client.post("/shana-rishonah", data=dict(
-        csrf_token=get_csrf(html), name="Test Lead", city="Yerushalayim", bundle="custom",
-        furnishing="partly", budget="3000_6000", notes="Arriving after Sukkos, two rooms."))
-    page = r.get_data(as_text=True)
-    panel = page[page.index('id="request"'):]
-    assert "Please add a WhatsApp number or email" in panel
-    assert page.count("Please add a WhatsApp number or email") == 1      # not also at the top
-    assert 'value="Test Lead"' in panel and 'value="Yerushalayim"' in panel
-    assert ">Arriving after Sukkos, two rooms.</textarea>" in panel
-    assert 'value="partly" selected' in panel and 'value="3000_6000" selected' in panel
-    r = client.post("/shana-rishonah", data=dict(
-        csrf_token=get_csrf(html), name="Test Lead", whatsapp="+972 50 123 4567"), follow_redirects=True)
-    page = r.get_data(as_text=True)
-    assert "Got it — mazel tov!" in page[page.index('id="request"'):]
 
 
 def test_blank_guest_name_gets_a_specific_message(client, app_module):
@@ -1430,41 +1358,6 @@ def test_find_a_couple_matches_names_in_any_order(app_module, q, found):
     assert ("Sarah &amp; Dovid Cohen" in html) is found
 
 
-def test_shana_budget_bands_cover_the_top_package_and_are_validated(client, app_module, monkeypatch):
-    monkeypatch.setattr(app_module, "NOTIFY_EMAIL", "owner@example.com")
-    html = client.get("/shana-rishonah").get_data(as_text=True)
-    assert 'value="20000_plus"' in html and 'value="10000_20000"' in html and 'value="10000_plus"' not in html
-    for budget, stored in (("20000_plus", "20000_plus"), ("<script>", "")):
-        page = client.get("/shana-rishonah").get_data(as_text=True)
-        client.post("/shana-rishonah", data=dict(csrf_token=get_csrf(page), form_key=get_form_key(page),
-                                                 name="Lead", email="lead@example.com", budget=budget))
-        assert _db().execute("SELECT budget FROM shana_requests ORDER BY id DESC").fetchone()[0] == stored
-    body = _db().execute("SELECT body FROM mail_outbox WHERE subject LIKE '%shana%' ORDER BY id").fetchone()[0]
-    assert "Budget: ₪20,000+" in body
-    assert app_module.budget_label("10000_plus") == "₪10,000+"         # old leads keep a label
-
-
-@pytest.mark.parametrize("bundle,days,rush", [
-    ("full-nest", 20, True), ("full-nest", 50, False), ("landing-basics", 25, False),
-    ("landing-basics", 10, True), ("custom", 1, True), ("full-nest", -5, False), ("bogus", 10, True),
-])
-def test_shana_request_flags_a_tight_arrival(client, app_module, monkeypatch, bundle, days, rush):
-    from datetime import date, timedelta
-    monkeypatch.setattr(app_module, "NOTIFY_EMAIL", "owner@example.com")
-    page = client.get("/shana-rishonah").get_data(as_text=True)
-    r = client.post("/shana-rishonah", follow_redirects=True, data=dict(
-        csrf_token=get_csrf(page), form_key=get_form_key(page), name="Lead", email="lead@example.com",
-        bundle=bundle, arrival=(date.today() + timedelta(days=days)).isoformat()))
-    html = r.get_data(as_text=True)
-    assert ("usually needs" in html) is rush
-    db = _db()
-    subj = db.execute("SELECT subject FROM mail_outbox WHERE to_addr='owner@example.com'").fetchone()[0]
-    assert subj.startswith("[RUSH]") is rush
-    assert db.execute("SELECT bundle_slug FROM shana_requests").fetchone()[0] == (
-        "custom" if bundle == "bogus" else bundle)
-    db.close()
-
-
 # ------------------------------------------------------------------ guest's "it's on its way" note (2026-10-20)
 def test_guest_report_note_reaches_the_couple(client, app_module):
     """The guest can say when/how it's coming; the couple's email names the gift and quotes the note,
@@ -1565,47 +1458,6 @@ def test_pages_are_gzipped_except_where_input_is_echoed(client, app_module):
         assert "Content-Encoding" not in g.get(url, headers={"Accept-Encoding": "gzip"}).headers, url
 
 
-# ------------------------------------------------------------------ Shana Rishonah from the dashboard (2026-10-22)
-def _set_prefs(**prefs):
-    import json as _json
-    db = _db()
-    cur = _json.loads(db.execute("SELECT preferences_json FROM registries").fetchone()[0] or "{}")
-    cur.update(prefs)
-    db.execute("UPDATE registries SET preferences_json=?, city='Beit Shemesh'", (_json.dumps(cur),))
-    db.commit()
-    db.close()
-
-
-def test_dashboard_mentions_shana_for_an_upcoming_arrival_and_prefills_the_form(client, app_module):
-    from datetime import date as _date, timedelta as _td
-    _couple_with_catalog_items(client, app_module, [])
-    assert "Landing before the gifts do?" not in client.get("/dashboard").get_data(as_text=True)  # no date
-    soon = (_date.today() + _td(days=40)).isoformat()
-    _set_prefs(arrival_date=soon, furnished="empty")
-    dash = client.get("/dashboard").get_data(as_text=True)
-    assert "Landing before the gifts do?" in dash and 'href="/shana-rishonah#request"' in dash
-    assert "נוחתים לפני שהמתנות מגיעות?" in client.get("/dashboard?lang=he").get_data(as_text=True)
-    form = client.get("/shana-rishonah").get_data(as_text=True)
-    assert 'name="arrival" type="date" value="%s"' % soon in form
-    assert 'value="Beit Shemesh"' in form and 'value="a@b.com"' in form and 'value="Test User"' in form
-    assert '<option value="empty" selected>' in form
-    # a logged-out visitor gets an empty form
-    assert 'value="Beit Shemesh"' not in app_module.app.test_client().get("/shana-rishonah").get_data(as_text=True)
-    # once they've sent a request, the dashboard stops mentioning it
-    client.post("/shana-rishonah", data=dict(csrf_token=get_csrf(form), name="Test User", email="a@b.com",
-                                             arrival=soon, bundle="custom"))
-    assert "Landing before the gifts do?" not in client.get("/dashboard").get_data(as_text=True)
-
-
-def test_dashboard_skips_shana_when_furnished_or_already_arrived(client, app_module):
-    from datetime import date as _date, timedelta as _td
-    _couple_with_catalog_items(client, app_module, [])
-    _set_prefs(arrival_date=(_date.today() + _td(days=40)).isoformat(), furnished="furnished")
-    assert "Landing before the gifts do?" not in client.get("/dashboard").get_data(as_text=True)
-    _set_prefs(arrival_date=(_date.today() - _td(days=3)).isoformat(), furnished="empty")
-    assert "Landing before the gifts do?" not in client.get("/dashboard").get_data(as_text=True)
-
-
 # ------------------------------------------------------------------ 2026-10-22 review pass
 def test_registry_hero_links_down_to_the_gift_list(client, app_module):
     reg, _items = _couple_with_catalog_items(client, app_module, ["stand-mixer"])
@@ -1631,28 +1483,16 @@ def test_catalog_names_match_the_linked_product():
             assert "premium" not in name or it["price_nis"] >= 250, it["seed_key"]
 
 
-def test_admin_lists_leads_by_package_name_and_budget(client, app_module):
+def test_admin_catalog_search_shows_prices(client, app_module):
     from test_p1 import admin_login
-    g = app_module.app.test_client()
-    h = g.get("/shana-rishonah").get_data(as_text=True)
-    g.post("/shana-rishonah", data=dict(csrf_token=get_csrf(h), name="Levi", email="levi@example.com",
-                                        bundle="landing-basics", budget="3000_6000"))
-    h = g.get("/shana-rishonah").get_data(as_text=True)
-    g.post("/shana-rishonah", data=dict(csrf_token=get_csrf(h), name="Chana", email="chana@example.com",
-                                        bundle="custom"))
     admin_login(client)
-    home = client.get("/admin").get_data(as_text=True)
-    assert "Landing Basics · ₪3,000–6,000" in home and "Custom / not sure" in home
-    assert "· landing-basics ·" not in home
-    lead_id = _db().execute("SELECT id FROM shana_requests WHERE name='Levi'").fetchone()[0]
-    assert "Package: Landing Basics" in client.get(f"/admin/lead/{lead_id}").get_data(as_text=True)
     assert "₪2,290" in client.get("/admin/catalog?q=stand").get_data(as_text=True)
 
 
 # ------------------------------------------------------------------ Terms of use (draft, 2026-10-22)
 def test_terms_page_is_bilingual_linked_and_marked_draft_until_reviewed(client, app_module, monkeypatch):
     import i18n
-    keys = ["what", "buy", "cash", "prices", "reserve", "couples", "accounts", "links", "shana", "site"]
+    keys = ["what", "buy", "cash", "prices", "reserve", "couples", "accounts", "links", "site"]
     for k in keys:
         for part in ("_t", "_b"):
             assert i18n.T_EN.get("terms_" + k + part) and i18n.T_HE.get("terms_" + k + part), k
@@ -1846,7 +1686,7 @@ def test_error_pages_draw_the_room_that_was_never_built(client):
 
 
 def test_privacy_and_terms_contents_point_at_real_sections(client):
-    for path, n in (("/privacy?lang=en", 8), ("/terms?lang=he", 11)):  # 8 / 11: + concierge requests (2026-12-07), + reminder emails (2026-12-11)
+    for path, n in (("/privacy?lang=en", 8), ("/terms?lang=he", 10)):  # 8 / 10: + concierge requests (2026-12-07), + reminder emails (2026-12-11); Shana section removed 2026-12-13
         html = client.get(path).get_data(as_text=True)
         links = re.findall(r'<a href="#([pt]-[a-z]+)" data-rail-link>', html)
         assert len(links) == n

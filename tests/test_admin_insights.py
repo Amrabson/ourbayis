@@ -26,7 +26,7 @@ def _admin(app_module):
 
 
 def _seed(app_module, client):
-    """One couple + registry with 5 items, a reservation, a chip-in, a cash gift, a quoted lead,
+    """One couple + registry with 5 items, a reservation, a chip-in, a cash gift,
     and funnel rows inside (today, 3 days ago) and outside (20 / 60 days ago) the 7-day period."""
     signup(client)
     create_registry(client)
@@ -43,12 +43,6 @@ def _seed(app_module, client):
         db.execute(ins, (reg, item, "G2", 0, "chip", "reserved", 18000, "ILS", _stamp(1)))
         db.execute(ins, (reg, None, "G3", 1, "cash", "reported", 50000, "ILS", _stamp(1)))
         db.execute(ins, (reg, item, "Old", 1, "item", "reserved", None, None, _stamp(60)))
-        db.execute("INSERT INTO shana_requests (name, status, quote_json, created_at, next_action,"
-                   " next_action_date) VALUES (?,?,?,?,?,?)",
-                   ("Lead Q", "quoted",
-                    json.dumps(dict(quoted_price=10000, total_cost=7000, profit=3000, margin_pct=30.0)),
-                    _stamp(2), "Call back", _day(5)))
-        db.execute("INSERT INTO shana_requests (name, created_at) VALUES (?,?)", ("Old lead", _stamp(60)))
         for day, name, n in ((_day(0), "view:index", 10), (_day(3), "view:setup_cost", 4),
                              (_day(20), "view:index", 100), (_day(45), "view:index", 1000),
                              (_day(1), "handoff_click", 6), (_day(20), "handoff_click", 50),
@@ -73,7 +67,7 @@ def test_renders_on_empty_db(app_module):
         r = c.get("/admin/insights" + q)
         assert r.status_code == 200, q
     html = c.get("/admin/insights").get_data(as_text=True)
-    assert "No page views yet" in html and "Nothing overdue" in html and "SMTP configured" in html
+    assert "No page views yet" in html and "SMTP configured" in html
     assert 'href="/admin/insights"' in c.get("/admin").get_data(as_text=True)
 
 
@@ -98,14 +92,12 @@ def test_seeded_numbers(app_module, client):
     assert f["Signed up"]["n"] == 1 and f["Created a registry"]["n"] == 1 and f["Has 5+ gifts"]["n"] == 1
     assert f["Shared it"]["n"] == 1 and f["Got a first reservation"]["n"] == 1
     assert f["Got a first reservation"]["pct"] == 100 and f["Signed up"]["ev"] >= 5  # 5 seeded (the live signup may add one)
-    L = d["leads"]
-    assert L["total"] == 1 and L["quotes"] == 1 and (L["price"], L["cost"], L["profit"]) == (10000, 7000, 3000)
-    assert L["avg_margin"] == 30.0 and [o["name"] for o in L["overdue"]] == ["Lead Q"]
+    assert "leads" not in d
     assert d["clicks"]["period"] == (56, 0) and d["clicks"]["tagged"][0] == 2
 
     html = _admin(app_module).get("/admin/insights").get_data(as_text=True)
-    assert "Lead Q" in html and "Old lead" not in html
-    assert "₪10,000" in html and "₪180" in html and "₪500" in html
+    assert "Shana" not in html and "leads" not in html.lower()
+    assert "₪180" in html and "₪500" in html
     assert "lifetime totals" in html
 
 
@@ -131,7 +123,6 @@ def test_step_percentages_with_zeros(app_module):
     assert all(s["n"] == 0 for s in d["funnel"])
     assert all(s["pct"] is None for s in d["funnel"])
     assert d["guests"]["avg_per_registry"] == 0 and d["clicks"]["covered_pct"] is None
-    assert d["leads"]["avg_margin"] is None
 
 
 def test_catalog_health_and_mail(app_module):

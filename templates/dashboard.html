@@ -263,14 +263,6 @@
       </div>
     </div>
 
-    {% if shana_arrival %}
-    <div class="notice-panel notice-stack shana-offer">
-      <p class="kicker kicker-light">{{ t('shana_intro_eyebrow') }}</p>
-      <p><strong>{{ t('dash_shana_title') }}</strong></p>
-      <p>{{ tf('dash_shana_body', date=fmt_date(shana_arrival)) }}</p>
-      <p><a class="btn btn-gold btn-sm" href="{{ url_for('shana', _anchor='request') }}">{{ t('dash_shana_cta') }} {{ arrow }}</a></p>
-    </div>
-    {% endif %}
   </aside>
 </div>
 </div>
