@@ -78,6 +78,9 @@ def test_refresh_registry_links_respects_overrides_and_claims(client, app_module
     create_registry(client)
     with app_module.app.app_context():
         db = app_module.get_db()
+        with ob_db.write_txn(db):   # every live item has a store link now: blank one for the test
+            db.execute("UPDATE catalog_items SET url='' WHERE id=(SELECT id FROM catalog_items WHERE active=1"
+                       " ORDER BY id LIMIT 1)")
         c = db.execute("SELECT * FROM catalog_items WHERE active=1 AND url='' LIMIT 1").fetchone()
         assert c is not None
         reg = db.execute("SELECT * FROM registries LIMIT 1").fetchone()

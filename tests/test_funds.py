@@ -152,6 +152,10 @@ def test_refresh_registry_links_keeps_price_below_chipped_in_amount(client, app_
     create_registry(client)
     with app_module.app.app_context():
         db = app_module.get_db()
+        # two catalog items without a store link (every live item has one now, so blank two for the test)
+        with ob_db.write_txn(db):
+            db.execute("UPDATE catalog_items SET url='' WHERE id IN"
+                       " (SELECT id FROM catalog_items WHERE active=1 ORDER BY id LIMIT 2)")
         cs = db.execute("SELECT * FROM catalog_items WHERE active=1 AND url='' LIMIT 2").fetchall()
         reg = db.execute("SELECT * FROM registries LIMIT 1").fetchone()
         ids = []
