@@ -146,6 +146,11 @@ def test_product_json_ld_offers_only_for_a_verified_item_with_a_url(client):
     crumbs = _ld(html, "BreadcrumbList")["itemListElement"]
     assert [c["position"] for c in crumbs] == [1, 2, 3]
     # estimate -> no offers; verified without a store link -> no offers
+    db = _db()   # every live price is verified now: mark one other item as an estimate for this check
+    db.execute("UPDATE catalog_items SET price_status='estimate' WHERE id=(SELECT id FROM catalog_items"
+               " WHERE active=1 AND id != ? ORDER BY id LIMIT 1)", (verified["id"],))
+    db.commit()
+    db.close()
     est = _item("price_status='estimate'")
     assert "offers" not in _ld(client.get(f"/catalog/{est['seed_key']}").get_data(as_text=True), "Product")
     db = _db()

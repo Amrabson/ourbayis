@@ -83,12 +83,14 @@ def test_estimates_can_be_overridden_by_env(monkeypatch):
     import importlib
     monkeypatch.setenv("OB_DELIVERY_ESTIMATE_SMALL", "55")
     monkeypatch.setenv("OB_DELIVERY_ESTIMATE_LARGE", "300")
-    mod = importlib.reload(D)
+    import sys
+    sys.modules.pop("ob_delivery", None)   # other tests' fixtures drop ob_* modules, so import afresh, don't reload
+    mod = importlib.import_module("ob_delivery")
     try:
         assert (mod.DELIVERY_ESTIMATE_SMALL, mod.DELIVERY_ESTIMATE_LARGE) == (55, 300)
     finally:
         monkeypatch.undo()
-        importlib.reload(D)
+        sys.modules.pop("ob_delivery", None)
 
 
 # ------------------------------------------------------------------ wording

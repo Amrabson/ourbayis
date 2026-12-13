@@ -307,7 +307,7 @@ def test_dashboard_counts_guests_but_never_shows_addresses(pinned, client, app_m
 
 def test_migration_46_table_and_cascade(app_module):
     import ob_db
-    assert len(ob_db.MIGRATIONS) == 46 and ob_db.MIGRATIONS[-1].__name__ == "_m046_guest_reminders"
+    assert ob_db.MIGRATIONS[45].__name__ == "_m046_guest_reminders"   # later migrations may follow
     db = ob_db.connect(os.environ["OB_DB_PATH"])
     assert db.execute("SELECT 1 FROM schema_migrations WHERE version=46").fetchone()
     cols = [r["name"] for r in db.execute("PRAGMA table_info(guest_reminders)")]
