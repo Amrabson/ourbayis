@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-13 (weekly KSP re-read, 14 pages)
+- One load per page in the browser, no Cloudflare check. The 10 oldest in-stock prices (from 2026-11-22) and 4
+  unavailable starter items. Changes: electric kettle ₪63 -> ₪61; microwave back in stock at ₪479 (was ₪475,
+  unavailable since 2026-11-25); Shabbos platta (Gold Line ATL-480, a starter item) now "not available right now" — the
+  starter stand-in rule covers it. Unchanged prices re-verified: mixing bowls (last unit), baking pans (regular ₪85, sale
+  ₪69), colander, measuring set (regular ₪49, sale ₪34), storage containers, meicham ₪462, toaster oven (last unit), hand
+  mixer. Still unavailable: cutlery sets, sheet sets, mattress protectors.
+
 ## 2026-12-13 (owner request: Shana Rishonah band off the homepage)
 - Removed the homepage band "Landing in Israel? There's help for that too." (section 8 in templates/index.html) and
   its now-unused strings `shana_intro_title` / `shana_intro_body` (EN + HE). The Shana Rishonah page itself, its nav

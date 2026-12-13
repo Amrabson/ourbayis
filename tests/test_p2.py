@@ -150,7 +150,9 @@ def test_featured_strip_prefers_available_items(client, app_module):
     with app_module.app.app_context():
         rows = app_module.featured_items(app_module.get_db(), limit=8)
     avail = [r["availability"] for r in rows]
-    assert "unavailable" in avail and avail.index("unavailable") == len(avail) - 1
+    # every unavailable item comes after every available one (how many are sold out depends on the weekly re-read)
+    assert "unavailable" in avail
+    assert all(a == "unavailable" for a in avail[avail.index("unavailable"):])
 
 
 # ------------------------------------------------------------------ protected historical amounts
