@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14, classic silver Judaica (owner: "more normal silver stuff")
+- Colourful/designer pieces replaced in place (same seed_keys, so registries keep them) with silver-plated or sterling
+  ones: besamim (sterling 925, Hazorfim, now premium), both candle trays (silver-plated trays, Hazorfim), both kiddush
+  fountains that were aluminium (silver-plated Jerusalem fountains, Judaica Gifts; the Yair Emanuel estimate is gone),
+  both enamel/pomegranate mayim achronim (silver-plated), the polyresin washing cup (silver-plated), the plexiglass and
+  acrylic tzedakah boxes (silver-plated). Tiers re-ordered by price; group intros rewritten.
+- Kept: the ₪17 stainless kiddush cup (no silver-plated becher under ₪150 found), the crystal havdalah set (the sterling
+  one found was ₪4,292, above the gift range), no silver esrog box in stock.
+- Judaica Gifts' minimum order corrected to ₪99.90 in every note (its terms page; an earlier read said ₪200).
+
 ## 2026-12-13, the store's delivery charge in "We'll order it for you" quotes (SPEC_CONCIERGE_DELIVERY.md)
 - New pure module `ob_delivery.py`: per-store delivery rules read from the stores' own pages on 2026-12-13 (source URL
   per store in the table) and `delivery_quote(store, price, item) -> (shekels, exact)`. KSP flat 35; IKEA 5% (min 290);
