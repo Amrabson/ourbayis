@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 (owner request: Shana Rishonah band off the homepage)
+- Removed the homepage band "Landing in Israel? There's help for that too." (section 8 in templates/index.html) and
+  its now-unused strings `shana_intro_title` / `shana_intro_body` (EN + HE). The Shana Rishonah page itself, its nav
+  and footer links, the guide button and the dashboard card for couples who gave an arrival date are unchanged
+  pending the owner's decision.
+
 ## 2026-12-12, two guides
 - `first-home-on-a-kollel-budget` (what a first home cannot run without, what can wait, a gemach / hand-me-downs / the
   basic tier, sharing big items through chip-in; button: the checklist) and `gifts-for-the-chassan-and-kallah`
