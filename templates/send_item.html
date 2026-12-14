@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_media, price_line, gift_facts with context %}
+{% from "_cards.html" import gift_media, price_line, gift_facts, delivery_note with context %}
 {% block title %}{{ tf('send_item_title', name=pick(item, 'name')) }}{% endblock %}
 {% block meta_desc %}{{ meta_desc }}{% endblock %}
 {% block head_extra %}{{ preconnect_links(item) }}{% endblock %}
@@ -19,6 +19,7 @@
       <div class="item-media">{{ gift_media(item, hero=True) }}
         <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}</h1>
         {{ price_line(item, 'item-price') }}
+        {{ delivery_note(item) }}
         {{ gift_facts(item) }}
         <p><a class="link-arrow" href="{{ item_url(item) }}">{{ t('send_back_item') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
       </div>

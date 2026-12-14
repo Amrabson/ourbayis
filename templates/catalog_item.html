@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_card, gift_media, price_line, gift_facts with context %}
+{% from "_cards.html" import gift_card, gift_media, price_line, gift_facts, delivery_note with context %}
 {# the main "add to registry" action; drawn twice: beside the picture and in the phone bar at the bottom #}
 {% macro add_cta(size) -%}
   {% if has_reg and item['id'] in have %}
@@ -82,6 +82,7 @@
         <p class="kicker">{{ cat_label(cat) }}</p>
         <h1 class="item-title" dir="auto">{{ pick(item, 'name') }}</h1>
         {{ price_line(item, 'item-price') }}
+        {{ delivery_note(item) }}
         {{ gift_facts(item) }}
 
         <div class="item-actions" id="item-actions">

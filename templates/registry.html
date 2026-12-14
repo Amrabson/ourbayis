@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_card, price_line, gift_facts, chip_progress with context %}
+{% from "_cards.html" import gift_card, price_line, gift_facts, chip_progress, delivery_note with context %}
 {% from "_plan.html" import plan_svg with context %}
 {% from "_date.html" import simcha_date with context %}
 {% block title %}{% set _names = pick(reg, 'couple_names') %}{% if _names and (_names | lower) not in (pick(reg, 'title') | lower) %}{{ _names }} · {% endif %}{{ pick(reg, 'title') }} — {{ brand }}{% endblock %}
@@ -171,6 +171,7 @@
         <p class="modal-eyebrow">{{ t('claim_title') }}</p>
         <h3 id="claim-{{ item['id'] }}-title">{{ pick(item, 'name') }}</h3>
         {{ price_line(item, cls='gift-price modal-price') }}
+        {% if item['url'] %}{{ delivery_note(item) }}{% endif %}
         {{ gift_facts(item) }}
         {% if item['url'] %}
         <a class="store-link" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">

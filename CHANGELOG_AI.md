@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14, delivery charge shown to guests
+- `ob_delivery.guest_note()` + the `delivery_note` card macro: on catalog item pages, Send a gift item pages and the
+  registry's reserve window, one line with the store's charge for ONE item — "Delivery from KSP: ₪35.", "Free delivery
+  from Bug at this price.", "Delivery from Bug: ₪29. Free from ₪399.", or, when the store's charge isn't known,
+  "Delivery: ACE shows its charge at checkout." (never the concierge estimate shown as if it were the store's). No
+  free-from line for furniture and big appliances (parcel thresholds don't apply). Foreign store: import note. EN + HE.
+  Tests: tests/test_delivery_note.py.
+
 ## 2026-12-14, classic silver Judaica (owner: "more normal silver stuff")
 - Colourful/designer pieces replaced in place (same seed_keys, so registries keep them) with silver-plated or sterling
   ones: besamim (sterling 925, Hazorfim, now premium), both candle trays (silver-plated trays, Hazorfim), both kiddush

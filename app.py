@@ -2657,6 +2657,18 @@ def concierge_delivery(item):
     return nis, exact, (exact and not nis), ob_delivery.is_foreign(item["store"])
 
 
+def delivery_info(item):
+    """What a guest buying this ONE item should know about the store's delivery charge (ob_delivery.guest_note),
+    or None for an item without a store. Jinja global, used by the `delivery_note` card macro."""
+    keys = item.keys() if hasattr(item, "keys") else ()
+    store = (item["store"] if "store" in keys else "") or ""
+    if not store.strip():
+        return None
+    return ob_delivery.guest_note(store, item["price_nis"] if "price_nis" in keys else 0, item)
+
+
+app.jinja_env.globals["delivery_info"] = delivery_info
+
 app.jinja_env.globals.update(concierge_ok=concierge_ok, concierge_delivery=concierge_delivery, concierge_fee=concierge_fee, concierge_url=concierge_url,
                              concierge_reg_url=concierge_reg_url)
 

@@ -4,6 +4,19 @@
    Rules (review 2026-09-15): name + price first; brand/model/store subordinate;
    the stock flag and price-confidence tag travel with the item everywhere. #}
 
+{# The store's delivery charge for ONE item (ob_delivery.guest_note): its published charge, "free" at this price,
+   or "shown at checkout" when we don't know it — never our own estimate as if it were the store's. #}
+{% macro delivery_note(item) -%}
+  {%- set d = delivery_info(item) -%}
+  {%- if d -%}
+  <p class="hint deliv-note">
+    {%- if d.kind == 'free' %}{{ tf('deliv_free', store=item['store']) }}
+    {%- elif d.kind == 'fee' %}{{ tf('deliv_fee', store=item['store'], fee=d.fee) }}{% if d.free_from %} {{ tf('deliv_free_from', amount='{:,}'.format(d.free_from)) }}{% endif %}
+    {%- else %}{{ tf('deliv_checkout', store=item['store']) }}{% if d.free_from %} {{ tf('deliv_free_from', amount='{:,}'.format(d.free_from)) }}{% endif %}
+    {%- endif %}{% if d.foreign %} {{ t('deliv_foreign') }}{% endif %}</p>
+  {%- endif -%}
+{%- endmacro %}
+
 {% macro gift_media(item, small=False, hero=False) -%}
   {%- set _cat = item['category'] if item['category'] in categories else 'home' -%}
   {%- if item['image'] -%}

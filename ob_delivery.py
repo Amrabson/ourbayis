@@ -123,3 +123,30 @@ def delivery_quote(store, price_nis, item=None):
         if price < below:
             return int(fee), True
     return int(rule["rest"]), True
+
+
+def free_from(store):
+    """The order value from which `store` delivers for free, when its page says so; else None."""
+    rule = _rule(store)
+    if not rule or rule.get("estimate_only") or rule.get("pct") is not None:
+        return None
+    if "free_from" in rule:
+        return int(rule["free_from"])
+    if rule.get("rest") == 0 and rule.get("tiers"):
+        return int(rule["tiers"][-1][0])
+    return None
+
+
+def guest_note(store, price_nis, item=None):
+    """What a guest buying ONE item should know about delivery, for the item pages: a dict with `kind` ('free',
+    'fee' or 'checkout'), `fee` (shekels, for 'fee'), `free_from` (or None) and `foreign`. Unlike the concierge quote
+    this never shows our own estimate as if it were the store's charge: an unknown charge is 'checkout'."""
+    fee, exact = delivery_quote(store, price_nis, item)
+    rule = _rule(store) or {}
+    large = is_large(item, int(price_nis or 0)) and not rule.get("covers_large")
+    # a store's free-delivery threshold is for parcels; furniture and big appliances have their own terms
+    out = dict(kind="checkout", fee=None, free_from=None if large else free_from(store), foreign=is_foreign(store))
+    if exact:
+        out["kind"] = "free" if fee == 0 else "fee"
+        out["fee"] = fee
+    return out
