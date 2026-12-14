@@ -1102,10 +1102,10 @@
       "starter_group": "shabbos",
       "price_status": "verified",
       "price_checked_at": "2026-12-06",
-      "price_source": "heichal.co.il product 771461, ₪198, no out-of-stock notice, re-checked 2026-10-19",
+      "price_source": "heichal.co.il product 771461, ₪198, no out-of-stock notice, re-checked 2026-10-19; page re-read 2026-12-14 says not in stock",
       "model": "Kiddush cup with tray, 8.5 cm, plated with 925 silver (not solid silver)",
       "model_he": "גביע קידוש עם תחתית, 8.5 ס״מ, מצופה כסף 925 (לא כסף מלא)",
-      "availability": "in_stock",
+      "availability": "unavailable",
       "notes": "Silver-plated, not solid silver — the catalog's sterling cup is a separate item. Check that the cup holds a revi'is for your minhag.",
       "notes_he": "מצופה כסף, לא כסף מלא — גביע כסף טהור מופיע בקטלוג כפריט נפרד. כדאי לוודא שהגביע מחזיק רביעית לפי המנהג שלכם.",
       "option_group": "kiddush-cup",
@@ -3203,8 +3203,8 @@
       "model": "Platta cover with the text \"Shabbos and Yom Tov\", 70 x 80 cm",
       "model_he": "כיסוי פלטה מהודר \"שבת ויום טוב\", 70×80 ס״מ",
       "availability": "unknown",
-      "notes": "Size 70 x 80 cm, with lettering on the cover. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "גודל 70×80 ס״מ, עם כיתוב על הכיסוי. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח."
+      "notes": "Size 70 x 80 cm, with lettering on the cover. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "גודל 70×80 ס״מ, עם כיתוב על הכיסוי. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית)."
     },
     {
       "name": "Tzedakah box — wood and silver plate, square, Jerusalem",
@@ -3251,8 +3251,8 @@
       "model": "Double salt cellar, nickel and silver plating, with glass dishes and spoons",
       "model_he": "מלחיה כפולה מהודרת, ציפוי כסף וניקל, עם קעריות זכוכית וכפיות",
       "availability": "unknown",
-      "notes": "Double salt cellar with glass dishes and small spoons inside. The page says the plating does not tarnish. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "מלחיה כפולה עם קעריות זכוכית וכפיות בפנים. בדף נכתב שהציפוי אינו משחיר. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח."
+      "notes": "Double salt cellar with glass dishes and small spoons inside. The page says the plating does not tarnish. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "מלחיה כפולה עם קעריות זכוכית וכפיות בפנים. בדף נכתב שהציפוי אינו משחיר. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית)."
     },
     {
       "name": "Tallis bag",
@@ -3274,8 +3274,8 @@
       "model": "Velvet tallis and tefillin bag set with a hard plastic liner",
       "model_he": "סט תיק טלית ותפילין מקטיפה, כולל ניילון קשיח",
       "availability": "unknown",
-      "notes": "Velvet bag set for a tallis and tefillin, with a hard plastic liner. The picture shows one colour option. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "סט תיק טלית ותפילין מקטיפה, כולל ניילון קשיח. בתמונה מוצגת אפשרות צבע אחת. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח."
+      "notes": "Velvet bag set for a tallis and tefillin, with a hard plastic liner. The picture shows one colour option. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "סט תיק טלית ותפילין מקטיפה, כולל ניילון קשיח. בתמונה מוצגת אפשרות צבע אחת. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית)."
     },
     {
       "name": "Rosh Hashanah honey dish",
@@ -3297,8 +3297,8 @@
       "model": "Honey or sugar dish with nickel base and lid, height 10.5 cm",
       "model_he": "כלי לדבש או סוכר, בסיס ומכסה ניקל, גובה 10.5 ס״מ",
       "availability": "unknown",
-      "notes": "Honey or sugar dish with a lid and a spoon, height 10.5 cm. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "כלי לדבש או סוכר עם מכסה וכפית, גובה 10.5 ס״מ. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח."
+      "notes": "Honey or sugar dish with a lid and a spoon, height 10.5 cm. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "כלי לדבש או סוכר עם מכסה וכפית, גובה 10.5 ס״מ. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית)."
     },
     {
       "name": "Matzah cover & afikomen bag",
@@ -3320,8 +3320,8 @@
       "model": "White satin Pesach set, 2 pieces, with embroidery and \"simanim\"",
       "model_he": "סט פסח מהודר לבן מסטן, 2 חלקים, \"סימנים\", עם רקמה",
       "availability": "unknown",
-      "notes": "Two-piece set: a 3-compartment matzah cover and an afikomen cover, in white satin with embroidery. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "סט של שני חלקים: כיסוי למצות ל־3 תאים וכיסוי לאפיקומן, מסטן לבן עם רקמה. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח."
+      "notes": "Two-piece set: a 3-compartment matzah cover and an afikomen cover, in white satin with embroidery. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "סט של שני חלקים: כיסוי למצות ל־3 תאים וכיסוי לאפיקומן, מסטן לבן עם רקמה. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית)."
     },
     {
       "name": "Mayim achronim — silver-plated, Jerusalem design",
@@ -3343,8 +3343,8 @@
       "model": "Mayim achronim vessel, Jerusalem design, silver plating with lacquer",
       "model_he": "כלי למים אחרונים, דגם ירושלים, ציפוי כסף ולכה",
       "availability": "unknown",
-      "notes": "Mayim achronim vessel with a Jerusalem design, silver-plated and lacquered. The page gives no size. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "כלי למים אחרונים בדגם ירושלים, בציפוי כסף ולכה. בעמוד אין מידות. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח.",
+      "notes": "Mayim achronim vessel with a Jerusalem design, silver-plated and lacquered. The page gives no size. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "כלי למים אחרונים בדגם ירושלים, בציפוי כסף ולכה. בעמוד אין מידות. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית).",
       "option_group": "mayim-achronim",
       "tier": "standard"
     },
@@ -3368,8 +3368,8 @@
       "model": "Wine fountain for 8 cups, Jerusalem design, silver and nickel plating with lacquer",
       "model_he": "מחלק יין ל-8 גביעים, דגם ירושלים, ציפוי כסף וניקל עם לכה",
       "availability": "unknown",
-      "notes": "Wine fountain for 8 cups with a Jerusalem design, in silver and nickel plating with lacquer. The page says to wipe it clean after use and not to put it in the dishwasher. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "מחלק יין ל-8 גביעים בדגם ירושלים, בציפוי כסף וניקל עם לכה. בעמוד מצוין לנגב אחרי השימוש ולא לשים במדיח. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח.",
+      "notes": "Wine fountain for 8 cups with a Jerusalem design, in silver and nickel plating with lacquer. The page says to wipe it clean after use and not to put it in the dishwasher. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "מחלק יין ל-8 גביעים בדגם ירושלים, בציפוי כסף וניקל עם לכה. בעמוד מצוין לנגב אחרי השימוש ולא לשים במדיח. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית).",
       "option_group": "kiddush-fountain",
       "tier": "standard"
     },
@@ -5970,8 +5970,8 @@
       "model": "Silver-plated tzedakah box, Jerusalem design, 13 x 10 cm",
       "model_he": "קופת צדקה מוכספת בדגם ירושלים, 13×10 ס״מ",
       "availability": "unknown",
-      "notes": "Silver-plated tzedakah box with a Jerusalem design, 13 x 10 cm. The page gives no further description. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "קופת צדקה מוכספת בדגם ירושלים, 13×10 ס״מ. בעמוד אין תיאור נוסף. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח.",
+      "notes": "Silver-plated tzedakah box with a Jerusalem design, 13 x 10 cm. The page gives no further description. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "קופת צדקה מוכספת בדגם ירושלים, 13×10 ס״מ. בעמוד אין תיאור נוסף. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית).",
       "option_group": "tzedakah-box",
       "tier": "basic"
     },
@@ -6645,8 +6645,8 @@
       "model": "Silver-plated netilas yadayim cup, Jerusalem design, 14 cm",
       "model_he": "נטלה מוכספת בדגם ירושלים, 14 ס״מ",
       "availability": "unknown",
-      "notes": "Silver-plated netilas yadayim cup with a Jerusalem design, 14 cm. The page does not say whether a basin is included. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "נטלה מוכספת בדגם ירושלים, 14 ס״מ. בעמוד לא מצוין אם קערה כלולה. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח.",
+      "notes": "Silver-plated netilas yadayim cup with a Jerusalem design, 14 cm. The page does not say whether a basin is included. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "נטלה מוכספת בדגם ירושלים, 14 ס״מ. בעמוד לא מצוין אם קערה כלולה. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית).",
       "option_group": "netilas-yadayim",
       "tier": "premium"
     },
@@ -6720,8 +6720,8 @@
       "model": "Wine fountain for 6 cups, Jerusalem design, silver and nickel plating",
       "model_he": "מחלק יין ל-6 גביעים, דגם ירושלים, ציפוי כסף וניקל",
       "availability": "unknown",
-      "notes": "Wine fountain for 6 cups with a Jerusalem design, in silver and nickel plating. The page gives no dimensions. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order of ₪99.90 and charges for delivery.",
-      "notes_he": "מחלק יין ל-6 גביעים בדגם ירושלים, בציפוי כסף וניקל. בעמוד אין מידות. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה של 99.90 ש״ח ודמי משלוח.",
+      "notes": "Wine fountain for 6 cups with a Jerusalem design, in silver and nickel plating. The page gives no dimensions. The store says its website stock is not kept up to date, so check availability with the store before ordering. The store states a minimum order (₪99.90 in its terms, ₪200 on its homepage).",
+      "notes_he": "מחלק יין ל-6 גביעים בדגם ירושלים, בציפוי כסף וניקל. בעמוד אין מידות. החנות מציינת שהמלאי באתר אינו מעודכן, ולכן כדאי לבדוק זמינות מול החנות לפני ההזמנה. בחנות מצוין מינימום הזמנה (99.90 ש״ח בתקנון, 200 ש״ח בדף הבית).",
       "option_group": "kiddush-fountain",
       "tier": "basic"
     },
@@ -11929,7 +11929,7 @@
       "name": "Kiddush cup — revi'is on a stem, silver-dipped 999, 10.5 cm",
       "name_he": "גביע קידוש — רביעית על רגל, מטובל כסף 999, 10.5 ס״מ",
       "category": "judaica",
-      "price_nis": 322,
+      "price_nis": 252,
       "store": "Hazorfim",
       "url": "https://hazorfim.co.il/categories/kiddush-wine/kiddush-cups/24319-0060P.html",
       "brand": "Hazorfim",
@@ -11940,8 +11940,8 @@
       "featured": false,
       "starter_group": "",
       "price_status": "verified",
-      "price_checked_at": "2026-12-07",
-      "price_source": "hazorfim.co.il product page 24319-0060P, read 2026-12-07: sale price ₪252 shown next to a struck-through ₪322 (taken as the regular price); add-to-cart button shown",
+      "price_checked_at": "2026-12-14",
+      "price_source": "hazorfim.co.il product page re-read 2026-12-14: ₪252 (was ₪322)",
       "model": "Elkant revi'is cup on a stem, 10.5 cm high, 6 cm diameter, 100 ml, Silver Dipped 999",
       "model_he": "גביע רביעית אלקנט על רגל, גובה 10.5 ס״מ, קוטר 6 ס״מ, נפח 100 מ״ל, Silver Dipped 999",
       "availability": "in_stock",

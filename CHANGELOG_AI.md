@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14, round 2 (more delivery charges, read in the browser)
+- `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);
+  Moonled ₪35 (free from ₪250 only with a coupon, not assumed); Classica Asher ₪35, free from ₪350. ACE, Cookshop,
+  Lastprice and Avi Sofer print the charge on each product page (`per_product`): quotes use the estimate and guests
+  read "Delivery: ACE shows the charge on its product page." Kdusha, Pomeranz Books, Hakol LaBait and Culinartica show
+  it only at checkout.
+- Judaica Gifts notes: minimum order "₪99.90 in its terms, ₪200 on its homepage" (the two disagree).
+- Kiddush cups: Hazorfim Elkant ₪322 -> ₪252; Heichal's silver-plated cup not in stock. No silver-plated cup under
+  ₪190 or silver esrog box in stock found at Israeli stores (Alpert Sefer's ₪329.90 box is out of stock).
+
 ## 2026-12-14, delivery charge shown to guests
 - `ob_delivery.guest_note()` + the `delivery_note` card macro: on catalog item pages, Send a gift item pages and the
   registry's reserve window, one line with the store's charge for ONE item — "Delivery from KSP: ₪35.", "Free delivery

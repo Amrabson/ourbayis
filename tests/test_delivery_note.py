@@ -39,7 +39,7 @@ def test_item_pages_show_the_stores_charge(client, app_module, lang):
     ace = _row("ACE")
     note = _note(client, ace["seed_key"], lang)
     assert "₪" not in note                                              # unknown: no figure of ours shown as the store's
-    assert ("checkout" in note) if lang == "en" else ("בקופה" in note)
+    assert ("product page" in note) if lang == "en" else ("בדף המוצר" in note)   # ACE prints it per product
 
 
 def test_send_page_and_registry_dialog_show_it(client, app_module):

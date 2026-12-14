@@ -11,6 +11,7 @@
   {%- if d -%}
   <p class="hint deliv-note">
     {%- if d.kind == 'free' %}{{ tf('deliv_free', store=item['store']) }}
+    {%- elif d.kind == 'product' %}{{ tf('deliv_product', store=item['store']) }}
     {%- elif d.kind == 'fee' %}{{ tf('deliv_fee', store=item['store'], fee=d.fee) }}{% if d.free_from %} {{ tf('deliv_free_from', amount='{:,}'.format(d.free_from)) }}{% endif %}
     {%- else %}{{ tf('deliv_checkout', store=item['store']) }}{% if d.free_from %} {{ tf('deliv_free_from', amount='{:,}'.format(d.free_from)) }}{% endif %}
     {%- endif %}{% if d.foreign %} {{ t('deliv_foreign') }}{% endif %}</p>

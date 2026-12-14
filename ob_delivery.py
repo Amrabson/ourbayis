@@ -59,7 +59,8 @@ RULES = {
                      source="https://hazorfim.co.il/customer%20service/shipping/shipping.html"),
     "Homestyle": dict(tiers=[(299, 25)], rest=0, source="https://www.homestyle.co.il/policies/shipping-policy"),
     "Kdusha": dict(free_from=599, source="https://www.kdusha.co.il"),
-    "Baby Star": dict(free_from=199, source="https://www.baby-star.co.il"),
+    # shipping page: ₪29, free from ₪349 (a banner says 199; the page's figure is used); furniture priced per product
+    "Baby Star": dict(tiers=[(349, 29)], rest=0, source='https://www.baby-star.co.il/pages/%D7%9E%D7%A9%D7%9C%D7%95%D7%97%D7%99%D7%9D'),
     "Motsesim": dict(free_from=199,
                      source="https://motsesim.co.il/pages/%D7%AA%D7%A7%D7%A0%D7%95%D7%9F-"
                             "%D7%9E%D7%A9%D7%9C%D7%95%D7%97%D7%99%D7%9D"),
@@ -68,8 +69,17 @@ RULES = {
     "Machsanei Chashmal": dict(estimate_only=True, source="https://www.payngo.co.il/delivery_terms"),
     # ships from abroad: USD 9.95, about 35 shekels, plus possible import charges
     "Judaica WebStore": dict(rest=35, foreign=True, source="https://www.judaicawebstore.com/shippingpolicy.aspx"),
-    # no published delivery terms found (2026-12-13): ACE, Cookshop, Lastprice, Pomeranz Books, Home Center,
-    # Judaica Gifts, Hakol LaBait, Culinartica, Classica Asher, Avi Sofer, Lev HaBayit, Moonled -> estimate
+    # read in the browser 2026-12-14
+    "Judaica Gifts": dict(rest=59, source='https://www.judaicagifts.co.il/product/%D7%92%D7%91%D7%99%D7%A2-%D7%9C%D7%A7%D7%99%D7%93%D7%95%D7%A9-%D7%9E%D7%AA%D7%9B%D7%AA-%D7%A2%D7%9D-%D7%94%D7%91%D7%A8%D7%9B%D7%94-%D7%9E%D7%94%D7%95%D7%93%D7%A8/'),
+    "Moonled": dict(rest=35, source='https://moonled.co.il/he/questions-and-answers'),   # free from ₪250 only with a coupon: not assumed
+    "Classica Asher": dict(tiers=[(350, 35)], rest=0, source='https://classica-asher.co.il/%D7%9E%D7%A9%D7%9C%D7%95%D7%97%D7%99%D7%9D/'),
+    # the charge is printed on each product page (per unit), so there is no flat figure to quote
+    "ACE": dict(per_product=True, source='https://www.ace.co.il/terms-of-use'),
+    "Cookshop": dict(per_product=True, source='https://cookshop.co.il/%d7%aa%d7%a7%d7%a0%d7%95%d7%9f-%d7%94%d7%97%d7%91%d7%a8%d7%94/'),
+    "Lastprice": dict(per_product=True, source='https://www.lastprice.co.il/userTerms'),
+    "Avi Sofer": dict(per_product=True, source='https://www.soferavi.co.il/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D/%d7%98%d7%95%d7%a1%d7%98%d7%a8-%d7%90%d7%95%d7%91%d7%9f-%d7%9e%d7%95%d7%a8%d7%a4%d7%99-%d7%a8%d7%99%d7%a6%d7%90%d7%a8%d7%93-444002-%d7%a9%d7%97%d7%95%d7%a8/'),
+    # charge shown only at checkout (2026-12-14): Kdusha (free from ₪599 above), Pomeranz Books, Hakol LaBait,
+    # Culinartica, Home Center, Lev HaBayit -> estimate
 }
 
 
@@ -111,7 +121,7 @@ def delivery_quote(store, price_nis, item=None):
         if rule and rule.get("large"):
             return int(rule["large"][0]), bool(rule["large"][1])
         return DELIVERY_ESTIMATE_LARGE, False
-    if not rule or rule.get("estimate_only"):
+    if not rule or rule.get("estimate_only") or rule.get("per_product"):
         return DELIVERY_ESTIMATE_SMALL, False
     if rule.get("pct") is not None:
         return max(int(rule.get("minimum", 0)), int(round(price * rule["pct"] / 100.0))), True
@@ -128,7 +138,7 @@ def delivery_quote(store, price_nis, item=None):
 def free_from(store):
     """The order value from which `store` delivers for free, when its page says so; else None."""
     rule = _rule(store)
-    if not rule or rule.get("estimate_only") or rule.get("pct") is not None:
+    if not rule or rule.get("estimate_only") or rule.get("per_product") or rule.get("pct") is not None:
         return None
     if "free_from" in rule:
         return int(rule["free_from"])
@@ -149,4 +159,6 @@ def guest_note(store, price_nis, item=None):
     if exact:
         out["kind"] = "free" if fee == 0 else "fee"
         out["fee"] = fee
+    elif rule.get("per_product"):
+        out["kind"] = "product"   # the store prints the charge on the product page itself
     return out

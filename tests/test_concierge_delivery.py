@@ -45,14 +45,19 @@ def test_tiers_and_free_thresholds():
 def test_free_threshold_only_stores_estimate_below_it():
     assert D.delivery_quote("Kdusha", 600) == (0, True)
     assert D.delivery_quote("Kdusha", 400) == (D.DELIVERY_ESTIMATE_SMALL, False)
-    assert D.delivery_quote("Baby Star", 199) == (0, True)
+    assert D.delivery_quote("Baby Star", 199) == (29, True)    # its shipping page: ₪29, free from ₪349
+    assert D.delivery_quote("Baby Star", 349) == (0, True)
     assert D.delivery_quote("Motsesim", 100) == (D.DELIVERY_ESTIMATE_SMALL, False)
 
 
 def test_unknown_store_is_an_estimate():
-    for store in ("ACE", "Cookshop", "Lastprice", "Pomeranz Books", "Home Center", "Judaica Gifts", "Hakol LaBait",
-                  "Culinartica", "Classica Asher", "Avi Sofer", "Lev HaBayit", "Moonled", "Never Heard Of It", "", None):
+    # checkout-only or per-product stores, and unknown ones (2026-12-14)
+    for store in ("ACE", "Cookshop", "Lastprice", "Pomeranz Books", "Home Center", "Hakol LaBait",
+                  "Culinartica", "Avi Sofer", "Lev HaBayit", "Never Heard Of It", "", None):
         assert D.delivery_quote(store, 300) == (40, False), store
+    assert D.delivery_quote("Judaica Gifts", 300) == (59, True)
+    assert D.delivery_quote("Moonled", 300) == (35, True)
+    assert D.delivery_quote("Classica Asher", 300) == (35, True) and D.delivery_quote("Classica Asher", 350) == (0, True)
     assert D.delivery_quote("Machsanei Chashmal", 300, _item("appliances", "kettle", 300)) == (40, False)
 
 
