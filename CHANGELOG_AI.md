@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 (concierge order packet)
+- `/admin/concierge/<id>` opens with an order packet: item picture and Hebrew name, open-at-store (plain link first,
+  affiliate link apart), price check, the delivery details split into the boxes Israeli checkouts use (first/last name,
+  street/house number, apartment/floor, Hebrew city name, 10-digit phone) with copy buttons, gift note, and "save the
+  store's order number and mark ordered" in one step. Steps tick off and are remembered in the browser.
+- Copy-ready guest emails per stage (price changed / ordered / delivered), in the guest's language (EN+HE strings), and
+  "the guest agreed: use the new price" to reprice a request.
+- New: `ob_packet.py`, `tests/test_concierge_packet.py` (15 tests). Routes: `/admin/concierge/<id>/ordered`, `/reprice`.
+
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);
   Moonled ₪35 (free from ₪250 only with a coupon, not assumed); Classica Asher ₪35, free from ₪350. ACE, Cookshop,

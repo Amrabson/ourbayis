@@ -39,6 +39,7 @@ import ob_affiliate
 import ob_checklist
 import ob_db
 import ob_delivery
+import ob_packet
 import ob_hebcal
 import ob_linkcheck
 import ob_linkinfo
@@ -2591,7 +2592,105 @@ def admin_concierge_detail(req_id):
                            slug=catalog_slug(item) if item else "", statuses=CONCIERGE_STATUSES,
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row),
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
-                           total=_concierge_total(row))
+                           total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg))
+
+
+def _concierge_packet(db, row, item, reg):
+    """The order packet (2026-12-16): what the operator needs open beside the store's checkout. The plain store
+    link is the main button; an affiliate-tagged one is offered separately (and counts no click) because some
+    programs don't pay, or forbid, orders the affiliate places themself."""
+    url = (item["url"] or "").strip() if item is not None else ""
+    if url and not valid_http_url(url):
+        url = ""
+    tagged = ""
+    if url:
+        rules = db.execute("SELECT * FROM affiliate_rules WHERE active=1").fetchall()
+        if rules:
+            final, rule_id = ob_affiliate.tag_url(url, rules)
+            if rule_id is not None and final != url and valid_http_url(final):
+                tagged = final
+    note = ""
+    if reg is not None:
+        note = (reg["delivery_note"] or "").strip() or (reg["delivery_note_he"] or "").strip()
+    now_price = (item["price_nis"] or 0) if item is not None else 0
+    was = row["item_price_nis"] or 0
+    closed = row["status"] in CONCIERGE_CLOSED
+    return dict(
+        url=url, tagged=tagged, fields=[] if closed else ob_packet.fields(row, item), delivery_note=note,
+        text="" if closed else ob_packet.packet_text(row, item, url, note),
+        price_now=now_price, price_was=was, price_changed=bool(item is not None and now_price and now_price != was),
+        ready=row["status"] == "paid", closed=closed, image=(item["image"] or "") if item is not None else "",
+        updates=_concierge_updates(row, item, now_price))
+
+
+def _concierge_updates(row, item, now_price):
+    """Copy-ready emails to the guest for this stage, in their language (the quote promises a note when the price
+    changes, when the gift is ordered and when it is delivered): a list of {key, title, subject, body}."""
+    lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+    name = (pick(item, "name", lang) if item is not None else "") or "?"
+    store = ((item["store"] if item is not None else "") or "").strip() or _t("the_store", lang)
+    kw = dict(name=row["guest_name"], item=name, store=store)
+    out = []
+    was = row["item_price_nis"] or 0
+    if item is not None and now_price and now_price != was and row["status"] in ("new", "quoted", "paid"):
+        total = now_price + (row["delivery_nis"] or 0) + concierge_fee(now_price)
+        est = _concierge_estimate(total, row["currency"], lang)
+        approx = _t("conc_mail_approx", lang).format(amount=est, cur=row["currency"]) if est else ""
+        k = dict(kw, new_price=_concierge_money(now_price), old_price=_concierge_money(was),
+                 total=_concierge_money(total), approx=approx)
+        out.append(dict(key="price", title="The price changed",
+                        subject=tf("conc_upd_price_subj", lang, **k), body=tf("conc_upd_price_body", lang, **k)))
+    if row["status"] == "ordered":
+        ref = tf("conc_upd_ordered_ref", lang, ref=row["store_order_ref"]) if row["store_order_ref"] else ""
+        out.append(dict(key="ordered", title="It's ordered", subject=tf("conc_upd_ordered_subj", lang, **kw),
+                        body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
+    if row["status"] == "delivered":
+        out.append(dict(key="delivered", title="It's delivered", subject=tf("conc_upd_delivered_subj", lang, **kw),
+                        body=tf("conc_upd_delivered_body", lang, **kw)))
+    return out
+
+
+@app.route("/admin/concierge/<int:req_id>/reprice", methods=["POST"])
+@admin_required
+def admin_concierge_reprice(req_id):
+    """Once the guest has agreed to the store's new price: move the request to the catalog's current price and
+    recompute the fee (delivery is kept), so the quote and the packet match what the store will charge."""
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        item = _concierge_item_row(db, row)
+        price = (item["price_nis"] or 0) if item is not None else 0
+        if not price or row["status"] not in ("new", "quoted", "paid"):
+            flash("Nothing to update.", "err")
+            return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+        db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
+                   (price, concierge_fee(price), req_id))
+    flash("The request now uses the new price (₪%s); the quote below is updated." % _concierge_money(price), "ok")
+    return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+
+
+@app.route("/admin/concierge/<int:req_id>/ordered", methods=["POST"])
+@admin_required
+def admin_concierge_ordered(req_id):
+    """The packet's last step: save the store's order number and mark the request ordered, in one go."""
+    ref = (request.form.get("store_order_ref") or "").strip()[:200]
+    if not ref:
+        flash("Enter the store's order number first.", "err")
+        return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT status FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        if row["status"] in CONCIERGE_CLOSED:
+            flash("This request is already %s." % row["status"], "err")
+            return redirect(url_for("admin_concierge_detail", req_id=req_id))
+        db.execute("UPDATE concierge_requests SET store_order_ref=?, status='ordered', updated_at=datetime('now')"
+                   " WHERE id=?", (ref, req_id))
+    flash("Marked as ordered (store order %s)." % ref, "ok")
+    return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
 
 @app.route("/admin/concierge/<int:req_id>/status", methods=["POST"])

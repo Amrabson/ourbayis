@@ -378,6 +378,17 @@ Delivery (2026-12-13, SPEC_CONCIERGE_DELIVERY.md, m47 `delivery_nis`/`delivery_e
 charge + fee (fee on the item only). `ob_delivery.py` (pure) holds per-store rules with source URLs and `delivery_quote()`; an
 unknown store or a large item is an estimate (`delivery_exact=0`, env `OB_DELIVERY_ESTIMATE_SMALL/LARGE`) until the operator
 corrects it on `/admin/concierge/<id>`. `_concierge_amounts_text()` (returns a dict) builds every figure shown or emailed.
+Order packet (2026-12-16): the top of `/admin/concierge/<id>` is a numbered checklist for placing the order by hand
+(`_concierge_packet()` + `ob_packet.py`, pure). `ob_packet.fields()` splits what the guest typed into the boxes Israeli checkouts
+ask for: first/last name (`split_name`), street + house number (`split_street`, both word orders, Hebrew), apartment + floor
+(`split_apt`), the Hebrew city name from `_CITIES` (`city_he`; English spellings normalised) and a 10-digit 05x phone
+(`phone_il`); each guess shows what was typed. Registry requests show the couple's delivery note instead. The plain store link is
+the main button; an affiliate-tagged one is a separate button and counts no click (programs may not pay for self-placed orders).
+Price drift (catalog price != `item_price_nis`) warns, offers a copy-ready "price changed" email and `POST .../reprice` (moves the
+request to the new price + recomputed fee; only new/quoted/paid). `POST .../ordered` saves the store order number and sets
+`ordered` in one go (refused when closed). `_concierge_updates()` gives copy-ready guest emails per stage (price changed /
+ordered / delivered; keys `conc_upd_*`, EN+HE) because the quote email promises those notes. Step ticks live in the browser's
+localStorage only (`ob-packet-<id>`, app.js). Closed requests show no packet fields (the address is gone).
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

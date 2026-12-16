@@ -1,0 +1,206 @@
+# -*- coding: utf-8 -*-
+"""Order packet on the concierge admin page (2026-12-16): the checkout fields split and translated for the
+operator, the store link (plain first, affiliate-tagged apart), a price-change warning and save-and-mark-ordered."""
+import ob_packet
+from conftest import get_csrf
+from test_concierge import _catalog, _db, _post, _registry, _rows
+from test_p1 import admin_login
+
+
+# ------------------------------------------------------------------ pure helpers
+def test_split_street_both_orders_and_hebrew():
+    assert ob_packet.split_street("Herzl 12") == ("Herzl", "12")
+    assert ob_packet.split_street("12 Herzl St") == ("Herzl", "12")
+    assert ob_packet.split_street("12B Herzl Street") == ("Herzl", "12B")
+    assert ob_packet.split_street("רחוב הרצל 12") == ("הרצל", "12")
+    assert ob_packet.split_street("Rechov Rashi 5א") == ("Rashi", "5א")
+    assert ob_packet.split_street("Nachal Dolev 23/4") == ("Nachal Dolev", "23/4")
+    assert ob_packet.split_street("HaRav Kook") == ("HaRav Kook", "")
+    assert ob_packet.split_street("") == ("", "")
+
+
+def test_split_name():
+    assert ob_packet.split_name("Dina Levi") == ("Dina", "Levi")
+    assert ob_packet.split_name("Chaya Sara Levi") == ("Chaya Sara", "Levi")
+    assert ob_packet.split_name("The Levi family") == ("", "Levi")
+    assert ob_packet.split_name("משפחת כהן") == ("", "כהן")
+    assert ob_packet.split_name("Moshe") == ("Moshe", "")
+
+
+def test_phone_il():
+    for typed in ("+972 52 123 4567", "00972-52-1234567", "052.123.4567", "521234567"):
+        assert ob_packet.phone_il(typed) == ("052-1234567", "0521234567"), typed
+    assert ob_packet.phone_il("02-6543210") == ("02-6543210", "026543210")
+    assert ob_packet.phone_il("+1 555 123 4567") == ("", "")
+    assert ob_packet.phone_il("050-1") == ("", "")
+
+
+def test_city_he_spellings():
+    for typed in ("Beit Shemesh", "Beit-Shemesh", "bet shemesh", "RBS"):
+        assert ob_packet.city_he(typed) == "בית שמש", typed
+    assert ob_packet.city_he("Jerusalem") == "ירושלים"
+    assert ob_packet.city_he("ירושלים") == "ירושלים"
+    assert ob_packet.city_he("Kiryath Gat") == "קרית גת"
+    assert ob_packet.city_he("Springfield") == ""
+
+
+# ------------------------------------------------------------------ admin page
+def _admin(app_module):
+    admin = app_module.app.test_client()
+    admin_login(admin)
+    return admin
+
+
+def test_packet_fields_for_an_address_request(client, app_module):
+    _catalog(name_he="קומקום זכוכית")
+    _post(client, "test-kettle", recipient_name="Dina Levi", street="12 Herzl St", city="Beit Shemesh",
+          recipient_phone="+972 52 123 4567")
+    page = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
+    assert 'id="packet"' in page and "Order packet" in page
+    assert "Waiting for payment" in page
+    assert "קומקום זכוכית" in page
+    assert 'href="https://www.example.com/p/1"' in page and "Open at the store" in page
+    for value in ("Dina", "Levi", "Herzl", "בית שמש", "0521234567", "typed: Beit Shemesh"):
+        assert value in page, value
+    assert "With your affiliate tag" not in page  # no rule matches example.com
+    assert "Copy the whole packet" in page
+
+
+def test_packet_text_block():
+    row = dict(id=7, registry_id=None, item_price_nis=400, recipient_name="Dina Levi", street="Herzl 12", apt="3",
+               city="Jerusalem", recipient_phone="0521234567", note="Mazel tov")
+    item = dict(name="Glass kettle", name_he="", store="KSP")
+    text = ob_packet.packet_text(row, item, "https://ksp.co.il/item/1")
+    assert text.startswith("Order #7")
+    for line in ("Store: KSP", "Link: https://ksp.co.il/item/1", "Expected price: ₪400", "First name: Dina",
+                 "House number: 12", "City (Hebrew): ירושלים", "Apartment: 3", "Gift note: Mazel tov"):
+        assert line in text, line
+
+
+def test_packet_for_registry_shows_delivery_note(client, app_module):
+    cid = _catalog()
+    slug, rid = _registry(client, cid)
+    guest = client.application.test_client()
+    _post(guest, "test-kettle", query=f"?reg={slug}&ri={rid}", reg=slug, ri=str(rid), street="", city="",
+          recipient_name="", recipient_phone="")
+    assert _rows()[0]["registry_id"]
+    page = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
+    assert "Couple's delivery note" in page and "Leave with the neighbour, Herzl 5" in page
+    assert "House number" not in page
+
+
+def test_packet_ready_when_paid_and_warns_on_price_change(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="paid"))
+    db = _db()
+    db.execute("UPDATE catalog_items SET price_nis=450 WHERE seed_key='test-kettle'")
+    db.commit()
+    db.close()
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "packet-ready" in page and "Paid: ready to order" in page
+    assert "₪450" in page and "The price has changed" in page
+
+
+def test_affiliate_link_offered_separately(client, app_module):
+    _catalog()
+    db = _db()
+    db.execute("INSERT INTO affiliate_rules (host, kind, param, value, active) VALUES"
+               " ('example.com', 'param', 'aff', 'ob1', 1)")
+    db.commit()
+    db.close()
+    _post(client, "test-kettle")
+    page = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
+    assert "With your affiliate tag" in page and "aff=ob1" in page
+    assert 'href="https://www.example.com/p/1"' in page  # the plain link stays the main button
+    db = _db()
+    assert db.execute("SELECT clicks FROM affiliate_rules").fetchone()[0] == 0  # viewing counts no click
+    db.close()
+
+
+def test_save_and_mark_ordered(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    r = admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref=""))
+    assert r.status_code == 302 and _rows()[0]["status"] == "new"
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="KSP-123"))
+    row = _rows()[0]
+    assert (row["status"], row["store_order_ref"]) == ("ordered", "KSP-123")
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "store order KSP-123" in page and "Update order number" in page
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="delivered"))
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="X"))
+    assert _rows()[0]["store_order_ref"] == "KSP-123"
+    closed = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Closed (delivered)" in closed and "Copy the whole packet" not in closed
+
+
+def test_ordered_needs_admin(client):
+    _catalog()
+    _post(client, "test-kettle")
+    tok = get_csrf(client.get("/contact").get_data(as_text=True))
+    r = client.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="X"))
+    assert r.status_code in (302, 401, 403)
+    assert _rows()[0]["status"] == "new"
+
+
+def test_split_apt():
+    assert ob_packet.split_apt("apt 4, floor 2") == ("4", "2")
+    assert ob_packet.split_apt("Apartment 4 / 2nd floor") == ("4", "2")
+    assert ob_packet.split_apt("דירה 4 קומה 2") == ("4", "2")
+    assert ob_packet.split_apt("Floor 3, apt. 9") == ("9", "3")
+    assert ob_packet.split_apt("3rd floor") == ("", "3")
+    assert ob_packet.split_apt("12B") == ("12B", "")
+    assert ob_packet.split_apt("ground floor, back door") == ("ground floor, back door", "")
+
+
+def test_packet_splits_apartment_and_floor(client, app_module):
+    _catalog()
+    _post(client, "test-kettle", apt="apt 4, floor 2")
+    page = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
+    assert ">Apartment<" in page and ">Floor<" in page and 'data-copy="2"' in page
+
+
+def test_guest_update_emails_by_stage(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    he = app_module.app.test_client()
+    he.get("/?lang=he")
+    _post(he, "test-kettle")
+    admin = _admin(app_module)
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Email the guest" not in page  # nothing to tell yet
+    tok = get_csrf(page)
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="KSP-9"))
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Glass kettle has been ordered" in page and "(store order KSP-9)" in page
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="delivered"))
+    assert "has been delivered" in admin.get("/admin/concierge/1").get_data(as_text=True)
+    admin.post("/admin/concierge/2/ordered", data=dict(csrf_token=tok, store_order_ref="KSP-10"))
+    assert "מספר הזמנה בחנות: KSP-10" in admin.get("/admin/concierge/2").get_data(as_text=True)
+
+
+def test_price_change_email_and_reprice(client, app_module):
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    db = _db()
+    db.execute("UPDATE catalog_items SET price_nis=500 WHERE seed_key='test-kettle'")
+    db.commit()
+    db.close()
+    admin = _admin(app_module)
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "the price has changed" in page and "it is now ₪500 (it was ₪400)" in page
+    assert "use ₪500" in page
+    tok = get_csrf(page)
+    admin.post("/admin/concierge/1/reprice", data=dict(csrf_token=tok))
+    row = _rows()[0]
+    assert (row["item_price_nis"], row["fee_nis"]) == (500, app_module.concierge_fee(500))
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "The price has changed" not in page and "the price has changed" not in page
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="ordered"))
+    admin.post("/admin/concierge/1/reprice", data=dict(csrf_token=tok))
+    assert _rows()[0]["item_price_nis"] == 500

@@ -8,6 +8,135 @@
   </div>
   <p><span class="badge badge-{{ 'gold' if row['status'] == 'new' else 'plain' }}">{{ row['status'] }}</span>
      created {{ row['created_at'][:16] }}, updated {{ row['updated_at'][:16] }}</p>
+  {% set pk = packet %}
+  <section class="packet{% if pk['ready'] %} packet-ready{% endif %}" id="packet" aria-labelledby="packet-h" data-packet="{{ row['id'] }}">
+    <div class="packet-head">
+      <h2 class="item-h" id="packet-h">Order packet</h2>
+      {% if pk['closed'] %}<span class="packet-state">Closed ({{ row['status'] }}){% if row['store_order_ref'] %} · store order {{ row['store_order_ref'] }}{% endif %}</span>
+      {% elif row['status'] == 'ordered' %}<span class="packet-state packet-state-ok">Ordered{% if row['store_order_ref'] %} · store order {{ row['store_order_ref'] }}{% endif %}</span>
+      {% elif pk['ready'] %}<span class="packet-state packet-state-ok">Paid: ready to order</span>
+      {% else %}<span class="packet-state packet-state-wait">Waiting for payment: order only after the guest has paid</span>{% endif %}
+    </div>
+
+    {% if item %}
+    <div class="packet-item">
+      {% if pk['image'] %}<img src="{{ pk['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+      <div>
+        <p class="packet-name" dir="auto">{{ item['name'] }}</p>
+        {% if item['name_he'] %}<p class="packet-name-he" dir="rtl" lang="he">{{ item['name_he'] }}</p>{% endif %}
+        <p class="packet-meta">{{ item['store'] or 'Store' }}{% if item['brand'] %} · {{ item['brand'] }}{% endif %}</p>
+      </div>
+    </div>
+    {% else %}
+    <p class="packet-warn">The catalog item was deleted; find it at the store by name.</p>
+    {% endif %}
+
+    {% if not pk['closed'] %}
+    <ol class="packet-steps">
+      <li class="packet-step">
+        <label class="packet-tick"><input type="checkbox" data-packet-step="open"> <span>Open the product at {{ (item['store'] if item else '') or 'the store' }}</span></label>
+        <div class="packet-body">
+          {% if pk['url'] %}
+          <p class="packet-actions">
+            <a class="btn btn-primary btn-sm" href="{{ pk['url'] }}" target="_blank" rel="noopener noreferrer">Open at the store ↗</a>
+            <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ pk['url'] }}" data-copied-label="Copied">Copy link</button>
+            {% if pk['tagged'] %}<a class="btn btn-ghost btn-sm" href="{{ pk['tagged'] }}" target="_blank" rel="noopener noreferrer">With your affiliate tag ↗</a>{% endif %}
+          </p>
+          {% if pk['tagged'] %}<p class="hint">Use the affiliate link only if the program's terms allow orders you place yourself.</p>{% endif %}
+          {% else %}<p class="packet-warn">No store link on this item.</p>{% endif %}
+        </div>
+      </li>
+      <li class="packet-step">
+        <label class="packet-tick"><input type="checkbox" data-packet-step="price"> <span>Check the price before paying</span></label>
+        <div class="packet-body">
+          <p>Quoted to the guest: <strong>₪{{ '{:,}'.format(pk['price_was']) }}</strong> for the item{% if pk['price_changed'] %}; our catalog now says <strong>₪{{ '{:,}'.format(pk['price_now']) }}</strong>{% endif %}.</p>
+          {% if pk['price_changed'] %}<p class="packet-warn">The price has changed since the request. The guest was promised they'd be told first: send them the "price changed" email below and wait for their answer.</p>
+          {% if row['status'] in ('new', 'quoted', 'paid') %}
+          <form method="post" action="{{ url_for('admin_concierge_reprice', req_id=row['id']) }}" data-confirm="Move this request to ₪{{ '{:,}'.format(pk['price_now']) }}? Do this once the guest has agreed.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-ghost btn-sm" type="submit">The guest agreed: use ₪{{ '{:,}'.format(pk['price_now']) }}</button>
+          </form>
+          {% endif %}{% endif %}
+          <p class="hint">If the store's checkout shows a higher total, stop and tell the guest.</p>
+        </div>
+      </li>
+      <li class="packet-step">
+        <label class="packet-tick"><input type="checkbox" data-packet-step="address"> <span>Fill in the delivery details</span></label>
+        <div class="packet-body">
+          {% if reg %}
+          <p>Deliver to <strong dir="auto">{{ reg['couple_names'] or reg['slug'] }}</strong>, at the address in their delivery note:</p>
+          {% if pk['delivery_note'] %}
+          <div class="packet-field packet-field-wide">
+            <span class="packet-label">Couple's delivery note</span>
+            <span class="packet-value" dir="auto">{{ pk['delivery_note'] }}</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ pk['delivery_note'] }}" data-copied-label="Copied">Copy</button>
+          </div>
+          {% else %}<p class="packet-warn">The couple gave no delivery note: ask them for the address before ordering.</p>{% endif %}
+          {% elif pk['fields'] %}
+          <div class="packet-fields">
+            {% for f in pk['fields'] %}
+            <div class="packet-field">
+              <span class="packet-label">{{ f['label'] }}</span>
+              <span class="packet-value" dir="auto">{{ f['value'] }}</span>
+              <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ f['value'] }}" data-copied-label="Copied" aria-label="Copy {{ f['label'] }}">Copy</button>
+              {% if f['hint'] %}<span class="packet-hint" dir="auto">{{ f['hint'] }}</span>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <p class="hint">Split and translated automatically: check each against what the guest typed.</p>
+          {% else %}<p class="packet-warn">No delivery address on this request.</p>{% endif %}
+        </div>
+      </li>
+      {% if row['note'] %}
+      <li class="packet-step">
+        <label class="packet-tick"><input type="checkbox" data-packet-step="note"> <span>Add the gift note, if the store has a box for it</span></label>
+        <div class="packet-body">
+          <div class="packet-field packet-field-wide">
+            <span class="packet-label">Gift note</span>
+            <span class="packet-value" dir="auto">{{ row['note'] }}</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ row['note'] }}" data-copied-label="Copied">Copy</button>
+          </div>
+        </div>
+      </li>
+      {% endif %}
+      <li class="packet-step">
+        <label class="packet-tick"><input type="checkbox" data-packet-step="pay"> <span>Pay at the store yourself</span></label>
+        <div class="packet-body"><p class="hint">With the money the guest paid you. The site never takes or stores card details.</p></div>
+      </li>
+      <li class="packet-step">
+        <span class="packet-tick packet-tick-last"><span>Save the store's order number</span></span>
+        <div class="packet-body">
+          <form method="post" action="{{ url_for('admin_concierge_ordered', req_id=row['id']) }}" class="packet-done">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>Store order number<input name="store_order_ref" maxlength="200" required value="{{ row['store_order_ref'] }}" autocomplete="off"></label>
+            <button class="btn btn-primary btn-sm" type="submit">{{ 'Update order number' if row['status'] == 'ordered' else 'Save and mark ordered' }}</button>
+          </form>
+        </div>
+      </li>
+    </ol>
+    <p class="packet-actions">
+      <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ pk['text'] }}" data-copied-label="Copied">Copy the whole packet</button>
+      <button class="link-btn" type="button" data-packet-reset>Clear the ticks</button>
+    </p>
+    {% endif %}
+    {% if pk['updates'] %}
+    <div class="packet-updates">
+      <h3 class="packet-sub">Email the guest ({{ row['lang'] }})</h3>
+      {% for u in pk['updates'] %}
+      <div class="packet-update" id="update-{{ u['key'] }}">
+        <p class="packet-update-title">{{ u['title'] }}</p>
+        <p><strong>Subject:</strong> <span dir="auto">{{ u['subject'] }}</span></p>
+        <textarea readonly rows="7" class="conc-quote" dir="auto" aria-label="{{ u['title'] }} email">{{ u['body'] }}</textarea>
+        <p class="packet-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ u['subject'] }}&#10;&#10;{{ u['body'] }}" data-copied-label="Copied">Copy subject and text</button>
+          <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ u['subject']|urlencode }}&amp;body={{ u['body']|urlencode }}">Open in mail</a>
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
   <table class="admin-table">
     <tbody>
       <tr><th>Item</th><td>{% if item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}</td></tr>

@@ -727,3 +727,34 @@
     reopened = [];
   });
 })();
+
+// concierge order packet (admin): ticks remembered per request in this browser only
+(function () {
+  var box = document.querySelector("[data-packet]");
+  if (!box) return;
+  var key = "ob-packet-" + box.getAttribute("data-packet");
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { saved = {}; }
+  var boxes = box.querySelectorAll("[data-packet-step]");
+  var paint = function (input) {
+    var li = input.closest(".packet-step");
+    if (li) li.classList.toggle("is-done", input.checked);
+  };
+  Array.prototype.forEach.call(boxes, function (input) {
+    input.checked = !!saved[input.getAttribute("data-packet-step")];
+    paint(input);
+  });
+  box.addEventListener("change", function (e) {
+    var input = e.target.closest("[data-packet-step]");
+    if (!input) return;
+    saved[input.getAttribute("data-packet-step")] = input.checked;
+    paint(input);
+    try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) { /* private mode: ticks just aren't kept */ }
+  });
+  var reset = box.querySelector("[data-packet-reset]");
+  if (reset) reset.addEventListener("click", function () {
+    saved = {};
+    try { localStorage.removeItem(key); } catch (err) { /* ignore */ }
+    Array.prototype.forEach.call(boxes, function (input) { input.checked = false; paint(input); });
+  });
+})();
