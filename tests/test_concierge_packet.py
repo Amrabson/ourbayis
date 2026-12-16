@@ -458,3 +458,167 @@ def test_money_record_and_earnings(client, app_module, monkeypatch):
     lst = admin.get("/admin/concierge").get_data(as_text=True)
     assert "2</strong> ordered or delivered" in lst and "1 without money recorded" in lst
     assert "kept on the 1 with money recorded" in lst
+
+
+# ------------------------------------------------------------------ round 5: closing the loop
+def test_couple_confirming_receipt_delivers_the_request(client, app_module):
+    cid = _catalog()
+    slug, rid = _registry(client, cid)  # `client` is now the couple, logged in
+    guest = client.application.test_client()
+    _post(guest, "test-kettle", query=f"?reg={slug}&ri={rid}", reg=slug, ri=str(rid), street="", city="",
+          recipient_name="", recipient_phone="")
+    claim_id = _rows()[0]["claim_id"]
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="K-1"))
+    ctok = get_csrf(client.get("/dashboard").get_data(as_text=True))
+    client.post(f"/claim/{claim_id}/confirm", data=dict(csrf_token=ctok))
+    assert _rows()[0]["status"] == "delivered"
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "The couple confirmed it arrived" in page
+    track = app_module.app.test_client().get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "It has arrived" in track
+
+
+def test_operator_digest(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog()
+    with app_module.app.test_request_context("/", base_url="https://ourbayis.example"):
+        import ob_db
+        db = ob_db.connect(app_module.DB_PATH)
+        app_module.g.db = db
+        assert app_module.send_concierge_digest(db) == 0  # nothing due, nothing sent
+    _post(client, "test-kettle")
+    _post(client.application.test_client(), "test-kettle", guest_name="Paid Guest")
+    d = _db()
+    d.execute("UPDATE concierge_requests SET status='paid' WHERE id=2")
+    d.commit()
+    d.close()
+    with app_module.app.test_request_context("/", base_url="https://ourbayis.example"):
+        db = ob_db.connect(app_module.DB_PATH)
+        app_module.g.db = db
+        assert app_module.send_concierge_digest(db) == 2
+        db.commit()
+    mail = _outbox()[-1]
+    assert mail["to_addr"] == "ops@example.com" and mail["subject"] == "Concierge: 2 to do today"
+    assert mail["body"].index("Paid: order it") < mail["body"].index("Send the quote")
+    assert "https://ourbayis.example/admin/concierge/2" in mail["body"]
+
+
+def test_daily_runs_the_digest():
+    import manage
+    import inspect
+    assert "concierge-digest" in inspect.getsource(manage.cmd_daily)
+
+
+def _price_up(to=500):
+    db = _db()
+    db.execute("UPDATE catalog_items SET price_nis=? WHERE seed_key='test-kettle'", (to,))
+    db.commit()
+    db.close()
+
+
+def _answer(app_module, answer, price=500):
+    c = app_module.app.test_client()
+    link = "/o/" + app_module.concierge_track_token(1)
+    tok = get_csrf(c.get(link).get_data(as_text=True))
+    return c, c.post(link + "/answer", data=dict(csrf_token=tok, answer=answer, price=str(price)),
+                     follow_redirects=True).get_data(as_text=True)
+
+
+def test_guest_agrees_to_new_price(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    page = app_module.app.test_client().get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "Shall we go ahead?" not in page
+    _price_up(500)
+    page = app_module.app.test_client().get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "the item is now ₪500" in page and "Yes, go ahead" in page
+    c, after = _answer(app_module, "yes")
+    row = _rows()[0]
+    assert (row["item_price_nis"], row["fee_nis"]) == (500, app_module.concierge_fee(500))
+    assert "We&#39;ll go ahead at the new price" in after or "We'll go ahead at the new price" in after
+    assert "Shall we go ahead?" not in after
+    mail = _outbox()[-1]
+    assert mail["to_addr"] == "ops@example.com" and "agreed to the new price" in mail["body"]
+    assert "collect the difference" not in mail["body"]
+
+
+def test_paid_guest_agrees_and_operator_collects_difference(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    d = _db()
+    d.execute("UPDATE concierge_requests SET status='paid'")
+    d.commit()
+    d.close()
+    _price_up(500)
+    _answer(app_module, "yes")
+    assert "collect the difference" in _outbox()[-1]["body"]
+
+
+def test_guest_declines_new_price(client, app_module):
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    _price_up(500)
+    _, stale = _answer(app_module, "no", price=450)  # an out-of-date page changes nothing
+    assert _rows()[0]["status"] == "new"
+    _, after = _answer(app_module, "no")
+    assert _rows()[0]["status"] == "cancelled" and "Nothing was charged" in after
+
+
+def test_paid_guest_declining_asks_for_refund(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    d = _db()
+    d.execute("UPDATE concierge_requests SET status='paid'")
+    d.commit()
+    d.close()
+    _price_up(500)
+    _answer(app_module, "no")
+    assert _rows()[0]["status"] == "paid"
+    assert "refund them" in _outbox()[-1]["body"]
+
+
+def test_answer_needs_a_valid_token(client, app_module):
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    _price_up(500)
+    c = app_module.app.test_client()
+    tok = get_csrf(c.get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True))
+    assert c.post("/o/1/answer", data=dict(csrf_token=tok, answer="no", price="500")).status_code == 404
+    assert _rows()[0]["status"] == "new"
+
+
+def test_no_next_step_line_while_price_question_open(client, app_module):
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    _price_up(500)
+    page = app_module.app.test_client().get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "Shall we go ahead?" in page and "track-next" not in page
+
+
+def test_owed_difference_blocks_ordering_until_received(client, app_module):
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    d = _db()
+    d.execute("UPDATE concierge_requests SET status='paid'")
+    d.commit()
+    d.close()
+    _price_up(500)
+    _answer(app_module, "yes")
+    row = _rows()[0]
+    assert row["owed_nis"] == app_module._concierge_total(row) - (400 + row["delivery_nis"] + app_module.concierge_fee(400))
+    assert app_module.concierge_flag(dict(row, price_now=500, age_days=0, stage_days=0))[0] == "owed"
+    admin = _admin(app_module)
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "more to collect first" in page and "packet-ready" not in page
+    lst = admin.get("/admin/concierge?todo=1").get_data(as_text=True)
+    assert "more to collect before ordering" in lst and "paid: order it" not in lst
+    tok = get_csrf(page)
+    admin.post("/admin/concierge/1/owed-received", data=dict(csrf_token=tok))
+    assert _rows()[0]["owed_nis"] == 0
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "packet-ready" in page and "Difference of ₪" in page

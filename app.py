@@ -2577,6 +2577,90 @@ def concierge_track_url(req_id):
     return ext_url("concierge_track", token=concierge_track_token(req_id))
 
 
+def _concierge_price_question(row, item, lang):
+    """When the store's price differs from the quote and nothing is bought yet: the figures the guest is asked to
+    agree to on the tracking page (new item price and new total), else None."""
+    if item is None or row["status"] not in ("new", "quoted", "paid"):
+        return None
+    now = item["price_nis"] or 0
+    if not now or now == (row["item_price_nis"] or 0):
+        return None
+    total = now + (row["delivery_nis"] or 0) + concierge_fee(now)
+    store = (item["store"] or "").strip() or _t("the_store", lang)
+    return dict(new_price=now, total=total, old_total=_concierge_total(row), store=store,
+                text=tf("conc_track_price_q", lang, store=store, new_price=_concierge_money(now),
+                        total=_concierge_money(total)),
+                yes=tf("conc_track_price_yes", lang, total=_concierge_money(total)))
+
+
+@app.route("/o/<token>/answer", methods=["POST"])
+def concierge_track_answer(token):
+    """The guest's answer to a price change: 'yes' moves the request to the new price (the operator is told, and
+    told to collect the difference if they had already paid); 'no' cancels an unpaid request, or asks the
+    operator to refund a paid one."""
+    try:
+        req_id = int(_track_signer().loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+    if rate_limited("conc_answer", limit=10, per=600):
+        abort(429)
+    lang = current_lang()
+    answer = request.form.get("answer", "")
+    db = get_db()
+    back = redirect(url_for("concierge_track", token=token))
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        item = _concierge_item_row(db, row)
+        q = _concierge_price_question(row, item, lang)
+        try:
+            seen = int(request.form.get("price") or 0)
+        except ValueError:
+            seen = 0
+        if q is None or answer not in ("yes", "no") or seen != q["new_price"]:
+            flash(_t("conc_track_price_stale", lang), "err")
+            return back
+        admin = ext_url("admin_concierge_detail", req_id=req_id)
+        if answer == "yes":
+            db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now')"
+                       " WHERE id=?", (q["new_price"], concierge_fee(q["new_price"]), req_id))
+            _concierge_log(db, req_id, "guest:price_yes", "Guest agreed to the new price: item ₪%s, total ₪%s" % (
+                _concierge_money(q["new_price"]), _concierge_money(q["total"])))
+            owed = q["total"] - q["old_total"] if row["status"] == "paid" and q["total"] > q["old_total"] else 0
+            if owed:
+                db.execute("UPDATE concierge_requests SET owed_nis=owed_nis+? WHERE id=?", (owed, req_id))
+                _concierge_log(db, req_id, "owed", "₪%s more to collect (they had paid for ₪%s)" % (
+                    _concierge_money(owed), _concierge_money(q["old_total"])))
+            extra = ("\n\nThey had already paid for ₪%s: collect the difference of ₪%s before ordering." % (
+                _concierge_money(q["old_total"]), _concierge_money(owed)) if owed else "")
+            note = ("%s agreed to the new price for #%d: total ₪%s.%s\n\n%s" % (
+                row["guest_name"], req_id, _concierge_money(q["total"]), extra, admin))
+            flash(_t("conc_track_price_yes_done", lang), "ok")
+        else:
+            if row["status"] == "paid":
+                _concierge_log(db, req_id, "guest:price_no", "Guest declined the new price: refund and cancel")
+                note = ("%s declined the new price for #%d and has already paid: refund them, then mark the request"
+                        " cancelled.\n\n%s" % (row["guest_name"], req_id, admin))
+                flash(_t("conc_track_price_no_paid", lang), "ok")
+            else:
+                db.execute("UPDATE concierge_requests SET status='cancelled', street='', apt='', city='',"
+                           " recipient_phone='', updated_at=datetime('now') WHERE id=?", (req_id,))
+                _concierge_log(db, req_id, "status:cancelled", "Guest declined the new price: cancelled")
+                if row["claim_id"]:
+                    c = db.execute("SELECT status FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
+                    if c and c["status"] in ("reserved", "reported"):
+                        _cancel_claim_row(db, row["claim_id"], "owner")
+                note = "%s declined the new price; #%d is cancelled (nothing was paid).\n\n%s" % (
+                    row["guest_name"], req_id, admin)
+                flash(_t("conc_track_price_no_done", lang), "ok")
+        to = CONCIERGE_TO or NOTIFY_EMAIL
+        if to:
+            send_mail(to, "Concierge #%d: the guest answered the price change" % req_id, note,
+                      reply_to=row["guest_email"])
+    return back
+
+
 @app.route("/o/<token>")
 def concierge_track(token):
     """Where the guest's gift order stands, in their language. Shows no street address or phone number."""
@@ -2616,6 +2700,7 @@ def concierge_track(token):
     track("view:concierge_track")
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled else "",
+                           token=token, price_q=_concierge_price_question(row, item, lang),
                            am=_concierge_amounts_text(row, lang, (item["store"] if item is not None else "") or ""))
 
 
@@ -2671,6 +2756,19 @@ def _concierge_claim_ordered(db, req_id):
     _concierge_log(db, req_id, "registry", "Registry gift marked as on its way; the couple was emailed")
 
 
+def _concierge_claim_received(db, claim_id):
+    """The couple confirmed a registry gift arrived: a concierge request behind it is delivered (the guest has
+    just been told by the registry's own "your gift arrived" email, so no second email)."""
+    row = db.execute("SELECT * FROM concierge_requests WHERE claim_id=? AND status IN ('paid', 'ordered')",
+                     (claim_id,)).fetchone()
+    if not row:
+        return
+    db.execute("UPDATE concierge_requests SET status='delivered', street='', apt='', city='', recipient_phone='',"
+               " updated_at=datetime('now') WHERE id=?", (row["id"],))
+    _concierge_log(db, row["id"], "status:delivered",
+                   "The couple confirmed it arrived (the guest got the registry's \"your gift arrived\" email)")
+
+
 def _to_ils_minor(minor, cur):
     """An amount in `cur` minor units as shekel minor units at the site's current rate, or None without a rate."""
     if cur == "ILS":
@@ -2723,6 +2821,21 @@ def admin_concierge_money(req_id):
     return back
 
 
+@app.route("/admin/concierge/<int:req_id>/owed-received", methods=["POST"])
+@admin_required
+def admin_concierge_owed_received(req_id):
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT owed_nis FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        if row["owed_nis"]:
+            db.execute("UPDATE concierge_requests SET owed_nis=0, updated_at=datetime('now') WHERE id=?", (req_id,))
+            _concierge_log(db, req_id, "owed", "Difference of ₪%s received" % _concierge_money(row["owed_nis"]))
+    flash("Difference marked as received: ready to order.", "ok")
+    return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+
+
 def concierge_earnings(db):
     """Totals for the list page over requests that reached 'ordered' or 'delivered'."""
     rows = db.execute("SELECT * FROM concierge_requests WHERE status IN ('ordered', 'delivered')").fetchall()
@@ -2735,7 +2848,7 @@ def concierge_earnings(db):
 
 # What a request is waiting on, most urgent first: (key, label). The guest is promised a quote within one working
 # day; "ordered" with no delivery after a week is worth a look at the store's tracking.
-CONCIERGE_FLAG_ORDER = ("price", "order", "quote", "chase", "track")
+CONCIERGE_FLAG_ORDER = ("price", "owed", "order", "quote", "chase", "track")
 CONCIERGE_QUOTE_DAYS = 1
 CONCIERGE_TRACK_DAYS = 7
 
@@ -2748,6 +2861,12 @@ def concierge_flag(r):
         return None
     if st in ("new", "quoted", "paid") and r["price_now"] and r["price_now"] != r["item_price_nis"]:
         return ("price", "price changed: tell the guest")
+    try:
+        owed = r["owed_nis"] or 0
+    except (KeyError, IndexError):
+        owed = 0
+    if st == "paid" and owed > 0:
+        return ("owed", "₪%s more to collect before ordering" % _concierge_money(owed))
     if st == "paid":
         return ("order", "paid: order it")
     if st == "new" and (r["age_days"] or 0) >= CONCIERGE_QUOTE_DAYS:
@@ -2761,10 +2880,46 @@ def concierge_flag(r):
     return None
 
 
+def concierge_todo_rows(db):
+    """Open requests that need something now, most urgent first, each with its `flag`."""
+    rows = db.execute(
+        "SELECT r.*, c.name AS item_name, c.price_nis AS price_now,"
+        " julianday('now') - julianday(r.created_at) AS age_days,"
+        " julianday('now') - julianday(r.updated_at) AS stage_days"
+        " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
+        " WHERE r.status NOT IN ('delivered', 'cancelled') ORDER BY r.id").fetchall()
+    out = [dict(r, flag=concierge_flag(r)) for r in rows]
+    out = [r for r in out if r["flag"]]
+    out.sort(key=lambda r: CONCIERGE_FLAG_ORDER.index(r["flag"][0]))
+    return out
+
+
+def send_concierge_digest(db):
+    """One English email to the operator listing what needs doing today (`manage.py concierge-digest`, part of
+    `daily`). Nothing is sent when nothing is due. Needs a request context with the public base URL."""
+    if not CONCIERGE_ON:
+        return 0
+    rows = concierge_todo_rows(db)
+    to = CONCIERGE_TO or NOTIFY_EMAIL
+    if not rows or not to:
+        return 0
+    lines = ["%s: #%d %s (%s)\n%s" % (r["flag"][1].capitalize(), r["id"], r["item_name"] or "(deleted item)",
+                                      r["guest_name"], ext_url("admin_concierge_detail", req_id=r["id"]))
+             for r in rows]
+    body = ("%d concierge request%s need%s you today:\n\n" % (len(rows), "" if len(rows) == 1 else "s",
+                                                                 "s" if len(rows) == 1 else "")
+            + "\n\n".join(lines))
+    todo = ext_url("admin_concierge", todo=1)
+    send_mail(to, "Concierge: %d to do today" % len(rows), body,
+              html=ob_mailhtml.safe_html("en", body.split("\n\n"), button=("Open the to-do list", todo),
+                                         typed=tuple(r["guest_name"] for r in rows)))
+    return len(rows)
+
+
 def concierge_todo_count(db):
     """How many open requests need something now (the admin home and the list's "To do" chip)."""
     rows = db.execute(
-        "SELECT r.status, r.item_price_nis, c.price_nis AS price_now,"
+        "SELECT r.status, r.item_price_nis, r.owed_nis, c.price_nis AS price_now,"
         " julianday('now') - julianday(r.created_at) AS age_days,"
         " julianday('now') - julianday(r.updated_at) AS stage_days"
         " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
@@ -2894,7 +3049,7 @@ def _concierge_packet(db, row, item, reg):
         url=url, tagged=tagged, fields=[] if closed else ob_packet.fields(row, item), delivery_note=note,
         text="" if closed else ob_packet.packet_text(row, item, url, note),
         price_now=now_price, price_was=was, price_changed=bool(item is not None and now_price and now_price != was),
-        ready=row["status"] == "paid", closed=closed, image=(item["image"] or "") if item is not None else "",
+        ready=row["status"] == "paid" and not (row["owed_nis"] or 0), owed=row["owed_nis"] or 0, closed=closed, image=(item["image"] or "") if item is not None else "",
         updates=_concierge_updates(row, item, now_price), contact=contact)
 
 
@@ -5886,6 +6041,7 @@ def claim_confirm(claim_id):
                              "late" if c["status"] == "expired" else "")
             track("receipt_confirmed")
             told = notify_guest(db, c, "mail_guest_received")
+            _concierge_claim_received(db, claim_id)
             lang = current_lang()
             flash(tf("claim_confirmed_told", lang, name=c["guest_name"]) if told
                   else _t("claim_confirmed_ok", lang), "ok")

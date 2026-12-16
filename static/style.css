@@ -3645,3 +3645,8 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .track-cancelled { padding: 12px 14px; border-radius: 12px; background: #f2f2f2; }
 .conc-money select { font: inherit; padding: 6px; }
 .conc-earn { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #f7f7f7; }
+.track-price { margin: 0 0 20px; padding: 14px 16px; border-radius: 14px; background: var(--gold-soft); }
+.track-price p { margin: 0 0 10px; }
+.track-price-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.conc-flag-owed { background: var(--gold-soft); color: var(--gold); }
+.packet-owed p { margin: 0 0 8px; }

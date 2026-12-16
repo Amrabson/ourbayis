@@ -18,6 +18,9 @@
 - Round 4: guests get a private tracking page (`/o/<token>`, EN/HE) linked from every email and the thanks page;
   ordering a registry gift marks it "on its way" on the couple's registry and emails them; a Money box per request
   (what the guest paid, what the store charged, kept) and an earnings line on the list (migration 49). +6 tests.
+- Round 5: a registry concierge order closes itself when the couple confirms it arrived; a morning "Concierge: N to
+  do today" email to the operator (`manage.py concierge-digest`, in `daily`); guests answer a price change on their
+  tracking page (go ahead / cancel), with a "₪X more to collect" flag when they had already paid (migration 50). +11 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

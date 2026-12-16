@@ -14,10 +14,20 @@
       <h2 class="item-h" id="packet-h">Order packet</h2>
       {% if pk['closed'] %}<span class="packet-state">Closed ({{ row['status'] }}){% if row['store_order_ref'] %} · store order {{ row['store_order_ref'] }}{% endif %}</span>
       {% elif row['status'] == 'ordered' %}<span class="packet-state packet-state-ok">Ordered{% if row['store_order_ref'] %} · store order {{ row['store_order_ref'] }}{% endif %}</span>
+      {% elif pk['owed'] %}<span class="packet-state packet-state-wait">₪{{ '{:,}'.format(pk['owed']) }} more to collect first</span>
       {% elif pk['ready'] %}<span class="packet-state packet-state-ok">Paid: ready to order</span>
       {% else %}<span class="packet-state packet-state-wait">Waiting for payment: order only after the guest has paid</span>{% endif %}
     </div>
 
+    {% if pk['owed'] and not pk['closed'] %}
+    <div class="packet-warn packet-owed">
+      <p>The guest agreed to the store's higher price after paying: collect ₪{{ '{:,}'.format(pk['owed']) }} more before you order. Send them a payment link for the difference from your own payment account.</p>
+      <form method="post" action="{{ url_for('admin_concierge_owed_received', req_id=row['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-ghost btn-sm" type="submit">The difference has arrived</button>
+      </form>
+    </div>
+    {% endif %}
     {% if item %}
     <div class="packet-item">
       {% if pk['image'] %}<img src="{{ pk['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}

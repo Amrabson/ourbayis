@@ -15,6 +15,18 @@
       </div>
     </div>
 
+    {% if price_q %}
+    <div class="track-price" role="region" aria-labelledby="track-price-q">
+      <p id="track-price-q"><strong>{{ price_q['text'] }}</strong></p>
+      <form method="post" action="{{ url_for('concierge_track_answer', token=token) }}" class="track-price-actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="price" value="{{ price_q['new_price'] }}">
+        <button class="btn btn-primary" type="submit" name="answer" value="yes">{{ price_q['yes'] }}</button>
+        <button class="btn btn-ghost" type="submit" name="answer" value="no">{{ t('conc_track_price_no') }}</button>
+      </form>
+    </div>
+    {% endif %}
+
     {% if cancelled %}
     <p class="track-cancelled">{{ t('conc_track_cancelled') }}</p>
     {% else %}
@@ -30,7 +42,7 @@
       </li>
       {% endfor %}
     </ol>
-    {% if next_key %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
+    {% if next_key and not price_q %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
     {% endif %}
 
     <p>{{ t('conc_track_help') }}</p>

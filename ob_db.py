@@ -1028,6 +1028,12 @@ def _m049_concierge_money(db):
     _add_column(db, "concierge_requests", "store_paid_nis INTEGER NOT NULL DEFAULT 0")
 
 
+def _m050_concierge_owed(db):
+    """A guest who had already paid agreed to a higher store price on their tracking page (2026-12-16): the
+    difference still to collect, in shekels. Ordering waits until the operator marks it received."""
+    _add_column(db, "concierge_requests", "owed_nis INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1078,6 +1084,7 @@ MIGRATIONS = [
     _m047_concierge_delivery,
     _m048_concierge_log,
     _m049_concierge_money,
+    _m050_concierge_owed,
 ]
 
 

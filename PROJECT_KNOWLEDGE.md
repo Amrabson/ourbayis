@@ -412,6 +412,15 @@ reserved/expired -> reported (actor 'owner', note 'concierge order'), emails the
 **Money** [m49 `paid_minor`, `paid_currency`, `store_paid_nis`]: `POST .../money` (operator-typed bookkeeping; the site still
 takes no payment), `concierge_money_view()` (kept = guest paid in ₪ at today's rate - store charge), `concierge_earnings()`
 summary line on the list page over ordered/delivered requests.
+Round 5 (2026-12-16): **auto-deliver** — `claim_confirm` calls `_concierge_claim_received()`: a paid/ordered request
+behind the claim becomes delivered (address cleared, logged; the guest already gets the registry's "your gift arrived" email,
+so no second one). **Operator digest** — `send_concierge_digest()` emails `OB_CONCIERGE_TO`/`OB_NOTIFY_EMAIL` the flagged
+requests (`concierge_todo_rows()`, urgency order) with links; `manage.py concierge-digest`, part of `daily`; sends nothing
+when nothing is due. **Guest answers a price change** — `_concierge_price_question()` (catalog price != quote, status
+new/quoted/paid) shows "go ahead at ₪X / cancel" on the tracking page; `POST /o/<token>/answer` (CSRF, rate limit
+`conc_answer`, hidden `price` must match or it's refused as stale): yes = reprice (+ `owed_nis` [m50] when they had already
+paid less), no = cancel if unpaid (frees a registry claim) or ask the operator to refund if paid; the operator is emailed
+either way. Flag `owed` ("₪X more to collect before ordering") outranks `order`; `POST .../owed-received` clears it.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

@@ -204,6 +204,7 @@ def cmd_daily(args):
             ("remind-claims", cmd_remind_claims, {"dry_run": False}),
             ("remind-guests", cmd_remind_guests, {}),
             ("weekly-summary", cmd_weekly_summary, {}),
+            ("concierge-digest", cmd_concierge_digest, {}),
             ("send-mail", cmd_send_mail, {"limit": 200}),
             ("fetch-rates", cmd_fetch_rates, {}),
             ("backup", cmd_backup, {"dest": None, "keep": 14})]
@@ -347,6 +348,22 @@ def cmd_remind_guests(args):
         A.g.db = db
         sent, dropped = A.send_guest_reminders(db)
     print(f"Queued {sent} guest reminder(s); dropped {dropped} for closed or past registries.")
+    return 0
+
+
+def cmd_concierge_digest(args):
+    """Email the operator the concierge requests that need something today (app.send_concierge_digest); nothing
+    is sent when nothing is due. Part of `daily`."""
+    base = os.environ.get("OB_BASE_URL", "").rstrip("/")
+    if not base:
+        print("OB_BASE_URL is not set (instance/ob.env) — not queuing the concierge digest with broken links.")
+        return 1
+    import app as A
+    with A.app.test_request_context("/", base_url=base):
+        db = _open()
+        A.g.db = db
+        n = A.send_concierge_digest(db)
+    print(f"Concierge digest: {n} request(s) to do" + ("" if n else ", nothing sent") + ".")
     return 0
 
 
@@ -728,6 +745,9 @@ def main():
                         help="queue one nudge per stale reservation that has a guest email")
     sp.add_argument("--dry-run", action="store_true")
     sp.set_defaults(fn=cmd_remind_claims)
+
+    sp = sub.add_parser("concierge-digest", help="email the operator today's concierge to-do list")
+    sp.set_defaults(fn=cmd_concierge_digest)
 
     sp = sub.add_parser("remind-guests",
                         help="queue the one 'remind me before the simcha' email per due guest request (schedule daily)")
