@@ -389,6 +389,12 @@ request to the new price + recomputed fee; only new/quoted/paid). `POST .../orde
 `ordered` in one go (refused when closed). `_concierge_updates()` gives copy-ready guest emails per stage (price changed /
 ordered / delivered; keys `conc_upd_*`, EN+HE) because the quote email promises those notes. Step ticks live in the browser's
 localStorage only (`ob-packet-<id>`, app.js). Closed requests show no packet fields (the address is gone).
+Next actions (2026-12-16, round 2): `concierge_flag(r)` -> (key, label) per open request, most urgent first
+(`CONCIERGE_FLAG_ORDER`: price changed before purchase, paid -> order, new -> quote (overdue after `CONCIERGE_QUOTE_DAYS`=1),
+quoted 3+ days -> chase, ordered `CONCIERGE_TRACK_DAYS`=7+ days -> check delivery). Stage age = `updated_at` (status changes and
+saves bump it). `/admin/concierge?todo=1` lists only flagged requests in that order; `concierge_todo_count()` feeds the chip and
+the admin home button ("· N to do", links to the to-do view). Registry packets also show the couple's account email (stores need
+a courier phone) and the registry city in Hebrew.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

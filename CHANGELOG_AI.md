@@ -8,6 +8,10 @@
 - Copy-ready guest emails per stage (price changed / ordered / delivered), in the guest's language (EN+HE strings), and
   "the guest agreed: use the new price" to reprice a request.
 - New: `ob_packet.py`, `tests/test_concierge_packet.py` (15 tests). Routes: `/admin/concierge/<id>/ordered`, `/reprice`.
+- Round 2: "To do" view of concierge requests (`?todo=1`), sorted by what's most urgent, with a flag per row (price
+  changed, paid: order it, send the quote / quote overdue, no payment yet, ordered a week ago); the admin home button
+  shows "N to do". Registry order packets show the couple's email (for the courier phone) and the registry city in
+  Hebrew. +3 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

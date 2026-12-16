@@ -2562,18 +2562,67 @@ def concierge_thanks():
 def admin_concierge():
     db = get_db()
     status = request.args.get("status", "")
-    sql = ("SELECT r.*, c.name AS item_name, c.seed_key AS item_seed, g.slug AS reg_slug, g.couple_names AS couple"
+    sql = ("SELECT r.*, c.name AS item_name, c.seed_key AS item_seed, c.price_nis AS price_now,"
+           " g.slug AS reg_slug, g.couple_names AS couple,"
+           " julianday('now') - julianday(r.created_at) AS age_days,"
+           " julianday('now') - julianday(r.updated_at) AS stage_days"
            " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
            " LEFT JOIN registries g ON g.id=r.registry_id")
     args = ()
+    todo = request.args.get("todo") == "1"
     if status in CONCIERGE_STATUSES:
         sql += " WHERE r.status=?"
         args = (status,)
-    rows = db.execute(sql + " ORDER BY r.id DESC LIMIT 300", args).fetchall()
+    elif todo:
+        sql += " WHERE r.status NOT IN ('delivered', 'cancelled')"
+    rows = [dict(r, flag=concierge_flag(r)) for r in db.execute(sql + " ORDER BY r.id DESC LIMIT 300", args)]
+    if todo:
+        rows = [r for r in rows if r["flag"]]
+        rows.sort(key=lambda r: CONCIERGE_FLAG_ORDER.index(r["flag"][0]))
     counts = {r["status"]: r["n"] for r in db.execute(
         "SELECT status, COUNT(*) AS n FROM concierge_requests GROUP BY status")}
     return render_template("admin_concierge.html", rows=rows, status=status, statuses=CONCIERGE_STATUSES,
-                           counts=counts, catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
+                           counts=counts, todo=todo, todo_n=concierge_todo_count(db),
+                           catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
+
+
+# What a request is waiting on, most urgent first: (key, label). The guest is promised a quote within one working
+# day; "ordered" with no delivery after a week is worth a look at the store's tracking.
+CONCIERGE_FLAG_ORDER = ("price", "order", "quote", "chase", "track")
+CONCIERGE_QUOTE_DAYS = 1
+CONCIERGE_TRACK_DAYS = 7
+
+
+def concierge_flag(r):
+    """(key, label) for the request's next action, or None when nothing is due. `r` needs status, price_now,
+    item_price_nis, age_days and stage_days (see admin_concierge's query)."""
+    st = r["status"]
+    if st in CONCIERGE_CLOSED:
+        return None
+    if st in ("new", "quoted", "paid") and r["price_now"] and r["price_now"] != r["item_price_nis"]:
+        return ("price", "price changed: tell the guest")
+    if st == "paid":
+        return ("order", "paid: order it")
+    if st == "new" and (r["age_days"] or 0) >= CONCIERGE_QUOTE_DAYS:
+        return ("quote", "quote overdue")
+    if st == "new":
+        return ("quote", "send the quote")
+    if st == "quoted" and (r["stage_days"] or 0) >= 3:
+        return ("chase", "no payment yet: follow up?")
+    if st == "ordered" and (r["stage_days"] or 0) >= CONCIERGE_TRACK_DAYS:
+        return ("track", "ordered a week ago: check delivery")
+    return None
+
+
+def concierge_todo_count(db):
+    """How many open requests need something now (the admin home and the list's "To do" chip)."""
+    rows = db.execute(
+        "SELECT r.status, r.item_price_nis, c.price_nis AS price_now,"
+        " julianday('now') - julianday(r.created_at) AS age_days,"
+        " julianday('now') - julianday(r.updated_at) AS stage_days"
+        " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
+        " WHERE r.status NOT IN ('delivered', 'cancelled')").fetchall()
+    return sum(1 for r in rows if concierge_flag(r))
 
 
 @app.route("/admin/concierge/<int:req_id>")
@@ -2609,9 +2658,12 @@ def _concierge_packet(db, row, item, reg):
             final, rule_id = ob_affiliate.tag_url(url, rules)
             if rule_id is not None and final != url and valid_http_url(final):
                 tagged = final
-    note = ""
+    note, contact = "", None
     if reg is not None:
         note = (reg["delivery_note"] or "").strip() or (reg["delivery_note_he"] or "").strip()
+        owner = db.execute("SELECT email FROM users WHERE id=?", (reg["user_id"],)).fetchone()
+        contact = dict(couple=reg["couple_names"] or reg["slug"], email=(owner["email"] if owner else "") or "",
+                       city=(reg["city"] or "").strip(), city_he=ob_packet.city_he(reg["city"] or ""))
     now_price = (item["price_nis"] or 0) if item is not None else 0
     was = row["item_price_nis"] or 0
     closed = row["status"] in CONCIERGE_CLOSED
@@ -2620,7 +2672,7 @@ def _concierge_packet(db, row, item, reg):
         text="" if closed else ob_packet.packet_text(row, item, url, note),
         price_now=now_price, price_was=was, price_changed=bool(item is not None and now_price and now_price != was),
         ready=row["status"] == "paid", closed=closed, image=(item["image"] or "") if item is not None else "",
-        updates=_concierge_updates(row, item, now_price))
+        updates=_concierge_updates(row, item, now_price), contact=contact)
 
 
 def _concierge_updates(row, item, now_price):
@@ -6364,6 +6416,7 @@ def admin_home():
         claims=db.execute("SELECT COUNT(*) FROM claims").fetchone()[0],
         requests_new=db.execute("SELECT COUNT(*) FROM product_requests WHERE status='new'").fetchone()[0],
         concierge_new=db.execute("SELECT COUNT(*) FROM concierge_requests WHERE status='new'").fetchone()[0],
+        concierge_todo=concierge_todo_count(db),
         catalog=db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1").fetchone()[0],
         links_broken=ob_linkcheck.broken_count(db),
         missing_store_link=db.execute(

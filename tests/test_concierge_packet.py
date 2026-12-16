@@ -204,3 +204,60 @@ def test_price_change_email_and_reprice(client, app_module):
     admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="ordered"))
     admin.post("/admin/concierge/1/reprice", data=dict(csrf_token=tok))
     assert _rows()[0]["item_price_nis"] == 500
+
+
+# ------------------------------------------------------------------ round 2: what needs doing
+def _flag(app_module, **r):
+    base = dict(status="new", price_now=400, item_price_nis=400, age_days=0, stage_days=0)
+    base.update(r)
+    f = app_module.concierge_flag(base)
+    return f[0] if f else None
+
+
+def test_concierge_flag_rules(app_module):
+    assert _flag(app_module) == "quote"
+    assert app_module.concierge_flag(dict(status="new", price_now=400, item_price_nis=400, age_days=2,
+                                          stage_days=2))[1] == "quote overdue"
+    assert _flag(app_module, status="quoted") is None
+    assert _flag(app_module, status="quoted", stage_days=4) == "chase"
+    assert _flag(app_module, status="paid") == "order"
+    assert _flag(app_module, status="paid", price_now=450) == "price"
+    assert _flag(app_module, status="ordered", stage_days=2) is None
+    assert _flag(app_module, status="ordered", stage_days=8) == "track"
+    assert _flag(app_module, status="ordered", price_now=450, stage_days=1) is None  # already bought
+    assert _flag(app_module, status="delivered", stage_days=30) is None
+    assert _flag(app_module, status="cancelled") is None
+
+
+def test_todo_list_and_admin_home(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    _post(client.application.test_client(), "test-kettle", guest_name="Second Guest")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/2/status", data=dict(csrf_token=tok, status="paid"))
+    home = admin.get("/admin").get_data(as_text=True)
+    assert "2 to do" in home and "/admin/concierge?todo=1" in home
+    page = admin.get("/admin/concierge?todo=1").get_data(as_text=True)
+    assert "To do (2)" in page and "paid: order it" in page and "send the quote" in page
+    assert page.index("Second Guest") < page.index("Dan Cohen")  # the paid one comes first
+    assert "/admin/concierge/2#packet" in page
+    admin.post("/admin/concierge/2/ordered", data=dict(csrf_token=tok, store_order_ref="K-1"))
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="cancelled"))
+    page = admin.get("/admin/concierge?todo=1").get_data(as_text=True)
+    assert "Nothing to do" in page and "To do (0)" in page
+
+
+def test_registry_packet_shows_couple_contact(client, app_module):
+    cid = _catalog()
+    slug, rid = _registry(client, cid)
+    db = _db()
+    db.execute("UPDATE registries SET city='Beit Shemesh'")
+    db.commit()
+    db.close()
+    guest = client.application.test_client()
+    _post(guest, "test-kettle", query=f"?reg={slug}&ri={rid}", reg=slug, ri=str(rid), street="", city="",
+          recipient_name="", recipient_phone="")
+    page = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
+    assert 'href="mailto:couple@example.com"' in page and "phone number for the courier" in page
+    assert "בית שמש" in page and "on the registry: Beit Shemesh" in page

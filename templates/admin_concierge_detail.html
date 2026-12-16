@@ -64,7 +64,9 @@
         <label class="packet-tick"><input type="checkbox" data-packet-step="address"> <span>Fill in the delivery details</span></label>
         <div class="packet-body">
           {% if reg %}
-          <p>Deliver to <strong dir="auto">{{ reg['couple_names'] or reg['slug'] }}</strong>, at the address in their delivery note:</p>
+          {% set ct = pk['contact'] %}
+          <p>Deliver to <strong dir="auto">{{ ct['couple'] }}</strong>, at the address in their delivery note.
+            {% if ct['email'] %}Stores need a phone number for the courier: if the note has none, ask the couple at <a href="mailto:{{ ct['email'] }}">{{ ct['email'] }}</a>.{% endif %}</p>
           {% if pk['delivery_note'] %}
           <div class="packet-field packet-field-wide">
             <span class="packet-label">Couple's delivery note</span>
@@ -72,6 +74,14 @@
             <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ pk['delivery_note'] }}" data-copied-label="Copied">Copy</button>
           </div>
           {% else %}<p class="packet-warn">The couple gave no delivery note: ask them for the address before ordering.</p>{% endif %}
+          {% if ct['city'] %}
+          <div class="packet-field">
+            <span class="packet-label">Registry city{% if ct['city_he'] and ct['city_he'] != ct['city'] %} (Hebrew){% endif %}</span>
+            <span class="packet-value" dir="auto">{{ ct['city_he'] or ct['city'] }}</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ ct['city_he'] or ct['city'] }}" data-copied-label="Copied">Copy</button>
+            {% if ct['city_he'] and ct['city_he'] != ct['city'] %}<span class="packet-hint" dir="auto">on the registry: {{ ct['city'] }}; check it matches the delivery note</span>{% endif %}
+          </div>
+          {% endif %}
           {% elif pk['fields'] %}
           <div class="packet-fields">
             {% for f in pk['fields'] %}

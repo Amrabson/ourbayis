@@ -7,15 +7,16 @@
     <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
   </div>
   <div class="chips" role="navigation" aria-label="Status">
-    <a class="chip {% if not status %}active{% endif %}" href="{{ url_for('admin_concierge') }}">All</a>
+    <a class="chip {% if todo %}active{% endif %}" href="{{ url_for('admin_concierge', todo=1) }}">To do ({{ todo_n }})</a>
+    <a class="chip {% if not status and not todo %}active{% endif %}" href="{{ url_for('admin_concierge') }}">All</a>
     {% for s in statuses %}<a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('admin_concierge', status=s) }}">{{ s }} ({{ counts.get(s, 0) }})</a>{% endfor %}
   </div>
-  {% if not rows %}<p class="empty-note">Nothing here yet.</p>{% endif %}
+  {% if not rows %}<p class="empty-note">{{ 'Nothing to do: every open request is waiting on the guest or the store.' if todo else 'Nothing here yet.' }}</p>{% endif %}
   <table class="admin-table">
     <thead><tr><th>when</th><th>item</th><th>price</th><th>fee</th><th>guest</th><th>pays in</th><th>goes to</th><th>status</th><th></th></tr></thead>
     <tbody>
       {% for r in rows %}
-      <tr>
+      <tr{% if r['flag'] %} class="conc-row-{{ r['flag'][0] }}"{% endif %}>
         <td>{{ r['created_at'][:16] }}</td>
         <td>{% if r['item_name'] %}<a href="{{ url_for('catalog_item', slug=catalog_slug_of(r)) }}" dir="auto">{{ r['item_name'] }}</a>{% else %}(deleted){% endif %}</td>
         <td>₪{{ '{:,}'.format(r['item_price_nis']) }}</td>
@@ -23,8 +24,8 @@
         <td dir="auto">{{ r['guest_name'] }}<br>{{ r['guest_email'] }}{% if r['guest_country'] %}<br>{{ r['guest_country'] }}{% endif %}</td>
         <td>{{ r['currency'] }}</td>
         <td>{% if r['reg_slug'] %}<a href="{{ url_for('registry', slug=r['reg_slug']) }}">{{ r['couple'] or r['reg_slug'] }}</a>{% else %}{{ r['city'] or '—' }}{% endif %}</td>
-        <td><span class="badge badge-{{ 'gold' if r['status'] == 'new' else 'plain' }}">{{ r['status'] }}</span></td>
-        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}">Open</a></td>
+        <td><span class="badge badge-{{ 'gold' if r['status'] == 'new' else 'plain' }}">{{ r['status'] }}</span>{% if r['flag'] %}<br><span class="conc-flag conc-flag-{{ r['flag'][0] }}">{{ r['flag'][1] }}</span>{% endif %}</td>
+        <td>{% if r['flag'] and r['flag'][0] == 'order' %}<a class="btn btn-primary btn-sm" href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}#packet">Order packet</a>{% else %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}">Open</a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
