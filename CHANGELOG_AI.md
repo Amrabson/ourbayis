@@ -12,6 +12,9 @@
   changed, paid: order it, send the quote / quote overdue, no payment yet, ordered a week ago); the admin home button
   shows "N to do". Registry order packets show the couple's email (for the courier phone) and the registry city in
   Hebrew. +3 tests.
+- Round 3: send the quote (paste your payment link) and the stage emails straight from the request page, in the
+  guest's language, replies to you; a History list per request (migration 48 `concierge_log`); already-sent emails are
+  marked and ask before sending again. +4 tests; `test_concierge_delivery` no longer pins the migration count.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

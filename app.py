@@ -2416,15 +2416,15 @@ def _concierge_where(db, row, lang):
     return tf("conc_mail_where_addr", lang, address=address)
 
 
-def _concierge_quote(db, row):
-    """{subject, body} of the ready-made quote email, in the request's language, for the owner to paste into
-    their own mail with the payment link (the link is left as a marked placeholder)."""
+def _concierge_quote(db, row, pay_link="[PAYMENT LINK]"):
+    """{subject, body} of the quote email, in the request's language: pasted by the owner with the link left as a
+    marked placeholder, or sent from the admin page with the real payment link."""
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
     cat = _concierge_item_row(db, row)
     item = (pick(cat, "name", lang) if cat else "") or "?"
     am = _concierge_amounts_text(row, lang, (cat["store"] if cat else "") or "")
     kw = dict(name=row["guest_name"], item=item, price=am["price"], delivery=am["delivery"], fee=am["fee"],
-              total=am["total"], approx=am["approx"], extra=am["extra"], pay_link="[PAYMENT LINK]")
+              total=am["total"], approx=am["approx"], extra=am["extra"], pay_link=pay_link)
     return dict(subject=tf("conc_quote_subj", lang, **kw), body=tf("conc_quote_body", lang, **kw))
 
 
@@ -2641,7 +2641,77 @@ def admin_concierge_detail(req_id):
                            slug=catalog_slug(item) if item else "", statuses=CONCIERGE_STATUSES,
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row),
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
-                           total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg))
+                           total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
+                           log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
+                                          (req_id,)).fetchall(),
+                           sent={r["kind"]: r["created_at"] for r in db.execute(
+                               "SELECT kind, MAX(created_at) AS created_at FROM concierge_log WHERE request_id=?"
+                               " AND kind LIKE 'mail:%' GROUP BY kind", (req_id,))})
+
+
+def _concierge_log(db, req_id, kind, text):
+    """One line of a request's history (concierge_log, m48). Never the guest's address."""
+    db.execute("INSERT INTO concierge_log (request_id, kind, text) VALUES (?,?,?)", (req_id, kind, text[:500]))
+
+
+def _concierge_send(db, row, subject, body, kind, note, button=None):
+    """Email the guest from the admin page through the normal outbox, replies going to the operator, and log it."""
+    lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+    send_mail(row["guest_email"], subject, body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
+              html=mail_html(lang, body, button=button, item=_concierge_item_row(db, row)))
+    _concierge_log(db, row["id"], "mail:" + kind, note)
+
+
+@app.route("/admin/concierge/<int:req_id>/send-quote", methods=["POST"])
+@admin_required
+def admin_concierge_send_quote(req_id):
+    """Send the quote with the operator's payment link (made in their own payment account; the site only passes
+    the link on) and move a new request to 'quoted'."""
+    link = (request.form.get("pay_link") or "").strip()
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#quote")
+    if not link.startswith("https://") or not valid_http_url(link) or len(link) > 500:
+        flash("Paste the payment link (it must start with https://).", "err")
+        return back
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        if row["status"] not in ("new", "quoted"):
+            flash("This request is already %s: no quote to send." % row["status"], "err")
+            return back
+        lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+        q = _concierge_quote(db, row, pay_link=link)
+        host = urlsplit(link).hostname or link
+        _concierge_send(db, row, q["subject"], q["body"], "quote",
+                        "Quote sent: total ₪%s, payment link on %s" % (_concierge_money(_concierge_total(row)), host),
+                        button=(_t("conc_pay_btn", lang), link))
+        if row["status"] == "new":
+            db.execute("UPDATE concierge_requests SET status='quoted', updated_at=datetime('now') WHERE id=?",
+                       (req_id,))
+            _concierge_log(db, req_id, "status", "Status: new -> quoted")
+    flash("Quote sent to %s." % row["guest_email"], "ok")
+    return back
+
+
+@app.route("/admin/concierge/<int:req_id>/send/<key>", methods=["POST"])
+@admin_required
+def admin_concierge_send_update(req_id, key):
+    """Send one of the stage emails the page offers (price changed / ordered / delivered)."""
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        item = _concierge_item_row(db, row)
+        now_price = (item["price_nis"] or 0) if item is not None else 0
+        upd = next((u for u in _concierge_updates(row, item, now_price) if u["key"] == key), None)
+        if upd is None:
+            flash("That email doesn't apply to this request any more.", "err")
+            return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+        _concierge_send(db, row, upd["subject"], upd["body"], key, "Sent: %s" % upd["title"])
+    flash("Sent to %s." % row["guest_email"], "ok")
+    return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#update-" + key)
 
 
 def _concierge_packet(db, row, item, reg):
@@ -2719,6 +2789,8 @@ def admin_concierge_reprice(req_id):
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
         db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
                    (price, concierge_fee(price), req_id))
+        _concierge_log(db, req_id, "price", "Price moved from ₪%s to ₪%s" % (_concierge_money(row["item_price_nis"]),
+                                                                          _concierge_money(price)))
     flash("The request now uses the new price (₪%s); the quote below is updated." % _concierge_money(price), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
 
@@ -2741,6 +2813,7 @@ def admin_concierge_ordered(req_id):
             return redirect(url_for("admin_concierge_detail", req_id=req_id))
         db.execute("UPDATE concierge_requests SET store_order_ref=?, status='ordered', updated_at=datetime('now')"
                    " WHERE id=?", (ref, req_id))
+        _concierge_log(db, req_id, "status", "Ordered at the store (order %s)" % ref)
     flash("Marked as ordered (store order %s)." % ref, "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
@@ -2757,6 +2830,8 @@ def admin_concierge_status(req_id):
         if not row:
             abort(404)
         db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, req_id))
+        if status != row["status"]:
+            _concierge_log(db, req_id, "status", "Status: %s -> %s" % (row["status"], status))
         if status in CONCIERGE_CLOSED:  # the recipient's address is not kept once it's over
             db.execute("UPDATE concierge_requests SET street='', apt='', city='', recipient_phone='' WHERE id=?",
                        (req_id,))
@@ -2796,6 +2871,8 @@ def admin_concierge_delivery(req_id):
     with ob_db.write_txn(db):
         n = db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=1, updated_at=datetime('now')"
                        " WHERE id=?", (int(raw), req_id)).rowcount
+        if n:
+            _concierge_log(db, req_id, "delivery", "Delivery charge set to ₪%s" % _concierge_money(int(raw)))
     if not n:
         abort(404)
     flash("Delivery saved; the total and the quote are updated.", "ok")

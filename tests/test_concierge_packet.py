@@ -261,3 +261,76 @@ def test_registry_packet_shows_couple_contact(client, app_module):
     page = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
     assert 'href="mailto:couple@example.com"' in page and "phone number for the courier" in page
     assert "בית שמש" in page and "on the registry: Beit Shemesh" in page
+
+
+# ------------------------------------------------------------------ round 3: sending from the page, history
+def _outbox():
+    db = _db()
+    r = db.execute("SELECT * FROM mail_outbox ORDER BY id").fetchall()
+    db.close()
+    return r
+
+
+def test_send_quote_with_payment_link(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog()
+    _post(client, "test-kettle")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    before = len(_outbox())
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="javascript:alert(1)"))
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="http://pay.example.com/x"))
+    assert len(_outbox()) == before and _rows()[0]["status"] == "new"
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="https://paypal.me/ourbayis/130USD"))
+    mail = _outbox()[-1]
+    assert mail["to_addr"] == "dan@example.com"
+    blob = " ".join(str(mail[k]) for k in mail.keys())
+    assert "https://paypal.me/ourbayis/130USD" in blob and "[PAYMENT LINK]" not in blob
+    assert "ops@example.com" in blob  # replies go to the operator
+    assert _rows()[0]["status"] == "quoted"
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Quote sent" in page and "payment link on paypal.me" in page and "Status: new -&gt; quoted" in page
+    assert "Send the quote again" in page and "already sent on" in page
+
+
+def test_no_quote_after_payment(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="paid"))
+    before = len(_outbox())
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="https://paypal.me/x"))
+    assert len(_outbox()) == before
+    assert 'name="pay_link"' not in admin.get("/admin/concierge/1").get_data(as_text=True)
+
+
+def test_send_update_emails_and_history(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    before = len(_outbox())
+    admin.post("/admin/concierge/1/send/ordered", data=dict(csrf_token=tok))  # not ordered yet: refused
+    assert len(_outbox()) == before
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="KSP-5"))
+    admin.post("/admin/concierge/1/send/ordered", data=dict(csrf_token=tok))
+    blob = " ".join(str(v) for v in _outbox()[-1])
+    assert "has been ordered" in blob and "KSP-5" in blob
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Sent: It&#39;s ordered" in page and "Ordered at the store (order KSP-5)" in page
+    assert "Send again" in page
+    assert admin.post("/admin/concierge/1/send/bogus", data=dict(csrf_token=tok)).status_code == 302
+    assert len(_outbox()) == before + 1
+
+
+def test_send_routes_need_admin(client):
+    _catalog()
+    _post(client, "test-kettle")
+    tok = get_csrf(client.get("/contact").get_data(as_text=True))
+    before = len(_outbox())
+    for path, data in (("/admin/concierge/1/send-quote", dict(pay_link="https://paypal.me/x")),
+                       ("/admin/concierge/1/send/ordered", {})):
+        r = client.post(path, data=dict(csrf_token=tok, **data))
+        assert r.status_code in (302, 401, 403)
+    assert len(_outbox()) == before and _rows()[0]["status"] == "new"

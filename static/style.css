@@ -3619,3 +3619,8 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .conc-flag-price, .conc-flag-quote { background: var(--gold-soft); color: var(--gold); }
 .conc-row-order td { background: #f6fbf7; }
 .conc-row-price td { background: #fffaf0; }
+.packet-sent { font-size: .82rem; font-weight: 600; color: var(--green); }
+.conc-send-quote input[type="url"] { min-width: min(420px, 70vw); }
+.conc-log { list-style: none; margin: 8px 0 24px; padding: 0; display: grid; gap: 6px; font-size: .92rem; }
+.conc-log li { display: flex; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.conc-log time { flex: none; color: var(--ink-soft); font-variant-numeric: tabular-nums; }

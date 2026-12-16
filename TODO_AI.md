@@ -4,6 +4,8 @@
 - [ ] Owner: on the first real KSP order, check the packet's boxes match KSP's checkout (name split, street/number,
       apartment/floor, city list spelling) and add any city a guest typed that `ob_packet._CITIES` didn't know.
 - [ ] Owner: before using the "with your affiliate tag" button for your own orders, check the program's terms allow it.
+- [ ] After deploy, Reload (migration 48 `concierge_log` is applied on start). Set `OB_CONCIERGE_TO` or
+      `OB_NOTIFY_EMAIL` so guests' replies to quotes reach you.
 
 ## Concierge delivery (2026-12-13)
 - [ ] Owner: for the stores where the delivery charge is only an estimate (ACE, Cookshop, Lastprice, Pomeranz Books,

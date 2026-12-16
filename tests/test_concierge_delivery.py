@@ -255,7 +255,7 @@ def test_migration_47_keeps_old_totals(tmp_path):
     ob_db._m047_concierge_delivery(db)  # idempotent
     row = db.execute("SELECT * FROM concierge_requests").fetchone()
     assert (row["delivery_nis"], row["delivery_exact"]) == (0, 1)
-    assert ob_db.MIGRATIONS[-1] is ob_db._m047_concierge_delivery and len(ob_db.MIGRATIONS) == 47
+    assert ob_db.MIGRATIONS.index(ob_db._m047_concierge_delivery) == 46  # version 47
 
 
 def test_old_row_renders_unchanged_total(client, app_module):

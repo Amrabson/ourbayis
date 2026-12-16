@@ -1005,6 +1005,20 @@ def _m047_concierge_delivery(db):
     _add_column(db, "concierge_requests", "delivery_exact INTEGER NOT NULL DEFAULT 1")
 
 
+def _m048_concierge_log(db):
+    """History of a concierge request (2026-12-16): emails sent from the admin page and status moves, so the
+    operator sees what the guest has already been told. `text` never holds the guest's address."""
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS concierge_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      request_id INTEGER NOT NULL REFERENCES concierge_requests(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      kind TEXT NOT NULL DEFAULT '',
+      text TEXT NOT NULL DEFAULT ''
+    )""")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_log_req ON concierge_log(request_id, id)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1053,6 +1067,7 @@ MIGRATIONS = [
     _m045_link_checks,
     _m046_guest_reminders,
     _m047_concierge_delivery,
+    _m048_concierge_log,
 ]
 
 

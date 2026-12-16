@@ -134,10 +134,14 @@
       <h3 class="packet-sub">Email the guest ({{ row['lang'] }})</h3>
       {% for u in pk['updates'] %}
       <div class="packet-update" id="update-{{ u['key'] }}">
-        <p class="packet-update-title">{{ u['title'] }}</p>
+        <p class="packet-update-title">{{ u['title'] }}{% if sent.get('mail:' ~ u['key']) %} <span class="packet-sent">sent {{ sent['mail:' ~ u['key']][:16] }}</span>{% endif %}</p>
         <p><strong>Subject:</strong> <span dir="auto">{{ u['subject'] }}</span></p>
         <textarea readonly rows="7" class="conc-quote" dir="auto" aria-label="{{ u['title'] }} email">{{ u['body'] }}</textarea>
         <p class="packet-actions">
+          <form method="post" action="{{ url_for('admin_concierge_send_update', req_id=row['id'], key=u['key']) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:' ~ u['key']) %} data-confirm="Already sent on {{ sent['mail:' ~ u['key']][:16] }}. Send again?"{% endif %}>{{ 'Send again' if sent.get('mail:' ~ u['key']) else 'Send to ' ~ row['guest_email'] }}</button>
+          </form>
           <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ u['subject'] }}&#10;&#10;{{ u['body'] }}" data-copied-label="Copied">Copy subject and text</button>
           <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ u['subject']|urlencode }}&amp;body={{ u['body']|urlencode }}">Open in mail</a>
         </p>
@@ -194,11 +198,30 @@
     <button class="btn btn-primary" type="submit">Save</button>
   </form>
 
-  <h2 class="item-h">Quote email ({{ row['lang'] }})</h2>
+  <h2 class="item-h" id="quote">Quote email ({{ row['lang'] }})</h2>
+  {% if sent.get('mail:quote') %}<p class="packet-sent">Quote sent {{ sent['mail:quote'][:16] }}.</p>{% endif %}
+  {% if row['status'] in ('new', 'quoted') %}
+  <form method="post" action="{{ url_for('admin_concierge_send_quote', req_id=row['id']) }}" class="packet-done conc-send-quote">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Payment link for ₪{{ am['total'] }}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off"></label>
+    <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:quote') %} data-confirm="A quote was already sent on {{ sent['mail:quote'][:16] }}. Send another?"{% endif %}>{{ 'Send the quote again' if sent.get('mail:quote') else 'Send the quote' }}</button>
+  </form>
+  <p class="hint">Make the payment link in your own payment account; the site only emails it to {{ row['guest_email'] }} (their replies come to you) and marks the request quoted. Or copy the text below into your own email and replace [PAYMENT LINK].</p>
+  {% else %}
   <p class="hint">Paste into your own email, replace [PAYMENT LINK] with the link from your registered business.</p>
+  {% endif %}
   <p><strong>Subject:</strong> <span dir="auto">{{ quote['subject'] }}</span></p>
   <textarea readonly rows="14" class="conc-quote" dir="auto">{{ quote['body'] }}</textarea>
   <p><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ quote['subject'] }}&#10;&#10;{{ quote['body'] }}" data-copied-label="Copied">Copy subject and text</button>
      <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}">Open mail</a></p>
+  <h2 class="item-h">History</h2>
+  {% if log %}
+  <ol class="conc-log">
+    {% for e in log %}<li><time>{{ e['created_at'][:16] }}</time> <span dir="auto">{{ e['text'] }}</span></li>{% endfor %}
+    <li><time>{{ row['created_at'][:16] }}</time> Request received</li>
+  </ol>
+  {% else %}
+  <p class="hint">Request received {{ row['created_at'][:16] }}. Emails sent and status changes made from this page will be listed here.</p>
+  {% endif %}
 </div>
 {% endblock %}

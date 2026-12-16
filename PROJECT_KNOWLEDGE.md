@@ -395,6 +395,12 @@ quoted 3+ days -> chase, ordered `CONCIERGE_TRACK_DAYS`=7+ days -> check deliver
 saves bump it). `/admin/concierge?todo=1` lists only flagged requests in that order; `concierge_todo_count()` feeds the chip and
 the admin home button ("· N to do", links to the to-do view). Registry packets also show the couple's account email (stores need
 a courier phone) and the registry city in Hebrew.
+Sending from the page (2026-12-16, round 3): `POST .../send-quote` takes the operator's payment link (https only; made in
+their own payment account, the site only emails it), sends the quote with a "Go to the payment page" button through the outbox
+(`reply_to` = `OB_CONCIERGE_TO` or `OB_NOTIFY_EMAIL`), and moves new -> quoted; refused once paid. `POST .../send/<key>`
+sends one of `_concierge_updates()` (price / ordered / delivered) only while it applies. `concierge_log` [m48] keeps the
+request's history (`_concierge_log`: status moves, reprice, delivery change, `mail:<kind>` sends; never the address); the page
+shows it and marks emails already sent ("Send again" asks to confirm).
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
