@@ -15,6 +15,9 @@
 - Round 3: send the quote (paste your payment link) and the stage emails straight from the request page, in the
   guest's language, replies to you; a History list per request (migration 48 `concierge_log`); already-sent emails are
   marked and ask before sending again. +4 tests; `test_concierge_delivery` no longer pins the migration count.
+- Round 4: guests get a private tracking page (`/o/<token>`, EN/HE) linked from every email and the thanks page;
+  ordering a registry gift marks it "on its way" on the couple's registry and emails them; a Money box per request
+  (what the guest paid, what the store charged, kept) and an earnings line on the list (migration 49). +6 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

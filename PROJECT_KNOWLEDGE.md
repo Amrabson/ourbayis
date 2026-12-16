@@ -401,6 +401,17 @@ their own payment account, the site only emails it), sends the quote with a "Go 
 sends one of `_concierge_updates()` (price / ordered / delivered) only while it applies. `concierge_log` [m48] keeps the
 request's history (`_concierge_log`: status moves, reprice, delivery change, `mail:<kind>` sends; never the address); the page
 shows it and marks emails already sent ("Send again" asks to confirm).
+Round 4 (2026-12-16): **guest tracking page** `/o/<token>` (`concierge_track`): token = request id signed with
+`URLSafeSerializer(secret, salt="conc-track")` (`concierge_track_token/url`; nothing stored, rotating OB_SECRET_KEY breaks old
+links). Shows item, total, "Going to" (couple, or recipient name + city in the reader's language, never street/phone), the five
+steps (`CONCIERGE_STEPS`) dated from `concierge_log` kinds `status:<status>` (and `mail:quote`), the store order number, and the
+next step (`conc_track_*`, EN+HE); cancelled shows a note instead. noindex + no-store + robots `Disallow: /o/`. The link goes in
+the guest confirmation, every email sent from the admin page (`_concierge_send` appends `conc_track_line` + a button) and the
+thanks page. **Registry sync**: when a request becomes `ordered` (either route) `_concierge_claim_ordered()` moves its claim
+reserved/expired -> reported (actor 'owner', note 'concierge order'), emails the couple `mail_reported`, logs it; idempotent.
+**Money** [m49 `paid_minor`, `paid_currency`, `store_paid_nis`]: `POST .../money` (operator-typed bookkeeping; the site still
+takes no payment), `concierge_money_view()` (kept = guest paid in ₪ at today's rate - store charge), `concierge_earnings()`
+summary line on the list page over ordered/delivered requests.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

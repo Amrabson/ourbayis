@@ -179,6 +179,16 @@
     <button class="btn btn-ghost btn-sm" type="submit">Save delivery</button>
   </form>
 
+  <h2 class="item-h" id="money">Money</h2>
+  <form method="post" action="{{ url_for('admin_concierge_money', req_id=row['id']) }}" class="packet-done conc-money">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Guest paid<input name="paid_amount" inputmode="decimal" maxlength="12" value="{{ '%.2f' % (row['paid_minor'] / 100) if row['paid_minor'] else '' }}" placeholder="0.00"></label>
+    <label>Currency<select name="paid_currency">{% for c in currencies %}<option{% if (row['paid_currency'] or row['currency']) == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Store charged (₪)<input name="store_paid_nis" inputmode="numeric" maxlength="7" value="{{ row['store_paid_nis'] or '' }}" placeholder="{{ am['price'] }}"></label>
+    <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+  </form>
+  <p class="hint">{% if money['recorded'] and money['kept'] is not none %}Kept {{ 'about ' if money['approx'] }}₪{{ '{:,}'.format(money['kept']) }} (quoted fee ₪{{ money['fee'] }}{% if money['approx'] %}; converted at today's rate{% endif %}).{% else %}Fill both in once the guest has paid and you've ordered: the list page adds them up.{% endif %} {{ 'Delivery is part of what the store charged.' if money['recorded'] }}</p>
+
   <h2 class="item-h">Move it along</h2>
   <div class="dash-actions">
     {% for s in statuses %}

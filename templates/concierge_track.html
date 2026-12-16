@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ t('conc_track_title') }}{% endblock %}
+{% block content %}
+<article class="home conc-page">
+  <section class="sec-inner conc-track" aria-labelledby="track-h">
+    <p class="kicker">{{ t('conc_kicker') }}</p>
+    <h1 class="section-title" id="track-h">{{ t('conc_track_h') }}</h1>
+
+    <div class="track-item">
+      {% if item and item['image'] %}<img src="{{ item['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+      <div>
+        <p class="track-name" dir="auto">{{ pick(item, 'name') if item else '' }}</p>
+        <p class="track-meta" dir="auto">{{ to }}</p>
+        <p class="track-meta"><span class="bdi">{{ tf('conc_track_total', total=am['total']) }}</span></p>
+      </div>
+    </div>
+
+    {% if cancelled %}
+    <p class="track-cancelled">{{ t('conc_track_cancelled') }}</p>
+    {% else %}
+    <ol class="track-steps">
+      {% for st in steps %}
+      <li class="track-step{% if st['done'] %} is-done{% endif %}{% if st['now'] %} is-now{% endif %}"{% if st['now'] %} aria-current="step"{% endif %}>
+        <span class="track-dot" aria-hidden="true"></span>
+        <div>
+          <p class="track-label">{{ st['label'] }}{% if st['now'] %} <span class="track-now">{{ t('conc_track_now') }}</span>{% endif %}</p>
+          {% if st['done'] and st['date'] %}<p class="track-date"><time datetime="{{ st['date'] }}">{{ st['date'] }}</time></p>{% endif %}
+          {% if st['key'] == 'ordered' and st['done'] and row['store_order_ref'] %}<p class="track-date" dir="auto">{{ tf('conc_track_ref', ref=row['store_order_ref']) }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if next_key %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
+    {% endif %}
+
+    <p>{{ t('conc_track_help') }}</p>
+    <p class="hint">{{ t('conc_track_private') }}</p>
+  </section>
+</article>
+{% endblock %}

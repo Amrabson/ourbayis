@@ -3624,3 +3624,24 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .conc-log { list-style: none; margin: 8px 0 24px; padding: 0; display: grid; gap: 6px; font-size: .92rem; }
 .conc-log li { display: flex; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .conc-log time { flex: none; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+/* concierge: the guest's tracking page and the admin money line (2026-12-16) */
+.conc-track { max-width: 640px; }
+.track-item { display: flex; gap: 16px; align-items: center; margin: 18px 0 22px; padding: 14px; background: #f7f7f7; border-radius: 16px; }
+.track-item img { width: 84px; height: 84px; object-fit: contain; background: #fff; border-radius: 12px; flex: none; }
+.track-name { margin: 0 0 4px; font-weight: 700; font-size: 1.05rem; }
+.track-meta { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+.track-steps { list-style: none; margin: 0 0 18px; padding: 0; }
+.track-step { position: relative; display: flex; gap: 14px; padding: 0 0 18px; }
+.track-step:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 9px; top: 22px; bottom: 0; width: 2px; background: var(--line); }
+.track-step.is-done:not(:last-child)::before { background: var(--green); }
+.track-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); background: #fff; flex: none; margin-top: 2px; }
+.track-step.is-done .track-dot { background: var(--green); border-color: var(--green); }
+.track-step.is-now .track-dot { box-shadow: 0 0 0 4px var(--green-soft); }
+.track-label { margin: 0; font-weight: 600; }
+.track-step:not(.is-done) .track-label { color: var(--ink-soft); font-weight: 400; }
+.track-now { font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); margin-inline-start: 6px; }
+.track-date { margin: 2px 0 0; font-size: .85rem; color: var(--ink-soft); }
+.track-next { padding: 12px 14px; border-radius: 12px; background: var(--green-soft); color: var(--green); font-weight: 600; }
+.track-cancelled { padding: 12px 14px; border-radius: 12px; background: #f2f2f2; }
+.conc-money select { font: inherit; padding: 6px; }
+.conc-earn { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #f7f7f7; }

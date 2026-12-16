@@ -136,7 +136,7 @@ NO_STORE_ENDPOINTS = {
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
-    "account", "registry_share", "dashboard_print", "concierge_thanks",
+    "account", "registry_share", "dashboard_print", "concierge_thanks", "concierge_track",
 }
 
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
@@ -146,7 +146,7 @@ NOINDEX_ENDPOINTS = {
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
     "account_export", "account_delete", "admin_home", "admin_login",
-    "concierge_form", "concierge_thanks", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
+    "concierge_form", "concierge_thanks", "concierge_track", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
 }
 
 
@@ -2438,8 +2438,10 @@ def _concierge_mails(db, row_id, item, reg):
               where=_concierge_where(db, row, lang), price=am["price"], delivery=am["delivery"], fee=am["fee"],
               total=am["total"], approx=am["approx"], extra=am["extra"],
               promise=_t("conc_promise", lang), nocard=_t("conc_nocard", lang))
+    track_url = concierge_track_url(row_id)
+    body += "\n\n" + tf("conc_track_line", lang, link=track_url)
     send_mail(row["guest_email"], tf("conc_mail_guest_subj", lang, item=pick(item, "name", lang)), body,
-              html=mail_html(lang, body, item=item))
+              html=mail_html(lang, body, item=item, button=(_t("conc_track_btn", lang), track_url)))
     # the owner reads English
     en = _concierge_amounts_text(row, "en", item["store"])
     admin_url = ext_url("admin_concierge_detail", req_id=row_id)
@@ -2553,7 +2555,68 @@ def concierge_thanks():
     item = _concierge_item_row(db, row)
     return render_template("concierge_thanks.html", row=row, item=item, slug=catalog_slug(item) if item else "",
                            total=_concierge_total(row), foreign=ob_delivery.is_foreign(item["store"] if item else ""),
-                           am=_concierge_amounts_text(row, current_lang(), (item["store"] if item else "") or ""))
+                           am=_concierge_amounts_text(row, current_lang(), (item["store"] if item else "") or ""),
+                           track_url=url_for("concierge_track", token=concierge_track_token(row["id"])))
+
+
+# ---- the guest's private tracking page (2026-12-16)
+CONCIERGE_STEPS = ("new", "quoted", "paid", "ordered", "delivered")
+
+
+def _track_signer():
+    return URLSafeSerializer(app.secret_key, salt="conc-track")
+
+
+def concierge_track_token(req_id):
+    """The opaque, signed token in a guest's tracking link. Nothing is stored: it is the request id signed with
+    the app's secret, so it can't be guessed or changed to see another request."""
+    return _track_signer().dumps(int(req_id))
+
+
+def concierge_track_url(req_id):
+    return ext_url("concierge_track", token=concierge_track_token(req_id))
+
+
+@app.route("/o/<token>")
+def concierge_track(token):
+    """Where the guest's gift order stands, in their language. Shows no street address or phone number."""
+    try:
+        req_id = int(_track_signer().loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+    db = get_db()
+    row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+    if not row:
+        abort(404)
+    lang = current_lang()
+    item = _concierge_item_row(db, row)
+    dates = {r["kind"].split(":", 1)[1]: r["at"] for r in db.execute(
+        "SELECT kind, MAX(created_at) AS at FROM concierge_log WHERE request_id=? AND kind LIKE 'status:%'"
+        " GROUP BY kind", (req_id,))}
+    q = db.execute("SELECT MAX(created_at) FROM concierge_log WHERE request_id=? AND kind='mail:quote'",
+                   (req_id,)).fetchone()[0]
+    if q and not dates.get("quoted"):
+        dates["quoted"] = q
+    dates["new"] = row["created_at"]
+    cancelled = row["status"] == "cancelled"
+    reached = CONCIERGE_STEPS.index(row["status"]) if row["status"] in CONCIERGE_STEPS else 0
+    store = ((item["store"] if item is not None else "") or "").strip() or _t("the_store", lang)
+    steps = [dict(key=k, label=tf("conc_track_step_" + k, lang, store=store), date=(dates.get(k) or "")[:10],
+                  done=not cancelled and i <= reached, now=not cancelled and i == reached)
+             for i, k in enumerate(CONCIERGE_STEPS)]
+    if row["registry_id"]:
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (row["registry_id"],)).fetchone()
+        to = tf("conc_track_to_reg", lang, couple=(pick(reg, "couple_names", lang) if reg else "")
+                or _t("the_couple", lang))
+    else:
+        first = (row["recipient_name"] or "").strip()
+        city = (ob_packet.city_he(row["city"]) if lang == "he" else "") or row["city"]
+        to = tf("conc_track_to_addr", lang, name=first, city=city) if row["city"] else tf(
+            "conc_track_to_reg", lang, couple=first)
+    track("view:concierge_track")
+    return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
+                           to=to, next_key="conc_track_next_" + row["status"] if not cancelled else "",
+                           am=_concierge_amounts_text(row, lang, (item["store"] if item is not None else "") or ""))
 
 
 # ---- admin
@@ -2582,8 +2645,92 @@ def admin_concierge():
     counts = {r["status"]: r["n"] for r in db.execute(
         "SELECT status, COUNT(*) AS n FROM concierge_requests GROUP BY status")}
     return render_template("admin_concierge.html", rows=rows, status=status, statuses=CONCIERGE_STATUSES,
-                           counts=counts, todo=todo, todo_n=concierge_todo_count(db),
+                           counts=counts, todo=todo, todo_n=concierge_todo_count(db), earn=concierge_earnings(db),
                            catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
+
+
+def _concierge_claim_ordered(db, req_id):
+    """Once a registry request is ordered, its reservation becomes 'reported' (the gift is on its way) exactly as
+    if the guest had reported it, so the couple's dashboard and emails are right and the hold no longer expires.
+    The couple confirms receipt themselves, as with any gift."""
+    row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+    if not row or not row["claim_id"]:
+        return
+    claim = db.execute("SELECT * FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
+    if not claim or claim["status"] not in ("reserved", "expired"):
+        return
+    db.execute("UPDATE claims SET status='reported', reported_at=?, late=0, report_note='' WHERE id=?",
+               (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), claim["id"]))
+    _log_claim_event(db, claim["id"], "reported", "owner", "concierge order")
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
+    item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
+            if claim["item_id"] else None)
+    if reg is not None and item is not None:
+        notify_owner(db, reg, "mail_reported", row["lang"] if row["lang"] in ("en", "he") else "en",
+                     to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"], note="", item=item)
+    _concierge_log(db, req_id, "registry", "Registry gift marked as on its way; the couple was emailed")
+
+
+def _to_ils_minor(minor, cur):
+    """An amount in `cur` minor units as shekel minor units at the site's current rate, or None without a rate."""
+    if cur == "ILS":
+        return minor
+    per100 = ob_money.estimate(10000, cur)  # ₪100 in `cur` minor units
+    if not per100:
+        return None
+    return int(round(minor * 10000 / per100))
+
+
+def concierge_money_view(row):
+    """Bookkeeping for one request: what the guest paid, what the store charged, and roughly what was kept
+    (shekels, at today's rate when the guest paid in another currency). Jinja-friendly dict."""
+    paid, cur = row["paid_minor"] or 0, row["paid_currency"] or ""
+    paid_ils = _to_ils_minor(paid, cur) if paid and cur else None
+    store = row["store_paid_nis"] or 0
+    kept = (paid_ils // 100 - store) if paid_ils is not None and store else None
+    return dict(paid=ob_money.fmt_minor(paid, cur, "en") if paid and cur else "", paid_ils=paid_ils,
+                approx=cur not in ("", "ILS"), store=store, kept=kept, fee=row["fee_nis"] or 0,
+                recorded=bool(paid and store))
+
+
+@app.route("/admin/concierge/<int:req_id>/money", methods=["POST"])
+@admin_required
+def admin_concierge_money(req_id):
+    """Record what the guest paid (in their currency) and what the store charged, for the earnings summary."""
+    cur = (request.form.get("paid_currency") or "").upper()
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#money")
+    try:
+        paid = ob_money.to_minor((request.form.get("paid_amount") or "0").strip() or "0", cur or "ILS")
+        store = int((request.form.get("store_paid_nis") or "0").strip() or "0")
+        if store < 0 or store > 10 ** 7:
+            raise ValueError
+    except ValueError:
+        flash("Enter the amounts as plain numbers (store charge in whole shekels).", "err")
+        return back
+    if paid and cur not in CONCIERGE_CURRENCIES:
+        flash("Choose the currency the guest paid in.", "err")
+        return back
+    db = get_db()
+    with ob_db.write_txn(db):
+        n = db.execute("UPDATE concierge_requests SET paid_minor=?, paid_currency=?, store_paid_nis=?,"
+                       " updated_at=datetime('now') WHERE id=?", (paid, cur if paid else "", store, req_id)).rowcount
+        if n:
+            _concierge_log(db, req_id, "money", "Money: guest paid %s, store charged ₪%s" % (
+                ob_money.fmt_minor(paid, cur, "en") if paid else "-", _concierge_money(store)))
+    if not n:
+        abort(404)
+    flash("Money saved.", "ok")
+    return back
+
+
+def concierge_earnings(db):
+    """Totals for the list page over requests that reached 'ordered' or 'delivered'."""
+    rows = db.execute("SELECT * FROM concierge_requests WHERE status IN ('ordered', 'delivered')").fetchall()
+    views = [concierge_money_view(r) for r in rows]
+    rec = [v for v in views if v["recorded"] and v["kept"] is not None]
+    return dict(n=len(rows), fees=sum(v["fee"] for v in views), recorded=len(rec),
+                kept=sum(v["kept"] for v in rec), approx=any(v["approx"] for v in rec),
+                missing=len(rows) - len(rec))
 
 
 # What a request is waiting on, most urgent first: (key, label). The guest is promised a quote within one working
@@ -2642,6 +2789,7 @@ def admin_concierge_detail(req_id):
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row),
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
                            total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
+                           money=concierge_money_view(row), currencies=CONCIERGE_CURRENCIES,
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
                            sent={r["kind"]: r["created_at"] for r in db.execute(
@@ -2657,8 +2805,13 @@ def _concierge_log(db, req_id, kind, text):
 def _concierge_send(db, row, subject, body, kind, note, button=None):
     """Email the guest from the admin page through the normal outbox, replies going to the operator, and log it."""
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+    track_url = concierge_track_url(row["id"])
+    body += "\n\n" + tf("conc_track_line", lang, link=track_url)
+    buttons = [button] if button else []
+    buttons.append((_t("conc_track_btn", lang), track_url))
     send_mail(row["guest_email"], subject, body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
-              html=mail_html(lang, body, button=button, item=_concierge_item_row(db, row)))
+              html=mail_html(lang, body, button=buttons if len(buttons) > 1 else buttons[0],
+                             item=_concierge_item_row(db, row)))
     _concierge_log(db, row["id"], "mail:" + kind, note)
 
 
@@ -2689,7 +2842,7 @@ def admin_concierge_send_quote(req_id):
         if row["status"] == "new":
             db.execute("UPDATE concierge_requests SET status='quoted', updated_at=datetime('now') WHERE id=?",
                        (req_id,))
-            _concierge_log(db, req_id, "status", "Status: new -> quoted")
+            _concierge_log(db, req_id, "status:quoted", "Status: new -> quoted")
     flash("Quote sent to %s." % row["guest_email"], "ok")
     return back
 
@@ -2813,7 +2966,8 @@ def admin_concierge_ordered(req_id):
             return redirect(url_for("admin_concierge_detail", req_id=req_id))
         db.execute("UPDATE concierge_requests SET store_order_ref=?, status='ordered', updated_at=datetime('now')"
                    " WHERE id=?", (ref, req_id))
-        _concierge_log(db, req_id, "status", "Ordered at the store (order %s)" % ref)
+        _concierge_log(db, req_id, "status:ordered", "Ordered at the store (order %s)" % ref)
+        _concierge_claim_ordered(db, req_id)
     flash("Marked as ordered (store order %s)." % ref, "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
@@ -2831,7 +2985,9 @@ def admin_concierge_status(req_id):
             abort(404)
         db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, req_id))
         if status != row["status"]:
-            _concierge_log(db, req_id, "status", "Status: %s -> %s" % (row["status"], status))
+            _concierge_log(db, req_id, "status:" + status, "Status: %s -> %s" % (row["status"], status))
+            if status == "ordered":
+                _concierge_claim_ordered(db, req_id)
         if status in CONCIERGE_CLOSED:  # the recipient's address is not kept once it's over
             db.execute("UPDATE concierge_requests SET street='', apt='', city='', recipient_phone='' WHERE id=?",
                        (req_id,))
@@ -7357,7 +7513,7 @@ def favicon():
 @app.route("/robots.txt")
 def robots():
     return app.response_class(
-        "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /g/\nDisallow: /go/\n"
+        "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /g/\nDisallow: /go/\nDisallow: /o/\n"
         f"Sitemap: {ext_url('sitemap')}\n", mimetype="text/plain")
 
 

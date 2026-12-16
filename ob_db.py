@@ -1019,6 +1019,15 @@ def _m048_concierge_log(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_log_req ON concierge_log(request_id, id)")
 
 
+def _m049_concierge_money(db):
+    """What actually changed hands on a concierge order (2026-12-16), typed by the operator: what the guest paid
+    (amount in minor units + currency, through the operator's own payment account) and what the store charged.
+    The site still takes no payment; these are bookkeeping figures for the earnings summary."""
+    _add_column(db, "concierge_requests", "paid_minor INTEGER NOT NULL DEFAULT 0")
+    _add_column(db, "concierge_requests", "paid_currency TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "store_paid_nis INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1068,6 +1077,7 @@ MIGRATIONS = [
     _m046_guest_reminders,
     _m047_concierge_delivery,
     _m048_concierge_log,
+    _m049_concierge_money,
 ]
 
 

@@ -25,6 +25,7 @@
       {% endfor %}
     </ol>
     <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
+    <p><a class="btn btn-ghost" href="{{ track_url }}">{{ t('conc_track_btn') }}</a></p>
     <p>{% if item %}<a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% else %}<a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>{% endif %}</p>
   </section>
 </article>

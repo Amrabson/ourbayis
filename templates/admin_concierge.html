@@ -6,6 +6,9 @@
     <h1 class="section-title">Concierge requests</h1>
     <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
   </div>
+  {% if earn['n'] %}
+  <p class="conc-earn"><strong>{{ earn['n'] }}</strong> ordered or delivered · quoted fees <strong>₪{{ '{:,}'.format(earn['fees']) }}</strong>{% if earn['recorded'] %} · kept on the {{ earn['recorded'] }} with money recorded: <strong>{{ 'about ' if earn['approx'] }}₪{{ '{:,}'.format(earn['kept']) }}</strong>{% endif %}{% if earn['missing'] %} · <span class="conc-flag">{{ earn['missing'] }} without money recorded</span>{% endif %}</p>
+  {% endif %}
   <div class="chips" role="navigation" aria-label="Status">
     <a class="chip {% if todo %}active{% endif %}" href="{{ url_for('admin_concierge', todo=1) }}">To do ({{ todo_n }})</a>
     <a class="chip {% if not status and not todo %}active{% endif %}" href="{{ url_for('admin_concierge') }}">All</a>

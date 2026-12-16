@@ -334,3 +334,127 @@ def test_send_routes_need_admin(client):
         r = client.post(path, data=dict(csrf_token=tok, **data))
         assert r.status_code in (302, 401, 403)
     assert len(_outbox()) == before and _rows()[0]["status"] == "new"
+
+
+# ------------------------------------------------------------------ round 4: tracking page, registry sync, money
+import re as _re
+
+
+def _track_link():
+    for m in reversed(_outbox()):
+        found = _re.search(r"http[^\s\"<]*/o/([A-Za-z0-9_.\-]+)", m["body"])
+        if found:
+            return "/o/" + found.group(1)
+    return None
+
+
+def test_tracking_link_in_confirmation_and_page(client, app_module):
+    _catalog()
+    _post(client, "test-kettle", recipient_name="Dina Levi", street="Herzl 12", city="Jerusalem",
+          recipient_phone="0521234567")
+    link = _track_link()
+    assert link, "the confirmation email carries the tracking link"
+    thanks = client.get("/concierge/thanks", follow_redirects=True).get_data(as_text=True)
+    assert link in thanks
+    page = app_module.app.test_client().get(link).get_data(as_text=True)
+    assert "Your gift order" in page and "Request received" in page and 'aria-current="step"' in page
+    assert "Going to Dina Levi, Jerusalem" in page
+    assert "Herzl" not in page and "0521234567" not in page  # no street or phone
+    assert "noindex" in page
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="paid"))
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="KSP-77"))
+    page = app_module.app.test_client().get(link).get_data(as_text=True)
+    assert "Ordered from Example Store" in page and "Store order number: KSP-77" in page
+    assert "We&#39;ll email you when it has arrived" in page or "We'll email you when it has arrived" in page
+
+
+def test_tracking_token_cannot_be_forged(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    _post(client.application.test_client(), "test-kettle", guest_name="Other")
+    c = app_module.app.test_client()
+    assert c.get("/o/1").status_code == 404
+    assert c.get("/o/garbage.token").status_code == 404
+    good = app_module.concierge_track_token(1)
+    assert c.get("/o/" + good).status_code == 200
+    assert c.get("/o/" + good[:-2] + ("aa" if not good.endswith("aa") else "bb")).status_code == 404
+    assert "Disallow: /o/" in c.get("/robots.txt").get_data(as_text=True)
+
+
+def test_tracking_hebrew_and_cancelled(client, app_module):
+    _catalog(name_he="קומקום זכוכית")
+    he = app_module.app.test_client()
+    he.get("/?lang=he")
+    _post(he, "test-kettle")
+    page = he.get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "הזמנת המתנה שלכם" in page and "הבקשה התקבלה" in page and "קומקום זכוכית" in page
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="cancelled"))
+    page = he.get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "הבקשה בוטלה" in page and "track-steps" not in page
+
+
+def test_sent_emails_carry_tracking_link(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="https://paypal.me/x/1"))
+    body = _outbox()[-1]["body"]
+    assert "https://paypal.me/x/1" in body and "/o/" + app_module.concierge_track_token(1) in body
+
+
+def test_registry_gift_becomes_reported_when_ordered(client, app_module):
+    cid = _catalog()
+    slug, rid = _registry(client, cid)
+    guest = client.application.test_client()
+    _post(guest, "test-kettle", query=f"?reg={slug}&ri={rid}", reg=slug, ri=str(rid), street="", city="",
+          recipient_name="", recipient_phone="")
+    claim_id = _rows()[0]["claim_id"]
+    before = len(_outbox())
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="K-1"))
+    db = _db()
+    claim = db.execute("SELECT * FROM claims WHERE id=?", (claim_id,)).fetchone()
+    ev = db.execute("SELECT event, actor FROM claim_events WHERE claim_id=? ORDER BY id DESC", (claim_id,)).fetchone()
+    db.close()
+    assert claim["status"] == "reported" and claim["reported_at"]
+    assert (ev["event"], ev["actor"]) == ("reported", "owner")
+    new = _outbox()[before:]
+    assert any(m["to_addr"] == "couple@example.com" and "on its way" in m["subject"] for m in new)
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Registry gift marked as on its way" in page
+    # a second "ordered" doesn't email the couple again
+    n = len(_outbox())
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="K-2"))
+    assert len(_outbox()) == n
+
+
+def test_money_record_and_earnings(client, app_module, monkeypatch):
+    monkeypatch.setitem(app_module.ob_money.RATES, "USD", 3.7)
+    _catalog(price=400)
+    _post(client, "test-kettle")
+    _post(client.application.test_client(), "test-kettle", guest_name="Second")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    r = admin.post("/admin/concierge/1/money", data=dict(csrf_token=tok, paid_amount="abc", paid_currency="USD",
+                                                       store_paid_nis="400"))
+    assert r.status_code == 302 and _rows()[0]["paid_minor"] == 0
+    admin.post("/admin/concierge/1/money", data=dict(csrf_token=tok, paid_amount="135.00", paid_currency="USD",
+                                                   store_paid_nis="435"))
+    row = _rows()[0]
+    assert (row["paid_minor"], row["paid_currency"], row["store_paid_nis"]) == (13500, "USD", 435)
+    v = app_module.concierge_money_view(row)
+    assert v["kept"] == 500 - 435 + (v["paid_ils"] // 100 - 500)  # 135 USD at 3.7 ≈ ₪499
+    assert 60 <= v["kept"] <= 66
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Kept about ₪" in page
+    for i in (1, 2):
+        admin.post(f"/admin/concierge/{i}/ordered", data=dict(csrf_token=tok, store_order_ref="K%d" % i))
+    lst = admin.get("/admin/concierge").get_data(as_text=True)
+    assert "2</strong> ordered or delivered" in lst and "1 without money recorded" in lst
+    assert "kept on the 1 with money recorded" in lst
