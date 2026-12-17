@@ -622,3 +622,73 @@ def test_owed_difference_blocks_ordering_until_received(client, app_module):
     assert _rows()[0]["owed_nis"] == 0
     page = admin.get("/admin/concierge/1").get_data(as_text=True)
     assert "packet-ready" in page and "Difference of ₪" in page
+
+
+# ------------------------------------------------------------------ round 6: paying, reminders, search, export
+def test_paypalme_prefill(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_PAYPALME", "ourbayis")
+    monkeypatch.setitem(app_module.ob_money.RATES, "USD", 3.7)
+    _catalog(price=400)
+    _post(client, "test-kettle")  # pays in USD
+    row = _rows()[0]
+    link = app_module.concierge_paypalme_link(row)
+    total = app_module._concierge_total(row)
+    import math
+    assert link == "https://paypal.me/ourbayis/%dUSD" % math.ceil(total / 3.7)
+    page = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
+    assert 'value="%s"' % link in page and "Filled in from your PayPal.me" in page
+    monkeypatch.setattr(app_module, "CONCIERGE_PAYPALME", "")
+    assert app_module.concierge_paypalme_link(row) == ""
+
+
+def test_pay_button_on_tracking_page_and_reminder(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    link = "/o/" + app_module.concierge_track_token(1)
+    assert "Waiting for your payment" not in app_module.app.test_client().get(link).get_data(as_text=True)
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="https://paypal.me/ob/130USD"))
+    assert _rows()[0]["pay_link"] == "https://paypal.me/ob/130USD"
+    page = app_module.app.test_client().get(link).get_data(as_text=True)
+    assert "Waiting for your payment" in page and 'href="https://paypal.me/ob/130USD"' in page
+    # no reminder straight after the quote; two days later there is one
+    assert "Payment reminder" not in admin.get("/admin/concierge/1").get_data(as_text=True)
+    d = _db()
+    d.execute("UPDATE concierge_requests SET updated_at=datetime('now', '-3 days')")
+    d.commit()
+    d.close()
+    assert "Payment reminder" in admin.get("/admin/concierge/1").get_data(as_text=True)
+    admin.post("/admin/concierge/1/send/remind", data=dict(csrf_token=tok))
+    mail = _outbox()[-1]
+    assert mail["subject"].startswith("A reminder:") and "https://paypal.me/ob/130USD" in mail["body"]
+    # once paid, the button goes
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="paid"))
+    assert "Waiting for your payment" not in app_module.app.test_client().get(link).get_data(as_text=True)
+
+
+def test_list_search(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    _post(client.application.test_client(), "test-kettle", guest_name="Rivka Stein", guest_email="rivka@example.com")
+    admin = _admin(app_module)
+    page = admin.get("/admin/concierge?q=rivka").get_data(as_text=True)
+    assert "Rivka Stein" in page and "Dan Cohen" not in page
+    page = admin.get("/admin/concierge?q=%231").get_data(as_text=True)
+    assert "Dan Cohen" in page and "Rivka Stein" not in page
+    page = admin.get("/admin/concierge?status=new&q=dan").get_data(as_text=True)
+    assert "Dan Cohen" in page and "Rivka Stein" not in page
+    assert "Nothing here yet" in admin.get("/admin/concierge?q=zzz%25").get_data(as_text=True)
+
+
+def test_csv_export(client, app_module):
+    _catalog()
+    _post(client, "test-kettle", street="Herzl 12", recipient_phone="0521234567", guest_name="=HYPERLINK(1)")
+    admin = _admin(app_module)
+    r = admin.get("/admin/concierge.csv")
+    text = r.get_data(as_text=True)
+    assert r.mimetype == "text/csv" and "concierge-orders.csv" in r.headers["Content-Disposition"]
+    assert text.splitlines()[0].startswith("id,created_at,status,item")
+    assert "Glass kettle" in text and "Herzl" not in text and "0521234567" not in text
+    assert "=HYPERLINK" not in text.replace("'=HYPERLINK", "")  # formula-safe
+    assert app_module.app.test_client().get("/admin/concierge.csv").status_code in (302, 401, 403)

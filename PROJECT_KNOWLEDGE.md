@@ -421,6 +421,13 @@ new/quoted/paid) shows "go ahead at ₪X / cancel" on the tracking page; `POST /
 `conc_answer`, hidden `price` must match or it's refused as stale): yes = reprice (+ `owed_nis` [m50] when they had already
 paid less), no = cancel if unpaid (frees a registry claim) or ask the operator to refund if paid; the operator is emailed
 either way. Flag `owed` ("₪X more to collect before ordering") outranks `order`; `POST .../owed-received` clears it.
+Round 6 (2026-12-17): `pay_link` [m51] is saved when a quote is sent; the tracking page shows "Go to the payment page"
+while the request is `quoted`. `OB_CONCIERGE_PAYPALME` (name or paypal.me link, sanitised to [A-Za-z0-9]) makes
+`concierge_paypalme_link(row)` = `https://paypal.me/<name>/<total><CUR>` (converted totals rounded UP), prefilled in the
+send-quote form. A "Payment reminder" stage email (`conc_upd_remind_*`, with the pay button) appears once a quote has
+waited 2+ days (`_days_since(updated_at)`). The list takes `?q=` (guest name/email, recipient, item, couple, store order
+no., `#id`); `/admin/concierge.csv` exports every request's amounts and status (formula-safe via `csv_safe`, never the
+address or phone).
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

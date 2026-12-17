@@ -1034,6 +1034,13 @@ def _m050_concierge_owed(db):
     _add_column(db, "concierge_requests", "owed_nis INTEGER NOT NULL DEFAULT 0")
 
 
+def _m051_concierge_pay_link(db):
+    """The payment link last sent with a quote (2026-12-17): the guest's tracking page shows it as a button while
+    the request waits for payment, and the reminder email repeats it. It is the operator's own link (PayPal.me or
+    similar); the site never handles the payment."""
+    _add_column(db, "concierge_requests", "pay_link TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1085,6 +1092,7 @@ MIGRATIONS = [
     _m048_concierge_log,
     _m049_concierge_money,
     _m050_concierge_owed,
+    _m051_concierge_pay_link,
 ]
 
 

@@ -88,6 +88,10 @@ SITE_VERIFY = tuple(
 CONCIERGE_FEE_PCT = _env_int("OB_CONCIERGE_FEE_PCT", 8)
 CONCIERGE_FEE_MIN = _env_int("OB_CONCIERGE_FEE_MIN", 35)  # shekels
 CONCIERGE_TO = os.environ.get("OB_CONCIERGE_TO", "").strip()  # default: OB_NOTIFY_EMAIL
+# The operator's PayPal.me name (or link): quotes get a ready payment link for the total in the guest's currency.
+_ppm = re.sub(r"^(?:https?://)?(?:www\.)?paypal\.me/", "", os.environ.get("OB_CONCIERGE_PAYPALME", "").strip(),
+              flags=re.I).strip("@/ ")
+CONCIERGE_PAYPALME = _ppm if re.fullmatch(r"[A-Za-z0-9]{1,30}", _ppm) else ""
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")  # Flask's static route guesses from this
 app = Flask(__name__)
@@ -2701,6 +2705,7 @@ def concierge_track(token):
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled else "",
                            token=token, price_q=_concierge_price_question(row, item, lang),
+                           pay_link=row["pay_link"] if row["status"] == "quoted" and not cancelled else "",
                            am=_concierge_amounts_text(row, lang, (item["store"] if item is not None else "") or ""))
 
 
@@ -2723,6 +2728,13 @@ def admin_concierge():
         args = (status,)
     elif todo:
         sql += " WHERE r.status NOT IN ('delivered', 'cancelled')"
+    q = (request.args.get("q") or "").strip()[:100]
+    if q:
+        like = "%" + q.replace("%", "").replace("_", "") + "%"
+        sql += (" AND" if " WHERE " in sql else " WHERE") + (
+            " (r.guest_name LIKE ? OR r.guest_email LIKE ? OR r.recipient_name LIKE ? OR r.store_order_ref LIKE ?"
+            " OR c.name LIKE ? OR g.couple_names LIKE ? OR CAST(r.id AS TEXT) = ?)")
+        args = tuple(args) + (like,) * 6 + (q.lstrip("#"),)
     rows = [dict(r, flag=concierge_flag(r)) for r in db.execute(sql + " ORDER BY r.id DESC LIMIT 300", args)]
     if todo:
         rows = [r for r in rows if r["flag"]]
@@ -2730,7 +2742,7 @@ def admin_concierge():
     counts = {r["status"]: r["n"] for r in db.execute(
         "SELECT status, COUNT(*) AS n FROM concierge_requests GROUP BY status")}
     return render_template("admin_concierge.html", rows=rows, status=status, statuses=CONCIERGE_STATUSES,
-                           counts=counts, todo=todo, todo_n=concierge_todo_count(db), earn=concierge_earnings(db),
+                           counts=counts, todo=todo, todo_n=concierge_todo_count(db), earn=concierge_earnings(db), q=q,
                            catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
 
 
@@ -2927,6 +2939,32 @@ def concierge_todo_count(db):
     return sum(1 for r in rows if concierge_flag(r))
 
 
+@app.route("/admin/concierge.csv")
+@admin_required
+def admin_concierge_csv():
+    """Every request for bookkeeping: amounts, status and dates; never the recipient's address or phone."""
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["id", "created_at", "status", "item", "store", "guest_name", "guest_email", "guest_country",
+                "quote_currency", "item_nis", "delivery_nis", "fee_nis", "total_nis", "guest_paid", "paid_currency",
+                "store_charged_nis", "kept_nis_approx", "store_order_ref", "registry"])
+    for r in get_db().execute(
+            "SELECT r.*, c.name AS item_name, c.store AS store, g.slug AS reg_slug FROM concierge_requests r"
+            " LEFT JOIN catalog_items c ON c.id=r.catalog_id LEFT JOIN registries g ON g.id=r.registry_id"
+            " ORDER BY r.id"):
+        m = concierge_money_view(r)
+        w.writerow([csv_safe(x) for x in (
+            r["id"], r["created_at"], r["status"], r["item_name"] or "", r["store"] or "", r["guest_name"],
+            r["guest_email"], r["guest_country"], r["currency"], r["item_price_nis"], r["delivery_nis"], r["fee_nis"],
+            _concierge_total(r), "%.2f" % (r["paid_minor"] / 100) if r["paid_minor"] else "", r["paid_currency"],
+            r["store_paid_nis"] or "", "" if m["kept"] is None else m["kept"], r["store_order_ref"],
+            r["reg_slug"] or "")])
+    resp = app.response_class(buf.getvalue(), mimetype="text/csv")
+    resp.headers["Content-Disposition"] = "attachment; filename=concierge-orders.csv"
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.route("/admin/concierge/<int:req_id>")
 @admin_required
 def admin_concierge_detail(req_id):
@@ -2945,6 +2983,7 @@ def admin_concierge_detail(req_id):
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
                            total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
                            money=concierge_money_view(row), currencies=CONCIERGE_CURRENCIES,
+                           ppm_link=concierge_paypalme_link(row),
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
                            sent={r["kind"]: r["created_at"] for r in db.execute(
@@ -2994,6 +3033,7 @@ def admin_concierge_send_quote(req_id):
         _concierge_send(db, row, q["subject"], q["body"], "quote",
                         "Quote sent: total ₪%s, payment link on %s" % (_concierge_money(_concierge_total(row)), host),
                         button=(_t("conc_pay_btn", lang), link))
+        db.execute("UPDATE concierge_requests SET pay_link=? WHERE id=?", (link, req_id))
         if row["status"] == "new":
             db.execute("UPDATE concierge_requests SET status='quoted', updated_at=datetime('now') WHERE id=?",
                        (req_id,))
@@ -3017,7 +3057,9 @@ def admin_concierge_send_update(req_id, key):
         if upd is None:
             flash("That email doesn't apply to this request any more.", "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
-        _concierge_send(db, row, upd["subject"], upd["body"], key, "Sent: %s" % upd["title"])
+        lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+        _concierge_send(db, row, upd["subject"], upd["body"], key, "Sent: %s" % upd["title"],
+                        button=(_t("conc_pay_btn", lang), row["pay_link"]) if key == "remind" else None)
     flash("Sent to %s." % row["guest_email"], "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#update-" + key)
 
@@ -3053,6 +3095,30 @@ def _concierge_packet(db, row, item, reg):
         updates=_concierge_updates(row, item, now_price), contact=contact)
 
 
+def concierge_paypalme_link(row):
+    """https://paypal.me/<name>/<amount><CUR> for the request's total in the guest's currency (rounded UP to a
+    whole unit when converted, so the operator is never short), or "" without OB_CONCIERGE_PAYPALME or a rate."""
+    if not CONCIERGE_PAYPALME:
+        return ""
+    total = _concierge_total(row)
+    cur = row["currency"] if row["currency"] in CONCIERGE_CURRENCIES else "ILS"
+    if cur == "ILS":
+        amount = total
+    else:
+        est = ob_money.estimate(total * 100, cur)
+        if not est:
+            return ""
+        amount = -(-est // 100)  # ceil to whole units
+    return "https://paypal.me/%s/%d%s" % (CONCIERGE_PAYPALME, amount, cur)
+
+
+def _days_since(stamp):
+    try:
+        return (datetime.now(timezone.utc).replace(tzinfo=None) - datetime.strptime((stamp or "")[:19], "%Y-%m-%d %H:%M:%S")).days
+    except ValueError:
+        return 0
+
+
 def _concierge_updates(row, item, now_price):
     """Copy-ready emails to the guest for this stage, in their language (the quote promises a note when the price
     changes, when the gift is ordered and when it is delivered): a list of {key, title, subject, body}."""
@@ -3070,6 +3136,10 @@ def _concierge_updates(row, item, now_price):
                  total=_concierge_money(total), approx=approx)
         out.append(dict(key="price", title="The price changed",
                         subject=tf("conc_upd_price_subj", lang, **k), body=tf("conc_upd_price_body", lang, **k)))
+    if row["status"] == "quoted" and row["pay_link"] and _days_since(row["updated_at"]) >= 2:
+        k = dict(kw, total=_concierge_money(_concierge_total(row)), pay_link=row["pay_link"])
+        out.append(dict(key="remind", title="Payment reminder", subject=tf("conc_upd_remind_subj", lang, **k),
+                        body=tf("conc_upd_remind_body", lang, **k)))
     if row["status"] == "ordered":
         ref = tf("conc_upd_ordered_ref", lang, ref=row["store_order_ref"]) if row["store_order_ref"] else ""
         out.append(dict(key="ordered", title="It's ordered", subject=tf("conc_upd_ordered_subj", lang, **kw),

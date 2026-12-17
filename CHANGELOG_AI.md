@@ -21,6 +21,9 @@
 - Round 5: a registry concierge order closes itself when the couple confirms it arrived; a morning "Concierge: N to
   do today" email to the operator (`manage.py concierge-digest`, in `daily`); guests answer a price change on their
   tracking page (go ahead / cancel), with a "₪X more to collect" flag when they had already paid (migration 50). +11 tests.
+- Round 6: payment links prefilled from your PayPal.me (`OB_CONCIERGE_PAYPALME`), a pay button on the guest's
+  tracking page while a quote waits (migration 51), a one-click payment reminder after 2 days, search on the request
+  list, and a CSV export for bookkeeping. +4 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

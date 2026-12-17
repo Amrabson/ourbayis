@@ -223,9 +223,10 @@
   {% if row['status'] in ('new', 'quoted') %}
   <form method="post" action="{{ url_for('admin_concierge_send_quote', req_id=row['id']) }}" class="packet-done conc-send-quote">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label>Payment link for ₪{{ am['total'] }}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off"></label>
+    <label>Payment link for ₪{{ am['total'] }}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off" value="{{ ppm_link }}"></label>
     <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:quote') %} data-confirm="A quote was already sent on {{ sent['mail:quote'][:16] }}. Send another?"{% endif %}>{{ 'Send the quote again' if sent.get('mail:quote') else 'Send the quote' }}</button>
   </form>
+  {% if ppm_link %}<p class="hint">Filled in from your PayPal.me for ₪{{ am['total'] }}{% if row['currency'] != 'ILS' %} in {{ row['currency'] }}, at today's rate rounded up{% endif %}: check the amount before sending.</p>{% endif %}
   <p class="hint">Make the payment link in your own payment account; the site only emails it to {{ row['guest_email'] }} (their replies come to you) and marks the request quoted. Or copy the text below into your own email and replace [PAYMENT LINK].</p>
   {% else %}
   <p class="hint">Paste into your own email, replace [PAYMENT LINK] with the link from your registered business.</p>

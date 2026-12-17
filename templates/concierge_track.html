@@ -27,6 +27,13 @@
     </div>
     {% endif %}
 
+    {% if pay_link %}
+    <div class="track-pay">
+      <p><strong>{{ t('conc_track_pay_h') }}</strong></p>
+      <p><a class="btn btn-primary" href="{{ pay_link }}" target="_blank" rel="noopener noreferrer">{{ t('conc_pay_btn') }}</a></p>
+    </div>
+    {% endif %}
+
     {% if cancelled %}
     <p class="track-cancelled">{{ t('conc_track_cancelled') }}</p>
     {% else %}
