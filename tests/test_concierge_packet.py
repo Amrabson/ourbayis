@@ -778,3 +778,90 @@ def test_service_stats(client, app_module):
 def test_utc_to_israel(app_module):
     assert app_module.utc_to_il(_dt(2026, 12, 17, 18, 0)) == _dt(2026, 12, 17, 20, 0)  # winter, +2
     assert app_module.utc_to_il(_dt(2026, 7, 1, 18, 0)) == _dt(2026, 7, 1, 21, 0)  # summer, +3
+
+
+# ------------------------------------------------------------------ round 8: find my order, gift note, feedback
+def _find(c, email, **extra):
+    tok = get_csrf(c.get("/concierge/find").get_data(as_text=True))
+    return c.post("/concierge/find", data=dict(csrf_token=tok, email=email, **extra), follow_redirects=True)
+
+
+def test_find_my_order_emails_links(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    _post(client.application.test_client(), "test-kettle")
+    _post(client.application.test_client(), "test-kettle", guest_email="other@example.com")
+    assert "Find your order" in client.get("/concierge/test-kettle").get_data(as_text=True)
+    c = app_module.app.test_client()
+    before = len(_outbox())
+    page = _find(c, "DAN@example.com").get_data(as_text=True)
+    assert "If we have gift orders under that address" in page
+    mail = _outbox()[-1]
+    assert len(_outbox()) == before + 1 and mail["to_addr"] == "DAN@example.com"
+    for i in (1, 2):
+        assert "/o/" + app_module.concierge_track_token(i) in mail["body"]
+    assert "/o/" + app_module.concierge_track_token(3) not in mail["body"]
+
+
+def test_find_reveals_nothing_for_unknown_or_spam(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    c = app_module.app.test_client()
+    before = len(_outbox())
+    page = _find(c, "nobody@example.com").get_data(as_text=True)
+    assert "If we have gift orders under that address" in page and len(_outbox()) == before
+    _find(c, "dan@example.com", website="http://spam")
+    assert len(_outbox()) == before
+    assert "doesn" in _find(c, "not-an-email").get_data(as_text=True)
+
+
+def test_gift_note_reaches_the_couple(client, app_module):
+    cid = _catalog()
+    slug, rid = _registry(client, cid)
+    guest = client.application.test_client()
+    _post(guest, "test-kettle", query=f"?reg={slug}&ri={rid}", reg=slug, ri=str(rid), street="", city="",
+          recipient_name="", recipient_phone="", note="Mazel tov from Aunt Miriam!")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="K-1"))
+    mail = [m for m in _outbox() if m["to_addr"] == "couple@example.com"][-1]
+    assert "Mazel tov from Aunt Miriam!" in mail["body"]
+
+
+def test_feedback_after_delivery(client, app_module):
+    _catalog()
+    _post(client, "test-kettle", guest_name="Miriam Katz")
+    link = "/o/" + app_module.concierge_track_token(1)
+    c = app_module.app.test_client()
+    assert "How did we do?" not in c.get(link).get_data(as_text=True)
+    tok = get_csrf(c.get("/contact").get_data(as_text=True))
+    assert c.post(link + "/feedback", data=dict(csrf_token=tok, rating="5")).status_code == 404  # not delivered
+    admin = _admin(app_module)
+    atok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=atok, status="delivered"))
+    page = c.get(link).get_data(as_text=True)
+    assert "How did we do?" in page and 'name="rating"' in page
+    c.post(link + "/feedback", data=dict(csrf_token=tok, rating="9"))
+    assert _rows()[0]["rating"] == 0
+    c.post(link + "/feedback", data=dict(csrf_token=tok, rating="5", feedback="Smooth and quick!", public="1"))
+    row = _rows()[0]
+    assert (row["rating"], row["feedback"], row["feedback_public"]) == (5, "Smooth and quick!", 1)
+    assert "you rated us 5 out of 5" in c.get(link).get_data(as_text=True)
+    detail = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "5/5" in detail and "may be quoted on the site" in detail and "Smooth and quick!" in detail
+    lst = admin.get("/admin/concierge").get_data(as_text=True)
+    assert "rated 5.0/5 by 1" in lst and "Smooth and quick!" in lst and "Miriam, 5/5" in lst
+
+
+def test_feedback_not_public_without_text(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    d = _db()
+    d.execute("UPDATE concierge_requests SET status='delivered'")
+    d.commit()
+    d.close()
+    link = "/o/" + app_module.concierge_track_token(1)
+    c = app_module.app.test_client()
+    tok = get_csrf(c.get(link).get_data(as_text=True))
+    c.post(link + "/feedback", data=dict(csrf_token=tok, rating="4", public="1"))
+    assert (_rows()[0]["rating"], _rows()[0]["feedback_public"]) == (4, 0)

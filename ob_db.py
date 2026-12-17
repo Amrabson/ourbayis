@@ -1041,6 +1041,15 @@ def _m051_concierge_pay_link(db):
     _add_column(db, "concierge_requests", "pay_link TEXT NOT NULL DEFAULT ''")
 
 
+def _m052_concierge_feedback(db):
+    """The guest's word on the service once the gift has arrived (2026-12-17): `rating` 1-5 (0 = none yet), an
+    optional comment, and `feedback_public` = 1 only when they agreed it may be quoted on the site."""
+    _add_column(db, "concierge_requests", "rating INTEGER NOT NULL DEFAULT 0")
+    _add_column(db, "concierge_requests", "feedback TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "feedback_public INTEGER NOT NULL DEFAULT 0")
+    _add_column(db, "concierge_requests", "feedback_at TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1093,6 +1102,7 @@ MIGRATIONS = [
     _m049_concierge_money,
     _m050_concierge_owed,
     _m051_concierge_pay_link,
+    _m052_concierge_feedback,
 ]
 
 

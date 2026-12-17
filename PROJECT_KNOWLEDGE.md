@@ -436,6 +436,14 @@ Yom Tov. **WhatsApp** — `POST .../whatsapp/<quote|stage key>` (needs a guest p
 `wa:<key>` and redirects to wa.me with subject + body + tracking line (`concierge_wa_text`); the quote uses the saved
 `pay_link`, else the PayPal.me suggestion, else "[PAYMENT LINK]". **Stats** — `concierge_stats(db, 90)` on the list: requests,
 % reaching quoted/paid/ordered, cancelled, median hours to the first quote sent from the page.
+Round 8 (2026-12-17): **Find my order** `/concierge/find` (linked under the request form): POST an email (honeypot,
+rate limit `conc_find` 5/h) -> one email listing every request under that address (case-insensitive) with its tracking link;
+the page always answers the same, so it reveals nothing. **Gift note to the couple**: `notify_owner` now accepts
+`note={"en":..,"he":..}` (each reader gets their language); `_concierge_claim_ordered` passes the guest's gift note through
+`mail_reported_note`. **Feedback** [m52 `rating`, `feedback`, `feedback_public`, `feedback_at`]: once delivered, the tracking
+page asks 1-5 + optional comment + "may quote me" (public only with text); `POST /o/<token>/feedback` (delivered only, rate
+limit `conc_feedback`); shown on the admin request page; `concierge_stats()` adds the average rating and up to 5 quotable
+comments (first name only) for the list page.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

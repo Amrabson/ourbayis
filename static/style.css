@@ -3656,3 +3656,15 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .conc-search input[type="search"] { flex: 1 1 260px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; font: inherit; }
 .conc-csv { margin-inline-start: auto; }
 .conc-wa::before { content: "\25CF"; color: #25d366; margin-inline-end: 6px; font-size: .7em; vertical-align: middle; }
+.track-fb { margin: 8px 0 22px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+.fb-scale { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-scale legend { font-weight: 600; margin-bottom: 6px; }
+.fb-n { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.fb-n:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+.conc-fb-quote { margin: 8px 0; padding: 8px 14px; border-inline-start: 3px solid var(--line); color: var(--ink); }
+.conc-fb-quote cite { display: block; font-size: .85rem; color: var(--ink-soft); font-style: normal; margin-top: 4px; }
+.conc-quotes { margin: 0 0 12px; }
+.send-form .fb-n input[type="radio"] { width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; flex: none; }
+.send-form .fb-n { width: auto; font-weight: 400; }
+.track-fb .send-form label.check { align-items: center; }
+.track-fb .send-form label.check input { margin-top: 0; }

@@ -150,7 +150,7 @@ NOINDEX_ENDPOINTS = {
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
     "account_export", "account_delete", "admin_home", "admin_login",
-    "concierge_form", "concierge_thanks", "concierge_track", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
+    "concierge_form", "concierge_thanks", "concierge_track", "concierge_find", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
 }
 
 
@@ -353,6 +353,8 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
         lang = person["lang"] if person["lang"] in ("en", "he") else fallback_lang
         he = lang == "he"
         words = dict(kw)
+        if isinstance(words.get("note"), dict):  # {"en": ..., "he": ...}: each reader gets their language
+            words["note"] = words["note"].get(lang, "")
         words.setdefault("title", (reg["title_he"] if he and reg["title_he"] else reg["title"]))
         words["msg"] = (_t("mail_reserved_msg", lang).format(msg=kw["guest_message"])
                         if kw.get("guest_message") else "")
@@ -2665,6 +2667,72 @@ def concierge_track_answer(token):
     return back
 
 
+@app.route("/concierge/find", methods=["GET", "POST"])
+def concierge_find():
+    """A guest who lost our emails types their address and gets one email with the tracking link of every request
+    made under it. The page always says the same thing, so it doesn't reveal who has asked us for anything."""
+    if not CONCIERGE_ON:
+        abort(404)
+    lang = current_lang()
+    if request.method == "POST":
+        if is_spam() or rate_limited("conc_find", limit=5, per=3600):
+            flash(_t("conc_find_done", lang), "ok")
+            return redirect(url_for("concierge_find"))
+        email = (request.form.get("email") or "").strip()[:200]
+        if not ob_security.valid_email(email):
+            flash(_t("conc_find_bad", lang), "err")
+            return redirect(url_for("concierge_find"))
+        db = get_db()
+        rows = db.execute(
+            "SELECT r.id, r.status, r.created_at, c.name, c.name_he FROM concierge_requests r"
+            " LEFT JOIN catalog_items c ON c.id=r.catalog_id WHERE lower(r.guest_email)=lower(?)"
+            " ORDER BY r.id DESC LIMIT 20", (email,)).fetchall()
+        if rows:
+            lines = ["%s (%s)\n%s" % ((r["name_he"] if lang == "he" and r["name_he"] else r["name"]) or "?",
+                                       r["created_at"][:10], concierge_track_url(r["id"])) for r in rows]
+            body = tf("conc_find_mail_body", lang, list="\n\n".join(lines))
+            send_mail(email, _t("conc_find_mail_subj", lang), body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
+                      html=mail_html(lang, body))
+        track("concierge_find")
+        flash(_t("conc_find_done", lang), "ok")
+        return redirect(url_for("concierge_find"))
+    return render_template("concierge_find.html")
+
+
+@app.route("/o/<token>/feedback", methods=["POST"])
+def concierge_track_feedback(token):
+    """The guest's rating once the gift has arrived; one answer per request (a second one replaces the first)."""
+    try:
+        req_id = int(_track_signer().loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+    if rate_limited("conc_feedback", limit=10, per=600):
+        abort(429)
+    lang = current_lang()
+    try:
+        rating = int(request.form.get("rating") or 0)
+    except ValueError:
+        rating = 0
+    back = redirect(url_for("concierge_track", token=token) + "#feedback")
+    if not 1 <= rating <= 5:
+        flash(_t("conc_fb_pick", lang), "err")
+        return back
+    text = " ".join((request.form.get("feedback") or "").split())[:1000]
+    public = 1 if request.form.get("public") == "1" and text else 0
+    db = get_db()
+    with ob_db.write_txn(db):
+        n = db.execute("UPDATE concierge_requests SET rating=?, feedback=?, feedback_public=?, feedback_at=datetime('now')"
+                       " WHERE id=? AND status='delivered'", (rating, text, public, req_id)).rowcount
+        if n:
+            _concierge_log(db, req_id, "feedback", "Guest rated the service %d/5%s" % (
+                rating, " (may be quoted)" if public else ""))
+    if not n:
+        abort(404)
+    track("concierge_feedback")
+    flash(_t("conc_fb_thanks", lang), "ok")
+    return back
+
+
 @app.route("/o/<token>")
 def concierge_track(token):
     """Where the guest's gift order stands, in their language. Shows no street address or phone number."""
@@ -2764,8 +2832,10 @@ def _concierge_claim_ordered(db, req_id):
     item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
             if claim["item_id"] else None)
     if reg is not None and item is not None:
+        gift_note = " ".join((row["note"] or "").split())[:500]
+        note = {lg: (_t("mail_reported_note", lg).format(note=gift_note) if gift_note else "") for lg in ("en", "he")}
         notify_owner(db, reg, "mail_reported", row["lang"] if row["lang"] in ("en", "he") else "en",
-                     to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"], note="", item=item)
+                     to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"], note=note, item=item)
     _concierge_log(db, req_id, "registry", "Registry gift marked as on its way; the couple was emailed")
 
 
@@ -2856,6 +2926,9 @@ def concierge_stats(db, days=90):
                       " WHERE created_at >= datetime('now', ?)", ("-%d days" % days,)).fetchall()
     if not rows:
         return None
+    quotes = [dict(rating=r["rating"], text=r["feedback"], name=r["guest_name"]) for r in db.execute(
+        "SELECT rating, feedback, guest_name FROM concierge_requests WHERE feedback_public=1 AND feedback != ''"
+        " ORDER BY feedback_at DESC LIMIT 5")]
     reached = {"quoted": 0, "paid": 0, "ordered": 0}
     order = CONCIERGE_STEPS
     for r in rows:
@@ -2871,9 +2944,11 @@ def concierge_stats(db, days=90):
         for r in rows if r["id"] in firsts)
     median = hours[len(hours) // 2] if hours else None
     pct = lambda n: int(round(100.0 * n / len(rows)))  # noqa: E731
+    rated = db.execute("SELECT COUNT(*) AS n, AVG(rating) AS avg FROM concierge_requests WHERE rating > 0").fetchone()
     return dict(days=days, n=len(rows), quoted=pct(reached["quoted"]), paid=pct(reached["paid"]),
                 ordered=pct(reached["ordered"]), cancelled=sum(r["status"] == "cancelled" for r in rows),
-                median_quote_h=None if median is None else round(median, 1))
+                median_quote_h=None if median is None else round(median, 1),
+                rated=rated["n"], rating=None if not rated["n"] else round(rated["avg"], 1), quotes=quotes)
 
 
 def concierge_earnings(db):

@@ -10,7 +10,12 @@
   <p class="conc-earn"><strong>{{ earn['n'] }}</strong> ordered or delivered · quoted fees <strong>₪{{ '{:,}'.format(earn['fees']) }}</strong>{% if earn['recorded'] %} · kept on the {{ earn['recorded'] }} with money recorded: <strong>{{ 'about ' if earn['approx'] }}₪{{ '{:,}'.format(earn['kept']) }}</strong>{% endif %}{% if earn['missing'] %} · <span class="conc-flag">{{ earn['missing'] }} without money recorded</span>{% endif %}</p>
   {% endif %}
   {% if stats %}
-  <p class="conc-earn conc-stats">Last {{ stats['days'] }} days: <strong>{{ stats['n'] }}</strong> request{{ 's' if stats['n'] != 1 }} · {{ stats['quoted'] }}% quoted · {{ stats['paid'] }}% paid · {{ stats['ordered'] }}% ordered{% if stats['cancelled'] %} · {{ stats['cancelled'] }} cancelled{% endif %}{% if stats['median_quote_h'] is not none %} · quote sent in {{ stats['median_quote_h'] }} h (median){% endif %}</p>
+  <p class="conc-earn conc-stats">Last {{ stats['days'] }} days: <strong>{{ stats['n'] }}</strong> request{{ 's' if stats['n'] != 1 }} · {{ stats['quoted'] }}% quoted · {{ stats['paid'] }}% paid · {{ stats['ordered'] }}% ordered{% if stats['cancelled'] %} · {{ stats['cancelled'] }} cancelled{% endif %}{% if stats['median_quote_h'] is not none %} · quote sent in {{ stats['median_quote_h'] }} h (median){% endif %}{% if stats['rated'] %} · rated {{ stats['rating'] }}/5 by {{ stats['rated'] }}{% endif %}</p>
+  {% if stats['quotes'] %}
+  <details class="conc-quotes"><summary>Guests who said you may quote them ({{ stats['quotes']|length }})</summary>
+    {% for qq in stats['quotes'] %}<blockquote class="conc-fb-quote" dir="auto">{{ qq['text'] }} <cite>{{ (qq['name'] or '').split(' ')[0] }}, {{ qq['rating'] }}/5</cite></blockquote>{% endfor %}
+  </details>
+  {% endif %}
   {% endif %}
   <form method="get" action="{{ url_for('admin_concierge') }}" class="conc-search" role="search">
     {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}

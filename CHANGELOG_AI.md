@@ -27,6 +27,9 @@
 - Round 7: send the quote and stage messages on WhatsApp (opens WhatsApp ready to send; logged); "quote overdue" counts
   Israeli working days (Sun-Thu, not Yom Tov) and the morning digest skips Shabbos and Yom Tov; service stats on the
   list (90 days: % quoted/paid/ordered, cancelled, median time to quote). +6 tests.
+- Round 8: guests who lost our emails can get their tracking links at /concierge/find; the guest's gift note reaches
+  the couple in the "on its way" email; a 1-5 rating + comment after delivery (migration 52), with the average and
+  quotable comments (only with the guest's permission) on the request list. +5 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

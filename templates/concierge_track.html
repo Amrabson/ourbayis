@@ -52,6 +52,28 @@
     {% if next_key and not price_q %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
     {% endif %}
 
+    {% if row['status'] == 'delivered' %}
+    <section class="track-fb" id="feedback" aria-labelledby="fb-h">
+      <h2 class="item-h" id="fb-h">{{ t('conc_fb_h') }}</h2>
+      {% if row['rating'] %}
+      <p>{{ tf('conc_fb_done', n=row['rating']) }}</p>
+      {% else %}
+      <form method="post" action="{{ url_for('concierge_track_feedback', token=token) }}" class="send-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <fieldset class="fb-scale">
+          <legend>{{ t('conc_fb_rating') }}</legend>
+          {% for n in range(1, 6) %}
+          <label class="fb-n"><input type="radio" name="rating" value="{{ n }}" required> <span>{{ t('conc_fb_' ~ n) if n in (1, 5) else n }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <label>{{ t('conc_fb_text') }}<textarea name="feedback" rows="3" maxlength="1000" dir="auto"></textarea></label>
+        <label class="check"><input type="checkbox" name="public" value="1"> <span>{{ t('conc_fb_public') }}</span></label>
+        <button class="btn btn-primary" type="submit">{{ t('conc_fb_btn') }}</button>
+      </form>
+      {% endif %}
+    </section>
+    {% endif %}
+
     <p>{{ t('conc_track_help') }}</p>
     <p class="hint">{{ t('conc_track_private') }}</p>
   </section>

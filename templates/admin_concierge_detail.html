@@ -246,6 +246,11 @@
   <textarea readonly rows="14" class="conc-quote" dir="auto">{{ quote['body'] }}</textarea>
   <p><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ quote['subject'] }}&#10;&#10;{{ quote['body'] }}" data-copied-label="Copied">Copy subject and text</button>
      <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}">Open mail</a></p>
+  {% if row['rating'] %}
+  <h2 class="item-h">Guest's feedback</h2>
+  <p><strong>{{ row['rating'] }}/5</strong> on {{ row['feedback_at'][:10] }}{% if row['feedback_public'] %} · <span class="packet-sent">may be quoted on the site</span>{% endif %}</p>
+  {% if row['feedback'] %}<blockquote class="conc-fb-quote" dir="auto">{{ row['feedback'] }}</blockquote>{% endif %}
+  {% endif %}
   <h2 class="item-h">History</h2>
   {% if log %}
   <ol class="conc-log">
