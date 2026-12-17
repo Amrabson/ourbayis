@@ -2743,6 +2743,7 @@ def admin_concierge():
         "SELECT status, COUNT(*) AS n FROM concierge_requests GROUP BY status")}
     return render_template("admin_concierge.html", rows=rows, status=status, statuses=CONCIERGE_STATUSES,
                            counts=counts, todo=todo, todo_n=concierge_todo_count(db), earn=concierge_earnings(db), q=q,
+                           stats=concierge_stats(db),
                            catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
 
 
@@ -2848,6 +2849,33 @@ def admin_concierge_owed_received(req_id):
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
 
 
+def concierge_stats(db, days=90):
+    """How the service is doing over the last `days`: requests, how many got to quoted/paid/ordered, cancelled,
+    and the median hours from request to the first quote sent from the page."""
+    rows = db.execute("SELECT id, status, created_at FROM concierge_requests"
+                      " WHERE created_at >= datetime('now', ?)", ("-%d days" % days,)).fetchall()
+    if not rows:
+        return None
+    reached = {"quoted": 0, "paid": 0, "ordered": 0}
+    order = CONCIERGE_STEPS
+    for r in rows:
+        if r["status"] in order:
+            i = order.index(r["status"])
+            for k in reached:
+                reached[k] += i >= order.index(k)
+    firsts = {r["request_id"]: r["at"] for r in db.execute(
+        "SELECT request_id, MIN(created_at) AS at FROM concierge_log WHERE kind='mail:quote' GROUP BY request_id")}
+    hours = sorted(
+        (datetime.strptime(firsts[r["id"]][:19], "%Y-%m-%d %H:%M:%S")
+         - datetime.strptime(r["created_at"][:19], "%Y-%m-%d %H:%M:%S")).total_seconds() / 3600
+        for r in rows if r["id"] in firsts)
+    median = hours[len(hours) // 2] if hours else None
+    pct = lambda n: int(round(100.0 * n / len(rows)))  # noqa: E731
+    return dict(days=days, n=len(rows), quoted=pct(reached["quoted"]), paid=pct(reached["paid"]),
+                ordered=pct(reached["ordered"]), cancelled=sum(r["status"] == "cancelled" for r in rows),
+                median_quote_h=None if median is None else round(median, 1))
+
+
 def concierge_earnings(db):
     """Totals for the list page over requests that reached 'ordered' or 'delivered'."""
     rows = db.execute("SELECT * FROM concierge_requests WHERE status IN ('ordered', 'delivered')").fetchall()
@@ -2856,6 +2884,51 @@ def concierge_earnings(db):
     return dict(n=len(rows), fees=sum(v["fee"] for v in views), recorded=len(rec),
                 kept=sum(v["kept"] for v in rec), approx=any(v["approx"] for v in rec),
                 missing=len(rows) - len(rec))
+
+
+def utc_to_il(naive_utc):
+    """A naive UTC datetime (as SQLite's datetime('now') stores it) in Israel time, naive; UTC+2 without a tz
+    database."""
+    try:
+        from zoneinfo import ZoneInfo
+        return naive_utc.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Asia/Jerusalem")).replace(tzinfo=None)
+    except Exception:  # noqa: BLE001
+        return naive_utc + timedelta(hours=2)
+
+
+def il_now():
+    """Now in Israel (naive), for the operator's working days."""
+    return utc_to_il(datetime.now(timezone.utc).replace(tzinfo=None))
+
+
+def il_rest_day(d):
+    """Shabbos or Yom Tov in Israel (no second day): no automatic emails to the operator, not a working day."""
+    note = ob_hebcal.day_note(d)
+    return bool(note) and note[0] in ("shabbos", "yomtov")
+
+
+def il_working_day(d):
+    """Sunday to Thursday, and not Yom Tov: the "one working day" the quote promise counts in."""
+    return d.weekday() in (6, 0, 1, 2, 3) and not il_rest_day(d)
+
+
+def working_days_between(start, end):
+    """Working days strictly after `start` and strictly before `end` (dates)."""
+    n, d = 0, start + timedelta(days=1)
+    while d < end and n < 60:
+        n += il_working_day(d)
+        d += timedelta(days=1)
+    return n
+
+
+def _quote_overdue(r):
+    """True once a whole working day has passed after the request's day (Israel time) with no quote: a request
+    on Thursday evening is due by the end of Sunday, and flagged from Monday."""
+    try:
+        made = utc_to_il(datetime.strptime((r["created_at"] or "")[:19], "%Y-%m-%d %H:%M:%S"))
+    except (KeyError, IndexError, TypeError, ValueError):
+        return (r["age_days"] or 0) >= CONCIERGE_QUOTE_DAYS
+    return working_days_between(made.date(), il_now().date()) >= CONCIERGE_QUOTE_DAYS
 
 
 # What a request is waiting on, most urgent first: (key, label). The guest is promised a quote within one working
@@ -2881,7 +2954,7 @@ def concierge_flag(r):
         return ("owed", "₪%s more to collect before ordering" % _concierge_money(owed))
     if st == "paid":
         return ("order", "paid: order it")
-    if st == "new" and (r["age_days"] or 0) >= CONCIERGE_QUOTE_DAYS:
+    if st == "new" and _quote_overdue(r):
         return ("quote", "quote overdue")
     if st == "new":
         return ("quote", "send the quote")
@@ -2909,8 +2982,8 @@ def concierge_todo_rows(db):
 def send_concierge_digest(db):
     """One English email to the operator listing what needs doing today (`manage.py concierge-digest`, part of
     `daily`). Nothing is sent when nothing is due. Needs a request context with the public base URL."""
-    if not CONCIERGE_ON:
-        return 0
+    if not CONCIERGE_ON or il_rest_day(il_now().date()):
+        return 0  # nothing automatic on Shabbos or Yom Tov
     rows = concierge_todo_rows(db)
     to = CONCIERGE_TO or NOTIFY_EMAIL
     if not rows or not to:
@@ -2983,7 +3056,7 @@ def admin_concierge_detail(req_id):
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
                            total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
                            money=concierge_money_view(row), currencies=CONCIERGE_CURRENCIES,
-                           ppm_link=concierge_paypalme_link(row),
+                           ppm_link=concierge_paypalme_link(row), wa_ok=len(wa_number(row["guest_phone"])) >= 8,
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
                            sent={r["kind"]: r["created_at"] for r in db.execute(
@@ -3040,6 +3113,43 @@ def admin_concierge_send_quote(req_id):
             _concierge_log(db, req_id, "status:quoted", "Status: new -> quoted")
     flash("Quote sent to %s." % row["guest_email"], "ok")
     return back
+
+
+def concierge_wa_text(row, subject, body):
+    """The message as sent on WhatsApp: subject, body and the tracking link (WhatsApp shows links as they are)."""
+    lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+    return "%s\n\n%s\n\n%s" % (subject, body, tf("conc_track_line", lang, link=concierge_track_url(row["id"])))
+
+
+@app.route("/admin/concierge/<int:req_id>/whatsapp/<key>", methods=["POST"])
+@admin_required
+def admin_concierge_whatsapp(req_id, key):
+    """Open WhatsApp to the guest with the quote or a stage message filled in, and note it in the history. The
+    operator presses send in WhatsApp themself."""
+    db = get_db()
+    row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+    if not row:
+        abort(404)
+    number = wa_number(row["guest_phone"])
+    if len(number) < 8:
+        flash("No usable WhatsApp number on this request.", "err")
+        return redirect(url_for("admin_concierge_detail", req_id=req_id))
+    if key == "quote":
+        if row["status"] not in ("new", "quoted"):
+            abort(400)
+        link = row["pay_link"] or concierge_paypalme_link(row) or "[PAYMENT LINK]"
+        q = _concierge_quote(db, row, pay_link=link)
+        subject, body, title = q["subject"], q["body"], "quote"
+    else:
+        item = _concierge_item_row(db, row)
+        now_price = (item["price_nis"] or 0) if item is not None else 0
+        upd = next((u for u in _concierge_updates(row, item, now_price) if u["key"] == key), None)
+        if upd is None:
+            abort(400)
+        subject, body, title = upd["subject"], upd["body"], upd["title"]
+    with ob_db.write_txn(db):
+        _concierge_log(db, req_id, "wa:" + key, "WhatsApp opened: %s" % title)
+    return redirect("https://wa.me/%s?text=%s" % (number, quote(concierge_wa_text(row, subject, body), safe="")))
 
 
 @app.route("/admin/concierge/<int:req_id>/send/<key>", methods=["POST"])

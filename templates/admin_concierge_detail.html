@@ -152,6 +152,10 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:' ~ u['key']) %} data-confirm="Already sent on {{ sent['mail:' ~ u['key']][:16] }}. Send again?"{% endif %}>{{ 'Send again' if sent.get('mail:' ~ u['key']) else 'Send to ' ~ row['guest_email'] }}</button>
           </form>
+          {% if wa_ok %}<form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key=u['key']) }}" target="_blank" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-ghost btn-sm conc-wa" type="submit">WhatsApp</button>
+          </form>{% endif %}
           <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ u['subject'] }}&#10;&#10;{{ u['body'] }}" data-copied-label="Copied">Copy subject and text</button>
           <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ u['subject']|urlencode }}&amp;body={{ u['body']|urlencode }}">Open in mail</a>
         </p>
@@ -226,6 +230,13 @@
     <label>Payment link for ₪{{ am['total'] }}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off" value="{{ ppm_link }}"></label>
     <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:quote') %} data-confirm="A quote was already sent on {{ sent['mail:quote'][:16] }}. Send another?"{% endif %}>{{ 'Send the quote again' if sent.get('mail:quote') else 'Send the quote' }}</button>
   </form>
+  {% if wa_ok %}
+  <form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key='quote') }}" target="_blank" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-ghost btn-sm conc-wa" type="submit">Send the quote on WhatsApp</button>
+    <span class="hint">to {{ row['guest_phone'] }}{% if not row['pay_link'] and not ppm_link %}; replace [PAYMENT LINK] in WhatsApp before sending{% endif %}</span>
+  </form>
+  {% endif %}
   {% if ppm_link %}<p class="hint">Filled in from your PayPal.me for ₪{{ am['total'] }}{% if row['currency'] != 'ILS' %} in {{ row['currency'] }}, at today's rate rounded up{% endif %}: check the amount before sending.</p>{% endif %}
   <p class="hint">Make the payment link in your own payment account; the site only emails it to {{ row['guest_email'] }} (their replies come to you) and marks the request quoted. Or copy the text below into your own email and replace [PAYMENT LINK].</p>
   {% else %}

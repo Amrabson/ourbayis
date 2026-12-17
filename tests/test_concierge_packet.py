@@ -692,3 +692,89 @@ def test_csv_export(client, app_module):
     assert "Glass kettle" in text and "Herzl" not in text and "0521234567" not in text
     assert "=HYPERLINK" not in text.replace("'=HYPERLINK", "")  # formula-safe
     assert app_module.app.test_client().get("/admin/concierge.csv").status_code in (302, 401, 403)
+
+
+# ------------------------------------------------------------------ round 7: WhatsApp, Shabbos-aware timing, stats
+from datetime import date as _date, datetime as _dt
+
+
+def test_working_days_and_rest_days(app_module):
+    A = app_module
+    thu, fri, sat, sun, mon = (_date(2026, 12, d) for d in (17, 18, 19, 20, 21))
+    assert A.il_rest_day(sat) and not A.il_rest_day(fri)
+    assert [A.il_working_day(d) for d in (thu, fri, sat, sun, mon)] == [True, False, False, True, True]
+    assert A.working_days_between(thu, sun) == 0 and A.working_days_between(thu, mon) == 1
+    assert A.il_rest_day(_date(2027, 4, 22))  # first day of Pesach 5787
+    assert not A.il_working_day(_date(2027, 4, 22))
+
+
+def test_quote_overdue_counts_working_days(app_module, monkeypatch):
+    A = app_module
+    base = dict(status="new", price_now=400, item_price_nis=400, age_days=9, stage_days=9)
+    # request Thursday 20:00 Israel time (18:00 UTC in winter)
+    row = dict(base, created_at="2026-12-17 18:00:00")
+    monkeypatch.setattr(A, "il_now", lambda: _dt(2026, 12, 20, 10, 0))  # Sunday: still due today
+    assert A.concierge_flag(row)[1] == "send the quote"
+    monkeypatch.setattr(A, "il_now", lambda: _dt(2026, 12, 21, 9, 0))  # Monday: overdue
+    assert A.concierge_flag(row)[1] == "quote overdue"
+
+
+def test_digest_skips_shabbos(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog()
+    _post(client, "test-kettle")
+    import ob_db
+    monkeypatch.setattr(app_module, "il_now", lambda: _dt(2026, 12, 19, 8, 0))  # Shabbos
+    with app_module.app.test_request_context("/", base_url="https://ourbayis.example"):
+        db = ob_db.connect(app_module.DB_PATH)
+        app_module.g.db = db
+        assert app_module.send_concierge_digest(db) == 0
+    monkeypatch.setattr(app_module, "il_now", lambda: _dt(2026, 12, 20, 8, 0))  # Sunday
+    with app_module.app.test_request_context("/", base_url="https://ourbayis.example"):
+        db = ob_db.connect(app_module.DB_PATH)
+        app_module.g.db = db
+        assert app_module.send_concierge_digest(db) == 1
+
+
+def test_whatsapp_handoff(client, app_module):
+    _catalog()
+    _post(client, "test-kettle", guest_phone="+1 718 555 0100")
+    admin = _admin(app_module)
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Send the quote on WhatsApp" in page
+    tok = get_csrf(page)
+    r = admin.post("/admin/concierge/1/whatsapp/quote", data=dict(csrf_token=tok))
+    assert r.status_code == 302 and r.headers["Location"].startswith("https://wa.me/17185550100?text=")
+    from urllib.parse import unquote
+    text = unquote(r.headers["Location"].split("text=", 1)[1])
+    assert "Total: ₪" in text and "/o/" + app_module.concierge_track_token(1) in text
+    assert "WhatsApp opened: quote" in admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert admin.post("/admin/concierge/1/whatsapp/delivered", data=dict(csrf_token=tok)).status_code == 400
+    # no phone: no button, and the route refuses
+    _post(client.application.test_client(), "test-kettle", guest_phone="")
+    assert "on WhatsApp" not in admin.get("/admin/concierge/2").get_data(as_text=True)
+    r = admin.post("/admin/concierge/2/whatsapp/quote", data=dict(csrf_token=tok))
+    assert "wa.me" not in r.headers.get("Location", "")
+
+
+def test_service_stats(client, app_module):
+    _catalog()
+    for name in ("A", "B", "C", "D"):
+        _post(client.application.test_client(), "test-kettle", guest_name=name)
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="https://paypal.me/x/1"))
+    admin.post("/admin/concierge/2/status", data=dict(csrf_token=tok, status="paid"))
+    admin.post("/admin/concierge/3/status", data=dict(csrf_token=tok, status="cancelled"))
+    import ob_db
+    db = ob_db.connect(app_module.DB_PATH)
+    st = app_module.concierge_stats(db)
+    assert (st["n"], st["quoted"], st["paid"], st["ordered"], st["cancelled"]) == (4, 50, 25, 0, 1)
+    assert st["median_quote_h"] is not None and st["median_quote_h"] < 1
+    page = admin.get("/admin/concierge").get_data(as_text=True)
+    assert "Last 90 days: <strong>4</strong> requests" in page and "50% quoted" in page
+
+
+def test_utc_to_israel(app_module):
+    assert app_module.utc_to_il(_dt(2026, 12, 17, 18, 0)) == _dt(2026, 12, 17, 20, 0)  # winter, +2
+    assert app_module.utc_to_il(_dt(2026, 7, 1, 18, 0)) == _dt(2026, 7, 1, 21, 0)  # summer, +3

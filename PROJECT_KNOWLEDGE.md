@@ -428,6 +428,14 @@ send-quote form. A "Payment reminder" stage email (`conc_upd_remind_*`, with the
 waited 2+ days (`_days_since(updated_at)`). The list takes `?q=` (guest name/email, recipient, item, couple, store order
 no., `#id`); `/admin/concierge.csv` exports every request's amounts and status (formula-safe via `csv_safe`, never the
 address or phone).
+Round 7 (2026-12-17): **Israel calendar** — `utc_to_il()`/`il_now()` (zoneinfo Asia/Jerusalem, UTC+2 fallback),
+`il_rest_day()` (Shabbos or Yom Tov via `ob_hebcal.day_note`, no second day), `il_working_day()` (Sun-Thu, not Yom Tov),
+`working_days_between()`. "quote overdue" = a whole working day has passed after the request's Israel date
+(`_quote_overdue`; Thursday-evening requests are due by end of Sunday). `send_concierge_digest()` sends nothing on Shabbos or
+Yom Tov. **WhatsApp** — `POST .../whatsapp/<quote|stage key>` (needs a guest phone that `wa_number()` makes 8+ digits) logs
+`wa:<key>` and redirects to wa.me with subject + body + tracking line (`concierge_wa_text`); the quote uses the saved
+`pay_link`, else the PayPal.me suggestion, else "[PAYMENT LINK]". **Stats** — `concierge_stats(db, 90)` on the list: requests,
+% reaching quoted/paid/ordered, cancelled, median hours to the first quote sent from the page.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

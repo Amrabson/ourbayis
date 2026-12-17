@@ -24,6 +24,9 @@
 - Round 6: payment links prefilled from your PayPal.me (`OB_CONCIERGE_PAYPALME`), a pay button on the guest's
   tracking page while a quote waits (migration 51), a one-click payment reminder after 2 days, search on the request
   list, and a CSV export for bookkeeping. +4 tests.
+- Round 7: send the quote and stage messages on WhatsApp (opens WhatsApp ready to send; logged); "quote overdue" counts
+  Israeli working days (Sun-Thu, not Yom Tov) and the morning digest skips Shabbos and Yom Tov; service stats on the
+  list (90 days: % quoted/paid/ordered, cancelled, median time to quote). +6 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

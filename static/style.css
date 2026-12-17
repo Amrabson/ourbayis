@@ -3655,3 +3655,4 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .conc-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 .conc-search input[type="search"] { flex: 1 1 260px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; font: inherit; }
 .conc-csv { margin-inline-start: auto; }
+.conc-wa::before { content: "\25CF"; color: #25d366; margin-inline-end: 6px; font-size: .7em; vertical-align: middle; }
