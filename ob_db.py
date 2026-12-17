@@ -1050,6 +1050,15 @@ def _m052_concierge_feedback(db):
     _add_column(db, "concierge_requests", "feedback_at TEXT NOT NULL DEFAULT ''")
 
 
+def _m053_concierge_eta_messages(db):
+    """Round 9 (2026-12-18): `eta_date` = the delivery date the store gave when the operator ordered (YYYY-MM-DD,
+    '' = none), shown on the guest's tracking page and flagged once it passes; `guest_msg_unread` = 1 while a
+    message the guest sent from their tracking page waits for an answer (cleared by any email or WhatsApp to them,
+    or by "mark as answered")."""
+    _add_column(db, "concierge_requests", "eta_date TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "guest_msg_unread INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1103,6 +1112,7 @@ MIGRATIONS = [
     _m050_concierge_owed,
     _m051_concierge_pay_link,
     _m052_concierge_feedback,
+    _m053_concierge_eta_messages,
 ]
 
 

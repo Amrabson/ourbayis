@@ -8,12 +8,25 @@
   </div>
   <p><span class="badge badge-{{ 'gold' if row['status'] == 'new' else 'plain' }}">{{ row['status'] }}</span>
      created {{ row['created_at'][:16] }}, updated {{ row['updated_at'][:16] }}</p>
+  {% if row['guest_msg_unread'] and guest_msg %}
+  <div class="packet-warn conc-guest-msg" role="region" aria-label="Message from the guest">
+    <p><strong>The guest wrote</strong> ({{ guest_msg['created_at'][:16] }}):</p>
+    <blockquote class="conc-fb-quote" dir="auto">{{ guest_msg['text'][13:] if guest_msg['text'].startswith('Guest wrote: ') else guest_msg['text'] }}</blockquote>
+    <p class="hint">Their email to you has the full message; replying to it answers them. Sending them any email or WhatsApp from this page also clears this.</p>
+    <form method="post" action="{{ url_for('admin_concierge_answered', req_id=row['id']) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <a class="btn btn-primary btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ ('Your gift order #' ~ row['id'])|urlencode }}">Reply by email</a>
+      <button class="btn btn-ghost btn-sm" type="submit">Mark as answered</button>
+    </form>
+  </div>
+  {% endif %}
+  {% if eta_late %}<div class="packet-warn"><p><strong>Late:</strong> the store said it would arrive by {{ eta }}. Check the store's tracking and let the guest know.</p></div>{% endif %}
   {% set pk = packet %}
   <section class="packet{% if pk['ready'] %} packet-ready{% endif %}" id="packet" aria-labelledby="packet-h" data-packet="{{ row['id'] }}">
     <div class="packet-head">
       <h2 class="item-h" id="packet-h">Order packet</h2>
       {% if pk['closed'] %}<span class="packet-state">Closed ({{ row['status'] }}){% if row['store_order_ref'] %} · store order {{ row['store_order_ref'] }}{% endif %}</span>
-      {% elif row['status'] == 'ordered' %}<span class="packet-state packet-state-ok">Ordered{% if row['store_order_ref'] %} · store order {{ row['store_order_ref'] }}{% endif %}</span>
+      {% elif row['status'] == 'ordered' %}<span class="packet-state packet-state-ok">Ordered{% if row['store_order_ref'] %} · store order {{ row['store_order_ref'] }}{% endif %}{% if eta %} · expected {{ eta }}{% endif %}</span>
       {% elif pk['owed'] %}<span class="packet-state packet-state-wait">₪{{ '{:,}'.format(pk['owed']) }} more to collect first</span>
       {% elif pk['ready'] %}<span class="packet-state packet-state-ok">Paid: ready to order</span>
       {% else %}<span class="packet-state packet-state-wait">Waiting for payment: order only after the guest has paid</span>{% endif %}
@@ -129,6 +142,7 @@
           <form method="post" action="{{ url_for('admin_concierge_ordered', req_id=row['id']) }}" class="packet-done">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label>Store order number<input name="store_order_ref" maxlength="200" required value="{{ row['store_order_ref'] }}" autocomplete="off"></label>
+            <label>Expected delivery (optional)<input name="eta_date" type="date" value="{{ row['eta_date'] }}"></label>
             <button class="btn btn-primary btn-sm" type="submit">{{ 'Update order number' if row['status'] == 'ordered' else 'Save and mark ordered' }}</button>
           </form>
         </div>
@@ -218,6 +232,7 @@
   <form method="post" action="{{ url_for('admin_concierge_save', req_id=row['id']) }}" class="stack-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label>Store order reference<input name="store_order_ref" maxlength="200" value="{{ row['store_order_ref'] }}"></label>
+    <label>Expected delivery<input name="eta_date" type="date" value="{{ row['eta_date'] }}"></label>
     <label>Note to self<textarea name="admin_note" rows="4" maxlength="2000">{{ row['admin_note'] }}</textarea></label>
     <button class="btn btn-primary" type="submit">Save</button>
   </form>

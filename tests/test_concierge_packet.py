@@ -865,3 +865,164 @@ def test_feedback_not_public_without_text(client, app_module):
     tok = get_csrf(c.get(link).get_data(as_text=True))
     c.post(link + "/feedback", data=dict(csrf_token=tok, rating="4", public="1"))
     assert (_rows()[0]["rating"], _rows()[0]["feedback_public"]) == (4, 0)
+
+
+# ------------------------------------------------------------------ round 9: guest cancel, guest message, delivery date
+def _sql(q, *args):
+    d = _db()
+    d.execute(q, args)
+    d.commit()
+    d.close()
+
+
+def _track(app_module, req_id=1):
+    c = app_module.app.test_client()
+    link = "/o/" + app_module.concierge_track_token(req_id)
+    return c, link, c.get(link).get_data(as_text=True)
+
+
+def test_guest_cancels_unpaid_request(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog()
+    _post(client, "test-kettle")
+    c, link, page = _track(app_module)
+    assert "Cancel my request" in page and "data-confirm=" in page
+    after = c.post(link + "/cancel", data=dict(csrf_token=get_csrf(page)), follow_redirects=True).get_data(as_text=True)
+    row = _rows()[0]
+    assert row["status"] == "cancelled" and row["street"] == "" and row["recipient_phone"] == ""
+    assert "Your request is cancelled" in after and "Cancel my request" not in after
+    mail = _outbox()[-1]
+    assert mail["to_addr"] == "ops@example.com" and "the guest cancelled" in mail["subject"]
+    hist = _admin(app_module).get("/admin/concierge/1").get_data(as_text=True)
+    assert "Guest cancelled from their tracking page" in hist
+
+
+def test_guest_cannot_cancel_once_paid(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    _sql("UPDATE concierge_requests SET status='paid'")
+    c, link, page = _track(app_module)
+    assert "Cancel my request" not in page
+    after = c.post(link + "/cancel", data=dict(csrf_token=get_csrf(page)), follow_redirects=True).get_data(as_text=True)
+    assert _rows()[0]["status"] == "paid" and "can&#39;t be cancelled here" in after.replace("can't", "can&#39;t")
+    assert c.post("/o/1/cancel", data=dict(csrf_token=get_csrf(page))).status_code == 404
+
+
+def test_guest_cancel_frees_registry_reservation(client, app_module):
+    cid = _catalog()
+    slug, rid = _registry(client, cid)
+    guest = client.application.test_client()
+    _post(guest, "test-kettle", query=f"?reg={slug}&ri={rid}", reg=slug, ri=str(rid), street="", city="",
+          recipient_name="", recipient_phone="")
+    claim_id = _rows()[0]["claim_id"]
+    assert claim_id
+    c, link, page = _track(app_module)
+    c.post(link + "/cancel", data=dict(csrf_token=get_csrf(page)))
+    d = _db()
+    st = d.execute("SELECT status FROM claims WHERE id=?", (claim_id,)).fetchone()[0]
+    d.close()
+    assert st not in ("reserved", "reported")
+
+
+def test_guest_message_flags_and_clears(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    _catalog()
+    _post(client, "test-kettle", guest_email="miriam@example.com")
+    c, link, page = _track(app_module)
+    assert "Write to us" in page
+    tok = get_csrf(page)
+    c.post(link + "/message", data=dict(csrf_token=tok, message="   "))
+    assert _rows()[0]["guest_msg_unread"] == 0
+    after = c.post(link + "/message", data=dict(csrf_token=tok, message="Please deliver after 4pm"),
+                   follow_redirects=True).get_data(as_text=True)
+    assert "we&#39;ve got your message" in after or "we've got your message" in after
+    assert _rows()[0]["guest_msg_unread"] == 1
+    mail = _outbox()[-1]
+    assert mail["to_addr"] == "ops@example.com" and mail["reply_to"] == "miriam@example.com"
+    assert "Please deliver after 4pm" in mail["body"]
+    admin = _admin(app_module)
+    detail = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "The guest wrote" in detail and "Please deliver after 4pm" in detail
+    assert "the guest wrote: answer them" in admin.get("/admin/concierge?todo=1").get_data(as_text=True)
+    # the reply flag outranks everything else
+    d = _db()
+    r = d.execute("SELECT r.*, 0 AS price_now, 0 AS age_days, 0 AS stage_days FROM concierge_requests r").fetchone()
+    d.close()
+    assert app_module.concierge_flag(r)[0] == "reply"
+    admin.post("/admin/concierge/1/answered", data=dict(csrf_token=get_csrf(detail)))
+    assert _rows()[0]["guest_msg_unread"] == 0
+    assert "The guest wrote" not in admin.get("/admin/concierge/1").get_data(as_text=True)
+
+
+def test_sending_the_guest_anything_clears_the_message_flag(client, app_module):
+    _catalog()
+    _post(client, "test-kettle", guest_phone="+1 718 555 0100")
+    _sql("UPDATE concierge_requests SET guest_msg_unread=1")
+    admin = _admin(app_module)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    admin.post("/admin/concierge/1/whatsapp/quote", data=dict(csrf_token=tok))
+    assert _rows()[0]["guest_msg_unread"] == 0
+    _sql("UPDATE concierge_requests SET guest_msg_unread=1")
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="https://paypal.me/x/100"))
+    assert _rows()[0]["guest_msg_unread"] == 0
+
+
+def test_no_message_box_once_cancelled(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    _sql("UPDATE concierge_requests SET status='cancelled'")
+    c, link, page = _track(app_module)
+    assert "Write to us" not in page
+    assert c.post(link + "/message", data=dict(csrf_token=get_csrf(c.get("/contact").get_data(as_text=True)),
+                                               message="hi")).status_code == 404
+
+
+def test_parse_and_show_eta(app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "il_now", lambda: _dt(2026, 12, 18, 12, 0))
+    assert app_module.parse_eta("2026-12-25") == "2026-12-25"
+    assert app_module.parse_eta("2026-02-30") == ""
+    assert app_module.parse_eta("25/12/2026") == ""
+    assert app_module.parse_eta("2030-01-01") == ""
+    assert app_module.parse_eta("") == ""
+    assert app_module.eta_text("2026-12-25") == "25.12.2026" and app_module.eta_text("") == ""
+
+
+def test_ordered_with_eta_then_late(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "il_now", lambda: _dt(2026, 12, 18, 12, 0))
+    _catalog()
+    _post(client, "test-kettle")
+    _sql("UPDATE concierge_requests SET status='paid'")
+    admin = _admin(app_module)
+    detail = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert 'name="eta_date"' in detail
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=get_csrf(detail), store_order_ref="KSP-1",
+                                                      eta_date="2026-12-22"))
+    row = _rows()[0]
+    assert (row["status"], row["eta_date"]) == ("ordered", "2026-12-22")
+    _, _, page = _track(app_module)
+    assert "Expected by 22.12.2026" in page
+    detail = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "expected 22.12.2026" in detail and "expected by 22.12.2026" in detail  # header + history
+    assert "should arrive by 22.12.2026" in detail  # the "it's ordered" email
+    # a week later, still due in the future: no "check delivery" nag
+    _sql("UPDATE concierge_requests SET updated_at=datetime('now', '-8 days')")
+    d = _db()
+    q = ("SELECT r.*, 0 AS price_now, 0 AS age_days, julianday('now') - julianday(r.updated_at) AS stage_days"
+         " FROM concierge_requests r")
+    assert app_module.concierge_flag(d.execute(q).fetchone()) is None
+    monkeypatch.setattr(app_module, "il_now", lambda: _dt(2026, 12, 23, 9, 0))
+    flag = app_module.concierge_flag(d.execute(q).fetchone())
+    d.close()
+    assert flag[0] == "late" and "22.12.2026" in flag[1]
+    _, _, page = _track(app_module)
+    assert "We&#39;re checking with them" in page or "We're checking with them" in page
+    assert "Late:" in admin.get("/admin/concierge/1").get_data(as_text=True)
+
+
+def test_track_page_hebrew_round9(client, app_module):
+    _catalog()
+    _post(client, "test-kettle")
+    c = app_module.app.test_client()
+    c.get("/?lang=he")
+    page = c.get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "כתבו לנו" in page and "ביטול הבקשה" in page

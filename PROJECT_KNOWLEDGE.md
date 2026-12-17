@@ -444,6 +444,16 @@ the page always answers the same, so it reveals nothing. **Gift note to the coup
 page asks 1-5 + optional comment + "may quote me" (public only with text); `POST /o/<token>/feedback` (delivered only, rate
 limit `conc_feedback`); shown on the admin request page; `concierge_stats()` adds the average rating and up to 5 quotable
 comments (first name only) for the list page.
+Round 9 (2026-12-18, m53 `eta_date`, `guest_msg_unread`): **guest cancel** `POST /o/<token>/cancel` only while
+new/quoted (`_concierge_cancel_unpaid()`: address wiped, reservation freed, logged; shared with the price "no"
+answer), operator emailed; paid requests get "write to us" instead. **Guest message** `POST /o/<token>/message`
+(honeypot, rate limit `conc_msg` 5/h, not on cancelled): emailed to the operator (reply_to = guest), logged as
+`guest:message` (the guest's own words may contain an address), sets `guest_msg_unread` -> flag `reply` (top of
+`CONCIERGE_FLAG_ORDER`) and a banner on the admin request page; `_concierge_send` and the WhatsApp route clear it, as
+does `POST /admin/concierge/<id>/answered`. **Expected delivery** `eta_date` (YYYY-MM-DD via `parse_eta`, within a
+year of today; shown as `eta_text` dd.mm.yyyy) from the ordered form or the save form: tracking page "Expected by",
+`conc_upd_ordered_eta` in the ordered email, flag `late` once past (Israel date, `_eta_passed`); with a date set the
+7-day `track` flag is skipped.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

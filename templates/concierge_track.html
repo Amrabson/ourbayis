@@ -45,11 +45,37 @@
           <p class="track-label">{{ st['label'] }}{% if st['now'] %} <span class="track-now">{{ t('conc_track_now') }}</span>{% endif %}</p>
           {% if st['done'] and st['date'] %}<p class="track-date"><time datetime="{{ st['date'] }}">{{ st['date'] }}</time></p>{% endif %}
           {% if st['key'] == 'ordered' and st['done'] and row['store_order_ref'] %}<p class="track-date" dir="auto">{{ tf('conc_track_ref', ref=row['store_order_ref']) }}</p>{% endif %}
+          {% if st['key'] == 'ordered' and st['now'] and eta %}<p class="track-date track-eta">{{ tf('conc_track_eta', date=eta) }}</p>{% endif %}
         </div>
       </li>
       {% endfor %}
     </ol>
-    {% if next_key and not price_q %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
+    {% if eta_late %}<p class="track-next">{{ tf('conc_track_eta_late', date=eta) }}</p>
+    {% elif next_key and not price_q %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
+    {% endif %}
+
+    {% if not cancelled %}
+    <section class="track-msg" id="message" aria-labelledby="msg-h">
+      <h2 class="item-h" id="msg-h">{{ t('conc_track_msg_h') }}</h2>
+      <p class="hint">{{ t('conc_track_msg_p') }}</p>
+      <form method="post" action="{{ url_for('concierge_track_message', token=token) }}" class="send-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>{{ t('conc_track_msg_label') }}<textarea name="message" rows="3" maxlength="1000" required dir="auto"></textarea></label>
+        <button class="btn btn-ghost" type="submit">{{ t('conc_track_msg_btn') }}</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if row['status'] in ('new', 'quoted') %}
+    <section class="track-cancel" aria-labelledby="cancel-h">
+      <h2 class="item-h" id="cancel-h">{{ t('conc_track_cancel_h') }}</h2>
+      <p class="hint">{{ t('conc_track_cancel_p') }}</p>
+      <form method="post" action="{{ url_for('concierge_track_cancel', token=token) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="link-btn track-cancel-btn" type="submit" data-confirm="{{ t('conc_track_cancel_confirm') }}">{{ t('conc_track_cancel_btn') }}</button>
+      </form>
+    </section>
     {% endif %}
 
     {% if row['status'] == 'delivered' %}

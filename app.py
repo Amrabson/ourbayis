@@ -2583,6 +2583,43 @@ def concierge_track_url(req_id):
     return ext_url("concierge_track", token=concierge_track_token(req_id))
 
 
+def _concierge_cancel_unpaid(db, row, why):
+    """Cancel a request nothing was paid for: forget the recipient's address, free a registry reservation, log it."""
+    db.execute("UPDATE concierge_requests SET status='cancelled', street='', apt='', city='', recipient_phone='',"
+               " guest_msg_unread=0, updated_at=datetime('now') WHERE id=?", (row["id"],))
+    _concierge_log(db, row["id"], "status:cancelled", why)
+    if row["claim_id"]:
+        c = db.execute("SELECT status FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
+        if c and c["status"] in ("reserved", "reported"):
+            _cancel_claim_row(db, row["claim_id"], "owner")
+
+
+def parse_eta(value):
+    """A typed delivery date as 'YYYY-MM-DD' ('' when empty or not a real date within a year either way)."""
+    value = (value or "").strip()[:10]
+    try:
+        d = datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        return ""
+    return value if abs((d - il_now().date()).days) <= 366 else ""
+
+
+def eta_text(value):
+    """'2026-12-25' -> '25.12.2026', the way dates are written in Israel (and readable in English)."""
+    try:
+        return datetime.strptime(value or "", "%Y-%m-%d").strftime("%d.%m.%Y")
+    except ValueError:
+        return ""
+
+
+def _eta_passed(row):
+    try:
+        eta = row["eta_date"] or ""
+    except (KeyError, IndexError):
+        return False
+    return bool(eta) and eta < il_now().date().isoformat()
+
+
 def _concierge_price_question(row, item, lang):
     """When the store's price differs from the quote and nothing is bought yet: the figures the guest is asked to
     agree to on the tracking page (new item price and new total), else None."""
@@ -2650,13 +2687,7 @@ def concierge_track_answer(token):
                         " cancelled.\n\n%s" % (row["guest_name"], req_id, admin))
                 flash(_t("conc_track_price_no_paid", lang), "ok")
             else:
-                db.execute("UPDATE concierge_requests SET status='cancelled', street='', apt='', city='',"
-                           " recipient_phone='', updated_at=datetime('now') WHERE id=?", (req_id,))
-                _concierge_log(db, req_id, "status:cancelled", "Guest declined the new price: cancelled")
-                if row["claim_id"]:
-                    c = db.execute("SELECT status FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
-                    if c and c["status"] in ("reserved", "reported"):
-                        _cancel_claim_row(db, row["claim_id"], "owner")
+                _concierge_cancel_unpaid(db, row, "Guest declined the new price: cancelled")
                 note = "%s declined the new price; #%d is cancelled (nothing was paid).\n\n%s" % (
                     row["guest_name"], req_id, admin)
                 flash(_t("conc_track_price_no_done", lang), "ok")
@@ -2664,6 +2695,78 @@ def concierge_track_answer(token):
         if to:
             send_mail(to, "Concierge #%d: the guest answered the price change" % req_id, note,
                       reply_to=row["guest_email"])
+    return back
+
+
+def _track_req_id(token):
+    try:
+        return int(_track_signer().loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+
+
+@app.route("/o/<token>/cancel", methods=["POST"])
+def concierge_track_cancel(token):
+    """The guest cancels their own request, only while nothing has been paid (new or quoted). After that the
+    operator has to refund by hand, so the page offers the message box instead."""
+    req_id = _track_req_id(token)
+    if rate_limited("conc_cancel", limit=10, per=600):
+        abort(429)
+    lang = current_lang()
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        if row["status"] not in ("new", "quoted"):
+            flash(_t("conc_track_cancel_no", lang), "err")
+            return redirect(url_for("concierge_track", token=token))
+        _concierge_cancel_unpaid(db, row, "Guest cancelled from their tracking page")
+    to = CONCIERGE_TO or NOTIFY_EMAIL
+    if to:
+        send_mail(to, "Concierge #%d: the guest cancelled" % req_id,
+                  "%s cancelled request #%d from their tracking page (status was %s; nothing was paid).%s\n\n%s" % (
+                      row["guest_name"], req_id, row["status"],
+                      "\n\nIf you already sent a payment link, you can deactivate it in your payment account."
+                      if row["status"] == "quoted" else "",
+                      ext_url("admin_concierge_detail", req_id=req_id)), reply_to=row["guest_email"])
+    track("concierge_guest_cancel")
+    flash(_t("conc_track_cancel_done", lang), "ok")
+    return redirect(url_for("concierge_track", token=token))
+
+
+@app.route("/o/<token>/message", methods=["POST"])
+def concierge_track_message(token):
+    """A message from the guest to the operator (a delivery change, a question). It is emailed to the operator
+    with the guest as reply-to, kept in the request's history, and puts "the guest wrote" at the top of the
+    to-do list until the operator answers."""
+    req_id = _track_req_id(token)
+    lang = current_lang()
+    back = redirect(url_for("concierge_track", token=token) + "#message")
+    if is_spam() or rate_limited("conc_msg", limit=5, per=3600):
+        flash(_t("conc_track_msg_done", lang), "ok")
+        return back
+    text = (request.form.get("message") or "").strip()[:1000]
+    if not text:
+        flash(_t("conc_track_msg_empty", lang), "err")
+        return back
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        if row["status"] == "cancelled":
+            abort(404)
+        db.execute("UPDATE concierge_requests SET guest_msg_unread=1 WHERE id=?", (req_id,))
+        _concierge_log(db, req_id, "guest:message", "Guest wrote: " + " ".join(text.split()))
+    to = CONCIERGE_TO or NOTIFY_EMAIL
+    if to:
+        send_mail(to, "Concierge #%d: message from %s" % (req_id, row["guest_name"]),
+                  "%s wrote about request #%d (%s):\n\n%s\n\nReply to this email to answer them.\n\n%s" % (
+                      row["guest_name"], req_id, row["status"], text,
+                      ext_url("admin_concierge_detail", req_id=req_id)), reply_to=row["guest_email"])
+    track("concierge_guest_message")
+    flash(_t("conc_track_msg_done", lang), "ok")
     return back
 
 
@@ -2773,6 +2876,8 @@ def concierge_track(token):
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled else "",
                            token=token, price_q=_concierge_price_question(row, item, lang),
+                           eta=eta_text(row["eta_date"]) if row["status"] == "ordered" else "",
+                           eta_late=row["status"] == "ordered" and _eta_passed(row),
                            pay_link=row["pay_link"] if row["status"] == "quoted" and not cancelled else "",
                            am=_concierge_amounts_text(row, lang, (item["store"] if item is not None else "") or ""))
 
@@ -3008,7 +3113,7 @@ def _quote_overdue(r):
 
 # What a request is waiting on, most urgent first: (key, label). The guest is promised a quote within one working
 # day; "ordered" with no delivery after a week is worth a look at the store's tracking.
-CONCIERGE_FLAG_ORDER = ("price", "owed", "order", "quote", "chase", "track")
+CONCIERGE_FLAG_ORDER = ("reply", "price", "owed", "order", "quote", "late", "chase", "track")
 CONCIERGE_QUOTE_DAYS = 1
 CONCIERGE_TRACK_DAYS = 7
 
@@ -3019,6 +3124,12 @@ def concierge_flag(r):
     st = r["status"]
     if st in CONCIERGE_CLOSED:
         return None
+    try:
+        unread = r["guest_msg_unread"]
+    except (KeyError, IndexError):
+        unread = 0
+    if unread:
+        return ("reply", "the guest wrote: answer them")
     if st in ("new", "quoted", "paid") and r["price_now"] and r["price_now"] != r["item_price_nis"]:
         return ("price", "price changed: tell the guest")
     try:
@@ -3035,7 +3146,13 @@ def concierge_flag(r):
         return ("quote", "send the quote")
     if st == "quoted" and (r["stage_days"] or 0) >= 3:
         return ("chase", "no payment yet: follow up?")
-    if st == "ordered" and (r["stage_days"] or 0) >= CONCIERGE_TRACK_DAYS:
+    if st == "ordered" and _eta_passed(r):
+        return ("late", "due %s and not delivered: chase the store" % eta_text(r["eta_date"]))
+    try:
+        has_eta = bool(r["eta_date"])
+    except (KeyError, IndexError):
+        has_eta = False
+    if st == "ordered" and not has_eta and (r["stage_days"] or 0) >= CONCIERGE_TRACK_DAYS:
         return ("track", "ordered a week ago: check delivery")
     return None
 
@@ -3132,11 +3249,27 @@ def admin_concierge_detail(req_id):
                            total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
                            money=concierge_money_view(row), currencies=CONCIERGE_CURRENCIES,
                            ppm_link=concierge_paypalme_link(row), wa_ok=len(wa_number(row["guest_phone"])) >= 8,
+                           guest_msg=db.execute("SELECT * FROM concierge_log WHERE request_id=? AND kind='guest:message'"
+                                                " ORDER BY id DESC LIMIT 1", (req_id,)).fetchone(),
+                           eta=eta_text(row["eta_date"]), eta_late=row["status"] == "ordered" and _eta_passed(row),
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
                            sent={r["kind"]: r["created_at"] for r in db.execute(
                                "SELECT kind, MAX(created_at) AS created_at FROM concierge_log WHERE request_id=?"
                                " AND kind LIKE 'mail:%' GROUP BY kind", (req_id,))})
+
+
+@app.route("/admin/concierge/<int:req_id>/answered", methods=["POST"])
+@admin_required
+def admin_concierge_answered(req_id):
+    """The guest's message was answered outside the site (own email, phone): take it off the to-do list."""
+    db = get_db()
+    with ob_db.write_txn(db):
+        n = db.execute("UPDATE concierge_requests SET guest_msg_unread=0 WHERE id=? AND guest_msg_unread=1",
+                       (req_id,)).rowcount
+        if n:
+            _concierge_log(db, req_id, "answered", "Guest's message marked as answered")
+    return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
 
 def _concierge_log(db, req_id, kind, text):
@@ -3155,6 +3288,7 @@ def _concierge_send(db, row, subject, body, kind, note, button=None):
               html=mail_html(lang, body, button=buttons if len(buttons) > 1 else buttons[0],
                              item=_concierge_item_row(db, row)))
     _concierge_log(db, row["id"], "mail:" + kind, note)
+    db.execute("UPDATE concierge_requests SET guest_msg_unread=0 WHERE id=?", (row["id"],))
 
 
 @app.route("/admin/concierge/<int:req_id>/send-quote", methods=["POST"])
@@ -3224,6 +3358,7 @@ def admin_concierge_whatsapp(req_id, key):
         subject, body, title = upd["subject"], upd["body"], upd["title"]
     with ob_db.write_txn(db):
         _concierge_log(db, req_id, "wa:" + key, "WhatsApp opened: %s" % title)
+        db.execute("UPDATE concierge_requests SET guest_msg_unread=0 WHERE id=?", (req_id,))
     return redirect("https://wa.me/%s?text=%s" % (number, quote(concierge_wa_text(row, subject, body), safe="")))
 
 
@@ -3327,6 +3462,8 @@ def _concierge_updates(row, item, now_price):
                         body=tf("conc_upd_remind_body", lang, **k)))
     if row["status"] == "ordered":
         ref = tf("conc_upd_ordered_ref", lang, ref=row["store_order_ref"]) if row["store_order_ref"] else ""
+        if eta_text(row["eta_date"]):
+            ref += tf("conc_upd_ordered_eta", lang, date=eta_text(row["eta_date"]))
         out.append(dict(key="ordered", title="It's ordered", subject=tf("conc_upd_ordered_subj", lang, **kw),
                         body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
     if row["status"] == "delivered":
@@ -3374,9 +3511,11 @@ def admin_concierge_ordered(req_id):
         if row["status"] in CONCIERGE_CLOSED:
             flash("This request is already %s." % row["status"], "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id))
-        db.execute("UPDATE concierge_requests SET store_order_ref=?, status='ordered', updated_at=datetime('now')"
-                   " WHERE id=?", (ref, req_id))
-        _concierge_log(db, req_id, "status:ordered", "Ordered at the store (order %s)" % ref)
+        eta = parse_eta(request.form.get("eta_date"))
+        db.execute("UPDATE concierge_requests SET store_order_ref=?, eta_date=?, status='ordered',"
+                   " updated_at=datetime('now') WHERE id=?", (ref, eta, req_id))
+        _concierge_log(db, req_id, "status:ordered", "Ordered at the store (order %s%s)" % (
+            ref, ", expected by " + eta_text(eta) if eta else ""))
         _concierge_claim_ordered(db, req_id)
     flash("Marked as ordered (store order %s)." % ref, "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
@@ -3415,9 +3554,11 @@ def admin_concierge_save(req_id):
     db = get_db()
     with ob_db.write_txn(db):
         n = db.execute(
-            "UPDATE concierge_requests SET admin_note=?, store_order_ref=?, updated_at=datetime('now') WHERE id=?",
+            "UPDATE concierge_requests SET admin_note=?, store_order_ref=?, eta_date=?, updated_at=datetime('now')"
+            " WHERE id=?",
             ((request.form.get("admin_note") or "").strip()[:2000],
-             (request.form.get("store_order_ref") or "").strip()[:200], req_id)).rowcount
+             (request.form.get("store_order_ref") or "").strip()[:200], parse_eta(request.form.get("eta_date")),
+             req_id)).rowcount
     if not n:
         abort(404)
     flash("Saved.", "ok")

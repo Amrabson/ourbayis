@@ -30,6 +30,11 @@
 - Round 8: guests who lost our emails can get their tracking links at /concierge/find; the guest's gift note reaches
   the couple in the "on its way" email; a 1-5 rating + comment after delivery (migration 52), with the average and
   quotable comments (only with the guest's permission) on the request list. +5 tests.
+- Round 9 (2026-12-18): the guest's tracking page can cancel a request nothing was paid for (new/quoted; frees a
+  registry reservation, operator emailed) and has a "Write to us" box (emailed to the operator with the guest as
+  reply-to; "the guest wrote: answer them" heads the to-do list until any email/WhatsApp to them or "Mark as answered").
+  Ordering takes an optional expected delivery date (migration 53): shown to the guest ("Expected by 24.12.2026"), in
+  the "it's ordered" email, and flagged "late" once it passes (replaces the one-week "check delivery" nag). +9 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);
