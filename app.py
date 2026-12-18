@@ -2758,7 +2758,7 @@ def concierge_track_message(token):
         if row["status"] == "cancelled":
             abort(404)
         db.execute("UPDATE concierge_requests SET guest_msg_unread=1 WHERE id=?", (req_id,))
-        _concierge_log(db, req_id, "guest:message", "Guest wrote: " + " ".join(text.split()))
+        _concierge_log(db, req_id, "guest:message", "Guest wrote: " + text)
     to = CONCIERGE_TO or NOTIFY_EMAIL
     if to:
         send_mail(to, "Concierge #%d: message from %s" % (req_id, row["guest_name"]),
@@ -2877,6 +2877,7 @@ def concierge_track(token):
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled else "",
                            token=token, price_q=_concierge_price_question(row, item, lang),
                            eta=eta_text(row["eta_date"]) if row["status"] == "ordered" else "",
+                           conv=concierge_conversation(db, req_id),
                            eta_late=row["status"] == "ordered" and _eta_passed(row),
                            pay_link=row["pay_link"] if row["status"] == "quoted" and not cancelled else "",
                            am=_concierge_amounts_text(row, lang, (item["store"] if item is not None else "") or ""))
@@ -3251,6 +3252,7 @@ def admin_concierge_detail(req_id):
                            ppm_link=concierge_paypalme_link(row), wa_ok=len(wa_number(row["guest_phone"])) >= 8,
                            guest_msg=db.execute("SELECT * FROM concierge_log WHERE request_id=? AND kind='guest:message'"
                                                 " ORDER BY id DESC LIMIT 1", (req_id,)).fetchone(),
+                           conv=concierge_conversation(db, req_id),
                            eta=eta_text(row["eta_date"]), eta_late=row["status"] == "ordered" and _eta_passed(row),
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
@@ -3272,9 +3274,49 @@ def admin_concierge_answered(req_id):
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
 
+# History kinds that are a conversation with the guest, and the prefix each keeps in front of the words.
+CONCIERGE_CONV_KINDS = {"guest:message": "Guest wrote: ", "mail:note": "We wrote: "}
+
+
+def concierge_conversation(db, req_id):
+    """The messages between the guest and the operator, oldest first: [{who: 'you'|'us', text, at}]."""
+    out = []
+    for r in db.execute("SELECT kind, text, created_at FROM concierge_log WHERE request_id=? AND kind IN (?, ?)"
+                        " ORDER BY id", (req_id,) + tuple(CONCIERGE_CONV_KINDS)):
+        prefix = CONCIERGE_CONV_KINDS[r["kind"]]
+        text = r["text"][len(prefix):] if r["text"].startswith(prefix) else r["text"]
+        out.append(dict(who="you" if r["kind"] == "guest:message" else "us", text=text, at=r["created_at"][:16]))
+    return out
+
+
+@app.route("/admin/concierge/<int:req_id>/note", methods=["POST"])
+@admin_required
+def admin_concierge_note(req_id):
+    """A free-written email to the guest (an answer to their message, a delay, a question). It goes through the
+    outbox with the tracking link, replies come back to the operator, and it appears on the guest's tracking page."""
+    text = (request.form.get("text") or "").strip()[:1000]
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#write")
+    if not text:
+        flash("Write the message first.", "err")
+        return back
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+        item = _concierge_item_row(db, row)
+        name = (pick(item, "name", lang) if item is not None else "") or "#%d" % req_id
+        _concierge_send(db, row, tf("conc_note_subj", lang, item=name),
+                        tf("conc_note_body", lang, name=row["guest_name"], text=text), "note", "We wrote: " + text)
+    flash("Sent to %s." % row["guest_email"], "ok")
+    return back
+
+
 def _concierge_log(db, req_id, kind, text):
     """One line of a request's history (concierge_log, m48). Never the guest's address."""
-    db.execute("INSERT INTO concierge_log (request_id, kind, text) VALUES (?,?,?)", (req_id, kind, text[:500]))
+    limit = 1100 if kind in CONCIERGE_CONV_KINDS else 500  # messages keep their whole text
+    db.execute("INSERT INTO concierge_log (request_id, kind, text) VALUES (?,?,?)", (req_id, kind, text[:limit]))
 
 
 def _concierge_send(db, row, subject, body, kind, note, button=None):

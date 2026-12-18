@@ -3674,3 +3674,9 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .track-cancel-btn { color: var(--ink-soft); text-decoration: underline; }
 .track-eta { font-weight: 600; }
 .conc-guest-msg blockquote { margin: 6px 0 10px; }
+.conc-conv { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 8px; }
+.conc-conv li { max-width: 88%; padding: 8px 12px; border-radius: 12px; background: var(--paper-deep); }
+.conc-conv li.conc-conv-us { justify-self: end; background: var(--navy-soft); }
+.conc-conv-meta { margin: 0 0 2px; font-size: .8rem; color: var(--ink-soft); }
+.conc-conv-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.conc-write { margin: 22px 0; }

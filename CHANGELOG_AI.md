@@ -35,6 +35,9 @@
   reply-to; "the guest wrote: answer them" heads the to-do list until any email/WhatsApp to them or "Mark as answered").
   Ordering takes an optional expected delivery date (migration 53): shown to the guest ("Expected by 24.12.2026"), in
   the "it's ordered" email, and flagged "late" once it passes (replaces the one-week "check delivery" nag). +9 tests.
+- Round 10 (2026-12-18): "Write to the guest" box on the admin request page (emails them in their language with the
+  tracking link, replies to you, clears "the guest wrote"); the guest's tracking page and the admin page show the
+  conversation (guest's messages and yours, line breaks kept). +2 tests.
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

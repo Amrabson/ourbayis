@@ -454,6 +454,11 @@ does `POST /admin/concierge/<id>/answered`. **Expected delivery** `eta_date` (YY
 year of today; shown as `eta_text` dd.mm.yyyy) from the ordered form or the save form: tracking page "Expected by",
 `conc_upd_ordered_eta` in the ordered email, flag `late` once past (Israel date, `_eta_passed`); with a date set the
 7-day `track` flag is skipped.
+Round 10 (2026-12-18): `POST /admin/concierge/<id>/note` (text <= 1000) sends `conc_note_subj/body` (greeting with the
+guest's full name) through `_concierge_send` (tracking link, reply_to operator, clears `guest_msg_unread`) and logs
+`mail:note` "We wrote: <text>". `concierge_conversation(db, id)` = the `CONCIERGE_CONV_KINDS` log rows (guest:message,
+mail:note) oldest first as {who you/us, text, at}; shown on the tracking page inside "Write to us" and in the admin
+"Write to the guest" section (#write). `_concierge_log` keeps 1100 chars for those kinds (500 otherwise).
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

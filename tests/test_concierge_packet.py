@@ -1026,3 +1026,49 @@ def test_track_page_hebrew_round9(client, app_module):
     c.get("/?lang=he")
     page = c.get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
     assert "כתבו לנו" in page and "ביטול הבקשה" in page
+
+
+# ------------------------------------------------------------------ round 10: write to the guest, conversation
+def test_operator_writes_to_guest_and_conversation_shows(client, app_module):
+    _catalog()
+    _post(client, "test-kettle", guest_name="Miriam Katz", guest_email="miriam@example.com")
+    c, link, page = _track(app_module)
+    c.post(link + "/message", data=dict(csrf_token=get_csrf(page), message="Can it come after 4pm?\nThanks"))
+    admin = _admin(app_module)
+    detail = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert 'id="write"' in detail and "Answer here" in detail
+    tok = get_csrf(detail)
+    admin.post("/admin/concierge/1/note", data=dict(csrf_token=tok, text="   "))
+    assert _rows()[0]["guest_msg_unread"] == 1  # an empty note sends nothing
+    admin.post("/admin/concierge/1/note", data=dict(csrf_token=tok, text="Yes, I've asked the store for after 4pm."))
+    assert _rows()[0]["guest_msg_unread"] == 0
+    mail = _outbox()[-1]
+    assert mail["to_addr"] == "miriam@example.com" and mail["subject"].startswith("About your gift order")
+    assert mail["body"].startswith("Hi Miriam Katz,") and "after 4pm." in mail["body"]
+    assert "/o/" + app_module.concierge_track_token(1) in mail["body"]
+    page = c.get(link).get_data(as_text=True)
+    assert "Can it come after 4pm?\nThanks" in page  # line breaks kept
+    assert page.index("Can it come after 4pm?") < page.index("asked the store for after 4pm")
+    assert "conc-conv-us" in page and "conc-conv-you" in page
+    detail = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "We wrote: Yes" in detail  # history
+
+
+def test_note_in_hebrew_and_long_messages_kept(client, app_module):
+    _catalog()
+    he = client.application.test_client()
+    he.get("/?lang=he")
+    _post(he, "test-kettle", guest_name="שרה לוי")
+    long = "א" * 900
+    admin = _admin(app_module)
+    admin.post("/admin/concierge/1/note", data=dict(csrf_token=get_csrf(admin.get("/admin/concierge/1").get_data(
+        as_text=True)), text=long))
+    mail = _outbox()[-1]
+    assert mail["subject"].startswith("לגבי הזמנת המתנה שלכם") and mail["body"].startswith("שלום שרה לוי,")
+    conv = None
+    d = _db()
+    d.row_factory = __import__("sqlite3").Row
+    with app_module.app.app_context():
+        conv = app_module.concierge_conversation(d, 1)
+    d.close()
+    assert conv == [dict(who="us", text=long, at=conv[0]["at"])]

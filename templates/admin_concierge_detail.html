@@ -12,10 +12,11 @@
   <div class="packet-warn conc-guest-msg" role="region" aria-label="Message from the guest">
     <p><strong>The guest wrote</strong> ({{ guest_msg['created_at'][:16] }}):</p>
     <blockquote class="conc-fb-quote" dir="auto">{{ guest_msg['text'][13:] if guest_msg['text'].startswith('Guest wrote: ') else guest_msg['text'] }}</blockquote>
-    <p class="hint">Their email to you has the full message; replying to it answers them. Sending them any email or WhatsApp from this page also clears this.</p>
+    <p class="hint">Answering below (or any email or WhatsApp from this page) clears this. If you reply from your own email, press "Mark as answered".</p>
     <form method="post" action="{{ url_for('admin_concierge_answered', req_id=row['id']) }}" class="inline-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <a class="btn btn-primary btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ ('Your gift order #' ~ row['id'])|urlencode }}">Reply by email</a>
+      <a class="btn btn-primary btn-sm" href="#write">Answer here</a>
+      <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ ('Your gift order #' ~ row['id'])|urlencode }}">Reply from your email</a>
       <button class="btn btn-ghost btn-sm" type="submit">Mark as answered</button>
     </form>
   </div>
@@ -266,6 +267,20 @@
   <p><strong>{{ row['rating'] }}/5</strong> on {{ row['feedback_at'][:10] }}{% if row['feedback_public'] %} · <span class="packet-sent">may be quoted on the site</span>{% endif %}</p>
   {% if row['feedback'] %}<blockquote class="conc-fb-quote" dir="auto">{{ row['feedback'] }}</blockquote>{% endif %}
   {% endif %}
+  <section class="conc-write" id="write" aria-labelledby="write-h">
+  <h2 class="item-h" id="write-h">Write to the guest</h2>
+  {% if conv %}
+  <ol class="conc-conv">
+    {% for m in conv %}<li class="conc-conv-{{ m['who'] }}"><p class="conc-conv-meta">{{ 'Guest' if m['who'] == 'you' else 'You' }} · <time>{{ m['at'] }}</time></p><p class="conc-conv-text" dir="auto">{{ m['text'] }}</p></li>{% endfor %}
+  </ol>
+  {% endif %}
+  <form method="post" action="{{ url_for('admin_concierge_note', req_id=row['id']) }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Message ({{ 'Hebrew' if row['lang'] == 'he' else 'English' }} reader; "{{ 'שלום' if row['lang'] == 'he' else 'Hi' }} {{ row['guest_name'] }}," and the tracking link are added)<textarea name="text" rows="4" maxlength="1000" required dir="auto"></textarea></label>
+    <button class="btn btn-primary btn-sm" type="submit">Email it to {{ row['guest_email'] }}</button>
+  </form>
+  <p class="hint">Replies come to you. The guest also sees this conversation on their tracking page.</p>
+  </section>
   <h2 class="item-h">History</h2>
   {% if log %}
   <ol class="conc-log">
