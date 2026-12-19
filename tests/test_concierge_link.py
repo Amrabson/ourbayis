@@ -62,6 +62,10 @@ def test_link_rejects_foreign_or_bad_links_and_prices(client, app_module, monkey
     assert "Enter the price shown" in page and _rows() == []
     _link_post(c, link_price="99999")
     assert _rows() == []
+    for bad in ("inf", "1e400", "nan", "abc"):  # "inf" used to raise OverflowError (a 500)
+        r = _link_post(c, link_price=bad)
+        assert r.status_code == 200 and "Enter the price shown" in r.get_data(as_text=True)
+    assert _rows() == []
     _link_post(c, link_price="₪1,250")
     assert _rows()[0]["item_price_nis"] == 1250
 

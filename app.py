@@ -2677,7 +2677,7 @@ def concierge_link():
             store, url_ok = concierge_link_store(db, url)
             try:
                 price = int(float(form["link_price"].replace(",", "").replace("₪", "")))
-            except ValueError:
+            except (ValueError, OverflowError):  # "abc", "nan", "inf"
                 price = 0
         need = ["guest_name"] + ([] if reg else ["recipient_name", "street", "city"]) + (
             [] if ritem is not None else ["link_url", "link_name"])
