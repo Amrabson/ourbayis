@@ -140,3 +140,36 @@ def test_link_off_when_concierge_off(client, app_module, monkeypatch):
     monkeypatch.setattr(app_module, "CONCIERGE_ON", False)
     assert client.get("/concierge/link").status_code == 404
     assert "/concierge/link" not in client.get("/send").get_data(as_text=True)
+
+
+def test_link_taken_out_of_pasted_share_text_and_bare_address(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "rate_limited", lambda *a, **k: False)
+    page = client.get("/concierge/link").get_data(as_text=True)
+    assert 'name="link_url" type="text" inputmode="url"' in page  # the browser doesn't refuse share text
+    _link_post(client, link_url="Look what I found! " + LINK + "?ref=wa.")
+    _link_post(client.application.test_client(), link_url="www.shop-example.co.il/product/7")
+    _link_post(client.application.test_client(), link_url="see amazon.com/dp/1")  # still refused
+    assert sorted(r["link_url"] for r in _rows()) == [LINK + "?ref=wa", "https://www.shop-example.co.il/product/7"]
+
+
+def test_link_price_typed_with_shekel_words(app_module):
+    p = app_module.concierge_link_price
+    assert [p(x) for x in ("250", "1,250", "₪1,250.90", "250 ש״ח", '250 ש"ח', "NIS 250", "250.")] == [
+        250, 1250, 1250, 250, 250, 250, 250]
+    assert [p(x) for x in ("", "abc", "inf", "nan", "1e400", "-5", "9" * 40)] == [0] * 7
+
+
+def test_store_price_moves_a_known_stores_delivery(client, app_module):
+    _catalog(store="Baby Star", url="https://www.baby-star.co.il/p/1")
+    _link_post(client, link_url="https://www.baby-star.co.il/p/2", link_price="300")
+    assert (_rows()[0]["delivery_nis"], _rows()[0]["delivery_exact"]) == (29, 1)
+    admin = app_module.app.test_client()
+    admin_login(admin)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    r = admin.post("/admin/concierge/1/link-price", data=dict(csrf_token=tok, price="400"), follow_redirects=True)
+    assert (_rows()[0]["item_price_nis"], _rows()[0]["delivery_nis"]) == (400, 0)  # free from 349
+    assert "delivery now ₪0" in r.get_data(as_text=True)
+    # once the operator typed the delivery charge, a later price leaves it alone
+    admin.post("/admin/concierge/1/delivery", data=dict(csrf_token=tok, delivery_nis="45"))
+    admin.post("/admin/concierge/1/link-price", data=dict(csrf_token=tok, price="200"))
+    assert (_rows()[0]["item_price_nis"], _rows()[0]["delivery_nis"]) == (200, 45)

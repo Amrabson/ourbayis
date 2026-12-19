@@ -25,7 +25,7 @@
         </div>
       </div>
       {% else %}
-      <label>{{ t('conc_link_f_url') }} *<input name="link_url" type="url" required maxlength="500" placeholder="https://" dir="ltr" autocomplete="off" value="{{ form.get('link_url', '') }}"></label>
+      <label>{{ t('conc_link_f_url') }} *<input name="link_url" type="text" inputmode="url" required maxlength="1000" placeholder="https://" dir="ltr" autocomplete="off" spellcheck="false" value="{{ form.get('link_url', '') }}"></label>
       <p class="hint">{{ t('conc_link_f_url_hint') }}</p>
       <label>{{ t('conc_link_f_name') }} *<input name="link_name" required maxlength="160" dir="auto" autocomplete="off" value="{{ form.get('link_name', '') }}"></label>
       <p class="hint">{{ t('conc_link_f_name_hint') }}</p>

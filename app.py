@@ -2408,6 +2408,32 @@ def concierge_link_store(db, url):
     return "", False
 
 
+_LINK_IN_TEXT = re.compile(r"https?://[^\s<>\"']+", re.I)
+_BARE_HOST_LINK = re.compile(r"(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?", re.I)
+
+
+def concierge_link_clean(text):
+    """The product link out of what a guest pasted: a store's share text ("Look at this! https://...") gives its
+    link, and an address typed without https:// ("www.ksp.co.il/...") gets it. Anything else comes back as typed,
+    for concierge_link_store to refuse."""
+    text = (text or "").strip()
+    m = _LINK_IN_TEXT.search(text)
+    if m:
+        return m.group(0).rstrip(".,;:!?)]}\u05f4")
+    if _BARE_HOST_LINK.fullmatch(text):
+        return "https://" + text
+    return text
+
+
+def concierge_link_price(raw):
+    """Whole shekels from what a guest typed as the store's price: "250", "1,250", "₪1,250.90", "250 ש״ח",
+    "NIS 250". 0 for anything else ("abc", "inf", "1e400")."""
+    s = re.sub(r"(?i)[₪\s]|ש\s*[\"״']?\s*ח|nis|ils|shekels?", "", raw or "").replace(",", "")
+    if not re.fullmatch(r"\d{1,9}(?:\.\d*)?", s):
+        return 0
+    return int(s.split(".")[0])
+
+
 def _ritem_link_ok(db, ritem):
     """A couple's own registry item (no catalog row) we can order by its link: a price and an Israeli store."""
     try:
@@ -2663,7 +2689,7 @@ def concierge_link():
         if is_spam():
             return redirect(url_for("concierge_link"))
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
-                    street=160, apt=80, city=80, recipient_phone=40, note=600, link_url=500, link_name=160,
+                    street=160, apt=80, city=80, recipient_phone=40, note=600, link_url=1000, link_name=160,
                     link_price=12)
         form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
         cur = (request.form.get("currency") or "").upper()
@@ -2673,12 +2699,10 @@ def concierge_link():
             url, name, name_he = ritem["url"].strip(), ritem["name"], ritem["name_he"] or ""
             price, store, url_ok, image = int(ritem["price_nis"]), link_store, True, ritem["image"] or ""
         else:
+            form["link_url"] = concierge_link_clean(form["link_url"])  # over 500 is refused below
             url, name, name_he, image = form["link_url"], form["link_name"], "", ""
             store, url_ok = concierge_link_store(db, url)
-            try:
-                price = int(float(form["link_price"].replace(",", "").replace("₪", "")))
-            except (ValueError, OverflowError):  # "abc", "nan", "inf"
-                price = 0
+            price = concierge_link_price(form["link_price"])
         need = ["guest_name"] + ([] if reg else ["recipient_name", "street", "city"]) + (
             [] if ritem is not None else ["link_url", "link_name"])
         row_id = None
@@ -3455,8 +3479,9 @@ def admin_concierge_detail(req_id):
 @app.route("/admin/concierge/<int:req_id>/link-price", methods=["POST"])
 @admin_required
 def admin_concierge_link_price(req_id):
-    """A link request's price as the store really shows it (the guest typed theirs): the fee follows. Only before
-    payment; once quoted, send the quote again so the guest has the right total."""
+    """A link request's price as the store really shows it (the guest typed theirs): the fee follows, and so does a
+    known store's delivery charge unless the operator set it by hand. Only before payment; once quoted, send the
+    quote again so the guest has the right total."""
     back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
     try:
         price = int(request.form.get("price") or 0)
@@ -3473,13 +3498,25 @@ def admin_concierge_link_price(req_id):
         if not concierge_is_link(row) or row["status"] not in ("new", "quoted"):
             flash("Only a link request that isn't paid yet takes a new price here.", "err")
             return back
-        db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
-                   (price, concierge_fee(price), req_id))
-        _concierge_log(db, req_id, "price", "Store price set to ₪%s (was ₪%s)" % (
-            _concierge_money(price), _concierge_money(row["item_price_nis"])))
-    flash("Price set to ₪%s; the fee and quote below follow it.%s" % (
-        _concierge_money(price), " Send the quote again so the guest has the new total." if row["status"] == "quoted"
-        else ""), "ok")
+        # the store's delivery rule can depend on the price (free from ₪X): follow it, unless the operator has
+        # already typed the delivery charge by hand (a "delivery" line in the history)
+        by_hand = db.execute("SELECT 1 FROM concierge_log WHERE request_id=? AND kind='delivery' LIMIT 1",
+                             (req_id,)).fetchone()
+        if by_hand:
+            deliv, exact = row["delivery_nis"], row["delivery_exact"]
+        else:
+            deliv, exact = ob_delivery.delivery_quote(row["link_store"], price, None)
+        db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, delivery_nis=?, delivery_exact=?,"
+                   " updated_at=datetime('now') WHERE id=?",
+                   (price, concierge_fee(price), deliv, 1 if exact else 0, req_id))
+        moved = deliv != row["delivery_nis"]
+        _concierge_log(db, req_id, "price", "Store price set to ₪%s (was ₪%s)%s" % (
+            _concierge_money(price), _concierge_money(row["item_price_nis"]),
+            ", delivery ₪%s (was ₪%s)" % (_concierge_money(deliv), _concierge_money(row["delivery_nis"])) if moved else ""))
+    flash("Price set to ₪%s%s; the fee and quote below follow it.%s" % (
+        _concierge_money(price), (", delivery now ₪%s%s" % (_concierge_money(deliv), "" if exact else " (an estimate)")
+                                  if moved else ""),
+        " Send the quote again so the guest has the new total." if row["status"] == "quoted" else ""), "ok")
     return back
 
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-19, scheduled run (auto-improve)
+- Checked: the full suite, and the latest master change (concierge round 11, order by link) read as a reviewer:
+  CSRF on the new forms, escaping, the https/.il link rule, Hebrew strings, CRLF. No earlier scheduled runs to check
+  (first run on the `auto-improve` branch).
+- Fixed: `/concierge/link` answered a price of "inf" (or "1e400") with a server error: `int(float("inf"))` raises
+  OverflowError, which wasn't caught. Now refused like any other bad price. Test added.
+- Improved: guests can paste a store's share message as it is ("Look at this! https://...") or an address without
+  https:// ("www.ksp.co.il/..."); the link is taken out of it. Before, the browser's url field refused both and the
+  server never saw them. The price also accepts "250 ש״ח" and "NIS 250". Hint updated (EN+HE).
+- Improved: when you correct a link request's price on the admin page, a known store's delivery charge follows the new
+  price (Baby Star: ₪29, free from ₪349), unless you already typed the delivery charge yourself. The flash and the
+  history line say what the delivery became.
+- Tests: +3 in `tests/test_concierge_link.py` (11 there).
+
 ## 2026-12-16 (concierge order packet)
 - `/admin/concierge/<id>` opens with an order packet: item picture and Hebrew name, open-at-store (plain link first,
   affiliate link apart), price check, the delivery details split into the boxes Israeli checkouts use (first/last name,

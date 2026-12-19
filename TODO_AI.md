@@ -1,5 +1,10 @@
 # TODO
 
+## Scheduled runs (branch `auto-improve`)
+- [ ] Owner: review the open PR "Ongoing improvements (scheduled)" and merge it when you're happy; each run adds its
+      section to the PR description and a dated entry to CHANGELOG_AI.md. No reload or migration needed for the
+      2026-12-19 run.
+
 ## Concierge order packet (2026-12-16)
 - [ ] Owner: on the first real KSP order, check the packet's boxes match KSP's checkout (name split, street/number,
       apartment/floor, city list spelling) and add any city a guest typed that `ob_packet._CITIES` didn't know.

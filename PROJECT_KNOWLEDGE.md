@@ -470,7 +470,12 @@ now shared with `_concierge_registry`). `concierge_reg_url` returns the link rou
 returns a `ConciergeLinkItem` (dict, missing keys '') with price_nis = the request's own price, so no price-change
 question/flag ever comes from it; `concierge_is_link(row)`. Guest mail adds `conc_link_mail_note`; owner mail starts
 "FROM A LINK". Admin: "from a link" badge, `POST /admin/concierge/<id>/link-price` (new/quoted only) sets the store's
-price + fee; list/todo/digest/csv/find/search use `COALESCE(c.name, r.link_name)`. Jinja global `concierge_link_url()`.
+price + fee, and re-reads the delivery charge from `ob_delivery.delivery_quote(link_store, price)` unless the request
+has a `delivery` history line (the operator typed it by hand: kept); list/todo/digest/csv/find/search use
+`COALESCE(c.name, r.link_name)`. Jinja global `concierge_link_url()`. The link field is a text input (inputmode=url),
+so pasted share text gets through the browser: `concierge_link_clean()` takes the first http(s) link out of it or adds
+https:// to a bare address ("www.ksp.co.il/..."); `concierge_link_price()` reads "₪1,250", "250 ש״ח", "NIS 250" as whole
+shekels and anything else ("abc", "inf") as 0 (refused).
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
