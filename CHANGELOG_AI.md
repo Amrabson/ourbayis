@@ -11,7 +11,7 @@
   the request when it had none, so the packet and the guest's tracking page show it. A history line records the
   reading. Nothing changes until the operator uses the price; stores that refuse to be read (KSP) get a plain error.
   Guests' posts still never fetch anything.
-- Tests: +2 in `tests/test_concierge_link.py` (13 there). Full suite: TESTCOUNT.
+- Tests: +2 in `tests/test_concierge_link.py` (13 there). Full suite: 1129 passed, 3 skipped.
 
 ## 2026-12-19, scheduled run (auto-improve)
 - Checked: the full suite, and the latest master change (concierge round 11, order by link) read as a reviewer:
