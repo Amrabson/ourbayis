@@ -1,0 +1,138 @@
+# -*- coding: utf-8 -*-
+"""Round 11 (2026-12-19): "We'll order it" for any Israeli store's product, by a link the guest pastes or from a
+couple's own registry item. The site never fetches the link and never takes a payment."""
+from conftest import get_csrf, signup, create_registry
+from test_concierge import _catalog, _db, _rows, _mails
+from test_p1 import admin_login
+
+LINK = "https://www.shop-example.co.il/product/123"
+
+
+def _link_post(client, query="", **over):
+    tok = get_csrf(client.get("/concierge/link" + query).get_data(as_text=True))
+    data = dict(csrf_token=tok, guest_name="Dan Cohen", guest_email="dan@example.com", guest_phone="+1 555",
+                guest_country="USA", currency="USD", recipient_name="The Levi family", street="Herzl 12",
+                city="Beit Shemesh", apt="2", recipient_phone="050-1", note="Mazel tov", consent="1", occasion="any",
+                link_url=LINK, link_name="Blue linen tablecloth, 160x220", link_price="250")
+    data.update(over)
+    return client.post("/concierge/link" + query, data=data)
+
+
+def _own_item_registry(client, url=LINK, price=300, image="https://www.shop-example.co.il/i.jpg"):
+    signup(client, email="couple@example.com")
+    create_registry(client, couple="Dina & Yossi")
+    db = _db()
+    reg = db.execute("SELECT id, slug FROM registries").fetchone()
+    db.execute("UPDATE registries SET visibility='public'")
+    db.execute("INSERT INTO registry_items (registry_id, catalog_id, name, name_he, category, price_nis, url, store,"
+               " image) VALUES (?,NULL,?,?,?,?,?,?,?)",
+               (reg["id"], "Linen tablecloth", "מפת פשתן", "home", price, url, "Shop Example", image))
+    db.commit()
+    rid = db.execute("SELECT id FROM registry_items ORDER BY id DESC").fetchone()[0]
+    db.close()
+    return reg["slug"], rid
+
+
+def test_link_page_and_request(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "NOTIFY_EMAIL", "owner@example.com")
+    page = client.get("/concierge/link").get_data(as_text=True)
+    assert "Link to the product" in page and "8% of the item" in page
+    r = _link_post(client)
+    assert r.status_code == 302 and r.headers["Location"].endswith("/concierge/thanks")
+    row = _rows()[0]
+    assert row["catalog_id"] is None and row["link_url"] == LINK
+    assert (row["link_name"], row["link_store"]) == ("Blue linen tablecloth, 160x220", "shop-example.co.il")
+    assert (row["item_price_nis"], row["fee_nis"]) == (250, app_module.concierge_fee(250))
+    assert row["delivery_exact"] == 0  # unknown store: an estimate the operator corrects
+    mails = {m["to_addr"]: m for m in _mails()}
+    guest, owner = mails["dan@example.com"], mails["owner@example.com"]
+    assert guest["to_addr"] == "dan@example.com" and "check the price and the store's delivery charge" in guest["body"]
+    assert "FROM A LINK" in owner["body"] and LINK in owner["body"]
+    thanks = client.get("/concierge/thanks").get_data(as_text=True)
+    assert "Blue linen tablecloth" in thanks and "/catalog/item-0" not in thanks
+
+
+def test_link_rejects_foreign_or_bad_links_and_prices(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "rate_limited", lambda *a, **k: False)  # many posts from one test address
+    for url in ("https://www.amazon.com/dp/1", "http://shop.co.il/p/1", "javascript:alert(1)", "https://co.il/x"):
+        _link_post(client.application.test_client(), link_url=url)
+    assert _rows() == []
+    c = client.application.test_client()
+    page = _link_post(c, link_price="0").get_data(as_text=True)
+    assert "Enter the price shown" in page and _rows() == []
+    _link_post(c, link_price="99999")
+    assert _rows() == []
+    _link_post(c, link_price="₪1,250")
+    assert _rows()[0]["item_price_nis"] == 1250
+
+
+def test_known_catalog_store_host_uses_its_delivery_rule(client, app_module):
+    _catalog(store="KSP", url="https://ksp.co.il/web/item/1")
+    _link_post(client, link_url="https://ksp.co.il/web/item/999", link_price="500")
+    row = _rows()[0]
+    assert row["link_store"] == "KSP" and (row["delivery_nis"], row["delivery_exact"]) == (35, 1)
+
+
+def test_couple_own_item_gets_order_link_and_reserves(client, app_module):
+    slug, rid = _own_item_registry(client)
+    guest = client.application.test_client()
+    page = guest.get("/r/" + slug).get_data(as_text=True)
+    assert f"/concierge/link?reg={slug}&amp;ri={rid}" in page
+    form = guest.get(f"/concierge/link?reg={slug}&ri={rid}").get_data(as_text=True)
+    assert "Linen tablecloth" in form and 'name="link_url"' not in form and "recipient_name" not in form
+    # posted link fields are ignored: the registry's own item is ordered
+    _link_post(guest, query=f"?reg={slug}&ri={rid}", reg=slug, ri=str(rid), link_url="https://evil.co.il/x",
+               link_price="1", street="", city="", recipient_name="")
+    row = _rows()[0]
+    assert (row["link_url"], row["item_price_nis"], row["link_name_he"]) == (LINK, 300, "מפת פשתן")
+    assert row["registry_id"] and row["claim_id"] and row["link_image"].startswith("https://")
+
+
+def test_no_order_link_for_foreign_store_items(client, app_module):
+    slug, rid = _own_item_registry(client, url="https://www.amazon.com/dp/B0")
+    page = client.application.test_client().get(f"/concierge/link?reg={slug}&ri={rid}").get_data(as_text=True)
+    assert 'name="link_url"' in page  # falls back to the plain paste-a-link form
+
+
+def test_admin_sees_link_request_and_sets_price(client, app_module):
+    _link_post(client)
+    admin = app_module.app.test_client()
+    admin_login(admin)
+    detail = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "from a link" in detail and "Not from the catalog" in detail and f'href="{LINK}"' in detail
+    assert "Blue linen tablecloth" in detail
+    lst = admin.get("/admin/concierge").get_data(as_text=True)
+    assert "Blue linen tablecloth" in lst and ">link<" in lst
+    assert "Blue linen" in admin.get("/admin/concierge?q=linen").get_data(as_text=True)
+    tok = get_csrf(detail)
+    admin.post("/admin/concierge/1/link-price", data=dict(csrf_token=tok, price="279"))
+    row = _rows()[0]
+    assert (row["item_price_nis"], row["fee_nis"]) == (279, app_module.concierge_fee(279))
+    # no "price changed" question: the request's own price is the product's price
+    page = client.application.test_client().get("/o/" + app_module.concierge_track_token(1)).get_data(as_text=True)
+    assert "Shall we go ahead?" not in page and "Blue linen tablecloth" in page
+    # the whole flow still works: quote, paid, ordered
+    admin.post("/admin/concierge/1/send-quote", data=dict(csrf_token=tok, pay_link="https://paypal.me/x/100"))
+    assert "Blue linen tablecloth" in _mails()[-1]["subject"] + _mails()[-1]["body"]
+    admin.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="paid"))
+    assert admin.post("/admin/concierge/1/link-price", data=dict(csrf_token=tok, price="300")).status_code == 302
+    assert _rows()[0]["item_price_nis"] == 279  # not after payment
+    admin.post("/admin/concierge/1/ordered", data=dict(csrf_token=tok, store_order_ref="SE-1"))
+    assert _rows()[0]["status"] == "ordered"
+    assert "shop-example.co.il" in admin.get("/admin/concierge.csv").get_data(as_text=True)
+
+
+def test_link_entry_points_and_hebrew(client, app_module):
+    _catalog()
+    assert "/concierge/link" in client.get("/concierge/test-kettle").get_data(as_text=True)
+    assert "/concierge/link" in client.get("/send").get_data(as_text=True)
+    he = client.application.test_client()
+    he.get("/?lang=he")
+    page = he.get("/concierge/link").get_data(as_text=True)
+    assert "קישור למוצר" in page and "נזמין אותה בשבילכם" in page
+
+
+def test_link_off_when_concierge_off(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "CONCIERGE_ON", False)
+    assert client.get("/concierge/link").status_code == 404
+    assert "/concierge/link" not in client.get("/send").get_data(as_text=True)

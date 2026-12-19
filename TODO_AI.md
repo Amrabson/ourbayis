@@ -6,7 +6,9 @@
 - [ ] Owner: before using the "with your affiliate tag" button for your own orders, check the program's terms allow it.
 - [ ] Optional: set `OB_CONCIERGE_PAYPALME=<your PayPal.me name>` in instance/ob.env so quotes come with a ready
       payment link for the right amount.
-- [ ] After deploy, Reload (migrations 48-53 for the concierge are applied on start); the existing `daily` task now
+- [ ] Owner: link requests (`/concierge/link`, round 11) come from stores you haven't priced: open the link, check
+      the exact product and the delivery charge, set the real price on the request page, then quote.
+- [ ] After deploy, Reload (migrations 48-54 for the concierge are applied on start); the existing `daily` task now
       also emails you the concierge to-do list each morning (needs OB_BASE_URL). Keep
       OB_SECRET_KEY unchanged: guests' tracking links are signed with it. Set `OB_CONCIERGE_TO` or
       `OB_NOTIFY_EMAIL` so guests' replies to quotes reach you.

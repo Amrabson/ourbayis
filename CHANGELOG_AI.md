@@ -38,6 +38,12 @@
 - Round 10 (2026-12-18): "Write to the guest" box on the admin request page (emails them in their language with the
   tracking link, replies to you, clears "the guest wrote"); the guest's tracking page and the admin page show the
   conversation (guest's messages and yours, line breaks kept). +2 tests.
+- Round 11 (2026-12-19): **any Israeli store** — `/concierge/link`: a guest pastes a product link (.il site, or a store
+  the catalog already uses), its name and the price they saw, and gets the same concierge flow (quote, tracking,
+  messages, packet). A couple's own registry items from an Israeli store (not in the catalog) now show "Ordering from
+  abroad? Have us order it" too: link, name and price come from the registry and the gift is reserved. The admin page
+  marks these "from a link" and asks you to check the product and set the store's real price before quoting.
+  Links from /send and from every catalog concierge form. Migration 54. New `tests/test_concierge_link.py` (8 tests).
 
 ## 2026-12-14, round 2 (more delivery charges, read in the browser)
 - `ob_delivery.RULES`: Judaica Gifts ₪59; Baby Star ₪29, free from ₪349 (its shipping page; a banner says 199);

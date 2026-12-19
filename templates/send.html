@@ -36,6 +36,7 @@
   <p class="empty-note">{{ t('send_empty') }}</p>
   {% endif %}
   <p class="send-more"><a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('send_see_catalog') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+  {% if concierge_link_url() %}<p class="send-more"><a class="link-arrow" href="{{ concierge_link_url() }}">{{ t('conc_link_cta') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
   <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
 </div>
 {% include "_request.html" %}

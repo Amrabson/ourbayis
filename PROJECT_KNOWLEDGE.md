@@ -459,6 +459,18 @@ guest's full name) through `_concierge_send` (tracking link, reply_to operator, 
 `mail:note` "We wrote: <text>". `concierge_conversation(db, id)` = the `CONCIERGE_CONV_KINDS` log rows (guest:message,
 mail:note) oldest first as {who you/us, text, at}; shown on the tracking page inside "Write to us" and in the admin
 "Write to the guest" section (#write). `_concierge_log` keeps 1100 chars for those kinds (500 otherwise).
+Round 11 (2026-12-19, m54 `link_url/link_name/link_name_he/link_store/link_image`): **link requests** have
+`catalog_id` NULL. `concierge_link_store(db, url)` -> (store, ok): https only, ok for a host the catalog already uses
+(its catalog store name, so `ob_delivery` rules apply: KSP ₪35) or any `*.il` domain (store = the domain, delivery an
+estimate); the site never fetches the link (no SSRF). `GET/POST /concierge/link` (`concierge_link`,
+template `concierge_link.html` + shared `_concierge_fields.html`): guest types url/name/price (1..
+`CONCIERGE_LINK_MAX_NIS`=20000), or with `reg=&ri=` a couple's own registry item (no catalog_id, `_ritem_link_ok`) whose
+url/name/name_he/price/image are taken from the registry and reserved like the catalog flow (`_concierge_reg_lookup`,
+now shared with `_concierge_registry`). `concierge_reg_url` returns the link route for such items. `_concierge_item_row`
+returns a `ConciergeLinkItem` (dict, missing keys '') with price_nis = the request's own price, so no price-change
+question/flag ever comes from it; `concierge_is_link(row)`. Guest mail adds `conc_link_mail_note`; owner mail starts
+"FROM A LINK". Admin: "from a link" badge, `POST /admin/concierge/<id>/link-price` (new/quoted only) sets the store's
+price + fee; list/todo/digest/csv/find/search use `COALESCE(c.name, r.link_name)`. Jinja global `concierge_link_url()`.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

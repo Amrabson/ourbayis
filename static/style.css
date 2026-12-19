@@ -3680,3 +3680,10 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .conc-conv-meta { margin: 0 0 2px; font-size: .8rem; color: var(--ink-soft); }
 .conc-conv-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .conc-write { margin: 22px 0; }
+.conc-link-lede { max-width: 62ch; font-size: 1.05rem; }
+.conc-link-form { max-width: 640px; }
+.conc-link-how { margin: 0 0 10px; padding-inline-start: 1.2em; }
+.conc-link-how li { margin: 4px 0; }
+.conc-link-fixed { margin-bottom: 8px; }
+.conc-link-check .inline-form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.conc-link-check .inline-form label { display: grid; gap: 4px; }

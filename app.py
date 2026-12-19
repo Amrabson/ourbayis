@@ -2324,11 +2324,15 @@ def concierge_reg_url(reg, ritem):
     address and the gift is reserved). Only for catalog items with a store link: never custom links, cash funds
     or chip-in gifts. Jinja global."""
     try:
-        if not CONCIERGE_ON or not ritem["catalog_id"] or ritem["chip_in"] or not (ritem["url"] or "").strip():
+        if not CONCIERGE_ON or ritem["chip_in"] or not (ritem["url"] or "").strip():
             return ""
-        cat = get_db().execute("SELECT * FROM catalog_items WHERE id=?", (ritem["catalog_id"],)).fetchone()
+        db = get_db()
+        cat = (db.execute("SELECT * FROM catalog_items WHERE id=?", (ritem["catalog_id"],)).fetchone()
+               if ritem["catalog_id"] else None)
     except (KeyError, IndexError, TypeError):
         return ""
+    if cat is None and _ritem_link_ok(db, ritem):  # the couple's own item from any Israeli store
+        return url_for("concierge_link", reg=reg["slug"], ri=ritem["id"])
     if not concierge_ok(cat):
         return ""
     return url_for("concierge_form", slug=catalog_slug(cat), reg=reg["slug"], ri=ritem["id"])
@@ -2337,6 +2341,15 @@ def concierge_reg_url(reg, ritem):
 def _concierge_registry(db, item, src):
     """(registry, registry item) named by reg=/ri= when they really are this catalog item on a registry that can
     still take a reservation; otherwise (None, None) and the form simply asks for an address."""
+    reg, ritem = _concierge_reg_lookup(db, src)
+    if ritem is None or ritem["catalog_id"] != item["id"]:
+        return None, None
+    return reg, ritem
+
+
+def _concierge_reg_lookup(db, src):
+    """(registry, registry item) named by reg=/ri=: a store gift (not chip-in, has a link) on a registry that can
+    still take a reservation, else (None, None)."""
     slug = (src.get("reg") or "").strip()[:80]
     try:
         ri = int(src.get("ri") or 0)
@@ -2348,9 +2361,65 @@ def _concierge_registry(db, item, src):
     if not reg or reg["visibility"] == "draft" or reg["closed_at"]:
         return None, None
     ritem = db.execute(
-        "SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0 AND catalog_id=?"
-        " AND COALESCE(chip_in,0)=0 AND url != ''", (ri, reg["id"], item["id"])).fetchone()
+        "SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0"
+        " AND COALESCE(chip_in,0)=0 AND url != ''", (ri, reg["id"])).fetchone()
     return (reg, ritem) if ritem else (None, None)
+
+
+# ---- any Israeli store's product (round 11, 2026-12-19)
+CONCIERGE_LINK_MAX_NIS = 20000  # a typed price above this is a typo or a gift we don't order by link
+
+
+class ConciergeLinkItem(dict):
+    """The product of a link request, shaped like a catalog row for the concierge code (missing fields read '').
+    `item_url()` gives None for it (no `category`), so nothing links to a catalog page."""
+
+    def __missing__(self, key):
+        return ""
+
+
+def _catalog_store_hosts(db):
+    """{bare host: store name} of every store the catalog links to, once per request."""
+    cached = getattr(g, "_conc_store_hosts", None)
+    if cached is None:
+        cached = {}
+        for r in db.execute("SELECT store, url FROM catalog_items WHERE url != '' AND store != ''"):
+            host = (urlsplit(r["url"]).hostname or "").lower()
+            if host:
+                cached.setdefault(host[4:] if host.startswith("www.") else host, r["store"].strip())
+        g._conc_store_hosts = cached
+    return cached
+
+
+def concierge_link_store(db, url):
+    """(store name, ok) for a product link: ok for an https page of an Israeli site (.il) or of a store the
+    catalog already uses (IKEA's .com, for one). The store name is the catalog's for a known host, so delivery
+    rules apply, else the bare domain. The site never fetches the link; the operator opens it by hand."""
+    url = (url or "").strip()
+    if not url.startswith("https://") or len(url) > 500 or not valid_http_url(url):
+        return "", False
+    host = (urlsplit(url).hostname or "").lower()
+    bare = host[4:] if host.startswith("www.") else host
+    known = _catalog_store_hosts(db)
+    if bare in known:
+        return known[bare], True
+    if bare.endswith(".il") and "." in bare[:-3]:
+        return bare, True
+    return "", False
+
+
+def _ritem_link_ok(db, ritem):
+    """A couple's own registry item (no catalog row) we can order by its link: a price and an Israeli store."""
+    try:
+        return ((ritem["price_nis"] or 0) > 0 and (ritem["price_nis"] or 0) <= CONCIERGE_LINK_MAX_NIS
+                and not ritem["chip_in"] and concierge_link_store(db, ritem["url"])[1])
+    except (KeyError, IndexError, TypeError):
+        return False
+
+
+def concierge_link_url():
+    """/concierge/link when the service is on, else "". Jinja global."""
+    return url_for("concierge_link") if CONCIERGE_ON else ""
 
 
 def _concierge_currencies():
@@ -2377,8 +2446,25 @@ def _concierge_money(n):
 
 
 def _concierge_item_row(db, row):
-    """The catalog row a stored request is about (may be None if it was deleted since)."""
-    return db.execute("SELECT * FROM catalog_items WHERE id=?", (row["catalog_id"],)).fetchone()
+    """What a stored request is about: its catalog row (None if deleted since), or for a link request a
+    ConciergeLinkItem whose price is the request's own (so no "price changed" question ever comes from it)."""
+    if row["catalog_id"]:
+        return db.execute("SELECT * FROM catalog_items WHERE id=?", (row["catalog_id"],)).fetchone()
+    try:
+        url = row["link_url"]
+    except (KeyError, IndexError):
+        url = ""
+    if not url:
+        return None
+    return ConciergeLinkItem(id=0, name=row["link_name"] or url, name_he=row["link_name_he"], store=row["link_store"],
+                             url=url, image=row["link_image"], price_nis=row["item_price_nis"], active=1, is_link=1)
+
+
+def concierge_is_link(row):
+    try:
+        return not row["catalog_id"] and bool(row["link_url"])
+    except (KeyError, IndexError):
+        return False
 
 
 def _concierge_total(row):
@@ -2440,9 +2526,11 @@ def _concierge_mails(db, row_id, item, reg):
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
     am = _concierge_amounts_text(row, lang, item["store"])
     store = (item["store"] or "").strip() or _t("the_store", lang)
+    is_link = concierge_is_link(row)
     body = tf("conc_mail_guest_body", lang, name=row["guest_name"], item=pick(item, "name", lang), store=store,
               where=_concierge_where(db, row, lang), price=am["price"], delivery=am["delivery"], fee=am["fee"],
-              total=am["total"], approx=am["approx"], extra=am["extra"],
+              total=am["total"], approx=am["approx"],
+              extra=am["extra"] + ("\n\n" + _t("conc_link_mail_note", lang) if is_link else ""),
               promise=_t("conc_promise", lang), nocard=_t("conc_nocard", lang))
     track_url = concierge_track_url(row_id)
     body += "\n\n" + tf("conc_track_line", lang, link=track_url)
@@ -2454,7 +2542,10 @@ def _concierge_mails(db, row_id, item, reg):
     where = ("Registry: %s (delivery note on the admin page)" % (reg["couple_names"] or reg["slug"]) if reg else
              "Deliver to: %s, %s %s, %s, phone %s" % (row["recipient_name"], row["street"], row["apt"], row["city"],
                                                        row["recipient_phone"] or "-"))
-    text = (f"Item: {item['name']} ({item['store'] or 'store'}), {ext_url('catalog_item', slug=catalog_slug(item))}\n"
+    page = row["link_url"] if is_link else ext_url("catalog_item", slug=catalog_slug(item))
+    text = ((f"FROM A LINK (not in the catalog): check the price, the exact product and the delivery charge at the"
+             f" store before you quote.\n" if is_link else "") +
+            f"Item: {item['name']} ({item['store'] or 'store'}), {page}\n"
             f"Item price ₪{en['price']} + delivery {en['delivery']} + fee ₪{en['fee']} = ₪{en['total']}{en['approx']}"
             f"{en['extra']}\n"
             f"Guest: {row['guest_name']} <{row['guest_email']}>, phone {row['guest_phone'] or '-'},"
@@ -2546,6 +2637,102 @@ def concierge_form(slug):
                            foreign=ob_delivery.is_foreign(item["store"]), currencies=currencies, cur0=cur0, ests=ests,
                            form=form, note0=note0, meta_desc=tf("conc_meta", lang, name=pick(item, "name", lang),
                                                                   store=(item["store"] or "").strip() or _t("the_store", lang))[:200])
+
+
+@app.route("/concierge/link", methods=["GET", "POST"])
+def concierge_link():
+    """Order a product from any Israeli online store: the guest pastes its link, name and price, or comes from a
+    couple's own registry item (reg=/ri=), whose link, name and price are taken from the registry, never the form.
+    The site never fetches the link and takes no payment; the operator checks the store and quotes by email."""
+    if not CONCIERGE_ON:
+        abort(404)
+    db = get_db()
+    lang = current_lang()
+    posting = request.method == "POST"
+    src = request.form if posting else request.args
+    reg, ritem = _concierge_reg_lookup(db, src)
+    if ritem is not None and (ritem["catalog_id"] or not _ritem_link_ok(db, ritem)):
+        reg, ritem = None, None
+    occ = _send_occ(src.get("occasion") if posting else src.get("for"))
+    currencies = _concierge_currencies()
+    link_store = concierge_link_store(db, ritem["url"])[0] if ritem is not None else ""
+    form = {}
+    if posting:
+        if rate_limited("concierge", limit=5, per=600):
+            abort(429)
+        if is_spam():
+            return redirect(url_for("concierge_link"))
+        caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
+                    street=160, apt=80, city=80, recipient_phone=40, note=600, link_url=500, link_name=160,
+                    link_price=12)
+        form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
+        cur = (request.form.get("currency") or "").upper()
+        form["currency"] = cur if cur in currencies else _concierge_default_currency()
+        form["consent"] = bool(request.form.get("consent"))
+        if ritem is not None:
+            url, name, name_he = ritem["url"].strip(), ritem["name"], ritem["name_he"] or ""
+            price, store, url_ok, image = int(ritem["price_nis"]), link_store, True, ritem["image"] or ""
+        else:
+            url, name, name_he, image = form["link_url"], form["link_name"], "", ""
+            store, url_ok = concierge_link_store(db, url)
+            try:
+                price = int(float(form["link_price"].replace(",", "").replace("₪", "")))
+            except ValueError:
+                price = 0
+        need = ["guest_name"] + ([] if reg else ["recipient_name", "street", "city"]) + (
+            [] if ritem is not None else ["link_url", "link_name"])
+        row_id = None
+        if not all(form[k] for k in need):
+            flash(_t("form_error", lang), "err")
+        elif not url_ok:
+            flash(_t("conc_link_err_url", lang), "err")
+        elif not 1 <= price <= CONCIERGE_LINK_MAX_NIS:
+            flash(_t("conc_link_err_price", lang), "err")
+        elif not ob_security.valid_email(form["guest_email"]):
+            flash(_t("conc_err_email", lang), "err")
+        elif not form["consent"]:
+            flash(_t("conc_err_consent", lang), "err")
+        else:
+            fee = concierge_fee(price)
+            deliv, deliv_exact = ob_delivery.delivery_quote(store, price, None)  # estimate unless a known store
+            try:
+                with ob_db.write_txn(db):
+                    claim_id = None
+                    if reg:
+                        claim_id, _tok = _reserve_store_item(db, reg["id"], ritem["id"], form["guest_name"],
+                                                             form["guest_email"], "", lang,
+                                                             days=CONCIERGE_HOLD_DAYS)
+                    ins = db.execute(
+                        "INSERT INTO concierge_requests (status, catalog_id, registry_id, claim_id, occasion,"
+                        " item_price_nis, fee_nis, delivery_nis, delivery_exact, guest_name, guest_email, guest_phone,"
+                        " guest_country, recipient_name, street, apt, city, recipient_phone, note, currency, lang,"
+                        " link_url, link_name, link_name_he, link_store, link_image)"
+                        " VALUES ('new',NULL,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (reg["id"] if reg else None, claim_id, occ, price, fee, deliv, 1 if deliv_exact else 0,
+                         form["guest_name"], form["guest_email"], form["guest_phone"], form["guest_country"],
+                         "" if reg else form["recipient_name"], "" if reg else form["street"],
+                         "" if reg else form["apt"], "" if reg else form["city"],
+                         "" if reg else form["recipient_phone"], form["note"], form["currency"], lang,
+                         url, name, name_he, store, image if image.startswith("https://") else ""))
+                    row_id = ins.lastrowid
+            except _Abort:
+                row_id = None
+        if row_id:
+            row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (row_id,)).fetchone()
+            if reg:
+                notify_owner(db, reg, "mail_reserved_item", lang, to_helpers=True, item=dict(ritem), qty=1,
+                             name=form["guest_name"], guest_message="")
+            _concierge_mails(db, row_id, _concierge_item_row(db, row), reg)
+            track("concierge_link_request")
+            session["conc_done"] = row_id
+            return redirect(url_for("concierge_thanks"))
+    else:
+        track("view:concierge_link")
+    note0 = form.get("note") if posting else (_t("send_note_" + occ, lang) if occ != "any" else "")
+    return render_template("concierge_link.html", reg=reg, ritem=ritem, occ=occ, link_store=link_store,
+                           currencies=currencies, cur0=form.get("currency") or _concierge_default_currency(),
+                           ests={c: "" for c in currencies}, form=form, note0=note0, fee_pct=CONCIERGE_FEE_PCT,
+                           fee_min=CONCIERGE_FEE_MIN, max_price=CONCIERGE_LINK_MAX_NIS)
 
 
 @app.route("/concierge/thanks")
@@ -2787,7 +2974,8 @@ def concierge_find():
             return redirect(url_for("concierge_find"))
         db = get_db()
         rows = db.execute(
-            "SELECT r.id, r.status, r.created_at, c.name, c.name_he FROM concierge_requests r"
+            "SELECT r.id, r.status, r.created_at, COALESCE(c.name, NULLIF(r.link_name, '')) AS name,"
+            " COALESCE(c.name_he, NULLIF(r.link_name_he, '')) AS name_he FROM concierge_requests r"
             " LEFT JOIN catalog_items c ON c.id=r.catalog_id WHERE lower(r.guest_email)=lower(?)"
             " ORDER BY r.id DESC LIMIT 20", (email,)).fetchall()
         if rows:
@@ -2889,7 +3077,8 @@ def concierge_track(token):
 def admin_concierge():
     db = get_db()
     status = request.args.get("status", "")
-    sql = ("SELECT r.*, c.name AS item_name, c.seed_key AS item_seed, c.price_nis AS price_now,"
+    sql = ("SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.seed_key AS item_seed,"
+           " c.price_nis AS price_now,"
            " g.slug AS reg_slug, g.couple_names AS couple,"
            " julianday('now') - julianday(r.created_at) AS age_days,"
            " julianday('now') - julianday(r.updated_at) AS stage_days"
@@ -2907,8 +3096,8 @@ def admin_concierge():
         like = "%" + q.replace("%", "").replace("_", "") + "%"
         sql += (" AND" if " WHERE " in sql else " WHERE") + (
             " (r.guest_name LIKE ? OR r.guest_email LIKE ? OR r.recipient_name LIKE ? OR r.store_order_ref LIKE ?"
-            " OR c.name LIKE ? OR g.couple_names LIKE ? OR CAST(r.id AS TEXT) = ?)")
-        args = tuple(args) + (like,) * 6 + (q.lstrip("#"),)
+            " OR c.name LIKE ? OR r.link_name LIKE ? OR g.couple_names LIKE ? OR CAST(r.id AS TEXT) = ?)")
+        args = tuple(args) + (like,) * 7 + (q.lstrip("#"),)
     rows = [dict(r, flag=concierge_flag(r)) for r in db.execute(sql + " ORDER BY r.id DESC LIMIT 300", args)]
     if todo:
         rows = [r for r in rows if r["flag"]]
@@ -3161,7 +3350,7 @@ def concierge_flag(r):
 def concierge_todo_rows(db):
     """Open requests that need something now, most urgent first, each with its `flag`."""
     rows = db.execute(
-        "SELECT r.*, c.name AS item_name, c.price_nis AS price_now,"
+        "SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.price_nis AS price_now,"
         " julianday('now') - julianday(r.created_at) AS age_days,"
         " julianday('now') - julianday(r.updated_at) AS stage_days"
         " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
@@ -3215,7 +3404,8 @@ def admin_concierge_csv():
                 "quote_currency", "item_nis", "delivery_nis", "fee_nis", "total_nis", "guest_paid", "paid_currency",
                 "store_charged_nis", "kept_nis_approx", "store_order_ref", "registry"])
     for r in get_db().execute(
-            "SELECT r.*, c.name AS item_name, c.store AS store, g.slug AS reg_slug FROM concierge_requests r"
+            "SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name,"
+            " COALESCE(c.store, NULLIF(r.link_store, '')) AS store, g.slug AS reg_slug FROM concierge_requests r"
             " LEFT JOIN catalog_items c ON c.id=r.catalog_id LEFT JOIN registries g ON g.id=r.registry_id"
             " ORDER BY r.id"):
         m = concierge_money_view(r)
@@ -3244,7 +3434,8 @@ def admin_concierge_detail(req_id):
              if row["claim_id"] else None)
     item = _concierge_item_row(db, row)
     return render_template("admin_concierge_detail.html", row=row, reg=reg, claim=claim, item=item,
-                           slug=catalog_slug(item) if item else "", statuses=CONCIERGE_STATUSES,
+                           slug=catalog_slug(item) if item and not concierge_is_link(row) else "",
+                           is_link=concierge_is_link(row), link_max=CONCIERGE_LINK_MAX_NIS, statuses=CONCIERGE_STATUSES,
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row),
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
                            total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
@@ -3259,6 +3450,37 @@ def admin_concierge_detail(req_id):
                            sent={r["kind"]: r["created_at"] for r in db.execute(
                                "SELECT kind, MAX(created_at) AS created_at FROM concierge_log WHERE request_id=?"
                                " AND kind LIKE 'mail:%' GROUP BY kind", (req_id,))})
+
+
+@app.route("/admin/concierge/<int:req_id>/link-price", methods=["POST"])
+@admin_required
+def admin_concierge_link_price(req_id):
+    """A link request's price as the store really shows it (the guest typed theirs): the fee follows. Only before
+    payment; once quoted, send the quote again so the guest has the right total."""
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+    try:
+        price = int(request.form.get("price") or 0)
+    except ValueError:
+        price = 0
+    if not 1 <= price <= CONCIERGE_LINK_MAX_NIS:
+        flash("Enter the store's price in whole shekels.", "err")
+        return back
+    db = get_db()
+    with ob_db.write_txn(db):
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        if not concierge_is_link(row) or row["status"] not in ("new", "quoted"):
+            flash("Only a link request that isn't paid yet takes a new price here.", "err")
+            return back
+        db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
+                   (price, concierge_fee(price), req_id))
+        _concierge_log(db, req_id, "price", "Store price set to ₪%s (was ₪%s)" % (
+            _concierge_money(price), _concierge_money(row["item_price_nis"])))
+    flash("Price set to ₪%s; the fee and quote below follow it.%s" % (
+        _concierge_money(price), " Send the quote again so the guest has the new total." if row["status"] == "quoted"
+        else ""), "ok")
+    return back
 
 
 @app.route("/admin/concierge/<int:req_id>/answered", methods=["POST"])
@@ -3647,7 +3869,7 @@ def delivery_info(item):
 app.jinja_env.globals["delivery_info"] = delivery_info
 
 app.jinja_env.globals.update(concierge_ok=concierge_ok, concierge_delivery=concierge_delivery, concierge_fee=concierge_fee, concierge_url=concierge_url,
-                             concierge_reg_url=concierge_reg_url)
+                             concierge_reg_url=concierge_reg_url, concierge_link_url=concierge_link_url)
 
 
 def deliver_from_line(reg):

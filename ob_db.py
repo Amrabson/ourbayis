@@ -1059,6 +1059,19 @@ def _m053_concierge_eta_messages(db):
     _add_column(db, "concierge_requests", "guest_msg_unread INTEGER NOT NULL DEFAULT 0")
 
 
+def _m054_concierge_links(db):
+    """Round 11 (2026-12-19): a concierge request can be for any Israeli store's product, not only a catalog item:
+    a link the guest pasted, or a couple's own registry item. `catalog_id` is then NULL and the product is described
+    by `link_url` (the store's page), `link_name`/`link_name_he`, `link_store` (catalog store name for a known host,
+    else the domain) and `link_image` (only from a registry item). `item_price_nis` starts as the price the guest
+    or couple typed; the operator confirms it at the store before quoting."""
+    _add_column(db, "concierge_requests", "link_url TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "link_name TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "link_name_he TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "link_store TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "link_image TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1113,6 +1126,7 @@ MIGRATIONS = [
     _m051_concierge_pay_link,
     _m052_concierge_feedback,
     _m053_concierge_eta_messages,
+    _m054_concierge_links,
 ]
 
 

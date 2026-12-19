@@ -33,6 +33,16 @@
       {% else %}<span class="packet-state packet-state-wait">Waiting for payment: order only after the guest has paid</span>{% endif %}
     </div>
 
+    {% if is_link and row['status'] in ('new', 'quoted') %}
+    <div class="packet-warn conc-link-check">
+      <p><strong>Not from the catalog:</strong> {{ 'the couple put this on their registry' if row['registry_id'] else 'the guest pasted this link' }} and the price ₪{{ '{:,}'.format(row['item_price_nis']) }} is {{ 'theirs' if row['registry_id'] else 'what the guest typed' }}. Open it, check it's the right product (size, colour) and in stock, then set the store's real price and correct the delivery charge below before you quote.</p>
+      <form method="post" action="{{ url_for('admin_concierge_link_price', req_id=row['id']) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Store's price (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ row['item_price_nis'] }}"></label>
+        <button class="btn btn-ghost btn-sm" type="submit">Use this price</button>
+      </form>
+    </div>
+    {% endif %}
     {% if pk['owed'] and not pk['closed'] %}
     <div class="packet-warn packet-owed">
       <p>The guest agreed to the store's higher price after paying: collect ₪{{ '{:,}'.format(pk['owed']) }} more before you order. Send them a payment link for the difference from your own payment account.</p>
@@ -182,7 +192,7 @@
 
   <table class="admin-table">
     <tbody>
-      <tr><th>Item</th><td>{% if item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}</td></tr>
+      <tr><th>Item</th><td>{% if is_link %}<a href="{{ item['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}) <span class="badge badge-plain">from a link</span>{% elif item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}</td></tr>
       <tr><th>Price at request</th><td>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = ₪{{ am['total'] }}</td></tr>
       <tr><th>Guest</th><td dir="auto">{{ row['guest_name'] }} &lt;{{ row['guest_email'] }}&gt;</td></tr>
       <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}</td></tr>
