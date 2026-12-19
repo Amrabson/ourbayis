@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Round 11 (2026-12-19): "We'll order it" for any Israeli store's product, by a link the guest pastes or from a
-couple's own registry item. The site never fetches the link and never takes a payment."""
+couple's own registry item. A guest's post never fetches the link (only the operator's "Read the store's page"),
+and the site never takes a payment."""
 from conftest import get_csrf, signup, create_registry
 from test_concierge import _catalog, _db, _rows, _mails
 from test_p1 import admin_login
@@ -173,3 +174,63 @@ def test_store_price_moves_a_known_stores_delivery(client, app_module):
     admin.post("/admin/concierge/1/delivery", data=dict(csrf_token=tok, delivery_nis="45"))
     admin.post("/admin/concierge/1/link-price", data=dict(csrf_token=tok, price="200"))
     assert (_rows()[0]["item_price_nis"], _rows()[0]["delivery_nis"]) == (200, 45)
+
+
+def _read_info(**over):
+    info = dict(ok=True, error=None, url=LINK, host="shop-example.co.il", name="Blue linen tablecloth 160x220",
+                price="279.90", currency="ILS", image="https://www.shop-example.co.il/img/7.jpg", brand=None,
+                site_name="Shop Example", stock="in_stock")
+    info.update(over)
+    return info
+
+
+def test_admin_reads_the_store_page_on_request(client, app_module, monkeypatch):
+    calls = []
+    monkeypatch.setattr(app_module.ob_linkinfo, "lookup", lambda url, **k: calls.append(url) or _read_info())
+    _link_post(client)
+    assert calls == []  # a guest's post never fetches the link
+    admin = app_module.app.test_client()
+    admin_login(admin)
+    page = admin.get("/admin/concierge/1").get_data(as_text=True)
+    assert "Read the store's page" in page and calls == []
+    tok = get_csrf(page)
+    page = admin.post("/admin/concierge/1/read-link", data=dict(csrf_token=tok),
+                      follow_redirects=True).get_data(as_text=True)
+    assert calls == [LINK]
+    assert "The store's page shows" in page and "Blue linen tablecloth 160x220" in page
+    assert "₪280" in page and "in stock" in page and "Not the same as the request: the guest typed ₪250" in page
+    assert 'name="price" type="number" min="1" max="' in page and 'value="280"' in page  # price form takes the read one
+    row = _rows()[0]
+    assert row["link_image"] == "https://www.shop-example.co.il/img/7.jpg"  # no picture before: keep the store's
+    assert row["item_price_nis"] == 250  # nothing changes until the operator uses the price
+    log = _db().execute("SELECT text FROM concierge_log WHERE kind='read'").fetchall()
+    assert len(log) == 1 and "₪280" in log[0][0] and "in stock" in log[0][0]
+    # the guest's tracking page and the packet now have the picture
+    assert "img/7.jpg" in admin.get("/admin/concierge/1").get_data(as_text=True)
+
+
+def test_admin_read_out_of_stock_unreadable_and_not_a_link(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module.ob_linkinfo, "lookup", lambda url, **k: _read_info(stock="out_of_stock", price=None))
+    _link_post(client)
+    admin = app_module.app.test_client()
+    admin_login(admin)
+    tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
+    page = admin.post("/admin/concierge/1/read-link", data=dict(csrf_token=tok),
+                      follow_redirects=True).get_data(as_text=True)
+    assert "out of stock" in page and "Not the same as the request" not in page  # no price read: nothing to compare
+    monkeypatch.setattr(app_module.ob_linkinfo, "lookup",
+                        lambda url, **k: dict(_read_info(ok=False, name=None), error="fetch_failed", status=403))
+    page = admin.post("/admin/concierge/1/read-link", data=dict(csrf_token=tok),
+                      follow_redirects=True).get_data(as_text=True)
+    assert "Couldn&#39;t read the store&#39;s page (the store refused)" in page and "The store's page shows" not in page
+    # a catalog request has no link of its own to read
+    _catalog()
+    c2 = app_module.app.test_client()
+    from test_concierge import _post
+    monkeypatch.setattr(app_module, "rate_limited", lambda *a, **k: False)
+    _post(c2, "test-kettle")
+    cat_id = _db().execute("SELECT MAX(id) FROM concierge_requests").fetchone()[0]
+    assert "Read the store's page" not in admin.get("/admin/concierge/%d" % cat_id).get_data(as_text=True)
+    r = admin.post("/admin/concierge/%d/read-link" % cat_id, data=dict(csrf_token=tok), follow_redirects=True)
+    assert "Only a request from a link" in r.get_data(as_text=True)
+    assert admin.post("/admin/concierge/999/read-link", data=dict(csrf_token=tok)).status_code == 404

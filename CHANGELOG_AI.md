@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-20, scheduled run (auto-improve)
+- Checked: the previous run's changes (share-text links, `concierge_link_price`, delivery following a corrected price)
+  read as a reviewer: CSRF, escaping, the 500-character link cap after cleaning, the `delivery` history check, EN+HE
+  hint, CRLF. Nothing wrong found. The Hebrew link form, thanks page and tracking page rendered with no English left.
+- Improved: "Read the store's page" on a link request's admin page (new/quoted). One press reads the product page
+  with the same SSRF-checked reader couples use for their own links, and shows what the store says next to what the
+  guest typed: name, price (flagged when it differs), in stock / out of stock. The store's-price box is prefilled
+  with the price it read, so checking a request is one press and one "Use this price". The page's picture is kept on
+  the request when it had none, so the packet and the guest's tracking page show it. A history line records the
+  reading. Nothing changes until the operator uses the price; stores that refuse to be read (KSP) get a plain error.
+  Guests' posts still never fetch anything.
+- Tests: +2 in `tests/test_concierge_link.py` (13 there). Full suite: TESTCOUNT.
+
 ## 2026-12-19, scheduled run (auto-improve)
 - Checked: the full suite, and the latest master change (concierge round 11, order by link) read as a reviewer:
   CSRF on the new forms, escaping, the https/.il link rule, Hebrew strings, CRLF. No earlier scheduled runs to check

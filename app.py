@@ -3468,6 +3468,8 @@ def admin_concierge_detail(req_id):
                            guest_msg=db.execute("SELECT * FROM concierge_log WHERE request_id=? AND kind='guest:message'"
                                                 " ORDER BY id DESC LIMIT 1", (req_id,)).fetchone(),
                            conv=concierge_conversation(db, req_id),
+                           reading=(session.get("conc_read") if (session.get("conc_read") or {}).get("id") == req_id
+                                    else None),
                            eta=eta_text(row["eta_date"]), eta_late=row["status"] == "ordered" and _eta_passed(row),
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
@@ -3517,6 +3519,43 @@ def admin_concierge_link_price(req_id):
         _concierge_money(price), (", delivery now ₪%s%s" % (_concierge_money(deliv), "" if exact else " (an estimate)")
                                   if moved else ""),
         " Send the quote again so the guest has the new total." if row["status"] == "quoted" else ""), "ok")
+    return back
+
+
+@app.route("/admin/concierge/<int:req_id>/read-link", methods=["POST"])
+@admin_required
+def admin_concierge_read_link(req_id):
+    """Read a link request's store page once, when the operator asks (a guest's post never fetches anything): the
+    name, price and stock the page shows go next to what the guest typed, so a wrong product or a changed price
+    shows up before the quote. The page's picture is kept when the request has none. Nothing else changes until
+    the operator uses the price. Many stores (KSP) refuse to be read; then open the link by hand."""
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+    db = get_db()
+    row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+    if not row:
+        abort(404)
+    if not concierge_is_link(row) or not row["link_url"]:
+        flash("Only a request from a link has a store page to read.", "err")
+        return back
+    info = ob_linkinfo.lookup(row["link_url"])
+    got = link_prefill(row["link_url"], info)
+    if got["status"] != "ok":
+        session.pop("conc_read", None)
+        flash("Couldn't read the store's page (%s). Open the link and check it yourself." % (
+            "the store refused" if info.get("status") in (403, 429) else (info.get("error") or "no product on it")),
+            "err")
+        return back
+    stock = info.get("stock") if info.get("stock") in ("in_stock", "out_of_stock") else ""
+    price = got.get("price_nis") or 0
+    with ob_db.write_txn(db):
+        if got.get("image") and not row["link_image"]:
+            db.execute("UPDATE concierge_requests SET link_image=? WHERE id=?", (got["image"], req_id))
+        _concierge_log(db, req_id, "read", "Store page read: %s%s%s" % (
+            got.get("name") or "", ", ₪%s" % _concierge_money(price) if price else ", no price on it",
+            {"in_stock": ", in stock", "out_of_stock": ", out of stock"}.get(stock, "")))
+    session["conc_read"] = {"id": req_id, "name": (got.get("name") or "")[:200], "price": price,
+                            "converted": got.get("converted_from") or "", "stock": stock}
+    flash("Read the store's page: compare it with the request below.", "ok")
     return back
 
 

@@ -3,7 +3,7 @@
 ## Scheduled runs (branch `auto-improve`)
 - [ ] Owner: review the open PR "Ongoing improvements (scheduled)" and merge it when you're happy; each run adds its
       section to the PR description and a dated entry to CHANGELOG_AI.md. No reload or migration needed for the
-      2026-12-19 run.
+      2026-12-19 and 2026-12-20 runs.
 
 ## Concierge order packet (2026-12-16)
 - [ ] Owner: on the first real KSP order, check the packet's boxes match KSP's checkout (name split, street/number,
@@ -12,7 +12,8 @@
 - [ ] Optional: set `OB_CONCIERGE_PAYPALME=<your PayPal.me name>` in instance/ob.env so quotes come with a ready
       payment link for the right amount.
 - [ ] Owner: link requests (`/concierge/link`, round 11) come from stores you haven't priced: open the link, check
-      the exact product and the delivery charge, set the real price on the request page, then quote.
+      the exact product and the delivery charge, set the real price on the request page, then quote. "Read the store's
+      page" (2026-12-20) fills in the name, price, stock and picture for stores that allow it; KSP doesn't.
 - [ ] After deploy, Reload (migrations 48-54 for the concierge are applied on start); the existing `daily` task now
       also emails you the concierge to-do list each morning (needs OB_BASE_URL). Keep
       OB_SECRET_KEY unchanged: guests' tracking links are signed with it. Set `OB_CONCIERGE_TO` or

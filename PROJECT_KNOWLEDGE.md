@@ -462,7 +462,7 @@ mail:note) oldest first as {who you/us, text, at}; shown on the tracking page in
 Round 11 (2026-12-19, m54 `link_url/link_name/link_name_he/link_store/link_image`): **link requests** have
 `catalog_id` NULL. `concierge_link_store(db, url)` -> (store, ok): https only, ok for a host the catalog already uses
 (its catalog store name, so `ob_delivery` rules apply: KSP ₪35) or any `*.il` domain (store = the domain, delivery an
-estimate); the site never fetches the link (no SSRF). `GET/POST /concierge/link` (`concierge_link`,
+estimate); a guest's post never fetches the link (no SSRF from guests). `GET/POST /concierge/link` (`concierge_link`,
 template `concierge_link.html` + shared `_concierge_fields.html`): guest types url/name/price (1..
 `CONCIERGE_LINK_MAX_NIS`=20000), or with `reg=&ri=` a couple's own registry item (no catalog_id, `_ritem_link_ok`) whose
 url/name/name_he/price/image are taken from the registry and reserved like the catalog flow (`_concierge_reg_lookup`,
@@ -476,6 +476,11 @@ has a `delivery` history line (the operator typed it by hand: kept); list/todo/d
 so pasted share text gets through the browser: `concierge_link_clean()` takes the first http(s) link out of it or adds
 https:// to a bare address ("www.ksp.co.il/..."); `concierge_link_price()` reads "₪1,250", "250 ש״ח", "NIS 250" as whole
 shekels and anything else ("abc", "inf") as 0 (refused).
+`POST /admin/concierge/<id>/read-link` (`admin_concierge_read_link`, link requests only, operator presses "Read the
+store's page"): one `ob_linkinfo.lookup` (its SSRF checks) + `link_prefill`; the name/price/stock it read go in
+`session["conc_read"]` (shown in the "Not from the catalog" box and prefilling the store's-price form, only for that
+request id), a `read` history line, and the page's picture becomes `link_image` when the request had none. Price,
+fee and delivery change only when the operator then uses the price. Unreadable pages (KSP, 403/429) flash an error.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
