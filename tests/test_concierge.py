@@ -130,7 +130,12 @@ def test_registry_dialog_link_only_for_catalog_store_items(client):
     db.execute("UPDATE registry_items SET chip_in=1")
     db.commit()
     assert "/concierge/" not in _html(guest, f"/r/{slug}")
-    db.execute("UPDATE registry_items SET chip_in=0, catalog_id=NULL")  # a custom link
+    # a couple's own item (no catalog row) from a store we know: ordered by its link (round 11)
+    db.execute("UPDATE registry_items SET chip_in=0, catalog_id=NULL")
+    db.commit()
+    assert f"/concierge/link?reg={slug}&amp;ri={rid}" in _html(guest, f"/r/{slug}")
+    # ...but not from a store abroad that the catalog doesn't use
+    db.execute("UPDATE registry_items SET url='https://www.amazon.com/dp/B0'")
     db.commit()
     assert "/concierge/" not in _html(guest, f"/r/{slug}")
 

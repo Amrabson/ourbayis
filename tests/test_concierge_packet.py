@@ -482,6 +482,7 @@ def test_couple_confirming_receipt_delivers_the_request(client, app_module):
 
 def test_operator_digest(client, app_module, monkeypatch):
     monkeypatch.setattr(app_module, "CONCIERGE_TO", "ops@example.com")
+    monkeypatch.setattr(app_module, "il_rest_day", lambda d: False)  # the digest never goes out on Shabbos/Yom Tov
     _catalog()
     with app_module.app.test_request_context("/", base_url="https://ourbayis.example"):
         import ob_db
