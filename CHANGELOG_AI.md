@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-20, scheduled run 4 (auto-improve)
+- Checked: the last run's changes as a reviewer (the `<int:>` converter top, the shorter sort labels, the phone
+  select rules). The code was right. Crawled 60 public and couple pages in both languages for duplicate ids,
+  `for`/`aria-*`/`#anchor` references to missing ids, images without alt and POST forms without a CSRF field: none.
+- Fixed from run 3: it saved templates/items.html, templates/registry.html and tests/test_p2.py with LF endings
+  (master has them CRLF), so its 2-6 changed lines showed in the PR as whole-file rewrites (about 2,300 lines) and
+  would have clashed with any edit the owner made to those files. Back to CRLF; the PR now shows only the real
+  changes. Four files on master that mixed CRLF and LF (docs/static/style.css, templates/list_check.html,
+  tests/test_chip_in.py, tests/test_transfers.py) now use one ending each. New `tests/test_line_endings.py`.
+- Fixed: number ranges in Hebrew showed reversed. An en dash between two numbers is neutral in a right-to-left
+  line: the guides' "₪150–₪600" read "₪600–₪150", the hair dryer comparison "2300W–2100" and catalog lines
+  such as "1.1–1.5 ליטר" read "1.5–1.1". Checked in Chromium: a plain hyphen keeps the order, but
+  "₪150-₪400" flips even with a hyphen, so ranges are written "₪150-400". Fixed in T_HE (3 strings), the guides
+  (3) and the catalog seed (17 model_he, 11 notes_he, 2 name_he). New `tests/test_hebrew_ranges.py`.
+- Improved: the registry's Hebrew price filter was cut on a 320px phone ("₪200 עד ₪500" needs 98px, the box has
+  97). It now reads "₪200-500" / "₪500-1,500"; measured in Chromium, every sort and price option fits whole at 320
+  and 360px in both languages.
+- Tests: +2 in `tests/test_line_endings.py`, +4 in `tests/test_hebrew_ranges.py`. Full suite: 1144 passed, 3 skipped.
+
 ## 2026-12-20, scheduled run 3 (auto-improve)
 - Checked: the last run's three changes as a reviewer (`form_price` on the item, custom-gift and catalog forms, the
   Hebrew delivery line, the hidden broken store picture in app.js). Nothing wrong found. Posted junk ("inf", 20

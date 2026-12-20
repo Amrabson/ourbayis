@@ -58,6 +58,14 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
 - `i18n.py` — `T_EN`/`T_HE` dicts, `t(key, lang)` (falls back EN → key), `CATEGORIES` (slug → icon/EN/HE), `EVENT_TYPES`,
   `format_date(iso, lang)`, and `t_count(key, n, lang)`: a string with `{n}` can have `<key>_one` (n == 1) and
   `<key>_two` (n == 2, Hebrew dual) forms per language; `tf(key, lang, n=…)` picks them automatically.
+  **Number ranges in Hebrew** (2026-12-20): write them with a plain hyphen and one ₪ ("₪200-500", "1.1-1.5 ליטר").
+  An en dash between numbers is neutral in a right-to-left line and the range shows reversed ("500–₪200"), and
+  "₪150-₪400" flips even with a hyphen. `tests/test_hebrew_ranges.py` checks T_HE, the content modules and the
+  catalog's `*_he` fields.
+- **Line endings**: app.py, i18n.py, ob_db.py, manage.py, PROJECT_KNOWLEDGE.md, CHANGELOG_AI.md, TODO_AI.md and
+  static/app.js are CRLF; templates and tests are a mix. Keep each file's own ending (an editor that converts one
+  turns a two-line change into a whole-file diff). `tests/test_line_endings.py` fails on a converted core file or
+  on any tracked text file that mixes the two.
 - `seed_catalog.json` — ~117 curated catalog items incl. quality/size variants (Israel-specific: platta, meicham, Shabbos lamp, sponja set, Shas set, sukkah…) (the file still lists 3 old setup bundles; nothing reads them any more). **Seed-sync**: on every start, items whose `name` isn't in the DB are inserted (existing rows untouched — retire seed items by marking inactive in admin, not deleting). Seed items with `"active": false` are inserted retired (retire on a live DB via `seed-sync --fields active`).
 - `templates/` — base.html has the inline SVG icon sprite (nav icons + 6 category + 27 item illustrations), nav, footer. `_cards.html` holds the shared gift-card macros. Public pages use `t()`; admin pages are English-only.
 - `static/style.css` — "wedding invitation" aesthetic: parchment `#faf6ec`, navy `#223354`, gold `#a5762a`/`#c9a24a`; hairline borders + `3px double` gold frames on highlight panels; Bellefair (display serif) + Assistant (body) from Google Fonts (both cover Hebrew). RTL via `dir=rtl` on `<html>` + CSS logical properties. Homepage hero: gold line-art Jerusalem skyline + chuppah SVG with twinkling lights (`.tw` animation). Phones (<=560px): `.gift-card` switches to a compact row (92px thumb beside the text) and filter chips scroll in one line; `.reveal` sections are only hidden under `html.js` (set by app.js).
