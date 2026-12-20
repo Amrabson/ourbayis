@@ -28,6 +28,7 @@ from pathlib import Path
 from flask import (Flask, abort, flash, g, redirect, render_template,
                    request, session, url_for)
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.routing import IntegerConverter
 from werkzeug.security import check_password_hash, generate_password_hash
 from itsdangerous import BadSignature, URLSafeSerializer
 from markupsafe import Markup, escape
@@ -97,6 +98,18 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")  # Flask's stati
 app = Flask(__name__)
 if ob_security.env_bool("OB_TRUST_PROXY"):
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+
+class _RowIdConverter(IntegerConverter):
+    """<int:...> in a URL is always a row id: one too big for SQLite ("/go/c/99999999999999999999") is a 404, not
+    an OverflowError and a server error."""
+
+    def __init__(self, map, *args, **kwargs):
+        kwargs.setdefault("max", 2 ** 63 - 1)
+        super().__init__(map, *args, **kwargs)
+
+
+app.url_map.converters["int"] = _RowIdConverter
 
 # ---------------------------------------------------------------- secret key
 _secret = os.environ.get("OB_SECRET_KEY")

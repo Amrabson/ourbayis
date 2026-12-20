@@ -59,3 +59,17 @@ def test_admin_catalog_form_refuses_junk_numbers(client, app_module):
     r = client.post("/admin/catalog/new", data=dict(base, name="Zz Negative Sort", price_nis="10", sort="-3"))
     assert r.status_code == 302
     assert _db(app_module).execute("SELECT sort FROM catalog_items WHERE name='Zz Negative Sort'").fetchone()[0] == -3
+
+
+def test_an_id_too_big_for_sqlite_in_a_url_is_a_404(client, app_module):
+    """<int:...> in a path is a row id; "/go/c/9999...9" used to reach SQLite and answer with a server error."""
+    assert client.get(f"/go/c/{HUGE}").status_code == 404
+    assert client.get(f"/go/i/{HUGE}").status_code == 404
+    signup(client)
+    create_registry(client)
+    assert client.get(f"/registry/items/{HUGE}/edit").status_code == 404
+    admin = app_module.app.test_client()
+    admin_login(admin)
+    assert admin.get(f"/admin/catalog/{HUGE}/edit").status_code == 404
+    assert admin.get(f"/admin/concierge/{HUGE}").status_code == 404
+    assert client.get("/go/c/1").status_code != 500  # ordinary ids still route
