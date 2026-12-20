@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-20, scheduled run 2 (auto-improve)
+- Checked: the full suite (1129 passed, 3 skipped) and the last run's "Read the store's page" change as a reviewer:
+  CSRF on the new form, the picture going through `clean_image_url`, the reading kept per request in the session,
+  the price box prefill held under the link maximum, admin-only English. Nothing wrong found. Every public page and
+  the couple's pages rendered in Hebrew with no stray English, and none scrolls sideways at 360px in either language.
+- Fixed: a price of "99999999999999999999999" on the item edit page answered with a server error (too big for
+  SQLite); the custom-gift form had the same hole once a name was filled in, and the admin catalog form failed on a
+  "sort" of "inf". Prices now go through `form_price()`: held to the box's own max (99999) or refused on the admin
+  form. Found by posting odd values (inf, 1e400, 20 digits, negatives) to every form on the site.
+- Fixed: the Hebrew delivery line read backwards. "משלוח מ-KSP: ₪35." shows as "משלוח מ-₪35 :KSP." in a
+  right-to-left line, because the price joins the Latin store name. Now "המשלוח מ-KSP עולה ₪35." (item pages,
+  Send a gift, the registry's gift dialog). A test keeps a price from following a Latin store name in any Hebrew string.
+- Fixed: when a store takes a product down, its picture showed as a broken-picture icon in the registry's gift
+  dialog, the starter list, the homepage rows and the tracking page (only gift cards had a fallback). app.js now
+  hides any store picture that fails to load.
+- Tests: new `tests/test_form_numbers.py` (4), `tests/test_store_pictures.py` (1), +1 in `tests/test_delivery_note.py`.
+
 ## 2026-12-20, scheduled run (auto-improve)
 - Checked: the previous run's changes (share-text links, `concierge_link_price`, delivery following a corrected price)
   read as a reviewer: CSRF, escaping, the 500-character link cap after cleaning, the `delivery` history check, EN+HE

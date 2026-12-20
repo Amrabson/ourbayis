@@ -3,7 +3,7 @@
 ## Scheduled runs (branch `auto-improve`)
 - [ ] Owner: review the open PR "Ongoing improvements (scheduled)" and merge it when you're happy; each run adds its
       section to the PR description and a dated entry to CHANGELOG_AI.md. No reload or migration needed for the
-      2026-12-19 and 2026-12-20 runs.
+      2026-12-19 and 2026-12-20 runs (both 2026-12-20 runs).
 
 ## Concierge order packet (2026-12-16)
 - [ ] Owner: on the first real KSP order, check the packet's boxes match KSP's checkout (name split, street/number,

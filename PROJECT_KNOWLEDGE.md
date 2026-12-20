@@ -99,6 +99,10 @@ cancel — `/release` is kept as an alias route to the same handler, thanked).
 - Language: `current_lang()` = `?lang=` (stored) → `session['lang']` → browser `Accept-Language` (he/iw → Hebrew; not stored; HTML responses send `Vary: Accept-Language`) → English. `/lang/<code>` and `/currency/<code>` redirect to `ob_security.same_origin_referrer()` (never the raw `Referer`), and `/lang/<code>` rewrites a `lang=` param in that URL to the chosen language; `pick(row, field)` prefers `field_he` in Hebrew.
 - i18n rule: **write "Shabbos" not "Shabbat"** in English content (same audience convention as BashertBench).
 
+Number boxes: prices the couple or the admin type go through `form_price(raw, top)` (junk -> 0, held to
+0..`PRICE_MAX_NIS` 99999, the boxes' own max; admin catalog 999999), so a 20-digit number can't reach SQLite
+(it used to answer with a server error on the item edit page).
+
 ## Compression (2026-10-22)
 `gzip_response` after_request: text mimetypes, GET 2xx only, and only when every query key is in
 `GZIP_SAFE_ARGS` (`lang`, `preview`) — the BREACH guard, since search/filter pages echo input next to
@@ -553,13 +557,17 @@ card + `backdrop-filter`, solid `@supports not` fallback) on the sticky header, 
 guest status card, modals. CSS-only motion: drifting hero light field, skyline draw-in, gold foil shimmer
 on `.btn-gold`, `.reveal` section fade-ins — all off under `prefers-reduced-motion`. Category SVG
 illustrations (`#ill-*` symbols in base.html) fill the reserved 4:3 `.gift-ph` box when an item has no
-image; `<img>` errors fall back to the illustration via app.js. All JS lives in `static/app.js`
+image; `<img>` errors fall back to the illustration via app.js (gift cards), and any other hot-linked store
+picture (every one carries `referrerpolicy="no-referrer"`, which is how app.js finds it) is hidden when it fails, so a
+product the store took down never shows a broken-picture icon (2026-12-20). All JS lives in `static/app.js`
 (CSP `script-src 'self'`): modal open/close/focus-return, `data-copy` with prompt fallback,
 `data-autosubmit`, `data-confirm`, `data-print`, `data-share-beacon`, category chip filter.
 Gift grid: auto-fill ≥240px, 2 columns ≤520px, 1 column ≤430px. Prices/URLs/emails wrapped in
 `.bdi`/`<bdi>` for Hebrew. Text people type (registry title/message/city, item names, guest names and
 messages, delivery note, lead notes) is either `dir="auto"` (whole block, quotes included) or `<bdi>`
-(inline), so an English line on a Hebrew page — or the reverse — keeps its own punctuation order. Header shows a currency toggle only when `OB_RATES` configures a second currency.
+(inline), so an English line on a Hebrew page — or the reverse — keeps its own punctuation order. In a Hebrew
+string never put a price or number right after a Latin `{store}` ("מ-KSP: ₪35" shows as "מ-₪35 :KSP"); word it
+"המשלוח מ{store} עולה ₪{fee}" instead (`test_hebrew_price_never_follows_a_latin_store_name`). Header shows a currency toggle only when `OB_RATES` configures a second currency.
 
 ## Shared gift presentation (review pass 2026-09-17)
 - `templates/_cards.html` — the only place a gift card / price line / facts block / status label is
