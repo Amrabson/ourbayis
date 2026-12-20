@@ -3278,6 +3278,9 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .gift-card.is-gifted .gift-ph, .gift-card.is-gifted .gift-img { filter: saturate(.4) opacity(.7); }
 .ph-kitchen, .ph-appliances, .ph-dining, .ph-bedding, .ph-judaica, .ph-home { background: var(--paper-deep); }
 .gift-card .stamp { top: 12px; inset-inline-end: 12px; }
+/* phones: the card is a row, so the stamp goes under the thumbnail; without this the rule above pins both ends and
+   the stamp stretches across the card, over the lot number */
+@media (max-width: 560px) { .gift-card .stamp { top: 114px; inset-inline-end: auto; inset-inline-start: 14px; } }
 
 /* ---------- v5.1: page heads as soft colour bands, like a store's department banners ---------- */
 .catalog-head { background: var(--peach); }
