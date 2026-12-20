@@ -105,7 +105,7 @@
   {% endif %}
   <div class="catalog-grid">
     {% for c in catalog %}
-    <div class="catalog-card">
+    <div class="catalog-card" id="c-{{ c['id'] }}">
       {{ gift_media(c, small=True) }}
       <div class="catalog-body">
         <h3 dir="auto">{{ pick(c, 'name') }}</h3>
@@ -115,7 +115,7 @@
       {% if c['id'] in have %}
       <span class="btn btn-ghost btn-sm" aria-disabled="true">{{ t('added_btn') }}</span>
       {% else %}
-      <form method="post" action="{{ url_for('items_add', cat=cat, q=q) }}">
+      <form method="post" action="{{ url_for('items_add', cat=cat, q=q, page=page if page > 1 else None) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="catalog_id" value="{{ c['id'] }}">
         <button class="btn btn-primary btn-sm" type="submit" aria-label="{{ t('add_btn') }} — {{ pick(c, 'name') }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
@@ -124,6 +124,13 @@
     </div>
     {% endfor %}
   </div>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="{{ t('pager_label') }}">
+    {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for('items_manage', cat=cat or None, q=q or None, page=(page - 1) if page > 2 else None, _anchor='add-more') }}" rel="prev">{{ '→' if rtl else '←' }} {{ t('pager_prev') }}</a>{% endif %}
+    <span class="pager-status">{{ tf('pager_status', page=page, pages=pages) }}</span>
+    {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('items_manage', cat=cat or None, q=q or None, page=page + 1, _anchor='add-more') }}" rel="next">{{ t('pager_next') }} {{ '←' if rtl else '→' }}</a>{% endif %}
+  </nav>
+  {% endif %}
 
   <h2 class="sub-title" id="custom">{{ t('items_custom') }}</h2>
   <div class="form-panel">

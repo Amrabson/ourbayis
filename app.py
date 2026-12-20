@@ -4145,6 +4145,7 @@ def preconnect_links(*groups):
 # Public catalog browsing controls (all server-side, URL-addressable so the
 # browser back button and the pending-add-through-signup redirect keep state).
 CATALOG_PAGE_SIZE = 24
+ITEMS_ADD_PAGE_SIZE = 36   # catalog cards per page on the couple's add-gifts page
 CATALOG_PRICE_BANDS = {  # key -> (min inclusive, max exclusive) in NIS
     "under200": (0, 200),
     "200_500": (200, 500),
@@ -5630,8 +5631,17 @@ def items_manage():
         clause, qparams = ob_search.search_clause(q)
         sql += clause
         params += qparams
-    catalog = db.execute(sql + " ORDER BY category, sort", params).fetchall()
-    if q and len(catalog) < 3:   # same fallback as the public catalog search
+    # a page at a time, as on the public catalog: the whole catalog on one page was over 800KB for a phone
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except ValueError:
+        page = 1
+    total = db.execute(f"SELECT COUNT(*) FROM ({sql})", params).fetchone()[0]
+    pages = max(1, (total + ITEMS_ADD_PAGE_SIZE - 1) // ITEMS_ADD_PAGE_SIZE)
+    page = min(page, pages)
+    catalog = db.execute(sql + " ORDER BY category, sort LIMIT ? OFFSET ?",
+                         params + [ITEMS_ADD_PAGE_SIZE, (page - 1) * ITEMS_ADD_PAGE_SIZE]).fetchall()
+    if q and total < 3:   # same fallback as the public catalog search
         pool = db.execute("SELECT * FROM catalog_items WHERE active=1" + (" AND category=?" if cat in CATEGORIES else ""),
                           [cat] if cat in CATEGORIES else []).fetchall()
         by_id, seen = {r["id"]: r for r in pool}, {c["id"] for c in catalog}
@@ -5654,6 +5664,7 @@ def items_manage():
     return render_template("items.html", reg=reg, catalog=catalog, mine=mine, archived=archived,
                            archived_claim_counts=archived_claim_counts,
                            have=have_catalog_ids, claimed=claimed, breakdown=breakdown, cat=cat, q=q,
+                           page=page, pages=pages,
                            n_committed=n_committed, n_needs_link=n_needs_link, price_news=price_news, stock_news=stock_news,
                            prefill=prefill, lookup_note=lookup_note, has_pay=bool(reg_pay_links(reg)))
 
@@ -6008,8 +6019,11 @@ def items_add():
         keep ={k: request.args.get(k) for k in ("cat", "q", "price", "kind", "sort", "tier", "page")
                 if request.args.get(k)}
         return redirect(url_for("catalog_page", **keep) + (f"#c-{cat_id}" if cat_id else ""))
-    return redirect(url_for("items_manage", cat=request.args.get("cat", ""),
-                            q=request.args.get("q", "")) + ("#add-more" if cat_id else "#mine"))
+    # back to the same page of the catalog, at the card just added
+    page = request.args.get("page", "")
+    return redirect(url_for("items_manage", cat=request.args.get("cat") or None, q=request.args.get("q") or None,
+                            page=page if page.isdigit() and page != "1" else None)
+                    + (f"#c-{c['id']}" if cat_id else "#mine"))
 
 
 FUND_MIN, FUND_MAX = 100, 99999  # shekels: the goal of a cash fund
