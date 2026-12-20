@@ -212,6 +212,10 @@
         var box = img.closest(".gift-img");
         if (box) { box.classList.add("ill-box"); }
         img.style.display = "none";
+      } else if (img.tagName === "IMG" && img.getAttribute("referrerpolicy") === "no-referrer") {
+        // any other store picture (gift dialog, starter list, homepage rows, tracking page): a store that took
+        // the product down leaves a broken-picture icon, so drop the picture and keep the text
+        img.style.display = "none";
       }
     },
     true
