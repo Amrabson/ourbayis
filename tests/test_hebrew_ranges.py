@@ -43,3 +43,11 @@ def test_catalog_hebrew_fields():
     bad = [(it.get("seed_key"), f, _bad(it[f])) for it in seed["items"]
            for f in ("name_he", "model_he", "notes_he") if isinstance(it.get(f), str) and _bad(it[f])]
     assert not bad, bad
+
+
+def test_he_strings_with_numbers_filled_in():
+    """A range built from placeholders ("₪{lo}–₪{hi}") flips once the numbers are in, even inside a .bdi span."""
+    fill = re.compile(r"\{[a-z_]+\}")
+    bad = {k: _bad(fill.sub("123", v)) for k, v in i18n.T_HE.items()
+           if isinstance(v, str) and "{" in v and _bad(fill.sub("123", v))}
+    assert not bad, bad
