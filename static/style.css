@@ -2342,7 +2342,7 @@ main:focus { outline: none; }
 @media (max-width: 640px) {
   .reg-controls-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .reg-controls-row .reg-available, .reg-controls-row .reg-count { grid-column: 1 / -1; }
-  .reg-controls-row select { width: 100%; }
+  .reg-controls-row select { width: 100%; padding-inline: 10px 26px; }  /* inline: the arrow sits on the left in Hebrew */
   .js .reg-plan .reg-plan-kicker { display: none; }
   .js .reg-plan-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 14px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: var(--radius-sm);

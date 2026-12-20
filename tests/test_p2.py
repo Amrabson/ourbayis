@@ -503,6 +503,24 @@ def test_registry_browse_controls_expose_availability(client, app_module):
     assert "affiliate links" in page
 
 
+def test_registry_sort_labels_fit_the_phone_row(client, app_module):
+    """On phones the sort box shares a row with the price box (about 110px of text at 360px wide), so its
+    labels are short; "Couple's order (most wanted first)" showed as "Couple's orde" (2026-12-20)."""
+    from i18n import T_EN, T_HE
+    keys = ("reg_sort_default", "reg_sort_low", "reg_sort_high", "reg_sort_drop")
+    for table in (T_EN, T_HE):
+        assert all(k in table and len(table[k]) <= 14 for k in keys), [table.get(k) for k in keys]
+    reg, _items = _couple_with_catalog_items(
+        client, app_module, ["towel-set", "stand-mixer", "shabbos-urn-meicham", "electric-kettle"])
+    for lang, table in (("en", T_EN), ("he", T_HE)):
+        client.get(f"/?lang={lang}")
+        page = client.get(f"/r/{reg['slug']}").get_data(as_text=True)
+        box = page[page.index('id="reg-sort"'):]
+        box = box[:box.index("</select>")]
+        assert f">{table['reg_sort_default']}<" in box and f">{table['reg_sort_low']}<" in box
+        assert f">{table['reg_sort_high']}<" in box
+
+
 # ------------------------------------------------------------------ guides + optional Hebrew fields
 def test_guides_index_and_articles_render_in_both_languages(client, app_module):
     import guides as ob_guides
