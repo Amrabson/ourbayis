@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Guest-facing "Lower now" price on /r/<slug>, the "Price dropped first" sort, and the couple's
+"""Guest-facing "Lower now" price on /r/<slug>, the "Price dropped" sort, and the couple's
 "Use the new price" button. Real seed catalog, temp DB from conftest."""
 from datetime import date, timedelta
 
@@ -86,7 +86,7 @@ def test_non_qualifying_changes_show_nothing(client, reg5, case):
     else:
         _set_catalog(it, old - 100, status="estimate")
     html = _page(client, reg)
-    assert "Lower now" not in html and "Price dropped first" not in html
+    assert "Lower now" not in html and ">Price dropped<" not in html
 
 
 def test_no_catalog_id_unchanged(client, reg5):
@@ -102,10 +102,10 @@ def test_no_catalog_id_unchanged(client, reg5):
 
 def test_sort_option_only_when_relevant(client, reg5):
     reg, items = reg5
-    assert "Price dropped first" not in _page(client, reg)
+    assert ">Price dropped<" not in _page(client, reg)
     _set_catalog(items[2], items[2]["price_nis"] - 100)
-    assert 'value="drop"' in _page(client, reg) and "Price dropped first" in _page(client, reg)
-    assert "מחיר שירד קודם" in _page(client, reg, "he")
+    assert 'value="drop"' in _page(client, reg) and ">Price dropped<" in _page(client, reg)
+    assert ">מחיר שירד<" in _page(client, reg, "he")
 
 
 def test_use_new_price_updates_only_that_item(client, app_module, reg5):
