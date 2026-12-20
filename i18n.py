@@ -4269,7 +4269,7 @@ T_HE = {
     "conc_reg_dest": "יימסר ל{couple}, בכתובת שמסרו לנו.",
     "conc_reg_dest_hint": "אין צורך להקליד כתובת.",
     "deliv_free": "משלוח חינם מ{store} במחיר הזה.",
-    "deliv_fee": "משלוח מ{store}: ₪{fee}.",
+    "deliv_fee": "המשלוח מ{store} עולה ₪{fee}.",  # not "מ{store}: ₪{fee}": after a Latin name the price jumps ahead of it
     "deliv_free_from": "חינם מ-₪{amount}.",
     "deliv_checkout": "משלוח: {store} מציגה את העלות בקופה.",
     "deliv_foreign": "נשלח מחו״ל; ייתכנו מסי יבוא.",
