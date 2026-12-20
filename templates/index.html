@@ -130,6 +130,7 @@
       <li class="hx-pcard">
         <div class="hx-pcard-img">
           <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+          <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
         </div>
         <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
         <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
@@ -157,6 +158,7 @@
       <li class="hx-pcard">
         <div class="hx-pcard-img">
           <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+          <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
         </div>
         <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
         <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>

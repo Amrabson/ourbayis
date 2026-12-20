@@ -33,3 +33,19 @@ def test_every_store_picture_is_caught_by_the_fallback(client, app_module):
     js = open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8").read()
     handler = re.split(r"true\s*\);", js.split('"error",', 1)[1], maxsplit=1)[0]
     assert 'getAttribute("referrerpolicy") === "no-referrer"' in handler and 'img.style.display = "none"' in handler
+
+
+def test_product_cards_keep_a_drawing_behind_the_store_picture(client, app_module):
+    """Homepage rows and Send a gift: a picture that fails leaves the item's drawing, not an empty grey square."""
+    for path in ("/", "/send"):
+        for lang in ("en", "he"):
+            html = client.get(f"{path}?lang={lang}").get_data(as_text=True)
+            boxes = re.findall(r'<div class="hx-pcard-img">(.*?)</div>', html, re.S)
+            with_img = [b for b in boxes if "<img" in b]
+            assert with_img, path
+            assert all('class="send-ill ill-fallback"' in b and 'href="#ill-' in b for b in with_img), path
+    js = open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8").read()
+    assert 'img.closest(".hx-pcard-img")' in js and 'pcard.classList.add("ill-box")' in js
+    css = open(os.path.join(ROOT, "static", "style.css"), encoding="utf-8").read()
+    assert ".hx-pcard-img .ill-fallback { display: none; }" in css
+    assert ".hx-pcard-img.ill-box .ill-fallback { display: block; }" in css

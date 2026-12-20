@@ -214,7 +214,10 @@
         img.style.display = "none";
       } else if (img.tagName === "IMG" && img.getAttribute("referrerpolicy") === "no-referrer") {
         // any other store picture (gift dialog, starter list, homepage rows, tracking page): a store that took
-        // the product down leaves a broken-picture icon, so drop the picture and keep the text
+        // the product down leaves a broken-picture icon, so drop the picture and keep the text; product cards
+        // (homepage rows, Send a gift) show the item's drawing instead
+        var pcard = img.closest(".hx-pcard-img");
+        if (pcard) { pcard.classList.add("ill-box"); }
         img.style.display = "none";
       }
     },

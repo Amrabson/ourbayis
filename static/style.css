@@ -3380,6 +3380,9 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 }
 .send-card .hx-pcard-img { position: relative; }
 .send-ill { width: 100%; height: 100%; padding: 22%; box-sizing: border-box; }
+/* the item's drawing waits behind a store picture and shows if the store took the picture down (app.js) */
+.hx-pcard-img .ill-fallback { display: none; }
+.hx-pcard-img.ill-box .ill-fallback { display: block; }
 .send-more { margin: 18px 0 8px; }
 .item-send { margin: 10px 0 0; }
 .send-hero { align-items: start; }
