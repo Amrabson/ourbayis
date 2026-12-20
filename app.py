@@ -532,6 +532,18 @@ def valid_http_url(u):
     return ob_security.validate_url(u)
 
 
+PRICE_MAX_NIS = 99999  # the price boxes say max="99999"; a bigger number is a typo (or a script) and won't fit SQLite
+
+
+def form_price(raw, top=PRICE_MAX_NIS):
+    """A whole-shekel price from a form box: '' or junk -> 0, held to 0..top. A number too big for
+    SQLite ("99999999999999999999") used to reach the database and answer with a server error."""
+    try:
+        return max(0, min(int(str(raw or 0).strip()), top))
+    except ValueError:
+        return 0
+
+
 def wa_number(raw):
     """Digits for a wa.me link. wa.me needs the international form: a number
     typed locally with a leading 0 (e.g. 050-123-4567) is taken as Israeli."""
@@ -5944,10 +5956,7 @@ def items_add():
         url_dropped = bool(url) and not valid_http_url(url)
         if url_dropped:
             url = ""
-        try:
-            price = max(0, int(f.get("price_nis") or 0))
-        except ValueError:
-            price = 0
+        price = form_price(f.get("price_nis"))
         duplicate = name and db.execute(
             "SELECT 1 FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NULL"
             " AND name=? AND url=? AND price_nis=?", (reg["id"], name, url, price)).fetchone()
@@ -6673,10 +6682,7 @@ def item_edit(item_id):
         if url and not url_ok:
             flash(_t("bad_url", lang), "err")
             return _again()
-        try:
-            price = max(0, int(f.get("price_nis") or 0))
-        except ValueError:
-            price = 0
+        price = form_price(f.get("price_nis"))
         try:
             qty = max(1, min(int(f.get("qty_wanted", 1)), 99))
         except ValueError:
@@ -7626,11 +7632,11 @@ def _catalog_form_values(f):
     """Shared parse+validate for the catalog admin add/edit form. Returns
     (values_tuple, errors_list)."""
     errors = []
-    try:
-        price = max(0, int(f.get("price_nis") or 0))
-    except ValueError:
-        price = 0
-        errors.append("Price must be a number")
+    price = form_price(f.get("price_nis"), 999999)
+    sort = (f.get("sort") or "").strip()
+    sort = int(sort) if re.fullmatch(r"-?\d{1,5}", sort) else 0
+    if (f.get("price_nis") or "").strip() and not (f.get("price_nis") or "").strip().isdigit():
+        errors.append("Price must be a whole number of shekels")
     url = (f.get("url") or "").strip()[:500]
     if url and not url.startswith("http"):
         url = "https://" + url
@@ -7646,7 +7652,7 @@ def _catalog_form_values(f):
             f.get("category") if f.get("category") in CATEGORIES else "home",
             price, (f.get("store") or "").strip()[:120], url, image,
             1 if f.get("active") else 0, 1 if f.get("featured") else 0,
-            int(f.get("sort") or 0),
+            sort,
             f.get("kind") if f.get("kind") in CATALOG_KINDS else "product",
             (f.get("model") or "").strip()[:120], (f.get("variant") or "").strip()[:120],
             (f.get("image_credit") or "").strip()[:200],
