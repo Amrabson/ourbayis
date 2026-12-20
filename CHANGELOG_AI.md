@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-20, scheduled run 5 (auto-improve)
+- Checked: run 4's Hebrew range change as a reviewer, against Chromium. The text ranges were right, but the check
+  missed ranges built from numbers. Crawled 400 Hebrew public pages for number ranges that flip: only the one below.
+- Fixed from run 4: the comparison price range (`cmp_range`, "₪{lo}–₪{hi}") on /compare and the guides'
+  comparison links still read "₪400–₪150" in Hebrew. Its `.bdi` span is `unicode-bidi: isolate`, which keeps the
+  page's right-to-left direction inside, so it does not help (a `<bdi>` element does: the checklist's ranges were
+  fine). Hebrew now "₪{lo}-{hi}". `tests/test_hebrew_ranges.py` now fills placeholders with numbers before checking.
+- Fixed from run 2: hiding a failed store picture left an empty grey square on the homepage rows and Send a gift
+  cards. They now carry the item's drawing behind the picture and app.js shows it, as gift cards already did.
+- Fixed: on phones the Reserved / Received stamp on a registry gift card stretched across the whole card and covered
+  the lot number, in both languages. A later `.gift-card .stamp` rule set both of its ends over the phone rule;
+  phones get the under-the-thumbnail position back (checked in Chromium at 375px, EN and HE).
+- Tests: +1 in `tests/test_hebrew_ranges.py`, +1 in `tests/test_store_pictures.py`, new `tests/test_stamp_phone.py` (1).
+  Full suite: 1147 passed, 3 skipped.
+
 ## 2026-12-20, scheduled run 4 (auto-improve)
 - Checked: the last run's changes as a reviewer (the `<int:>` converter top, the shorter sort labels, the phone
   select rules). The code was right. Crawled 60 public and couple pages in both languages for duplicate ids,

@@ -60,8 +60,9 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
   `<key>_two` (n == 2, Hebrew dual) forms per language; `tf(key, lang, n=…)` picks them automatically.
   **Number ranges in Hebrew** (2026-12-20): write them with a plain hyphen and one ₪ ("₪200-500", "1.1-1.5 ליטר").
   An en dash between numbers is neutral in a right-to-left line and the range shows reversed ("500–₪200"), and
-  "₪150-₪400" flips even with a hyphen. `tests/test_hebrew_ranges.py` checks T_HE, the content modules and the
-  catalog's `*_he` fields.
+  "₪150-₪400" flips even with a hyphen. A `.bdi` span (`unicode-bidi: isolate`) does not help; a `<bdi>` element
+  does (the checklist's ranges are in one). `tests/test_hebrew_ranges.py` checks T_HE (also with its `{placeholders}`
+  filled with numbers), the content modules and the catalog's `*_he` fields.
 - **Line endings**: app.py, i18n.py, ob_db.py, manage.py, PROJECT_KNOWLEDGE.md, CHANGELOG_AI.md, TODO_AI.md and
   static/app.js are CRLF; templates and tests are a mix. Keep each file's own ending (an editor that converts one
   turns a two-line change into a whole-file diff). `tests/test_line_endings.py` fails on a converted core file or
@@ -258,7 +259,8 @@ The last two blocks of style.css ("Design system v4", "v4 pages") override the e
 from the homepage components wrap in `<div class="home">` (how.html) to get `.sec-inner`,
 `.route`, `.faq-cols`, `.closing`, `.link-arrow`, `.kicker`. Registry hero = `.invite` /
 `.invite-card` (keeps `<h1 dir="auto">`, `.reg-couple bdi`, `.reg-message` for tests); stamps =
-`.stamp.stamp-<state>` (`.stamp-inline` for static use); gift numbers = `gift_card(n=)` + `lot_no`.
+`.stamp.stamp-<state>` (`.stamp-inline` for static use; on phones below 560px the card is a row and the stamp sits
+under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)` + `lot_no`.
 
 - Dashboard v4: `dashboard.html` wraps in `.home.dash-page`; floor plan via `_plan.html` with
   `room_fills` from `_room_fills()` (`ROOM_FOR_CATEGORY`). Items page wraps in `.items-page`.
@@ -574,7 +576,8 @@ on `.btn-gold`, `.reveal` section fade-ins — all off under `prefers-reduced-mo
 illustrations (`#ill-*` symbols in base.html) fill the reserved 4:3 `.gift-ph` box when an item has no
 image; `<img>` errors fall back to the illustration via app.js (gift cards), and any other hot-linked store
 picture (every one carries `referrerpolicy="no-referrer"`, which is how app.js finds it) is hidden when it fails, so a
-product the store took down never shows a broken-picture icon (2026-12-20). All JS lives in `static/app.js`
+product the store took down never shows a broken-picture icon (2026-12-20). Product cards (`.hx-pcard-img`: the
+homepage rows and Send a gift) carry the item's drawing as a hidden `.ill-fallback` that app.js shows instead. All JS lives in `static/app.js`
 (CSP `script-src 'self'`): modal open/close/focus-return, `data-copy` with prompt fallback,
 `data-autosubmit`, `data-confirm`, `data-print`, `data-share-beacon`, category chip filter.
 Gift grid: auto-fill ≥240px, 2 columns ≤520px, 1 column ≤430px. Prices/URLs/emails wrapped in
