@@ -614,6 +614,9 @@ string never put a price or number right after a Latin `{store}` ("מ-KSP: ₪35
   absolutely positioned `contain`) and falls back to the drawing on error. Registry items copied before that date
   get pictures from `manage.py refresh-registry-links --apply`.
 - Catalog: `CATALOG_PRICE_BANDS`, `CATALOG_SORTS`, `CATALOG_PAGE_SIZE=24`; filters live in the URL.
+- The couple's add-gifts grid on `/registry/items` (2026-12-21) is paged too: `ITEMS_ADD_PAGE_SIZE=36`, `?page=`
+  with `cat`/`q`; each card is `#c-<id>` and `items_add` sends the couple back to the same page at that card.
+  A search with fewer than 3 word matches adds the paste-list matcher's results, as on /catalog.
 - `fmt_date(iso)` Jinja global for human dates (EN/HE); stored dates stay ISO.
 - Tooling: `tools/screenshots.py` (headless Chrome; needs ≥520px windows, phone checks in the Browser
   pane), `tools/render_private.py` (logged-in pages on a temp DB), `tools/export_static.py` (docs/).

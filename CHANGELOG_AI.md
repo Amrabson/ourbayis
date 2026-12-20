@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-21, scheduled run 1 (auto-improve)
+- Checked: the full suite on the branch after merging master (already up to date): 1147 passed, 3 skipped. Read
+  run 5's three changes as a reviewer (the drawing behind homepage and Send a gift pictures, the phone stamp rule,
+  the Hebrew `cmp_range`): the `#ill-*` symbols are in base.html on every page, the fallback stays hidden until
+  app.js adds `ill-box`, and the stamp rule sits after the desktop one. Nothing wrong found.
+- Measured every GET page a couple sees: `/registry/items` was 836KB of HTML. Its add-gifts grid listed all 618
+  active catalog items at once, each with its own form (655 forms), and the "Add your own" form sat under them.
+- Improved: that grid now shows 36 at a time with the catalog's pager ("Page 2 of 18", Hebrew "עמוד 2 מתוך 18"),
+  keeping the category and search. Adding a gift from page 2 comes back to page 2 at the same card (`#c-<id>`)
+  instead of the top of the grid. The page is about 120KB. Checked in Chromium at 375px in both languages: the
+  pager fits and nothing scrolls sideways.
+- Tests: new `tests/test_items_paging.py` (6). Full suite: 1153 passed, 3 skipped.
+
 ## 2026-12-20, scheduled run 5 (auto-improve)
 - Checked: run 4's Hebrew range change as a reviewer, against Chromium. The text ranges were right, but the check
   missed ranges built from numbers. Crawled 400 Hebrew public pages for number ranges that flip: only the one below.
