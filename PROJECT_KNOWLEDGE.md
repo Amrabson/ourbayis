@@ -102,6 +102,13 @@ cancel — `/release` is kept as an alias route to the same handler, thanked).
 Number boxes: prices the couple or the admin type go through `form_price(raw, top)` (junk -> 0, held to
 0..`PRICE_MAX_NIS` 99999, the boxes' own max; admin catalog 999999), so a 20-digit number can't reach SQLite
 (it used to answer with a server error on the item edit page).
+Ids in URLs: `app.url_map.converters["int"]` is `_RowIdConverter` (Werkzeug's int with max 2**63-1), so
+`/go/c/99999999999999999999` is a 404 instead of an OverflowError from SQLite.
+
+Select boxes on phones (checked 2026-12-20 at 360px by measuring each option's text against the box): the registry's
+price and sort boxes share a row, so the sort labels are short (`reg_sort_*`: "Most wanted", "Lowest price"...);
+the catalog filters are two to a row under a search+button row (6-column grid); the Hebrew-date picker puts the
+year under the day below 480px; the add-gifts category box (`.items-filter`) takes its own row below 560px.
 
 ## Compression (2026-10-22)
 `gzip_response` after_request: text mimetypes, GET 2xx only, and only when every query key is in

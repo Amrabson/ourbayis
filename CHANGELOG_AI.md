@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-20, scheduled run 3 (auto-improve)
+- Checked: the last run's three changes as a reviewer (`form_price` on the item, custom-gift and catalog forms, the
+  Hebrew delivery line, the hidden broken store picture in app.js). Nothing wrong found. Posted junk ("inf", 20
+  digits, "1e400", negatives, blanks) to every POST route as couple, admin and guest: no server errors. Hebrew pages
+  scanned for leftover English: only store and brand names, and the share kit's English message (labelled as such).
+- Fixed: a URL with an id too big for SQLite answered with a server error: `/go/c/<id>` and `/go/i/<id>` (public),
+  `/registry/items/<id>/edit`, `/admin/catalog/<id>/edit`, `/admin/concierge/<id>`. The app's `<int:...>` converter
+  now has a top of 2**63-1, so those are a plain 404 on every route at once.
+- Improved: select boxes on phones. Measured every box's options against its width at 320/360/500px in both
+  languages. The registry's sort box showed "Couple's orde" / "לפי סדר הזוג (ר" and cut both price sorts at 360px;
+  its labels are now short ("Most wanted", "Lowest price", "Highest price", "Price dropped" / "הכי רצוי", "מחיר
+  נמוך", "מחיר גבוה", "מחיר שירד") and the box's padding is logical, so the arrow has room on the left in Hebrew.
+  The catalog's four filters sat three to a row at about 76px each ("Price: lo"); now two to a row, search and button
+  unchanged. The Hebrew-date picker's day box (18px of text) showed no day at all; below 480px the year goes under
+  the day. The couple's add-gifts category box cut "Dining & Shabbos table"; it has its own row below 560px. Every
+  box fits from 360px up; nothing scrolls sideways. (At 320px a few price-band names on the registry are a few
+  pixels short.)
+- Tests: +1 in `tests/test_form_numbers.py`, +2 in `tests/test_p2.py`; `tests/test_price_drop.py` follows the
+  shorter label. Full suite: 1138 passed, 3 skipped.
+
 ## 2026-12-20, scheduled run 2 (auto-improve)
 - Checked: the full suite (1129 passed, 3 skipped) and the last run's "Read the store's page" change as a reviewer:
   CSRF on the new form, the picture going through `clean_image_url`, the reading kept per request in the session,
