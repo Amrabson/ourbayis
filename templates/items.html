@@ -86,7 +86,7 @@
   {% endif %}
 
   <h2 class="sub-title" id="add-more">{{ t('items_catalog') }}</h2>
-  <form class="filter-row" method="get" action="{{ url_for('items_manage', _anchor='add-more') }}">
+  <form class="filter-row items-filter" method="get" action="{{ url_for('items_manage', _anchor='add-more') }}">
     <select name="cat" data-autosubmit aria-label="{{ t('all_cats') }}">
       <option value="">{{ t('all_cats') }}</option>
       {% for slug, (icon, en, he) in categories.items() %}

@@ -521,6 +521,17 @@ def test_registry_sort_labels_fit_the_phone_row(client, app_module):
         assert f">{table['reg_sort_high']}<" in box
 
 
+def test_phone_rules_keep_select_boxes_readable(client):
+    """Select boxes measured at 360px (2026-12-20): the catalog's four filters were three to a row (~76px each), the
+    Hebrew-date day box was too narrow to show the day, the add-gifts category box cut its longer names."""
+    css = open(os.path.join(os.path.dirname(__file__), "..", "static", "style.css"), encoding="utf-8").read()
+    phone = css[css.index(".catalog-controls { display: grid; grid-template-columns: repeat(6"):]
+    assert ".catalog-controls .ctl { grid-column: span 3; }" in phone[:600]
+    assert ".hdate-row label:last-child { grid-column: 1; }" in css
+    assert ".items-filter select { flex-basis: 100%; }" in css
+    assert ".reg-controls-row select { width: 100%; padding-inline:" in css
+
+
 # ------------------------------------------------------------------ guides + optional Hebrew fields
 def test_guides_index_and_articles_render_in_both_languages(client, app_module):
     import guides as ob_guides
