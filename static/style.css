@@ -3962,3 +3962,10 @@ html[dir="rtl"] .reg-hero h1, html[dir="rtl"] .dash-title { text-align: right; }
 .reg-hero .reg-hero-grid { max-width: var(--max-w); padding-inline: 20px; }   /* in line with the gifts below */
 .reg-hero-ctas .btn { margin: 0; }
 .reg-hero-ctas { align-items: stretch; }
+
+/* How it works: plain rows, no numbered steps */
+.how-rows { margin: 12px 0 44px; max-width: 860px; }
+.how-rows > div { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--line); }
+.how-rows dt { font-weight: 700; }
+.how-rows dd { margin: 0; }
+@media (max-width: 640px) { .how-rows > div { grid-template-columns: minmax(0, 1fr); } }

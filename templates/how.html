@@ -25,26 +25,18 @@
     <h1 class="sec-title how-title">{{ t('how_title') }}</h1>
 
     <h2 class="how-sub">{{ t('how_couples') }}</h2>
-    <p class="sec-sub">{{ t('how_couples_intro') }}</p>
-    <ol class="route">
+    <dl class="how-rows">
       {% for n in [1, 2, 3] %}
-      <li class="route-stop"><span class="route-num" aria-hidden="true">0{{ n }}</span>
-        <h3>{{ t('step' ~ n ~ '_t') }}</h3><p>{{ t('step' ~ n ~ '_b') }}</p></li>
+      <div><dt>{{ t('step' ~ n ~ '_t') }}</dt><dd>{{ t('step' ~ n ~ '_b') }}</dd></div>
       {% endfor %}
-      <li class="route-stop route-end">
-        <svg class="route-end-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
-        <h3>{{ t('route_end_t') }}</h3><p>{{ t('route_end_b') }}</p>
-      </li>
-    </ol>
+    </dl>
 
     <h2 class="how-sub">{{ t('how_guests') }}</h2>
-    <p class="sec-sub">{{ t('how_guests_intro') }}</p>
-    <ol class="route route-3">
+    <dl class="how-rows">
       {% for n in [1, 2, 3] %}
-      <li class="route-stop"><span class="route-num" aria-hidden="true">0{{ n }}</span>
-        <h3>{{ t('how_g' ~ n ~ '_t') }}</h3><p>{{ t('how_g' ~ n ~ '_b') }}</p></li>
+      <div><dt>{{ t('how_g' ~ n ~ '_t') }}</dt><dd>{{ t('how_g' ~ n ~ '_b') }}</dd></div>
       {% endfor %}
-    </ol>
+    </dl>
 
     <h2 class="how-sub">{{ t('how_status_t') }}</h2>
     <ol class="stamp-legend">

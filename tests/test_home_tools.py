@@ -23,9 +23,16 @@ def test_section_renders_in_both_languages_with_working_links(client):
             assert r.status_code == 200 or (r.status_code == 302 and "/signup" in r.headers["Location"]), h
 
 
-def test_section_sits_between_how_and_rooms(client):
+def test_no_numbered_how_it_works_steps(client):
+    for path in ("/", "/signup", "/how-it-works"):
+        for lang in ("en", "he"):
+            html = client.get(f"{path}?lang={lang}").get_data(as_text=True)
+            for old in ("hx-step", "next-n", "route-num"):
+                assert old not in html, (path, lang, old)
+
+
+def test_section_sits_before_rooms(client):
     html = client.get("/").get_data(as_text=True)
-    assert html.index('class="route-sec') < html.index('class="tools-sec')
     if 'class="rooms-sec' in html:
         assert html.index('class="tools-sec') < html.index('class="rooms-sec')
 

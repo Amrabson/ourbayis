@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21: numbered "how it works" steps removed (owner's request)
+
+- The 1-2-3 steps are gone from the home page and the sign-up page (now one centred form).
+  /how-it-works says the same things in plain rows
+  with no numbers. Don't bring numbered marketing steps back. The numbered instructions a guest follows to order or
+  send a gift stay.
+
 ## 2026-12-21, registry v6 (branch registry-upgrade, owner: "Build all five")
 - Guest page: on a phone the first gift is about half a screen higher, gifts stand two across with bigger pictures and
   one button each, details moved into the gift window, the store menu is gone from registry pages, taken gifts go last.

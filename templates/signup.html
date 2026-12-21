@@ -2,10 +2,9 @@
 {% block title %}{{ t('signup_title') }} — {{ brand }}{% endblock %}
 {% block content %}
 <div class="home sheet-page">
-  <div class="sec-inner sheet-grid">
+  <div class="sec-inner sheet-grid sheet-solo">
     <div class="sheet">
       <span class="stamp sheet-stamp">{{ t('trust1') }}</span>
-      <p class="kicker">{{ t('sheet_signup_kicker') }}</p>
       <h1 class="sheet-title">{{ t('signup_title') }}</h1>
       <p class="page-sub">{{ t('signup_sub') }}</p>
       <form method="post" class="stack-form">
@@ -23,17 +22,6 @@
       <p class="auth-alt sheet-stub">{{ t('have_account') }} <a href="{{ url_for('login') }}">{{ t('login_btn') }}</a></p>
       <p class="auth-alt sheet-stub quiz-signup-link"><a href="{{ url_for('list_quiz') }}">{{ t('quiz_link_signup') }}</a></p>
     </div>
-    <aside class="sheet-aside sheet-next">
-      <h2 class="sheet-aside-title">{{ t('sheet_signup_aside') }}</h2>
-      <ol class="next-steps">
-        {% for n in [1, 2, 3] %}
-        <li><span class="next-n">{{ '%02d' % n }}</span><strong>{{ t('step' ~ n ~ '_t') }}</strong><span>{{ t('step' ~ n ~ '_b') }}</span></li>
-        {% endfor %}
-      </ol>
-      <ul class="next-promises">
-        <li>{{ t('trust1') }}</li><li>{{ t('trust2') }}</li><li>{{ t('trust3') }}</li>
-      </ul>
-    </aside>
   </div>
 </div>
 {% endblock %}

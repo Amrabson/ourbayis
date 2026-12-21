@@ -218,27 +218,6 @@
 </section>
 {% endif %}
 
-{# ============ 4. how it works: three steps ============ #}
-<section class="route-sec hx-steps">
-  <div class="hx-wrap">
-    <h2 class="hx-h2">{{ t('steps_title') }}</h2>
-    <ol class="hx-step-list">
-      {% for n in [1, 2, 3] %}
-      <li class="hx-step">
-        <span class="hx-step-n" aria-hidden="true">{{ n }}</span>
-        <h3>{{ t('step' ~ n ~ '_t') }}</h3>
-        <p>{{ t('step' ~ n ~ '_b') }}</p>
-        <p class="hx-step-guest"><strong>{{ t('how_guests') }}</strong> {{ t('step' ~ n ~ '_g') }}</p>
-      </li>
-      {% endfor %}
-    </ol>
-    <p class="hx-links">
-      <a class="link-arrow" href="{{ url_for('how') }}">{{ t('how_full_link') }} <span aria-hidden="true">{{ arrow }}</span></a>
-      <a class="link-arrow" href="{{ url_for('guides') }}">{{ t('guides_link_from_home') }} <span aria-hidden="true">{{ arrow }}</span></a>
-    </p>
-  </div>
-</section>
-
 {# ============ 5. feature rows: cash, big gifts, every budget ============ #}
 <section class="hx-feature">
   <div class="hx-wrap hx-feature-grid">
