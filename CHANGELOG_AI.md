@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-21, Zelle and US bank accounts for guests in the US
+
+The owner asked whether OurBayis should collect cash gifts through Wise and keep about 2%. Decided against: it would mean
+holding guests' money (Wise's rules restrict it, and it probably needs a licence). Built instead:
+- Couples can add their own Zelle (email or US mobile) and/or US bank account (migration 57: `us_*` on `registries`).
+  Changing them needs the password and sends the "payment details changed" email (account number masked).
+- Guests see "Sending from the US?" in the cash window, on their gift page and on the several-gifts page. The details are
+  fetched only when they press "Show the details" (POST, form token, rate limited), so no page or crawler holds them.
+- Income: once a cash gift arrives, couples with US details see "Moving your dollars to Israel" with the Wise and Remitly
+  links (also on the setup form), with the referral disclosure. Counted as `transfer_click_couple` on admin insights.
+- Tests: `tests/test_us_details.py`.
+
 ## 2026-12-21, v7: pick before signing up, a catalog for phones, a shorter home page (owner: "make more upgrades, including uxui")
 
 - **Picks.** Every "+" works without an account: the gift is kept in `session["pending_add"]` (at most 50), a bar at the

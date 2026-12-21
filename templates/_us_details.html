@@ -1,0 +1,14 @@
+{# The answer to "Show Zelle and bank details": inserted by app.js, or shown on us_details.html without JavaScript #}
+{% from "_abroad.html" import bank_row with context %}
+<div class="us-details" tabindex="-1">
+  <dl class="bank-dl">
+    {{ bank_row(t('us_holder'), us.holder) }}
+    {% if us.zelle %}{{ bank_row('Zelle', us.zelle) }}{% endif %}
+    {% if us.account %}
+    {{ bank_row(t('us_routing'), us.routing) }}
+    {{ bank_row(t('us_account'), us.account) }}
+    <div><dt>{{ t('us_kind') }}</dt><dd>{{ t('us_kind_' ~ us.kind) }}</dd></div>
+    {% endif %}
+  </dl>
+  <p class="hint">{{ t('us_check') }}</p>
+</div>

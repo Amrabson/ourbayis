@@ -31,11 +31,11 @@ def test_dialog_is_two_steps_and_shows_whose_account(client, app_module):
     slug = _registry(client)
     form = _cash_form(app_module.app.test_client().get(f"/r/{slug}?lang=en").get_data(as_text=True))
     assert 'class="gift-steps cash-steps"' in form
-    assert "Send it through the couple&#39;s own link" in form and "Tell them it&#39;s from you" in form
+    assert "Send it straight to the couple" in form and "Tell them it&#39;s from you" in form
     assert "paypal.me/dinayossi</small>" in form
     assert 'name="form_key"' in form and 'name="message"' in form and 'dir="auto"' in form
     he = _cash_form(app_module.app.test_client().get(f"/r/{slug}?lang=he").get_data(as_text=True))
-    assert "שולחים דרך הקישור של הזוג" in he and "לספר להם שזה ממני" in he
+    assert "שולחים ישירות לזוג" in he and "לספר להם שזה ממני" in he
 
 
 def test_currency_follows_what_the_guest_is_browsing_in(client, app_module):

@@ -1101,6 +1101,13 @@ def _m056_registry_look_and_order(db):
     _add_column(db, "registry_items", "removed_at TEXT")
 
 
+def _m057_us_details(db):
+    """Guests in the US (2026-12-21): the couple's own Zelle and/or US bank account. Shown on request only; the site
+    never touches the money."""
+    for col in ("us_holder", "us_zelle", "us_routing", "us_account", "us_kind"):
+        _add_column(db, "registries", col + " TEXT DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1158,6 +1165,7 @@ MIGRATIONS = [
     _m054_concierge_links,
     _m055_claim_groups,
     _m056_registry_look_and_order,
+    _m057_us_details,
 ]
 
 

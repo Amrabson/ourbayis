@@ -7,7 +7,7 @@
 {% macro cash_pay_block() %}
     {# pay buttons only while the money may still be on its way — never after the couple confirmed
        it (or it was cancelled), or a returning guest could send it a second time #}
-    {% if claim['kind'] in ('cash', 'chip') and (pay_links or bank) and claim['status'] in ('reserved', 'reported') %}
+    {% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and claim['status'] in ('reserved', 'reported') %}
     <div class="pay-block">
       {% if claim['kind'] == 'chip' and item %}
       <p class="pay-amount">{{ tf('guest_chip_amount', amount=fmt_money(claim['amount_minor'], claim['currency']), item=pick(item, 'name')) }}
@@ -29,7 +29,8 @@
       {# "the amount shown is what the couple listed" only fits money for a listed gift #}
       <p class="hint">{{ t('guest_pay_hint') }} {{ t('guest_pay_provider_hint') if claim['item_id'] and claim['kind'] != 'chip' and claim['amount_minor'] is not none else t('guest_pay_provider_hint_short') }}</p>
       {% endif %}
-      {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not pay_links) }}{% endif %}
+      {% if us %}{% from "_abroad.html" import us_block with context %}{{ us_block(reg, us, open=not pay_links) }}{% endif %}
+      {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not (pay_links or us)) }}{% endif %}
     </div>
     {% elif claim['amount_minor'] is not none %}
     <p class="gift-meta bdi"><strong>{{ fmt_money(claim['amount_minor'], claim['currency']) }}</strong></p>
@@ -72,7 +73,7 @@
       {% endif %}
       {% if claim['status'] == 'reserved' and _steps_mode %}
       {% elif claim['status'] == 'reserved' %}
-        <p>{% if claim['kind'] in ('cash', 'chip') and (pay_links or bank) %}{{ t('guest_reserved_note_cash') }}{% elif item and item['url'] and claim['kind'] not in ('cash', 'chip') %}{{ t('guest_reserved_note_buy') }}{% else %}{{ t('guest_reserved_note') }}{% endif %}</p>
+        <p>{% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) %}{{ t('guest_reserved_note_cash') }}{% elif item and item['url'] and claim['kind'] not in ('cash', 'chip') %}{{ t('guest_reserved_note_buy') }}{% else %}{{ t('guest_reserved_note') }}{% endif %}</p>
       {% elif claim['status'] == 'reported' %}
         <p>{{ t('guest_reported_note') }}</p>
         {% if claim['report_note'] %}<p>{{ t('guest_report_note_yours') }} <span dir="auto">“{{ claim['report_note'] }}”</span></p>{% endif %}
@@ -155,7 +156,7 @@
     {% endif %}
     {% if claim['status'] == 'reserved' and claim['kind'] not in ('cash', 'chip') %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
 
-    {% set _n = estimate_note() if _to_buy or (claim['kind'] in ('cash', 'chip') and (pay_links or bank) and claim['status'] in ('reserved', 'reported') and claim['amount_minor'] is not none and claim['currency'] == 'ILS') else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
+    {% set _n = estimate_note() if _to_buy or (claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and claim['status'] in ('reserved', 'reported') and claim['amount_minor'] is not none and claim['currency'] == 'ILS') else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
 
     {% if claim['expires_at'] and claim['status'] == 'reserved' and not _steps_mode %}
     <p class="hint">{{ tf('guest_expires_on', date=fmt_date(claim['expires_at'])) }}</p>

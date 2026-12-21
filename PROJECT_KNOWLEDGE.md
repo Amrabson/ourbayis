@@ -562,6 +562,12 @@ chip-in still needs a pay link. The cash modal's `details.abroad` shows copyable
 (destination from `TRANSFER_SERVICES`, tagged by an admin affiliate rule on wise.com / remitly.com). The site still never
 handles money. A bank-only registry's guest page (`/g/<token>`) shows no pay buttons, as there are none.
 
+## Sending from the US (2026-12-21)
+`us_holder/us_zelle/us_routing/us_account/us_kind` on `registries` (migration 57), validated by `ob_security.validate_us`, read
+by `reg_us(reg)`. `reg_cash_ok(reg)` = pay link, Israeli account or US details: use it wherever "can guests send money" matters.
+Never render the details into a page: `us_block` only shows a button; POST `/r/<slug>/us` (`us_details`) returns them.
+`dollars_home()` in `_abroad.html` holds the couple's Wise/Remitly links (`?for=couple`).
+
 ## Accessibility (2026-12-10, SPEC_ACCESSIBILITY.md)
 - Target IS 5568 / WCAG 2.0 AA, no overlay widget. Statement at `/accessibility` (keys `a11y_*`,
   `ACCESSIBILITY_UPDATED` in i18n.py, named contact from env `OB_ACCESSIBILITY_CONTACT`, `manage.py check` warns when

@@ -216,7 +216,8 @@
   </div>
 
   <aside class="dash-aside">
-    {% if reg and not has_bank and is_reg_owner(reg) %}<p class="hint abroad-tip"><a href="{{ url_for('registry_edit') }}#rf-bank">{{ t('bank_tip') }}</a></p>{% endif %}
+    {% if reg and not (has_bank or has_us) and is_reg_owner(reg) %}<p class="hint abroad-tip"><a href="{{ url_for('registry_edit') }}#rf-bank">{{ t('bank_tip') }}</a></p>{% endif %}
+    {% if has_us and is_reg_owner(reg) and gifts | selectattr('kind', 'in', ['cash', 'chip']) | list %}{% from "_abroad.html" import dollars_home with context %}<div class="abroad-tip us-home"><strong>{{ t('us_home_t') }}</strong>{{ dollars_home() }}</div>{% endif %}
     {# the share panel as an invitation insert: the link on the ticket, the QR code on the stub #}
     <div class="share-panel share-ticket" id="dash-share">
       <div class="share-ticket-main">

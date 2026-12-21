@@ -175,6 +175,20 @@
               <label>{{ t('bank_iban') }} ({{ t('bank_optional') }})<input name="bank_iban" maxlength="40" dir="ltr" autocomplete="off" placeholder="IL00 0000 0000 0000 0000 000" value="{{ val('bank_iban') }}"{% if pay_locked %} disabled{% endif %}></label>
             </div>
           </fieldset>
+          <fieldset class="bank-fields" id="rf-us" aria-describedby="us-hint">
+            <legend class="bank-legend">{{ t('us_legend') }}</legend>
+            <p class="hint" id="us-hint">{{ t('us_hint') }}</p>
+            <div class="form-2col">
+              <label>{{ t('us_holder') }}<input name="us_holder" maxlength="120" dir="auto" autocomplete="off" value="{{ val('us_holder') }}"{% if pay_locked %} disabled{% endif %}></label>
+              <label>{{ t('us_zelle') }} ({{ t('bank_optional') }})<input name="us_zelle" maxlength="200" dir="ltr" autocomplete="off" value="{{ val('us_zelle') }}"{% if pay_locked %} disabled{% endif %}></label>
+              <label>{{ t('us_routing') }} ({{ t('bank_optional') }})<input name="us_routing" maxlength="11" inputmode="numeric" dir="ltr" autocomplete="off" value="{{ val('us_routing') }}"{% if pay_locked %} disabled{% endif %}></label>
+              <label>{{ t('us_account') }} ({{ t('bank_optional') }})<input name="us_account" maxlength="20" inputmode="numeric" dir="ltr" autocomplete="off" value="{{ val('us_account') }}"{% if pay_locked %} disabled{% endif %}></label>
+              <label>{{ t('us_kind') }}<select name="us_kind"{% if pay_locked %} disabled{% endif %}>
+                {% for k in ['checking', 'savings'] %}<option value="{{ k }}"{% if val('us_kind') == k %} selected{% endif %}>{{ t('us_kind_' ~ k) }}</option>{% endfor %}
+              </select></label>
+            </div>
+            {% if not pay_locked %}{% from "_abroad.html" import dollars_home with context %}{{ dollars_home() }}{% endif %}
+          </fieldset>
           {% if reg and not pay_locked %}
           <label>{{ t('r_current_password') }}<input name="current_password" aria-describedby="pw-hint" type="password" autocomplete="current-password"></label>
           <p class="hint" id="pw-hint">{{ t('r_current_password_hint') }}</p>

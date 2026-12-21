@@ -843,6 +843,24 @@ def reg_bank(reg):
                 iban_display=" ".join(iban[i:i + 4] for i in range(0, len(iban), 4)))
 
 
+
+def reg_us(reg):
+    """The couple's own Zelle and/or US bank account, or None. Re-validated on every read. Pages only say that it
+    exists; the details themselves come from /r/<slug>/us, so a crawler or a page's source never has them."""
+    if not reg or "us_holder" not in reg.keys():
+        return None
+    data, err = ob_security.validate_us(*(reg[c] for c in US_COLS))
+    if err or not data["us_holder"]:
+        return None
+    return dict(holder=data["us_holder"], zelle=data["us_zelle"], routing=data["us_routing"],
+                account=data["us_account"], kind=data["us_kind"])
+
+
+def reg_cash_ok(reg):
+    """Can a guest send this couple money at all: a pay link, the Israeli account, or US details."""
+    return bool(reg_pay_links(reg) or reg_bank(reg) or reg_us(reg))
+
+
 def item_routes(item, pay_links):
     """Card-rule plumbing (SPEC_V3 "Catalog" -> "Card rules"): what can a
     guest actually do with this gift?
@@ -1420,7 +1438,7 @@ def reg_pay_links_for_item(item):
     if "registry_id" not in item.keys():
         return []
     reg = get_db().execute("SELECT * FROM registries WHERE id=?", (item["registry_id"],)).fetchone()
-    return (reg_pay_links(reg) or reg_bank(reg) or []) if reg else []
+    return reg_pay_links(reg) or reg_cash_ok(reg) or [] if reg else []
 
 
 # ---------------------------------------------------------------- public pages
@@ -4235,6 +4253,8 @@ def go_transfer(provider):
         abort(404)
     if not is_bot():
         track("transfer_click")
+        if request.args.get("for") == "couple":   # moving their own dollars to Israel
+            track("transfer_click_couple")
     return redirect(_affiliate_destination(get_db(), dest), code=302)
 
 
@@ -4453,7 +4473,7 @@ def registry(slug):
                            breakdown=breakdown, is_sample=False, any_drop=any_drop,
                            total=total, done=done, bought_item=bought_item,
                            pay_links=reg_pay_links(reg), days_to_go=days_to_go, after_days=after_days,
-                           bank=reg_bank(reg), cash_ok=bool(reg_pay_links(reg) or reg_bank(reg)),
+                           bank=reg_bank(reg), us=reg_us(reg), cash_ok=reg_cash_ok(reg),
                            is_owner=is_owner, is_preview=is_preview,
                            bracha_sent=request.args.get("bracha") == "sent",
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
@@ -4617,7 +4637,7 @@ def claim_item(slug, item_id):
             except ValueError:
                 qty = 1
             qty = 0 if chip_minor else max(1, min(qty, left))
-            routes = item_routes(item, pay_links or reg_bank(reg))
+            routes = item_routes(item, reg_cash_ok(reg))
             if not routes["store"] and not routes["cash"]:
                 # an "idea" with nowhere to buy and no payment link — never reservable
                 flash(_t("claim_no_route", lang), "err")
@@ -4824,6 +4844,25 @@ def bracha_add(slug):
     return redirect(url_for("registry", slug=slug, bracha="sent", _anchor="bracha"))
 
 
+@app.route("/r/<slug>/us", methods=["POST"])
+def us_details(slug):
+    """The couple's Zelle / US account, only when a guest asks for it (POST with the form token, rate limited)."""
+    if rate_limited("us_details", limit=20, per=600):
+        abort(429)
+    reg = _basket_registry(get_db(), slug)
+    us = reg_us(reg)
+    if not us:
+        abort(404)
+    track("us_details_shown", owner_uid=reg["user_id"])
+    if wants_json():
+        resp = jsonify(ok=True, html=render_template("_us_details.html", us=us))
+    else:
+        resp = app.make_response(render_template("us_details.html", reg=reg, us=us))
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Robots-Tag"] = "noindex"
+    return resp
+
+
 @app.route("/r/<slug>/cash", methods=["POST"])
 def cash_gift(slug):
     if rate_limited("cash", limit=15, per=600):
@@ -4907,7 +4946,7 @@ def guest_manage(token):
         except ValueError:
             pass
     return render_template("guest_manage.html", claim=claim, reg=reg, item=item, days_to_simcha=days_to_simcha,
-                           token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg),
+                           token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
                            can_email=ob_mail.configured())
 
 
@@ -5017,8 +5056,7 @@ def _basket_lines(db, reg, ids):
     rows = {r["id"]: r for r in db.execute(
         "SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND id IN (%s)" % ",".join("?" * len(ids)),
         [reg["id"]] + ids)}
-    pay_links, bank = reg_pay_links(reg), reg_bank(reg)
-    cash_ok = bool(pay_links or bank)
+    pay_links, cash_ok = reg_pay_links(reg), reg_cash_ok(reg)
     breakdown = item_claim_breakdown(reg["id"])
     lines, gone = [], []
     for i in ids:
@@ -5222,7 +5260,7 @@ def guest_basket(token):
         "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
         settled=[r for r in rows if r not in todo], message=message, email=email,
-        days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg),
+        days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
         can_email=ob_mail.configured(), just_done=request.args.get("done") == "1")
 
 
@@ -5471,7 +5509,7 @@ def _dashboard_checklist(db, reg, n_items, n_usable, gifts):
     n_cash_only = db.execute(
         "SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0 AND url=''",
         (reg["id"],)).fetchone()[0]
-    has_pay_link = bool(reg_pay_links(reg) or reg_bank(reg))
+    has_pay_link = reg_cash_ok(reg)
     return [
         ("details", bool(reg["title"] and reg["couple_names"])),
         ("gifts", n_usable >= 5),
@@ -5557,7 +5595,7 @@ def dashboard():
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
                            after_days=after_days, to_thank=to_thank, remind_count=remind_count,
                            checklist=checklist, queues=queues, room_fills=room_fills,
-                           has_bank=bool(reg_bank(reg)) if reg else False,
+                           has_bank=bool(reg_bank(reg)) if reg else False, has_us=bool(reg_us(reg)) if reg else False,
                            helping_owner=(_people(reg)[0] if reg and not is_reg_owner(reg) else None))
 
 
@@ -5820,7 +5858,8 @@ def hdate_form(form, reg, lang):
                 months=[(c, ob_hebcal.choice_label(c, lang)) for c in ob_hebcal.MONTH_CHOICES])
 
 
-BANK_COLS = ("bank_holder", "bank_code", "bank_branch", "bank_account", "bank_iban")
+US_COLS = ("us_holder", "us_zelle", "us_routing", "us_account", "us_kind")
+BANK_COLS = ("bank_holder", "bank_code", "bank_branch", "bank_account", "bank_iban") + US_COLS
 
 
 def _save_registry(reg):
@@ -5848,6 +5887,10 @@ def _save_registry(reg):
                                                f.get("bank_account"), f.get("bank_iban"))
     if bank_err:
         pay_errors.append(_t(bank_err, lang))
+    us, us_err = ob_security.validate_us(*(f.get(c) for c in US_COLS))
+    if us_err:
+        pay_errors.append(_t(us_err, lang))
+    bank.update(us)
     if reg and not is_reg_owner(reg):
         # a helper edits everything else; where guests' money goes stays the owner's decision
         pay = {c: (reg[c] or "") for c in ("paypal_url", "stripe_url", "bit_url")}
@@ -5921,7 +5964,8 @@ def _save_registry(reg):
                 " event_type=?, event_date=?, city=?, message=?, message_he=?, paypal_url=?,"
                 " stripe_url=?, bit_url=?, is_public=?, visibility=?, delivery_note=?,"
                 " delivery_note_he=?, preferences_json=?, bank_holder=?, bank_code=?, bank_branch=?,"
-                " bank_account=?, bank_iban=? WHERE id=?",
+                " bank_account=?, bank_iban=?, us_holder=?, us_zelle=?, us_routing=?, us_account=?, us_kind=?"
+                " WHERE id=?",
                 fields + (reg["id"],))
             if "cover" in f:
                 db.execute("UPDATE registries SET cover=? WHERE id=?", (ob_covers.clean(f["cover"]), reg["id"]))
@@ -5942,6 +5986,10 @@ def _save_registry(reg):
                     links += "\n" + _t("mail_bank_line", lang).format(
                         holder=bank["bank_holder"], bank=bank["bank_code"],
                         account=bank["bank_iban"] or (bank["bank_branch"] + "/" + bank["bank_account"]))
+                if bank["us_zelle"]:
+                    links += "\n" + _t("mail_zelle_line", lang).format(holder=bank["us_holder"], zelle=bank["us_zelle"])
+                if bank["us_account"]:   # an email is no place for the whole number
+                    links += "\n" + _t("mail_us_line", lang).format(holder=bank["us_holder"], last4=bank["us_account"][-4:])
                 pl_body = _t("mail_paylinks_body", lang).format(links=links, contact=ext_url("contact"))
                 send_mail(owner["email"], _t("mail_paylinks_subj", lang), pl_body,
                           html=mail_html(lang, pl_body,
@@ -5972,8 +6020,9 @@ def _save_registry(reg):
             "INSERT INTO registries (user_id, slug, title, title_he, couple_names,"
             " couple_names_he, event_type, event_date, city, message, message_he,"
             " paypal_url, stripe_url, bit_url, is_public, visibility, delivery_note,"
-            " delivery_note_he, preferences_json, bank_holder, bank_code, bank_branch, bank_account, bank_iban)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " delivery_note_he, preferences_json, bank_holder, bank_code, bank_branch, bank_account, bank_iban,"
+            " us_holder, us_zelle, us_routing, us_account, us_kind)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (session["uid"], slug) + fields)
         reg_id = cur.lastrowid
         if request.args.get("another") == "1":
@@ -8675,6 +8724,7 @@ def insights_data(db, days=30, today=None):
         "SELECT id, name, clicks FROM catalog_items WHERE clicks>0 ORDER BY clicks DESC, name LIMIT 10").fetchall()
     d["clicks"] = dict(
         period=pair("handoff_click"), tagged=pair("handoff_click_tagged"), transfer=pair("transfer_click"),
+        transfer_couple=pair("transfer_click_couple"),
         hosts=hosts[:10], lifetime=total_c, covered=covered, covered_pct=_pct(covered, total_c),
         top_items=[dict(id=r["id"], name=r["name"], clicks=r["clicks"]) for r in top_items])
 
