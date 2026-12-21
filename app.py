@@ -4284,7 +4284,8 @@ def _find_by_sound(words):
     if not any(_HE_LETTER.search(w) is None and len(s) >= 2 for w, s in wanted):
         return []
     found = []
-    for r in get_db().execute("SELECT * FROM registries WHERE visibility='public' ORDER BY created_at DESC"):
+    for r in get_db().execute("SELECT * FROM registries WHERE visibility='public' ORDER BY " + _FIND_ORDER,
+                              {"today": _today().isoformat()}):
         text = " ".join(filter(None, (r["couple_names"], r["couple_names_he"], r["title"], r["title_he"])))
         sounds = {name_sound(t) for t in re.split(r"[\s,&+/.'-]+", text) if t}
         ok = True
@@ -4302,6 +4303,14 @@ def _find_by_sound(words):
     return found
 
 
+# Find results: open registries first, the simcha nearest today (either side) at the top, so a guest who types
+# "Levi" a week before the wedding sees that couple before last year's. Then open ones without a date (newest
+# first), then closed registries. `:today` is the ISO date.
+_FIND_ORDER = ("(closed_at IS NOT NULL AND closed_at != ''), "
+               "(julianday(event_date) IS NULL), "
+               "abs(julianday(event_date) - julianday(:today)), created_at DESC")
+
+
 @app.route("/find")
 def find():
     q = (request.args.get("q") or "").strip()
@@ -4310,16 +4319,20 @@ def find():
         # every name typed must appear, in any order: "Sarah Dovid" finds "Sarah & Dovid",
         # "Dovid and Sarah" too, and "שרה ודוד" finds "שרה ודוד" or "שרה & דוד"
         words = [w for w in re.split(r"[\s,&+/]+", q) if w.lower() not in _FIND_SKIP_WORDS and len(w) > 1]
-        sql, params = "SELECT * FROM registries WHERE visibility='public'", []
+        if not words and len(q) < 2:
+            # one letter matched nearly every public registry: ask for a little more instead
+            return render_template("find.html", q=q, results=None, close=False, too_short=True)
+        sql, params = "SELECT * FROM registries WHERE visibility='public'", {"today": _today().isoformat()}
         for w in (words or [q])[:6]:
             alts = [w] + ([w[1:]] if len(w) > 2 and w[0] == "ו" and _HE_LETTER.match(w[1]) else [])
             ors = []
             for a in alts:
+                key = f"w{len(params)}"
+                params[key] = "%" + a.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
                 for f in ("couple_names", "couple_names_he", "title", "title_he"):
-                    ors.append(f"{f} LIKE ? ESCAPE '\\'")
-                    params.append("%" + a.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
+                    ors.append(f"{f} LIKE :{key} ESCAPE '\\'")
             sql += " AND (" + " OR ".join(ors) + ")"
-        results = get_db().execute(sql + " ORDER BY created_at DESC LIMIT 40", params).fetchall()
+        results = get_db().execute(sql + " ORDER BY " + _FIND_ORDER + " LIMIT 40", params).fetchall()
         if not results and words:
             results = _find_by_sound(words[:6])
             close = bool(results)

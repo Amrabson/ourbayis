@@ -78,6 +78,7 @@ T_EN = {
     "find_btn": "Search",
     "find_none": "No registries found for that name. Ask the couple for their link — or check the spelling.",
     "find_view": "View registry",
+    "find_too_short": "Type at least two letters of the couple's name.",
 
     # Registry public page
     "reg_gifts": "Gift registry",
@@ -2300,6 +2301,7 @@ T_HE = {
     "find_btn": "חיפוש",
     "find_none": "לא נמצאו רשימות בשם הזה. בקשו מהזוג את הקישור — או בדקו את האיות.",
     "find_view": "לצפייה ברשימה",
+    "find_too_short": "הקלידו לפחות שתי אותיות משם הזוג.",
 
     "reg_gifts": "רשימת המתנות",
     "reg_cash_title": "מעדיפים לשלוח מתנה כספית?",
