@@ -622,6 +622,15 @@ string never put a price or number right after a Latin `{store}` ("מ-KSP: ₪35
   variant, lower case) lacks any typed word; niqqud and gershayim are ignored. Client-side only, nothing is sent; the
   `aria-live` line says "{n} of {total} gifts" (`mine_find_status`) or `mine_find_none`. Lot numbers keep their
   registry order while filtered. `.mine-row[hidden]` needs its own `display: none` (the row is `display: flex`).
+- Guests get the same on the registry page (2026-12-21, run 3): from `REG_FIND_MIN=12` gifts, `[data-reg-find]` in
+  `.reg-controls` (rendered `hidden`, shown by app.js). Each registry/sample `gift_card` carries `data-find` (both
+  names, brand, store, variant, and the model line in the page's language only: the Hebrew page must not carry the
+  English description, test_p2). The typed words are one more condition in `applyRegistryView()`, next to category, room, price and "still
+  available"; typing resets the category chips and the room to all. No match puts `reg_find_none` in `#reg-count`.
+- Both find boxes share app.js `findNorm`/`findParts`/`findMatch`: a typed word matches as typed, without its
+  plural ending (`findSingular`, the rules of `ob_search._singular`) or as any word from `data-syn`, which is the
+  Jinja global `find_synonyms` = `ob_search.page_find_map()` (the one-word `SYNONYMS`: shabbat -> shabbos,
+  plata -> platta, פלטה -> פלטת). Add a spelling to `SYNONYMS` and the catalog search and both boxes pick it up.
 - `fmt_date(iso)` Jinja global for human dates (EN/HE); stored dates stay ISO.
 - Tooling: `tools/screenshots.py` (headless Chrome; needs ≥520px windows, phone checks in the Browser
   pane), `tools/render_private.py` (logged-in pages on a temp DB), `tools/export_static.py` (docs/).

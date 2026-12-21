@@ -1575,7 +1575,7 @@ def sample():
     return render_template("registry.html", reg=reg, items=items, claimed={},
                            breakdown=breakdown, total=total, done=done, bought_item=None,
                            pay_links=[], days_to_go=None, is_owner=False, is_preview=False,
-                           is_sample=True, price_bands=CATALOG_PRICE_BANDS,
+                           is_sample=True, price_bands=CATALOG_PRICE_BANDS, reg_find_min=REG_FIND_MIN,
                            room_fills=room_fills_for(items, {k: v["committed"] for k, v in breakdown.items()}))
 
 
@@ -4147,6 +4147,8 @@ def preconnect_links(*groups):
 CATALOG_PAGE_SIZE = 24
 ITEMS_ADD_PAGE_SIZE = 36   # catalog cards per page on the couple's add-gifts page
 MINE_FIND_MIN = 12         # from this many gifts the add-gifts page offers a find box over the couple's own
+REG_FIND_MIN = 12          # ...and the registry page offers guests one over its gifts
+app.jinja_env.globals["find_synonyms"] = ob_search.page_find_map()   # other spellings for both find boxes (app.js)
 CATALOG_PRICE_BANDS = {  # key -> (min inclusive, max exclusive) in NIS
     "under200": (0, 200),
     "200_500": (200, 500),
@@ -4424,7 +4426,7 @@ def registry(slug):
                            is_owner=is_owner, is_preview=is_preview,
                            bracha_sent=request.args.get("bracha") == "sent",
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
-                           noindex=(reg["visibility"] != "public"))
+                           reg_find_min=REG_FIND_MIN, noindex=(reg["visibility"] != "public"))
 
 
 @app.route("/r/<slug>/remind", methods=["POST"])

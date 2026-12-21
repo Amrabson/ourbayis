@@ -109,6 +109,12 @@
           {% endfor %}
         </div>
         {% endif %}
+        {% if items | length >= reg_find_min %}
+        <div class="reg-find" data-reg-find hidden data-syn='{{ find_synonyms | tojson }}'>
+          <label for="reg-find-q">{{ t('reg_find_label') }}</label>
+          <input type="search" id="reg-find-q" autocomplete="off" aria-describedby="reg-count">
+        </div>
+        {% endif %}
         <div class="reg-controls-row">
           <label class="check-label reg-available"><input type="checkbox" id="only-available"> {{ t('reg_only_available') }}</label>
           <label class="reg-sort reg-price"><span class="sr-only">{{ t('filter_price') }}</span>
@@ -123,7 +129,7 @@
               <option value="price_desc">{{ t('reg_sort_high') }}</option>
               {% if any_drop %}<option value="drop">{{ t('reg_sort_drop') }}</option>{% endif %}
             </select></label>
-          <span class="hint reg-count" id="reg-count" aria-live="polite" data-label="{{ t('result_count') }}" data-label-one="{{ t('result_count_one') }}"></span>
+          <span class="hint reg-count" id="reg-count" aria-live="polite" data-label="{{ t('result_count') }}" data-label-one="{{ t('result_count_one') }}" data-none="{{ t('reg_find_none') }}"></span>
         </div>
       </div>
       {% endif %}

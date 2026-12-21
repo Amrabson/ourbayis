@@ -1025,6 +1025,9 @@ select.cur-toggle { width: auto; min-height: 0; margin: 0; padding: 5px 28px 5px
 .reg-sort { margin: 0; }
 .reg-sort select { width: auto; margin: 0; min-height: 38px; padding: 6px 30px 6px 12px; font-size: .92rem; }
 .reg-count { margin-inline-start: auto; }
+.reg-find { margin: 0 0 10px; max-width: 420px; }
+.reg-find label { font-weight: 700; margin-bottom: 4px; }
+.reg-find input { margin: 0; }
 .ad-band-empty { border-style: dotted; opacity: .8; }
 .ad-band-empty:hover { opacity: 1; }
 .advert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0 28px; }

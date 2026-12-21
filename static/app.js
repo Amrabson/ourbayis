@@ -10,6 +10,48 @@
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   }
 
+  // in-page find (the couple's own gifts on /registry/items, a guest on a registry). Every typed word must appear in
+  // the row's data-find in some spelling: as typed, without its plural ending (the rules of ob_search._singular), or
+  // one of the other words in data-syn (ob_search.page_find_map: shabbat -> shabbos, plata -> platta). Niqqud and
+  // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches.
+  function findNorm(s) {
+    return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  function findSynonyms(raw) {
+    var out = {};
+    Object.keys(raw || {}).forEach(function (k) { out[findNorm(k)] = (raw[k] || []).map(findNorm); });
+    return out;
+  }
+  function findSingular(w) {
+    var out = [];
+    if (/[\u0590-\u05ff]/.test(w)) {
+      if (w.length > 5 && /(ות|ים)$/.test(w)) out.push(w.slice(0, -2));
+      if (w.length > 2 && /ה$/.test(w)) out.push(w.slice(0, -1) + "ת");
+      return out;
+    }
+    if (w.length > 4 && /ves$/.test(w)) out.push(w.slice(0, -3) + "fe", w.slice(0, -3) + "f");
+    if (w.length > 4 && /ies$/.test(w)) out.push(w.slice(0, -3) + "y");
+    if (w.length > 4 && /(ches|shes|sses|xes)$/.test(w)) out.push(w.slice(0, -2));
+    if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) out.push(w.slice(0, -1));
+    return out;
+  }
+  function findParts(q, syn) {
+    q = findNorm(q);
+    return q ? q.split(" ").map(function (w) {
+      var vs = [w].concat(syn[w] || []);
+      findSingular(w).forEach(function (s) { vs.push(s); vs = vs.concat(syn[s] || []); });
+      return vs;
+    }) : [];
+  }
+  function findMatch(text, parts) {
+    return parts.every(function (vs) { return vs.some(function (v) { return text.indexOf(v) !== -1; }); });
+  }
+  function findSynFrom(el) {
+    try { return findSynonyms(JSON.parse(el.getAttribute("data-syn") || "{}")); } catch (e) { return {}; }
+  }
+  // end of in-page find helpers
+
   document.addEventListener("DOMContentLoaded", function () {
     // hamburger nav toggle
     var burger = document.getElementById("hamburger"), nav = document.getElementById("main-nav");
@@ -58,6 +100,11 @@
     var roomShowing = document.getElementById("reg-room-showing");
     var grid = document.querySelector(".gift-grid");
     var catFilter = "all", roomFilter = "all";
+    // the guest's find box (from REG_FIND_MIN gifts): typing looks through every category and room
+    var regFind = document.querySelector("[data-reg-find]");
+    var regFindInput = regFind ? regFind.querySelector("input") : null;
+    var regFindSyn = regFind ? findSynFrom(regFind) : {};
+    if (regFind) regFind.hidden = false;
     // remember the couple's own order so "Suggested order" can put it back after a price sort
     if (grid) grid.querySelectorAll(".gift-card[data-cat]").forEach(function (card, i) { card.setAttribute("data-order", i); });
     function applyRegistryView() {
@@ -67,9 +114,12 @@
       var band = regPrice && regPrice.value ? regPrice.options[regPrice.selectedIndex] : null;
       var lo = band ? +band.getAttribute("data-lo") || 0 : 0;
       var hi = band && band.getAttribute("data-hi") ? +band.getAttribute("data-hi") : Infinity;
+      var findQ = regFindInput ? findNorm(regFindInput.value) : "";
+      var parts = findParts(findQ, regFindSyn);
       cards.forEach(function (card) {
         var price = +card.getAttribute("data-price") || 0;
-        var ok = (catFilter === "all" || card.getAttribute("data-cat") === catFilter) &&
+        var ok = findMatch(findNorm(card.getAttribute("data-find")), parts) &&
+                 (catFilter === "all" || card.getAttribute("data-cat") === catFilter) &&
                  (roomFilter === "all" || card.getAttribute("data-room") === roomFilter) &&
                  (!band || (price >= lo && price < hi)) &&
                  (!onlyAvail || !onlyAvail.checked || card.getAttribute("data-available") === "1");
@@ -95,8 +145,13 @@
       if (regCount) {
         var label = (shown === 1 && regCount.getAttribute("data-label-one")) || regCount.getAttribute("data-label") || "";
         regCount.textContent = label.replace("{n}", shown) || (shown + " / " + cards.length);
+        if (findQ && !shown) regCount.textContent = regCount.getAttribute("data-none") || regCount.textContent;
       }
     }
+    if (regFindInput) regFindInput.addEventListener("input", function () {
+      if (findNorm(regFindInput.value)) { resetChips(); setRoom("all"); }
+      applyRegistryView();
+    });
     if (chips) chips.addEventListener("click", function (e) {
       var chip = e.target.closest(".chip");
       if (!chip) return;
@@ -156,7 +211,8 @@
     // browsers restore the checkbox/select after Back or reload; make the list match them
     // (they're restored after DOMContentLoaded, so check again on pageshow)
     window.addEventListener("pageshow", function () {
-      if (grid && ((onlyAvail && onlyAvail.checked) || (regSort && regSort.value) || (regPrice && regPrice.value))) applyRegistryView();
+      if (grid && ((onlyAvail && onlyAvail.checked) || (regSort && regSort.value) || (regPrice && regPrice.value) ||
+                   (regFindInput && regFindInput.value))) applyRegistryView();
     });
   });
 
@@ -363,16 +419,13 @@
     var input = box.querySelector("input");
     var status = box.querySelector("[aria-live]");
     var rows = Array.prototype.slice.call(document.querySelectorAll(".mine-row[data-find]"));
-    var norm = function (s) {
-      return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
-        .replace(/\s+/g, " ").trim();
-    };
-    var words = rows.map(function (r) { return norm(r.getAttribute("data-find")); });
+    var syn = findSynFrom(box);
+    var words = rows.map(function (r) { return findNorm(r.getAttribute("data-find")); });
     box.hidden = false;
     input.addEventListener("input", function () {
-      var q = norm(input.value), parts = q ? q.split(" ") : [], shown = 0;
+      var q = findNorm(input.value), parts = findParts(q, syn), shown = 0;
       rows.forEach(function (r, i) {
-        var ok = parts.every(function (w) { return words[i].indexOf(w) !== -1; });
+        var ok = findMatch(words[i], parts);
         r.hidden = !ok;
         if (ok) shown++;
       });

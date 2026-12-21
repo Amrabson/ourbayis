@@ -1226,6 +1226,8 @@ T_EN = {
     "affiliate_note": "Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.",
     "amazon_associate_note": "As an Amazon Associate OurBayis earns from qualifying purchases.",
     "reg_only_available": "Show only gifts still available",
+    "reg_find_label": "Look for a gift on this registry",
+    "reg_find_none": "Nothing on this registry matches that. Try another word.",
     # the registry's sort box shares a phone row with the price box: labels short enough to show whole at 360px
     "reg_sort_default": "Most wanted",
     "reg_sort_low": "Lowest price",
@@ -3442,6 +3444,8 @@ T_HE = {
     "affiliate_note": "חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.",
     "amazon_associate_note": "כשותפת Amazon, OurBayis מרוויחה מרכישות מזכות (As an Amazon Associate OurBayis earns from qualifying purchases.)",
     "reg_only_available": "להציג רק מתנות שעדיין פנויות",
+    "reg_find_label": "חיפוש מתנה ברשימה",
+    "reg_find_none": "אין ברשימה מתנה כזאת. אפשר לנסות מילה אחרת.",
     "reg_sort_default": "הכי רצוי",
     "reg_sort_low": "מחיר נמוך",
     "reg_sort_high": "מחיר גבוה",
