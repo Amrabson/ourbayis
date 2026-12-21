@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-21, scheduled run 3 (auto-improve)
+- Checked: run 2's find box over the couple's own gifts as a reviewer (escaping of `data-find`, the hidden rows, the
+  Hebrew strings, CRLF kept): correct. Scanned the Hebrew pages a guest and a couple see (registry, guest gift page,
+  dashboard, add gifts, share, concierge link, catalog, setup cost, the info pages) for English left in the text or in
+  `aria-label`/`title`/`alt`/`placeholder`: only brand and store names and the couple's own text. Posted junk ("-1",
+  "inf", "1e400", 23 digits, 3,000 characters, Arabic digits, "<b>") into every field of every public POST form, as
+  the couple and as a guest: no server errors.
+- Fixed: run 2's find box only matched a word as typed, so a couple typing "shabbat", "plata" or "towels" found
+  nothing although the site search finds the Shabbos urn, a platta and a towel set. Both find boxes now try the
+  search's other spellings and drop plural endings, by the same rules as `ob_search`.
+- Improved: guests get a find box on a registry of 12 gifts or more ("Look for a gift on this registry" /
+  "חיפוש מתנה ברשימה"). A guest who came for the urn had category chips and a price filter but nothing to type
+  into. It works with the other filters, looks through every category and room, and says so when nothing matches.
+  Checked in Chromium at 375px in both languages: nothing scrolls sideways.
+- Tests: new `tests/test_reg_find.py` (7, one runs the matching rules from app.js in node). Full suite: 1166 passed, 3 skipped.
+
 ## 2026-12-21, scheduled run 2 (auto-improve)
 - Checked: run 1's add-gifts pager as a reviewer (page clamping, the redirect back to `#c-<id>`, the search fallback
   with the pager, the `rel` links in Hebrew): correct. Requested every GET page without a path argument as a couple
