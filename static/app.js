@@ -551,7 +551,11 @@
     // the basket page and the private page say what the basket holds now (after a removal, or once it was sent)
     var sync = document.querySelector("[data-basket-sync]");
     if (sync) {
-      var list = sync.getAttribute("data-basket-ids") || "";
+      var list = sync.getAttribute("data-basket-ids") || "", mine = basketRead(sync.getAttribute("data-basket-sync"));
+      if (sync.hasAttribute("data-basket-bare") && mine.length) {
+        location.replace(location.pathname + "?items=" + mine.join(","));   // opened without its list: show the saved one
+        return;
+      }
       basketWrite(sync.getAttribute("data-basket-sync"), list ? list.split(",") : []);
       if (/[?&]done=1/.test(location.search) && history.replaceState) {
         history.replaceState(null, "", location.pathname);  // so a later visit or reload doesn't empty a new basket

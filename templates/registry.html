@@ -113,7 +113,7 @@
             </select></label>
           <label class="reg-sort"><span class="sr-only">{{ t('filter_sort') }}</span>
             <select id="reg-sort">
-              <option value="">{{ t('reg_sort_default') }}</option>
+              <option value="">{{ t('reg_sort_own') if reg['own_order'] else t('reg_sort_default') }}</option>
               <option value="price_asc">{{ t('reg_sort_low') }}</option>
               <option value="price_desc">{{ t('reg_sort_high') }}</option>
               {% if any_drop %}<option value="drop">{{ t('reg_sort_drop') }}</option>{% endif %}

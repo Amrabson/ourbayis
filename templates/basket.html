@@ -5,7 +5,7 @@
 {% block content %}
 {% set _back = url_for('registry', slug=reg['slug'], _anchor='gifts') %}
 {# the ids shown here are the basket now: app.js writes them back to this browser's copy #}
-<div class="wrap section basket-page" data-basket-sync="{{ reg['slug'] }}" data-basket-ids="{% for ln in lines %}{{ ln.item['id'] }}{% if not loop.last %},{% endif %}{% endfor %}">
+<div class="wrap section basket-page" data-basket-sync="{{ reg['slug'] }}"{% if request.method == 'GET' and 'items' not in request.args %} data-basket-bare{% endif %} data-basket-ids="{% for ln in lines %}{{ ln.item['id'] }}{% if not loop.last %},{% endif %}{% endfor %}">
   <p class="back-to-list"><a href="{{ _back }}">{{ '→' if rtl else '←' }} {{ t('basket_back') }}</a></p>
   <h1 class="section-title">{{ t('basket_title') }}</h1>
   <p class="page-sub"><bdi>{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</bdi></p>

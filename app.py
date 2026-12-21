@@ -1492,7 +1492,7 @@ def sample_registry(db, limit=16):
         elif res or rep or rec:
             breakdown[row["id"]] = dict(reserved=res, reported=rep, received=rec,
                                         committed=res + rep + rec)
-    reg = dict(id=0, slug="sample", title=_t("sample_reg_title", "en"),
+    reg = dict(id=0, slug="sample", cover="rimonim", own_order=0, title=_t("sample_reg_title", "en"),
                title_he=_t("sample_reg_title", "he"), couple_names=_t("sample_reg_couple", "en"),
                couple_names_he=_t("sample_reg_couple", "he"), event_type="wedding",
                event_date=_sample_date(), city=_t("sample_reg_city", lang), message=_t("sample_reg_message", "en"),
@@ -4435,6 +4435,8 @@ def registry(slug):
     items, any_drop = _with_price_drops(db, items)
     breakdown = item_claim_breakdown(reg["id"])
     claimed = {k: v["committed"] for k, v in breakdown.items()}
+    # what a guest can still give comes first; within each half the couple's order stands
+    items = sorted(items, key=lambda i: claimed.get(i["id"], 0) >= i["qty_wanted"])
     total = sum(i["qty_wanted"] for i in items)
     done = sum(min(claimed.get(i["id"], 0), i["qty_wanted"]) for i in items)
     bought_item = None
@@ -5517,6 +5519,7 @@ def dashboard():
                 "SELECT id, qty_wanted FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)))
         stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken,
                      brachos=db.execute("SELECT COUNT(*) FROM brachos WHERE registry_id=?", (reg["id"],)).fetchone()[0],
+                     given=any(gft["status"] in ("reported", "received") for gft in gifts),
                      views=reg["views"] if "views" in reg.keys() else 0)
         totals = {}
         for gft in gifts:
@@ -5538,10 +5541,9 @@ def dashboard():
             pass
         if not after_days or after_days < 1:
             after_days = None
-        else:
-            to_thank = (sum(1 for gft in gifts if gft["status"] in ("reported", "received") and not gft["thanked"])
-                        + get_db().execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0",
-                                           (reg["id"],)).fetchone()[0])
+        to_thank = (sum(1 for gft in gifts if gft["status"] in ("reported", "received") and not gft["thanked"])
+                    + get_db().execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0",
+                                       (reg["id"],)).fetchone()[0])
     remind_count = get_db().execute("SELECT COUNT(*) FROM guest_reminders WHERE registry_id=?",
                                     (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
@@ -7004,7 +7006,7 @@ def items_update(item_id):
     db = get_db()
     item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=?",
                       (item_id, reg["id"] if reg else -1)).fetchone()
-    if not item:
+    if not item or (item["archived"] and not request.form.get("delete")):   # removed meanwhile, in another tab
         abort(404)
     lang = current_lang()
     here = url_for("items_manage", _anchor=f"item-{item_id}")

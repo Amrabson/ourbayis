@@ -16,9 +16,9 @@
 {% else %}
 <div class="home dash-page">
 
-{# ---------- the head: their registry, their numbers, their apartment filling up ---------- #}
+{# ---------- the head: one next step, then the three places they go; everything else is under "More" ---------- #}
 <section class="dash-head">
-  <div class="sec-inner dash-head-grid">
+  <div class="sec-inner">
     <div class="dash-head-copy">
       <p class="kicker">{{ t('dash_title') }}</p>
       {% if my_registries | length > 1 %}{{ reg_switch(my_registries, reg, url_for('dashboard')) }}{% endif %}
@@ -51,31 +51,38 @@
           <a class="link-arrow" href="{{ url_for('items_manage', paste=1, _anchor='paste-list') }}">{{ t('paste_link_dash') }} {{ arrow }}</a>{% endif %}</p>
       </div>
       {% endif %}
-      <div class="dash-actions">
-        <a class="btn btn-primary" href="{{ url_for('items_manage') }}"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('dash_items') }}</a>
-        <a class="link-arrow" href="{{ url_for('registry_edit') }}">{{ t('dash_edit') }}</a>
+      <nav class="dash-actions" aria-label="{{ t('dash_title') }}">
+        <a class="dash-tile" href="{{ url_for('items_manage') }}">
+          <svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>
+          <span><strong>{{ t('tile_gifts') }}</strong>
+            <small>{% if stats['items'] %}{{ tf('tile_gifts_n', n=stats['items']) }}{% if stats['claimed'] %} · {{ tf('tile_gifts_reserved', n=stats['claimed']) }}{% endif %}{% else %}{{ t('tile_gifts_none') }}{% endif %}</small></span></a>
+        <a class="dash-tile" href="{{ url_for('dashboard_thanks') }}">
+          <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
+          <span><strong>{{ t('tile_thanks') }}</strong>
+            <small>{{ tf('tile_thanks_n', n=to_thank) if to_thank else t('tile_thanks_done') if stats['given'] else t('tile_thanks_none') }}</small></span></a>
+        <a class="dash-tile" href="{{ url_for('registry_share') }}">
+          <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>
+          <span><strong>{{ t('tile_share') }}</strong>
+            <small>{{ t('tile_share_draft') if reg['visibility'] == 'draft' else tf('tile_share_views', n=stats['views']) if stats['views'] else t('tile_share_none') }}</small></span></a>
+      </nav>
+      <div class="dash-second">
         <a class="link-arrow" href="{{ url_for('registry', slug=reg['slug'], preview=1) }}">{{ t('dash_view_public') }}</a>
-        <a class="link-arrow" href="{{ url_for('dashboard_thanks') }}">{{ t('thanks_title') }}</a>
         {% if stats['brachos'] %}<a class="link-arrow" href="{{ url_for('dashboard_thanks', _anchor='brachos') }}">{{ tf('brachos_count', n=stats['brachos']) if stats['brachos'] > 1 else t('brachos_count_one') }}</a>{% endif %}
-        <a class="link-arrow" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a>
-        <a class="link-arrow" href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a>
-        <a class="link-arrow" href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a>
-        <a class="link-arrow" href="{{ url_for('registry_new', another=1) }}">{{ t('reg_another') }}</a>
+        <details class="dash-more">
+          <summary>{{ t('dash_more') }}</summary>
+          <ul>
+            <li><a href="{{ url_for('registry_edit') }}">{{ t('dash_edit') }}</a></li>
+            <li><a href="{{ url_for('registry_edit', _anchor='rf-cover') }}">{{ t('dash_cover') }}</a></li>
+            <li><a href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a></li>
+            <li><a href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a></li>
+            <li><a href="{{ url_for('dashboard_print') }}">{{ t('dash_print_insert') }}</a></li>
+            <li><a href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a></li>
+            <li><a href="{{ url_for('account') }}">{{ t('dash_account_link') }}</a></li>
+            <li><a href="{{ url_for('registry_new', another=1) }}">{{ t('reg_another') }}</a><span class="hint">{{ t('reg_another_hint') }}</span></li>
+          </ul>
+        </details>
       </div>
-      <p class="hint dash-another-hint">{{ t('reg_another_hint') }}</p>
-      {% if stats['items'] or stats['claimed'] or stats['cash'] or stats['views'] %}
-      <div class="stat-row">
-        <div class="stat-card"><strong>{{ stats['items'] }}</strong><span>{{ t('dash_stats_items') }}</span></div>
-        <div class="stat-card"><strong>{{ stats['claimed'] }}</strong><span>{{ t('dash_stats_claimed') }}</span></div>
-        <div class="stat-card"><strong>{{ stats['cash'] }}</strong><span>{{ t('dash_stats_cash') }}</span></div>
-        <div class="stat-card"><strong>{{ stats['views'] }}</strong><span>{{ t('dash_stats_views') }}</span></div>
-      </div>
-      {% endif %}
     </div>
-    <figure class="plan dash-plan">
-      <div class="plan-sheet">{{ plan_svg(t('dash_plan_caption'), fills=room_fills) }}</div>
-      <figcaption class="plan-caption">{{ t('dash_plan_caption') }}</figcaption>
-    </figure>
   </div>
 </section>
 
@@ -205,39 +212,11 @@
       {% endfor %}
     </div>
     {% endif %}
-    <p class="hint dash-account-link"><a href="{{ url_for('account') }}">{{ t('dash_account_link') }}</a></p>
     </section>
   </div>
 
   <aside class="dash-aside">
     {% if reg and not has_bank and is_reg_owner(reg) %}<p class="hint abroad-tip"><a href="{{ url_for('registry_edit') }}#rf-bank">{{ t('bank_tip') }}</a></p>{% endif %}
-    {% set _todo = checklist | selectattr(1, 'equalto', false) | list if checklist else [] %}
-    {% set _done = checklist | selectattr(1, 'equalto', true) | list if checklist else [] %}
-    {% if _todo %}
-    <div class="checklist-panel">
-      <h2>{{ t('dash_checklist_title') }} <span class="checklist-count">{{ tf('dash_checklist_progress', done=_done | length, total=checklist | length) }}</span></h2>
-      <ol class="check-dots" aria-hidden="true">{% for key, done in checklist %}<li class="{{ 'is-done' if done else '' }}"></li>{% endfor %}</ol>
-      {% if _done %}
-      <p class="hint checklist-done-line"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_checklist_done_label') }}: {% for key, done in _done %}{{ t('dash_checklist_' ~ key) | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
-      {% endif %}
-      <ul class="checklist">
-        {% for key, done in _todo %}
-        <li>
-          <span>{{ t('dash_checklist_' ~ key) }}</span>
-          {% if key == 'gifts' %}<a href="{{ url_for('items_manage') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
-          {% elif key == 'payment' %}<a href="{{ url_for('registry_edit') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
-          {% elif key == 'delivery' %}<a href="{{ url_for('registry_edit', _anchor='delivery') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
-          {% elif key == 'visibility' %}<a href="{{ url_for('registry_edit') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
-          {% elif key == 'previewed' %}<a href="{{ url_for('registry', slug=reg['slug'], preview=1) }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
-          {% elif key == 'shared' %}<a href="#dash-share" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
-          {% elif key == 'details' %}<a href="{{ url_for('registry_edit') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
-          {% endif %}
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endif %}
-
     {# the share panel as an invitation insert: the link on the ticket, the QR code on the stub #}
     <div class="share-panel share-ticket" id="dash-share">
       <div class="share-ticket-main">
@@ -263,6 +242,37 @@
       </div>
     </div>
 
+    {% set _todo = checklist | selectattr(1, 'equalto', false) | list if checklist else [] %}
+    {% set _done = checklist | selectattr(1, 'equalto', true) | list if checklist else [] %}
+    {% if _todo %}
+    <details class="checklist-panel">
+      <summary><h2>{{ t('dash_checklist_title') }}</h2> <span class="checklist-count">{{ tf('dash_checklist_progress', done=_done | length, total=checklist | length) }}</span></summary>
+      <ol class="check-dots" aria-hidden="true">{% for key, done in checklist %}<li class="{{ 'is-done' if done else '' }}"></li>{% endfor %}</ol>
+      {% if _done %}
+      <p class="hint checklist-done-line"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_checklist_done_label') }}: {% for key, done in _done %}{{ t('dash_checklist_' ~ key) | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      {% endif %}
+      <ul class="checklist">
+        {% for key, done in _todo %}
+        <li>
+          <span>{{ t('dash_checklist_' ~ key) }}</span>
+          {% if key == 'gifts' %}<a href="{{ url_for('items_manage') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
+          {% elif key == 'payment' %}<a href="{{ url_for('registry_edit') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
+          {% elif key == 'delivery' %}<a href="{{ url_for('registry_edit', _anchor='delivery') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
+          {% elif key == 'visibility' %}<a href="{{ url_for('registry_edit') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
+          {% elif key == 'previewed' %}<a href="{{ url_for('registry', slug=reg['slug'], preview=1) }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
+          {% elif key == 'shared' %}<a href="#dash-share" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
+          {% elif key == 'details' %}<a href="{{ url_for('registry_edit') }}" class="checklist-cta">{{ t('dash_checklist_go') }}</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
+    <figure class="plan dash-plan">
+      <div class="plan-sheet">{{ plan_svg(t('dash_plan_caption'), fills=room_fills) }}</div>
+      <figcaption class="plan-caption">{{ t('dash_plan_caption') }}</figcaption>
+    </figure>
   </aside>
 </div>
 </div>

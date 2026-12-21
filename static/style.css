@@ -3924,3 +3924,41 @@ body.has-basket .flash-toast { bottom: 96px; }
   .items-page .mine-row .check-label { order: 3; margin-inline-end: auto; }
   .items-page .mine-row .mine-actions { order: 4; }
 }
+.mine-tools .link-btn { padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.items-status-row[hidden] { display: none; }
+
+/* ---------- v6: dashboard. One next step, three tiles, the rest under "More" ---------- */
+.dash-page .dash-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; margin: 0 0 18px; }
+.dash-tile {
+  display: flex; align-items: center; gap: 16px; padding: 20px 22px; background: #fff; border: 1.5px solid var(--line); border-radius: 20px;
+  color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s;
+}
+.dash-tile:hover { border-color: var(--ink); box-shadow: 0 10px 26px rgba(0, 0, 0, .08); }
+.dash-tile .ic { flex: none; box-sizing: content-box; width: 24px; height: 24px; padding: 12px; border-radius: 50%; background: var(--blush); color: var(--accent-deep); }
+.dash-tile:nth-child(2) .ic { background: var(--sage); color: var(--ink); }
+.dash-tile:nth-child(3) .ic { background: var(--sky); color: var(--ink); }
+.dash-tile strong { display: block; font-size: 1.25rem; font-weight: 800; letter-spacing: -.01em; }
+.dash-tile small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: .95rem; }
+.dash-page .dash-next { max-width: none; border-radius: 20px; padding: 24px 26px; }
+.dash-second { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
+.dash-more > summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.dash-more[open] { flex: 1 0 100%; }
+.dash-more ul { list-style: none; margin: 6px 0 0; padding: 8px 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 30px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.dash-more li { padding: 4px 0; }
+.dash-more li a { display: block; padding: 8px 0; color: var(--ink); font-weight: 600; text-decoration: none; }
+.dash-more li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.dash-more .hint { display: block; margin: -4px 0 6px; font-size: .88rem; }
+.dash-page .checklist-panel > summary { cursor: pointer; }
+.dash-page .checklist-panel > summary h2 { display: inline; margin: 0; }
+.dash-page .checklist-panel[open] > summary { margin-bottom: 14px; }
+html[dir="rtl"] .reg-hero h1, html[dir="rtl"] .dash-title { text-align: right; }   /* dir="auto" on an English title sent it to the far side */
+@media (max-width: 900px) { .dash-aside { order: 0; } }
+@media (max-width: 760px) {
+  .dash-page .dash-actions { grid-template-columns: 1fr; gap: 10px; }
+  .dash-tile { padding: 12px 16px; }
+  .dash-page .dash-next { padding: 18px 20px; }
+  .dash-more ul { grid-template-columns: 1fr; }
+}
+.reg-hero .reg-hero-grid { max-width: var(--max-w); padding-inline: 20px; }   /* in line with the gifts below */
+.reg-hero-ctas .btn { margin: 0; }
+.reg-hero-ctas { align-items: stretch; }

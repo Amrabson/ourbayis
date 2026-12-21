@@ -2328,6 +2328,25 @@ T_EN = {
     # registry v6: quantity buttons
     "qty_less": "One fewer",
     "qty_more": "One more",
+    # registry v6: dashboard
+    "tile_gifts": "Gifts",
+    "tile_gifts_n": "{n} on your registry",
+    "tile_gifts_n_one": "1 on your registry",
+    "tile_gifts_reserved": "{n} reserved",
+    "tile_gifts_none": "Add your first gifts",
+    "tile_thanks": "Thank-yous",
+    "tile_thanks_n": "{n} to write",
+    "tile_thanks_done": "All written",
+    "tile_thanks_none": "Nothing to write yet",
+    "tile_share": "Share",
+    "tile_share_views": "Seen {n} times",
+    "tile_share_views_one": "Seen once",
+    "tile_share_none": "Link, WhatsApp and QR code",
+    "tile_share_draft": "Still a draft, only you can see it",
+    "dash_more": "More",
+    "dash_cover": "Choose a cover",
+    # registry v6: sort label
+    "reg_sort_own": "The couple's order",
 }
 
 T_HE = {
@@ -4641,6 +4660,31 @@ T_HE = {
     # registry v6: quantity buttons
     "qty_less": "אחד פחות",
     "qty_more": "אחד יותר",
+    # registry v6: dashboard
+    "tile_gifts": "מתנות",
+    "tile_gifts_n": "{n} ברשימה שלכם",
+    "tile_gifts_n_one": "אחת ברשימה שלכם",
+    "tile_gifts_n_two": "שתיים ברשימה שלכם",
+    "tile_gifts_reserved": "{n} שוריינו",
+    "tile_gifts_reserved_one": "אחת שוריינה",
+    "tile_gifts_reserved_two": "שתיים שוריינו",
+    "tile_gifts_none": "הוסיפו את המתנות הראשונות",
+    "tile_thanks": "תודות",
+    "tile_thanks_n": "נשארו {n} לכתוב",
+    "tile_thanks_n_one": "נשארה אחת לכתוב",
+    "tile_thanks_n_two": "נשארו שתיים לכתוב",
+    "tile_thanks_done": "כולן נכתבו",
+    "tile_thanks_none": "עוד אין למי לכתוב",
+    "tile_share": "שיתוף",
+    "tile_share_views": "{n} צפיות",
+    "tile_share_views_one": "צפייה אחת",
+    "tile_share_views_two": "שתי צפיות",
+    "tile_share_none": "קישור, וואטסאפ וקוד QR",
+    "tile_share_draft": "עדיין טיוטה, רק אתם רואים אותה",
+    "dash_more": "עוד",
+    "dash_cover": "בחירת עיצוב",
+    # registry v6: sort label
+    "reg_sort_own": "הסדר של הזוג",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

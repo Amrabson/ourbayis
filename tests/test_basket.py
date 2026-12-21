@@ -245,3 +245,14 @@ def test_new_strings_are_translated():
         he = i18n.T_HE[k]
         assert re.search("[א-ת]", he) or k.endswith("_one"), k
         assert set(re.findall(r"{\w+}", he)) == set(re.findall(r"{\w+}", i18n.T_EN[k])) or k.endswith(("_one", "_two")), k
+
+
+def test_basket_page_opened_bare_asks_the_browser_for_its_list(shop):
+    """Without ?items= the page can't know the basket; it must not tell the browser "empty". A basket that was emptied
+    here (the last gift removed) must stay empty."""
+    guest, slug, ids = shop
+    assert "data-basket-bare" in guest.get(f"/r/{slug}/basket").get_data(as_text=True)
+    html = guest.get(f"/r/{slug}/basket?items={ids['Kettle']}").get_data(as_text=True)
+    assert "data-basket-bare" not in html
+    r = guest.post(f"/r/{slug}/basket", data=dict(csrf_token=get_csrf(html), item=ids["Kettle"], remove=ids["Kettle"]))
+    assert "data-basket-bare" not in r.get_data(as_text=True)

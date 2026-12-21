@@ -10,6 +10,30 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+## Registry v6 (2026-12-21, SPEC_REGISTRY_V6.md)
+- **Guest page** (`registry.html`, `_cards.html`): gifts first. On a phone two across, picture on top, one button
+  ("Gift this" / "Chip in" / "Send the money"); model, price check and notes are in the gift window. The black store
+  menu is off registry pages (`{% block cat_bar %}` in base.html is overridden empty). Filters fold behind a button on
+  a phone. Taken gifts go to the end (`registry()`), otherwise the couple's order (`item_order(reg)`).
+- **Gift basket** [m55 `claim_groups`, `claims.group_id`]: "+" on a card puts its id in localStorage
+  (`ob_basket_<slug>`, this browser only). `/r/<slug>/basket` works out prices, stock and routes on the server and
+  saves all or nothing; each gift is still its own claim, so holds, cancelling and the dashboard work as before. The
+  guest gets one private page `/b/<token>` grouped by store (token hashed, like `/g/`; both are in `PRIVATE_PATHS`:
+  no-store, noindex), the couple one email, `remind-claims` sends one reminder. A basket of one uses the `/g/` page.
+  No payment happens on the site: store links and the couple's own payment links only.
+- **Covers** [m56 `registries.cover`]: keys in `ob_covers.py`, drawings `static/covers/<key>.svg` made by
+  `tools/make_covers.py` (edit the script and re-run it, a test compares them), colours in the v6 part of style.css,
+  names `cover_<key>` in i18n. `blush` = plain. No people in them. Also on `/dashboard/print`.
+- **The couple's list saves as it changes** (`items.html`, `_mine_row.html`, end of app.js): the same forms go by
+  fetch with `X-Requested-With: fetch` and the route answers in JSON (`wants_json()`); without the script they redirect
+  as before. `registry_items.archived`: 0 on the registry, 1 removed but a guest's gift points at it, 2 removed and
+  nobody reserved it (deleted an hour after `removed_at`, by `items_manage`). So "is it on the registry" must always say
+  `archived=0`. `/registry/items/<id>/restore` is undo; adding a removed catalog gift brings its old row back.
+- **Own order** [m56 `registries.own_order`, `registry_items.position`]: set by dragging or the arrow keys
+  (`/registry/items/order`); gifts added later go last; "Back to most wanted first" clears it.
+- **Dashboard**: one next step, three tiles (gifts, thank-yous, share), everything else under "More".
+- **Tests**: conftest builds one migrated and seeded database per run and copies it for each test (`_ready_db`).
+
 ## What it is
 Gift registry site for couples building a home in Israel (main crowd: Americans and American-Israelis, chassanim/kallahs, olim). Fully bilingual EN/HE with RTL. **Removed 2026-12-13 at the owner's request: the Shana Rishonah setup service** (the /shana-rishonah page, lead form, admin leads, setup packages/bundles, the /setup-cost "have it done for you" hand-off, the dashboard arrival card, its Terms/Privacy text). `/shana-rishonah` is now a 301 to `/` (`shana_gone`). The `shana_requests` and `bundles` tables (and their migrations) are kept in the database untouched; nothing reads or writes them.
 

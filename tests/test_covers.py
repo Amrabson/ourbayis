@@ -73,3 +73,7 @@ def test_drawings_match_their_script(tmp_path, monkeypatch):
     spec.loader.exec_module(mod)
     for key in BANDS:
         assert getattr(mod, key)() == (BASE / "static" / "covers" / f"{key}.svg").read_text(encoding="utf-8"), key
+
+
+def test_sample_registry_shows_a_cover(client):
+    assert "has-cover cover-rimonim" in client.get("/sample").get_data(as_text=True)

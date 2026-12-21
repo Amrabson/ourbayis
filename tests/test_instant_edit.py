@@ -120,6 +120,22 @@ def test_own_order_shows_to_guests_and_can_be_reset(client, app_module):
     assert [i for i in me.listed() if i != new] == usual
 
 
+def test_sort_box_names_the_order_in_use(client, app_module):
+    me = Couple(client, app_module, n=12)
+    first = lambda: re.search(r'id="reg-sort">\s*<option value="">([^<]+)<',
+                              app_module.app.test_client().get(f"/r/{me.slug}?lang=en").get_data(as_text=True)).group(1)
+    assert first() == "Most wanted"
+    me.post("/registry/items/order", ids=str(me.ids[3]))
+    assert first() in ("The couple's order", "The couple&#39;s order")
+
+
+def test_changing_a_gift_removed_in_another_tab_does_not_say_saved(client, app_module):
+    me = Couple(client, app_module)
+    me.post(f"/registry/items/{me.ids[0]}/update", delete=1)
+    assert me.post(f"/registry/items/{me.ids[0]}/update", qty_wanted=5).status_code == 404
+    assert _row(me.ids[0])["qty_wanted"] == 1
+
+
 def test_order_ignores_junk_and_other_peoples_gifts(client, app_module):
     me = Couple(client, app_module)
     other = Couple(app_module.app.test_client(), app_module, email="other@b.com")
