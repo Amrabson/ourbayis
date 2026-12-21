@@ -201,10 +201,9 @@
       resetChips();
       setRoom(roomFilter === room ? "all" : room);
       applyRegistryView();
-      // on a phone the list sits below the drawing: bring its first gift into view
-      if (roomFilter !== "all" && window.matchMedia("(max-width: 900px)").matches && grid) {
-        grid.scrollIntoView({ behavior: scrollMode(), block: "start" });
-      }
+      // the drawing follows the gifts: bring the list, and the line saying which room it shows, into view
+      var top = document.getElementById("reg-list-head") || grid;
+      if (roomFilter !== "all" && top) top.scrollIntoView({ behavior: scrollMode(), block: "start" });
     });
     var roomClear = document.getElementById("reg-room-clear");
     if (roomClear) roomClear.addEventListener("click", function () { setRoom("all"); applyRegistryView(); });
@@ -526,7 +525,7 @@
       return;
     }
     // prevent double submits (not for a form another handler already took over, like the /send steps)
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || form.hasAttribute("data-plus")) return;   // "+" looks after its own button
     var b = form.querySelector("button[type=submit]");
     if (b) setTimeout(function () { b.disabled = true; b.setAttribute("data-auto-disabled", ""); }, 0);
   });
@@ -580,6 +579,15 @@
       toggle.addEventListener("click", function () {
         var open = head.classList.toggle("is-open");
         toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+
+    // the catalog on a phone: price, kind, quality and sort open with one button
+    var ctl = document.querySelector(".ctl-toggle");
+    if (ctl) {
+      ctl.hidden = false;
+      ctl.addEventListener("click", function () {
+        ctl.setAttribute("aria-expanded", ctl.closest("form").classList.toggle("is-open") ? "true" : "false");
       });
     }
 
@@ -695,47 +703,6 @@
     update();
     // the browser may restore checked boxes when coming Back to the page
     window.addEventListener("pageshow", update);
-  });
-
-  // homepage "room by room": anchor links to stacked panels, upgraded to tabs
-  // (one panel at a time, arrow keys move between rooms; RTL-aware)
-  document.addEventListener("DOMContentLoaded", function () {
-    var rooms = document.querySelector("[data-rooms]");
-    if (!rooms) return;
-    var nav = rooms.querySelector(".rooms-nav");
-    var links = Array.prototype.slice.call(rooms.querySelectorAll(".room-link"));
-    var panels = Array.prototype.slice.call(rooms.querySelectorAll("[data-room-panel]"));
-    if (!links.length || links.length !== panels.length) return;
-    rooms.classList.add("is-tabbed");
-    nav.setAttribute("role", "tablist");
-    function select(i, focus) {
-      links.forEach(function (a, j) {
-        var on = i === j;
-        a.setAttribute("aria-selected", on ? "true" : "false");
-        a.tabIndex = on ? 0 : -1;
-        panels[j].hidden = !on;
-      });
-      if (focus) links[i].focus();
-    }
-    links.forEach(function (a, i) {
-      a.setAttribute("role", "tab");
-      a.id = "tab-" + panels[i].id;
-      a.setAttribute("aria-controls", panels[i].id);
-      panels[i].setAttribute("role", "tabpanel");
-      panels[i].setAttribute("aria-labelledby", a.id);
-      a.addEventListener("click", function (e) { e.preventDefault(); select(i, false); });
-      a.addEventListener("keydown", function (e) {
-        var rtl = document.documentElement.dir === "rtl";
-        var next = { ArrowDown: 1, ArrowUp: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
-        if (e.key === "Home") next = -i;
-        if (e.key === "End") next = links.length - 1 - i;
-        if (next === undefined) return;
-        e.preventDefault();
-        select((i + next + links.length) % links.length, true);
-      });
-    });
-    var start = links.findIndex ? links.findIndex(function (a) { return a.getAttribute("href") === location.hash; }) : -1;
-    select(start > 0 ? start : 0, false);
   });
 
   // registry setup form: the side rail marks the section you're filling in
@@ -1004,6 +971,40 @@
     }).catch(function () { return null; });
   }
   if (!window.fetch || !window.URLSearchParams || !window.FormData) return;
+
+  // "+" on a product: straight onto the couple's registry, or picked for the one a visitor is about to open.
+  // The button answers at once; the requests go one at a time, because each answer carries the updated session.
+  var plusQueue = Promise.resolve();
+  function plusState(id, on, lock) {
+    document.querySelectorAll("form[data-plus]").forEach(function (f) {
+      if (f.elements.catalog_id.value !== id) return;
+      var b = f.querySelector("button");
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.disabled = !!lock;
+    });
+  }
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || !form.hasAttribute("data-plus")) return;
+    e.preventDefault();
+    var pick = form.getAttribute("data-plus") === "pick", id = form.elements.catalog_id.value;
+    var data = new FormData(form), off = pick && form.querySelector("button").getAttribute("aria-pressed") === "true";
+    if (off) data.append("off", "1");
+    plusState(id, !off, !pick);
+    plusQueue = plusQueue.then(function () { return send(form.action, data); }).then(function (d) {
+      if (!d) { form.submit(); return; }            // the ordinary way, with its own messages
+      if (!d.ok) { plusState(id, off, false); say(d.message, null, true); return; }
+      say(d.message);
+      var bar = document.getElementById("pick-bar");
+      if (pick && bar) {
+        bar.querySelector("[data-pick-n]").textContent = d.bar;
+        bar.hidden = !d.n;
+        document.body.classList.toggle("has-basket", !!d.n);
+      }
+    });
+  });
+  var pickBar = document.getElementById("pick-bar");
+  if (pickBar && !pickBar.hidden) document.body.classList.add("has-basket");
 
   // "Add" on a catalog card
   document.addEventListener("submit", function (e) {

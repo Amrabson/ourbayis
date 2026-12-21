@@ -368,9 +368,6 @@ def test_homepage_has_the_send_a_gift_band(client):
     assert 'href="/send/for/bris"' in band and 'href="/send"' in band
 
 
-def test_new_in_the_catalog_row_and_newest_sort(client):
-    home = client.get("/?lang=en").get_data(as_text=True)
-    row = home.split('id="hx-new-track"', 1)[1].split("</ul>", 1)[0]
-    assert 4 <= row.count('class="hx-pcard"') <= 12 and "/catalog?sort=newest" in home
+def test_catalog_newest_sort(client):
     page = client.get("/catalog?sort=newest&lang=en").get_data(as_text=True)
     assert 'value="newest" selected' in page

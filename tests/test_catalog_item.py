@@ -188,7 +188,7 @@ def test_add_to_registry_logged_out_goes_through_signup_then_adds(client):
     db.close()
     # logged in: the button is replaced by "Added", and a "more" card add returns to this page
     page = client.get(f"/catalog/{slug}").get_data(as_text=True)
-    assert "Add to your registry" not in page
+    assert "</svg> Add to your registry" not in page and "state-added" in page
     other = _item(f"category='{item['category']}' AND id != {item['id']}")
     r = client.post(f"/registry/items/add?back=item&slug={slug}",
                     data=dict(csrf_token=get_csrf(page), catalog_id=str(other["id"])))
@@ -206,7 +206,7 @@ def test_catalog_cards_link_to_the_item_page_but_registry_cards_do_not(client, a
     ideas = client.get("/gift-ideas/under-200").get_data(as_text=True)
     assert 'class="gift-name-link" href="/catalog/' in ideas
     home = client.get("/").get_data(as_text=True)
-    assert re.search(r'<a class="gift-card[^"]*gift-card-link"\s+href="/catalog/', home)
+    assert re.search(r'<a class="hx-pcard-name" href="/catalog/', home)
     sample = client.get("/sample").get_data(as_text=True)
     assert 'href="/catalog/' not in sample
     reg, _items = _couple_with_catalog_items(client, app_module, ["towel-set"])

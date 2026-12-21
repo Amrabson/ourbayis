@@ -7,9 +7,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">{{ t('about_fact4') }}</p>
     <h1 class="section-title catalog-title">{{ t('catalog_title') }}</h1>
-    <p class="page-sub">{{ t('catalog_sub') }} <a class="link-arrow" href="{{ url_for('gift_ideas') }}">{{ t('ideas_title') }}</a> <a class="link-arrow" href="{{ url_for('compare_index') }}">{{ t('cmp_catalog_link') }}</a></p>
+    <p class="page-sub">{{ t('catalog_sub') }}{% if not has_reg %} {{ t('catalog_sub_pick') }}{% endif %}</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -20,27 +19,29 @@
       <a class="chip {% if cat == slug %}active{% endif %}" href="{{ url_for('catalog_page', **dict(filters, cat=slug, page=None)) }}">{{ cat_label(slug) }}</a>
       {% endfor %}
     </div>
-    <form class="catalog-controls" method="get" action="{{ url_for('catalog_page') }}">
+    <form class="catalog-controls{% if price or kind or tier or sort %} is-open{% endif %}" method="get" action="{{ url_for('catalog_page') }}">
       {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
       <label class="ctl ctl-search"><span class="sr-only">{{ t('search_catalog') }}</span>
         <input type="search" name="q" value="{{ q }}" placeholder="{{ t('search_catalog') }}"></label>
-      <label class="ctl"><span class="ctl-label">{{ t('filter_price') }}</span>
+      <button class="ctl-go" type="submit" aria-label="{{ t('find_btn') }}"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="{{ 'true' if price or kind or tier or sort else 'false' }}">{{ t('reg_filter_btn') }}</button>
+      <label class="ctl ctl-extra"><span class="sr-only">{{ t('filter_price') }}</span>
         <select name="price" data-autosubmit>
           <option value="">{{ t('filter_price_any') }}</option>
           {% for key in price_bands %}<option value="{{ key }}" {% if price == key %}selected{% endif %}>{{ t('price_band_' ~ key) }}</option>{% endfor %}
         </select></label>
-      <label class="ctl"><span class="ctl-label">{{ t('filter_kind') }}</span>
+      <label class="ctl ctl-extra"><span class="sr-only">{{ t('filter_kind') }}</span>
         <select name="kind" data-autosubmit>
           <option value="">{{ t('filter_kind_all') }}</option>
           <option value="product" {% if kind == 'product' %}selected{% endif %}>{{ t('filter_kind_product') }}</option>
           <option value="idea" {% if kind == 'idea' %}selected{% endif %}>{{ t('filter_kind_idea') }}</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">{{ t('tier_filter') }}</span>
+      <label class="ctl ctl-extra"><span class="sr-only">{{ t('tier_filter') }}</span>
         <select name="tier" data-autosubmit>
           <option value="">{{ t('tier_filter_any') }}</option>
           {% for tr in tiers %}<option value="{{ tr }}" {% if tier == tr %}selected{% endif %}>{{ t('tier_' ~ tr) }}</option>{% endfor %}
         </select></label>
-      <label class="ctl"><span class="ctl-label">{{ t('filter_sort') }}</span>
+      <label class="ctl ctl-extra"><span class="sr-only">{{ t('filter_sort') }}</span>
         <select name="sort" data-autosubmit>
           <option value="">{{ t('sort_default') }}</option>
           <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>{{ t('sort_price_asc') }}</option>
@@ -48,7 +49,6 @@
           <option value="newest" {% if sort == 'newest' %}selected{% endif %}>{{ t('sort_newest') }}</option>
           <option value="name" {% if sort == 'name' %}selected{% endif %}>{{ t('sort_name') }}</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>{{ tf('result_count', n=total) }}</strong>
@@ -66,11 +66,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>{{ t('catalog_notes_summary') }}</summary>
-    {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
-    <p class="hint catalog-legend">{{ t('catalog_legend') }}</p>
-  </details>
   <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
   </div>
   {% if not items %}
@@ -99,6 +94,12 @@
     {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('catalog_page', **dict(filters, page=page + 1)) }}" rel="next">{{ t('pager_next') }} {{ '←' if rtl else '→' }}</a>{% endif %}
   </nav>
   {% endif %}
+
+  <details class="catalog-notes">
+    <summary>{{ t('catalog_notes_summary') }}</summary>
+    {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
+    <p class="hint catalog-legend">{{ t('catalog_legend') }}</p>
+  </details>
 
   {% include "_request.html" %}
 

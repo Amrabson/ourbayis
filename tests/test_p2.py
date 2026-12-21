@@ -119,13 +119,13 @@ def test_partial_quantity_breakdown(client, app_module):
 # ------------------------------------------------------------------ stock warning across surfaces
 def test_stock_warning_follows_item_to_every_surface(client, app_module):
     """When the catalog flags an item as out of stock at last check (here the slow
-    cooker, a featured item), the homepage strip, the registry card, the claim
+    cooker, a featured item), the registry card, the claim
     dialog and the sample must say the same thing instead of silently dropping it."""
     tag = "Out of stock at last check"
     _mark_slow_cooker_sold_out(app_module)
     assert tag in client.get("/catalog?cat=appliances").get_data(as_text=True)
     home = client.get("/").get_data(as_text=True)
-    assert tag in home
+    assert "slow-cooker-for-cholent" not in home   # the homepage only shows what a guest can buy today
     reg, items = _couple_with_catalog_items(client, app_module, ["slow-cooker-for-cholent"])
     item = list(items.values())[0]
     assert item["availability"] == "unavailable" and item["model"].startswith("Gold Line")
@@ -913,10 +913,12 @@ def test_robots_keeps_crawlers_off_click_redirects(client):
 
 def test_public_dates_are_localised(client):
     """Price-checked tags showed a raw ISO date ("המחיר נבדק ב-2026-09-14")."""
-    he = client.get("/catalog?lang=he").get_data(as_text=True)
+    page = "/catalog/shabbos-urn-universe-nr713-13l"   # the date is on the product's own page, not on every card
+    assert not re.search(r"Price checked \d", client.get("/catalog?lang=en").get_data(as_text=True))
+    he = client.get(page + "?lang=he").get_data(as_text=True)
     assert "המחיר נבדק ב-" in he
     assert not re.search(r"נבדק ב-\d{4}-\d\d-\d\d", he)
-    en = client.get("/catalog?lang=en").get_data(as_text=True)
+    en = client.get(page + "?lang=en").get_data(as_text=True)
     assert re.search(r"Price checked \d{1,2} [A-Z][a-z]+ \d{4}", en)
 
 

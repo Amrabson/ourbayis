@@ -123,17 +123,50 @@
   {%- endif -%}
 {%- endmacro %}
 
+{# The two "add" buttons for a catalog product. Someone with a registry: it goes straight on (data-plus="add"). Anyone
+   else: it's picked and waits for the registry they open (data-plus="pick"; tap again to take it off). app.js keeps every
+   button for the same product in step; without it the form posts and goes to sign-up as before. #}
+{% macro _add_form(item, action, have, has_reg, cls) -%}
+  {%- set _on = item['id'] in (have if has_reg else picks) -%}
+  <form class="{{ cls }}" method="post" action="{{ action }}" data-plus="{{ 'add' if has_reg else 'pick' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="catalog_id" value="{{ item['id'] }}">
+    {{ caller(_on) }}
+  </form>
+{%- endmacro %}
+
+{# round "+" on a product's picture #}
+{% macro plus_btn(item, action, have=[], has_reg=False) -%}
+  {%- if has_reg and item['id'] in have -%}
+  <span class="plus-form"><span class="plus-add is-locked state-added" role="img" aria-label="{{ t('added_btn') }}"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span></span>
+  {%- else -%}
+  {% call(on) _add_form(item, action, have, has_reg, 'plus-form') %}<button class="plus-add" type="submit" aria-pressed="{{ 'true' if on else 'false' }}" aria-label="{{ tf('plus_aria', name=pick(item, 'name')) }}"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>{% endcall %}
+  {%- endif -%}
+{%- endmacro %}
+
+{# the same with words, for a product's own page and the comparison tables #}
+{% macro add_btn(item, action, label, cls='', have=[], has_reg=False) -%}
+  {%- if has_reg and item['id'] in have -%}
+  <span class="gifted-tag state-added"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
+  {%- else -%}
+  {% call(on) _add_form(item, action, have, has_reg, 'plus-text-form') %}<button class="btn btn-primary plus-text {{ cls }}" type="submit" aria-pressed="{{ 'true' if on else 'false' }}"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ label }}</span><span class="plus-on">{{ t('added_btn') }}</span></button>{% endcall %}
+  {%- endif -%}
+{%- endmacro %}
+
 {# mode: 'catalog' | 'registry' | 'sample' | 'link' (homepage strip: whole card links to the catalog) #}
 {# back: where items_add returns to ('catalog' = the list with its filters; 'item' = a catalog item page, back_args then carry its slug) #}
 {# basket: show the "+" that puts this gift in the guest's basket (app.js; hidden without it) #}
 {% macro gift_card(item, mode='catalog', st=None, pay_links=[], cash_ok=False, have=[], has_reg=False, back_args={}, back='catalog', basket=False) -%}
   {%- set _tag = 'a' if mode == 'link' else 'article' -%}
   {%- set _page = item_url(item) if mode in ('catalog', 'link') else None -%}
-  <{{ _tag }} class="gift-card {% if st and st.left <= 0 %}is-gifted{% endif %} {% if mode == 'link' %}gift-card-link{% endif %}"
+  <{{ _tag }} class="gift-card {% if st and st.left <= 0 %}is-gifted{% endif %} {% if mode == 'link' %}gift-card-link{% elif mode == 'catalog' %}gift-card-shop{% endif %}"
     {% if mode == 'link' %}href="{{ _page or (url_for('catalog_page', cat=item['category'], q=None) ~ '#c-' ~ item['id']) }}"{% endif %}
     {% if mode in ('registry', 'sample') %}id="item-{{ item['id'] if item['id'] > 0 else 's' ~ (-item['id']) }}" data-cat="{{ item['category'] }}" data-room="{{ room_of(item['category']) }}" data-price="{{ item['price_nis'] or 0 }}" data-drop="{{ '1' if ('was_price' in item.keys() and item['was_price']) else '0' }}" data-available="{{ '1' if (st and st.left > 0) else '0' }}" data-find="{{ [item['name'], item['name_he'], item['brand'], pick(item, 'model'), item['store'], item['variant']] | select | join(' ') | lower }}"{% endif %}
     {% if mode == 'catalog' %}id="c-{{ item['id'] }}"{% endif %}>
     {{ gift_media(item) }}
+    {%- if mode == 'catalog' %}
+    {{ plus_btn(item, url_for('items_add', back=back, **back_args), have, has_reg) }}
+    {%- endif %}
     {%- if st and st.left <= 0 and st.state in ('received', 'reported', 'reserved') %}
     <span class="stamp stamp-{{ st.state }}" aria-hidden="true">{{ t('status_' ~ st.state ~ '_short') }}</span>
     {%- endif %}
@@ -153,36 +186,13 @@
       {# a gift with no window to open (an idea with no way to give it yet) keeps its model line here #}
       {{ gift_facts(item, show_model=(mode == 'registry' and not item['url'] and not cash_ok), compact=True) }}
       {%- else -%}
-      {{ gift_facts(item) }}
-      {%- endif -%}
-      {%- if mode in ('catalog', 'link') and 'tier' in item.keys() and item['tier'] in ('premium', 'basic') %}
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-{{ item['tier'] }}">{{ t('tier_' ~ item['tier']) }}</span></p>
+      {# the model line, quality and price-check date are on the product's own page #}
+      {{ gift_facts(item, show_model=False, compact=True) }}
       {%- endif -%}
       {%- if st %}{{ qty_line(st) }}{% endif -%}
       {%- if st and st.chip and mode in ('registry', 'sample') %}{{ chip_progress(st) }}{% endif -%}
 
-      {%- if mode == 'catalog' -%}
-        {%- if has_reg -%}
-          {%- if item['id'] in have -%}
-          <span class="gifted-tag state-added"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
-          {%- else -%}
-          <form method="post" action="{{ url_for('items_add', back=back, **back_args) }}" data-add-inline="{{ t('added_btn') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="hidden" name="catalog_id" value="{{ item['id'] }}">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
-          </form>
-          {%- endif -%}
-        {%- elif user -%}
-          <a class="btn btn-primary btn-block" href="{{ url_for('registry_new') }}">{{ t('dash_create') }}</a>
-        {%- else -%}
-          <form method="post" action="{{ url_for('items_add', back=back, **back_args) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="hidden" name="catalog_id" value="{{ item['id'] }}">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('catalog_signup_add') }}</button>
-          </form>
-        {%- endif -%}
-
-      {%- elif mode == 'registry' -%}
+      {%- if mode == 'registry' -%}
         {%- if st.left > 0 -%}
           {%- if item['url'] or pay_links or cash_ok -%}
           <div class="gift-cta">

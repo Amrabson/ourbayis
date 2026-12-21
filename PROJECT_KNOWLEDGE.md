@@ -10,6 +10,15 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+## Picks and product cards (v7, 2026-12-21)
+- `plus_btn` (round "+") and `add_btn` (with words) in `_cards.html` are the only add buttons for catalog products.
+  `data-plus="add"`: has a registry, goes straight on. `data-plus="pick"`: no registry yet, kept in
+  `session["pending_add"]` by `_pick_json` (JSON only; the plain form still queues and goes to sign-up).
+- `pick_ids()` is None for someone with a registry. `picks` / `pick_bar` come from `inject_globals`; the bar shows on
+  `PICK_PAGES`. `_save_picks` applies them at log-in, `registry_new` after sign-up.
+- app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
+- The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
+
 ## Registry v6 (2026-12-21, SPEC_REGISTRY_V6.md)
 - **Guest page** (`registry.html`, `_cards.html`): gifts first. On a phone two across, picture on top, one button
   ("Gift this" / "Chip in" / "Send the money"); model, price check and notes are in the gift window. The black store

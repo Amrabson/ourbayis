@@ -139,7 +139,7 @@ def test_more_in_category_skips_option_block_items(client):
 
 def test_options_block_signup_and_registry_paths(client):
     _trio()
-    assert "Sign up to add" in client.get("/catalog/zzopt-std").get_data(as_text=True)
+    assert 'data-plus="pick"' in _options_html(client.get("/catalog/zzopt-std").get_data(as_text=True))
     signup(client)
     create_registry(client)
     cid = _db().execute("SELECT id FROM catalog_items WHERE seed_key='zzopt-prem'").fetchone()[0]
@@ -161,17 +161,16 @@ def test_options_render_in_hebrew(client):
 
 
 # ------------------------------------------------------------------ cards
-def test_cards_show_tier_tag_and_option_count(client):
+def test_cards_show_the_option_count_and_leave_the_tier_to_the_options_list(client):
     _trio()
     html = client.get("/catalog?q=zzopt").get_data(as_text=True)
     prem = _card(html, _db().execute("SELECT id FROM catalog_items WHERE seed_key='zzopt-prem'").fetchone()[0])
     basic = _card(html, _db().execute("SELECT id FROM catalog_items WHERE seed_key='zzopt-basic'").fetchone()[0])
     std = _card(html, _db().execute("SELECT id FROM catalog_items WHERE seed_key='zzopt-std'").fetchone()[0])
-    assert "tier-tag" in prem and ">Premium<" in prem
-    assert "tier-tag" in basic and ">Basic<" in basic
-    assert "tier-tag" not in std
+    options = _options_html(client.get("/catalog/zzopt-std").get_data(as_text=True))
+    assert ">Premium<" in options and ">Basic<" in options
     for c in (prem, basic, std):
-        assert "1 of 3 options" in c and "/catalog/zzopt-" in c and "#options" in c
+        assert "tier-tag" not in c and "1 of 3 options" in c and "/catalog/zzopt-" in c and "#options" in c
     he = client.get("/catalog?q=zzopt&lang=he").get_data(as_text=True)
     assert "פרימיום" in he and "אחת מתוך 3 אפשרויות" in he
 
@@ -197,10 +196,10 @@ def test_registry_cards_carry_no_tier_or_options(client):
     assert "tier-tag" not in page and "options</" not in page and "#options" not in page
 
 
-def test_category_page_and_gift_ideas_render_with_tags(client):
+def test_category_page_and_gift_ideas_render(client):
     _trio()
     r = client.get("/gifts/home-essentials")
-    assert r.status_code == 200 and "tier-tag" in r.get_data(as_text=True)
+    assert r.status_code == 200 and "gift-card-shop" in r.get_data(as_text=True)
     r = client.get("/gift-ideas/under-200")
     assert r.status_code == 200 and "Zzopt Pillow Basic" in r.get_data(as_text=True)
 

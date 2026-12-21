@@ -71,7 +71,7 @@
 
   {% set _rooms = (room_fills or {}).items() | selectattr('1.total') | list %}
   {% set show_plan = items | length > 3 and _rooms | length > 1 %}
-  <div class="reg-list-head{% if show_plan %} has-plan{% endif %}" id="reg-list-head">
+  <div class="reg-list-head" id="reg-list-head">
   <div class="reg-list-copy">
       <div class="reg-title-row">
         <h2 class="section-title list-title" id="gifts">{{ t('reg_gifts') }}{% if items %} <span class="list-count">{{ items | length }}</span>{% endif %}</h2>
@@ -101,7 +101,7 @@
         {% if items | length >= reg_find_min %}
         <div class="reg-find" data-reg-find hidden data-syn='{{ find_synonyms | tojson }}'>
           <label for="reg-find-q">{{ t('reg_find_label') }}</label>
-          <input type="search" id="reg-find-q" autocomplete="off" aria-describedby="reg-count">
+          <input type="search" id="reg-find-q" autocomplete="off" placeholder="{{ t('reg_find_label') }}" aria-describedby="reg-count">
         </div>
         {% endif %}
         <div class="reg-controls-row">
@@ -128,26 +128,6 @@
       <span></span> <button type="button" class="link-btn" id="reg-room-clear">{{ t('reg_room_clear') }}</button></p>
     {% endif %}
   </div>
-  {% if show_plan %}
-  <figure class="plan reg-plan" aria-labelledby="reg-home-title">
-    <p class="reg-plan-kicker" id="reg-home-title">{{ t('reg_home_title') }}</p>
-    {# phones: the drawing folds behind this button so the gifts start sooner (app.js; desktop never shows it) #}
-    <button type="button" class="reg-plan-toggle" aria-expanded="false" aria-controls="reg-plan-body">
-      <span>{{ t('reg_home_toggle') }}</span><span class="reg-plan-chev" aria-hidden="true"></span></button>
-    <div id="reg-plan-body">
-    <div class="plan-sheet"><div class="plan-drawing">
-      {{ plan_svg(t('reg_home_title'), fills=room_fills) }}
-      <div class="room-hits" id="room-hits">
-        {% for room, f in _rooms %}
-        <button type="button" class="room-hit room-hit-{{ room }}" data-room="{{ room }}" data-room-name="{{ t('plan_room_' ~ room) }}" aria-pressed="false"
-                aria-label="{{ tf('reg_room_btn', room=t('plan_room_' ~ room), done=f.done, total=f.total) }}"></button>
-        {% endfor %}
-      </div>
-    </div></div>
-    <figcaption class="plan-caption">{{ t('reg_home_caption') }}</figcaption>
-    </div>
-  </figure>
-  {% endif %}
   </div>
 
   <div class="gift-grid">
@@ -234,6 +214,26 @@
     {% endif %}
     {% endfor %}
   </div>
+  {% if show_plan %}
+  <figure class="plan reg-plan" aria-labelledby="reg-home-title">
+    <p class="reg-plan-kicker" id="reg-home-title">{{ t('reg_home_title') }}</p>
+    {# phones: the drawing folds behind this button so the gifts start sooner (app.js; desktop never shows it) #}
+    <button type="button" class="reg-plan-toggle" aria-expanded="false" aria-controls="reg-plan-body">
+      <span>{{ t('reg_home_toggle') }}</span><span class="reg-plan-chev" aria-hidden="true"></span></button>
+    <div id="reg-plan-body">
+    <div class="plan-sheet"><div class="plan-drawing">
+      {{ plan_svg(t('reg_home_title'), fills=room_fills) }}
+      <div class="room-hits" id="room-hits">
+        {% for room, f in _rooms %}
+        <button type="button" class="room-hit room-hit-{{ room }}" data-room="{{ room }}" data-room-name="{{ t('plan_room_' ~ room) }}" aria-pressed="false"
+                aria-label="{{ tf('reg_room_btn', room=t('plan_room_' ~ room), done=f.done, total=f.total) }}"></button>
+        {% endfor %}
+      </div>
+    </div></div>
+    <figcaption class="plan-caption">{{ t('reg_home_caption') }}</figcaption>
+    </div>
+  </figure>
+  {% endif %}
   {% if items %}<p class="hint reg-how-note">{{ t('reg_how_note') }} {{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
   {% set _n = estimate_note() %}{% if _n and items %}<p class="hint rates-note rates-note-foot">{{ _n }}</p>{% endif %}
 

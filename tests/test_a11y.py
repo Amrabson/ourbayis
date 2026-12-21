@@ -115,7 +115,7 @@ def test_new_public_pages_markup(client, app_module):
             html = resp.get_data(as_text=True)
             assert f'<html lang="{lang}" dir="{"rtl" if lang == "he" else "ltr"}">' in html, path
             assert "<img" not in html or all(" alt=" in tag for tag in re.findall(r"<img\b[^>]*>", html)), path
-    # the homepage "Start with what you have" strip is present and has no raw i18n keys
+    # the homepage's planning links are present and have no raw i18n keys
     home = client.get("/?lang=en").get_data(as_text=True)
-    assert 'class="sec tools-sec' in home or "tools-sec" in home
+    assert 'class="hx-more"' in home
     assert not re.search(r"\bhome_tools_[a-z_]+\b", home)

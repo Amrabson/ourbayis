@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_cards.html" import gift_media with context %}
 {% block title %}{{ t('signup_title') }} — {{ brand }}{% endblock %}
 {% block content %}
 <div class="home sheet-page">
@@ -7,6 +8,12 @@
       <span class="stamp sheet-stamp">{{ t('trust1') }}</span>
       <h1 class="sheet-title">{{ t('signup_title') }}</h1>
       <p class="page-sub">{{ t('signup_sub') }}</p>
+      {% if picked %}
+      <div class="picked">
+        <p>{{ tf('pick_wait', n=picked_n) }}</p>
+        <ul>{% for p in picked %}<li>{{ gift_media(p, small=True) }}</li>{% endfor %}{% if picked_n > picked | length %}<li class="picked-more bdi">+{{ picked_n - picked | length }}</li>{% endif %}</ul>
+      </div>
+      {% endif %}
       <form method="post" class="stack-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">

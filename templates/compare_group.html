@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_media, price_line, gift_facts with context %}
+{% from "_cards.html" import add_btn, gift_media, price_line, gift_facts with context %}
 {% block title %}{{ tf('cmp_title', name=name, brand=brand) }}{% endblock %}
 {% block meta_desc %}{{ meta_desc }}{% endblock %}
 {% block head_extra %}{{ preconnect_links(items) }}{% endblock %}
@@ -37,25 +37,7 @@
 </script>
 {% endblock %}
 {% macro add_form(o, cls) -%}
-  {%- if has_reg -%}
-    {%- if o['id'] in have -%}
-    <span class="gifted-tag state-added"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
-    {%- else -%}
-    <form method="post" action="{{ url_for('items_add', back='compare', grp=slug) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <input type="hidden" name="catalog_id" value="{{ o['id'] }}">
-      <button class="btn btn-primary {{ cls }}" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
-    </form>
-    {%- endif -%}
-  {%- elif user -%}
-    <a class="btn btn-primary {{ cls }}" href="{{ url_for('registry_new') }}">{{ t('dash_create') }}</a>
-  {%- else -%}
-    <form method="post" action="{{ url_for('items_add', back='compare', grp=slug) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <input type="hidden" name="catalog_id" value="{{ o['id'] }}">
-      <button class="btn btn-primary {{ cls }}" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('catalog_signup_add') }}</button>
-    </form>
-  {%- endif -%}
+  {{ add_btn(o, url_for('items_add', back='compare', grp=slug), t('add_btn'), cls, have, has_reg) }}
 {%- endmacro %}
 {% macro tier_tag(o) -%}
   <span class="badge badge-plain tier-tag tier-{{ o['tier'] }}">{{ t('tier_' ~ (o['tier'] if o['tier'] in ('basic', 'premium') else 'standard')) }}</span>

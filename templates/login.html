@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_cards.html" import gift_media with context %}
 {% from "_plan.html" import plan_svg with context %}
 {% block title %}{{ t('login_title') }} — {{ brand }}{% endblock %}
 {% block content %}
@@ -8,6 +9,12 @@
       <p class="kicker">{{ t('sheet_login_kicker') }}</p>
       <h1 class="sheet-title">{{ t('login_title') }}</h1>
       <p class="page-sub">{{ t('login_sub') }}</p>
+      {% if picked %}
+      <div class="picked">
+        <p>{{ tf('pick_wait', n=picked_n) }}</p>
+        <ul>{% for p in picked %}<li>{{ gift_media(p, small=True) }}</li>{% endfor %}{% if picked_n > picked | length %}<li class="picked-more bdi">+{{ picked_n - picked | length }}</li>{% endif %}</ul>
+      </div>
+      {% endif %}
       <form method="post" class="stack-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <label>{{ t('email') }}<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ request.form.get('email', '') }}"></label>

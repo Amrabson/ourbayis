@@ -1,18 +1,8 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_card, gift_media, price_line, gift_facts, delivery_note with context %}
+{% from "_cards.html" import add_btn, gift_card, gift_media, price_line, gift_facts, delivery_note with context %}
 {# the main "add to registry" action; drawn twice: beside the picture and in the phone bar at the bottom #}
 {% macro add_cta(size) -%}
-  {% if has_reg and item['id'] in have %}
-  <span class="gifted-tag state-added"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
-  {% elif user and not has_reg %}
-  <a class="btn btn-primary {{ size }}" href="{{ url_for('registry_new') }}">{{ t('dash_create') }}</a>
-  {% else %}
-  <form method="post" action="{{ url_for('items_add', back='item', slug=slug) }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <input type="hidden" name="catalog_id" value="{{ item['id'] }}">
-    <button class="btn btn-primary {{ size }}" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('item_add_registry') }}</button>
-  </form>
-  {% endif %}
+  {{ add_btn(item, url_for('items_add', back='item', slug=slug), t('item_add_registry'), size, have, has_reg) }}
 {%- endmacro %}
 {% block title %}{{ tf('item_title', name=pick(item, 'name'), brand=brand) }}{% endblock %}
 {% block meta_desc %}{{ meta_desc }}{% endblock %}
@@ -123,25 +113,7 @@
           </div>
           <div class="opt-buy">
             {{ price_line(o, 'opt-price') }}
-            {% if has_reg %}
-              {% if o['id'] in have %}
-              <span class="gifted-tag state-added"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
-              {% else %}
-              <form method="post" action="{{ url_for('items_add', back='item', slug=slug) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <input type="hidden" name="catalog_id" value="{{ o['id'] }}">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
-              </form>
-              {% endif %}
-            {% elif user %}
-              <a class="btn btn-primary btn-sm" href="{{ url_for('registry_new') }}">{{ t('dash_create') }}</a>
-            {% else %}
-              <form method="post" action="{{ url_for('items_add', back='item', slug=slug) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <input type="hidden" name="catalog_id" value="{{ o['id'] }}">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('catalog_signup_add') }}</button>
-              </form>
-            {% endif %}
+            {{ add_btn(o, url_for('items_add', back='item', slug=slug), t('add_btn'), 'btn-sm', have, has_reg) }}
           </div>
         </li>
         {% endfor %}

@@ -52,8 +52,7 @@ def test_store_names_and_budget_bands_on_the_homepage(client):
     home = client.get("/?lang=en").get_data(as_text=True)
     stores = home.split('class="hx-store-list"', 1)[1].split("</ul>", 1)[0]
     assert "KSP" in stores and "IKEA" in stores
-    for band in ("under-200", "200-500", "500-1500", "1500-plus"):
-        assert f'href="/gift-ideas/{band}"' in home
+    assert 'href="/gift-ideas/under-200"' in home and 'href="/gift-ideas"' in home
 
 
 def test_no_old_paper_props_on_the_homepage(client):
@@ -85,7 +84,8 @@ def test_chumash_comparison_has_both_editions(client):
 def test_store_rows_on_the_homepage(client):
     home = client.get("/?lang=en").get_data(as_text=True)
     mw = home.split('id="hx-mw-track"', 1)[1].split("</ul>", 1)[0]
-    cards = re.findall(r'<a class="hx-plus" href="(/catalog/[^"]+)"', mw)
+    cards = re.findall(r'<a class="hx-pcard-name" href="(/catalog/[^"]+)"', mw)
+    assert mw.count('class="plus-add"') == len(cards)
     assert 4 <= len(cards) <= 12 and all(client.get(h).status_code == 200 for h in cards[:3])
     assert 'data-scroll="hx-mw-track"' in home
     circles = home.split('class="hx-circle-list"', 1)[1].split("</ul>", 1)[0]
@@ -93,7 +93,8 @@ def test_store_rows_on_the_homepage(client):
     brands = home.split('class="hx-brand-list"', 1)[1].split("</ul>", 1)[0]
     assert "Universe" in brands and "/catalog?q=" in brands
     assert brands.index("Universe") < brands.index("IKEA")   # the owner's preferred brand leads
-    assert 'class="hx-wrap hx-mosaic"' in home
+    for repeated in ("hx-mosaic", "rooms-sec", "tools-sec", "hx-strip", "hx-new-track"):   # each room shows once
+        assert repeated not in home
 
 
 def test_category_bar_and_header_search_on_every_page(client):

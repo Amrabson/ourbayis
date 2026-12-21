@@ -1349,6 +1349,8 @@ def inject_globals():
                        or request.path.startswith(PRIVATE_PATHS) or filtered)
     return dict(
         brand=BRAND,
+        picks=pick_ids() or [],
+        pick_bar=ep in PICK_PAGES and pick_ids() is not None,
         lang=lang,
         rtl=(lang == "he"),
         t=lambda key: _t(key, lang),
@@ -1531,17 +1533,10 @@ def plan_pins(db):
 @app.route("/")
 def index():
     db = get_db()
-    # "Room by room": per category, its best four (featured first, in stock, with a store link)
-    rooms = []
-    for slug in CATEGORIES:
-        rows = db.execute(
-            "SELECT * FROM catalog_items WHERE active=1 AND category=?"
-            " ORDER BY featured DESC, (availability='unavailable'), (url=''), sort LIMIT 4", (slug,)).fetchall()
-        n = db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1 AND category=?", (slug,)).fetchone()[0]
-        if rows:
-            rooms.append({"slug": slug, "items": rows, "count": n})
+    rooms = [{"slug": slug} for slug in CATEGORIES if db.execute(
+        "SELECT 1 FROM catalog_items WHERE active=1 AND category=? LIMIT 1", (slug,)).fetchone()]
     # 2026-11-30 redesign: the hero is a table of real catalog products (store pictures, no people), each tagged
-    # with its name and price; then the stores behind the catalog and the four budget bands.
+    # with its name and price; then the stores behind the catalog.
     hero = [r for k in HERO_KEYS for r in [db.execute(
         "SELECT * FROM catalog_items WHERE active=1 AND seed_key=? AND image != ''", (k,)).fetchone()] if r]
     if len(hero) < 4:
@@ -1558,15 +1553,6 @@ def index():
     most_wanted = db.execute(
         "SELECT * FROM catalog_items WHERE " + buyable +
         " ORDER BY featured DESC, (COALESCE(starter_group, '') != '') DESC, sort LIMIT 12").fetchall()
-    # "New in the catalog": the 120 newest buyable items, taken in turn from each category so one store's batch
-    # doesn't fill the row (2026-12-07)
-    newest, by_cat = [], {}
-    for r in db.execute("SELECT * FROM catalog_items WHERE " + buyable + " ORDER BY id DESC LIMIT 120"):
-        by_cat.setdefault(r["category"], []).append(r)
-    while any(by_cat.values()) and len(newest) < 12:
-        for c in list(by_cat):
-            if by_cat[c] and len(newest) < 12:
-                newest.append(by_cat[c].pop(0))
     room_pics = {}
     for r in rooms:
         row = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND category=?"
@@ -1580,9 +1566,13 @@ def index():
         pic = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND brand=? ORDER BY featured DESC, sort"
                          " LIMIT 1", (b["brand"],)).fetchone()
         brand_tiles.append({"brand": b["brand"], "n": b["n"], "item": pic})
+    reg = user_registry()
+    have = {r["catalog_id"] for r in db.execute(
+        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
+        (reg["id"],))} if reg else set()
     return render_template("index.html", rooms=rooms, hero_items=hero, hero_stores=stores,
-                           ideas_bands=list(IDEAS_BANDS.items()), most_wanted=most_wanted, room_pics=room_pics,
-                           brand_tiles=brand_tiles, newest=newest, season_bands=season_bands(db))
+                           most_wanted=most_wanted, room_pics=room_pics, have=have, has_reg=bool(reg),
+                           brand_tiles=brand_tiles, season_bands=season_bands(db))
 
 
 HERO_KEYS = ("shabbos-candlesticks", "shabbos-urn-universe-nr713-13l", "stand-mixer-kenwood-kmix-kmx753",
@@ -5338,7 +5328,23 @@ def signup():
                 return redirect(url_for("registry_new"))
             except sqlite3.IntegrityError:
                 flash(_t("email_taken", lang), "err")
-    return render_template("signup.html")
+    picked, picked_n = picked_rows()
+    return render_template("signup.html", picked=picked, picked_n=picked_n)
+
+
+def _save_picks(db):
+    """Gifts picked before logging in go onto the registry; with no registry yet they wait for registry_new."""
+    reg = user_registry()
+    if not reg or not session.get("pending_add"):
+        return
+    with ob_db.write_txn(db):
+        added = _apply_pending_add(db, reg["id"], session["pending_add"])
+        if added:
+            _maybe_track_first_gifts(db, reg["id"])
+    session.pop("pending_add", None)
+    session.pop("pending_qty", None)
+    if added:
+        flash(tf("pick_saved", current_lang(), n=added), "ok")
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -5362,15 +5368,17 @@ def login():
             ob_security.rate_hit(db, "login_fail", acct_key)
         if row and pw_ok:
             nxt = ob_security.safe_next(request.form.get("next") or request.args.get("next", ""))
-            _fresh_session("pending_join", "pending_link")
+            _fresh_session("pending_join", "pending_link", "pending_add", "pending_qty")
             session["uid"] = row["id"]
             session["sv"] = row["session_ver"]
+            _save_picks(db)
             get_db().execute("UPDATE users SET lang=? WHERE id=?", (current_lang(), row["id"]))
             if not nxt and session.get("pending_join"):
                 nxt = url_for("join_registry", token=session["pending_join"])
             return redirect(nxt or url_for("dashboard"))
         flash(_t("login_error", current_lang()), "err")
-    return render_template("login.html", next=request.args.get("next", ""))
+    picked, picked_n = picked_rows()
+    return render_template("login.html", next=request.args.get("next", ""), picked=picked, picked_n=picked_n)
 
 
 @app.route("/logout", methods=["POST"])
@@ -6310,6 +6318,49 @@ def _with_price_drops(db, items):
     return out, True
 
 
+PICK_MAX = 50   # gifts a visitor can pick before opening a registry (session["pending_add"])
+PICK_PAGES = {"index", "catalog_page", "catalog_item", "gift_ideas", "gift_category", "collection_page", "compare_group"}
+
+
+def pick_ids():
+    """Catalog ids a visitor has picked with "+" and not saved yet; None for someone who already has a registry
+    (their "+" adds straight to it)."""
+    if user_registry():
+        return None
+    return [i for i in (session.get("pending_add") or []) if isinstance(i, int)]
+
+
+def picked_rows(limit=6):
+    """The picked gifts themselves, newest first, for the sign-up and log-in pages: (rows, how many in all)."""
+    ids = pick_ids() or []
+    if not ids:
+        return [], 0
+    db = get_db()
+    rows = {r["id"]: r for r in db.execute(
+        "SELECT * FROM catalog_items WHERE active=1 AND id IN (%s)" % ",".join("?" * len(ids)), ids)}
+    found = [rows[i] for i in reversed(ids) if i in rows]
+    return found[:limit], len(found)
+
+
+def _pick_json(db, cat_id, off=False):
+    """"+" pressed by a visitor with no registry yet (static/app.js): keep the gift in their session, or take it
+    off again. It goes onto the registry they open, or the one they log in to."""
+    lang = current_lang()
+    c = db.execute("SELECT * FROM catalog_items WHERE id=? AND active=1", (cat_id,)).fetchone()
+    if not c:
+        return jsonify(ok=False, message=_t("form_error", lang)), 404
+    ids = pick_ids()
+    if off:
+        ids = [i for i in ids if i != c["id"]]
+    elif c["id"] not in ids:
+        if len(ids) >= PICK_MAX:
+            return jsonify(ok=False, message=tf("pick_full", lang, n=PICK_MAX)), 409
+        ids.append(c["id"])
+    session["pending_add"] = ids
+    return jsonify(ok=True, on=not off, n=len(ids), bar=tf("pick_n", lang, n=len(ids)) if ids else "",
+                   message=tf("pick_off_note" if off else "pick_on_note", lang, item=pick(c, "name", lang)))
+
+
 @app.route("/registry/items/add", methods=["POST"])
 def items_add():
     """Logged in: add straight away. Logged out (catalog "Add" button before
@@ -6320,6 +6371,8 @@ def items_add():
     user = current_user()
     f = request.form
     cat_id = f.get("catalog_id")
+    if wants_json() and pick_ids() is not None:
+        return _pick_json(get_db(), cat_id, off=f.get("off") == "1")
     if not user:
         if cat_id:
             try:
@@ -6335,7 +6388,11 @@ def items_add():
         return redirect(url_for("signup"))
     reg = user_registry()
     if not reg:
-        abort(400)
+        if not cat_id or not cat_id.isdigit():
+            abort(400)
+        # an account with no registry yet: keep the gift for the one they're about to open
+        session["pending_add"] = ([i for i in pick_ids() if i != int(cat_id)] + [int(cat_id)])[-PICK_MAX:]
+        return redirect(url_for("registry_new"))
     db = get_db()
     if cat_id:
         c = db.execute("SELECT * FROM catalog_items WHERE id=? AND active=1", (cat_id,)).fetchone()

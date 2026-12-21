@@ -171,8 +171,8 @@
     <div class="wrap cat-bar-inner">
       {% for _c in ('kitchen', 'appliances', 'dining', 'bedding', 'judaica', 'home', 'baby') %}<a href="{{ gift_category_url(_c) }}">{{ cat_label(_c) }}</a>{% endfor %}
       <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
-      <a href="{{ url_for('send_page') }}">{{ t('nav_send') }}</a>
-      <a href="{{ url_for('compare_index') }}">{{ t('home_tools_cmp_t') }}</a>
+      <a class="cat-send" href="{{ url_for('send_page') }}">{{ t('nav_send') }}</a>
+      <a href="{{ url_for('compare_index') }}">{{ t('nav_compare') }}</a>
       <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
     </div>
   </nav>{% endblock %}
@@ -238,6 +238,16 @@
   </div>
   <div class="wrap footer-legal">© {{ now_year }} {{ brand }} · {{ t('footer_rights') }}</div>
 </footer>
+
+{% if pick_bar %}
+{# gifts picked with "+" before opening a registry (app.js shows and hides it as they change) #}
+<div class="basket-bar pick-bar" id="pick-bar"{% if not picks %} hidden{% endif %}>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n>{% if picks %}{{ tf('pick_n', n=picks | length) }}{% endif %}</strong></p>
+    <a class="btn btn-gold" href="{{ url_for('registry_new') if user else url_for('signup') }}">{{ t('pick_save') }}</a>
+  </div>
+</div>
+{% endif %}
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% block scripts %}{% endblock %}

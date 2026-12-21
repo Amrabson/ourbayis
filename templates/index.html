@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_card, price_line with context %}
+{% from "_cards.html" import plus_btn with context %}
 
 
 {% block jsonld %}
@@ -22,7 +22,7 @@
 </script>
 {% endblock %}
 
-{% block head_extra %}{{ preconnect_links([hero_items] + (rooms | map(attribute='items') | list)) }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(hero_items, most_wanted) }}{% endblock %}
 {% block content %}
 {% set arrow = '←' if rtl else '→' %}
 <div class="home hx">
@@ -60,9 +60,6 @@
   <div class="hx-wrap hx-start-grid">
     <article class="hx-door hx-door-create">
       <h2>{{ t('hx_create_t') }}</h2>
-      <ul class="hx-perks">
-        <li>{{ t('trust1') }}</li><li>{{ t('trust2') }}</li><li>{{ t('trust3') }}</li>
-      </ul>
       {% if user %}
       <a class="btn btn-primary btn-block" href="{{ url_for('dashboard') }}">{{ t('nav_dashboard') }}</a>
       {% else %}
@@ -111,9 +108,7 @@
 </section>
 {% endif %}
 
-{# ============ 2b. a strip of promises, then the most-wanted carousel and the rooms ============ #}
-<div class="hx-strip"><div class="hx-wrap"><span>{{ t('trust1') }}</span><span>{{ t('trust2') }}</span><span>{{ t('trust3') }}</span></div></div>
-
+{# ============ 2b. the most-wanted carousel, then the rooms ============ #}
 {% if most_wanted %}
 <section class="hx-mw" aria-labelledby="hx-mw-h">
   <div class="hx-wrap">
@@ -132,7 +127,7 @@
           <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
         </div>
-        <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
+        {{ plus_btn(c, url_for('items_add', back='item', slug=c['seed_key']), have, has_reg) }}
         <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
         <a class="hx-pcard-name" href="{{ url_for('catalog_item', slug=c['seed_key']) }}"><span class="bdi">{{ pick(c, 'name') }}</span></a>
         <p class="hx-pcard-price">₪{{ '{:,}'.format(c['price_nis'] or 0) }}{% if c['store'] %} <span>{{ c['store'] }}</span>{% endif %}</p>
@@ -142,34 +137,6 @@
   </div>
 </section>
 
-{% if newest %}
-<section class="hx-mw hx-new" aria-labelledby="hx-new-h">
-  <div class="hx-wrap">
-    <div class="hx-row-head">
-      <h2 class="hx-h2" id="hx-new-h">{{ t('hx_new_t') }}</h2>
-      <div class="hx-row-tools">
-        <a class="hx-see-all" href="{{ url_for('catalog_page', sort='newest') }}">{{ t('hx_see_all') }} <span aria-hidden="true">{{ arrow }}</span></a>
-        <button type="button" class="hx-arrow" data-scroll="hx-new-track" data-dir="-1" aria-label="{{ t('hx_prev') }}"><span aria-hidden="true">{{ '›' if rtl else '‹' }}</span></button>
-        <button type="button" class="hx-arrow" data-scroll="hx-new-track" data-dir="1" aria-label="{{ t('hx_next') }}"><span aria-hidden="true">{{ '‹' if rtl else '›' }}</span></button>
-      </div>
-    </div>
-    <ul class="hx-track" id="hx-new-track">
-      {% for c in newest %}
-      <li class="hx-pcard">
-        <div class="hx-pcard-img">
-          <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
-          <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
-        </div>
-        <a class="hx-plus" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ tf('hx_add_aria', name=pick(c, 'name')) }}"><span aria-hidden="true">+</span></a>
-        <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
-        <a class="hx-pcard-name" href="{{ url_for('catalog_item', slug=c['seed_key']) }}"><span class="bdi">{{ pick(c, 'name') }}</span></a>
-        <p class="hx-pcard-price">₪{{ '{:,}'.format(c['price_nis'] or 0) }}{% if c['store'] %} <span>{{ c['store'] }}</span>{% endif %}</p>
-      </li>
-      {% endfor %}
-    </ul>
-  </div>
-</section>
-{% endif %}
 {% endif %}
 
 {% if room_pics %}
@@ -218,7 +185,7 @@
 </section>
 {% endif %}
 
-{# ============ 5. feature rows: cash, big gifts, every budget ============ #}
+{# ============ 5. feature rows: cash, big gifts ============ #}
 <section class="hx-feature">
   <div class="hx-wrap hx-feature-grid">
     <div class="hx-shot" aria-hidden="true">
@@ -258,22 +225,7 @@
   </div>
 </section>
 
-<section class="hx-feature">
-  <div class="hx-wrap hx-feature-grid">
-    <div class="hx-shot hx-shot-bands">
-      {% for slug, key in ideas_bands %}
-      <a class="hx-band" href="{{ url_for('gift_ideas', band=slug) }}">{{ t('price_band_' ~ key) }} <span aria-hidden="true">{{ arrow }}</span></a>
-      {% endfor %}
-    </div>
-    <div class="hx-feature-copy">
-      <h2 class="hx-h2">{{ t('hx_budget_t') }}</h2>
-      <p>{{ t('hx_budget_b') }}</p>
-      <a class="btn btn-primary" href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
-    </div>
-  </div>
-</section>
-
-{# ============ 5b. brands, then the rooms as a mosaic ============ #}
+{# ============ 5b. brands ============ #}
 {% if brand_tiles %}
 <section class="hx-brands" aria-labelledby="hx-brands-h">
   <div class="hx-wrap hx-brands-grid">
@@ -294,97 +246,19 @@
 </section>
 {% endif %}
 
-{% if room_pics %}
-<section class="hx-mosaic-sec">
-  <div class="hx-wrap hx-mosaic">
-    <div class="hx-mosaic-text">
-      <h2 class="hx-h2">{{ t('hx_mosaic_t') }}</h2>
-      <p>{{ t('hx_mosaic_b') }}</p>
-    </div>
-    {% for r in rooms[:4] %}{% set c = room_pics.get(r.slug) %}{% if c %}
-    <a class="hx-mtile hx-mtile-{{ loop.index }}" href="{{ gift_category_url(r.slug) }}">
-      <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="320" height="320">
-      <span class="hx-mtile-btn">{{ cat_label(r.slug) }}</span>
-    </a>
-    {% endif %}{% endfor %}
-  </div>
-</section>
-{% endif %}
-
-{# ============ 6. tools ============ #}
-<section class="tools-sec hx-tools">
+{# ============ 6. the planning tools, as one plain line of links ============ #}
+<nav class="hx-more" aria-labelledby="hx-more-h">
   <div class="hx-wrap">
-    <h2 class="hx-h2">{{ t('home_tools_title') }}</h2>
-    <div class="hx-tool-grid">
-      <article class="hx-tool">
-        <h3>{{ t('home_tools_cost_t') }}</h3>
-        <p>{{ t('home_tools_cost_b') }}</p>
-        <a class="link-arrow" href="{{ url_for('setup_cost') }}">{{ t('home_tools_cost_l') }} <span aria-hidden="true">{{ arrow }}</span></a>
-        <p class="hx-tool-alt"><a class="link-arrow link-sub" href="{{ url_for('checklist_page') }}">{{ t('ck_home_link') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
-      </article>
-      <article class="hx-tool">
-        <h3>{{ t('home_tools_link_t') }}</h3>
-        <p>{{ t('home_tools_link_b') }}</p>
-        {% if user %}
-        <a class="link-arrow" href="{{ url_for('items_manage') }}">{{ t('home_tools_link_l_in') }} <span aria-hidden="true">{{ arrow }}</span></a>
-        {% else %}
-        <a class="link-arrow" href="{{ url_for('signup') }}">{{ t('home_tools_link_l') }} <span aria-hidden="true">{{ arrow }}</span></a>
-        {% endif %}
-      </article>
-      <article class="hx-tool">
-        <h3>{{ t('home_tools_fund_t') }}</h3>
-        <p>{{ t('home_tools_fund_b') }}</p>
-        <a class="link-arrow" href="{{ url_for('sample') }}">{{ t('home_tools_fund_l') }} <span aria-hidden="true">{{ arrow }}</span></a>
-      </article>
-      <article class="hx-tool">
-        <h3>{{ t('quiz_home_t') }}</h3>
-        <p>{{ t('quiz_home_b') }}</p>
-        <a class="link-arrow" href="{{ url_for('list_quiz') }}">{{ t('quiz_home_l') }} <span aria-hidden="true">{{ arrow }}</span></a>
-      </article>
-      <article class="hx-tool">
-        <h3>{{ t('home_tools_cmp_t') }}</h3>
-        <p>{{ t('home_tools_cmp_b') }}</p>
-        <a class="link-arrow" href="{{ url_for('compare_index') }}">{{ t('home_tools_cmp_l') }} <span aria-hidden="true">{{ arrow }}</span></a>
-      </article>
-    </div>
+    <h2 class="hx-h2-sm" id="hx-more-h">{{ t('home_more') }}</h2>
+    <ul>
+      <li><a href="{{ url_for('list_quiz') }}">{{ t('quiz_home_l') }}</a></li>
+      <li><a href="{{ url_for('setup_cost') }}">{{ t('home_tools_cost_l') }}</a></li>
+      <li><a href="{{ url_for('checklist_page') }}">{{ t('ck_nav') }}</a></li>
+      <li><a href="{{ url_for('compare_index') }}">{{ t('home_tools_cmp_t') }}</a></li>
+      <li><a href="{{ url_for('gift_ideas') }}">{{ t('ideas_title') }}</a></li>
+    </ul>
   </div>
-</section>
-
-{# ============ 7. room by room ============ #}
-{% if rooms %}
-<section class="rooms-sec hx-rooms">
-  <div class="hx-wrap">
-    <div class="hx-head-row">
-      <h2 class="hx-h2">{{ t('rooms_title') }}</h2>
-      <p class="hx-sub">{{ t('rooms_sub') }}</p>
-    </div>
-    <div class="rooms" data-rooms>
-      <nav class="rooms-nav" aria-label="{{ t('rooms_title') }}">
-        {% for r in rooms %}
-        <a class="room-link" href="#room-{{ r.slug }}" data-room="{{ r.slug }}">
-          <span class="room-link-name">{{ cat_label(r.slug) }}</span><span class="room-link-n">{{ r.count }}</span>
-        </a>
-        {% endfor %}
-      </nav>
-      <div class="rooms-panels">
-        {% for r in rooms %}
-        <div class="room-panel" id="room-{{ r.slug }}" data-room-panel="{{ r.slug }}">
-          <h3 class="room-panel-title">{{ cat_label(r.slug) }}</h3>
-          <div class="gift-grid room-grid">
-            {% for c in r['items'] %}{{ gift_card(c, mode='link') }}{% endfor %}
-          </div>
-          <div class="room-links">
-            <a class="link-arrow room-all" href="{{ gift_category_url(r.slug) }}">{{ tf('rooms_all', n=r.count, room=cat_label(r.slug)) }} <span aria-hidden="true">{{ arrow }}</span></a>
-            <a class="link-arrow room-setup" href="{{ url_for('setup_cost') }}">{{ t('setup_home_link') }} <span aria-hidden="true">{{ arrow }}</span></a>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
-  </div>
-</section>
-{% endif %}
+</nav>
 
 {# ============ 9. questions ============ #}
 <section class="faq-sec hx-faq">

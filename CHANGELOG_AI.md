@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-21, v7: pick before signing up, a catalog for phones, a shorter home page (owner: "make more upgrades, including uxui")
+
+- **Picks.** Every "+" works without an account: the gift is kept in `session["pending_add"]` (at most 50), a bar at the
+  bottom counts them, and sign-up and log-in show them. They land on the registry when it's opened, or on the one the
+  person logs in to (before, logging in lost them). Tapping again takes a pick off. An account with no registry can pick
+  too. Someone with a registry adds straight to it, without a reload. Without JavaScript the old form flow still works.
+- **Catalog.** Short head, one row of controls, cards with the picture, name, price and store. On a phone: two across, and
+  price/kind/quality/sort behind "Filter". The model line, quality and price-check date are on the product's page. The same
+  cards are on category, collection and gift-idea pages.
+- **Home page.** Each room shows once. Removed: the promise strip, "New in the catalog", the budget rows, the room mosaic,
+  the five tool cards and "Room by room". The planning tools are one line of links. On a phone 13,045px became about 8,100px.
+- **Guest page on a computer.** The filters are one row and the drawing of the home follows the gifts.
+- **Menu.** "Compare" replaces "Compare before you choose", so the bar no longer cuts off its last links.
+- Tests: `tests/test_picks.py`; tests tied to the removed sections updated. Full suite: 1233 passed, 3 skipped.
+
 ## 2026-12-21: numbered "how it works" steps removed (owner's request)
 
 - The 1-2-3 steps are gone from the home page and the sign-up page (now one centred form).
