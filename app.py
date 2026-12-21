@@ -1281,14 +1281,16 @@ def track(name, owner_uid=None):
             " ON CONFLICT(day, name) DO UPDATE SET n = n + 1", (day, name))
 
 
-def _maybe_track_first_gifts(db, registry_id):
+def _maybe_track_first_gifts(db, registry_id, added=1):
     """Fire the `first_gifts` funnel event the moment a registry reaches 5
     usable items — SPEC_V3 "Privacy / SEO" funnel counters list. Cheap COUNT
     each call; fine at this scale (idempotent day+name PK on funnel_events,
-    but we still only want to fire once per registry: gate on ==5 exactly)."""
+    but we still only want to fire once per registry: only when these `added`
+    items took it from under 5 to 5 or more. Before 2026-12-22 it fired at
+    exactly 5, so eight picks or a collection added at once never counted)."""
     n = db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0",
                    (registry_id,)).fetchone()[0]
-    if n == 5:
+    if n >= 5 > n - added:
         track("first_gifts")
 
 
@@ -1884,7 +1886,7 @@ def collection_pick(slug):
                 have.add(cid)
                 added += 1
             if added:
-                _maybe_track_first_gifts(db, reg["id"])
+                _maybe_track_first_gifts(db, reg["id"], added)
         lang = current_lang()
         flash(tf("coll_pick_added", lang, n=added, coll=ob_guides.pick(coll, "title", lang)), "ok")
         return redirect(url_for("items_manage") + "#mine")
@@ -5340,7 +5342,7 @@ def _save_picks(db):
     with ob_db.write_txn(db):
         added = _apply_pending_add(db, reg["id"], session["pending_add"])
         if added:
-            _maybe_track_first_gifts(db, reg["id"])
+            _maybe_track_first_gifts(db, reg["id"], added)
     session.pop("pending_add", None)
     session.pop("pending_qty", None)
     if added:
@@ -5979,11 +5981,14 @@ def _save_registry(reg):
         if request.args.get("another") == "1":
             session["rid"] = reg_id
         pending = session.pop("pending_add", None) or []
-        if pending:
-            _apply_pending_add(db, reg_id, pending)
+        picked = _apply_pending_add(db, reg_id, pending) if pending else 0
+        if picked:
+            _maybe_track_first_gifts(db, reg_id, picked)
         session.pop("pending_qty", None)
     track("registry_created")
     flash(_t("r_created", lang), "ok")
+    if picked:
+        flash(tf("pick_saved", lang, n=picked), "ok")   # what they picked with "+" before signing up is on it
     _flash_date_note(event_type, event_date, "", lang)
     pending_link = session.pop("pending_link", None)  # they came from an "Add to OurBayis" button/share
     if pending_link:
@@ -6635,7 +6640,7 @@ def items_starter():
                               (qty, reg["id"], cid))
                 added += 1
             if added:
-                _maybe_track_first_gifts(db, reg["id"])
+                _maybe_track_first_gifts(db, reg["id"], added)
         flash(tf("starter_added", current_lang(), n=added), "ok")
         return redirect(url_for("items_manage") + "#mine")
     groups = starter_groups(db)
@@ -6742,7 +6747,7 @@ def items_paste_confirm():
                     db.execute("UPDATE registry_items SET qty_wanted=? WHERE id=?", (qty, cur.lastrowid))
                 added += 1
         if added:
-            _maybe_track_first_gifts(db, reg["id"])
+            _maybe_track_first_gifts(db, reg["id"], added)
     msg = tf("paste_done", lang, n=added) if added else _t("paste_none_added", lang)
     if dupes:
         msg += " " + tf("paste_dupes", lang, n=dupes)
@@ -6976,7 +6981,7 @@ def _start_registry_from_ids(db, ids, lang, qtys=None, cap=50):
             with ob_db.write_txn(db):
                 added = _apply_pending_add(db, reg["id"], ids)
                 if added:
-                    _maybe_track_first_gifts(db, reg["id"])
+                    _maybe_track_first_gifts(db, reg["id"], added)
         finally:
             session.pop("pending_qty", None)
         flash(tf("starter_added", lang, n=added) if added else _t("setup_nothing_new", lang), "ok")
