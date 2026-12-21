@@ -67,7 +67,7 @@
         {% endif %}
         {% set sn = stock_news.get(m['id']) %}
         {% if sn and (st.received or 0) < m['qty_wanted'] %}
-        <span class="price-news stock-news"><span class="warn-note">{{ tf('stock_news', store=m['store'] or 'The store') }}</span>
+        <span class="price-news stock-news"><span class="warn-note">{{ tf('stock_news', store=m['store'] or (t('the_store') | capitalize)) }}</span>
           {% if sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
         {% endif %}
       </div>
