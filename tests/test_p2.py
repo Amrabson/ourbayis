@@ -503,6 +503,35 @@ def test_registry_browse_controls_expose_availability(client, app_module):
     assert "affiliate links" in page
 
 
+def test_registry_sort_labels_fit_the_phone_row(client, app_module):
+    """On phones the sort box shares a row with the price box (about 110px of text at 360px wide), so its
+    labels are short; "Couple's order (most wanted first)" showed as "Couple's orde" (2026-12-20)."""
+    from i18n import T_EN, T_HE
+    keys = ("reg_sort_default", "reg_sort_low", "reg_sort_high", "reg_sort_drop")
+    for table in (T_EN, T_HE):
+        assert all(k in table and len(table[k]) <= 14 for k in keys), [table.get(k) for k in keys]
+    reg, _items = _couple_with_catalog_items(
+        client, app_module, ["towel-set", "stand-mixer", "shabbos-urn-meicham", "electric-kettle"])
+    for lang, table in (("en", T_EN), ("he", T_HE)):
+        client.get(f"/?lang={lang}")
+        page = client.get(f"/r/{reg['slug']}").get_data(as_text=True)
+        box = page[page.index('id="reg-sort"'):]
+        box = box[:box.index("</select>")]
+        assert f">{table['reg_sort_default']}<" in box and f">{table['reg_sort_low']}<" in box
+        assert f">{table['reg_sort_high']}<" in box
+
+
+def test_phone_rules_keep_select_boxes_readable(client):
+    """Select boxes measured at 360px (2026-12-20): the catalog's four filters were three to a row (~76px each), the
+    Hebrew-date day box was too narrow to show the day, the add-gifts category box cut its longer names."""
+    css = open(os.path.join(os.path.dirname(__file__), "..", "static", "style.css"), encoding="utf-8").read()
+    phone = css[css.index(".catalog-controls { display: grid; grid-template-columns: repeat(6"):]
+    assert ".catalog-controls .ctl { grid-column: span 3; }" in phone[:600]
+    assert ".hdate-row label:last-child { grid-column: 1; }" in css
+    assert ".items-filter select { flex-basis: 100%; }" in css
+    assert ".reg-controls-row select { width: 100%; padding-inline:" in css
+
+
 # ------------------------------------------------------------------ guides + optional Hebrew fields
 def test_guides_index_and_articles_render_in_both_languages(client, app_module):
     import guides as ob_guides

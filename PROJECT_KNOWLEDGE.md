@@ -58,6 +58,19 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
 - `i18n.py` — `T_EN`/`T_HE` dicts, `t(key, lang)` (falls back EN → key), `CATEGORIES` (slug → icon/EN/HE), `EVENT_TYPES`,
   `format_date(iso, lang)`, and `t_count(key, n, lang)`: a string with `{n}` can have `<key>_one` (n == 1) and
   `<key>_two` (n == 2, Hebrew dual) forms per language; `tf(key, lang, n=…)` picks them automatically.
+  **Number ranges in Hebrew** (2026-12-20): write them with a plain hyphen and one ₪ ("₪200-500", "1.1-1.5 ליטר").
+  An en dash between numbers is neutral in a right-to-left line and the range shows reversed ("500–₪200"), and
+  "₪150-₪400" flips even with a hyphen. A `.bdi` span (`unicode-bidi: isolate`) does not help; a `<bdi>` element
+  does (the checklist's ranges are in one). `tests/test_hebrew_ranges.py` checks T_HE (also with its `{placeholders}`
+  filled with numbers), the content modules and the catalog's `*_he` fields.
+- **Line endings**: app.py, i18n.py, ob_db.py, manage.py, PROJECT_KNOWLEDGE.md, CHANGELOG_AI.md, TODO_AI.md and
+  static/app.js are CRLF; templates and tests are a mix. Keep each file's own ending (an editor that converts one
+  turns a two-line change into a whole-file diff). `tests/test_line_endings.py` fails on a converted core file or
+  on any tracked text file that mixes the two.
+- **Email, phone and link boxes** (2026-12-21) carry `dir="ltr"` on every public page, or Hebrew pages show
+  "moshe@" as "@moshe" and "https://" as "//:https" while typing. An email box whose placeholder is its Hebrew label
+  keeps it on the right until something is typed (one rule at the end of style.css). `tests/test_ltr_inputs.py`
+  fails on a new box without it. English copy says "registry", never "gift list"/"your list" (`tests/test_registry_word.py`).
 - `seed_catalog.json` — ~117 curated catalog items incl. quality/size variants (Israel-specific: platta, meicham, Shabbos lamp, sponja set, Shas set, sukkah…) (the file still lists 3 old setup bundles; nothing reads them any more). **Seed-sync**: on every start, items whose `name` isn't in the DB are inserted (existing rows untouched — retire seed items by marking inactive in admin, not deleting). Seed items with `"active": false` are inserted retired (retire on a live DB via `seed-sync --fields active`).
 - `templates/` — base.html has the inline SVG icon sprite (nav icons + 6 category + 27 item illustrations), nav, footer. `_cards.html` holds the shared gift-card macros. Public pages use `t()`; admin pages are English-only.
 - `static/style.css` — "wedding invitation" aesthetic: parchment `#faf6ec`, navy `#223354`, gold `#a5762a`/`#c9a24a`; hairline borders + `3px double` gold frames on highlight panels; Bellefair (display serif) + Assistant (body) from Google Fonts (both cover Hebrew). RTL via `dir=rtl` on `<html>` + CSS logical properties. Homepage hero: gold line-art Jerusalem skyline + chuppah SVG with twinkling lights (`.tw` animation). Phones (<=560px): `.gift-card` switches to a compact row (92px thumb beside the text) and filter chips scroll in one line; `.reveal` sections are only hidden under `html.js` (set by app.js).
@@ -95,9 +108,25 @@ cancel — `/release` is kept as an alias route to the same handler, thanked).
 ## Key flows
 - Public catalog: `/catalog` (no login) — browse/filter/search all active catalog items; logged-in couples add directly (`items_add?back=catalog`), visitors see signup CTA. Global catalog is edited ONLY in `/admin/catalog`.
 - Guest gifting: `/r/<slug>` → "Gift this" opens `<dialog>` → POST claim → redirected to `/g/<token>`, a no-login guest manage page with status, payment buttons (provider-labelled via `classify_pay_url`), the store link, and a "save this link" copyable URL. From there: report (bought/sent it, with an optional `report_note` [m25] for the couple — quoted in their email and on the dashboard) or cancel. The /g/ page leads with the next action (pay block, or for a store gift still to buy three numbered steps: order it → where to send it with a Copy address button → tell the couple, which holds the report form); it shows the simcha date, the guest's own message, and a heads-up when the simcha is under 10 days away; `POST /g/<token>/email` mails the link to guests who skipped the email field (only shown when SMTP is configured).
+- Find a registry: `/find?q=` (public registries only). Every word of two letters or more must appear in the couple's
+  names or title (EN or HE, a leading Hebrew ו dropped); nothing found -> `_find_by_sound` (`name_sound`: Kohen = Cohen,
+  Levy = Levi). Both use `_FIND_ORDER` (2026-12-21): open registries first by how close the simcha is to today
+  (either side), then open ones without a date (newest first), then closed ones; at most 40. A one-letter search
+  shows `find_too_short` instead of listing nearly every registry.
 - Cash gift: general cash modal takes a numeric amount + currency select (not free text) → claim kind='cash', status='reported' (a self-report, never phrased as "sent you money" or "payment verified").
 - Language: `current_lang()` = `?lang=` (stored) → `session['lang']` → browser `Accept-Language` (he/iw → Hebrew; not stored; HTML responses send `Vary: Accept-Language`) → English. `/lang/<code>` and `/currency/<code>` redirect to `ob_security.same_origin_referrer()` (never the raw `Referer`), and `/lang/<code>` rewrites a `lang=` param in that URL to the chosen language; `pick(row, field)` prefers `field_he` in Hebrew.
 - i18n rule: **write "Shabbos" not "Shabbat"** in English content (same audience convention as BashertBench).
+
+Number boxes: prices the couple or the admin type go through `form_price(raw, top)` (junk -> 0, held to
+0..`PRICE_MAX_NIS` 99999, the boxes' own max; admin catalog 999999), so a 20-digit number can't reach SQLite
+(it used to answer with a server error on the item edit page).
+Ids in URLs: `app.url_map.converters["int"]` is `_RowIdConverter` (Werkzeug's int with max 2**63-1), so
+`/go/c/99999999999999999999` is a 404 instead of an OverflowError from SQLite.
+
+Select boxes on phones (checked 2026-12-20 at 360px by measuring each option's text against the box): the registry's
+price and sort boxes share a row, so the sort labels are short (`reg_sort_*`: "Most wanted", "Lowest price"...);
+the catalog filters are two to a row under a search+button row (6-column grid); the Hebrew-date picker puts the
+year under the day below 480px; the add-gifts category box (`.items-filter`) takes its own row below 560px.
 
 ## Compression (2026-10-22)
 `gzip_response` after_request: text mimetypes, GET 2xx only, and only when every query key is in
@@ -239,7 +268,8 @@ The last two blocks of style.css ("Design system v4", "v4 pages") override the e
 from the homepage components wrap in `<div class="home">` (how.html) to get `.sec-inner`,
 `.route`, `.faq-cols`, `.closing`, `.link-arrow`, `.kicker`. Registry hero = `.invite` /
 `.invite-card` (keeps `<h1 dir="auto">`, `.reg-couple bdi`, `.reg-message` for tests); stamps =
-`.stamp.stamp-<state>` (`.stamp-inline` for static use); gift numbers = `gift_card(n=)` + `lot_no`.
+`.stamp.stamp-<state>` (`.stamp-inline` for static use; on phones below 560px the card is a row and the stamp sits
+under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)` + `lot_no`.
 
 - Dashboard v4: `dashboard.html` wraps in `.home.dash-page`; floor plan via `_plan.html` with
   `room_fills` from `_room_fills()` (`ROOM_FOR_CATEGORY`). Items page wraps in `.items-page`.
@@ -462,7 +492,7 @@ mail:note) oldest first as {who you/us, text, at}; shown on the tracking page in
 Round 11 (2026-12-19, m54 `link_url/link_name/link_name_he/link_store/link_image`): **link requests** have
 `catalog_id` NULL. `concierge_link_store(db, url)` -> (store, ok): https only, ok for a host the catalog already uses
 (its catalog store name, so `ob_delivery` rules apply: KSP ₪35) or any `*.il` domain (store = the domain, delivery an
-estimate); the site never fetches the link (no SSRF). `GET/POST /concierge/link` (`concierge_link`,
+estimate); a guest's post never fetches the link (no SSRF from guests). `GET/POST /concierge/link` (`concierge_link`,
 template `concierge_link.html` + shared `_concierge_fields.html`): guest types url/name/price (1..
 `CONCIERGE_LINK_MAX_NIS`=20000), or with `reg=&ri=` a couple's own registry item (no catalog_id, `_ritem_link_ok`) whose
 url/name/name_he/price/image are taken from the registry and reserved like the catalog flow (`_concierge_reg_lookup`,
@@ -470,7 +500,17 @@ now shared with `_concierge_registry`). `concierge_reg_url` returns the link rou
 returns a `ConciergeLinkItem` (dict, missing keys '') with price_nis = the request's own price, so no price-change
 question/flag ever comes from it; `concierge_is_link(row)`. Guest mail adds `conc_link_mail_note`; owner mail starts
 "FROM A LINK". Admin: "from a link" badge, `POST /admin/concierge/<id>/link-price` (new/quoted only) sets the store's
-price + fee; list/todo/digest/csv/find/search use `COALESCE(c.name, r.link_name)`. Jinja global `concierge_link_url()`.
+price + fee, and re-reads the delivery charge from `ob_delivery.delivery_quote(link_store, price)` unless the request
+has a `delivery` history line (the operator typed it by hand: kept); list/todo/digest/csv/find/search use
+`COALESCE(c.name, r.link_name)`. Jinja global `concierge_link_url()`. The link field is a text input (inputmode=url),
+so pasted share text gets through the browser: `concierge_link_clean()` takes the first http(s) link out of it or adds
+https:// to a bare address ("www.ksp.co.il/..."); `concierge_link_price()` reads "₪1,250", "250 ש״ח", "NIS 250" as whole
+shekels and anything else ("abc", "inf") as 0 (refused).
+`POST /admin/concierge/<id>/read-link` (`admin_concierge_read_link`, link requests only, operator presses "Read the
+store's page"): one `ob_linkinfo.lookup` (its SSRF checks) + `link_prefill`; the name/price/stock it read go in
+`session["conc_read"]` (shown in the "Not from the catalog" box and prefilling the store's-price form, only for that
+request id), a `read` history line, and the page's picture becomes `link_image` when the request had none. Price,
+fee and delivery change only when the operator then uses the price. Unreadable pages (KSP, 403/429) flash an error.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
@@ -543,13 +583,18 @@ card + `backdrop-filter`, solid `@supports not` fallback) on the sticky header, 
 guest status card, modals. CSS-only motion: drifting hero light field, skyline draw-in, gold foil shimmer
 on `.btn-gold`, `.reveal` section fade-ins — all off under `prefers-reduced-motion`. Category SVG
 illustrations (`#ill-*` symbols in base.html) fill the reserved 4:3 `.gift-ph` box when an item has no
-image; `<img>` errors fall back to the illustration via app.js. All JS lives in `static/app.js`
+image; `<img>` errors fall back to the illustration via app.js (gift cards), and any other hot-linked store
+picture (every one carries `referrerpolicy="no-referrer"`, which is how app.js finds it) is hidden when it fails, so a
+product the store took down never shows a broken-picture icon (2026-12-20). Product cards (`.hx-pcard-img`: the
+homepage rows and Send a gift) carry the item's drawing as a hidden `.ill-fallback` that app.js shows instead. All JS lives in `static/app.js`
 (CSP `script-src 'self'`): modal open/close/focus-return, `data-copy` with prompt fallback,
 `data-autosubmit`, `data-confirm`, `data-print`, `data-share-beacon`, category chip filter.
 Gift grid: auto-fill ≥240px, 2 columns ≤520px, 1 column ≤430px. Prices/URLs/emails wrapped in
 `.bdi`/`<bdi>` for Hebrew. Text people type (registry title/message/city, item names, guest names and
 messages, delivery note, lead notes) is either `dir="auto"` (whole block, quotes included) or `<bdi>`
-(inline), so an English line on a Hebrew page — or the reverse — keeps its own punctuation order. Header shows a currency toggle only when `OB_RATES` configures a second currency.
+(inline), so an English line on a Hebrew page — or the reverse — keeps its own punctuation order. In a Hebrew
+string never put a price or number right after a Latin `{store}` ("מ-KSP: ₪35" shows as "מ-₪35 :KSP"); word it
+"המשלוח מ{store} עולה ₪{fee}" instead (`test_hebrew_price_never_follows_a_latin_store_name`). Header shows a currency toggle only when `OB_RATES` configures a second currency.
 
 ## Shared gift presentation (review pass 2026-09-17)
 - `templates/_cards.html` — the only place a gift card / price line / facts block / status label is
@@ -578,6 +623,23 @@ messages, delivery note, lead notes) is either `dir="auto"` (whole block, quotes
   absolutely positioned `contain`) and falls back to the drawing on error. Registry items copied before that date
   get pictures from `manage.py refresh-registry-links --apply`.
 - Catalog: `CATALOG_PRICE_BANDS`, `CATALOG_SORTS`, `CATALOG_PAGE_SIZE=24`; filters live in the URL.
+- The couple's add-gifts grid on `/registry/items` (2026-12-21) is paged too: `ITEMS_ADD_PAGE_SIZE=36`, `?page=`
+  with `cat`/`q`; each card is `#c-<id>` and `items_add` sends the couple back to the same page at that card.
+  A search with fewer than 3 word matches adds the paste-list matcher's results, as on /catalog.
+- Above the couple's own gifts on that page, from `MINE_FIND_MIN=12` gifts, a find box (`[data-mine-find]`, rendered
+  `hidden`, shown by app.js) hides the `.mine-row`s whose `data-find` (name, name_he, brand, model, model_he, store,
+  variant, lower case) lacks any typed word; niqqud and gershayim are ignored. Client-side only, nothing is sent; the
+  `aria-live` line says "{n} of {total} gifts" (`mine_find_status`) or `mine_find_none`. Lot numbers keep their
+  registry order while filtered. `.mine-row[hidden]` needs its own `display: none` (the row is `display: flex`).
+- Guests get the same on the registry page (2026-12-21, run 3): from `REG_FIND_MIN=12` gifts, `[data-reg-find]` in
+  `.reg-controls` (rendered `hidden`, shown by app.js). Each registry/sample `gift_card` carries `data-find` (both
+  names, brand, store, variant, and the model line in the page's language only: the Hebrew page must not carry the
+  English description, test_p2). The typed words are one more condition in `applyRegistryView()`, next to category, room, price and "still
+  available"; typing resets the category chips and the room to all. No match puts `reg_find_none` in `#reg-count`.
+- Both find boxes share app.js `findNorm`/`findParts`/`findMatch`: a typed word matches as typed, without its
+  plural ending (`findSingular`, the rules of `ob_search._singular`) or as any word from `data-syn`, which is the
+  Jinja global `find_synonyms` = `ob_search.page_find_map()` (the one-word `SYNONYMS`: shabbat -> shabbos,
+  plata -> platta, פלטה -> פלטת). Add a spelling to `SYNONYMS` and the catalog search and both boxes pick it up.
 - `fmt_date(iso)` Jinja global for human dates (EN/HE); stored dates stay ISO.
 - Tooling: `tools/screenshots.py` (headless Chrome; needs ≥520px windows, phone checks in the Browser
   pane), `tools/render_private.py` (logged-in pages on a temp DB), `tools/export_static.py` (docs/).

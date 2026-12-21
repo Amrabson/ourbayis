@@ -384,6 +384,10 @@ textarea { resize: vertical; }
 /* ---------------- items management ---------------- */
 .filter-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
 .filter-row select, .filter-row input { margin: 0; width: auto; flex: 1; min-width: 150px; }
+@media (max-width: 560px) {
+  /* the couple's add-gifts page: the category box gets its own row ("Dining & Shabbos table" was cut), search below */
+  .items-filter select { flex-basis: 100%; }
+}
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .catalog-card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm);
@@ -402,6 +406,11 @@ textarea { resize: vertical; }
 .mine-row .check-label { margin: 0; }
 .mine-row .check-label .ic-sm { fill: var(--gold); color: var(--gold); }
 .mine-actions { display: flex; gap: 8px; }
+.mine-row[hidden] { display: none; }
+.mine-find { margin: 0 0 12px; max-width: 420px; }
+.mine-find label { font-weight: 700; margin-bottom: 4px; }
+.mine-find input { margin: 0; }
+.mine-find .hint { margin: 6px 0 0; min-height: 1.2em; }
 .claimed-note { color: var(--gold); font-weight: 700; font-style: normal; }
 
 /* ---------------- new components ---------------- */
@@ -1006,7 +1015,7 @@ dialog:focus-visible { outline: none; }
 .checklist-done-line .ic-sm { color: var(--green); }
 .queue-card a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--gold-bright); }
 .queue-card a:hover { color: var(--gold); }
-.jump-link { font: 600 .9rem var(--font-body); margin-inline-start: 12px; color: var(--gold); }
+.jump-link { font: 600 .9rem var(--font-body); margin-inline-start: 12px; color: var(--gold); white-space: nowrap; }
 .cur-form { display: inline-flex; margin: 0; }
 select.cur-toggle { width: auto; min-height: 0; margin: 0; padding: 5px 28px 5px 12px; background: transparent; font-weight: 700; cursor: pointer; font-size: .9rem; direction: ltr; }
 .reg-controls { margin: 0 0 18px; }
@@ -1016,6 +1025,9 @@ select.cur-toggle { width: auto; min-height: 0; margin: 0; padding: 5px 28px 5px
 .reg-sort { margin: 0; }
 .reg-sort select { width: auto; margin: 0; min-height: 38px; padding: 6px 30px 6px 12px; font-size: .92rem; }
 .reg-count { margin-inline-start: auto; }
+.reg-find { margin: 0 0 10px; max-width: 420px; }
+.reg-find label { font-weight: 700; margin-bottom: 4px; }
+.reg-find input { margin: 0; }
 .ad-band-empty { border-style: dotted; opacity: .8; }
 .ad-band-empty:hover { opacity: 1; }
 .advert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0 28px; }
@@ -1082,9 +1094,12 @@ select.cur-toggle { width: auto; min-height: 0; margin: 0; padding: 5px 28px 5px
   }
   .filter-bar .chip-row::-webkit-scrollbar, .reg-controls .chip-row::-webkit-scrollbar { display: none; }
   .filter-bar .chip, .reg-controls .chip { flex: none; }
-  .catalog-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .catalog-controls .ctl-search { grid-column: 1 / 3; }
-  .catalog-controls .btn { grid-column: 3; grid-row: 1; align-self: end; padding-inline: 10px; }
+  /* search + button on the first row as before; the four boxes two to a row (three to a row cut "Price: low to
+     high" to "Price: lo" at 360px) */
+  .catalog-controls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .catalog-controls .ctl { grid-column: span 3; }
+  .catalog-controls .ctl-search { grid-column: 1 / 5; }
+  .catalog-controls .btn { grid-column: 5 / 7; grid-row: 1; align-self: end; padding-inline: 10px; }
   .catalog-controls .ctl select { font-size: .84rem; padding-inline: 6px 20px; }
   .catalog-controls .ctl-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
@@ -2279,6 +2294,13 @@ html[dir="rtl"] .bracha-note blockquote { font-style: normal; }
 .hdate { unicode-bidi: isolate; white-space: nowrap; }
 .hdate-is { display: block; margin: 6px 0 0; font-weight: 400; }
 .hdate-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.4fr); gap: 0 12px; }
+@media (max-width: 480px) {
+  /* three to a row left the day box too narrow to show "12" or "י״ב" at 360px: day and month share the first row,
+     the year goes under the day */
+  .hdate-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 10px; }
+  .hdate-row label:last-child { grid-column: 1; }
+  .hdate-row select { padding-inline: 8px 24px; }
+}
 .flash-warn { background: #fbf1dc; color: #7a5212; border: 1px solid #e8d2a4; }
 
 /* share kit (/registry/share) */
@@ -2342,7 +2364,7 @@ main:focus { outline: none; }
 @media (max-width: 640px) {
   .reg-controls-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .reg-controls-row .reg-available, .reg-controls-row .reg-count { grid-column: 1 / -1; }
-  .reg-controls-row select { width: 100%; }
+  .reg-controls-row select { width: 100%; padding-inline: 10px 26px; }  /* inline: the arrow sits on the left in Hebrew */
   .js .reg-plan .reg-plan-kicker { display: none; }
   .js .reg-plan-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 14px; border: 1px solid rgba(0, 0, 0, 0.14); border-radius: var(--radius-sm);
@@ -3264,6 +3286,9 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .gift-card.is-gifted .gift-ph, .gift-card.is-gifted .gift-img { filter: saturate(.4) opacity(.7); }
 .ph-kitchen, .ph-appliances, .ph-dining, .ph-bedding, .ph-judaica, .ph-home { background: var(--paper-deep); }
 .gift-card .stamp { top: 12px; inset-inline-end: 12px; }
+/* phones: the card is a row, so the stamp goes under the thumbnail; without this the rule above pins both ends and
+   the stamp stretches across the card, over the lot number */
+@media (max-width: 560px) { .gift-card .stamp { top: 114px; inset-inline-end: auto; inset-inline-start: 14px; } }
 
 /* ---------- v5.1: page heads as soft colour bands, like a store's department banners ---------- */
 .catalog-head { background: var(--peach); }
@@ -3363,6 +3388,9 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 }
 .send-card .hx-pcard-img { position: relative; }
 .send-ill { width: 100%; height: 100%; padding: 22%; box-sizing: border-box; }
+/* the item's drawing waits behind a store picture and shows if the store took the picture down (app.js) */
+.hx-pcard-img .ill-fallback { display: none; }
+.hx-pcard-img.ill-box .ill-fallback { display: block; }
 .send-more { margin: 18px 0 8px; }
 .item-send { margin: 10px 0 0; }
 .send-hero { align-items: start; }
@@ -3687,3 +3715,8 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .conc-link-fixed { margin-bottom: 8px; }
 .conc-link-check .inline-form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .conc-link-check .inline-form label { display: grid; gap: 4px; }
+
+/* Email addresses and links are typed left to right on Hebrew pages too (dir="ltr" on the box), so "moshe@" and
+   "https://" don't come out as "@moshe" and "//:https" while typing. An email box whose placeholder is its label
+   (Hebrew on these pages) keeps it on the right until something is typed. */
+html[dir="rtl"] input[type="email"][dir="ltr"]:placeholder-shown { direction: rtl; }

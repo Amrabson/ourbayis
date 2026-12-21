@@ -1,5 +1,173 @@
 # Changelog
 
+## 2026-12-21, scheduled run 5 (auto-improve)
+- Checked: merged master (already up to date) and ran the full suite. Read run 4's /find change as a reviewer: the
+  named LIKE parameters, the `_FIND_ORDER` date handling (a blank or bad date sorts with the undated ones), the
+  one-letter check, the Hebrew string, CRLF kept. Nothing wrong found.
+- Improved: email and link boxes on Hebrew pages were right to left, so in Chromium "moshe@" showed as "@moshe" and
+  "https://" as "//:https" while typing. Sign-up, login, forgot password, contact, the homepage sign-up card, the
+  gift dialog, the reminder box, "email me this link" on the guest's page, the couple's PayPal/Stripe/Bit links and
+  the item link now carry `dir="ltr"` (the pay links also bring up a link keyboard). The reminder and "email me
+  this link" boxes have a Hebrew placeholder, which stays on the right until something is typed.
+- Improved: three English strings broke the "registry" rule: the Build my list description ("a draft gift list"),
+  the reminder email ("every gift on the list") and the thank-you page's paste box ("Your list", now "Who gave
+  what"). docs/ (the static export) still has the old Build my list description until the next export.
+- Tests: new `tests/test_ltr_inputs.py` (4), `tests/test_registry_word.py` (2). Full suite: 1176 passed, 3 skipped.
+
+## 2026-12-21, scheduled run 4 (auto-improve)
+- Checked: the full suite on the branch after merging master (already up to date). Read run 3's guest find box on the
+  registry page as a reviewer: `data-find` and `data-syn` are escaped (`tojson` in a single-quoted attribute turns
+  `'` into `\u0027`), the box stays hidden without JS, the Hebrew strings are there, the `pageshow` re-check covers a
+  restored query, and app.js, app.py and i18n.py kept CRLF. Nothing wrong found.
+- Improved: /find listed matching registries newest-made first, so a guest typing "Levi" could get last year's couple
+  above the one whose wedding is next week. Results now put open registries first by how close the simcha is to
+  today (either side), then open ones without a date, then closed ones (`_FIND_ORDER`); the "sounds the same"
+  fallback uses the same order. A one-letter search matched nearly every public registry; it now says
+  "Type at least two letters of the couple's name." / "הקלידו לפחות שתי אותיות משם הזוג."
+- Tests: new `tests/test_find_order.py` (4). Full suite: 1170 passed, 3 skipped.
+
+## 2026-12-21, scheduled run 3 (auto-improve)
+- Checked: run 2's find box over the couple's own gifts as a reviewer (escaping of `data-find`, the hidden rows, the
+  Hebrew strings, CRLF kept): correct. Scanned the Hebrew pages a guest and a couple see (registry, guest gift page,
+  dashboard, add gifts, share, concierge link, catalog, setup cost, the info pages) for English left in the text or in
+  `aria-label`/`title`/`alt`/`placeholder`: only brand and store names and the couple's own text. Posted junk ("-1",
+  "inf", "1e400", 23 digits, 3,000 characters, Arabic digits, "<b>") into every field of every public POST form, as
+  the couple and as a guest: no server errors.
+- Fixed: run 2's find box only matched a word as typed, so a couple typing "shabbat", "plata" or "towels" found
+  nothing although the site search finds the Shabbos urn, a platta and a towel set. Both find boxes now try the
+  search's other spellings and drop plural endings, by the same rules as `ob_search`.
+- Improved: guests get a find box on a registry of 12 gifts or more ("Look for a gift on this registry" /
+  "חיפוש מתנה ברשימה"). A guest who came for the urn had category chips and a price filter but nothing to type
+  into. It works with the other filters, looks through every category and room, and says so when nothing matches.
+  Checked in Chromium at 375px in both languages: nothing scrolls sideways.
+- Tests: new `tests/test_reg_find.py` (7, one runs the matching rules from app.js in node). Full suite: 1166 passed, 3 skipped.
+
+## 2026-12-21, scheduled run 2 (auto-improve)
+- Checked: run 1's add-gifts pager as a reviewer (page clamping, the redirect back to `#c-<id>`, the search fallback
+  with the pager, the `rel` links in Hebrew): correct. Requested every GET page without a path argument as a couple
+  and as a visitor with junk in 32 query keys ("-1", "inf", "1e400", 23 digits, 3,000 characters, Arabic digits):
+  no server errors. Measured a 150-gift registry: 669KB of HTML, sent gzipped, so left alone.
+- Fixed: the out-of-stock note on /registry/items fell back to a hard-coded English "The store" on the Hebrew page
+  when a gift had no store name. It now uses `the_store` ("החנות"). Found by scanning templates for English
+  literals inside `{{ }}` on public pages; the rest are admin pages, which are English only.
+- Improved: a find box over the couple's own gifts on /registry/items, from 12 gifts. 40 gifts are about 10,000px of
+  rows on a phone before the catalog starts. Typing narrows the rows by name in either language, brand, model, store
+  or variant, in the page (niqqud and gershayim ignored), with "6 of 40 gifts" / "6 מתוך 40 מתנות" read out. Without
+  JS the box stays hidden. "Add more gifts ↓" no longer breaks its arrow onto its own line. Checked in Chromium at
+  375px in both languages; nothing scrolls sideways.
+- Tests: new `tests/test_mine_find.py` (5), `tests/test_stock_note_lang.py` (1). Full suite: 1159 passed, 3 skipped.
+
+## 2026-12-21, scheduled run 1 (auto-improve)
+- Checked: the full suite on the branch after merging master (already up to date): 1147 passed, 3 skipped. Read
+  run 5's three changes as a reviewer (the drawing behind homepage and Send a gift pictures, the phone stamp rule,
+  the Hebrew `cmp_range`): the `#ill-*` symbols are in base.html on every page, the fallback stays hidden until
+  app.js adds `ill-box`, and the stamp rule sits after the desktop one. Nothing wrong found.
+- Measured every GET page a couple sees: `/registry/items` was 836KB of HTML. Its add-gifts grid listed all 618
+  active catalog items at once, each with its own form (655 forms), and the "Add your own" form sat under them.
+- Improved: that grid now shows 36 at a time with the catalog's pager ("Page 2 of 18", Hebrew "עמוד 2 מתוך 18"),
+  keeping the category and search. Adding a gift from page 2 comes back to page 2 at the same card (`#c-<id>`)
+  instead of the top of the grid. The page is about 120KB. Checked in Chromium at 375px in both languages: the
+  pager fits and nothing scrolls sideways.
+- Tests: new `tests/test_items_paging.py` (6). Full suite: 1153 passed, 3 skipped.
+
+## 2026-12-20, scheduled run 5 (auto-improve)
+- Checked: run 4's Hebrew range change as a reviewer, against Chromium. The text ranges were right, but the check
+  missed ranges built from numbers. Crawled 400 Hebrew public pages for number ranges that flip: only the one below.
+- Fixed from run 4: the comparison price range (`cmp_range`, "₪{lo}–₪{hi}") on /compare and the guides'
+  comparison links still read "₪400–₪150" in Hebrew. Its `.bdi` span is `unicode-bidi: isolate`, which keeps the
+  page's right-to-left direction inside, so it does not help (a `<bdi>` element does: the checklist's ranges were
+  fine). Hebrew now "₪{lo}-{hi}". `tests/test_hebrew_ranges.py` now fills placeholders with numbers before checking.
+- Fixed from run 2: hiding a failed store picture left an empty grey square on the homepage rows and Send a gift
+  cards. They now carry the item's drawing behind the picture and app.js shows it, as gift cards already did.
+- Fixed: on phones the Reserved / Received stamp on a registry gift card stretched across the whole card and covered
+  the lot number, in both languages. A later `.gift-card .stamp` rule set both of its ends over the phone rule;
+  phones get the under-the-thumbnail position back (checked in Chromium at 375px, EN and HE).
+- Tests: +1 in `tests/test_hebrew_ranges.py`, +1 in `tests/test_store_pictures.py`, new `tests/test_stamp_phone.py` (1).
+  Full suite: 1147 passed, 3 skipped.
+
+## 2026-12-20, scheduled run 4 (auto-improve)
+- Checked: the last run's changes as a reviewer (the `<int:>` converter top, the shorter sort labels, the phone
+  select rules). The code was right. Crawled 60 public and couple pages in both languages for duplicate ids,
+  `for`/`aria-*`/`#anchor` references to missing ids, images without alt and POST forms without a CSRF field: none.
+- Fixed from run 3: it saved templates/items.html, templates/registry.html and tests/test_p2.py with LF endings
+  (master has them CRLF), so its 2-6 changed lines showed in the PR as whole-file rewrites (about 2,300 lines) and
+  would have clashed with any edit the owner made to those files. Back to CRLF; the PR now shows only the real
+  changes. Four files on master that mixed CRLF and LF (docs/static/style.css, templates/list_check.html,
+  tests/test_chip_in.py, tests/test_transfers.py) now use one ending each. New `tests/test_line_endings.py`.
+- Fixed: number ranges in Hebrew showed reversed. An en dash between two numbers is neutral in a right-to-left
+  line: the guides' "₪150–₪600" read "₪600–₪150", the hair dryer comparison "2300W–2100" and catalog lines
+  such as "1.1–1.5 ליטר" read "1.5–1.1". Checked in Chromium: a plain hyphen keeps the order, but
+  "₪150-₪400" flips even with a hyphen, so ranges are written "₪150-400". Fixed in T_HE (3 strings), the guides
+  (3) and the catalog seed (17 model_he, 11 notes_he, 2 name_he). New `tests/test_hebrew_ranges.py`.
+- Improved: the registry's Hebrew price filter was cut on a 320px phone ("₪200 עד ₪500" needs 98px, the box has
+  97). It now reads "₪200-500" / "₪500-1,500"; measured in Chromium, every sort and price option fits whole at 320
+  and 360px in both languages.
+- Tests: +2 in `tests/test_line_endings.py`, +4 in `tests/test_hebrew_ranges.py`. Full suite: 1144 passed, 3 skipped.
+
+## 2026-12-20, scheduled run 3 (auto-improve)
+- Checked: the last run's three changes as a reviewer (`form_price` on the item, custom-gift and catalog forms, the
+  Hebrew delivery line, the hidden broken store picture in app.js). Nothing wrong found. Posted junk ("inf", 20
+  digits, "1e400", negatives, blanks) to every POST route as couple, admin and guest: no server errors. Hebrew pages
+  scanned for leftover English: only store and brand names, and the share kit's English message (labelled as such).
+- Fixed: a URL with an id too big for SQLite answered with a server error: `/go/c/<id>` and `/go/i/<id>` (public),
+  `/registry/items/<id>/edit`, `/admin/catalog/<id>/edit`, `/admin/concierge/<id>`. The app's `<int:...>` converter
+  now has a top of 2**63-1, so those are a plain 404 on every route at once.
+- Improved: select boxes on phones. Measured every box's options against its width at 320/360/500px in both
+  languages. The registry's sort box showed "Couple's orde" / "לפי סדר הזוג (ר" and cut both price sorts at 360px;
+  its labels are now short ("Most wanted", "Lowest price", "Highest price", "Price dropped" / "הכי רצוי", "מחיר
+  נמוך", "מחיר גבוה", "מחיר שירד") and the box's padding is logical, so the arrow has room on the left in Hebrew.
+  The catalog's four filters sat three to a row at about 76px each ("Price: lo"); now two to a row, search and button
+  unchanged. The Hebrew-date picker's day box (18px of text) showed no day at all; below 480px the year goes under
+  the day. The couple's add-gifts category box cut "Dining & Shabbos table"; it has its own row below 560px. Every
+  box fits from 360px up; nothing scrolls sideways. (At 320px a few price-band names on the registry are a few
+  pixels short.)
+- Tests: +1 in `tests/test_form_numbers.py`, +2 in `tests/test_p2.py`; `tests/test_price_drop.py` follows the
+  shorter label. Full suite: 1138 passed, 3 skipped.
+
+## 2026-12-20, scheduled run 2 (auto-improve)
+- Checked: the full suite (1129 passed, 3 skipped) and the last run's "Read the store's page" change as a reviewer:
+  CSRF on the new form, the picture going through `clean_image_url`, the reading kept per request in the session,
+  the price box prefill held under the link maximum, admin-only English. Nothing wrong found. Every public page and
+  the couple's pages rendered in Hebrew with no stray English, and none scrolls sideways at 360px in either language.
+- Fixed: a price of "99999999999999999999999" on the item edit page answered with a server error (too big for
+  SQLite); the custom-gift form had the same hole once a name was filled in, and the admin catalog form failed on a
+  "sort" of "inf". Prices now go through `form_price()`: held to the box's own max (99999) or refused on the admin
+  form. Found by posting odd values (inf, 1e400, 20 digits, negatives) to every form on the site.
+- Fixed: the Hebrew delivery line read backwards. "משלוח מ-KSP: ₪35." shows as "משלוח מ-₪35 :KSP." in a
+  right-to-left line, because the price joins the Latin store name. Now "המשלוח מ-KSP עולה ₪35." (item pages,
+  Send a gift, the registry's gift dialog). A test keeps a price from following a Latin store name in any Hebrew string.
+- Fixed: when a store takes a product down, its picture showed as a broken-picture icon in the registry's gift
+  dialog, the starter list, the homepage rows and the tracking page (only gift cards had a fallback). app.js now
+  hides any store picture that fails to load.
+- Tests: new `tests/test_form_numbers.py` (4), `tests/test_store_pictures.py` (1), +1 in `tests/test_delivery_note.py`.
+
+## 2026-12-20, scheduled run (auto-improve)
+- Checked: the previous run's changes (share-text links, `concierge_link_price`, delivery following a corrected price)
+  read as a reviewer: CSRF, escaping, the 500-character link cap after cleaning, the `delivery` history check, EN+HE
+  hint, CRLF. Nothing wrong found. The Hebrew link form, thanks page and tracking page rendered with no English left.
+- Improved: "Read the store's page" on a link request's admin page (new/quoted). One press reads the product page
+  with the same SSRF-checked reader couples use for their own links, and shows what the store says next to what the
+  guest typed: name, price (flagged when it differs), in stock / out of stock. The store's-price box is prefilled
+  with the price it read, so checking a request is one press and one "Use this price". The page's picture is kept on
+  the request when it had none, so the packet and the guest's tracking page show it. A history line records the
+  reading. Nothing changes until the operator uses the price; stores that refuse to be read (KSP) get a plain error.
+  Guests' posts still never fetch anything.
+- Tests: +2 in `tests/test_concierge_link.py` (13 there). Full suite: 1129 passed, 3 skipped.
+
+## 2026-12-19, scheduled run (auto-improve)
+- Checked: the full suite, and the latest master change (concierge round 11, order by link) read as a reviewer:
+  CSRF on the new forms, escaping, the https/.il link rule, Hebrew strings, CRLF. No earlier scheduled runs to check
+  (first run on the `auto-improve` branch).
+- Fixed: `/concierge/link` answered a price of "inf" (or "1e400") with a server error: `int(float("inf"))` raises
+  OverflowError, which wasn't caught. Now refused like any other bad price. Test added.
+- Improved: guests can paste a store's share message as it is ("Look at this! https://...") or an address without
+  https:// ("www.ksp.co.il/..."); the link is taken out of it. Before, the browser's url field refused both and the
+  server never saw them. The price also accepts "250 ש״ח" and "NIS 250". Hint updated (EN+HE).
+- Improved: when you correct a link request's price on the admin page, a known store's delivery charge follows the new
+  price (Baby Star: ₪29, free from ₪349), unless you already typed the delivery charge yourself. The flash and the
+  history line say what the delivery became.
+- Tests: +3 in `tests/test_concierge_link.py` (11 there).
+
 ## 2026-12-16 (concierge order packet)
 - `/admin/concierge/<id>` opens with an order packet: item picture and Hebrew name, open-at-store (plain link first,
   affiliate link apart), price check, the delivery details split into the boxes Israeli checkouts use (first/last name,

@@ -28,6 +28,7 @@ from pathlib import Path
 from flask import (Flask, abort, flash, g, redirect, render_template,
                    request, session, url_for)
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.routing import IntegerConverter
 from werkzeug.security import check_password_hash, generate_password_hash
 from itsdangerous import BadSignature, URLSafeSerializer
 from markupsafe import Markup, escape
@@ -97,6 +98,18 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")  # Flask's stati
 app = Flask(__name__)
 if ob_security.env_bool("OB_TRUST_PROXY"):
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+
+class _RowIdConverter(IntegerConverter):
+    """<int:...> in a URL is always a row id: one too big for SQLite ("/go/c/99999999999999999999") is a 404, not
+    an OverflowError and a server error."""
+
+    def __init__(self, map, *args, **kwargs):
+        kwargs.setdefault("max", 2 ** 63 - 1)
+        super().__init__(map, *args, **kwargs)
+
+
+app.url_map.converters["int"] = _RowIdConverter
 
 # ---------------------------------------------------------------- secret key
 _secret = os.environ.get("OB_SECRET_KEY")
@@ -530,6 +543,18 @@ def usd(nis):
 
 def valid_http_url(u):
     return ob_security.validate_url(u)
+
+
+PRICE_MAX_NIS = 99999  # the price boxes say max="99999"; a bigger number is a typo (or a script) and won't fit SQLite
+
+
+def form_price(raw, top=PRICE_MAX_NIS):
+    """A whole-shekel price from a form box: '' or junk -> 0, held to 0..top. A number too big for
+    SQLite ("99999999999999999999") used to reach the database and answer with a server error."""
+    try:
+        return max(0, min(int(str(raw or 0).strip()), top))
+    except ValueError:
+        return 0
 
 
 def wa_number(raw):
@@ -1550,7 +1575,7 @@ def sample():
     return render_template("registry.html", reg=reg, items=items, claimed={},
                            breakdown=breakdown, total=total, done=done, bought_item=None,
                            pay_links=[], days_to_go=None, is_owner=False, is_preview=False,
-                           is_sample=True, price_bands=CATALOG_PRICE_BANDS,
+                           is_sample=True, price_bands=CATALOG_PRICE_BANDS, reg_find_min=REG_FIND_MIN,
                            room_fills=room_fills_for(items, {k: v["committed"] for k, v in breakdown.items()}))
 
 
@@ -2408,6 +2433,32 @@ def concierge_link_store(db, url):
     return "", False
 
 
+_LINK_IN_TEXT = re.compile(r"https?://[^\s<>\"']+", re.I)
+_BARE_HOST_LINK = re.compile(r"(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?", re.I)
+
+
+def concierge_link_clean(text):
+    """The product link out of what a guest pasted: a store's share text ("Look at this! https://...") gives its
+    link, and an address typed without https:// ("www.ksp.co.il/...") gets it. Anything else comes back as typed,
+    for concierge_link_store to refuse."""
+    text = (text or "").strip()
+    m = _LINK_IN_TEXT.search(text)
+    if m:
+        return m.group(0).rstrip(".,;:!?)]}\u05f4")
+    if _BARE_HOST_LINK.fullmatch(text):
+        return "https://" + text
+    return text
+
+
+def concierge_link_price(raw):
+    """Whole shekels from what a guest typed as the store's price: "250", "1,250", "₪1,250.90", "250 ש״ח",
+    "NIS 250". 0 for anything else ("abc", "inf", "1e400")."""
+    s = re.sub(r"(?i)[₪\s]|ש\s*[\"״']?\s*ח|nis|ils|shekels?", "", raw or "").replace(",", "")
+    if not re.fullmatch(r"\d{1,9}(?:\.\d*)?", s):
+        return 0
+    return int(s.split(".")[0])
+
+
 def _ritem_link_ok(db, ritem):
     """A couple's own registry item (no catalog row) we can order by its link: a price and an Israeli store."""
     try:
@@ -2663,7 +2714,7 @@ def concierge_link():
         if is_spam():
             return redirect(url_for("concierge_link"))
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
-                    street=160, apt=80, city=80, recipient_phone=40, note=600, link_url=500, link_name=160,
+                    street=160, apt=80, city=80, recipient_phone=40, note=600, link_url=1000, link_name=160,
                     link_price=12)
         form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
         cur = (request.form.get("currency") or "").upper()
@@ -2673,12 +2724,10 @@ def concierge_link():
             url, name, name_he = ritem["url"].strip(), ritem["name"], ritem["name_he"] or ""
             price, store, url_ok, image = int(ritem["price_nis"]), link_store, True, ritem["image"] or ""
         else:
+            form["link_url"] = concierge_link_clean(form["link_url"])  # over 500 is refused below
             url, name, name_he, image = form["link_url"], form["link_name"], "", ""
             store, url_ok = concierge_link_store(db, url)
-            try:
-                price = int(float(form["link_price"].replace(",", "").replace("₪", "")))
-            except ValueError:
-                price = 0
+            price = concierge_link_price(form["link_price"])
         need = ["guest_name"] + ([] if reg else ["recipient_name", "street", "city"]) + (
             [] if ritem is not None else ["link_url", "link_name"])
         row_id = None
@@ -3444,6 +3493,8 @@ def admin_concierge_detail(req_id):
                            guest_msg=db.execute("SELECT * FROM concierge_log WHERE request_id=? AND kind='guest:message'"
                                                 " ORDER BY id DESC LIMIT 1", (req_id,)).fetchone(),
                            conv=concierge_conversation(db, req_id),
+                           reading=(session.get("conc_read") if (session.get("conc_read") or {}).get("id") == req_id
+                                    else None),
                            eta=eta_text(row["eta_date"]), eta_late=row["status"] == "ordered" and _eta_passed(row),
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
@@ -3455,8 +3506,9 @@ def admin_concierge_detail(req_id):
 @app.route("/admin/concierge/<int:req_id>/link-price", methods=["POST"])
 @admin_required
 def admin_concierge_link_price(req_id):
-    """A link request's price as the store really shows it (the guest typed theirs): the fee follows. Only before
-    payment; once quoted, send the quote again so the guest has the right total."""
+    """A link request's price as the store really shows it (the guest typed theirs): the fee follows, and so does a
+    known store's delivery charge unless the operator set it by hand. Only before payment; once quoted, send the
+    quote again so the guest has the right total."""
     back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
     try:
         price = int(request.form.get("price") or 0)
@@ -3473,13 +3525,62 @@ def admin_concierge_link_price(req_id):
         if not concierge_is_link(row) or row["status"] not in ("new", "quoted"):
             flash("Only a link request that isn't paid yet takes a new price here.", "err")
             return back
-        db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
-                   (price, concierge_fee(price), req_id))
-        _concierge_log(db, req_id, "price", "Store price set to ₪%s (was ₪%s)" % (
-            _concierge_money(price), _concierge_money(row["item_price_nis"])))
-    flash("Price set to ₪%s; the fee and quote below follow it.%s" % (
-        _concierge_money(price), " Send the quote again so the guest has the new total." if row["status"] == "quoted"
-        else ""), "ok")
+        # the store's delivery rule can depend on the price (free from ₪X): follow it, unless the operator has
+        # already typed the delivery charge by hand (a "delivery" line in the history)
+        by_hand = db.execute("SELECT 1 FROM concierge_log WHERE request_id=? AND kind='delivery' LIMIT 1",
+                             (req_id,)).fetchone()
+        if by_hand:
+            deliv, exact = row["delivery_nis"], row["delivery_exact"]
+        else:
+            deliv, exact = ob_delivery.delivery_quote(row["link_store"], price, None)
+        db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, delivery_nis=?, delivery_exact=?,"
+                   " updated_at=datetime('now') WHERE id=?",
+                   (price, concierge_fee(price), deliv, 1 if exact else 0, req_id))
+        moved = deliv != row["delivery_nis"]
+        _concierge_log(db, req_id, "price", "Store price set to ₪%s (was ₪%s)%s" % (
+            _concierge_money(price), _concierge_money(row["item_price_nis"]),
+            ", delivery ₪%s (was ₪%s)" % (_concierge_money(deliv), _concierge_money(row["delivery_nis"])) if moved else ""))
+    flash("Price set to ₪%s%s; the fee and quote below follow it.%s" % (
+        _concierge_money(price), (", delivery now ₪%s%s" % (_concierge_money(deliv), "" if exact else " (an estimate)")
+                                  if moved else ""),
+        " Send the quote again so the guest has the new total." if row["status"] == "quoted" else ""), "ok")
+    return back
+
+
+@app.route("/admin/concierge/<int:req_id>/read-link", methods=["POST"])
+@admin_required
+def admin_concierge_read_link(req_id):
+    """Read a link request's store page once, when the operator asks (a guest's post never fetches anything): the
+    name, price and stock the page shows go next to what the guest typed, so a wrong product or a changed price
+    shows up before the quote. The page's picture is kept when the request has none. Nothing else changes until
+    the operator uses the price. Many stores (KSP) refuse to be read; then open the link by hand."""
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+    db = get_db()
+    row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+    if not row:
+        abort(404)
+    if not concierge_is_link(row) or not row["link_url"]:
+        flash("Only a request from a link has a store page to read.", "err")
+        return back
+    info = ob_linkinfo.lookup(row["link_url"])
+    got = link_prefill(row["link_url"], info)
+    if got["status"] != "ok":
+        session.pop("conc_read", None)
+        flash("Couldn't read the store's page (%s). Open the link and check it yourself." % (
+            "the store refused" if info.get("status") in (403, 429) else (info.get("error") or "no product on it")),
+            "err")
+        return back
+    stock = info.get("stock") if info.get("stock") in ("in_stock", "out_of_stock") else ""
+    price = got.get("price_nis") or 0
+    with ob_db.write_txn(db):
+        if got.get("image") and not row["link_image"]:
+            db.execute("UPDATE concierge_requests SET link_image=? WHERE id=?", (got["image"], req_id))
+        _concierge_log(db, req_id, "read", "Store page read: %s%s%s" % (
+            got.get("name") or "", ", ₪%s" % _concierge_money(price) if price else ", no price on it",
+            {"in_stock": ", in stock", "out_of_stock": ", out of stock"}.get(stock, "")))
+    session["conc_read"] = {"id": req_id, "name": (got.get("name") or "")[:200], "price": price,
+                            "converted": got.get("converted_from") or "", "stock": stock}
+    flash("Read the store's page: compare it with the request below.", "ok")
     return back
 
 
@@ -4044,6 +4145,10 @@ def preconnect_links(*groups):
 # Public catalog browsing controls (all server-side, URL-addressable so the
 # browser back button and the pending-add-through-signup redirect keep state).
 CATALOG_PAGE_SIZE = 24
+ITEMS_ADD_PAGE_SIZE = 36   # catalog cards per page on the couple's add-gifts page
+MINE_FIND_MIN = 12         # from this many gifts the add-gifts page offers a find box over the couple's own
+REG_FIND_MIN = 12          # ...and the registry page offers guests one over its gifts
+app.jinja_env.globals["find_synonyms"] = ob_search.page_find_map()   # other spellings for both find boxes (app.js)
 CATALOG_PRICE_BANDS = {  # key -> (min inclusive, max exclusive) in NIS
     "under200": (0, 200),
     "200_500": (200, 500),
@@ -4179,7 +4284,8 @@ def _find_by_sound(words):
     if not any(_HE_LETTER.search(w) is None and len(s) >= 2 for w, s in wanted):
         return []
     found = []
-    for r in get_db().execute("SELECT * FROM registries WHERE visibility='public' ORDER BY created_at DESC"):
+    for r in get_db().execute("SELECT * FROM registries WHERE visibility='public' ORDER BY " + _FIND_ORDER,
+                              {"today": _today().isoformat()}):
         text = " ".join(filter(None, (r["couple_names"], r["couple_names_he"], r["title"], r["title_he"])))
         sounds = {name_sound(t) for t in re.split(r"[\s,&+/.'-]+", text) if t}
         ok = True
@@ -4197,6 +4303,14 @@ def _find_by_sound(words):
     return found
 
 
+# Find results: open registries first, the simcha nearest today (either side) at the top, so a guest who types
+# "Levi" a week before the wedding sees that couple before last year's. Then open ones without a date (newest
+# first), then closed registries. `:today` is the ISO date.
+_FIND_ORDER = ("(closed_at IS NOT NULL AND closed_at != ''), "
+               "(julianday(event_date) IS NULL), "
+               "abs(julianday(event_date) - julianday(:today)), created_at DESC")
+
+
 @app.route("/find")
 def find():
     q = (request.args.get("q") or "").strip()
@@ -4205,16 +4319,20 @@ def find():
         # every name typed must appear, in any order: "Sarah Dovid" finds "Sarah & Dovid",
         # "Dovid and Sarah" too, and "שרה ודוד" finds "שרה ודוד" or "שרה & דוד"
         words = [w for w in re.split(r"[\s,&+/]+", q) if w.lower() not in _FIND_SKIP_WORDS and len(w) > 1]
-        sql, params = "SELECT * FROM registries WHERE visibility='public'", []
+        if not words and len(q) < 2:
+            # one letter matched nearly every public registry: ask for a little more instead
+            return render_template("find.html", q=q, results=None, close=False, too_short=True)
+        sql, params = "SELECT * FROM registries WHERE visibility='public'", {"today": _today().isoformat()}
         for w in (words or [q])[:6]:
             alts = [w] + ([w[1:]] if len(w) > 2 and w[0] == "ו" and _HE_LETTER.match(w[1]) else [])
             ors = []
             for a in alts:
+                key = f"w{len(params)}"
+                params[key] = "%" + a.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
                 for f in ("couple_names", "couple_names_he", "title", "title_he"):
-                    ors.append(f"{f} LIKE ? ESCAPE '\\'")
-                    params.append("%" + a.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
+                    ors.append(f"{f} LIKE :{key} ESCAPE '\\'")
             sql += " AND (" + " OR ".join(ors) + ")"
-        results = get_db().execute(sql + " ORDER BY created_at DESC LIMIT 40", params).fetchall()
+        results = get_db().execute(sql + " ORDER BY " + _FIND_ORDER + " LIMIT 40", params).fetchall()
         if not results and words:
             results = _find_by_sound(words[:6])
             close = bool(results)
@@ -4321,7 +4439,7 @@ def registry(slug):
                            is_owner=is_owner, is_preview=is_preview,
                            bracha_sent=request.args.get("bracha") == "sent",
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
-                           noindex=(reg["visibility"] != "public"))
+                           reg_find_min=REG_FIND_MIN, noindex=(reg["visibility"] != "public"))
 
 
 @app.route("/r/<slug>/remind", methods=["POST"])
@@ -5529,8 +5647,17 @@ def items_manage():
         clause, qparams = ob_search.search_clause(q)
         sql += clause
         params += qparams
-    catalog = db.execute(sql + " ORDER BY category, sort", params).fetchall()
-    if q and len(catalog) < 3:   # same fallback as the public catalog search
+    # a page at a time, as on the public catalog: the whole catalog on one page was over 800KB for a phone
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except ValueError:
+        page = 1
+    total = db.execute(f"SELECT COUNT(*) FROM ({sql})", params).fetchone()[0]
+    pages = max(1, (total + ITEMS_ADD_PAGE_SIZE - 1) // ITEMS_ADD_PAGE_SIZE)
+    page = min(page, pages)
+    catalog = db.execute(sql + " ORDER BY category, sort LIMIT ? OFFSET ?",
+                         params + [ITEMS_ADD_PAGE_SIZE, (page - 1) * ITEMS_ADD_PAGE_SIZE]).fetchall()
+    if q and total < 3:   # same fallback as the public catalog search
         pool = db.execute("SELECT * FROM catalog_items WHERE active=1" + (" AND category=?" if cat in CATEGORIES else ""),
                           [cat] if cat in CATEGORIES else []).fetchall()
         by_id, seen = {r["id"]: r for r in pool}, {c["id"] for c in catalog}
@@ -5553,6 +5680,7 @@ def items_manage():
     return render_template("items.html", reg=reg, catalog=catalog, mine=mine, archived=archived,
                            archived_claim_counts=archived_claim_counts,
                            have=have_catalog_ids, claimed=claimed, breakdown=breakdown, cat=cat, q=q,
+                           page=page, pages=pages, mine_find_min=MINE_FIND_MIN,
                            n_committed=n_committed, n_needs_link=n_needs_link, price_news=price_news, stock_news=stock_news,
                            prefill=prefill, lookup_note=lookup_note, has_pay=bool(reg_pay_links(reg)))
 
@@ -5868,10 +5996,7 @@ def items_add():
         url_dropped = bool(url) and not valid_http_url(url)
         if url_dropped:
             url = ""
-        try:
-            price = max(0, int(f.get("price_nis") or 0))
-        except ValueError:
-            price = 0
+        price = form_price(f.get("price_nis"))
         duplicate = name and db.execute(
             "SELECT 1 FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NULL"
             " AND name=? AND url=? AND price_nis=?", (reg["id"], name, url, price)).fetchone()
@@ -5910,8 +6035,11 @@ def items_add():
         keep ={k: request.args.get(k) for k in ("cat", "q", "price", "kind", "sort", "tier", "page")
                 if request.args.get(k)}
         return redirect(url_for("catalog_page", **keep) + (f"#c-{cat_id}" if cat_id else ""))
-    return redirect(url_for("items_manage", cat=request.args.get("cat", ""),
-                            q=request.args.get("q", "")) + ("#add-more" if cat_id else "#mine"))
+    # back to the same page of the catalog, at the card just added
+    page = request.args.get("page", "")
+    return redirect(url_for("items_manage", cat=request.args.get("cat") or None, q=request.args.get("q") or None,
+                            page=page if page.isdigit() and page != "1" else None)
+                    + (f"#c-{c['id']}" if cat_id else "#mine"))
 
 
 FUND_MIN, FUND_MAX = 100, 99999  # shekels: the goal of a cash fund
@@ -6597,10 +6725,7 @@ def item_edit(item_id):
         if url and not url_ok:
             flash(_t("bad_url", lang), "err")
             return _again()
-        try:
-            price = max(0, int(f.get("price_nis") or 0))
-        except ValueError:
-            price = 0
+        price = form_price(f.get("price_nis"))
         try:
             qty = max(1, min(int(f.get("qty_wanted", 1)), 99))
         except ValueError:
@@ -7550,11 +7675,11 @@ def _catalog_form_values(f):
     """Shared parse+validate for the catalog admin add/edit form. Returns
     (values_tuple, errors_list)."""
     errors = []
-    try:
-        price = max(0, int(f.get("price_nis") or 0))
-    except ValueError:
-        price = 0
-        errors.append("Price must be a number")
+    price = form_price(f.get("price_nis"), 999999)
+    sort = (f.get("sort") or "").strip()
+    sort = int(sort) if re.fullmatch(r"-?\d{1,5}", sort) else 0
+    if (f.get("price_nis") or "").strip() and not (f.get("price_nis") or "").strip().isdigit():
+        errors.append("Price must be a whole number of shekels")
     url = (f.get("url") or "").strip()[:500]
     if url and not url.startswith("http"):
         url = "https://" + url
@@ -7570,7 +7695,7 @@ def _catalog_form_values(f):
             f.get("category") if f.get("category") in CATEGORIES else "home",
             price, (f.get("store") or "").strip()[:120], url, image,
             1 if f.get("active") else 0, 1 if f.get("featured") else 0,
-            int(f.get("sort") or 0),
+            sort,
             f.get("kind") if f.get("kind") in CATALOG_KINDS else "product",
             (f.get("model") or "").strip()[:120], (f.get("variant") or "").strip()[:120],
             (f.get("image_credit") or "").strip()[:200],

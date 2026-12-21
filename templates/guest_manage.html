@@ -15,7 +15,7 @@
       <form class="email-link-form" method="post" action="{{ url_for('guest_email_link', token=token) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <label class="sr-only" for="email-link">{{ t('guest_email_link_label') }}</label>
-        <input id="email-link" name="email" type="email" required maxlength="200" autocomplete="email"
+        <input id="email-link" name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"
                placeholder="{{ t('guest_email_link_label') }}" value="{{ claim['guest_email'] }}">
         <button class="btn {{ 'btn-ghost' if _emailed else 'btn-primary' }}" type="submit">{{ t('guest_email_link_again') if _emailed else t('guest_email_link_btn') }}</button>
       </form>

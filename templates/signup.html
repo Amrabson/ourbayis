@@ -12,7 +12,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label>{{ t('your_name') }} *<input name="name" required maxlength="120" autocomplete="name" value="{{ request.form.get('name', '') }}"></label>
-        <label>{{ t('email') }} *<input name="email" type="email" required maxlength="200" autocomplete="email" value="{{ request.form.get('email', '') }}"></label>
+        <label>{{ t('email') }} *<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ request.form.get('email', '') }}"></label>
         <label>{{ t('password') }} *<input name="password" id="signup-pw" type="password" required minlength="8" autocomplete="new-password" aria-describedby="pw-hint">
           <span class="hint" id="pw-hint">{{ t('pw_hint') }}</span></label>
         <label class="check-label show-pw"><input type="checkbox" data-show-password="signup-pw"> {{ t('show_password') }}</label>

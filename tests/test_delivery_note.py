@@ -45,3 +45,13 @@ def test_item_pages_show_the_stores_charge(client, app_module, lang):
 def test_send_page_and_registry_dialog_show_it(client, app_module):
     ksp = _row("KSP")
     assert 'class="hint deliv-note"' in client.get(f"/send/{ksp['seed_key']}").get_data(as_text=True)
+
+
+def test_hebrew_price_never_follows_a_latin_store_name(client, app_module):
+    """In a right-to-left line, "מ-KSP: ₪35." shows as "מ-₪35 :KSP." (the number joins the Latin run and jumps
+    ahead of the name). No Hebrew string may put a price right after the store, and the note reads in order."""
+    import i18n
+    bad = [k for k, v in i18n.T_HE.items() if re.search(r"\{store\}[\s:,\-–]*(₪|\d|\{(fee|n|amount|price|d)\})", v)]
+    assert bad == []
+    note = _note(client, _row("KSP")["seed_key"], "he")
+    assert note.startswith("המשלוח מ-KSP עולה ₪35")

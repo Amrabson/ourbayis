@@ -109,6 +109,12 @@
           {% endfor %}
         </div>
         {% endif %}
+        {% if items | length >= reg_find_min %}
+        <div class="reg-find" data-reg-find hidden data-syn='{{ find_synonyms | tojson }}'>
+          <label for="reg-find-q">{{ t('reg_find_label') }}</label>
+          <input type="search" id="reg-find-q" autocomplete="off" aria-describedby="reg-count">
+        </div>
+        {% endif %}
         <div class="reg-controls-row">
           <label class="check-label reg-available"><input type="checkbox" id="only-available"> {{ t('reg_only_available') }}</label>
           <label class="reg-sort reg-price"><span class="sr-only">{{ t('filter_price') }}</span>
@@ -119,11 +125,11 @@
           <label class="reg-sort"><span class="sr-only">{{ t('filter_sort') }}</span>
             <select id="reg-sort">
               <option value="">{{ t('reg_sort_default') }}</option>
-              <option value="price_asc">{{ t('sort_price_asc') }}</option>
-              <option value="price_desc">{{ t('sort_price_desc') }}</option>
-              {% if any_drop %}<option value="drop">{{ t('sort_price_drop') }}</option>{% endif %}
+              <option value="price_asc">{{ t('reg_sort_low') }}</option>
+              <option value="price_desc">{{ t('reg_sort_high') }}</option>
+              {% if any_drop %}<option value="drop">{{ t('reg_sort_drop') }}</option>{% endif %}
             </select></label>
-          <span class="hint reg-count" id="reg-count" aria-live="polite" data-label="{{ t('result_count') }}" data-label-one="{{ t('result_count_one') }}"></span>
+          <span class="hint reg-count" id="reg-count" aria-live="polite" data-label="{{ t('result_count') }}" data-label-one="{{ t('result_count_one') }}" data-none="{{ t('reg_find_none') }}"></span>
         </div>
       </div>
       {% endif %}
@@ -218,7 +224,7 @@
         {% endif %}
 
         <label>{{ t('claim_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name"></label>
-        <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email"></label>
+        <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
         {% if st.left > 1 %}
         <label>{{ t('claim_qty') }}
           <select name="qty">{% for n in range(1, st.left + 1) %}<option>{{ n }}</option>{% endfor %}</select>
@@ -256,7 +262,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="sr-only" for="remind-email">{{ t('remind_label') }}</label>
-      <input id="remind-email" name="email" type="email" required maxlength="200" autocomplete="email"
+      <input id="remind-email" name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"
              placeholder="{{ t('remind_label') }}" aria-describedby="remind-note">
       <button class="btn btn-ghost" type="submit">{{ t('remind_btn') }}</button>
     </form>

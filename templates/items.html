@@ -35,10 +35,17 @@
   {% if not mine %}
     <p class="empty-note">{{ t('no_items') }}</p>
   {% else %}
+  {% if mine | length >= mine_find_min %}
+  <div class="mine-find" data-mine-find hidden data-syn='{{ find_synonyms | tojson }}'>
+    <label for="mine-find-q">{{ t('mine_find_label') }}</label>
+    <input type="search" id="mine-find-q" autocomplete="off" aria-describedby="mine-find-status">
+    <p class="hint" id="mine-find-status" aria-live="polite" data-tpl="{{ t('mine_find_status') }}" data-none="{{ t('mine_find_none') }}"></p>
+  </div>
+  {% endif %}
   <div class="mine-list">
     {% for m in mine %}
     {% set st = gift_status(m, breakdown) %}
-    <form class="mine-row" id="item-{{ m['id'] }}" method="post" action="{{ url_for('items_update', item_id=m['id']) }}">
+    <form class="mine-row" id="item-{{ m['id'] }}" data-find="{{ [m['name'], m['name_he'], m['brand'], m['model'], m['model_he'], m['store'], m['variant']] | select | join(' ') | lower }}" method="post" action="{{ url_for('items_update', item_id=m['id']) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       {% if m['image'] %}<img class="mine-thumb" src="{{ m['image'] | thumb }}" data-full="{{ m['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64">{% else %}<svg class="mine-thumb mine-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% endif %}
       <div class="mine-info">
@@ -67,7 +74,7 @@
         {% endif %}
         {% set sn = stock_news.get(m['id']) %}
         {% if sn and (st.received or 0) < m['qty_wanted'] %}
-        <span class="price-news stock-news"><span class="warn-note">{{ tf('stock_news', store=m['store'] or 'The store') }}</span>
+        <span class="price-news stock-news"><span class="warn-note">{{ tf('stock_news', store=m['store'] or (t('the_store') | capitalize)) }}</span>
           {% if sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
         {% endif %}
       </div>
@@ -86,7 +93,7 @@
   {% endif %}
 
   <h2 class="sub-title" id="add-more">{{ t('items_catalog') }}</h2>
-  <form class="filter-row" method="get" action="{{ url_for('items_manage', _anchor='add-more') }}">
+  <form class="filter-row items-filter" method="get" action="{{ url_for('items_manage', _anchor='add-more') }}">
     <select name="cat" data-autosubmit aria-label="{{ t('all_cats') }}">
       <option value="">{{ t('all_cats') }}</option>
       {% for slug, (icon, en, he) in categories.items() %}
@@ -105,7 +112,7 @@
   {% endif %}
   <div class="catalog-grid">
     {% for c in catalog %}
-    <div class="catalog-card">
+    <div class="catalog-card" id="c-{{ c['id'] }}">
       {{ gift_media(c, small=True) }}
       <div class="catalog-body">
         <h3 dir="auto">{{ pick(c, 'name') }}</h3>
@@ -115,7 +122,7 @@
       {% if c['id'] in have %}
       <span class="btn btn-ghost btn-sm" aria-disabled="true">{{ t('added_btn') }}</span>
       {% else %}
-      <form method="post" action="{{ url_for('items_add', cat=cat, q=q) }}">
+      <form method="post" action="{{ url_for('items_add', cat=cat, q=q, page=page if page > 1 else None) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="catalog_id" value="{{ c['id'] }}">
         <button class="btn btn-primary btn-sm" type="submit" aria-label="{{ t('add_btn') }} — {{ pick(c, 'name') }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
@@ -124,6 +131,13 @@
     </div>
     {% endfor %}
   </div>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="{{ t('pager_label') }}">
+    {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="{{ url_for('items_manage', cat=cat or None, q=q or None, page=(page - 1) if page > 2 else None, _anchor='add-more') }}" rel="prev">{{ '→' if rtl else '←' }} {{ t('pager_prev') }}</a>{% endif %}
+    <span class="pager-status">{{ tf('pager_status', page=page, pages=pages) }}</span>
+    {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('items_manage', cat=cat or None, q=q or None, page=page + 1, _anchor='add-more') }}" rel="next">{{ t('pager_next') }} {{ '←' if rtl else '→' }}</a>{% endif %}
+  </nav>
+  {% endif %}
 
   <h2 class="sub-title" id="custom">{{ t('items_custom') }}</h2>
   <div class="form-panel">

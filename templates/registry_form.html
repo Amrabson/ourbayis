@@ -139,9 +139,9 @@
           <p class="hint" id="pay-hint">{{ t('r_pay_hint') }}</p>
           {% if pay_locked %}<p class="pay-locked">{{ tf('r_pay_owner_only', owner=registry_owner_name(reg)) }}</p>{% endif %}
           <div class="form-2col">
-            <label>{{ t('r_paypal') }}<input name="paypal_url" aria-describedby="pay-hint" maxlength="300" placeholder="paypal.me/yourname" value="{{ val('paypal_url') }}"{% if pay_locked %} disabled{% endif %}></label>
-            <label>{{ t('r_stripe') }}<input name="stripe_url" aria-describedby="pay-hint" maxlength="300" placeholder="buy.stripe.com/…" value="{{ val('stripe_url') }}"{% if pay_locked %} disabled{% endif %}></label>
-            <label>{{ t('r_bit') }}<input name="bit_url" aria-describedby="pay-hint" maxlength="300" placeholder="bitpay.co.il/app/me/… / payboxapp.com/…" value="{{ val('bit_url') }}"{% if pay_locked %} disabled{% endif %}></label>
+            <label>{{ t('r_paypal') }}<input name="paypal_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="paypal.me/yourname" value="{{ val('paypal_url') }}"{% if pay_locked %} disabled{% endif %}></label>
+            <label>{{ t('r_stripe') }}<input name="stripe_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="buy.stripe.com/…" value="{{ val('stripe_url') }}"{% if pay_locked %} disabled{% endif %}></label>
+            <label>{{ t('r_bit') }}<input name="bit_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="bitpay.co.il/app/me/… / payboxapp.com/…" value="{{ val('bit_url') }}"{% if pay_locked %} disabled{% endif %}></label>
           </div>
           <fieldset class="bank-fields" id="rf-bank" aria-describedby="bank-hint">
             <legend class="bank-legend">{{ t('bank_legend') }}</legend>

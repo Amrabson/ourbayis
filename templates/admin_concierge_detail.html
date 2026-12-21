@@ -36,9 +36,17 @@
     {% if is_link and row['status'] in ('new', 'quoted') %}
     <div class="packet-warn conc-link-check">
       <p><strong>Not from the catalog:</strong> {{ 'the couple put this on their registry' if row['registry_id'] else 'the guest pasted this link' }} and the price ₪{{ '{:,}'.format(row['item_price_nis']) }} is {{ 'theirs' if row['registry_id'] else 'what the guest typed' }}. Open it, check it's the right product (size, colour) and in stock, then set the store's real price and correct the delivery charge below before you quote.</p>
+      {% if reading %}
+      <p class="conc-read">The store's page shows: <span dir="auto">{{ reading['name'] }}</span>{% if reading['price'] %}, ₪{{ '{:,}'.format(reading['price']) }}{% if reading['converted'] %} ({{ reading['converted'] }}){% endif %}{% else %}, no price on it{% endif %}{% if reading['stock'] == 'in_stock' %}, in stock{% elif reading['stock'] == 'out_of_stock' %}, <strong>out of stock</strong>{% endif %}.{% if reading['price'] and reading['price'] != row['item_price_nis'] %} Not the same as the request: the guest typed ₪{{ '{:,}'.format(row['item_price_nis']) }}.{% endif %}</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_concierge_read_link', req_id=row['id']) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-ghost btn-sm" type="submit">Read the store's page</button>
+        <span class="hint">Fills in the name, price and picture when the store allows it (KSP doesn't).</span>
+      </form>
       <form method="post" action="{{ url_for('admin_concierge_link_price', req_id=row['id']) }}" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <label>Store's price (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ row['item_price_nis'] }}"></label>
+        <label>Store's price (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ reading['price'] if reading and reading['price'] and reading['price'] <= link_max else row['item_price_nis'] }}"></label>
         <button class="btn btn-ghost btn-sm" type="submit">Use this price</button>
       </form>
     </div>

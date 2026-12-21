@@ -84,6 +84,12 @@ def word_variants(word):
     return out
 
 
+def page_find_map():
+    """The one-word SYNONYMS for the in-page find boxes (app.js `findParts`), which split what is typed on spaces.
+    app.js folds plurals itself, by the same rules as `_singular`."""
+    return {k: list(v) for k, v in SYNONYMS.items() if " " not in k}
+
+
 def strong_variants(word):
     """The word as typed plus the catalog words it stands for — not the bare plural stem, which is
     what makes "plates" also hit "hot plate"."""
