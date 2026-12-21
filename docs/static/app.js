@@ -10,6 +10,48 @@
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   }
 
+  // in-page find (the couple's own gifts on /registry/items, a guest on a registry). Every typed word must appear in
+  // the row's data-find in some spelling: as typed, without its plural ending (the rules of ob_search._singular), or
+  // one of the other words in data-syn (ob_search.page_find_map: shabbat -> shabbos, plata -> platta). Niqqud and
+  // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches.
+  function findNorm(s) {
+    return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  function findSynonyms(raw) {
+    var out = {};
+    Object.keys(raw || {}).forEach(function (k) { out[findNorm(k)] = (raw[k] || []).map(findNorm); });
+    return out;
+  }
+  function findSingular(w) {
+    var out = [];
+    if (/[\u0590-\u05ff]/.test(w)) {
+      if (w.length > 5 && /(ות|ים)$/.test(w)) out.push(w.slice(0, -2));
+      if (w.length > 2 && /ה$/.test(w)) out.push(w.slice(0, -1) + "ת");
+      return out;
+    }
+    if (w.length > 4 && /ves$/.test(w)) out.push(w.slice(0, -3) + "fe", w.slice(0, -3) + "f");
+    if (w.length > 4 && /ies$/.test(w)) out.push(w.slice(0, -3) + "y");
+    if (w.length > 4 && /(ches|shes|sses|xes)$/.test(w)) out.push(w.slice(0, -2));
+    if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) out.push(w.slice(0, -1));
+    return out;
+  }
+  function findParts(q, syn) {
+    q = findNorm(q);
+    return q ? q.split(" ").map(function (w) {
+      var vs = [w].concat(syn[w] || []);
+      findSingular(w).forEach(function (s) { vs.push(s); vs = vs.concat(syn[s] || []); });
+      return vs;
+    }) : [];
+  }
+  function findMatch(text, parts) {
+    return parts.every(function (vs) { return vs.some(function (v) { return text.indexOf(v) !== -1; }); });
+  }
+  function findSynFrom(el) {
+    try { return findSynonyms(JSON.parse(el.getAttribute("data-syn") || "{}")); } catch (e) { return {}; }
+  }
+  // end of in-page find helpers
+
   document.addEventListener("DOMContentLoaded", function () {
     // hamburger nav toggle
     var burger = document.getElementById("hamburger"), nav = document.getElementById("main-nav");
@@ -58,6 +100,11 @@
     var roomShowing = document.getElementById("reg-room-showing");
     var grid = document.querySelector(".gift-grid");
     var catFilter = "all", roomFilter = "all";
+    // the guest's find box (from REG_FIND_MIN gifts): typing looks through every category and room
+    var regFind = document.querySelector("[data-reg-find]");
+    var regFindInput = regFind ? regFind.querySelector("input") : null;
+    var regFindSyn = regFind ? findSynFrom(regFind) : {};
+    if (regFind) regFind.hidden = false;
     // remember the couple's own order so "Suggested order" can put it back after a price sort
     if (grid) grid.querySelectorAll(".gift-card[data-cat]").forEach(function (card, i) { card.setAttribute("data-order", i); });
     function applyRegistryView() {
@@ -67,9 +114,12 @@
       var band = regPrice && regPrice.value ? regPrice.options[regPrice.selectedIndex] : null;
       var lo = band ? +band.getAttribute("data-lo") || 0 : 0;
       var hi = band && band.getAttribute("data-hi") ? +band.getAttribute("data-hi") : Infinity;
+      var findQ = regFindInput ? findNorm(regFindInput.value) : "";
+      var parts = findParts(findQ, regFindSyn);
       cards.forEach(function (card) {
         var price = +card.getAttribute("data-price") || 0;
-        var ok = (catFilter === "all" || card.getAttribute("data-cat") === catFilter) &&
+        var ok = findMatch(findNorm(card.getAttribute("data-find")), parts) &&
+                 (catFilter === "all" || card.getAttribute("data-cat") === catFilter) &&
                  (roomFilter === "all" || card.getAttribute("data-room") === roomFilter) &&
                  (!band || (price >= lo && price < hi)) &&
                  (!onlyAvail || !onlyAvail.checked || card.getAttribute("data-available") === "1");
@@ -95,8 +145,13 @@
       if (regCount) {
         var label = (shown === 1 && regCount.getAttribute("data-label-one")) || regCount.getAttribute("data-label") || "";
         regCount.textContent = label.replace("{n}", shown) || (shown + " / " + cards.length);
+        if (findQ && !shown) regCount.textContent = regCount.getAttribute("data-none") || regCount.textContent;
       }
     }
+    if (regFindInput) regFindInput.addEventListener("input", function () {
+      if (findNorm(regFindInput.value)) { resetChips(); setRoom("all"); }
+      applyRegistryView();
+    });
     if (chips) chips.addEventListener("click", function (e) {
       var chip = e.target.closest(".chip");
       if (!chip) return;
@@ -156,7 +211,13 @@
     // browsers restore the checkbox/select after Back or reload; make the list match them
     // (they're restored after DOMContentLoaded, so check again on pageshow)
     window.addEventListener("pageshow", function () {
-      if (grid && ((onlyAvail && onlyAvail.checked) || (regSort && regSort.value) || (regPrice && regPrice.value))) applyRegistryView();
+      if (grid && ((onlyAvail && onlyAvail.checked) || (regSort && regSort.value) || (regPrice && regPrice.value) ||
+                   (regFindInput && regFindInput.value))) {
+        applyRegistryView();
+        var openFilters = document.querySelector(".reg-list-head:not(.is-open) .reg-filter");
+        var filterBtn = document.querySelector(".reg-filter-toggle");
+        if (openFilters && filterBtn) filterBtn.click();   // a filter is on: don't hide it behind the button
+      }
     });
   });
 
@@ -211,6 +272,13 @@
       if (img.tagName === "IMG" && img.classList.contains("gift-img-img")) {
         var box = img.closest(".gift-img");
         if (box) { box.classList.add("ill-box"); }
+        img.style.display = "none";
+      } else if (img.tagName === "IMG" && img.getAttribute("referrerpolicy") === "no-referrer") {
+        // any other store picture (gift dialog, starter list, homepage rows, tracking page): a store that took
+        // the product down leaves a broken-picture icon, so drop the picture and keep the text; product cards
+        // (homepage rows, Send a gift) show the item's drawing instead
+        var pcard = img.closest(".hx-pcard-img");
+        if (pcard) { pcard.classList.add("ill-box"); }
         img.style.display = "none";
       }
     },
@@ -347,6 +415,29 @@
     if (el && el.form) el.form.submit();
   });
 
+  // add-gifts page: the find box over the couple's own gifts (shown from MINE_FIND_MIN gifts). Every typed word
+  // must appear in the row's data-find (names in both languages, brand, model, store); niqqud and gershayim are
+  // ignored, so ׳ and ' or "מכונת קפה" with vowels still match. Nothing is sent to the server.
+  document.addEventListener("DOMContentLoaded", function () {
+    var box = document.querySelector("[data-mine-find]");
+    if (!box) return;
+    var input = box.querySelector("input");
+    var status = box.querySelector("[aria-live]");
+    var syn = findSynFrom(box);
+    box.hidden = false;
+    input.addEventListener("input", function () {
+      var q = findNorm(input.value), parts = findParts(q, syn), shown = 0;
+      var rows = document.querySelectorAll(".mine-row[data-find]");   // read each time: gifts come and go in place
+      Array.prototype.forEach.call(rows, function (r) {
+        var ok = findMatch(findNorm(r.getAttribute("data-find")), parts);
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      status.textContent = !q ? "" : shown ? (status.getAttribute("data-tpl") || "")
+        .replace("{n}", shown).replace("{total}", rows.length) : status.getAttribute("data-none") || "";
+    });
+  });
+
   // "Send a gift" (/send/<item>): the steps panel is filled in from the form, in this page only. Nothing is
   // stored or sent (the address never reaches OurBayis); without JS the form posts and the server renders the same panel.
   document.addEventListener("change", function (e) {
@@ -438,6 +529,112 @@
     if (e.defaultPrevented) return;
     var b = form.querySelector("button[type=submit]");
     if (b) setTimeout(function () { b.disabled = true; b.setAttribute("data-auto-disabled", ""); }, 0);
+  });
+
+  // registry v6: a guest's basket. The ids live in this browser only (localStorage, one list per registry); the basket
+  // page works out prices, stock and routes on the server. Without localStorage or this script the "+" stays hidden and
+  // each gift is given on its own, as before.
+  function basketRead(slug) {
+    try {
+      var v = JSON.parse(localStorage.getItem("ob_basket_" + slug) || "[]");
+      return Array.isArray(v) ? v.map(String).filter(function (x) { return /^[0-9]{1,12}$/.test(x); }) : [];
+    } catch (e) { return []; }
+  }
+  function basketWrite(slug, ids) {
+    try {
+      if (ids.length) localStorage.setItem("ob_basket_" + slug, JSON.stringify(ids));
+      else localStorage.removeItem("ob_basket_" + slug);
+      return true;
+    } catch (e) { return false; }
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    // the basket page and the private page say what the basket holds now (after a removal, or once it was sent)
+    var sync = document.querySelector("[data-basket-sync]");
+    if (sync) {
+      var list = sync.getAttribute("data-basket-ids") || "", mine = basketRead(sync.getAttribute("data-basket-sync"));
+      if (sync.hasAttribute("data-basket-bare") && mine.length) {
+        location.replace(location.pathname + "?items=" + mine.join(","));   // opened without its list: show the saved one
+        return;
+      }
+      basketWrite(sync.getAttribute("data-basket-sync"), list ? list.split(",") : []);
+      if (/[?&]done=1/.test(location.search) && history.replaceState) {
+        history.replaceState(null, "", location.pathname);  // so a later visit or reload doesn't empty a new basket
+      }
+    }
+    var sum = document.querySelector("[data-basket-sum]");
+    if (sum) document.addEventListener("change", function (e) {
+      if (!e.target.hasAttribute || !e.target.hasAttribute("data-basket-qty")) return;
+      var total = 0;
+      document.querySelectorAll(".basket-line[data-price]").forEach(function (li) {
+        var q = li.querySelector("[data-basket-qty]");
+        total += (+li.getAttribute("data-price") || 0) * (q ? +q.value || 1 : 1);
+      });
+      sum.textContent = "₪" + total.toLocaleString("en-US");
+    });
+
+    // phones: find, price, sort and the room drawing open with one button
+    var head = document.getElementById("reg-list-head");
+    var toggle = document.querySelector(".reg-filter-toggle");
+    if (head && toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener("click", function () {
+        var open = head.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+
+    // a tap on a gift's picture opens its window, like its button
+    var grid = document.querySelector(".reg-body .gift-grid");
+    if (grid) {
+      grid.querySelectorAll(".gift-card [data-modal]").forEach(function (b) { b.closest(".gift-card").classList.add("can-open"); });
+      grid.addEventListener("click", function (e) {
+        var pic = e.target.closest(".gift-ph, .gift-img");
+        var card = pic && pic.closest(".gift-card.can-open");
+        if (card && !e.target.closest("a, button")) card.querySelector("[data-modal]").click();
+      });
+    }
+
+    var bar = document.getElementById("basket-bar");
+    if (!bar || !grid) return;
+    var slug = bar.getAttribute("data-basket"), max = +bar.getAttribute("data-max") || 20;
+    var go = bar.querySelector("[data-basket-go]"), base = go.getAttribute("href");
+    var nEl = bar.querySelector("[data-basket-n]"), totalEl = bar.querySelector("[data-basket-total]");
+    var adders = Array.prototype.slice.call(grid.querySelectorAll("[data-basket-add]"));
+    if (!basketWrite(slug, basketRead(slug))) return;   // no storage (some private windows): one gift at a time
+    adders.forEach(function (b) { b.hidden = false; });
+    function render() {
+      // a gift that was taken or removed since has no "+" any more, so it leaves the basket here
+      var ids = basketRead(slug).filter(function (id) {
+        return adders.some(function (b) { return b.getAttribute("data-basket-add") === id; });
+      });
+      basketWrite(slug, ids);
+      var total = 0;
+      adders.forEach(function (b) {
+        var on = ids.indexOf(b.getAttribute("data-basket-add")) !== -1;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) total += +b.closest(".gift-card").getAttribute("data-price") || 0;
+      });
+      var tpl = (ids.length === 1 && bar.getAttribute("data-one")) || (ids.length === 2 && bar.getAttribute("data-two")) ||
+                bar.getAttribute("data-many");
+      nEl.textContent = tpl.replace("{n}", ids.length);
+      totalEl.textContent = "₪" + total.toLocaleString("en-US");
+      go.setAttribute("href", base + (ids.length ? "?items=" + ids.join(",") : ""));
+      bar.hidden = !ids.length;
+      document.body.classList.toggle("has-basket", !!ids.length);
+      return ids;
+    }
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-basket-add]");
+      if (!b) return;
+      var id = b.getAttribute("data-basket-add"), ids = basketRead(slug), at = ids.indexOf(id);
+      if (at !== -1) ids.splice(at, 1);
+      else if (ids.length >= max) { nEl.textContent = bar.getAttribute("data-full"); totalEl.textContent = ""; return; }
+      else ids.push(id);
+      basketWrite(slug, ids);
+      render();
+    });
+    render();
+    window.addEventListener("pageshow", render);   // Back from the basket page shows what's left in it
   });
 
   // starter-pack picker: live "N gifts selected · ₪total" beside the sticky submit, and a
@@ -726,4 +923,323 @@
     reopened.forEach(function (d) { d.open = false; });
     reopened = [];
   });
+})();
+
+// concierge order packet (admin): ticks remembered per request in this browser only
+(function () {
+  var box = document.querySelector("[data-packet]");
+  if (!box) return;
+  var key = "ob-packet-" + box.getAttribute("data-packet");
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { saved = {}; }
+  var boxes = box.querySelectorAll("[data-packet-step]");
+  var paint = function (input) {
+    var li = input.closest(".packet-step");
+    if (li) li.classList.toggle("is-done", input.checked);
+  };
+  Array.prototype.forEach.call(boxes, function (input) {
+    input.checked = !!saved[input.getAttribute("data-packet-step")];
+    paint(input);
+  });
+  box.addEventListener("change", function (e) {
+    var input = e.target.closest("[data-packet-step]");
+    if (!input) return;
+    saved[input.getAttribute("data-packet-step")] = input.checked;
+    paint(input);
+    try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) { /* private mode: ticks just aren't kept */ }
+  });
+  var reset = box.querySelector("[data-packet-reset]");
+  if (reset) reset.addEventListener("click", function () {
+    saved = {};
+    try { localStorage.removeItem(key); } catch (err) { /* ignore */ }
+    Array.prototype.forEach.call(boxes, function (input) { input.checked = false; paint(input); });
+  });
+})();
+
+// registry v6: the couple's own list saves as it changes. Every row is an ordinary form (so the page works without this
+// script); here the same form goes by fetch and the server answers in JSON. Also: remove with undo, add from the
+// catalog without a reload, and drag (or arrow keys) to set the order guests see.
+(function () {
+  var toast, toastTimer;
+  // one line at the bottom of the screen, read out by screen readers; `undo` = {label, go}
+  function say(text, undo, bad) {
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "toast";
+      toast.setAttribute("role", "status");
+      document.body.appendChild(toast);
+    }
+    clearTimeout(toastTimer);
+    toast.textContent = "";
+    toast.classList.toggle("is-bad", !!bad);
+    var line = document.createElement("span");
+    line.dir = "auto";
+    line.textContent = text;
+    toast.appendChild(line);
+    if (undo) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = undo.label;
+      b.addEventListener("click", undo.go);
+      toast.appendChild(b);
+    }
+    toast.classList.add("is-on");
+    var hide = function () {
+      // not while someone is on the Undo button
+      if (toast.contains(document.activeElement) || toast.matches(":hover")) { toastTimer = setTimeout(hide, 3000); return; }
+      toast.classList.remove("is-on");
+      toastTimer = setTimeout(function () { toast.textContent = ""; }, 300);
+    };
+    toastTimer = setTimeout(hide, undo || bad ? 12000 : 2500);
+    return toast.querySelector("button");
+  }
+
+  // resolves to the server's JSON, or null when there is none (offline, signed out, an error page)
+  function send(url, data) {
+    return fetch(url, {
+      method: "POST", body: new URLSearchParams(data), credentials: "same-origin", keepalive: true,
+      headers: { "X-Requested-With": "fetch", "Accept": "application/json" }
+    }).then(function (r) {
+      return (r.headers.get("Content-Type") || "").indexOf("application/json") === 0 ? r.json() : null;
+    }).catch(function () { return null; });
+  }
+  if (!window.fetch || !window.URLSearchParams || !window.FormData) return;
+
+  // "Add" on a catalog card
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || !form.hasAttribute("data-add-inline")) return;
+    e.preventDefault();
+    var b = form.querySelector("button");
+    b.disabled = true;
+    send(form.action, new FormData(form)).then(function (d) {
+      if (!d || !d.ok) { form.submit(); return; }   // the ordinary way, with its own messages
+      var done = document.createElement("span");
+      done.className = "btn btn-ghost btn-sm added-here";
+      done.tabIndex = -1;
+      done.textContent = form.getAttribute("data-add-inline");
+      b.disabled = false;
+      form.hidden = true;
+      form.parentNode.insertBefore(done, form);
+      done.focus({ preventScroll: true });
+      say(d.message);
+      if (list) putRow(d, null, form.elements.catalog_id.value);
+    });
+  });
+
+  var list = document.getElementById("mine-list");
+  if (!list) return;
+  var csrf = (document.querySelector("input[name=csrf_token]") || {}).value || "";
+  var failed = list.getAttribute("data-failed");
+  var hint = document.querySelector("[data-order-hint]"), reset = document.querySelector("[data-order-reset]");
+  var tools = document.querySelector("[data-mine-tools]"), findBox = document.getElementById("mine-find-q");
+  var queue = Promise.resolve();                    // one request at a time, so a later change is never overtaken
+  function inTurn(fn) { queue = queue.then(fn, fn); return queue; }
+  function rows() { return Array.prototype.slice.call(list.querySelectorAll(".mine-row")); }
+
+  function refresh() {
+    var n = rows().length, finding = !!(findBox && findBox.value.trim());
+    var count = document.querySelector("[data-mine-count]"), empty = document.getElementById("mine-empty");
+    if (count) count.textContent = n;
+    if (empty) empty.hidden = n > 0;
+    if (tools) tools.hidden = !n;
+    if (hint) hint.hidden = n < 2 || finding;
+    rows().forEach(function (r) {
+      r.querySelector("[data-grip]").hidden = n < 2 || finding;   // a filtered list has no order to set
+      r.querySelectorAll("[data-step]").forEach(function (b) { b.hidden = false; });
+      stepState(r);
+    });
+  }
+  function stepState(row) {
+    var q = row.elements.qty_wanted, v = parseInt(q.value, 10) || 1;
+    row.querySelectorAll("[data-step]").forEach(function (b) {
+      // aria-disabled, not disabled: the button keeps keyboard focus when the end is reached
+      var stop = b.getAttribute("data-step") < 0 ? v <= +q.min : v >= +q.max;
+      b.setAttribute("aria-disabled", stop ? "true" : "false");
+    });
+  }
+  function remember(row) {
+    row._saved = { qty: row.elements.qty_wanted.value, priority: row.elements.priority.checked };
+  }
+  // a row the server has rendered, before `before` (null = at the end)
+  function putRow(d, before, catalogId) {
+    if (document.getElementById("item-" + d.id)) return null;
+    var box = document.createElement("div");
+    box.innerHTML = d.row;
+    var row = box.querySelector(".mine-row");
+    if (catalogId) row._catalog = catalogId;
+    list.insertBefore(row, before && before.parentNode === list ? before : null);
+    remember(row);
+    statusLine();
+    refresh();
+    return row;
+  }
+  function statusLine() {   // its numbers are from when the page loaded
+    var p = document.querySelector(".items-status-row");
+    if (p) p.hidden = true;
+  }
+
+  // ---- quantity and "most wanted"
+  function save(row) {
+    clearTimeout(row._timer);
+    row._timer = 0;
+    var q = row.elements.qty_wanted, v = Math.round(+q.value);
+    q.value = Math.min(+q.max, Math.max(+q.min, v || +q.min));   // as the server would
+    stepState(row);
+    var now = { qty: q.value, priority: row.elements.priority.checked };
+    if (now.qty === row._saved.qty && now.priority === row._saved.priority) return;
+    var before = row._saved;
+    row._saved = now;
+    var data = new FormData(row);
+    inTurn(function () {
+      return send(row.action, data).then(function (d) {
+        if (d && d.ok) { say(d.message); return; }
+        if (row._saved === now) {                    // nothing newer is on its way: show what is really stored
+          row._saved = d && d.qty ? { qty: String(d.qty), priority: d.priority } : before;
+          q.value = row._saved.qty;
+          row.elements.priority.checked = row._saved.priority;
+          stepState(row);
+        }
+        say(d && d.message || failed, null, true);
+      });
+    });
+  }
+  list.addEventListener("change", function (e) {
+    if (e.target.name === "qty_wanted" || e.target.name === "priority") save(e.target.form);
+  });
+  list.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.name === "qty_wanted") { e.preventDefault(); save(e.target.form); }
+  });
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-step]");
+    if (!b || b.getAttribute("aria-disabled") === "true") return;
+    var row = b.closest(".mine-row"), q = row.elements.qty_wanted;
+    q.value = (parseInt(q.value, 10) || 1) + +b.getAttribute("data-step");
+    stepState(row);
+    clearTimeout(row._timer);
+    row._timer = setTimeout(function () { save(row); }, 450);   // several taps, one save
+  });
+  window.addEventListener("pagehide", function () {
+    rows().forEach(function (r) { if (r._timer) save(r); });
+    if (orderTimer) saveOrder();
+  });
+
+  // ---- remove, with undo
+  list.addEventListener("submit", function (e) {
+    var row = e.target, by = e.submitter;
+    if (e.defaultPrevented || !row.classList.contains("mine-row")) return;
+    if (by && by.classList.contains("mine-save")) { e.preventDefault(); save(row); return; }
+    if (!by || by.name !== "delete") return;        // the catalog price and its like: an ordinary page load
+    e.preventDefault();
+    clearTimeout(row._timer);
+    row._timer = 0;
+    by.disabled = true;
+    inTurn(function () {
+      return send(row.action, { csrf_token: csrf, "delete": "1" }).then(function (d) {
+        by.disabled = false;
+        if (!d || !d.ok) { say(d && d.message || failed, null, true); return; }
+        var next = row.nextElementSibling, card = row._catalog && document.getElementById("c-" + row._catalog);
+        row.remove();
+        cardAdded(card, false);
+        statusLine();
+        refresh();
+        say(d.message, { label: list.getAttribute("data-undo"), go: function () {
+          this.disabled = true;
+          inTurn(function () {
+            return send(row.getAttribute("data-restore"), { csrf_token: csrf }).then(function (r) {
+              if (!r || !r.ok) { say(r && r.message || failed, null, true); return; }
+              var back = putRow(r, next, row._catalog);
+              cardAdded(card, true);
+              say(r.message);
+              if (back) back.querySelector("[name=delete]").focus({ preventScroll: true });
+            });
+          });
+        } }).focus({ preventScroll: true });
+      });
+    });
+  });
+  function cardAdded(card, on) {   // a card that was added on this very page
+    var done = card && card.querySelector(".added-here"), form = card && card.querySelector("[data-add-inline]");
+    if (done && form) { done.hidden = !on; form.hidden = on; }
+  }
+
+  // ---- the order
+  var orderTimer = 0, orderSaved = ids();
+  function ids() { return rows().map(function (r) { return r.id.slice(5); }).join(","); }
+  function saveOrder() {
+    clearTimeout(orderTimer);
+    orderTimer = 0;
+    var now = ids(), before = orderSaved;
+    if (now === before) return;
+    orderSaved = now;
+    inTurn(function () {
+      return send(list.getAttribute("data-order-url"), { csrf_token: csrf, ids: now }).then(function (d) {
+        if (d && d.ok) { say(d.message); if (reset) reset.hidden = false; return; }
+        if (orderSaved === now) {
+          orderSaved = before;
+          before.split(",").forEach(function (id) { var r = document.getElementById("item-" + id); if (r) list.appendChild(r); });
+        }
+        say(d && d.message || failed, null, true);
+      });
+    });
+  }
+  // The neighbour moves, never the row in hand: a node that is taken out loses the pointer and the keyboard focus.
+  function step(row, down) {
+    var other = down ? row.nextElementSibling : row.previousElementSibling;
+    if (!other) return false;
+    list.insertBefore(other, down ? row : row.nextElementSibling);
+    return true;
+  }
+  var held = null, heldY = 0, raf = 0;
+  function follow() {
+    var s, box;
+    while ((s = held.nextElementSibling) && (box = s.getBoundingClientRect()) && heldY > box.top + box.height / 2) step(held, true);
+    while ((s = held.previousElementSibling) && (box = s.getBoundingClientRect()) && heldY < box.top + box.height / 2) step(held, false);
+  }
+  function edge() {   // near the top or bottom of the screen the page scrolls along
+    if (!held) return;
+    var top = 110 - heldY, bottom = heldY - (window.innerHeight - 90);
+    if (top > 0) window.scrollBy(0, -Math.min(18, top / 4));
+    else if (bottom > 0) window.scrollBy(0, Math.min(18, bottom / 4));
+    if (top > 0 || bottom > 0) follow();
+    raf = requestAnimationFrame(edge);
+  }
+  list.addEventListener("pointerdown", function (e) {
+    var grip = e.target.closest("[data-grip]");
+    if (!grip || held || e.button) return;
+    held = grip.closest(".mine-row");
+    heldY = e.clientY;
+    grip.setPointerCapture(e.pointerId);
+    held.classList.add("is-held");
+    raf = requestAnimationFrame(edge);
+  });
+  list.addEventListener("pointermove", function (e) {
+    if (held) { heldY = e.clientY; follow(); }
+  });
+  function drop() {
+    if (!held) return;
+    cancelAnimationFrame(raf);
+    held.classList.remove("is-held");
+    held = null;
+    saveOrder();
+  }
+  list.addEventListener("pointerup", drop);
+  list.addEventListener("pointercancel", drop);
+  list.addEventListener("keydown", function (e) {
+    var grip = e.target.closest("[data-grip]");
+    if (!grip || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    var row = grip.closest(".mine-row"), all;
+    if (!step(row, e.key === "ArrowDown")) return;
+    all = rows();
+    row.scrollIntoView({ block: "nearest" });
+    say(list.getAttribute("data-moved").replace("{n}", all.indexOf(row) + 1).replace("{total}", all.length));
+    clearTimeout(orderTimer);
+    orderTimer = setTimeout(saveOrder, 900);
+  });
+
+  if (findBox) findBox.addEventListener("input", refresh);
+  rows().forEach(remember);
+  list.classList.add("is-live");
+  refresh();
 })();

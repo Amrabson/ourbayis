@@ -2,7 +2,7 @@
 
 ## Registry v6 (2026-12-21)
 - [ ] Owner: after deploying, press Reload (migrations 55-56 run on start). The daily `backup` task covers rollback.
-- [ ] Re-run `tools/export_static.py` after merging so the public preview in docs/ shows the new pages.
+- [x] Public preview in docs/ regenerated after the merge (2026-12-21).
 - [ ] Optional: a cover for a bris or a new baby, if couples ask (add it in tools/make_covers.py and ob_covers.py).
 
 ## Scheduled runs (branch `auto-improve`)
