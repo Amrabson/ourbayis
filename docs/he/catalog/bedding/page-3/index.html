@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.golfco.co.il">
 <link rel="preconnect" href="https://www.ace.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../../he/gifts/kitchen/">מטבח</a><a href="../../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../../he/send/">שליחת מתנה</a>
-      <a href="../../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../../he/send/">שליחת מתנה</a>
+      <a href="../../../../he/compare/">השוואה</a>
       <a href="../../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="bedding">
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -222,7 +223,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>64 מתנות</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-322">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/fjaellbraecka-duvet-light-warm__0776078_pe757700_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/fjaellbraecka-duvet-light-warm__0776078_pe757700_s5.jpg" alt="שמיכת פוך — יחיד 150×200 ס״מ, חמימות בינונית (TOG 4), פוך ונוצות ברווז, איקאה FJÄLLBRÄCKA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="322">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת פוך — יחיד 150×200 ס״מ, חמימות בינונית (TOG 4), פוך ונוצות ברווז, איקאה FJÄLLBRÄCKA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/duvet-single-ikea-fjaellbraecka-150x200/">שמיכת פוך — יחיד 150×200 ס״מ, חמימות בינונית (TOG 4), פוך ונוצות ברווז, איקאה FJÄLLBRÄCKA</a></h3>
-      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../../he/item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">FJÄLLBRÄCKA, חמימות בינונית (TOG 4), 150×200 ס״מ, 60% פוך ברווז ממוחזר ו-40% נוצות ברווז ממוחזרות (315 גרם), כיסוי כותנה 100%</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="322">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../../he/item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-323">
@@ -270,14 +266,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/smasporre-duvet-warm__0788610_pe763664_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/smasporre-duvet-warm__0788610_pe763664_s5.jpg" alt="שמיכת חורף — יחיד 150×200 ס״מ, חמימות גבוהה (TOG 7.5), איקאה SMÅSPORRE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="323">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת חורף — יחיד 150×200 ס״מ, חמימות גבוהה (TOG 7.5), איקאה SMÅSPORRE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/duvet-winter-single-ikea-smasporre-150x200/">שמיכת חורף — יחיד 150×200 ס״מ, חמימות גבוהה (TOG 7.5), איקאה SMÅSPORRE</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">SMÅSPORRE, חמה (TOG 7.5), 150×200 ס״מ, מילוי סיבים חלולים מפוליאסטר ממוחזר 100% (840 גרם), כיסוי פוליאסטר/כותנה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="323">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-324">
@@ -285,15 +283,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/gullstrale-bedspread-white__1404900_pe970254_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/gullstrale-bedspread-white__1404900_pe970254_s5.jpg" alt="כיסוי מיטה — זוגי, פליז לבן, 230×250 ס״מ, איקאה GULLSTRÅLE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="324">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי מיטה — זוגי, פליז לבן, 230×250 ס״מ, איקאה GULLSTRÅLE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bedspread-ikea-gullstraale-white-230x250/">כיסוי מיטה — זוגי, פליז לבן, 230×250 ס״מ, איקאה GULLSTRÅLE</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/bedspread-ikea-gullstraale-white-230x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">GULLSTRÅLE, לבן, 230×250 ס״מ, פליז פוליאסטר ממוחזר 100%</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="324">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/bedspread-ikea-gullstraale-white-230x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-325">
@@ -301,14 +300,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/pelartuja-bedspread-white__1385925_pe963545_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/pelartuja-bedspread-white__1385925_pe963545_s5.jpg" alt="כיסוי מיטה — זוגי, כותנה לבנה דו-צדדי, 230×250 ס״מ, איקאה PELARTUJA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="325">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי מיטה — זוגי, כותנה לבנה דו-צדדי, 230×250 ס״מ, איקאה PELARTUJA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bedspread-ikea-pelartuja-white-230x250/">כיסוי מיטה — זוגי, כותנה לבנה דו-צדדי, 230×250 ס״מ, איקאה PELARTUJA</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../../he/item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">PELARTUJA, לבן, 230×250 ס״מ, כותנה 100% (לפחות 50% ממוחזרת)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="325">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../../he/item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-326">
@@ -316,15 +317,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/skogskovall-bedspread-blue__1397669_pe967706_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/skogskovall-bedspread-blue__1397669_pe967706_s5.jpg" alt="כיסוי מיטה — זוגי רחב, כותנה ג׳קארד כחולה, 260×250 ס״מ, איקאה SKOGSKOVALL" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="326">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי מיטה — זוגי רחב, כותנה ג׳קארד כחולה, 260×250 ס״מ, איקאה SKOGSKOVALL"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bedspread-ikea-skogskovall-blue-260x250/">כיסוי מיטה — זוגי רחב, כותנה ג׳קארד כחולה, 260×250 ס״מ, איקאה SKOGSKOVALL</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../../he/item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">SKOGSKOVALL, כחול, 260×250 ס״מ, כותנה 100% (לפחות 30% ממוחזרת), אריג ג׳קארד</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="326">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../../he/item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-327">
@@ -332,15 +334,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hornmal-throw-off-white__1118241_pe872982_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hornmal-throw-off-white__1118241_pe872982_s5.jpg" alt="שמיכת זריקה — שמנת, 130×170 ס״מ, פוליאסטר, איקאה HORNMAL" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="327">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת זריקה — שמנת, 130×170 ס״מ, פוליאסטר, איקאה HORNMAL"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/throw-blanket-ikea-hornmal-130x170/">שמיכת זריקה — שמנת, 130×170 ס״מ, פוליאסטר, איקאה HORNMAL</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../../he/item/throw-blanket-ikea-hornmal-130x170/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">HORNMAL, שמנת, 130×170 ס״מ, פוליאסטר 100% (לפחות 90% ממוחזר)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="327">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../../he/item/throw-blanket-ikea-hornmal-130x170/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-328">
@@ -348,14 +351,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vallkrassing-throw-off-white__1207651_pe908114_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vallkrassing-throw-off-white__1207651_pe908114_s5.jpg" alt="שמיכת זריקה — כותנת מוסלין שמנת, 150×200 ס״מ, איקאה VALLKRASSING" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="328">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת זריקה — כותנת מוסלין שמנת, 150×200 ס״מ, איקאה VALLKRASSING"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/throw-blanket-ikea-vallkrassing-150x200/">שמיכת זריקה — כותנת מוסלין שמנת, 150×200 ס״מ, איקאה VALLKRASSING</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../../he/item/throw-blanket-ikea-vallkrassing-150x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">VALLKRASSING, שמנת, 150×200 ס״מ, כותנת מוסלין 100%, אריג כפול</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="328">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../../he/item/throw-blanket-ikea-vallkrassing-150x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-329">
@@ -363,15 +368,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/myrull-throw-light-grey__1187183_pe899082_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/myrull-throw-light-grey__1187183_pe899082_s5.jpg" alt="שמיכת זריקה — צמר אפור בהיר, 130×170 ס״מ, איקאה MYRULL" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="329">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת זריקה — צמר אפור בהיר, 130×170 ס״מ, איקאה MYRULL"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/throw-blanket-ikea-myrull-wool-130x170/">שמיכת זריקה — צמר אפור בהיר, 130×170 ס״מ, איקאה MYRULL</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../../he/item/throw-blanket-ikea-myrull-wool-130x170/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">MYRULL, אפור בהיר, 130×170 ס״מ, צמר 100%, משטח מוברש, דוגמת משבצות</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="329">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../../he/item/throw-blanket-ikea-myrull-wool-130x170/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-435">
@@ -379,15 +385,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-white__1420913_pe977540_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-white__1420913_pe977540_s5.jpg" alt="מיטת אורחים — מסגרת מיטה יחידה, לבן, 80×200 ס״מ (IKEA VIHALS)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bed"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="435">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיטת אורחים — מסגרת מיטה יחידה, לבן, 80×200 ס״מ (IKEA VIHALS)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/guest-bed-ikea-vihals-white-80x200/">מיטת אורחים — מסגרת מיטה יחידה, לבן, 80×200 ס״מ (IKEA VIHALS)</a></h3>
-      <p class="gift-price bdi"><strong>₪795</strong> <span class="usd bdi">≈ $256</span></p><p class="gift-options"><a href="../../../../he/item/guest-bed-ikea-vihals-white-80x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIHALS — מסגרת מיטה, לבן — למזרן 80×200 ס״מ, 206×86×75 ס״מ, רווח מתחת למיטה 26 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="435">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪795</strong> <span class="usd bdi">≈ $256</span></p><p class="gift-options"><a href="../../../../he/item/guest-bed-ikea-vihals-white-80x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-436">
@@ -395,14 +402,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-with-trundle-bed-white__1426647_pe979885_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-with-trundle-bed-white__1426647_pe979885_s5.jpg" alt="מיטת אורחים — מסגרת מיטה יחידה עם מיטת חבר, לבן, 80×200 ס״מ (IKEA VIHALS)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bed"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="436">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיטת אורחים — מסגרת מיטה יחידה עם מיטת חבר, לבן, 80×200 ס״מ (IKEA VIHALS)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/guest-bed-ikea-vihals-trundle-white-80x200/">מיטת אורחים — מסגרת מיטה יחידה עם מיטת חבר, לבן, 80×200 ס״מ (IKEA VIHALS)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../../he/item/guest-bed-ikea-vihals-trundle-white-80x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIHALS — מיטה נפתחת עם מיטת חבר, לבן — שני מקומות שינה 80×200 ס״מ, מיטת החבר מתאימה למזרן עד 12 ס״מ עובי</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="436">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../../he/item/guest-bed-ikea-vihals-trundle-white-80x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-437">
@@ -410,15 +419,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/glamberget-extendable-bed-with-storage-pine__1521610_pe1013335_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/glamberget-extendable-bed-with-storage-pine__1521610_pe1013335_s5.jpg" alt="מיטת אורחים — מיטה מתרחבת עם אחסון, אורן, 80-160×200 ס״מ (IKEA GLAMBERGET)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="437">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיטת אורחים — מיטה מתרחבת עם אחסון, אורן, 80-160×200 ס״מ (IKEA GLAMBERGET)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/">מיטת אורחים — מיטה מתרחבת עם אחסון, אורן, 80-160×200 ס״מ (IKEA GLAMBERGET)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../../../he/item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA GLAMBERGET — מיטה מתרחבת עם אחסון, אורן — מתאימה למזרנים 80-160×200 ס״מ, מסגרת אורן מלא, 2 מגירות</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="437">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../../../he/item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-439">
@@ -426,14 +436,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/mulig-clothes-rack-white__0710723_pe727744_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/mulig-clothes-rack-white__0710723_pe727744_s5.jpg" alt="מתלה בגדים — מסילה עומדת, פלדה לבנה, 99×152 ס״מ (IKEA MULIG)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="439">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתלה בגדים — מסילה עומדת, פלדה לבנה, 99×152 ס״מ (IKEA MULIG)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/clothes-rack-ikea-mulig-white-99x152/">מתלה בגדים — מסילה עומדת, פלדה לבנה, 99×152 ס״מ (IKEA MULIG)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA MULIG — מתלה בגדים, לבן — 99×46×152 ס״מ, פלדה עם ציפוי אבקה, עומס מקסימלי 20 ק״ג</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="439">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-515">
@@ -441,15 +453,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9908194_1.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9908194_1.jpg" alt="מתקן לייבוש כביסה — וילדה, פלסטיק מתקפל, 20 מ׳ שטח תלייה, 55×125 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="515">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתקן לייבוש כביסה — וילדה, פלסטיק מתקפל, 20 מ׳ שטח תלייה, 55×125 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/drying-rack-vileda-foldable-ace/">מתקן לייבוש כביסה — וילדה, פלסטיק מתקפל, 20 מ׳ שטח תלייה, 55×125 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../../he/item/drying-rack-vileda-foldable-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">מתקן לייבוש כביסה מתקפל וילדה, פלסטיק מסיבי, 20 מ׳ שטח תלייה, רוחב 55 ס״מ, אורך 125 ס״מ, עומק 9 ס״מ; מק״ט 9908194</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="515">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../../he/item/drying-rack-vileda-foldable-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-526">
@@ -457,14 +470,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/1/1/1163202_144_a-17759818881186622.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/1/1/1163202_144_a-17759818881186622.jpg" alt="סט מגבות — 4 חלקים, גולף נטעלי, 100% כותנה, 450 גר׳ למ״ר" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="526">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מגבות — 4 חלקים, גולף נטעלי, 100% כותנה, 450 גר׳ למ״ר"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/towel-set-4pc-golf-netali/">סט מגבות — 4 חלקים, גולף נטעלי, 100% כותנה, 450 גר׳ למ״ר</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../../he/item/towel-set-4pc-golf-netali/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">מארז מגבות גוף ופנים נטעלי באפור בהיר: 2 מגבות 40×70 ס״מ ו-2 מגבות 70×130 ס״מ, 100% כותנה, 450 גר׳ למ״ר; דגם 11632024400</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="526">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../../he/item/towel-set-4pc-golf-netali/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-527">
@@ -472,15 +487,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8965816_105_a-17687180821869202.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8965816_105_a-17687180821869202.jpg" alt="שטיח אמבט — גולף ניר, 100% כותנה, 50×90 ס״מ, שמנת" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="527">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שטיח אמבט — גולף ניר, 100% כותנה, 50×90 ס״מ, שמנת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bath-mat-cotton-50x90-golf-nir/">שטיח אמבט — גולף ניר, 100% כותנה, 50×90 ס״מ, שמנת</a></h3>
-      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../../../he/item/bath-mat-cotton-50x90-golf-nir/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">שטיח אמבט ניר, 50×90 ס״מ, שמנת, כותנה 100% רכה במראה פרוע; קיים גם באפור ובגודל 60×100 ס״מ; דגם 89658160500</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="527">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../../../he/item/bath-mat-cotton-50x90-golf-nir/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-581">
@@ -488,11 +504,13 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0251660100-1.jpg?v=1777885378&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0251660100-1.jpg?v=1777885378" alt="שטיח אמבטיה — פוקס הום Oro, כותנה 100% לבן בתבליט" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="581">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שטיח אמבטיה — פוקס הום Oro, כותנה 100% לבן בתבליט"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bath-mat-fox-home-oro-white-cotton/">שטיח אמבטיה — פוקס הום Oro, כותנה 100% לבן בתבליט</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../../he/item/bath-mat-fox-home-oro-white-cotton/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Oro — שטיח אמבטיה לבן מ־100% כותנה טבעית, טקסטורת תבליט ומסגרת היקפית (דגם 0251660100); המידה לא צוינה בעמוד</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-9 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="581">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../../he/item/bath-mat-fox-home-oro-white-cotton/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
   </div>
@@ -504,6 +522,12 @@
     
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -579,7 +603,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../../demo.js"></script></body>
 </html>

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.golfco.co.il">
 <link rel="preconnect" href="https://www.ace.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="bedding">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>64 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-322">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/fjaellbraecka-duvet-light-warm__0776078_pe757700_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/fjaellbraecka-duvet-light-warm__0776078_pe757700_s5.jpg" alt="Duvet — single 150×200 cm, medium warmth (TOG 4), duck down &amp; feather, IKEA Fjällbräcka" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="322">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — single 150×200 cm, medium warmth (TOG 4), duck down &amp; feather, IKEA Fjällbräcka"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/duvet-single-ikea-fjaellbraecka-150x200/">Duvet — single 150×200 cm, medium warmth (TOG 4), duck down &amp; feather, IKEA Fjällbräcka</a></h3>
-      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">FJÄLLBRÄCKA duvet, medium warm (TOG 4), 150×200 cm, 60% recycled duck down and 40% recycled duck feathers (315 g), 100% cotton cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="322">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-323">
@@ -270,14 +266,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/smasporre-duvet-warm__0788610_pe763664_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/smasporre-duvet-warm__0788610_pe763664_s5.jpg" alt="Winter duvet — single 150×200 cm, high warmth (TOG 7.5), IKEA Småsporre" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="323">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Winter duvet — single 150×200 cm, high warmth (TOG 7.5), IKEA Småsporre"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/duvet-winter-single-ikea-smasporre-150x200/">Winter duvet — single 150×200 cm, high warmth (TOG 7.5), IKEA Småsporre</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">SMÅSPORRE duvet, warm (TOG 7.5), 150×200 cm, 100% recycled polyester hollow-fibre fill (840 g), polyester/cotton cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="323">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-324">
@@ -285,15 +283,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/gullstrale-bedspread-white__1404900_pe970254_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/gullstrale-bedspread-white__1404900_pe970254_s5.jpg" alt="Bedspread — double, white fleece, 230×250 cm, IKEA Gullstråle" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="324">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedspread — double, white fleece, 230×250 cm, IKEA Gullstråle"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bedspread-ikea-gullstraale-white-230x250/">Bedspread — double, white fleece, 230×250 cm, IKEA Gullstråle</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-gullstraale-white-230x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">GULLSTRÅLE bedspread, white, 230×250 cm, 100% recycled polyester fleece</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="324">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-gullstraale-white-230x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-325">
@@ -301,14 +300,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/pelartuja-bedspread-white__1385925_pe963545_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/pelartuja-bedspread-white__1385925_pe963545_s5.jpg" alt="Bedspread — double, white cotton, reversible, 230×250 cm, IKEA Pelartuja" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="325">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedspread — double, white cotton, reversible, 230×250 cm, IKEA Pelartuja"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bedspread-ikea-pelartuja-white-230x250/">Bedspread — double, white cotton, reversible, 230×250 cm, IKEA Pelartuja</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">PELARTUJA bedspread, white, 230×250 cm, 100% cotton (at least 50% recycled)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="325">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-326">
@@ -316,15 +317,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/skogskovall-bedspread-blue__1397669_pe967706_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/skogskovall-bedspread-blue__1397669_pe967706_s5.jpg" alt="Bedspread — large double, blue jacquard cotton, 260×250 cm, IKEA Skogskovall" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="326">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedspread — large double, blue jacquard cotton, 260×250 cm, IKEA Skogskovall"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bedspread-ikea-skogskovall-blue-260x250/">Bedspread — large double, blue jacquard cotton, 260×250 cm, IKEA Skogskovall</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">SKOGSKOVALL bedspread, blue, 260×250 cm, 100% cotton (at least 30% recycled), jacquard weave</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="326">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-327">
@@ -332,15 +334,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hornmal-throw-off-white__1118241_pe872982_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hornmal-throw-off-white__1118241_pe872982_s5.jpg" alt="Throw blanket — off-white, 130×170 cm, polyester, IKEA Hornmal" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="327">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Throw blanket — off-white, 130×170 cm, polyester, IKEA Hornmal"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/throw-blanket-ikea-hornmal-130x170/">Throw blanket — off-white, 130×170 cm, polyester, IKEA Hornmal</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-hornmal-130x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">HORNMAL throw, off-white, 130×170 cm, 100% polyester (at least 90% recycled)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="327">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-hornmal-130x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-328">
@@ -348,14 +351,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vallkrassing-throw-off-white__1207651_pe908114_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vallkrassing-throw-off-white__1207651_pe908114_s5.jpg" alt="Throw blanket — off-white muslin cotton, 150×200 cm, IKEA Vallkrassing" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="328">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Throw blanket — off-white muslin cotton, 150×200 cm, IKEA Vallkrassing"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/throw-blanket-ikea-vallkrassing-150x200/">Throw blanket — off-white muslin cotton, 150×200 cm, IKEA Vallkrassing</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-vallkrassing-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">VALLKRASSING throw, off-white, 150×200 cm, 100% cotton muslin, double weave</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="328">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-vallkrassing-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-329">
@@ -363,15 +368,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/myrull-throw-light-grey__1187183_pe899082_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/myrull-throw-light-grey__1187183_pe899082_s5.jpg" alt="Throw blanket — light grey wool, 130×170 cm, IKEA Myrull" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="329">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Throw blanket — light grey wool, 130×170 cm, IKEA Myrull"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/throw-blanket-ikea-myrull-wool-130x170/">Throw blanket — light grey wool, 130×170 cm, IKEA Myrull</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-myrull-wool-130x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">MYRULL throw, light grey, 130×170 cm, 100% wool, brushed surface, checked pattern</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="329">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-myrull-wool-130x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-435">
@@ -379,15 +385,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-white__1420913_pe977540_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-white__1420913_pe977540_s5.jpg" alt="Guest bed — single bed frame, white, 80×200 cm (IKEA VIHALS)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bed"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="435">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Guest bed — single bed frame, white, 80×200 cm (IKEA VIHALS)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/guest-bed-ikea-vihals-white-80x200/">Guest bed — single bed frame, white, 80×200 cm (IKEA VIHALS)</a></h3>
-      <p class="gift-price bdi"><strong>₪795</strong> <span class="usd bdi">≈ $256</span></p><p class="gift-options"><a href="../../../item/guest-bed-ikea-vihals-white-80x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIHALS bed frame, white — for an 80×200 cm mattress, 206×86×75 cm, 26 cm under-bed clearance</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="435">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪795</strong> <span class="usd bdi">≈ $256</span></p><p class="gift-options"><a href="../../../item/guest-bed-ikea-vihals-white-80x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-436">
@@ -395,14 +402,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-with-trundle-bed-white__1426647_pe979885_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-with-trundle-bed-white__1426647_pe979885_s5.jpg" alt="Guest bed — single bed frame with trundle bed, white, 80×200 cm (IKEA VIHALS)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bed"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="436">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Guest bed — single bed frame with trundle bed, white, 80×200 cm (IKEA VIHALS)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/guest-bed-ikea-vihals-trundle-white-80x200/">Guest bed — single bed frame with trundle bed, white, 80×200 cm (IKEA VIHALS)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../item/guest-bed-ikea-vihals-trundle-white-80x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIHALS day bed frame with trundle bed, white — two 80×200 cm sleeping places, trundle takes mattresses up to 12 cm thick</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="436">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../item/guest-bed-ikea-vihals-trundle-white-80x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-437">
@@ -410,15 +419,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/glamberget-extendable-bed-with-storage-pine__1521610_pe1013335_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/glamberget-extendable-bed-with-storage-pine__1521610_pe1013335_s5.jpg" alt="Guest bed — extendable bed with storage, pine, 80–160×200 cm (IKEA GLAMBERGET)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="437">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Guest bed — extendable bed with storage, pine, 80–160×200 cm (IKEA GLAMBERGET)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/">Guest bed — extendable bed with storage, pine, 80–160×200 cm (IKEA GLAMBERGET)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../../item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA GLAMBERGET extendable bed with storage, pine — fits mattresses 80–160×200 cm, solid pine frame, 2 drawers</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="437">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../../item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-439">
@@ -426,14 +436,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/mulig-clothes-rack-white__0710723_pe727744_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/mulig-clothes-rack-white__0710723_pe727744_s5.jpg" alt="Clothes rack — freestanding rail, white steel, 99×152 cm (IKEA MULIG)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="439">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes rack — freestanding rail, white steel, 99×152 cm (IKEA MULIG)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/clothes-rack-ikea-mulig-white-99x152/">Clothes rack — freestanding rail, white steel, 99×152 cm (IKEA MULIG)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA MULIG clothes rack, white — 99×46×152 cm, powder-coated steel, maximum load 20 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="439">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-515">
@@ -441,15 +453,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9908194_1.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9908194_1.jpg" alt="Clothes drying rack — Vileda foldable plastic, 20 m hanging length, 55×125 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="515">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes drying rack — Vileda foldable plastic, 20 m hanging length, 55×125 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/drying-rack-vileda-foldable-ace/">Clothes drying rack — Vileda foldable plastic, 20 m hanging length, 55×125 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../item/drying-rack-vileda-foldable-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">Vileda foldable clothes drying rack, sturdy plastic, 20 m hanging length, 55 cm wide × 125 cm long × 9 cm deep as listed; SKU 9908194</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="515">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../item/drying-rack-vileda-foldable-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-526">
@@ -457,14 +470,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/1/1/1163202_144_a-17759818881186622.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/1/1/1163202_144_a-17759818881186622.jpg" alt="Towel set — 4 pieces, Golf &amp; Co Netali, 100% cotton, 450 g/m²" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="526">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Towel set — 4 pieces, Golf &amp; Co Netali, 100% cotton, 450 g/m²"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/towel-set-4pc-golf-netali/">Towel set — 4 pieces, Golf &amp; Co Netali, 100% cotton, 450 g/m²</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../item/towel-set-4pc-golf-netali/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Netali body-and-face towel set in light grey: 2 towels 40×70 cm and 2 towels 70×130 cm, 100% cotton, 450 g/m²; model 11632024400</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="526">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../item/towel-set-4pc-golf-netali/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-527">
@@ -472,15 +487,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8965816_105_a-17687180821869202.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8965816_105_a-17687180821869202.jpg" alt="Bath mat — Golf &amp; Co Nir, 100% cotton, 50×90 cm, cream" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="527">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bath mat — Golf &amp; Co Nir, 100% cotton, 50×90 cm, cream"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bath-mat-cotton-50x90-golf-nir/">Bath mat — Golf &amp; Co Nir, 100% cotton, 50×90 cm, cream</a></h3>
-      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../../item/bath-mat-cotton-50x90-golf-nir/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Nir bath mat, 50×90 cm, cream, soft shaggy-look 100% cotton; also made in grey and in 60×100 cm; model 89658160500</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="527">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../../item/bath-mat-cotton-50x90-golf-nir/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-581">
@@ -488,11 +504,13 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0251660100-1.jpg?v=1777885378&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0251660100-1.jpg?v=1777885378" alt="Bath mat — Fox Home Oro, white 100% cotton embossed" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="581">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bath mat — Fox Home Oro, white 100% cotton embossed"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bath-mat-fox-home-oro-white-cotton/">Bath mat — Fox Home Oro, white 100% cotton embossed</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../item/bath-mat-fox-home-oro-white-cotton/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Oro — white bath mat, 100% natural cotton, embossed texture, bordered edge (model 0251660100); size not stated on the page</p><p class="gift-tags"><span class="badge badge-plain">Price checked 9 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="581">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../item/bath-mat-fox-home-oro-white-cotton/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
   </div>
@@ -504,6 +522,12 @@
     
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -579,7 +603,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

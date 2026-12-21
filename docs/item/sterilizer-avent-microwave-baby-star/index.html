@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://www.shilav.co.il">
 <link rel="preconnect" href="https://www.baby-star.co.il">
@@ -184,8 +184,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -225,12 +225,10 @@
         <p class="gift-sub"><span class="item-brand">Philips Avent</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">Philips Avent microwave steriliser; SKU 01071000056</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="571">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.baby-star.co.il/products/01071000056" target="_blank" rel="nofollow sponsored noopener">View at Baby Star<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -262,12 +260,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="570">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="570">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -283,12 +279,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="571">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="571">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -304,12 +298,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪649</strong> <span class="usd bdi">≈ $209</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="406">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="406">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -341,7 +333,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Baby &amp; bris</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-410">
@@ -349,12 +341,14 @@
     <img class="gift-img-img" src="https://www.baby-star.co.il/cdn/shop/files/Screenshot_7_28a8b6d4-6a40-4677-afd6-afbc0f83a3de.webp?v=1763586891&amp;width=600" data-full="https://www.baby-star.co.il/cdn/shop/files/Screenshot_7_28a8b6d4-6a40-4677-afd6-afbc0f83a3de.webp?v=1763586891" alt="Playpen / travel cot — Quick Fold camping cot, grey stars" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-crib"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="410">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Playpen / travel cot — Quick Fold camping cot, grey stars"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/playpen-travel-cot-quick-fold-grey-stars/">Playpen / travel cot — Quick Fold camping cot, grey stars</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-sub"><span class="bdi">Baby Star</span></p><p class="gift-model bdi">Quick Fold camping cot / portable bed, grey stars, takes a 94x64 cm mattress</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="410">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p>
+      <p class="gift-sub"><span class="bdi">Baby Star</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-390">
@@ -362,12 +356,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/krummelur-foam-mattress-for-cot__1451284_pe990664_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/krummelur-foam-mattress-for-cot__1451284_pe990664_s5.jpg" alt="Cot mattress — IKEA KRUMMELUR foam mattress, 60x120x8 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="390">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cot mattress — IKEA KRUMMELUR foam mattress, 60x120x8 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cot-mattress-ikea-krummelur/">Cot mattress — IKEA KRUMMELUR foam mattress, 60x120x8 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">KRUMMELUR foam mattress for cot, 60x120x8 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="390">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-411">
@@ -375,12 +371,14 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-6200060-A_90aa54e6-637d-4a28-865a-3ef3af163221.jpg?v=1734536804&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-6200060-A_90aa54e6-637d-4a28-865a-3ef3af163221.jpg?v=1734536804" alt="Diaper bag — Shilav Spring backpack, black" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="411">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Diaper bag — Shilav Spring backpack, black"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/diaper-bag-shilav-spring-black/">Diaper bag — Shilav Spring backpack, black</a></h3>
-      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">Shilav Spring changing bag, black, 36x36x16 cm, 18 litres, PU and polyester, 1.07 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="411">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-351">
@@ -388,12 +386,13 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260927_121115.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260927_121115.jpg" alt="Bris pillow — luxury faux leather, 74x50 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="351">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bris pillow — luxury faux leather, 74x50 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bris-pillow-faux-leather-74x50/">Bris pillow — luxury faux leather, 74x50 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../item/bris-pillow-faux-leather-74x50/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Bris pillow, faux leather, 74x50 cm; stroller pin as a gift while stock lasts</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="351">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../item/bris-pillow-faux-leather-74x50/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     </div>
   </section>
@@ -404,12 +403,10 @@
       <p class="item-bar-name" dir="auto">Bottle sterilizer — Philips Avent microwave steriliser</p>
       <p class="item-bar-price bdi">₪300</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="571">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -468,7 +465,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

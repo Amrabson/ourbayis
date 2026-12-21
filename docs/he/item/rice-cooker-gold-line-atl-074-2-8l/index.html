@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
 
@@ -182,8 +182,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../he/send/">שליחת מתנה</a>
-      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../he/send/">שליחת מתנה</a>
+      <a href="../../../he/compare/">השוואה</a>
       <a href="../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -223,12 +223,10 @@
         <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-074 — סיר אורז חשמלי, 2.8 ליטר, קערה נשלפת בציפוי נון-סטיק, 2 נורות חיווי</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../../he/demo-only/">
+          <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="192">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</span><span class="plus-on">✓ נוסף</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.bug.co.il/%D7%A1%D7%99%D7%A8-%D7%90%D7%95%D7%A8%D7%96-%D7%97%D7%A9%D7%9E%D7%9C%D7%99-28-%D7%9C%D7%99%D7%98%D7%A8-gold-line-930798545" target="_blank" rel="nofollow sponsored noopener">לצפייה ב-Bug<span class="sr-only"> (נפתח בכרטיסייה חדשה)</span></a>
           
@@ -260,12 +258,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p>
-            
-              <form method="post" action="../../../he/demo-only/">
-                <input type="hidden" name="catalog_id" value="191">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="191">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה</span><span class="plus-on">✓ נוסף</span></button>
+  </form>
           </div>
         </li>
         
@@ -281,12 +277,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪165</strong> <span class="usd bdi">≈ $53</span></p>
-            
-              <form method="post" action="../../../he/demo-only/">
-                <input type="hidden" name="catalog_id" value="192">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="192">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה</span><span class="plus-on">✓ נוסף</span></button>
+  </form>
           </div>
         </li>
         
@@ -320,7 +314,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">עוד במוצרי חשמל</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-285">
@@ -328,12 +322,14 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/3051936_14082024163815.jpg" data-full="https://www.lastprice.co.il/uploadimages/3051936_14082024163815.jpg" alt="קומקום חשמלי דיגיטלי 1.8 ליטר עם 5 תוכניות, Universe NRI-3056" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kettle"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="285">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קומקום חשמלי דיגיטלי 1.8 ליטר עם 5 תוכניות, Universe NRI-3056"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/electric-kettle-universe-nri-3056/">קומקום חשמלי דיגיטלי 1.8 ליטר עם 5 תוכניות, Universe NRI-3056</a></h3>
-      <p class="gift-price bdi"><strong>₪168</strong> <span class="usd bdi">≈ $54</span></p><p class="gift-options"><a href="../../../he/item/electric-kettle-universe-nri-3056/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Universe NRI-3056 — קומקום דיגיטלי, 1.8 ל׳, 1500 וואט, מסך מגע LCD, שחור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-25 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="285">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪168</strong> <span class="usd bdi">≈ $54</span></p><p class="gift-options"><a href="../../../he/item/electric-kettle-universe-nri-3056/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-17">
@@ -341,12 +337,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/80976.jpg" data-full="https://ksp.co.il/shop/items/512/80976.jpg" alt="מיקסר יד, Bosch CleverMixx MFQ22100" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-mixer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="17">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקסר יד, Bosch CleverMixx MFQ22100"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hand-mixer/">מיקסר יד, Bosch CleverMixx MFQ22100</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../he/item/hand-mixer/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Bosch CleverMixx MFQ22100 — מיקסר ידני</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-13 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="17">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../he/item/hand-mixer/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-85">
@@ -354,12 +352,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/452443.jpg" data-full="https://ksp.co.il/shop/items/512/452443.jpg" alt="בלנדר שולחני 1.5 ליטר, Hyundai HABT-8270" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="85">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר שולחני 1.5 ליטר, Hyundai HABT-8270"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/blender-full-size/">בלנדר שולחני 1.5 ליטר, Hyundai HABT-8270</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../he/item/blender-full-size/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Hyundai HABT-8270 — בלנדר שולחני 1.5 ל׳, 600 וואט</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-26 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="85">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../he/item/blender-full-size/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-146">
@@ -367,12 +367,13 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/21691w(1).jpg" data-full="https://www.lastprice.co.il/uploadimages/21691w(1).jpg" alt="קומקום שבת (מיחם שבת, 2.2 ל׳)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="146">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קומקום שבת (מיחם שבת, 2.2 ל׳)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-kettle-or-le-shabat/">קומקום שבת (מיחם שבת, 2.2 ל׳)</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../he/item/shabbos-kettle-or-le-shabat/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Or Le Shabat</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Or Le Shabat EL-2207 — קומקום 2.2 ל׳ שפועל כקומקום רגיל בימות החול וכמיחם עם מצב שמירת חום בשבת, 1,700 וואט, ניתוק בהרתחה יבשה; לפי החנות מאושר לשבת וחג ואינו מצריך טבילה (הרב אליהו הכהן רוזנברג)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-15 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="146">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../he/item/shabbos-kettle-or-le-shabat/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Or Le Shabat</span> · <span class="bdi">Bug</span></p></div>
   </article>
     </div>
   </section>
@@ -383,12 +384,10 @@
       <p class="item-bar-name" dir="auto">סיר אורז חשמלי — 2.8 ליטר (Gold Line ATL-074)</p>
       <p class="item-bar-price bdi">₪165</p>
     </div>
-    
-  <form method="post" action="../../../he/demo-only/">
+    <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="192">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</span><span class="plus-on">✓ נוסף</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -447,7 +446,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

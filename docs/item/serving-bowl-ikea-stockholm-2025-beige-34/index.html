@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.golfco.co.il">
@@ -183,8 +183,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -224,12 +224,10 @@
         <p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">STOCKHOLM 2025 serving bowl, beige, painted-glaze earthenware, 34 cm diameter, 4.5 cm high, 1.4 L; product code 505.924.29</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="564">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.ikea.com/il/he/p/stockholm-2025-serving-bowl-beige-50592429/" target="_blank" rel="nofollow sponsored noopener">View at IKEA<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -261,12 +259,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="563">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="563">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -282,12 +278,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="564">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="564">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -303,12 +297,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="565">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="565">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -342,7 +334,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Dining &amp; Shabbos table</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-105">
@@ -350,12 +342,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/483516.jpg" data-full="https://ksp.co.il/shop/items/512/483516.jpg" alt="Cake stand &amp; dessert set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cakestand"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="105">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cake stand &amp; dessert set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cake-stand-dessert-set/">Cake stand &amp; dessert set</a></h3>
-      <p class="gift-price bdi"><strong>₪78</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal Mix And Serve 4-in-1 acrylic set — cake stand with dome, salad bowl, divided tray, serving utensils</p><p class="gift-tags"><span class="badge badge-plain">Price checked 28 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="105">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪78</strong> <span class="usd bdi">≈ $25</span></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-568">
@@ -363,13 +357,14 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/1/3/1365705_101_a-17122364122049792.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/1/3/1365705_101_a-17122364122049792.jpg" alt="Table runner — Golf &amp; Co linen-look runner, white, 45×150 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="568">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Table runner — Golf &amp; Co linen-look runner, white, 45×150 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/table-runner-golf-linen-look-white-45x150/">Table runner — Golf &amp; Co linen-look runner, white, 45×150 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../item/table-runner-golf-linen-look-white-45x150/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Linen-look runner Blue, white, 45×150 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="568">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../item/table-runner-golf-linen-look-white-45x150/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-579">
@@ -377,13 +372,14 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0336289996-1.jpg?v=1779875624&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0336289996-1.jpg?v=1779875624" alt="Water jug — Fox Home Terry, 1 litre glass carafe with green-tinted base" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="579">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water jug — Fox Home Terry, 1 litre glass carafe with green-tinted base"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-jug-fox-home-terry-glass-1l/">Water jug — Fox Home Terry, 1 litre glass carafe with green-tinted base</a></h3>
-      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../item/water-jug-fox-home-terry-glass-1l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Terry — clear glass carafe, 1 litre, greenish thickened base (model 0336289996)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 9 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="579">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../item/water-jug-fox-home-terry-glass-1l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-189">
@@ -391,11 +387,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/svartsenap-tablecloth-grey__1143997_pe882883_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/svartsenap-tablecloth-grey__1143997_pe882883_s5.jpg" alt="Tablecloth — grey cotton, 145×240 cm (IKEA SVARTSENAP)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="189">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tablecloth — grey cotton, 145×240 cm (IKEA SVARTSENAP)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tablecloth-svartsenap-grey-145x240/">Tablecloth — grey cotton, 145×240 cm (IKEA SVARTSENAP)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA SVARTSENAP — tablecloth, grey cotton, 145×240 cm, machine washable</p><p class="gift-tags"><span class="badge badge-plain">Price checked 17 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="189">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     </div>
   </section>
@@ -406,12 +404,10 @@
       <p class="item-bar-name" dir="auto">Serving bowl — IKEA STOCKHOLM 2025, beige earthenware, 34 cm</p>
       <p class="item-bar-price bdi">₪79</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="564">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -470,7 +466,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

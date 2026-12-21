@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://www.judaicagifts.co.il">
 <link rel="preconnect" href="https://hazorfim.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="judaica">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>120 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-46">
@@ -254,14 +249,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" alt="Shabbos candlesticks" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="46">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos candlesticks"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shabbos-candlesticks/">Shabbos candlesticks</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/shabbos-candlesticks/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Pair, 36 cm, antique style, silver/gold lacquer plating (not sterling)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="46">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/shabbos-candlesticks/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-47">
@@ -269,14 +266,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/771461/753417597_718749258.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/771461/753417597_718749258.jpg" alt="Kiddush cup (silver plated)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kiddush"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="47">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kiddush cup (silver plated)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kiddush-cup-silver-plated/">Kiddush cup (silver plated)</a></h3>
-      <p class="gift-price bdi"><strong>₪198</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../item/kiddush-cup-silver-plated/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Kiddush cup with tray, 8.5 cm, plated with 925 silver (not solid silver)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="47">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪198</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../item/kiddush-cup-silver-plated/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-48">
@@ -284,15 +283,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" alt="Havdalah set — silver-plated" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-havdalah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="48">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Havdalah set — silver-plated"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/havdalah-set/">Havdalah set — silver-plated</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../item/havdalah-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Silver-plated havdalah set</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="48">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../item/havdalah-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-49">
@@ -300,15 +300,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/770889/1995671679_1991926144.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/770889/1995671679_1991926144.jpg" alt="Challah board &amp; knife" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-challah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="49">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Challah board &amp; knife"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/challah-board-knife/">Challah board &amp; knife</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/challah-board-knife/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Bamboo challah board with knife, 41×28 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="49">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/challah-board-knife/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-50">
@@ -316,14 +317,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/4657/1962744210_1317616285.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4657/1962744210_1317616285.jpg" alt="Challah cover — leather-look, 42×52 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-challah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="50">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Challah cover — leather-look, 42×52 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/challah-cover/">Challah cover — leather-look, 42×52 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../item/challah-cover/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Leather-look challah cover, 42×52 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="50">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../item/challah-cover/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-51">
@@ -331,14 +334,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/2408/1180128795_1716278917.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/2408/1180128795_1716278917.jpg" alt="Menorah (Chanukah)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-menorah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="51">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Menorah (Chanukah)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/menorah-chanukah/">Menorah (Chanukah)</a></h3>
-      <p class="gift-price bdi"><strong>₪255</strong> <span class="usd bdi">≈ $82</span></p><p class="gift-options"><a href="../../item/menorah-chanukah/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Nickel-plated &#39;Diamond&#39; menorah, 28 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="51">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪255</strong> <span class="usd bdi">≈ $82</span></p><p class="gift-options"><a href="../../item/menorah-chanukah/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-52">
@@ -346,14 +351,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/1876/1049335037_237647378.png" data-full="https://www.heichal.co.il/th/420x420/pics/1876/1049335037_237647378.png" alt="Mezuzah cases (set of 5) — brown wood, 15 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-mezuzah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="52">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mezuzah cases (set of 5) — brown wood, 15 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mezuzah-cases-set-of-5/">Mezuzah cases (set of 5) — brown wood, 15 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/mezuzah-cases-set-of-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Brown wooden mezuzah case — ₪25 each, 5 cases</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="52">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/mezuzah-cases-set-of-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-53">
@@ -361,14 +368,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/4930/559141882_506231875.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4930/559141882_506231875.jpg" alt="Netilas yadayim cup — stainless steel, 13 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-netilas"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="53">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Netilas yadayim cup — stainless steel, 13 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/netilas-yadayim-cup-basin/">Netilas yadayim cup — stainless steel, 13 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/netilas-yadayim-cup-basin/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Stainless-steel netilas yadayim cup, 13 cm, grey marble and silver</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="53">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/netilas-yadayim-cup-basin/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-54">
@@ -376,14 +385,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/5205/813355391_227042873.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/5205/813355391_227042873.jpg" alt="Bentchers — set of 20" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="54">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bentchers — set of 20"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bentchers-set-of-20/">Bentchers — set of 20</a></h3>
-      <p class="gift-price bdi"><strong>₪160</strong> <span class="usd bdi">≈ $52</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Velvet-series bentcher (Birkat Hamazon + Sheva Brachos), 16×16 cm, Chabad nusach — ₪8 each, 20 copies</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="54">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪160</strong> <span class="usd bdi">≈ $52</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-55">
@@ -391,14 +402,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/1/3/1347166_168_a-16788650561444680.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/1/3/1347166_168_a-16788650561444680.jpg" alt="Seder plate" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-seder"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="55">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Seder plate"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/seder-plate/">Seder plate</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Golf &amp; Co &#39;Nissan&#39; Passover plate — clear glass plate, 32.3 cm, with six small glass bowls (9.5 cm each)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 1 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="55">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-56">
@@ -406,14 +419,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/772272/1909576286_1006632763.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/772272/1909576286_1006632763.jpg" alt="Kiddush cups for guests (6)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kiddush"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="56">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kiddush cups for guests (6)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kiddush-cups-for-guests-6/">Kiddush cups for guests (6)</a></h3>
-      <p class="gift-price bdi"><strong>₪102</strong> <span class="usd bdi">≈ $33</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Stainless-steel revi&#39;is kiddush cup, hammered finish, 7 cm, 95 ml — ₪17 each, 6 cups</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="56">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪102</strong> <span class="usd bdi">≈ $33</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-116">
@@ -421,15 +436,16 @@
     <img class="gift-img-img" src="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/dw77daee24/images/hi-res/30802-0085.jpg?sw=670&amp;sh=670" data-full="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/dw77daee24/images/hi-res/30802-0085.jpg?sw=670&amp;sh=670" alt="Candlesticks — sterling silver" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="116">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Candlesticks — sterling silver"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/candlesticks-sterling-silver/">Candlesticks — sterling silver</a></h3>
-      <p class="gift-price bdi"><strong>₪2,211</strong> <span class="usd bdi">≈ $713</span></p><p class="gift-options"><a href="../../item/candlesticks-sterling-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Hazorfim</span></p><p class="gift-model bdi">Hazorfim hammered mini candlesticks, pair — sterling silver 925, 13.5 cm high, 15 mm candle cup</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="116">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,211</strong> <span class="usd bdi">≈ $713</span></p><p class="gift-options"><a href="../../item/candlesticks-sterling-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Hazorfim</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-117">
@@ -437,15 +453,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/2100/828274314_414480003.jpeg" data-full="https://www.heichal.co.il/th/420x420/pics/2100/828274314_414480003.jpeg" alt="Kiddush cup — sterling silver" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kiddush"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="117">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kiddush cup — sterling silver"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kiddush-cup-sterling-silver/">Kiddush cup — sterling silver</a></h3>
-      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../item/kiddush-cup-sterling-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">925 silver kiddush cup, revi&#39;is size, about 40 g net, 120 ml — design chosen on the page</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="117">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../item/kiddush-cup-sterling-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-118">
@@ -453,14 +470,16 @@
     <img class="gift-img-img" src="https://www.kdusha.co.il/wp-content/uploads/2024/08/%E2%80%AB%D7%A2%D7%95%D7%AA%D7%A7-%D7%A9%D7%9C-%D7%A1%D7%9B%D7%99%D7%9F%E2%80%AC.jpeg" data-full="https://www.kdusha.co.il/wp-content/uploads/2024/08/%E2%80%AB%D7%A2%D7%95%D7%AA%D7%A7-%D7%A9%D7%9C-%D7%A1%D7%9B%D7%99%D7%9F%E2%80%AC.jpeg" alt="Challah knife — engraved" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-challah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="118">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Challah knife — engraved"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/challah-knife-engraved/">Challah knife — engraved</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-sub"><span class="bdi">Kdusha</span></p><p class="gift-model bdi">Stainless steel serrated challah knife, listed size 32 cm, silver-tone handle, with the words &#39;לכבוד שבת קודש&#39; engraved on the blade (SKU 47643)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 1 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="118">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p>
+      <p class="gift-sub"><span class="bdi">Kdusha</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-119">
@@ -468,14 +487,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/5182/1969204334_1228732989.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/5182/1969204334_1228732989.jpg" alt="Esrog box — faux leather with handle, 13×19×11 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sukkah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="119">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Esrog box — faux leather with handle, 13×19×11 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/esrog-box/">Esrog box — faux leather with handle, 13×19×11 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/esrog-box/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Faux-leather esrog box with a handle, 13×19×11 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="119">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/esrog-box/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-120">
@@ -483,14 +504,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/3911f2ff-669d-48f5-a5dd-8391307349a0.png?v=1777367602&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/3911f2ff-669d-48f5-a5dd-8391307349a0.png?v=1777367602" alt="Folding sukkah (3×3 m)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sukkah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="120">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Folding sukkah (3×3 m)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pop-up-sukkah/">Folding sukkah (3×3 m)</a></h3>
-      <p class="gift-price bdi"><strong>₪400</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/pop-up-sukkah/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Sukkot Hadar</span> · <span class="bdi">Home Center</span></p><p class="gift-model bdi">Sukkot Hadar adjustable folding sukkah, 3×3 m, white powder-coated frame with square poles, Oxford-fabric walls, 2 windows and 2 zip doors</p><p class="gift-tags"><span class="badge badge-plain">Price checked 20 October 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="120">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪400</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/pop-up-sukkah/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Sukkot Hadar</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-121">
@@ -498,14 +521,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/1652/101276503_1464787980.png" data-full="https://www.heichal.co.il/th/420x420/pics/1652/101276503_1464787980.png" alt="Shas — full set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="121">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — full set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shas-full-set/">Shas — full set</a></h3>
-      <p class="gift-price bdi"><strong>₪2,660</strong> <span class="usd bdi">≈ $858</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Oz Vehadar Shas, standard edition — 20 volumes, 31 cm, hardcover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="121">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,660</strong> <span class="usd bdi">≈ $858</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-123">
@@ -513,14 +538,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/4029/1738063319_1881190767.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4029/1738063319_1881190767.jpg" alt="Machzorim set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="123">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Machzorim set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/machzorim-set/">Machzorim set</a></h3>
-      <p class="gift-price bdi"><strong>₪900</strong> <span class="usd bdi">≈ $290</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Set of 5 machzorim (Rosh Hashanah, Yom Kippur, Sukkos, Pesach, Shavuos), Ashkenaz nusach, 17×12 cm, Rover binding</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="123">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪900</strong> <span class="usd bdi">≈ $290</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-134">
@@ -528,14 +555,16 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2024/07/%D7%9B%D7%99%D7%A1%D7%95%D7%99-%D7%A4%D7%9C%D7%98%D7%94-%D7%9E%D7%94%D7%95%D7%93%D7%A8-%D7%A9%D7%91%D7%AA-%D7%95%D7%99%D7%95%D7%9D-%D7%98%D7%95%D7%91-70x80-%D7%A1-%D7%9E-1.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2024/07/%D7%9B%D7%99%D7%A1%D7%95%D7%99-%D7%A4%D7%9C%D7%98%D7%94-%D7%9E%D7%94%D7%95%D7%93%D7%A8-%D7%A9%D7%91%D7%AA-%D7%95%D7%99%D7%95%D7%9D-%D7%98%D7%95%D7%91-70x80-%D7%A1-%D7%9E-1.jpg" alt="Platta (hot plate) cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-platta"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="134">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Platta (hot plate) cover"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/platta-hot-plate-cover/">Platta (hot plate) cover</a></h3>
-      <p class="gift-price bdi"><strong>₪140</strong> <span class="usd bdi">≈ $45</span></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Platta cover with the text &#34;Shabbos and Yom Tov&#34;, 70 x 80 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="134">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪140</strong> <span class="usd bdi">≈ $45</span></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-135">
@@ -543,14 +572,16 @@
     <img class="gift-img-img" src="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/78723-0000.jpg?sw=800&amp;sh=800" data-full="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/78723-0000.jpg?sw=800&amp;sh=800" alt="Tzedakah box — wood and silver plate, square, Jerusalem" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="135">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tzedakah box — wood and silver plate, square, Jerusalem"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tzedakah-box/">Tzedakah box — wood and silver plate, square, Jerusalem</a></h3>
-      <p class="gift-price bdi"><strong>₪349</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-sub"><span class="item-brand">Hazorfim</span></p><p class="gift-model bdi">Wood and silver plate, 13 cm high, 13 cm long, 7 cm wide</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="135">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪349</strong> <span class="usd bdi">≈ $113</span></p>
+      <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-137">
@@ -558,14 +589,16 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2018/12/20181225_164013-e1545752470405-scaled.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2018/12/20181225_164013-e1545752470405-scaled.jpg" alt="Tallis bag" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="137">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tallis bag"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tallis-bag/">Tallis bag</a></h3>
-      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Velvet tallis and tefillin bag set with a hard plastic liner</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="137">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-138">
@@ -573,14 +606,16 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/Screenshot_20260908_120852_Gallery.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/Screenshot_20260908_120852_Gallery.jpg" alt="Rosh Hashanah honey dish" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="138">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rosh Hashanah honey dish"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/rosh-hashanah-honey-dish/">Rosh Hashanah honey dish</a></h3>
-      <p class="gift-price bdi"><strong>₪56</strong> <span class="usd bdi">≈ $18</span></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Honey or sugar dish with nickel base and lid, height 10.5 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="138">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪56</strong> <span class="usd bdi">≈ $18</span></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-139">
@@ -588,14 +623,16 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2022/02/%D7%A1%D7%98-%D7%A4%D7%A1%D7%97-%D7%9E%D7%94%D7%95%D7%93%D7%A8-%D7%9C%D7%91%D7%9F-%D7%9E%D7%A1%D7%98%D7%9F-2-%D7%97%D7%9C%D7%A7%D7%99%D7%9D-%D7%A1%D7%99%D7%9E%D7%A0%D7%99%D7%9D-%D7%A2%D7%9D-%D7%A8%D7%A7%D7%9E%D7%94.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2022/02/%D7%A1%D7%98-%D7%A4%D7%A1%D7%97-%D7%9E%D7%94%D7%95%D7%93%D7%A8-%D7%9C%D7%91%D7%9F-%D7%9E%D7%A1%D7%98%D7%9F-2-%D7%97%D7%9C%D7%A7%D7%99%D7%9D-%D7%A1%D7%99%D7%9E%D7%A0%D7%99%D7%9D-%D7%A2%D7%9D-%D7%A8%D7%A7%D7%9E%D7%94.jpg" alt="Matzah cover &amp; afikomen bag" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-challah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="139">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Matzah cover &amp; afikomen bag"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/matzah-cover-afikomen-bag/">Matzah cover &amp; afikomen bag</a></h3>
-      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">White satin Pesach set, 2 pieces, with embroidery and &#34;simanim&#34;</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="139">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-140">
@@ -603,11 +640,13 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2023/09/%D7%9E%D7%99%D7%9D-%D7%90%D7%97%D7%A8%D7%95%D7%A0%D7%99%D7%9D-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2023/09/%D7%9E%D7%99%D7%9D-%D7%90%D7%97%D7%A8%D7%95%D7%A0%D7%99%D7%9D-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D.jpg" alt="Mayim achronim — silver-plated, Jerusalem design" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-netilas"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="140">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mayim achronim — silver-plated, Jerusalem design"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mayim-achronim-set/">Mayim achronim — silver-plated, Jerusalem design</a></h3>
-      <p class="gift-price bdi"><strong>₪170</strong> <span class="usd bdi">≈ $55</span></p><p class="gift-options"><a href="../../item/mayim-achronim-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Mayim achronim vessel, Jerusalem design, silver plating with lacquer</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="140">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪170</strong> <span class="usd bdi">≈ $55</span></p><p class="gift-options"><a href="../../item/mayim-achronim-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
   </div>
@@ -619,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../catalog/judaica/page-2/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -694,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

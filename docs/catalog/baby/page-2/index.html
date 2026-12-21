@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.shilav.co.il">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://www.baby-star.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="baby">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>40 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-408">
@@ -254,14 +249,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-3980051-A.jpg?v=1734446969&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-3980051-A.jpg?v=1734446969" alt="Bottle warmer — Nip 2-in-1 warmer and steriliser" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="408">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bottle warmer — Nip 2-in-1 warmer and steriliser"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bottle-warmer-nip-2in1-steriliser-shilav/">Bottle warmer — Nip 2-in-1 warmer and steriliser</a></h3>
-      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-sub"><span class="item-brand">Nip</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">Nip bottle warmer and steriliser, 500 W, 11 programmes</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="408">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p>
+      <p class="gift-sub"><span class="item-brand">Nip</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-409">
@@ -269,14 +266,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/6320EDAC-DA07-4AF1-ADB9-E42D17BFDB9B.jpg?v=1743941930&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/6320EDAC-DA07-4AF1-ADB9-E42D17BFDB9B.jpg?v=1743941930" alt="Bouncer — Shilav Soft baby bouncer, grey" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="409">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bouncer — Shilav Soft baby bouncer, grey"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bouncer-shilav-soft-grey/">Bouncer — Shilav Soft baby bouncer, grey</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">Shilav Soft bouncer (cotton), grey, from birth up to 9 kg or about 9 months, 3 seat/lying positions</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="409">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-410">
@@ -284,14 +283,16 @@
     <img class="gift-img-img" src="https://www.baby-star.co.il/cdn/shop/files/Screenshot_7_28a8b6d4-6a40-4677-afd6-afbc0f83a3de.webp?v=1763586891&amp;width=600" data-full="https://www.baby-star.co.il/cdn/shop/files/Screenshot_7_28a8b6d4-6a40-4677-afd6-afbc0f83a3de.webp?v=1763586891" alt="Playpen / travel cot — Quick Fold camping cot, grey stars" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-crib"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="410">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Playpen / travel cot — Quick Fold camping cot, grey stars"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/playpen-travel-cot-quick-fold-grey-stars/">Playpen / travel cot — Quick Fold camping cot, grey stars</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-sub"><span class="bdi">Baby Star</span></p><p class="gift-model bdi">Quick Fold camping cot / portable bed, grey stars, takes a 94x64 cm mattress</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="410">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p>
+      <p class="gift-sub"><span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-411">
@@ -299,14 +300,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-6200060-A_90aa54e6-637d-4a28-865a-3ef3af163221.jpg?v=1734536804&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-6200060-A_90aa54e6-637d-4a28-865a-3ef3af163221.jpg?v=1734536804" alt="Diaper bag — Shilav Spring backpack, black" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="411">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Diaper bag — Shilav Spring backpack, black"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/diaper-bag-shilav-spring-black/">Diaper bag — Shilav Spring backpack, black</a></h3>
-      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">Shilav Spring changing bag, black, 36x36x16 cm, 18 litres, PU and polyester, 1.07 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="411">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-412">
@@ -314,14 +317,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-5009580-A.jpg?v=1763289684&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-5009580-A.jpg?v=1763289684" alt="Swaddles / muslin blankets set — Tiny Love, pair of large cloths, boho design" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="412">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Swaddles / muslin blankets set — Tiny Love, pair of large cloths, boho design"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/swaddles-tiny-love-large-pair-boho/">Swaddles / muslin blankets set — Tiny Love, pair of large cloths, boho design</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-sub"><span class="item-brand">Tiny Love</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">Tiny Love large bamboo-collection cloths, pair, boho design, 110x110 cm, 100% cotton per the description</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="412">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p>
+      <p class="gift-sub"><span class="item-brand">Tiny Love</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-413">
@@ -329,14 +334,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-32700631263-A.jpg?v=1791456880&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-32700631263-A.jpg?v=1791456880" alt="Bodysuits gift set — Shilav 5 plain bodysuits, cream" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="413">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bodysuits gift set — Shilav 5 plain bodysuits, cream"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bodysuits-set-shilav-5-pack-cream/">Bodysuits gift set — Shilav 5 plain bodysuits, cream</a></h3>
-      <p class="gift-price bdi"><strong>₪160</strong> <span class="usd bdi">≈ $52</span></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">Shilav 5-pack of bodysuits, cream, sizes SNB / NB / 0-3 months (choose on the page)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="413">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪160</strong> <span class="usd bdi">≈ $52</span></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-557">
@@ -344,15 +351,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-7200105-B.jpg?v=1774937122&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-7200105-B.jpg?v=1774937122&amp;width=1080" alt="Baby carrier — Minimonkey Mini Sling, off-white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="557">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby carrier — Minimonkey Mini Sling, off-white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/baby-carrier-minimonkey-mini-sling-offwhite-shilav/">Baby carrier — Minimonkey Mini Sling, off-white</a></h3>
-      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../item/baby-carrier-minimonkey-mini-sling-offwhite-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Minimonkey</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">Minimonkey Mini Sling, off-white, one size; from birth up to 2 years, maximum 18 kg; mesh fabric made from recycled materials</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="557">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../item/baby-carrier-minimonkey-mini-sling-offwhite-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Minimonkey</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-558">
@@ -360,15 +368,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-6200180-A.jpg?v=1734522757&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-6200180-A.jpg?v=1734522757" alt="Baby bath — Shilav foldable silicone bath, blue" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="558">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby bath — Shilav foldable silicone bath, blue"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/baby-bath-foldable-silicone-blue-shilav/">Baby bath — Shilav foldable silicone bath, blue</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../item/baby-bath-foldable-silicone-blue-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">Foldable baby bath, durable plastic with silicone, blue (also sold in grey and pink)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="558">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../item/baby-bath-foldable-silicone-blue-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-559">
@@ -376,14 +385,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/L30241-03.jpg?v=1747727248&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/L30241-03.jpg?v=1747727248" alt="Baby bath — Bebe-jou LUMA designed bath, blue" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="559">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby bath — Bebe-jou LUMA designed bath, blue"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/baby-bath-bebe-jou-luma-blue-shilav/">Baby bath — Bebe-jou LUMA designed bath, blue</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../item/baby-bath-bebe-jou-luma-blue-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">Bebe-jou LUMA baby bath with matching stand, blue; bath 75×39×25 cm, stand 78×32×16.5 cm; rigid plastic, from birth</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="559">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../item/baby-bath-bebe-jou-luma-blue-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-560">
@@ -391,15 +402,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-4521716-A_263817e5-5fd3-4501-83ff-06c585ad5204.jpg?v=1738667527&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-4521716-A_263817e5-5fd3-4501-83ff-06c585ad5204.jpg?v=1738667527" alt="Baby bath — Bebe-jou deluxe bath with stand, white snail" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="560">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby bath — Bebe-jou deluxe bath with stand, white snail"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/baby-bath-bebe-jou-deluxe-stand-snail-shilav/">Baby bath — Bebe-jou deluxe bath with stand, white snail</a></h3>
-      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../../item/baby-bath-bebe-jou-deluxe-stand-snail-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">Bebe-jou deluxe baby bath with matching stand, white snail print; from birth; includes thermometer and two-container soap dispenser</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="560">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../../item/baby-bath-bebe-jou-deluxe-stand-snail-shilav/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-561">
@@ -407,14 +419,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/len-blanket-white-beige-dot-pattern-muslin__1503086_pe1007773_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/len-blanket-white-beige-dot-pattern-muslin__1503086_pe1007773_s5.jpg" alt="Muslin blanket — IKEA LEN, white/beige dot pattern, 80×100 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="561">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Muslin blanket — IKEA LEN, white/beige dot pattern, 80×100 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/muslin-blanket-ikea-len-dot-80x100/">Muslin blanket — IKEA LEN, white/beige dot pattern, 80×100 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">LEN blanket, white beige / muslin dot pattern, 80×100 cm, 100% organic cotton (GOTS certified), product code 906.250.98</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="561">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-562">
@@ -422,14 +436,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/14894.png" data-full="https://www.lastprice.co.il/uploadimages/14894.png" alt="Baby food blender — NutriBullet Baby, 600W, 950 ml" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="562">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby food blender — NutriBullet Baby, 600W, 950 ml"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/baby-food-blender-nutribullet-baby-bug/">Baby food blender — NutriBullet Baby, 600W, 950 ml</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-sub"><span class="item-brand">NutriBullet</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">NutriBullet Baby, 600W motor base, 950 ml container, 120 ml freezer tray, six 90 ml storage containers, 355 ml cup with handle; SKU 90650215</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="562">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p>
+      <p class="gift-sub"><span class="item-brand">NutriBullet</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-570">
@@ -437,15 +453,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/Screenshot_6_bf690789-d052-4534-a5e1-3b2fa142f5c6.webp?v=1762951060&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/Screenshot_6_bf690789-d052-4534-a5e1-3b2fa142f5c6.webp?v=1762951060" alt="Bottle sterilizer — MAM microwave steriliser, up to 6 bottles" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="570">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bottle sterilizer — MAM microwave steriliser, up to 6 bottles"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/sterilizer-mam-microwave-baby-star/">Bottle sterilizer — MAM microwave steriliser, up to 6 bottles</a></h3>
-      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../item/sterilizer-mam-microwave-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">MAM</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">MAM microwave steriliser, two levels, up to 6 bottles in about 8 minutes; SKU 48009</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="570">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../item/sterilizer-mam-microwave-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">MAM</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-571">
@@ -453,14 +470,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/11_2ee6bed0-a954-464a-a302-06da99b84bf8.webp?v=1762872466&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/11_2ee6bed0-a954-464a-a302-06da99b84bf8.webp?v=1762872466" alt="Bottle sterilizer — Philips Avent microwave steriliser" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="571">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bottle sterilizer — Philips Avent microwave steriliser"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/sterilizer-avent-microwave-baby-star/">Bottle sterilizer — Philips Avent microwave steriliser</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../item/sterilizer-avent-microwave-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Philips Avent</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">Philips Avent microwave steriliser; SKU 01071000056</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="571">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../item/sterilizer-avent-microwave-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Philips Avent</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-572">
@@ -468,14 +487,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/1-1220000205154-jpg.jpg?v=1788266482&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/1-1220000205154-jpg.jpg?v=1788266482" alt="Baby carrier — Ergobaby Embrace Soft Air Mesh" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="572">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby carrier — Ergobaby Embrace Soft Air Mesh"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/baby-carrier-ergobaby-embrace-mesh-baby-star/">Baby carrier — Ergobaby Embrace Soft Air Mesh</a></h3>
-      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../../item/baby-carrier-ergobaby-embrace-mesh-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">Ergobaby Embrace Soft Air Mesh carrier, for babies 3.2 to 11.3 kg; colours light grey or washed black</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="572">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../../item/baby-carrier-ergobaby-embrace-mesh-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-573">
@@ -483,12 +504,13 @@
     <img class="gift-img-img" src="https://www.baby-star.co.il/cdn/shop/files/imgi_5_omni-deluxe-mesh-pearl-grey-prod-01.webp?v=1781620048&amp;width=600" data-full="https://www.baby-star.co.il/cdn/shop/files/imgi_5_omni-deluxe-mesh-pearl-grey-prod-01.webp?v=1781620048&amp;width=1946" alt="Baby carrier — Ergobaby Omni Deluxe mesh, 4 carry positions" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="573">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby carrier — Ergobaby Omni Deluxe mesh, 4 carry positions"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/baby-carrier-ergobaby-omni-deluxe-baby-star/">Baby carrier — Ergobaby Omni Deluxe mesh, 4 carry positions</a></h3>
-      <p class="gift-price bdi"><strong>₪1,500</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../../item/baby-carrier-ergobaby-omni-deluxe-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">Ergobaby Omni Deluxe mesh carrier, 7 colours (blue, graphite, light grey, beige, black, pastel blue, olive); SKU 40168690</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="573">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,500</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../../item/baby-carrier-ergobaby-omni-deluxe-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
   </div>
@@ -500,6 +522,12 @@
     
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -575,7 +603,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

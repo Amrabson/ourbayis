@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://cookshop.co.il">
@@ -182,8 +182,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -223,12 +223,10 @@
         <p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">LISABO chair, ash veneer / Tallmyra white-black, solid birch frame, 46×51×80 cm, seat height 48 cm, tested to 110 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="334">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.ikea.com/il/he/p/lisabo-chair-ash-tallmyra-white-black-30553706/" target="_blank" rel="nofollow sponsored noopener">View at IKEA<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -260,12 +258,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="332">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="332">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -281,12 +277,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="333">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="333">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -302,12 +296,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="334">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="334">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -341,7 +333,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Dining &amp; Shabbos table</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-101">
@@ -349,13 +341,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/486639.jpg" data-full="https://ksp.co.il/shop/items/512/486639.jpg" alt="Bone china dinnerware — fleishig" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="101">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bone china dinnerware — fleishig"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/porcelain-dinnerware-premium-fleishig/">Bone china dinnerware — fleishig</a></h3>
-      <p class="gift-price bdi"><strong>₪319</strong> <span class="usd bdi">≈ $103</span></p><p class="gift-options"><a href="../../item/porcelain-dinnerware-premium-fleishig/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal Quadro — 18-piece New Bone China dinner set for 6, white, square shape</p><p class="gift-tags"><span class="badge badge-plain">Price checked 20 October 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="101">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪319</strong> <span class="usd bdi">≈ $103</span></p><p class="gift-options"><a href="../../item/porcelain-dinnerware-premium-fleishig/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-29">
@@ -363,12 +356,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/493776.jpg" data-full="https://ksp.co.il/shop/items/512/493776.jpg" alt="Cutlery sets — milchig &amp; fleishig" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="29">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutlery sets — milchig &amp; fleishig"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cutlery-sets-milchig-fleishig/">Cutlery sets — milchig &amp; fleishig</a></h3>
-      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../item/cutlery-sets-milchig-fleishig/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Soltam Berlin — 26-piece cutlery set (₪155 each; price is for two sets)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 19 October 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="29">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../item/cutlery-sets-milchig-fleishig/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-102">
@@ -376,13 +371,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/483348.jpg" data-full="https://ksp.co.il/shop/items/512/483348.jpg" alt="Bone china dinnerware — milchig" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="102">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bone china dinnerware — milchig"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/porcelain-dinnerware-premium-milchig/">Bone china dinnerware — milchig</a></h3>
-      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../item/porcelain-dinnerware-premium-milchig/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal Lilly — 18-piece New Bone China dinner set for 6, white, wavy edge</p><p class="gift-tags"><span class="badge badge-plain">Price checked 28 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="102">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../item/porcelain-dinnerware-premium-milchig/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-378">
@@ -390,11 +386,13 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2026/08/Arcosteel_cake_box_with_kage_wood_design_cookshop.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2026/08/Arcosteel_cake_box_with_kage_wood_design_cookshop.jpg" alt="Cake dome with wood stand — 26 cm, acrylic dome, wooden divided tray, Arcosteel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cakestand"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="378">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cake dome with wood stand — 26 cm, acrylic dome, wooden divided tray, Arcosteel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cake-dome-arcosteel-wood-acrylic-26cm-cookshop/">Cake dome with wood stand — 26 cm, acrylic dome, wooden divided tray, Arcosteel</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Arcosteel multi-use cake dome, 26 cm, clear acrylic cover, solid wood tray with compartments</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="378">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     </div>
   </section>
@@ -405,12 +403,10 @@
       <p class="item-bar-name" dir="auto">Dining chair — ash veneer and birch, upholstered seat, IKEA Lisabo</p>
       <p class="item-bar-price bdi">₪395</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="334">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -469,7 +465,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

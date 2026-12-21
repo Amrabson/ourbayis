@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.ace.co.il">
@@ -184,8 +184,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -225,12 +225,10 @@
         <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p><p class="gift-model bdi">Folding aluminium step ladder, 4 steps, height 87 cm, maximum load 150 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="441">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.homecenter.co.il/products/1677070004906" target="_blank" rel="nofollow sponsored noopener">View at Home Center<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -262,12 +260,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="440">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="440">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -283,12 +279,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="441">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="441">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -304,12 +298,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="442">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="442">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -343,7 +335,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Home Essentials</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-595">
@@ -351,12 +343,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg" alt="Bedside table — 40×39 cm, white with drawer, IKEA VIKHAMMER" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="595">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedside table — 40×39 cm, white with drawer, IKEA VIKHAMMER"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bedside-table-ikea-vikhammer-white/">Bedside table — 40×39 cm, white with drawer, IKEA VIKHAMMER</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-vikhammer-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIKHAMMER bedside table — white, 40×39 cm, MDF with acrylic paint, steel legs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="595">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-vikhammer-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-514">
@@ -364,12 +358,14 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9906711.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9906711.jpg" alt="Mop and bucket set — Vileda spinning mop with squeeze bucket, telescopic pole" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="514">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mop and bucket set — Vileda spinning mop with squeeze bucket, telescopic pole"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mop-bucket-set-vileda-ace/">Mop and bucket set — Vileda spinning mop with squeeze bucket, telescopic pole</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">Vileda floor-cleaning set: bucket with foot-pedal spin wringer, spinning microfibre mop head, telescopic pole (extends 3x); SKU 9906711</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="514">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-451">
@@ -377,13 +373,14 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1722338091315-1.jpeg?v=1751555760&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1722338091315-1.jpeg?v=1751555760" alt="Hand tool set — 168 pieces in a carry case" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="451">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand tool set — 168 pieces in a carry case"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/hand-tool-set-168-piece-case-homecenter/">Hand tool set — 168 pieces in a carry case</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">168-piece hand tool set in a carry case: claw hammer, combination, long-nose and pump pliers, adjustable wrench, screwdrivers, 40 screwdriver bits, 9 sockets, hex keys, level, 3 m tape, 40 screws and 40 wall plugs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="451">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-255">
@@ -391,12 +388,13 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/252(71).jpg" data-full="https://www.lastprice.co.il/uploadimages/252(71).jpg" alt="Dehumidifier — compact Peltier, 1 L tank, Star Pure Dry STP-1L" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="255">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dehumidifier — compact Peltier, 1 L tank, Star Pure Dry STP-1L"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dehumidifier-star-pure-dry-stp-1l/">Dehumidifier — compact Peltier, 1 L tank, Star Pure Dry STP-1L</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/dehumidifier-star-pure-dry-stp-1l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Star Pure Dry STP-1L — compact dehumidifier, Peltier (no compressor), 40 W, 1 L tank, up to 450 ml/day, 5–15 m²</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="255">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/dehumidifier-star-pure-dry-stp-1l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p></div>
   </article>
     </div>
   </section>
@@ -407,12 +405,10 @@
       <p class="item-bar-name" dir="auto">Step ladder — 4-step folding aluminium, Suzuki, 87 cm</p>
       <p class="item-bar-price bdi">₪330</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="441">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -471,7 +467,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

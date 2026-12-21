@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://hazorfim.co.il">
 
@@ -181,8 +181,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -222,12 +222,10 @@
         <p class="gift-sub"><span class="bdi">Hazorfim</span></p><p class="gift-model bdi">Hazorfim hammered mini candlesticks, pair — sterling silver 925, 13.5 cm high, 15 mm candle cup</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="116">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://hazorfim.co.il/categories/candlesticks/30802-0085.html" target="_blank" rel="nofollow sponsored noopener">View at Hazorfim<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -259,12 +257,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="336">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="336">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -280,12 +276,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="46">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="46">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -301,12 +295,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪2,211</strong> <span class="usd bdi">≈ $713</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="116">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="116">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -340,7 +332,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Judaica</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-465">
@@ -348,13 +340,14 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/4955/979296494_991223567.jpg" data-full="https://www.heichal.co.il/pics/4955/979296494_991223567.jpg" alt="Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="465">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/">Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Shas new Vilna, 20 volumes, 31 cm, skai (synthetic leather) hard cover, Mesorat HaShas, catalog no. 13420</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="465">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-121">
@@ -362,12 +355,14 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/1652/101276503_1464787980.png" data-full="https://www.heichal.co.il/th/420x420/pics/1652/101276503_1464787980.png" alt="Shas — full set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="121">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — full set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shas-full-set/">Shas — full set</a></h3>
-      <p class="gift-price bdi"><strong>₪2,660</strong> <span class="usd bdi">≈ $858</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Oz Vehadar Shas, standard edition — 20 volumes, 31 cm, hardcover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="121">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪2,660</strong> <span class="usd bdi">≈ $858</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-476">
@@ -375,13 +370,14 @@
     <img class="gift-img-img" src="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/90531-0120.jpg?sw=800&amp;sh=800" data-full="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/90531-0120.jpg?sw=800&amp;sh=800" alt="Besamim holder — sterling silver 925, 9 cm, &#39;Baguette&#39; ornamented" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-havdalah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="476">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Besamim holder — sterling silver 925, 9 cm, &#39;Baguette&#39; ornamented"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/besamim-holder-glass-pomegranates-6cm/">Besamim holder — sterling silver 925, 9 cm, &#39;Baguette&#39; ornamented</a></h3>
-      <p class="gift-price bdi"><strong>₪1,422</strong> <span class="usd bdi">≈ $459</span></p><p class="gift-options"><a href="../../item/besamim-holder-glass-pomegranates-6cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Hazorfim</span></p><p class="gift-model bdi">Sterling silver 925, 9 cm high, 5 x 5 cm base (Hazorfim Legacy collection)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="476">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪1,422</strong> <span class="usd bdi">≈ $459</span></p><p class="gift-options"><a href="../../item/besamim-holder-glass-pomegranates-6cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-464">
@@ -389,11 +385,13 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/1649/1801051762_219852099.png" data-full="https://www.heichal.co.il/pics/1649/1801051762_219852099.png" alt="Shas — Oz Vehadar, Peninim format, 26 cm, 20 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="464">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — Oz Vehadar, Peninim format, 26 cm, 20 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shas-oz-vehadar-peninim-26cm-20-vols/">Shas — Oz Vehadar, Peninim format, 26 cm, 20 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪1,350</strong> <span class="usd bdi">≈ $435</span></p><p class="gift-options"><a href="../../item/shas-oz-vehadar-peninim-26cm-20-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Shas Peninim 26 cm, Oz Vehadar, 20 volumes, hard cover, catalog no. 120</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="464">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,350</strong> <span class="usd bdi">≈ $435</span></p><p class="gift-options"><a href="../../item/shas-oz-vehadar-peninim-26cm-20-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     </div>
   </section>
@@ -404,12 +402,10 @@
       <p class="item-bar-name" dir="auto">Candlesticks — sterling silver</p>
       <p class="item-bar-price bdi">₪2,211</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="116">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -468,7 +464,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

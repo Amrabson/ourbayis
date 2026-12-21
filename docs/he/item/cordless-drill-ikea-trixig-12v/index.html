@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.ace.co.il">
 
@@ -181,8 +181,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../he/send/">שליחת מתנה</a>
-      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../he/send/">שליחת מתנה</a>
+      <a href="../../../he/compare/">השוואה</a>
       <a href="../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -222,12 +222,10 @@
         <p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">TRIXIG, מברגה/מקדחה 12 וולט, סוללת ליתיום 1.5Ah, ראש ללא מפתח 0.8-10 מ״מ, עד 900 סל״ד, 16 ניוטון-מטר, כולל מזוודה ו-5 ביטים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../../he/demo-only/">
+          <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="316">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</span><span class="plus-on">✓ נוסף</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.ikea.com/il/he/p/trixig-screwdriver-drill-li-ion-90641649/" target="_blank" rel="nofollow sponsored noopener">לצפייה ב-IKEA<span class="sr-only"> (נפתח בכרטיסייה חדשה)</span></a>
           
@@ -259,12 +257,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p>
-            
-              <form method="post" action="../../../he/demo-only/">
-                <input type="hidden" name="catalog_id" value="315">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="315">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה</span><span class="plus-on">✓ נוסף</span></button>
+  </form>
           </div>
         </li>
         
@@ -280,12 +276,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p>
-            
-              <form method="post" action="../../../he/demo-only/">
-                <input type="hidden" name="catalog_id" value="316">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="316">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה</span><span class="plus-on">✓ נוסף</span></button>
+  </form>
           </div>
         </li>
         
@@ -319,7 +313,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">עוד בציוד לבית</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-314">
@@ -327,13 +321,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/daenka-ironing-board__0710874_pe727814_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/daenka-ironing-board__0710874_pe727814_s5.jpg" alt="קרש גיהוץ — 120×37 ס״מ, גובה מתכוונן, איקאה DÄNKA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-iron"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="314">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קרש גיהוץ — 120×37 ס״מ, גובה מתכוונן, איקאה DÄNKA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/ironing-board-ikea-daenka-120x37/">קרש גיהוץ — 120×37 ס״מ, גובה מתכוונן, איקאה DÄNKA</a></h3>
-      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../../he/item/ironing-board-ikea-daenka-120x37/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">DÄNKA, משטח 120×37 ס״מ, גובה מתכוונן 69-95 ס״מ, מסגרת ורגלי פלדה, כיסוי כותנה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="314">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../../he/item/ironing-board-ikea-daenka-120x37/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-522">
@@ -341,12 +336,14 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" alt="פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="522">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pedal-bin-50l-nickel-ace/">פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל</a></h3>
-      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">פח דוושה 50 ליטר, צבע ניקל, 45×45×54 ס״מ (קיימים צבעים נוספים); מק״ט 9905240</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="522">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-433">
@@ -354,12 +351,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/mossjoen-wall-cabinet-with-glass-door-anthracite__1465200_pe994971_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/mossjoen-wall-cabinet-with-glass-door-anthracite__1465200_pe994971_s5.jpg" alt="ארון אמבטיה — ארון עליון עם דלת זכוכית, שחור, 36×18×44 ס״מ (IKEA MOSSJÖN)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="433">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ארון אמבטיה — ארון עליון עם דלת זכוכית, שחור, 36×18×44 ס״מ (IKEA MOSSJÖN)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bathroom-cabinet-ikea-mossjoen-glass-door-36x44/">ארון אמבטיה — ארון עליון עם דלת זכוכית, שחור, 36×18×44 ס״מ (IKEA MOSSJÖN)</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../he/item/bathroom-cabinet-ikea-mossjoen-glass-door-36x44/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA MOSSJÖN — ארון עליון עם דלת זכוכית, שחור — 36×18×44 ס״מ, מסגרת פלדה, דלת ומדף מזכוכית מחוסמת</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="433">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../he/item/bathroom-cabinet-ikea-mossjoen-glass-door-36x44/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-607">
@@ -367,12 +366,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/klavrestroem-wall-shelf-oak__1365401_pe956327_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/klavrestroem-wall-shelf-oak__1365401_pe956327_s5.jpg" alt="מדף לקיר — 60×20 ס״מ, אלון מלא, IKEA KLAVRESTRÖM" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="607">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מדף לקיר — 60×20 ס״מ, אלון מלא, IKEA KLAVRESTRÖM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/wall-shelf-ikea-klavrestrom-oak/">מדף לקיר — 60×20 ס״מ, אלון מלא, IKEA KLAVRESTRÖM</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../he/item/wall-shelf-ikea-klavrestrom-oak/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KLAVRESTRÖM — מדף לקיר מאלון מלא, 60×20 ס״מ, לכה אקרילית שקופה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="607">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../he/item/wall-shelf-ikea-klavrestrom-oak/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     </div>
   </section>
@@ -383,12 +383,10 @@
       <p class="item-bar-name" dir="auto">מברגה/מקדחה נטענת — ליתיום 12 וולט, איקאה TRIXIG</p>
       <p class="item-bar-price bdi">₪175</p>
     </div>
-    
-  <form method="post" action="../../../he/demo-only/">
+    <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="316">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</span><span class="plus-on">✓ נוסף</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -447,7 +445,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

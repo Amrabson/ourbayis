@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://cookshop.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
 
@@ -149,8 +149,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -167,9 +167,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -196,23 +195,25 @@
       <input type="hidden" name="cat" value="kitchen">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -220,7 +221,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>106 gifts</strong>
@@ -232,11 +232,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -244,7 +239,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-603">
@@ -252,15 +247,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2019/06/%D7%A4%D7%95%D7%AA%D7%97%D7%9F-%D7%9C%D7%99%D7%99%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2019/06/%D7%A4%D7%95%D7%AA%D7%97%D7%9F-%D7%9C%D7%99%D7%99%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C.jpg" alt="Wine bottle opener — Food Appeal winged corkscrew, stainless steel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="603">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wine bottle opener — Food Appeal winged corkscrew, stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/corkscrew-food-appeal-winged/">Wine bottle opener — Food Appeal winged corkscrew, stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/corkscrew-food-appeal-winged/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Food Appeal winged corkscrew — double-lever, metal alloy</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="603">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/corkscrew-food-appeal-winged/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-604">
@@ -268,14 +264,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2022/03/%D7%97%D7%95%D7%9C%D7%A5-%D7%A4%D7%A7%D7%A7%D7%99-%D7%99%D7%99%D7%9F-%D7%95%D7%95%D7%A1%D7%98%D7%9E%D7%A8%D7%A7-%D7%92%D7%A8%D7%9E%D7%A0%D7%99%D7%94.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2022/03/%D7%97%D7%95%D7%9C%D7%A5-%D7%A4%D7%A7%D7%A7%D7%99-%D7%99%D7%99%D7%9F-%D7%95%D7%95%D7%A1%D7%98%D7%9E%D7%A8%D7%A7-%D7%92%D7%A8%D7%9E%D7%A0%D7%99%D7%94.jpg" alt="Wine bottle opener — WEST MARK, made in Germany, metal and plastic" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="604">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wine bottle opener — WEST MARK, made in Germany, metal and plastic"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/corkscrew-west-mark-germany/">Wine bottle opener — WEST MARK, made in Germany, metal and plastic</a></h3>
-      <p class="gift-price bdi"><strong>₪104</strong> <span class="usd bdi">≈ $34</span></p><p class="gift-options"><a href="../../../item/corkscrew-west-mark-germany/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">WEST MARK wine opener — 160×39×70 mm, metal with plastic, made in Germany, 5-year manufacturer warranty</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="604">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪104</strong> <span class="usd bdi">≈ $34</span></p><p class="gift-options"><a href="../../../item/corkscrew-west-mark-germany/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-608">
@@ -283,15 +281,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/spjutlilja-spice-mill-set-of-2-black-light-beige__1507125_pe1009150_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/spjutlilja-spice-mill-set-of-2-black-light-beige__1507125_pe1009150_s5.jpg" alt="Spice mill set — 2 pieces, 16 cm, black/beige, IKEA SPJUTLILJA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="608">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Spice mill set — 2 pieces, 16 cm, black/beige, IKEA SPJUTLILJA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/spice-mill-ikea-spjutlilja-set-2/">Spice mill set — 2 pieces, 16 cm, black/beige, IKEA SPJUTLILJA</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/spice-mill-ikea-spjutlilja-set-2/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA SPJUTLILJA spice mill set of 2 — black/light beige, 16 cm, polypropylene body, ceramic grinder</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="608">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/spice-mill-ikea-spjutlilja-set-2/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-609">
@@ -299,14 +298,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/halvtom-spice-mill-glass-brown__1160942_pe889203_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/halvtom-spice-mill-glass-brown__1160942_pe889203_s5.jpg" alt="Spice mills — 2 pieces, 19 cm, glass/brown, IKEA HALVTOM" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="609">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Spice mills — 2 pieces, 19 cm, glass/brown, IKEA HALVTOM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/spice-mill-ikea-halvtom-glass/">Spice mills — 2 pieces, 19 cm, glass/brown, IKEA HALVTOM</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/spice-mill-ikea-halvtom-glass/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HALVTOM spice mill — brown glass body, 19 cm, ceramic and plastic grinder; price shown is for 2 pieces</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="609">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/spice-mill-ikea-halvtom-glass/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-610">
@@ -314,15 +315,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/intressant-spice-mill-acacia__0711108_pe727964_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/intressant-spice-mill-acacia__0711108_pe727964_s5.jpg" alt="Spice mill — 27 cm, solid acacia, IKEA INTRESSANT" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="610">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Spice mill — 27 cm, solid acacia, IKEA INTRESSANT"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/spice-mill-ikea-intressant-acacia/">Spice mill — 27 cm, solid acacia, IKEA INTRESSANT</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../item/spice-mill-ikea-intressant-acacia/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA INTRESSANT spice mill — acacia, 27 cm, solid oiled acacia, ceramic grinder</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="610">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../item/spice-mill-ikea-intressant-acacia/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-614">
@@ -330,15 +332,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2020/07/257849.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2020/07/257849.jpg" alt="Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="614">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/kitchen-scissors-arcos-19-5/">Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../item/kitchen-scissors-arcos-19-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Arcos</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Arcos kitchen scissors — 19.5 cm, plastic handle, blades come apart for cleaning, 10-year warranty from the official Israeli importer</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="614">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../item/kitchen-scissors-arcos-19-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Arcos</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-615">
@@ -346,14 +349,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2020/12/%D7%9E%D7%A1%D7%A4%D7%A8%D7%99-%D7%A2%D7%95%D7%A3-25-%D7%A1%D7%9E-%D7%90.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2020/12/%D7%9E%D7%A1%D7%A4%D7%A8%D7%99-%D7%A2%D7%95%D7%A3-25-%D7%A1%D7%9E-%D7%90.jpg" alt="Poultry shears — ArcoSteel 25 cm, curved blades, spring-loaded" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="615">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Poultry shears — ArcoSteel 25 cm, curved blades, spring-loaded"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/poultry-shears-arcosteel-25/">Poultry shears — ArcoSteel 25 cm, curved blades, spring-loaded</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../item/poultry-shears-arcosteel-25/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">ArcoSteel poultry shears — 25 cm, curved blades with a notch for bones, internal spring, handle lock</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="615">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../item/poultry-shears-arcosteel-25/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-616">
@@ -361,15 +366,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2023/10/chicken_sizer_Soltam_cookshop.jpeg" data-full="https://cookshop.co.il/wp-content/uploads/2023/10/chicken_sizer_Soltam_cookshop.jpeg" alt="Poultry and fish shears — Soltam stainless steel, professional" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="616">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Poultry and fish shears — Soltam stainless steel, professional"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/poultry-shears-soltam-stainless/">Poultry and fish shears — Soltam stainless steel, professional</a></h3>
-      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/poultry-shears-soltam-stainless/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Soltam stainless steel poultry and fish shears — curved blades, spring mechanism, handle lock</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="616">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/poultry-shears-soltam-stainless/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-622">
@@ -377,15 +383,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/klippkaktus-storage-box-for-fridge-set-of-6-transparent__1513636_pe1010701_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/klippkaktus-storage-box-for-fridge-set-of-6-transparent__1513636_pe1010701_s5.jpg" alt="Fridge storage boxes — set of 6 with lids, clear, IKEA KLIPPKAKTUS" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="622">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge storage boxes — set of 6 with lids, clear, IKEA KLIPPKAKTUS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/fridge-organizer-ikea-klippkaktus-set-6/">Fridge storage boxes — set of 6 with lids, clear, IKEA KLIPPKAKTUS</a></h3>
-      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../../item/fridge-organizer-ikea-klippkaktus-set-6/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KLIPPKAKTUS set of 6 fridge storage boxes — clear PET plastic with lids, stackable</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="622">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../../item/fridge-organizer-ikea-klippkaktus-set-6/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-623">
@@ -393,11 +400,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/snurrad-storage-turntable-transparent__1012819_pe829032_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/snurrad-storage-turntable-transparent__1012819_pe829032_s5.jpg" alt="Fridge turntable — rotating storage tray, clear, IKEA SNURRAD" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cakestand"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="623">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge turntable — rotating storage tray, clear, IKEA SNURRAD"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/fridge-organizer-ikea-snurrad-turntable/">Fridge turntable — rotating storage tray, clear, IKEA SNURRAD</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/fridge-organizer-ikea-snurrad-turntable/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA SNURRAD turntable — clear SAN plastic, pull-out rotating tray</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="623">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/fridge-organizer-ikea-snurrad-turntable/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
   </div>
@@ -409,6 +418,12 @@
     
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -484,7 +499,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

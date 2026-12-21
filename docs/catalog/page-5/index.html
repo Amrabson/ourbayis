@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 <link rel="preconnect" href="https://cdn.bug.co.il">
 <link rel="preconnect" href="https://www.judaicagifts.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>618 gifts</strong>
@@ -231,11 +231,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -243,7 +238,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-494">
@@ -251,14 +246,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/e/new_cs4160_plusn.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/e/new_cs4160_plusn.png" alt="Food processor — Magimix CS4160 Plus, black" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="494">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food processor — Magimix CS4160 Plus, black"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/food-processor-magimix-cs4160-payngo/">Food processor — Magimix CS4160 Plus, black</a></h3>
-      <p class="gift-price bdi"><strong>₪1,299</strong> <span class="usd bdi">≈ $419</span></p><p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Magimix CS4160 PLUS, black, Tritan BPA-free bowls, made in France</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="494">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,299</strong> <span class="usd bdi">≈ $419</span></p>
+      <p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-495">
@@ -266,15 +263,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/MK-37rm_500x500.jpg" data-full="https://www.lastprice.co.il/uploadimages/MK-37rm_500x500.jpg" alt="Stand mixer — 5 L, 1000 W, Normande MK37" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-mixer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="495">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Stand mixer — 5 L, 1000 W, Normande MK37"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/stand-mixer-normande-mk37-5l-bug/">Stand mixer — 5 L, 1000 W, Normande MK37</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../item/stand-mixer-normande-mk37-5l-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Normande</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Normande MK37, 5 L stainless steel bowl, 1000 W, 6 speeds + pulse, cream/red</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="495">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../item/stand-mixer-normande-mk37-5l-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Normande</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-496">
@@ -282,14 +280,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/24521(94).jpg" data-full="https://www.lastprice.co.il/uploadimages/24521(94).jpg" alt="Steam iron — 1200 W, Tefal Easy Steam FV1953L3" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-iron"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="496">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Steam iron — 1200 W, Tefal Easy Steam FV1953L3"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/steam-iron-tefal-easy-steam-fv1953l3-bug/">Steam iron — 1200 W, Tefal Easy Steam FV1953L3</a></h3>
-      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-sub"><span class="item-brand">Tefal</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Tefal Easy Steam FV1953L3, 1200 W, 220 ml tank, ceramic-coated soleplate, up to 100 g/min steam</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="496">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p>
+      <p class="gift-sub"><span class="item-brand">Tefal</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-497">
@@ -297,15 +297,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/156156(10).jpg" data-full="https://www.lastprice.co.il/uploadimages/156156(10).jpg" alt="Room heater — ceramic oscillating, 1800 W, Gold Line ATL-908" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="497">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Room heater — ceramic oscillating, 1800 W, Gold Line ATL-908"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/room-heater-gold-line-atl-908-bug/">Room heater — ceramic oscillating, 1800 W, Gold Line ATL-908</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/room-heater-gold-line-atl-908-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-908, ceramic element, 1800 W high / 900 W low, oscillating, grey, 18 x 15 x 30 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="497">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/room-heater-gold-line-atl-908-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-498">
@@ -313,14 +314,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/217172_web.jpg" data-full="https://www.lastprice.co.il/uploadimages/217172_web.jpg" alt="Room heater — floor-standing ceramic, 2000 W, Electro Hanan EL-5155" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="498">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Room heater — floor-standing ceramic, 2000 W, Electro Hanan EL-5155"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/room-heater-electro-hanan-el-5155-bug/">Room heater — floor-standing ceramic, 2000 W, Electro Hanan EL-5155</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/room-heater-electro-hanan-el-5155-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Electro Hanan EL-5155, ceramic element, 2000 W, 44.5 cm high, 20.5 cm wide</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="498">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/room-heater-electro-hanan-el-5155-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-499">
@@ -328,15 +331,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/ppf_bea392f4-dc7b-4703-a553-221684e4de13_prvdsk.webp" data-full="https://cdn.bug.co.il/images/site/products/ppf_bea392f4-dc7b-4703-a553-221684e4de13_prvdsk.webp" alt="Room heater — standing PTC with digital display and timer, 2000 W, Mira MPTCH810" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="499">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Room heater — standing PTC with digital display and timer, 2000 W, Mira MPTCH810"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/room-heater-mira-mptch810-bug/">Room heater — standing PTC with digital display and timer, 2000 W, Mira MPTCH810</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/room-heater-mira-mptch810-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Mira</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Mira MPTCH810, PTC element, 2000 W / 1300 W, temperature setting 15-35 C, timer up to 24 hours, oscillation</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="499">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/room-heater-mira-mptch810-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Mira</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-500">
@@ -344,14 +348,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/GR10.jpg" data-full="https://www.lastprice.co.il/uploadimages/GR10.jpg" alt="Mini desk heater — 360 W ceramic, DeLonghi HFX10B03GR" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="500">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mini desk heater — 360 W ceramic, DeLonghi HFX10B03GR"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mini-desk-heater-delonghi-hfx10b03gr-bug/">Mini desk heater — 360 W ceramic, DeLonghi HFX10B03GR</a></h3>
-      <p class="gift-price bdi"><strong>₪189</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-sub"><span class="item-brand">DeLonghi</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">DeLonghi HFX10B03GR, ceramic element, 360 W, single setting, grey, 17.5 x 15 x 10 cm, 0.9 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="500">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪189</strong> <span class="usd bdi">≈ $61</span></p>
+      <p class="gift-sub"><span class="item-brand">DeLonghi</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-501">
@@ -359,15 +365,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/2_IL_TERRA_white_starter_pack_2_bc979474-9c8b-479d-bd4e-e8e5bd39d6a9.jpg" data-full="https://www.lastprice.co.il/uploadimages/2_IL_TERRA_white_starter_pack_2_bc979474-9c8b-479d-bd4e-e8e5bd39d6a9.jpg" alt="Soda maker — SodaStream TERRA, manual, white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-soda"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="501">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Soda maker — SodaStream TERRA, manual, white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/soda-maker-sodastream-terra-bug/">Soda maker — SodaStream TERRA, manual, white</a></h3>
-      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../item/soda-maker-sodastream-terra-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">SodaStream TERRA, manual (no electricity), includes one 1 L bottle and a Quick Connect gas cylinder (up to about 60 L)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="501">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../item/soda-maker-sodastream-terra-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-502">
@@ -375,14 +382,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/IL_ART_icy_blue_starter_pack_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/IL_ART_icy_blue_starter_pack_1.jpg" alt="Soda maker — SodaStream ART, manual with lever, blue" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-soda"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="502">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Soda maker — SodaStream ART, manual with lever, blue"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/soda-maker-sodastream-art-bug/">Soda maker — SodaStream ART, manual with lever, blue</a></h3>
-      <p class="gift-price bdi"><strong>₪379</strong> <span class="usd bdi">≈ $122</span></p><p class="gift-options"><a href="../../item/soda-maker-sodastream-art-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">SodaStream ART, manual lever with stainless steel accents (no electricity), includes one 1 L bottle and a Quick Connect gas cylinder (up to about 60 L)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="502">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪379</strong> <span class="usd bdi">≈ $122</span></p><p class="gift-options"><a href="../../item/soda-maker-sodastream-art-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-503">
@@ -390,15 +399,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/IL_ETERRA_white_fresh_start_2.jpg" data-full="https://www.lastprice.co.il/uploadimages/IL_ETERRA_white_fresh_start_2.jpg" alt="Soda maker — SodaStream E-TERRA, electric, white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-soda"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="503">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Soda maker — SodaStream E-TERRA, electric, white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/soda-maker-sodastream-e-terra-bug/">Soda maker — SodaStream E-TERRA, electric, white</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../item/soda-maker-sodastream-e-terra-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">SodaStream E-TERRA, electric, 3 fixed carbonation levels, includes one 1 L bottle and a Quick Connect gas cylinder (up to about 60 L)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="503">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../item/soda-maker-sodastream-e-terra-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-504">
@@ -406,15 +416,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/BA-6714ILE-1.jpg" data-full="https://www.lastprice.co.il/uploadimages/BA-6714ILE-1.jpg" alt="Hair dryer — 2300 W AC motor, BaByliss Super Pro 2300 BA-6714ILE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-washer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="504">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hair dryer — 2300 W AC motor, BaByliss Super Pro 2300 BA-6714ILE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/hair-dryer-babyliss-super-pro-2300-ba-6714ile-bug/">Hair dryer — 2300 W AC motor, BaByliss Super Pro 2300 BA-6714ILE</a></h3>
-      <p class="gift-price bdi"><strong>₪266</strong> <span class="usd bdi">≈ $86</span></p><p class="gift-options"><a href="../../item/hair-dryer-babyliss-super-pro-2300-ba-6714ile-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">BaByliss</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">BaByliss Super Pro 2300 BA-6714ILE, 2300 W AC motor, 3 heat settings, 2 speeds, cool button, 2.8 m cord</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="504">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪266</strong> <span class="usd bdi">≈ $86</span></p><p class="gift-options"><a href="../../item/hair-dryer-babyliss-super-pro-2300-ba-6714ile-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">BaByliss</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-505">
@@ -422,14 +433,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/345245241(6).jpg" data-full="https://www.lastprice.co.il/uploadimages/345245241(6).jpg" alt="Food steamer — 6 L with 2 bowls and a rice bowl, Tefal Minicompact VC139865" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="505">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food steamer — 6 L with 2 bowls and a rice bowl, Tefal Minicompact VC139865"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/food-steamer-tefal-minicompact-vc139865-bug/">Food steamer — 6 L with 2 bowls and a rice bowl, Tefal Minicompact VC139865</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-sub"><span class="item-brand">Tefal</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Tefal Minicompact VC139865, 6 L, 800 W, two steaming bowls, 1 L rice bowl, 60-minute timer</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="505">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p>
+      <p class="gift-sub"><span class="item-brand">Tefal</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-506">
@@ -437,14 +450,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/G-40_1000px.jpg" data-full="https://www.lastprice.co.il/uploadimages/G-40_1000px.jpg" alt="Meat grinder — 550 W stainless steel with reverse, Gold Line G-40" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="506">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Meat grinder — 550 W stainless steel with reverse, Gold Line G-40"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/meat-grinder-gold-line-g-40-bug/">Meat grinder — 550 W stainless steel with reverse, Gold Line G-40</a></h3>
-      <p class="gift-price bdi"><strong>₪263</strong> <span class="usd bdi">≈ $85</span></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line G-40, 550 W, 3 metal grinding plates (fine, medium, coarse), reverse mode, stainless steel tray and pusher</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="506">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪263</strong> <span class="usd bdi">≈ $85</span></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-507">
@@ -452,14 +467,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/1313(2).jpg" data-full="https://www.lastprice.co.il/uploadimages/1313(2).jpg" alt="Hand vacuum — cordless compact, Electro Hanan Mini Voom EL-6300" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="507">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand vacuum — cordless compact, Electro Hanan Mini Voom EL-6300"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/hand-vacuum-electro-hanan-mini-voom-el-6300-bug/">Hand vacuum — cordless compact, Electro Hanan Mini Voom EL-6300</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Electro Hanan Mini Voom EL-6300, cordless, 45 W, HEPA filter, crevice tool and round brush, white, 7 x 35 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="507">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p>
+      <p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-508">
@@ -467,14 +484,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/ppf_0f7812a3-746d-442f-a4de-272d4881e778_prvdsk.webp" data-full="https://cdn.bug.co.il/images/site/products/ppf_0f7812a3-746d-442f-a4de-272d4881e778_prvdsk.webp" alt="Humidifier — ultrasonic cool mist, 3 L, Levoit Dual 150" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="508">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Humidifier — ultrasonic cool mist, 3 L, Levoit Dual 150"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/humidifier-levoit-dual-150-bug/">Humidifier — ultrasonic cool mist, 3 L, Levoit Dual 150</a></h3>
-      <p class="gift-price bdi"><strong>₪349</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-sub"><span class="item-brand">Levoit</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Levoit Dual 150 (LUH-D302-WEU), 3 L tank, 25 W, up to 25 hours on the lowest setting, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="508">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪349</strong> <span class="usd bdi">≈ $113</span></p>
+      <p class="gift-sub"><span class="item-brand">Levoit</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-509">
@@ -482,14 +501,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/ppf_7ef347d0-b6f4-41f0-9485-7f0e133ff70b_prvdsk.webp" data-full="https://cdn.bug.co.il/images/site/products/ppf_7ef347d0-b6f4-41f0-9485-7f0e133ff70b_prvdsk.webp" alt="Steam floor cleaner — 680 ml tank, Leifheit CleanTenso Power" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="509">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Steam floor cleaner — 680 ml tank, Leifheit CleanTenso Power"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/steam-floor-cleaner-leifheit-cleantenso-power-bug/">Steam floor cleaner — 680 ml tank, Leifheit CleanTenso Power</a></h3>
-      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p><p class="gift-sub"><span class="item-brand">Leifheit</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Leifheit CleanTenso Power, 680 ml removable tank (up to 50 minutes), heats in under 30 seconds, microfibre pad and carpet glider</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="509">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p>
+      <p class="gift-sub"><span class="item-brand">Leifheit</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-510">
@@ -497,14 +518,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/7291044154771_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/7291044154771_1.jpg" alt="Portable induction hob — single burner, 2000 W, Hyundai HAS-P102B" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="510">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Portable induction hob — single burner, 2000 W, Hyundai HAS-P102B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/induction-hob-single-hyundai-has-p102b-bug/">Portable induction hob — single burner, 2000 W, Hyundai HAS-P102B</a></h3>
-      <p class="gift-price bdi"><strong>₪185</strong> <span class="usd bdi">≈ $60</span></p><p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Hyundai HAS-P102B, single induction burner, 2000 W, 9 power levels, temperature mode 60-240 C, 3-hour timer, 28 x 35 x 4.5 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="510">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪185</strong> <span class="usd bdi">≈ $60</span></p>
+      <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-511">
@@ -512,14 +535,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/216476-2.jpg" data-full="https://www.lastprice.co.il/uploadimages/216476-2.jpg" alt="Tower fan — digital with remote, 60 W, Electro Hanan EL-3650" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="511">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tower fan — digital with remote, 60 W, Electro Hanan EL-3650"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/fan-tower-electro-hanan-el-3650-bug/">Tower fan — digital with remote, 60 W, Electro Hanan EL-3650</a></h3>
-      <p class="gift-price bdi"><strong>₪248</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../item/fan-tower-electro-hanan-el-3650-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Electro Hanan EL-3650, tower fan, 60 W, 3 speeds, oscillating, timer up to 12 hours, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="511">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪248</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../item/fan-tower-electro-hanan-el-3650-bug/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-512">
@@ -527,14 +552,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/8242(1).jpg" data-full="https://www.lastprice.co.il/uploadimages/8242(1).jpg" alt="Egg cooker — up to 3 eggs, steam, Caso E3" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="512">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Egg cooker — up to 3 eggs, steam, Caso E3"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/egg-cooker-caso-e3-bug/">Egg cooker — up to 3 eggs, steam, Caso E3</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-sub"><span class="item-brand">Caso</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Caso E3, 210 W, up to 3 eggs, stainless steel body, dial from soft to hard (maximum 15 minutes)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="512">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p>
+      <p class="gift-sub"><span class="item-brand">Caso</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-513">
@@ -542,14 +569,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/bd59a66f-e918-4e41-8b81-2bb137ebb66a.jpg" data-full="https://cdn.bug.co.il/images/site/products/bd59a66f-e918-4e41-8b81-2bb137ebb66a.jpg" alt="Ice cream maker — Ninja Creami NC303, 3 x 470 ml tubs" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="513">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ice cream maker — Ninja Creami NC303, 3 x 470 ml tubs"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/ice-cream-maker-ninja-creami-nc303-bug/">Ice cream maker — Ninja Creami NC303, 3 x 470 ml tubs</a></h3>
-      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Ninja Creami NC303, 800 W, three 470 ml containers (about 1.4 kg per batch), 7 programs, Hebrew display</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="513">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-349">
@@ -557,15 +586,16 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2026/06/1781163010850.png" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2026/06/1781163010850.png" alt="Bris pillow — satin with silver embroidery and lace edge, 73x50 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="349">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bris pillow — satin with silver embroidery and lace edge, 73x50 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bris-pillow-satin-silver-embroidery-73x50/">Bris pillow — satin with silver embroidery and lace edge, 73x50 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/bris-pillow-satin-silver-embroidery-73x50/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Bris pillow, satin with embroidery, 73x50 cm; stroller pin included as a gift</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="349">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/bris-pillow-satin-silver-embroidery-73x50/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-350">
@@ -573,14 +603,16 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260915_193349.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260915_193349.jpg" alt="Bris pillow — Mehudar new model, satin with silver embroidery and throne motif" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="350">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bris pillow — Mehudar new model, satin with silver embroidery and throne motif"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bris-pillow-mehudar-new-model-silver/">Bris pillow — Mehudar new model, satin with silver embroidery and throne motif</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/bris-pillow-mehudar-new-model-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Bris pillow Mehudar, new model; size and material not listed on the page</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="350">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/bris-pillow-mehudar-new-model-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-351">
@@ -588,15 +620,16 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260927_121115.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260927_121115.jpg" alt="Bris pillow — luxury faux leather, 74x50 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="351">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bris pillow — luxury faux leather, 74x50 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bris-pillow-faux-leather-74x50/">Bris pillow — luxury faux leather, 74x50 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../item/bris-pillow-faux-leather-74x50/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Bris pillow, faux leather, 74x50 cm; stroller pin as a gift while stock lasts</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="351">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../item/bris-pillow-faux-leather-74x50/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-387">
@@ -604,12 +637,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/sniglar-cot-beech__0637930_pe698615_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/sniglar-cot-beech__0637930_pe698615_s5.jpg" alt="Baby crib — IKEA SNIGLAR cot, beech, 60x120 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-crib"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="387">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby crib — IKEA SNIGLAR cot, beech, 60x120 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/baby-crib-ikea-sniglar-beech/">Baby crib — IKEA SNIGLAR cot, beech, 60x120 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../item/baby-crib-ikea-sniglar-beech/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">SNIGLAR cot, beech, 60x120 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="387">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../item/baby-crib-ikea-sniglar-beech/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
   </div>
@@ -621,6 +655,12 @@
     <a class="btn btn-ghost btn-sm" href="../../catalog/page-6/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -696,7 +736,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

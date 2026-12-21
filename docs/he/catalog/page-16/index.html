@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://www.ace.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../he/send/">שליחת מתנה</a>
-      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../he/send/">שליחת מתנה</a>
+      <a href="../../../he/compare/">השוואה</a>
       <a href="../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -222,7 +223,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>618 מתנות</strong>
@@ -231,11 +231,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -243,7 +238,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-444">
@@ -251,14 +246,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7069304922-1.jpg?v=1710262455&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7069304922-1.jpg?v=1710262455" alt="כבל מאריך — 5 מטר, לבן, נישקו" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-powerstrip"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="444">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כבל מאריך — 5 מטר, לבן, נישקו"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/extension-cord-nisko-5m-homecenter/">כבל מאריך — 5 מטר, לבן, נישקו</a></h3>
-      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../he/item/extension-cord-nisko-5m-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p><p class="gift-model bdi">כבל מאריך באורך 5 מטר, שקע בודד, לבן (מק״ט 7069304922)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="444">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../he/item/extension-cord-nisko-5m-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-445">
@@ -266,15 +263,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7071500815-1.jpg?v=1712380988&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7071500815-1.jpg?v=1712380988" alt="כבל מאריך — תוף חשמל 4 שקעים, 10 מטר, נישקו" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-powerstrip"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="445">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כבל מאריך — תוף חשמל 4 שקעים, 10 מטר, נישקו"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/extension-reel-nisko-4-socket-10m-homecenter/">כבל מאריך — תוף חשמל 4 שקעים, 10 מטר, נישקו</a></h3>
-      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../he/item/extension-reel-nisko-4-socket-10m-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p><p class="gift-model bdi">תוף חשמל עם 4 שקעים ישראליים, כבל 10 מטר (3 גידים, חתך 1.5 מ״מ), מפסק תרמי הניתן לאתחול, ידית נשיאה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="445">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../he/item/extension-reel-nisko-4-socket-10m-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-446">
@@ -282,15 +280,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063507504-1.jpg?v=1709569363&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063507504-1.jpg?v=1709569363" alt="ראש מקלחת — 3 מצבים, גימור ניקל, דגם SH 3-2" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="446">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ראש מקלחת — 3 מצבים, גימור ניקל, דגם SH 3-2"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shower-head-3-modes-nickel-sh-3-2-homecenter/">ראש מקלחת — 3 מצבים, גימור ניקל, דגם SH 3-2</a></h3>
-      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../he/item/shower-head-3-modes-nickel-sh-3-2-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">ראש מקלחת מתברג, 3 מצבי זרימה, ציפוי כסף (ניקל), פיות סיליקון, דגם SH 3-2, 18 x 15 x 10 ס״מ, אחריות לשנה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="446">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../he/item/shower-head-3-modes-nickel-sh-3-2-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-447">
@@ -298,14 +297,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6060506828-2.jpg?v=1777368031&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6060506828-2.jpg?v=1777368031" alt="ראש מקלחת — 5 מצבים, מיורקה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="447">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ראש מקלחת — 5 מצבים, מיורקה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shower-head-5-modes-mayorka-homecenter/">ראש מקלחת — 5 מצבים, מיורקה</a></h3>
-      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../he/item/shower-head-5-modes-mayorka-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">ראש מקלחת 5 מצבים, מידות 20 x 15 x 10 ס״מ (מק״ט 6060506828)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="447">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../he/item/shower-head-5-modes-mayorka-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-448">
@@ -313,15 +314,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063508151-1.jpg?v=1709569384&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063508151-1.jpg?v=1709569384" alt="ראש מקלחת — גשם עגול 20 ס״מ, נירוסטה, שחור מט" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="448">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ראש מקלחת — גשם עגול 20 ס״מ, נירוסטה, שחור מט"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shower-head-rain-round-20cm-stainless-black-homecenter/">ראש מקלחת — גשם עגול 20 ס״מ, נירוסטה, שחור מט</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../he/item/shower-head-rain-round-20cm-stainless-black-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">ראש מקלחת גשם דק עגול, 200 מ״מ, נירוסטה בציפוי שחור מט שאינו מחליד, אחריות לשנה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="448">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../he/item/shower-head-rain-round-20cm-stainless-black-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-449">
@@ -329,15 +331,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571193-1.jpg?v=1790313325&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571193-1.jpg?v=1790313325" alt="סט כלי יד — 19 חלקים לעבודות בית יומיומיות" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="449">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי יד — 19 חלקים לעבודות בית יומיומיות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hand-tool-set-19-piece-homecenter/">סט כלי יד — 19 חלקים לעבודות בית יומיומיות</a></h3>
-      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-19-piece-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">סט 19 חלקים: סכין יפני עם 10 להבים חלופיים, מטר מדידה 3 מ׳, פלייר 15 ס״מ, מספריים, מברג עם מחזיק ביטים ו-10 ביטים (CR-V), 2 מברגי דיוק</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="449">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-19-piece-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-450">
@@ -345,14 +348,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571183-1.jpg?v=1779865343&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571183-1.jpg?v=1779865343" alt="סט כלי יד — 23 חלקים במארז קשיח" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="450">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי יד — 23 חלקים במארז קשיח"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hand-tool-set-23-piece-case-homecenter/">סט כלי יד — 23 חלקים במארז קשיח</a></h3>
-      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-23-piece-case-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">סט 23 חלקים בקופסת פלסטיק קשיחה שקופה: חותכי צד, פלייר אף שטוח, סכין יפנית, פלס, 8 מפתחות אלן (1.5-6 מ״מ), פטיש, מברג שטוח ופיליפס, סט 6 מברגי דיוק</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="450">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-23-piece-case-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-451">
@@ -360,15 +365,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1722338091315-1.jpeg?v=1751555760&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1722338091315-1.jpeg?v=1751555760" alt="סט כלי יד — 168 חלקים במזוודה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="451">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי יד — 168 חלקים במזוודה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hand-tool-set-168-piece-case-homecenter/">סט כלי יד — 168 חלקים במזוודה</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">סט כלי יד 168 חלקים במזוודה: פטיש תפסן, צבתות (משולבת, אף ארוך, משאבה), מפתח מתכוונן, מברגים, 40 ביטים, 9 שקעים, מפתחות אלן, פלס, סרט מדידה 3 מ׳, 40 ברגים ו-40 דיבלים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="451">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-452">
@@ -376,14 +382,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1697349808485-1_2efd44b5-b5f6-4bb2-addb-5827a6cf8d3c.jpg?v=1755179585&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1697349808485-1_2efd44b5-b5f6-4bb2-addb-5827a6cf8d3c.jpg?v=1755179585" alt="פנס יד נטען — ערכה עם מטען לבית ולרכב" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-lamp"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="452">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פנס יד נטען — ערכה עם מטען לבית ולרכב"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/rechargeable-flashlight-kit-homecenter/">פנס יד נטען — ערכה עם מטען לבית ולרכב</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">פנס יד LED נטען עם סוללה ומטען קיר/רכב (מק״ט 1697349808485)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="452">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-514">
@@ -391,14 +399,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9906711.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9906711.jpg" alt="סט מגב ודלי — וילדה, מגב מסתובב עם דלי סחיטה ומוט טלסקופי" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="514">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מגב ודלי — וילדה, מגב מסתובב עם דלי סחיטה ומוט טלסקופי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mop-bucket-set-vileda-ace/">סט מגב ודלי — וילדה, מגב מסתובב עם דלי סחיטה ומוט טלסקופי</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">סט שטיפה וילדה: דלי עם מנגנון סחיטה בדוושה, ראש מופ מסתובב ממיקרופייבר, מוט טלסקופי (מתארך פי 3); מק״ט 9906711</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="514">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-519">
@@ -406,14 +416,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9908196.png" data-full="https://www.ace.co.il/media/catalog/product/9/9/9908196.png" alt="סט יעה ומברשת — וילדה, יעה עם פס גומי ומברשת משני סוגי סיבים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="519">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט יעה ומברשת — וילדה, יעה עם פס גומי ומברשת משני סוגי סיבים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/dustpan-brush-set-vileda-ace/">סט יעה ומברשת — וילדה, יעה עם פס גומי ומברשת משני סוגי סיבים</a></h3>
-      <p class="gift-price bdi"><strong>₪84</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">סט יעה ומברשת וילדה, יעה מסיבי עם פס גומי ומברשת עם סיבים שחורים עדינים וסיבים אדומים לפינות; מק״ט 9908196</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="519">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪84</strong> <span class="usd bdi">≈ $27</span></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-520">
@@ -421,14 +433,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/3/9351644-1.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/3/9351644-1.jpg" alt="מטאטא סיליקון — ראש 33 ס״מ עם מקל 140 ס״מ, כחול" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="520">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מטאטא סיליקון — ראש 33 ס״מ עם מקל 140 ס״מ, כחול"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/silicone-broom-140cm-ace/">מטאטא סיליקון — ראש 33 ס״מ עם מקל 140 ס״מ, כחול</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">מטאטא סיליקון עם להב ניגוב, ראש ברוחב 33 ס״מ, מקל 140 ס״מ, כחול; מק״ט 9351644</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="520">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-521">
@@ -436,15 +450,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9903893.jpeg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9903893.jpeg" alt="פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="521">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pedal-bin-21l-hobby-life-ace/">פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE</a></h3>
-      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-21l-hobby-life-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Hobby Life</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">פח דוושה מפלסטיק HOBBY LIFE, 21 ליטר; בצבעים לבן, אפור וקרם (הצבע לפי המלאי בסניף); מק״ט 9903893</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="521">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-21l-hobby-life-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Hobby Life</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-522">
@@ -452,14 +467,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" alt="פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="522">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pedal-bin-50l-nickel-ace/">פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל</a></h3>
-      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">פח דוושה 50 ליטר, צבע ניקל, 45×45×54 ס״מ (קיימים צבעים נוספים); מק״ט 9905240</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="522">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-523">
@@ -467,15 +484,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9904193.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9904193.jpg" alt="פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="523">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pedal-bin-30l-ariane-silver-ace/">פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE</a></h3>
-      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">פח דוושה ARIANE, 30 ליטר, כסוף, גובה 61 ס״מ, אורך 34 ס״מ, רוחב 33.7 ס״מ, סגירה שקטה, פח פנימי נשלף (שקית מומלצת 50 ליטר); מק״ט 9904193</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="523">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-533">
@@ -483,14 +501,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/XL-a(1).JPG" data-full="https://www.lastprice.co.il/uploadimages/XL-a(1).JPG" alt="הדום לישיבה ואחסון — Homax סיטי XL, דמוי עור, 73×35×38 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="533">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: הדום לישיבה ואחסון — Homax סיטי XL, דמוי עור, 73×35×38 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/storage-ottoman-homax-city-xl-lastprice/">הדום לישיבה ואחסון — Homax סיטי XL, דמוי עור, 73×35×38 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪115</strong> <span class="usd bdi">≈ $37</span></p><p class="gift-sub"><span class="item-brand">Homax</span> · <span class="bdi">Lastprice</span></p><p class="gift-model bdi">הדום לישיבה ואחסון Homax סיטי XL, דפנות MDF בריפוד PU דמוי עור, מכסה מרופד; אורך כ-73 ס״מ, רוחב כ-35 ס״מ, גובה כ-38 ס״מ (מכסה כ-76×38 ס״מ); צבעים בעמוד: לבן, תכלת, ורוד, חום; בבורר מופיע אפור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="533">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪115</strong> <span class="usd bdi">≈ $37</span></p>
+      <p class="gift-sub"><span class="item-brand">Homax</span> · <span class="bdi">Lastprice</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-534">
@@ -498,14 +518,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/09b6449.jpg" data-full="https://www.lastprice.co.il/uploadimages/09b6449.jpg" alt="כוננית נעליים — Ramos PTSS-08-1, 7 מדפים, שלדת מתכת מתקפלת, 55×30×127 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="534">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כוננית נעליים — Ramos PTSS-08-1, 7 מדפים, שלדת מתכת מתקפלת, 55×30×127 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shoe-rack-7-shelf-ramos-lastprice/">כוננית נעליים — Ramos PTSS-08-1, 7 מדפים, שלדת מתכת מתקפלת, 55×30×127 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">Lastprice</span></p><p class="gift-model bdi">כוננית נעליים מתקפלת Ramos PTSS-08-1, 7 מדפים, שלדת צינורות מתכת ומחברי פלסטיק, רוחב 55 ס״מ, עומק 30 ס״מ, גובה 127 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="534">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p>
+      <p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">Lastprice</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-584">
@@ -513,14 +535,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9349101_130_a-1792919082522572.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9349101_130_a-1792919082522572.jpg" alt="מראה לתלייה — גולף אנד קו רוסו, מסגרת עץ, 32×53 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="584">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מראה לתלייה — גולף אנד קו רוסו, מסגרת עץ, 32×53 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/wall-mirror-golf-russo-brown-32x53/">מראה לתלייה — גולף אנד קו רוסו, מסגרת עץ, 32×53 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p><p class="gift-model bdi">רוסו — מראה לתלייה עם מסגרת בגוון חום, רוחב 32 ס״מ, אורך 53 ס״מ, עומק 1.5 ס״מ; 80% זכוכית, 20% MDF (דגם 93491013000)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-9 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="584">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p>
+      <p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-594">
@@ -528,15 +552,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/knarrevik-bedside-table-black__1255278_pe924478_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/knarrevik-bedside-table-black__1255278_pe924478_s5.jpg" alt="שידת לילה — 42×34×52 ס״מ, שחור, IKEA KNARREVIK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="594">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 42×34×52 ס״מ, שחור, IKEA KNARREVIK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bedside-table-ikea-knarrevik-black/">שידת לילה — 42×34×52 ס״מ, שחור, IKEA KNARREVIK</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-knarrevik-black/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KNARREVIK — שידת לילה שחורה, 42×34×52 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="594">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-knarrevik-black/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-595">
@@ -544,14 +569,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg" alt="שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="595">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bedside-table-ikea-vikhammer-white/">שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-vikhammer-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIKHAMMER — שידת לילה לבנה, 40×39 ס״מ, MDF בצבע אקרילי, רגליים מפלדה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="595">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-vikhammer-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-596">
@@ -559,15 +586,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg" alt="שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="596">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bedside-table-ikea-bjorksnas-birch/">שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS</a></h3>
-      <p class="gift-price bdi"><strong>₪545</strong> <span class="usd bdi">≈ $176</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-bjorksnas-birch/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA BJÖRKSNÄS — שידת לילה מליבנה, 48×38 ס״מ, ליבנה מלא עם לכה אקרילית שקופה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="596">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪545</strong> <span class="usd bdi">≈ $176</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-bjorksnas-birch/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-597">
@@ -575,15 +603,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/gursken-chest-of-3-drawers-light-beige__0923963_pe788460_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/gursken-chest-of-3-drawers-light-beige__0923963_pe788460_s5.jpg" alt="שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="597">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/chest-of-drawers-ikea-gursken/">שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-gursken/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA GURSKEN — שידת 3 מגירות בז׳ בהיר, 69×67 ס״מ, שבבית עם צבע אקרילי</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="597">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-gursken/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-598">
@@ -591,14 +620,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lastare-chest-of-4-drawers-white__1473023_pe997665_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lastare-chest-of-4-drawers-white__1473023_pe997665_s5.jpg" alt="שידת מגירות — 4 מגירות, 80×42×100 ס״מ, לבן, IKEA LASTARE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="598">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת מגירות — 4 מגירות, 80×42×100 ס״מ, לבן, IKEA LASTARE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/chest-of-drawers-ikea-lastare/">שידת מגירות — 4 מגירות, 80×42×100 ס״מ, לבן, IKEA LASTARE</a></h3>
-      <p class="gift-price bdi"><strong>₪695</strong> <span class="usd bdi">≈ $224</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-lastare/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA LASTARE — שידת 4 מגירות לבנה, 80×42×100 ס״מ, שבבית; הידיות נמכרות בנפרד</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="598">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪695</strong> <span class="usd bdi">≈ $224</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-lastare/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-599">
@@ -606,12 +637,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg" alt="שידת מגירות — 3 מגירות, 108×50×96 ס״מ, אורן מלא בגוון לבן, IKEA HEMNES" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="599">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת מגירות — 3 מגירות, 108×50×96 ס״מ, אורן מלא בגוון לבן, IKEA HEMNES"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/chest-of-drawers-ikea-hemnes-3/">שידת מגירות — 3 מגירות, 108×50×96 ס״מ, אורן מלא בגוון לבן, IKEA HEMNES</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HEMNES — שידת 3 מגירות בגוון לבן, 108×50×96 ס״מ, אורן מלא</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="599">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
   </div>
@@ -623,6 +655,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../he/catalog/page-17/" rel="next">הבא ←</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -698,7 +736,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://hazorfim.co.il">
 <link rel="preconnect" href="https://pomeranzbooks.co.il">
@@ -150,8 +150,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -168,9 +168,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -197,23 +196,25 @@
       <input type="hidden" name="cat" value="judaica">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -221,7 +222,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>120 gifts</strong>
@@ -233,11 +233,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -245,7 +240,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-361">
@@ -253,15 +248,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/47737/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/47737/image_1024" alt="Kitzur Shulchan Aruch — Kleinman Edition, pocket size, 10-volume slipcased set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="361">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kitzur Shulchan Aruch — Kleinman Edition, pocket size, 10-volume slipcased set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/">Kitzur Shulchan Aruch — Kleinman Edition, pocket size, 10-volume slipcased set</a></h3>
-      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../../item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">Kleinman Edition Kitzur Shulchan Aruch, pocket size, soft cover, 10 volumes with slipcase (ISBN 9781422611562)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="361">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../../item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-460">
@@ -269,15 +265,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/5141/764897627_110403982.jpg" data-full="https://www.heichal.co.il/pics/5141/764897627_110403982.jpg" alt="Mishnayos — all six orders, Meor HaMishna, 3 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="460">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mishnayos — all six orders, Meor HaMishna, 3 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mishnayos-meor-hamishna-3-vols/">Mishnayos — all six orders, Meor HaMishna, 3 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-options"><a href="../../../item/mishnayos-meor-hamishna-3-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Six Orders of Mishnah, Meor HaMishna, 3 volumes, hard cover, catalog no. 11375</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="460">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-options"><a href="../../../item/mishnayos-meor-hamishna-3-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-461">
@@ -285,14 +282,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/2534/1641820895_831833778.jfif" data-full="https://www.heichal.co.il/pics/2534/1641820895_831833778.jfif" alt="Mishnayos — Kehati with Bartenura, 13 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="461">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mishnayos — Kehati with Bartenura, 13 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mishnayos-kehati-bartenura-13-vols/">Mishnayos — Kehati with Bartenura, 13 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../../item/mishnayos-kehati-bartenura-13-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Mishnah Kehati with the Bartenura commentary, 13 volumes, hard cover, standard print format, catalog no. 109</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="461">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../../item/mishnayos-kehati-bartenura-13-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-462">
@@ -300,15 +299,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/4576/2119065823_1020670640.jpg" data-full="https://www.heichal.co.il/pics/4576/2119065823_1020670640.jpg" alt="Mishnayos — new Vilna, Mesorat HaShas, 13 volumes, 26 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="462">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mishnayos — new Vilna, Mesorat HaShas, 13 volumes, 26 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mishnayos-vilna-mesorat-hashas-13-vols-26cm/">Mishnayos — new Vilna, Mesorat HaShas, 13 volumes, 26 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../item/mishnayos-vilna-mesorat-hashas-13-vols-26cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">New Vilna Mishnayos with Mesorat HaShas, 13 volumes, Peninim format 26 cm, hard cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="462">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../item/mishnayos-vilna-mesorat-hashas-13-vols-26cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-463">
@@ -316,15 +316,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/3471/1297977492_405605041.jpg" data-full="https://www.heichal.co.il/pics/3471/1297977492_405605041.jpg" alt="Shas — Talmudo Rakha, 20 volumes, 17 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="463">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — Talmudo Rakha, 20 volumes, 17 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shas-talmudo-rakha-20-vols-17cm/">Shas — Talmudo Rakha, 20 volumes, 17 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Shas Talmudo Rakha, 20 volumes, 17 cm, hard cover, publisher listed as Shas Shinun, catalog no. 13413</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="463">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-464">
@@ -332,14 +333,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/1649/1801051762_219852099.png" data-full="https://www.heichal.co.il/pics/1649/1801051762_219852099.png" alt="Shas — Oz Vehadar, Peninim format, 26 cm, 20 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="464">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — Oz Vehadar, Peninim format, 26 cm, 20 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shas-oz-vehadar-peninim-26cm-20-vols/">Shas — Oz Vehadar, Peninim format, 26 cm, 20 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪1,350</strong> <span class="usd bdi">≈ $435</span></p><p class="gift-options"><a href="../../../item/shas-oz-vehadar-peninim-26cm-20-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Shas Peninim 26 cm, Oz Vehadar, 20 volumes, hard cover, catalog no. 120</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="464">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,350</strong> <span class="usd bdi">≈ $435</span></p><p class="gift-options"><a href="../../../item/shas-oz-vehadar-peninim-26cm-20-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-465">
@@ -347,15 +350,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/4955/979296494_991223567.jpg" data-full="https://www.heichal.co.il/pics/4955/979296494_991223567.jpg" alt="Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="465">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/">Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Shas new Vilna, 20 volumes, 31 cm, skai (synthetic leather) hard cover, Mesorat HaShas, catalog no. 13420</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="465">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-466">
@@ -363,15 +367,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/2022/795889366_887280326.png" data-full="https://www.heichal.co.il/pics/2022/795889366_887280326.png" alt="Rambam — Mishneh Torah, 8 volumes, small size" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="466">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rambam — Mishneh Torah, 8 volumes, small size"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/rambam-mishneh-torah-8-vols-small-shai-lamorah/">Rambam — Mishneh Torah, 8 volumes, small size</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../item/rambam-mishneh-torah-8-vols-small-shai-lamorah/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Shai LaMorah</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Mishneh Torah LaRambam, 8-volume set, small (pocket) format, hard cover, Shai LaMorah, catalog no. 132</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="466">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../item/rambam-mishneh-torah-8-vols-small-shai-lamorah/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Shai LaMorah</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-467">
@@ -379,15 +384,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/3949/1441662284_1264130337.png" data-full="https://www.heichal.co.il/pics/3949/1441662284_1264130337.png" alt="Rambam — Rambam LaAm, 20 volumes, vocalized with Hebrew commentary" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="467">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rambam — Rambam LaAm, 20 volumes, vocalized with Hebrew commentary"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/rambam-la-am-20-vols-mosad-harav-kook/">Rambam — Rambam LaAm, 20 volumes, vocalized with Hebrew commentary</a></h3>
-      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../item/rambam-la-am-20-vols-mosad-harav-kook/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Mosad HaRav Kook</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Rambam LaAm, 20-volume set, hard cover, fully vocalized text with a plain Hebrew commentary, Mosad HaRav Kook</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="467">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../item/rambam-la-am-20-vols-mosad-harav-kook/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Mosad HaRav Kook</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-468">
@@ -395,15 +401,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771153/121246278_1647142324.jpeg" data-full="https://www.heichal.co.il/pics/771153/121246278_1647142324.jpeg" alt="Chumash Mikraos Gedolos — Yafeh Einayim, hard cover" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="468">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chumash Mikraos Gedolos — Yafeh Einayim, hard cover"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mikraos-gedolos-chumash-yafeh-einayim-5/">Chumash Mikraos Gedolos — Yafeh Einayim, hard cover</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../item/mikraos-gedolos-chumash-yafeh-einayim-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Yafeh Nof</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Five Chumashim, Mikraos Gedolos, Yafeh Einayim, hard cover, publisher Yafeh Nof</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="468">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../item/mikraos-gedolos-chumash-yafeh-einayim-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Yafeh Nof</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-469">
@@ -411,14 +418,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/2057/357736915_150180636.png" data-full="https://www.heichal.co.il/pics/2057/357736915_150180636.png" alt="Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="469">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/">Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Chumash Mikraos Gedolos HaMaor, large, 5 volumes, 24 x 16 cm, hard cover, catalog no. 140</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="469">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-470">
@@ -426,15 +435,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/5107/1976168693_84077468.jpg" data-full="https://www.heichal.co.il/pics/5107/1976168693_84077468.jpg" alt="Chumash Mikraos Gedolos — ArtScroll, Zuckerman edition, 5 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="470">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chumash Mikraos Gedolos — ArtScroll, Zuckerman edition, 5 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mikraos-gedolos-chumash-artscroll-zuckerman-5-vols/">Chumash Mikraos Gedolos — ArtScroll, Zuckerman edition, 5 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪686</strong> <span class="usd bdi">≈ $221</span></p><p class="gift-options"><a href="../../../item/mikraos-gedolos-chumash-artscroll-zuckerman-5-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Chumash Mikraos Gedolos, ArtScroll, Zuckerman edition, 5 volumes, hard cover, fully vocalized text</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="470">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪686</strong> <span class="usd bdi">≈ $221</span></p><p class="gift-options"><a href="../../../item/mikraos-gedolos-chumash-artscroll-zuckerman-5-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-471">
@@ -442,15 +452,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/770888/490185370_2140415523.jpg" data-full="https://www.heichal.co.il/pics/770888/490185370_2140415523.jpg" alt="Ein Yaakov — new edition, Mesorat HaShas, 7 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="471">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ein Yaakov — new edition, Mesorat HaShas, 7 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/ein-yaakov-hachadash-7-vols-mesorat-hashas/">Ein Yaakov — new edition, Mesorat HaShas, 7 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪565</strong> <span class="usd bdi">≈ $182</span></p><p class="gift-options"><a href="../../../item/ein-yaakov-hachadash-7-vols-mesorat-hashas/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Ein Yaakov HaChadash, 7 volumes, hard cover, standard print format, Mesorat HaShas, catalog no. 11506</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="471">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪565</strong> <span class="usd bdi">≈ $182</span></p><p class="gift-options"><a href="../../../item/ein-yaakov-hachadash-7-vols-mesorat-hashas/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-472">
@@ -458,14 +469,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/5143/1120625083_1848379457.jpg" data-full="https://www.heichal.co.il/pics/5143/1120625083_1848379457.jpg" alt="Ein Yaakov — HaMevoar, vocalized, 10 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="472">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ein Yaakov — HaMevoar, vocalized, 10 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/ein-yaakov-hamevoar-10-vols/">Ein Yaakov — HaMevoar, vocalized, 10 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../item/ein-yaakov-hamevoar-10-vols/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Ein Yaakov HaMevoar, 10 volumes, hard cover, standard print format, fully vocalized, catalog no. 11376</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="472">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../item/ein-yaakov-hamevoar-10-vols/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-473">
@@ -473,14 +486,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771413/495812924_2109793277.jpg" data-full="https://www.heichal.co.il/pics/771413/495812924_2109793277.jpg" alt="Midrash Rabbah — vocalized with Etz Yosef, 3 volumes, 25 x 17 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="473">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Midrash Rabbah — vocalized with Etz Yosef, 3 volumes, 25 x 17 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/midrash-rabbah-vocalized-etz-yosef-3-vols/">Midrash Rabbah — vocalized with Etz Yosef, 3 volumes, 25 x 17 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪289</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Midrash Rabbah, vocalized, with the Etz Yosef commentary (with Anaf Yosef and Yad Yosef), 3 volumes, 25 x 17 cm, hard cover, catalog no. 88415</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="473">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪289</strong> <span class="usd bdi">≈ $93</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-474">
@@ -488,15 +503,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771191/985008019_918529930.jpg" data-full="https://www.heichal.co.il/pics/771191/985008019_918529930.jpg" alt="Tanach — Koren Israel edition, leather binding, 25 x 18 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="474">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tanach — Koren Israel edition, leather binding, 25 x 18 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/tanach-koren-israel-edition-leather-25x18/">Tanach — Koren Israel edition, leather binding, 25 x 18 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪420</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../item/tanach-koren-israel-edition-leather-25x18/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Tanach Koren, Israel edition, leather binding, 25 x 18 cm, catalog no. 880256</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="474">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪420</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../item/tanach-koren-israel-edition-leather-25x18/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-475">
@@ -504,14 +520,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/772152/590192047_1020723473.jpg" data-full="https://www.heichal.co.il/pics/772152/590192047_1020723473.jpg" alt="Tanach — Koren, Hebrew-English bilingual, 24 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="475">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tanach — Koren, Hebrew-English bilingual, 24 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/tanach-koren-bilingual-hebrew-english-24cm/">Tanach — Koren, Hebrew-English bilingual, 24 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../../item/tanach-koren-bilingual-hebrew-english-24cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Tanach, bilingual Hebrew-English, Koren, height 24 cm, catalog no. 89020</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="475">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../../item/tanach-koren-bilingual-hebrew-english-24cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-476">
@@ -519,15 +537,16 @@
     <img class="gift-img-img" src="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/90531-0120.jpg?sw=800&amp;sh=800" data-full="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/90531-0120.jpg?sw=800&amp;sh=800" alt="Besamim holder — sterling silver 925, 9 cm, &#39;Baguette&#39; ornamented" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-havdalah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="476">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Besamim holder — sterling silver 925, 9 cm, &#39;Baguette&#39; ornamented"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/besamim-holder-glass-pomegranates-6cm/">Besamim holder — sterling silver 925, 9 cm, &#39;Baguette&#39; ornamented</a></h3>
-      <p class="gift-price bdi"><strong>₪1,422</strong> <span class="usd bdi">≈ $459</span></p><p class="gift-options"><a href="../../../item/besamim-holder-glass-pomegranates-6cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Hazorfim</span></p><p class="gift-model bdi">Sterling silver 925, 9 cm high, 5 x 5 cm base (Hazorfim Legacy collection)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="476">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,422</strong> <span class="usd bdi">≈ $459</span></p><p class="gift-options"><a href="../../../item/besamim-holder-glass-pomegranates-6cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-477">
@@ -535,15 +554,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771670/2126326111_46912427.jpg" data-full="https://www.heichal.co.il/pics/771670/2126326111_46912427.jpg" alt="Besamim holder — crystal with plaque, 8 x 6 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-havdalah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="477">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Besamim holder — crystal with plaque, 8 x 6 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/besamim-holder-crystal-plaque-8x6cm/">Besamim holder — crystal with plaque, 8 x 6 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/besamim-holder-crystal-plaque-8x6cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Crystal besamim container with a decorative plaque, 8 x 6 cm, catalog no. 88675</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="477">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/besamim-holder-crystal-plaque-8x6cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-478">
@@ -551,15 +571,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771303/1728089109_483657682.jpg" data-full="https://www.heichal.co.il/pics/771303/1728089109_483657682.jpg" alt="Challah board &amp; knife — natural mango wood with epoxy, 41 x 27 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-challah"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="478">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Challah board &amp; knife — natural mango wood with epoxy, 41 x 27 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/challah-board-mango-wood-epoxy-knife-41x27/">Challah board &amp; knife — natural mango wood with epoxy, 41 x 27 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪440</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../item/challah-board-mango-wood-epoxy-knife-41x27/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Challah tray, natural mango wood with epoxy, with knife, 41 x 27 cm, catalog no. 47890</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="478">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪440</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../item/challah-board-mango-wood-epoxy-knife-41x27/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-479">
@@ -567,14 +588,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/4327/1113076163_57011177.jpg" data-full="https://www.heichal.co.il/pics/4327/1113076163_57011177.jpg" alt="Bentcher stand — wood / silver-plated, Veachalta Vesavata Uverachta&#39;" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="479">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bentcher stand — wood / silver-plated, Veachalta Vesavata Uverachta&#39;"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bentcher-stand-wood-silver-plated-vechalta/">Bentcher stand — wood / silver-plated, Veachalta Vesavata Uverachta&#39;</a></h3>
-      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Stand for bentchers, wood / silver-plated, with the verse Veachalta vesavata uverachta&#39;</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="479">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-480">
@@ -582,15 +605,16 @@
     <img class="gift-img-img" src="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/77911-RC10.jpg?sw=800&amp;sh=800" data-full="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/77911-RC10.jpg?sw=800&amp;sh=800" alt="Candle tray — silver-plated, decorated oval, 24 x 16.3 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="480">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Candle tray — silver-plated, decorated oval, 24 x 16.3 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/candle-tray-acrylic-glass-holders-25cm/">Candle tray — silver-plated, decorated oval, 24 x 16.3 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪209</strong> <span class="usd bdi">≈ $67</span></p><p class="gift-options"><a href="../../../item/candle-tray-acrylic-glass-holders-25cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Hazorfim</span></p><p class="gift-model bdi">Oval silver-plated tray with a decorated rim, 24 cm long, 16.3 cm wide</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="480">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪209</strong> <span class="usd bdi">≈ $67</span></p><p class="gift-options"><a href="../../../item/candle-tray-acrylic-glass-holders-25cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-481">
@@ -598,14 +622,16 @@
     <img class="gift-img-img" src="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/50032-RC03.jpg?sw=800&amp;sh=800" data-full="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/50032-RC03.jpg?sw=800&amp;sh=800" alt="Candle tray — silver-plated, plain wavy edge, 38 x 26 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="481">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Candle tray — silver-plated, plain wavy edge, 38 x 26 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/candle-tray-acrylic-crystal-holders-25cm/">Candle tray — silver-plated, plain wavy edge, 38 x 26 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪599</strong> <span class="usd bdi">≈ $193</span></p><p class="gift-options"><a href="../../../item/candle-tray-acrylic-crystal-holders-25cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Hazorfim</span></p><p class="gift-model bdi">Plain silver-plated tray (Bolero), 38 cm long, 26 cm wide</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="481">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪599</strong> <span class="usd bdi">≈ $193</span></p><p class="gift-options"><a href="../../../item/candle-tray-acrylic-crystal-holders-25cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-482">
@@ -613,11 +639,13 @@
     <img class="gift-img-img" src="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/88100-0000.jpg?sw=800&amp;sh=800" data-full="https://hazorfim.co.il/dw/image/v2/BFZQ_PRD/on/demandware.static/-/Sites-hazorfim-master-catalog/default/images/hi-res/88100-0000.jpg?sw=800&amp;sh=800" alt="Shabbos candlesticks — pair, 15 cm, silver-plated, Linea" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="482">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos candlesticks — pair, 15 cm, silver-plated, Linea"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/candlesticks-linea-silver-plated-15cm-hazorfim/">Shabbos candlesticks — pair, 15 cm, silver-plated, Linea</a></h3>
-      <p class="gift-price bdi"><strong>₪657</strong> <span class="usd bdi">≈ $212</span></p><p class="gift-sub"><span class="item-brand">Hazorfim</span></p><p class="gift-model bdi">Linea pair, 15 cm high, silver-plated, square stepped base</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="482">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪657</strong> <span class="usd bdi">≈ $212</span></p>
+      <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
   </article>
     
   </div>
@@ -629,6 +657,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../catalog/judaica/page-5/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -704,7 +738,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

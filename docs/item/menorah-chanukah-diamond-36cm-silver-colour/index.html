@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://cdn.shopify.com">
 
@@ -181,8 +181,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -222,12 +222,10 @@
         <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">&#39;Diamond&#39; menorah, 36 cm, silver colour</p><p class="gift-tags"><span class="badge badge-plain">Price checked 15 November 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="162">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.heichal.co.il/products/%D7%97%D7%A0%D7%95%D7%9B%D7%99%D7%99%D7%94_%D7%9E%D7%94%D7%95%D7%93%D7%A8%D7%AA_%D7%99%D7%94%D7%9C%D7%95%D7%9D_%D7%A6%D7%91%D7%A2_%D7%9B%D7%A1%D7%A3_36_%D7%A1%D7%9E/772443" target="_blank" rel="nofollow sponsored noopener">View at Heichal Menachem<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -259,12 +257,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="549">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="549">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -280,12 +276,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪255</strong> <span class="usd bdi">≈ $82</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="51">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="51">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -301,12 +295,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="162">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="162">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -340,7 +332,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Judaica</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-298">
@@ -348,13 +340,14 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771643/955093617_240307721.png" data-full="https://www.heichal.co.il/pics/771643/955093617_240307721.png" alt="Chumash set — Oz Vehadar, Mikra Meforash with Rashi, 5 volumes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="298">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chumash set — Oz Vehadar, Mikra Meforash with Rashi, 5 volumes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/chumash-oz-vehadar-mikra-meforash-5-vols-heichal/">Chumash set — Oz Vehadar, Mikra Meforash with Rashi, 5 volumes</a></h3>
-      <p class="gift-price bdi"><strong>₪500</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../item/chumash-oz-vehadar-mikra-meforash-5-vols-heichal/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Oz Vehadar Mikra Meforash — Chumash with Rashi, 5 volumes, Hebrew, hardcover, standard format</p><p class="gift-tags"><span class="badge badge-plain">Price checked 30 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="298">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪500</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../item/chumash-oz-vehadar-mikra-meforash-5-vols-heichal/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-342">
@@ -362,13 +355,14 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771926/1841168766_863122144.jpg" data-full="https://www.heichal.co.il/pics/771926/1841168766_863122144.jpg" alt="Seder set — 4 pieces: cover, afikoman cover, reclining cushion and towel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-seder"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="342">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Seder set — 4 pieces: cover, afikoman cover, reclining cushion and towel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/seder-set-4-pieces-cover-afikoman-cushion-towel-771926/">Seder set — 4 pieces: cover, afikoman cover, reclining cushion and towel</a></h3>
-      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../item/seder-set-4-pieces-cover-afikoman-cushion-towel-771926/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Seder set, 4 pieces: Passover cover, afikoman cover, reclining cushion and towel (SKU 88809)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="342">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../item/seder-set-4-pieces-cover-afikoman-cushion-towel-771926/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-475">
@@ -376,12 +370,14 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/772152/590192047_1020723473.jpg" data-full="https://www.heichal.co.il/pics/772152/590192047_1020723473.jpg" alt="Tanach — Koren, Hebrew-English bilingual, 24 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="475">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tanach — Koren, Hebrew-English bilingual, 24 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tanach-koren-bilingual-hebrew-english-24cm/">Tanach — Koren, Hebrew-English bilingual, 24 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../item/tanach-koren-bilingual-hebrew-english-24cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Tanach, bilingual Hebrew-English, Koren, height 24 cm, catalog no. 89020</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="475">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../item/tanach-koren-bilingual-hebrew-english-24cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-469">
@@ -389,11 +385,13 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/2057/357736915_150180636.png" data-full="https://www.heichal.co.il/pics/2057/357736915_150180636.png" alt="Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="469">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/">Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">Chumash Mikraos Gedolos HaMaor, large, 5 volumes, 24 x 16 cm, hard cover, catalog no. 140</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="469">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     </div>
   </section>
@@ -404,12 +402,10 @@
       <p class="item-bar-name" dir="auto">Chanukah menorah — 36 cm, silver colour (Diamond)</p>
       <p class="item-bar-price bdi">₪499</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="162">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -468,7 +464,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

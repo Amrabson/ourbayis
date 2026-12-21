@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.ace.co.il">
 <link rel="preconnect" href="https://www.lastprice.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../../he/gifts/kitchen/">מטבח</a><a href="../../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../../he/send/">שליחת מתנה</a>
-      <a href="../../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../../he/send/">שליחת מתנה</a>
+      <a href="../../../../he/compare/">השוואה</a>
       <a href="../../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="home">
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -222,7 +223,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>118 מתנות</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-519">
@@ -254,14 +249,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9908196.png" data-full="https://www.ace.co.il/media/catalog/product/9/9/9908196.png" alt="סט יעה ומברשת — וילדה, יעה עם פס גומי ומברשת משני סוגי סיבים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="519">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט יעה ומברשת — וילדה, יעה עם פס גומי ומברשת משני סוגי סיבים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/dustpan-brush-set-vileda-ace/">סט יעה ומברשת — וילדה, יעה עם פס גומי ומברשת משני סוגי סיבים</a></h3>
-      <p class="gift-price bdi"><strong>₪84</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">סט יעה ומברשת וילדה, יעה מסיבי עם פס גומי ומברשת עם סיבים שחורים עדינים וסיבים אדומים לפינות; מק״ט 9908196</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="519">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪84</strong> <span class="usd bdi">≈ $27</span></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-520">
@@ -269,14 +266,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/3/9351644-1.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/3/9351644-1.jpg" alt="מטאטא סיליקון — ראש 33 ס״מ עם מקל 140 ס״מ, כחול" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="520">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מטאטא סיליקון — ראש 33 ס״מ עם מקל 140 ס״מ, כחול"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/silicone-broom-140cm-ace/">מטאטא סיליקון — ראש 33 ס״מ עם מקל 140 ס״מ, כחול</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">מטאטא סיליקון עם להב ניגוב, ראש ברוחב 33 ס״מ, מקל 140 ס״מ, כחול; מק״ט 9351644</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="520">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-521">
@@ -284,15 +283,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9903893.jpeg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9903893.jpeg" alt="פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="521">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/pedal-bin-21l-hobby-life-ace/">פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE</a></h3>
-      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-21l-hobby-life-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Hobby Life</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">פח דוושה מפלסטיק HOBBY LIFE, 21 ליטר; בצבעים לבן, אפור וקרם (הצבע לפי המלאי בסניף); מק״ט 9903893</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="521">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-21l-hobby-life-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Hobby Life</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-522">
@@ -300,14 +300,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" alt="פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="522">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/pedal-bin-50l-nickel-ace/">פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל</a></h3>
-      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">פח דוושה 50 ליטר, צבע ניקל, 45×45×54 ס״מ (קיימים צבעים נוספים); מק״ט 9905240</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="522">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-523">
@@ -315,15 +317,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9904193.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9904193.jpg" alt="פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="523">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/pedal-bin-30l-ariane-silver-ace/">פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE</a></h3>
-      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">פח דוושה ARIANE, 30 ליטר, כסוף, גובה 61 ס״מ, אורך 34 ס״מ, רוחב 33.7 ס״מ, סגירה שקטה, פח פנימי נשלף (שקית מומלצת 50 ליטר); מק״ט 9904193</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="523">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-533">
@@ -331,14 +334,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/XL-a(1).JPG" data-full="https://www.lastprice.co.il/uploadimages/XL-a(1).JPG" alt="הדום לישיבה ואחסון — Homax סיטי XL, דמוי עור, 73×35×38 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="533">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: הדום לישיבה ואחסון — Homax סיטי XL, דמוי עור, 73×35×38 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/storage-ottoman-homax-city-xl-lastprice/">הדום לישיבה ואחסון — Homax סיטי XL, דמוי עור, 73×35×38 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪115</strong> <span class="usd bdi">≈ $37</span></p><p class="gift-sub"><span class="item-brand">Homax</span> · <span class="bdi">Lastprice</span></p><p class="gift-model bdi">הדום לישיבה ואחסון Homax סיטי XL, דפנות MDF בריפוד PU דמוי עור, מכסה מרופד; אורך כ-73 ס״מ, רוחב כ-35 ס״מ, גובה כ-38 ס״מ (מכסה כ-76×38 ס״מ); צבעים בעמוד: לבן, תכלת, ורוד, חום; בבורר מופיע אפור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="533">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪115</strong> <span class="usd bdi">≈ $37</span></p>
+      <p class="gift-sub"><span class="item-brand">Homax</span> · <span class="bdi">Lastprice</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-534">
@@ -346,14 +351,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/09b6449.jpg" data-full="https://www.lastprice.co.il/uploadimages/09b6449.jpg" alt="כוננית נעליים — Ramos PTSS-08-1, 7 מדפים, שלדת מתכת מתקפלת, 55×30×127 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="534">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כוננית נעליים — Ramos PTSS-08-1, 7 מדפים, שלדת מתכת מתקפלת, 55×30×127 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/shoe-rack-7-shelf-ramos-lastprice/">כוננית נעליים — Ramos PTSS-08-1, 7 מדפים, שלדת מתכת מתקפלת, 55×30×127 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">Lastprice</span></p><p class="gift-model bdi">כוננית נעליים מתקפלת Ramos PTSS-08-1, 7 מדפים, שלדת צינורות מתכת ומחברי פלסטיק, רוחב 55 ס״מ, עומק 30 ס״מ, גובה 127 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="534">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p>
+      <p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">Lastprice</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-584">
@@ -361,14 +368,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9349101_130_a-1792919082522572.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9349101_130_a-1792919082522572.jpg" alt="מראה לתלייה — גולף אנד קו רוסו, מסגרת עץ, 32×53 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="584">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מראה לתלייה — גולף אנד קו רוסו, מסגרת עץ, 32×53 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/wall-mirror-golf-russo-brown-32x53/">מראה לתלייה — גולף אנד קו רוסו, מסגרת עץ, 32×53 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p><p class="gift-model bdi">רוסו — מראה לתלייה עם מסגרת בגוון חום, רוחב 32 ס״מ, אורך 53 ס״מ, עומק 1.5 ס״מ; 80% זכוכית, 20% MDF (דגם 93491013000)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-9 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="584">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p>
+      <p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-594">
@@ -376,15 +385,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/knarrevik-bedside-table-black__1255278_pe924478_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/knarrevik-bedside-table-black__1255278_pe924478_s5.jpg" alt="שידת לילה — 42×34×52 ס״מ, שחור, IKEA KNARREVIK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="594">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 42×34×52 ס״מ, שחור, IKEA KNARREVIK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bedside-table-ikea-knarrevik-black/">שידת לילה — 42×34×52 ס״מ, שחור, IKEA KNARREVIK</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../../he/item/bedside-table-ikea-knarrevik-black/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KNARREVIK — שידת לילה שחורה, 42×34×52 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="594">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../../he/item/bedside-table-ikea-knarrevik-black/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-595">
@@ -392,14 +402,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg" alt="שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="595">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bedside-table-ikea-vikhammer-white/">שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../../he/item/bedside-table-ikea-vikhammer-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIKHAMMER — שידת לילה לבנה, 40×39 ס״מ, MDF בצבע אקרילי, רגליים מפלדה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="595">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../../he/item/bedside-table-ikea-vikhammer-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-596">
@@ -407,15 +419,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg" alt="שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="596">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bedside-table-ikea-bjorksnas-birch/">שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS</a></h3>
-      <p class="gift-price bdi"><strong>₪545</strong> <span class="usd bdi">≈ $176</span></p><p class="gift-options"><a href="../../../../he/item/bedside-table-ikea-bjorksnas-birch/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA BJÖRKSNÄS — שידת לילה מליבנה, 48×38 ס״מ, ליבנה מלא עם לכה אקרילית שקופה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="596">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪545</strong> <span class="usd bdi">≈ $176</span></p><p class="gift-options"><a href="../../../../he/item/bedside-table-ikea-bjorksnas-birch/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-597">
@@ -423,15 +436,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/gursken-chest-of-3-drawers-light-beige__0923963_pe788460_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/gursken-chest-of-3-drawers-light-beige__0923963_pe788460_s5.jpg" alt="שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="597">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/chest-of-drawers-ikea-gursken/">שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../../he/item/chest-of-drawers-ikea-gursken/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA GURSKEN — שידת 3 מגירות בז׳ בהיר, 69×67 ס״מ, שבבית עם צבע אקרילי</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="597">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../../he/item/chest-of-drawers-ikea-gursken/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-598">
@@ -439,14 +453,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lastare-chest-of-4-drawers-white__1473023_pe997665_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lastare-chest-of-4-drawers-white__1473023_pe997665_s5.jpg" alt="שידת מגירות — 4 מגירות, 80×42×100 ס״מ, לבן, IKEA LASTARE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="598">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת מגירות — 4 מגירות, 80×42×100 ס״מ, לבן, IKEA LASTARE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/chest-of-drawers-ikea-lastare/">שידת מגירות — 4 מגירות, 80×42×100 ס״מ, לבן, IKEA LASTARE</a></h3>
-      <p class="gift-price bdi"><strong>₪695</strong> <span class="usd bdi">≈ $224</span></p><p class="gift-options"><a href="../../../../he/item/chest-of-drawers-ikea-lastare/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA LASTARE — שידת 4 מגירות לבנה, 80×42×100 ס״מ, שבבית; הידיות נמכרות בנפרד</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="598">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪695</strong> <span class="usd bdi">≈ $224</span></p><p class="gift-options"><a href="../../../../he/item/chest-of-drawers-ikea-lastare/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-599">
@@ -454,15 +470,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg" alt="שידת מגירות — 3 מגירות, 108×50×96 ס״מ, אורן מלא בגוון לבן, IKEA HEMNES" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="599">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת מגירות — 3 מגירות, 108×50×96 ס״מ, אורן מלא בגוון לבן, IKEA HEMNES"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/chest-of-drawers-ikea-hemnes-3/">שידת מגירות — 3 מגירות, 108×50×96 ס״מ, אורן מלא בגוון לבן, IKEA HEMNES</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../../../he/item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HEMNES — שידת 3 מגירות בגוון לבן, 108×50×96 ס״מ, אורן מלא</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="599">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../../../he/item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-605">
@@ -470,15 +487,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0641087_pe700250_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0641087_pe700250_s5.jpg" alt="מדף לקיר — 110×26 ס״מ, לבן, IKEA LACK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="605">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מדף לקיר — 110×26 ס״מ, לבן, IKEA LACK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/wall-shelf-ikea-lack-110/">מדף לקיר — 110×26 ס״מ, לבן, IKEA LACK</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../../he/item/wall-shelf-ikea-lack-110/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA LACK — מדף לקיר לבן, 110×26 ס״מ, שבבית עם מסילת תלייה נסתרת</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="605">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../../he/item/wall-shelf-ikea-lack-110/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-606">
@@ -486,14 +504,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0246558_pe385543_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0246558_pe385543_s5.jpg" alt="מדף לקיר — 190×26 ס״מ, לבן, IKEA LACK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="606">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מדף לקיר — 190×26 ס״מ, לבן, IKEA LACK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/wall-shelf-ikea-lack-190/">מדף לקיר — 190×26 ס״מ, לבן, IKEA LACK</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/wall-shelf-ikea-lack-190/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA LACK — מדף לקיר לבן, 190×26 ס״מ, שבבית עם מסילת תלייה נסתרת</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="606">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/wall-shelf-ikea-lack-190/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-607">
@@ -501,15 +521,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/klavrestroem-wall-shelf-oak__1365401_pe956327_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/klavrestroem-wall-shelf-oak__1365401_pe956327_s5.jpg" alt="מדף לקיר — 60×20 ס״מ, אלון מלא, IKEA KLAVRESTRÖM" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="607">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מדף לקיר — 60×20 ס״מ, אלון מלא, IKEA KLAVRESTRÖM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/wall-shelf-ikea-klavrestrom-oak/">מדף לקיר — 60×20 ס״מ, אלון מלא, IKEA KLAVRESTRÖM</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../../he/item/wall-shelf-ikea-klavrestrom-oak/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KLAVRESTRÖM — מדף לקיר מאלון מלא, 60×20 ס״מ, לכה אקרילית שקופה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="607">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../../he/item/wall-shelf-ikea-klavrestrom-oak/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-611">
@@ -517,15 +538,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/pelarbjoerk-vase-white__1394018_pe966380_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/pelarbjoerk-vase-white__1394018_pe966380_s5.jpg" alt="אגרטל — 14 ס״מ, חרס מזוגג לבן, IKEA PELARBJÖRK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="611">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: אגרטל — 14 ס״מ, חרס מזוגג לבן, IKEA PELARBJÖRK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/vase-ikea-pelarbjork-white-14/">אגרטל — 14 ס״מ, חרס מזוגג לבן, IKEA PELARBJÖRK</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../../he/item/vase-ikea-pelarbjork-white-14/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA PELARBJÖRK — אגרטל לבן, 14 ס״מ, חרס מזוגג עם דוגמה מחורצת</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="611">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../../he/item/vase-ikea-pelarbjork-white-14/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-612">
@@ -533,14 +555,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/cylinder-vase-set-of-3-clear-glass__0638963_pe699297_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/cylinder-vase-set-of-3-clear-glass__0638963_pe699297_s5.jpg" alt="סט אגרטלים — 3 אגרטלי זכוכית שקופה הנערמים זה בתוך זה, IKEA CYLINDER" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="612">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט אגרטלים — 3 אגרטלי זכוכית שקופה הנערמים זה בתוך זה, IKEA CYLINDER"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/vase-ikea-cylinder-set-3/">סט אגרטלים — 3 אגרטלי זכוכית שקופה הנערמים זה בתוך זה, IKEA CYLINDER</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../../he/item/vase-ikea-cylinder-set-3/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA CYLINDER — סט 3 אגרטלים מזכוכית שקופה בשלושה גדלים הנערמים זה בתוך זה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="612">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../../he/item/vase-ikea-cylinder-set-3/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-613">
@@ -548,15 +572,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/blodbjoerk-vase-beige__1527445_pe1014164_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/blodbjoerk-vase-beige__1527445_pe1014164_s5.jpg" alt="אגרטל — 25 ס״מ, חרס מזוגג בז׳, IKEA BLODBJÖRK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="613">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: אגרטל — 25 ס״מ, חרס מזוגג בז׳, IKEA BLODBJÖRK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/vase-ikea-blodbjork-beige-25/">אגרטל — 25 ס״מ, חרס מזוגג בז׳, IKEA BLODBJÖRK</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../../he/item/vase-ikea-blodbjork-beige-25/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA BLODBJÖRK — אגרטל בז׳, 25 ס״מ, חרס מזוגג בגימור מט רך</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="613">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../../he/item/vase-ikea-blodbjork-beige-25/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-620">
@@ -564,15 +589,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hoevolm-rack-with-6-knobs-oak__1011319_pe828455_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hoevolm-rack-with-6-knobs-oak__1011319_pe828455_s5.jpg" alt="מתלה לקיר — 6 ידיות, אלון מלא, IKEA HÖVOLM" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="620">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתלה לקיר — 6 ידיות, אלון מלא, IKEA HÖVOLM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/hook-rack-ikea-hovolm-oak/">מתלה לקיר — 6 ידיות, אלון מלא, IKEA HÖVOLM</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../../he/item/hook-rack-ikea-hovolm-oak/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HÖVOLM — מתלה עם 6 ידיות, אלון מלא עם לכה שקופה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="620">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../../he/item/hook-rack-ikea-hovolm-oak/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-621">
@@ -580,11 +606,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ikea-ps-2026-rack-with-5-hooks-solid-birch__1458425_pe993043_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ikea-ps-2026-rack-with-5-hooks-solid-birch__1458425_pe993043_s5.jpg" alt="מתלה לקיר — 5 ווים נשלפים עם מדף, ליבנה מלא, IKEA PS 2026" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="621">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתלה לקיר — 5 ווים נשלפים עם מדף, ליבנה מלא, IKEA PS 2026"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/hook-rack-ikea-ps-2026-birch/">מתלה לקיר — 5 ווים נשלפים עם מדף, ליבנה מלא, IKEA PS 2026</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../../he/item/hook-rack-ikea-ps-2026-birch/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA PS 2026 — מתלה 5 ווים, מדף מליבנה מלא עם לכה שקופה, ווים נשלפים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="621">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../../he/item/hook-rack-ikea-ps-2026-birch/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
   </div>
@@ -596,6 +624,12 @@
     
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -671,7 +705,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../../demo.js"></script></body>
 </html>

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.vardinon.co.il">
 <link rel="preconnect" href="https://www.homestyle.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../he/send/">שליחת מתנה</a>
-      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../he/send/">שליחת מתנה</a>
+      <a href="../../../he/compare/">השוואה</a>
       <a href="../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="bedding">
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -222,7 +223,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>64 מתנות</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-36">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/273832.jpg" data-full="https://ksp.co.il/shop/items/512/273832.jpg" alt="כריות (2) — בינוניות (סיבים חלולים)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="36">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כריות (2) — בינוניות (סיבים חלולים)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sleeping-pillows-2/">כריות (2) — בינוניות (סיבים חלולים)</a></h3>
-      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../he/item/sleeping-pillows-2/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad — כרית סיבים חלולים 50×70, תמיכה בינונית (₪24 ליחידה; המחיר הוא לשתיים)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-25 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="36">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../he/item/sleeping-pillows-2/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-37">
@@ -270,15 +266,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/481093.jpg" data-full="https://ksp.co.il/shop/items/512/481093.jpg" alt="שמיכת קיץ זוגית" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="37">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת קיץ זוגית"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/summer-duvet/">שמיכת קיץ זוגית</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../he/item/summer-duvet/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad — שמיכת קיץ פיקה, 100% כותנה, 200×220, לבן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-25 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="37">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../he/item/summer-duvet/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-38">
@@ -286,15 +283,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/442465.jpg" data-full="https://ksp.co.il/shop/items/512/442465.jpg" alt="סטי מצעים (2)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="38">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי מצעים (2)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-sets-x2/">סטי מצעים (2)</a></h3>
-      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-x2/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad Ekko Cotton — סט מצעים זוגי 100% כותנה, 160×200 (₪109 לסט; המחיר הוא לשניים)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-19 באוקטובר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="38">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-x2/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-39">
@@ -302,15 +300,16 @@
     <img class="gift-img-img" src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg?width=600" data-full="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="סט מגבות — 4 חלקים, Homestyle ברצלונה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="39">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מגבות — 4 חלקים, Homestyle ברצלונה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/towel-set/">סט מגבות — 4 חלקים, Homestyle ברצלונה</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../he/item/towel-set/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p><p class="gift-model bdi">Homestyle ברצלונה — מארז 4 מגבות: 2 מגבות פנים 50×80 ס״מ + 2 מגבות גוף 68×125 ס״מ, 100% כותנה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-26 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="39">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../he/item/towel-set/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-40">
@@ -318,15 +317,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/273748.jpg" data-full="https://ksp.co.il/shop/items/512/273748.jpg" alt="מגני מזרן" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="40">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגני מזרן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mattress-protectors/">מגני מזרן</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../he/item/mattress-protectors/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad — מגן מזרן סטנדרטי, זוגי 160×200</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-19 באוקטובר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="40">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../he/item/mattress-protectors/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-41">
@@ -334,14 +334,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/431905.jpg" data-full="https://ksp.co.il/shop/items/512/431905.jpg" alt="שמיכות חורף" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="41">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכות חורף"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/winter-blankets/">שמיכות חורף</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Vardinon Brooks — שמיכת חורף אקרילית, זוגית 200×220</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-26 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="41">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-42">
@@ -349,14 +351,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/maevinn-laundry-basket-jute-cotton__1429002_pe981729_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/maevinn-laundry-basket-jute-cotton__1429002_pe981729_s5.jpg" alt="סל כביסה — IKEA MÄVINN, יוטה/כותנה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="42">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סל כביסה — IKEA MÄVINN, יוטה/כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/laundry-hamper-drying-rack/">סל כביסה — IKEA MÄVINN, יוטה/כותנה</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA MÄVINN — סל כביסה מיוטה/כותנה (90% יוטה, 10% כותנה), קוטר 40 ס״מ, גובה 50 ס״מ, עומס מרבי 15 ק״ג</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-29 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="42">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-44">
@@ -364,15 +368,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/451589.jpg" data-full="https://ksp.co.il/shop/items/512/451589.jpg" alt="משטח מונע החלקה לאמבטיה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="44">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: משטח מונע החלקה לאמבטיה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bath-mat-non-slip/">משטח מונע החלקה לאמבטיה</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../he/item/bath-mat-non-slip/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Nino</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Nino — שטיחון אמבטיה מונע החלקה 40×70 ס״מ, גלים בצבע קרם</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-26 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="44">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../he/item/bath-mat-non-slip/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Nino</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-45">
@@ -380,14 +385,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/425383.jpg" data-full="https://ksp.co.il/shop/items/512/425383.jpg" alt="מדף למקלחת" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="45">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מדף למקלחת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shower-shelf/">מדף למקלחת</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="item-brand">Aquila</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Aquila — מדף מקלחת דו-קומתי, לתלייה בשתי דרכים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-19 באוקטובר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="45">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="item-brand">Aquila</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-109">
@@ -395,15 +402,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/423654.jpg" data-full="https://ksp.co.il/shop/items/512/423654.jpg" alt="סט מצעים סאטן — פרימיום" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="109">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מצעים סאטן — פרימיום"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-set-premium-sateen/">סט מצעים סאטן — פרימיום</a></h3>
-      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-premium-sateen/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Homestyle Infinity — סט סאטן 100% כותנה, 180×200</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-25 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="109">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-premium-sateen/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-110">
@@ -411,15 +419,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3187260-1772024982151903.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3187260-1772024982151903.jpg" alt="סט מגבות — 4 חלקים, Vardinon Cecile (550 גרם למ״ר)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="110">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מגבות — 4 חלקים, Vardinon Cecile (550 גרם למ״ר)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/towel-set-luxury-8-piece/">סט מגבות — 4 חלקים, Vardinon Cecile (550 גרם למ״ר)</a></h3>
-      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../../he/item/towel-set-luxury-8-piece/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">Vardinon</span></p><p class="gift-model bdi">Vardinon Cecile — מארז 4 מגבות ג׳קארד, אפור בהיר: 2 מגבות גוף 70×130 ס״מ + 2 מגבות פנים 50×90 ס״מ, 100% כותנה סרוקה (Zero Twist), 550 גרם למ״ר</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-26 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="110">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../../he/item/towel-set-luxury-8-piece/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-111">
@@ -427,14 +436,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/495344.jpg" data-full="https://ksp.co.il/shop/items/512/495344.jpg" alt="שמיכת פוך חורפית" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="111">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת פוך חורפית"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/winter-weight-duvet/">שמיכת פוך חורפית</a></h3>
-      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/winter-weight-duvet/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Vardinon Benjamin — שמיכת חורף, זוגית 200×220</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-26 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="111">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/winter-weight-duvet/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-112">
@@ -442,15 +453,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/369590.jpg" data-full="https://ksp.co.il/shop/items/512/369590.jpg" alt="כריות (2) — מוצקות (ויסקו)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="112">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כריות (2) — מוצקות (ויסקו)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/memory-foam-pillows-2/">כריות (2) — מוצקות (ויסקו)</a></h3>
-      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../../he/item/memory-foam-pillows-2/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Dr. Gav</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Dr.Gav דגם COOL TOUCH — כרית שינה אורתופדית מויסקו אלסטי עם שכבת ג׳ל מקרר, 60×40 ס״מ — ₪379 ליחידה, 2 כריות</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-28 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="112">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../../he/item/memory-foam-pillows-2/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Dr. Gav</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-113">
@@ -458,14 +470,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0327540100-1.jpg?v=1787830288&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0327540100-1.jpg?v=1787830288" alt="חלוק בית — פרוותי לבן, Bianca, פוקס הום" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="113">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חלוק בית — פרוותי לבן, Bianca, פוקס הום"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bathrobe-set-his-hers/">חלוק בית — פרוותי לבן, Bianca, פוקס הום</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-sub"><span class="item-brand">Fox Home</span></p><p class="gift-model bdi">חלוק בית פרוותי בגוון לבן Bianca, מידות S-M ו־L-XL</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-13 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="113">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p>
+      <p class="gift-sub"><span class="item-brand">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-114">
@@ -473,14 +487,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/494500.jpg" data-full="https://ksp.co.il/shop/items/512/494500.jpg" alt="סט מצעים לאורחים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="114">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מצעים לאורחים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/guest-linen-set/">סט מצעים לאורחים</a></h3>
-      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Homestyle Pastel — סט מיקרופייבר 3 חלקים, יחיד 90×200</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="114">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p>
+      <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-115">
@@ -488,14 +504,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/a237138a07ed0dd2cc8a6fa440635ea6/3/1/3190697-178704829095385.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/a237138a07ed0dd2cc8a6fa440635ea6/3/1/3190697-178704829095385.jpg" alt="כיסוי מיטה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="115">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי מיטה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/quilted-bedspread/">כיסוי מיטה</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">ורדינון FIELD — כיסוי מיטה מרופד, 220×240 ס״מ, בד בגימור קטיפה מט, תפרי קווילטינג בדוגמת עלים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-22 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="115">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-143">
@@ -503,14 +521,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3174994-1787228097143941.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3174994-1787228097143941.jpg" alt="כרית — רכה (דמוית פוך)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="143">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כרית — רכה (דמוית פוך)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pillow-soft-down-like/">כרית — רכה (דמוית פוך)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../../he/item/pillow-soft-down-like/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Frost — כרית שינה קלאסית 50×70 ס״מ, מילוי הולופייבר דמוי פוך, כיסוי כותנה 100% — רכה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-15 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="143">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../../he/item/pillow-soft-down-like/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-144">
@@ -518,15 +538,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/0/3072146-1787229006271357.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/0/3072146-1787229006271357.jpg" alt="כרית — רכה (פלומה ונוצות טבעיות)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="144">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כרית — רכה (פלומה ונוצות טבעיות)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pillow-soft-natural-down/">כרית — רכה (פלומה ונוצות טבעיות)</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../he/item/pillow-soft-natural-down/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Royal Pillow — 50×70 ס״מ, מילוי 60% נוצות אווז ו-40% פלומת אווז (1,050 ג׳), גובה 20 ס״מ, כיסוי כותנה 100% — תפוחה ורכה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-15 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="144">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../he/item/pillow-soft-natural-down/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-145">
@@ -534,14 +555,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3129710-1787228414383640.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3129710-1787228414383640.jpg" alt="כרית — בינונית-מוצקה (פתיתי ויסקו)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="145">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כרית — בינונית-מוצקה (פתיתי ויסקו)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pillow-medium-firm-memory-foam-flakes/">כרית — בינונית-מוצקה (פתיתי ויסקו)</a></h3>
-      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../../he/item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Mellow — כרית שינה 50×70 ס״מ, פתיתי ויסקו (Memory Foam), 1,300 ג׳ מילוי, גובה כ-14 ס״מ, כיסוי מיקרופייבר בתפירה עבה, כביסה עד 40°</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-15 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="145">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../../he/item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-161">
@@ -549,14 +572,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/9/9/9902_101-1780490163114059.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/9/9/9902_101-1780490163114059.jpg" alt="מגן מזרן קווילט — כותנה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="161">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגן מזרן קווילט — כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mattress-protector-quilted-vardinon/">מגן מזרן קווילט — כותנה</a></h3>
-      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../../he/item/mattress-protector-quilted-vardinon/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon — מגן מזרן קווילט מכותנה — יש לבחור בדף מידה 160×200</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="161">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../../he/item/mattress-protector-quilted-vardinon/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-164">
@@ -564,14 +589,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" alt="סט מצעים — 160×200, כותנה פרקל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="164">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מצעים — 160×200, כותנה פרקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-set-160x200-cotton-percale/">סט מצעים — 160×200, כותנה פרקל</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-percale/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon May — סט מצעים זוגי 160×200, כותנה סרוקה 100% באריגת פרקל, 200 חוטים לאינץ׳; כולל סדין, 2 ציפיות 50×70 וציפה לשמיכה 200×220</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-16 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="164">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-percale/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-165">
@@ -579,15 +606,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/5/4556_116-1787483815193038.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/5/4556_116-1787483815193038.jpg" alt="סט מצעים — 160×200, סאטן כותנה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="165">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מצעים — 160×200, סאטן כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-set-160x200-cotton-sateen/">סט מצעים — 160×200, סאטן כותנה</a></h3>
-      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-sateen/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Andre — סט מצעים זוגי 160×200, כותנה סרוקה 100% באריגת סאטן, 300 חוטים לאינץ׳; כולל סדין, 2 ציפיות 50×70 וציפה לשמיכה 200×220</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-16 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="165">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-sateen/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-166">
@@ -595,15 +623,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/6/8/6884_999-1793866965492618.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/6/8/6884_999-1793866965492618.jpg" alt="סטי מצעים — שתי מיטות יחיד 90×200, כותנה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="166">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי מצעים — שתי מיטות יחיד 90×200, כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-sets-two-singles-90x200-cotton/">סטי מצעים — שתי מיטות יחיד 90×200, כותנה</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Alice — סט מצעים ליחיד 90×200, כותנה 100%, 144 חוטים לאינץ׳; כל סט כולל סדין, ציפית 50×70 וציפה לשמיכת יחיד 150×200 (₪149.90 לסט; המחיר הוא לשניים)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-16 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="166">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-167">
@@ -611,11 +640,13 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" alt="סטי מצעים — שתי מיטות יחיד 90×200, כותנה פרקל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="167">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי מצעים — שתי מיטות יחיד 90×200, כותנה פרקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-sets-two-singles-90x200-cotton-percale/">סטי מצעים — שתי מיטות יחיד 90×200, כותנה פרקל</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon May — סט מצעים ליחיד 90×200, כותנה סרוקה 100% באריגת פרקל, 200 חוטים לאינץ׳; כל סט כולל סדין, ציפית 50×70 וציפה לשמיכת יחיד 150×200 (₪149.90 לסט; המחיר הוא לשניים)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-16 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="167">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
   </div>
@@ -627,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../he/catalog/bedding/page-2/" rel="next">הבא ←</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -702,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

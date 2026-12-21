@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://cdn.bug.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="appliances">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>116 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-191">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/HEM-2170.jpg" data-full="https://www.lastprice.co.il/uploadimages/HEM-2170.jpg" alt="Rice cooker — 1.8 L (Hemilton 2170-HEM)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="191">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rice cooker — 1.8 L (Hemilton 2170-HEM)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/rice-cooker-hemilton-2170-1-8l/">Rice cooker — 1.8 L (Hemilton 2170-HEM)</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/rice-cooker-hemilton-2170-1-8l/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Hemilton</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Hemilton 2170-HEM — electric rice cooker, 1.8 L, 700 W</p><p class="gift-tags"><span class="badge badge-plain">Price checked 17 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="191">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/rice-cooker-hemilton-2170-1-8l/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Hemilton</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-192">
@@ -270,14 +266,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/074_11.jpg" data-full="https://www.lastprice.co.il/uploadimages/074_11.jpg" alt="Rice cooker — 2.8 L (Gold Line ATL-074)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="192">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rice cooker — 2.8 L (Gold Line ATL-074)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/rice-cooker-gold-line-atl-074-2-8l/">Rice cooker — 2.8 L (Gold Line ATL-074)</a></h3>
-      <p class="gift-price bdi"><strong>₪165</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../item/rice-cooker-gold-line-atl-074-2-8l/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-074 — electric rice cooker, 2.8 L, removable non-stick bowl, 2 indicator lights</p><p class="gift-tags"><span class="badge badge-plain">Price checked 17 November 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="192">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪165</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../item/rice-cooker-gold-line-atl-074-2-8l/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-201">
@@ -285,15 +283,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/481548.jpg" data-full="https://ksp.co.il/shop/items/512/481548.jpg" alt="Air conditioner — 9,720 BTU inverter, Tadiran Sfera (Shabbos mode)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-aircon"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="201">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air conditioner — 9,720 BTU inverter, Tadiran Sfera (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/air-conditioner-tadiran-sfera-inverter-10-ng/">Air conditioner — 9,720 BTU inverter, Tadiran Sfera (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../item/air-conditioner-tadiran-sfera-inverter-10-ng/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Tadiran Sfera Inverter 10 NG — wall split, inverter, 9,720 BTU/h cooling and heating, Wi-Fi control, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 23 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="201">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../item/air-conditioner-tadiran-sfera-inverter-10-ng/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-202">
@@ -301,14 +300,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/381560.jpg" data-full="https://ksp.co.il/shop/items/512/381560.jpg" alt="Air conditioner — 12,355 BTU inverter, Electra Relax (Shabbos mode)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-aircon"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="202">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air conditioner — 12,355 BTU inverter, Electra Relax (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/air-conditioner-electra-relax-inverter-170/">Air conditioner — 12,355 BTU inverter, Electra Relax (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,090</strong> <span class="usd bdi">≈ $352</span></p><p class="gift-options"><a href="../../../item/air-conditioner-electra-relax-inverter-170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Electra</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Electra Relax Inverter 170 — wall split, inverter, 12,355 BTU, energy rating ++A, app control, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 23 November 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="202">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,090</strong> <span class="usd bdi">≈ $352</span></p><p class="gift-options"><a href="../../../item/air-conditioner-electra-relax-inverter-170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Electra</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-203">
@@ -316,15 +317,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/398855.jpg" data-full="https://ksp.co.il/shop/items/512/398855.jpg" alt="Air conditioner — 18,080 BTU inverter, Tadiran Sfera (Shabbos mode)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-aircon"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="203">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air conditioner — 18,080 BTU inverter, Tadiran Sfera (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/air-conditioner-tadiran-sfera-inverter-21-ng/">Air conditioner — 18,080 BTU inverter, Tadiran Sfera (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,190</strong> <span class="usd bdi">≈ $706</span></p><p class="gift-options"><a href="../../../item/air-conditioner-tadiran-sfera-inverter-21-ng/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Tadiran Sfera Inverter 21 NG — wall split, inverter, 18,080 BTU, Wi-Fi control, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 23 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="203">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,190</strong> <span class="usd bdi">≈ $706</span></p><p class="gift-options"><a href="../../../item/air-conditioner-tadiran-sfera-inverter-21-ng/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-225">
@@ -332,15 +334,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/421674.jpg" data-full="https://ksp.co.il/shop/items/512/421674.jpg" alt="Microwave — 20 L mechanical, Premier PM201B" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="225">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Microwave — 20 L mechanical, Premier PM201B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/microwave-premier-pm201b-20l/">Microwave — 20 L mechanical, Premier PM201B</a></h3>
-      <p class="gift-price bdi"><strong>₪188</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../../item/microwave-premier-pm201b-20l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Premier PM201B — 20 L, 700 W, mechanical dials, black</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="225">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪188</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../../item/microwave-premier-pm201b-20l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-226">
@@ -348,15 +351,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/382927.jpg" data-full="https://ksp.co.il/shop/items/512/382927.jpg" alt="Microwave — 28 L digital with grill and baking, Samsung MC28A5135CK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="226">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Microwave — 28 L digital with grill and baking, Samsung MC28A5135CK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/microwave-samsung-mc28a5135ck-28l/">Microwave — 28 L digital with grill and baking, Samsung MC28A5135CK</a></h3>
-      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../item/microwave-samsung-mc28a5135ck-28l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Samsung MC28A5135CK — 28 L, 2900 W, digital, grill + baking, black</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="226">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../item/microwave-samsung-mc28a5135ck-28l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-227">
@@ -364,14 +368,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/67680.jpg" data-full="https://ksp.co.il/shop/items/512/67680.jpg" alt="Toaster oven — 55 L, Gold Line ATL-6655" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="227">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Toaster oven — 55 L, Gold Line ATL-6655"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/toaster-oven-gold-line-atl-6655-55l/">Toaster oven — 55 L, Gold Line ATL-6655</a></h3>
-      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../item/toaster-oven-gold-line-atl-6655-55l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Gold Line ATL-6655 — toaster oven, 55 L</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="227">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../item/toaster-oven-gold-line-atl-6655-55l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-228">
@@ -379,15 +385,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/317059.jpg" data-full="https://ksp.co.il/shop/items/512/317059.jpg" alt="Toaster oven — 60 L turbo, Selmor SE-60" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="228">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Toaster oven — 60 L turbo, Selmor SE-60"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/toaster-oven-selmor-se-60-60l-turbo/">Toaster oven — 60 L turbo, Selmor SE-60</a></h3>
-      <p class="gift-price bdi"><strong>₪619</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../../item/toaster-oven-selmor-se-60-60l-turbo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Selmor</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Selmor SE-60 — turbo toaster oven, 60 L, 2100 W, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="228">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪619</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../../item/toaster-oven-selmor-se-60-60l-turbo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Selmor</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-229">
@@ -395,14 +402,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/CHS-1055-B.jpg" data-full="https://www.lastprice.co.il/uploadimages/CHS-1055-B.jpg" alt="Slow cooker — 6.5 L ceramic pot, Chromex CHS-1055-B" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="229">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Slow cooker — 6.5 L ceramic pot, Chromex CHS-1055-B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/slow-cooker-chromex-chs-1055-b/">Slow cooker — 6.5 L ceramic pot, Chromex CHS-1055-B</a></h3>
-      <p class="gift-price bdi"><strong>₪197</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../item/slow-cooker-chromex-chs-1055-b/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Chromex</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Chromex CHS-1055-B — 6.5 L, 320 W, removable ceramic pot, tempered-glass lid, 3 settings</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="229">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪197</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../item/slow-cooker-chromex-chs-1055-b/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Chromex</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-230">
@@ -410,15 +419,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/359283.jpg" data-full="https://ksp.co.il/shop/items/512/359283.jpg" alt="Food processor — 3.5 L, Gold Line ATL-685" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="230">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food processor — 3.5 L, Gold Line ATL-685"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/food-processor-gold-line-atl-685-35l/">Food processor — 3.5 L, Gold Line ATL-685</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../item/food-processor-gold-line-atl-685-35l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Gold Line ATL-685 — food processor, 3.5 L, 800 W, black</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="230">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../item/food-processor-gold-line-atl-685-35l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-231">
@@ -426,15 +436,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/79508.jpg" data-full="https://ksp.co.il/shop/items/512/79508.jpg" alt="Food processor — 3.6 L, Magimix 5200JXL Premium" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="231">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food processor — 3.6 L, Magimix 5200JXL Premium"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/food-processor-magimix-5200jxl-premium/">Food processor — 3.6 L, Magimix 5200JXL Premium</a></h3>
-      <p class="gift-price bdi"><strong>₪1,459</strong> <span class="usd bdi">≈ $471</span></p><p class="gift-options"><a href="../../../item/food-processor-magimix-5200jxl-premium/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Magimix 5200JXL Premium — food processor, 3.6 L, 1100 W, black</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="231">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,459</strong> <span class="usd bdi">≈ $471</span></p><p class="gift-options"><a href="../../../item/food-processor-magimix-5200jxl-premium/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-249">
@@ -442,15 +453,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/291_2(3).jpg" data-full="https://www.lastprice.co.il/uploadimages/291_2(3).jpg" alt="Blender — 1.5 L glass jar, Gold Line ATL-369" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="249">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Blender — 1.5 L glass jar, Gold Line ATL-369"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/blender-gold-line-atl-369-15l/">Blender — 1.5 L glass jar, Gold Line ATL-369</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../item/blender-gold-line-atl-369-15l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-369 — countertop blender, 1.5 L glass jar, 350 W</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="249">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../item/blender-gold-line-atl-369-15l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-250">
@@ -458,15 +470,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/342452(55).jpg" data-full="https://www.lastprice.co.il/uploadimages/342452(55).jpg" alt="Blender — 1.5 L, 1200 W, Bosch VitaPower Serie 4 MMB6176B" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="250">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Blender — 1.5 L, 1200 W, Bosch VitaPower Serie 4 MMB6176B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/blender-bosch-vitapower-mmb6176b/">Blender — 1.5 L, 1200 W, Bosch VitaPower Serie 4 MMB6176B</a></h3>
-      <p class="gift-price bdi"><strong>₪459</strong> <span class="usd bdi">≈ $148</span></p><p class="gift-options"><a href="../../../item/blender-bosch-vitapower-mmb6176b/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Bosch VitaPower Serie 4 MMB6176B — countertop blender, 1.5 L borosilicate glass jar, 1200 W</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="250">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪459</strong> <span class="usd bdi">≈ $148</span></p><p class="gift-options"><a href="../../../item/blender-bosch-vitapower-mmb6176b/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-251">
@@ -474,15 +487,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/7291044121933_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/7291044121933_1.jpg" alt="Immersion blender — 1000 W with measuring cup, Hyundai HABT-2108" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-measure"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="251">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Immersion blender — 1000 W with measuring cup, Hyundai HABT-2108"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/immersion-blender-hyundai-habt-2108/">Immersion blender — 1000 W with measuring cup, Hyundai HABT-2108</a></h3>
-      <p class="gift-price bdi"><strong>₪112</strong> <span class="usd bdi">≈ $36</span></p><p class="gift-options"><a href="../../../item/immersion-blender-hyundai-habt-2108/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Hyundai HABT-2108 — stick blender, 1000 W, stainless blade, turbo button, measuring cup + 700 ml container</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="251">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪112</strong> <span class="usd bdi">≈ $36</span></p><p class="gift-options"><a href="../../../item/immersion-blender-hyundai-habt-2108/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-252">
@@ -490,15 +504,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/12(327).jpg" data-full="https://www.lastprice.co.il/uploadimages/12(327).jpg" alt="Immersion blender — 1000 W with accessories, Bosch MSM4B623" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="252">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Immersion blender — 1000 W with accessories, Bosch MSM4B623"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/immersion-blender-bosch-msm4b623/">Immersion blender — 1000 W with accessories, Bosch MSM4B623</a></h3>
-      <p class="gift-price bdi"><strong>₪455</strong> <span class="usd bdi">≈ $147</span></p><p class="gift-options"><a href="../../../item/immersion-blender-bosch-msm4b623/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Bosch MSM4B623 — stick blender, 1000 W, ProPuree attachment, whisk, mixing container, 500 ml mini chopper</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="252">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪455</strong> <span class="usd bdi">≈ $147</span></p><p class="gift-options"><a href="../../../item/immersion-blender-bosch-msm4b623/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-253">
@@ -506,15 +521,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/206_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/206_1.jpg" alt="Hand mixer — 300 W with dough hooks, Gold Line ATL-206" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-mixer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="253">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand mixer — 300 W with dough hooks, Gold Line ATL-206"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/hand-mixer-gold-line-atl-206/">Hand mixer — 300 W with dough hooks, Gold Line ATL-206</a></h3>
-      <p class="gift-price bdi"><strong>₪65</strong> <span class="usd bdi">≈ $21</span></p><p class="gift-options"><a href="../../../item/hand-mixer-gold-line-atl-206/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-206 — hand mixer, 300 W, 5 speeds + turbo, 2 beaters + 2 dough hooks</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="253">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪65</strong> <span class="usd bdi">≈ $21</span></p><p class="gift-options"><a href="../../../item/hand-mixer-gold-line-atl-206/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-254">
@@ -522,15 +538,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/MFQ40302-1.jpg" data-full="https://www.lastprice.co.il/uploadimages/MFQ40302-1.jpg" alt="Hand mixer — 500 W, Bosch MFQ40302" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-mixer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="254">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand mixer — 500 W, Bosch MFQ40302"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/hand-mixer-bosch-mfq40302/">Hand mixer — 500 W, Bosch MFQ40302</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../item/hand-mixer-bosch-mfq40302/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Bosch MFQ40302 — hand mixer, 500 W, 5 speeds + turbo, 2 stainless whisks + 2 dough hooks, turquoise/silver</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="254">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../item/hand-mixer-bosch-mfq40302/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-257">
@@ -538,14 +555,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/5345(6).jpg" data-full="https://www.lastprice.co.il/uploadimages/5345(6).jpg" alt="Small freezer — 162 L, 6 drawers, Premier PF162W" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fridge"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="257">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Small freezer — 162 L, 6 drawers, Premier PF162W"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/small-freezer-premier-pf162w-162l/">Small freezer — 162 L, 6 drawers, Premier PF162W</a></h3>
-      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../../item/small-freezer-premier-pf162w-162l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Premier PF162W — upright freezer, 162 L, 6 drawers, semi-automatic defrost, energy rating F</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="257">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../../item/small-freezer-premier-pf162w-162l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-258">
@@ -553,15 +572,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/1(5500).jpg" data-full="https://www.lastprice.co.il/uploadimages/1(5500).jpg" alt="Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fridge"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="258">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/small-freezer-beko-rfne298l31wn-260l/">Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN</a></h3>
-      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../../item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Beko</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Beko RFNE298L31WN — upright freezer, 260 L, 7 drawers, No-Frost, energy rating E, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="258">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../../item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Beko</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-259">
@@ -569,15 +589,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/e229b768-e4ec-48ce-ad47-fd91b264a1b5.png" data-full="https://cdn.bug.co.il/images/site/products/e229b768-e4ec-48ce-ad47-fd91b264a1b5.png" alt="Slow cooker — 6.5 L ceramic pot, Morphy Richards Rose Gold 461016" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="259">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Slow cooker — 6.5 L ceramic pot, Morphy Richards Rose Gold 461016"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/slow-cooker-morphy-richards-rose-gold-461016/">Slow cooker — 6.5 L ceramic pot, Morphy Richards Rose Gold 461016</a></h3>
-      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../item/slow-cooker-morphy-richards-rose-gold-461016/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Morphy Richards Rose Gold 461016 — 6.5 L, removable non-stick ceramic pot, 3 heat settings, rose gold</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="259">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../item/slow-cooker-morphy-richards-rose-gold-461016/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-282">
@@ -585,14 +606,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/7290016674804.jpg" data-full="https://www.lastprice.co.il/uploadimages/7290016674804.jpg" alt="Shabbos urn — 40 cups (8 L), Universe NR508" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="282">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos urn — 40 cups (8 L), Universe NR508"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shabbos-urn-universe-nr508-8l/">Shabbos urn — 40 cups (8 L), Universe NR508</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../item/shabbos-urn-universe-nr508-8l/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Universe NR508 — electric thermos urn, 8 L / 40 cups, 800 W boil, 60 W keep-warm, silver</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="282">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../item/shabbos-urn-universe-nr508-8l/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-283">
@@ -600,15 +623,16 @@
     <img class="gift-img-img" src="https://www.soferavi.co.il/wp-content/uploads/NR-708-1.jpg" data-full="https://www.soferavi.co.il/wp-content/uploads/NR-708-1.jpg" alt="Shabbos urn — 65 cups (13 L), Universe NR-713" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="283">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos urn — 65 cups (13 L), Universe NR-713"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shabbos-urn-universe-nr713-13l/">Shabbos urn — 65 cups (13 L), Universe NR-713</a></h3>
-      <p class="gift-price bdi"><strong>₪599</strong> <span class="usd bdi">≈ $193</span></p><p class="gift-options"><a href="../../../item/shabbos-urn-universe-nr713-13l/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p><p class="gift-model bdi">Universe NR-713 — 13 L / 65 cup urn, 304 stainless inner, 1800 W boil, 80 W keep-warm, 57 cm high</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="283">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪599</strong> <span class="usd bdi">≈ $193</span></p><p class="gift-options"><a href="../../../item/shabbos-urn-universe-nr713-13l/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-284">
@@ -616,11 +640,13 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/3051920_220220221227271.jpg" data-full="https://www.lastprice.co.il/uploadimages/3051920_220220221227271.jpg" alt="Shabbos kettle — 1.8 L, Universe NRI5020" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kettle"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="284">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos kettle — 1.8 L, Universe NRI5020"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shabbos-kettle-universe-nri5020/">Shabbos kettle — 1.8 L, Universe NRI5020</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../item/shabbos-kettle-universe-nri5020/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Universe NRI5020 — smart Shabbos kettle, 1.8 L, 2200 W, gold</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="284">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../item/shabbos-kettle-universe-nri5020/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
   </div>
@@ -632,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../catalog/appliances/page-4/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -707,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

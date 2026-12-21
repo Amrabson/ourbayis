@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.ace.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="kitchen">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>106 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-1">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/441998.jpg" data-full="https://ksp.co.il/shop/items/512/441998.jpg" alt="Pots &amp; pans starter set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="1">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pots &amp; pans starter set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pots-pans-starter-set/">Pots &amp; pans starter set</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/pots-pans-starter-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal Flexi — 7-piece cookware set</p><p class="gift-tags"><span class="badge badge-plain">Price checked 22 November 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="1">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/pots-pans-starter-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-2">
@@ -270,15 +266,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/408114.jpg" data-full="https://ksp.co.il/shop/items/512/408114.jpg" alt="Knife set with block — 5 knives in a stand, Fresco" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="2">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife set with block — 5 knives in a stand, Fresco"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/knife-set-with-block/">Knife set with block — 5 knives in a stand, Fresco</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/knife-set-with-block/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Fresco</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Fresco — 5 knives in a stand</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="2">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/knife-set-with-block/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Fresco</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-4">
@@ -286,14 +283,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/101001.jpg" data-full="https://ksp.co.il/shop/items/512/101001.jpg" alt="Cutting board — fleishig (red)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-board"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="4">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutting board — fleishig (red)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cutting-board-fleishig-red/">Cutting board — fleishig (red)</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-sub"><span class="item-brand">Berox</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Berox professional cutting board 30×40 cm — red</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="4">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p>
+      <p class="gift-sub"><span class="item-brand">Berox</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-5">
@@ -301,14 +300,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/103039.jpg" data-full="https://ksp.co.il/shop/items/512/103039.jpg" alt="Cutting board — milchig (blue)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-board"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="5">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutting board — milchig (blue)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cutting-board-milchig-blue/">Cutting board — milchig (blue)</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="item-brand">Su Chef</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Su Chef cutting board 30×40×2 cm — blue</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="5">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="item-brand">Su Chef</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-6">
@@ -316,14 +317,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/399180.jpg" data-full="https://ksp.co.il/shop/items/512/399180.jpg" alt="Mixing bowls set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="6">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mixing bowls set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mixing-bowls-set/">Mixing bowls set</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Soltam — set of 4 mixing bowls with handles (0.8–2.6 L)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="6">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-7">
@@ -331,14 +334,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/461835.jpg" data-full="https://ksp.co.il/shop/items/512/461835.jpg" alt="Baking pans &amp; cookie sheets" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bakeware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="7">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baking pans &amp; cookie sheets"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/baking-pans-cookie-sheets/">Baking pans &amp; cookie sheets</a></h3>
-      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Soltam set of 3 enamel baking &amp; roasting pans in different sizes</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="7">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-8">
@@ -346,14 +351,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/442441.jpg" data-full="https://ksp.co.il/shop/items/512/442441.jpg" alt="Colander &amp; strainers" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="8">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Colander &amp; strainers"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/colander-strainers/">Colander &amp; strainers</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arcosteel Basic stainless-steel colander, 33.5 cm, with a raised base</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="8">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-9">
@@ -361,14 +368,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/461847.jpg" data-full="https://ksp.co.il/shop/items/512/461847.jpg" alt="Measuring cups &amp; spoons" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-measure"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="9">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Measuring cups &amp; spoons"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/measuring-cups-spoons/">Measuring cups &amp; spoons</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Soltam Bake-it Up 9-piece measuring set — measuring jug, measuring spoons and a funnel</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="9">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-10">
@@ -376,14 +385,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/150305.jpg" data-full="https://ksp.co.il/shop/items/512/150305.jpg" alt="Food storage container set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="10">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food storage container set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/food-storage-container-set/">Food storage container set</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-sub"><span class="item-brand">Lock &amp; Lock</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Lock &amp; Lock — set of 12 storage containers</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="10">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
+      <p class="gift-sub"><span class="item-brand">Lock &amp; Lock</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-11">
@@ -391,14 +402,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/roedspaetta-tea-towel-white__1446800_pe988920_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/roedspaetta-tea-towel-white__1446800_pe988920_s5.jpg" alt="Kitchen towels — 10-pack, IKEA RÖDSPÄTTA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="11">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kitchen towels — 10-pack, IKEA RÖDSPÄTTA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kitchen-towels-oven-mitts/">Kitchen towels — 10-pack, IKEA RÖDSPÄTTA</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA RÖDSPÄTTA kitchen towels — pack of 10, white, 45×60 cm, 100% cotton flat weave</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="11">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-12">
@@ -406,14 +419,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/9/9/9907938.jpg" data-full="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/9/9/9907938.jpg" alt="Spice jars — set of 6 with lids, Food Appeal CASSIA (200 ml)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="12">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Spice jars — set of 6 with lids, Food Appeal CASSIA (200 ml)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/spice-rack-with-spices/">Spice jars — set of 6 with lids, Food Appeal CASSIA (200 ml)</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Food Appeal CASSIA — set of 6 spice jars with combined lids, 200 ml each</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="12">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-67">
@@ -421,15 +436,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/483605.jpg" data-full="https://ksp.co.il/shop/items/512/483605.jpg" alt="Pots &amp; pans — premium 10-piece set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="67">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pots &amp; pans — premium 10-piece set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pots-pans-premium-10-piece-set/">Pots &amp; pans — premium 10-piece set</a></h3>
-      <p class="gift-price bdi"><strong>₪649</strong> <span class="usd bdi">≈ $209</span></p><p class="gift-options"><a href="../../item/pots-pans-premium-10-piece-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Ninja NeverStick Ceramic Pro — 10-piece pots &amp; pans, ceramic coated</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="67">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪649</strong> <span class="usd bdi">≈ $209</span></p><p class="gift-options"><a href="../../item/pots-pans-premium-10-piece-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-68">
@@ -437,14 +453,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/191895.jpg" data-full="https://ksp.co.il/shop/items/512/191895.jpg" alt="Ceramic frying pan — 26 cm, Lock &amp; Lock Stone" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="68">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ceramic frying pan — 26 cm, Lock &amp; Lock Stone"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/ceramic-frying-pan-set/">Ceramic frying pan — 26 cm, Lock &amp; Lock Stone</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/ceramic-frying-pan-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Lock &amp; Lock</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Lock &amp; Lock Stone — 26 cm frying pan, ceramic stone coating</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="68">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/ceramic-frying-pan-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Lock &amp; Lock</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-69">
@@ -452,14 +470,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/125881.jpg" data-full="https://ksp.co.il/shop/items/512/125881.jpg" alt="Chef&#39;s knife — professional" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="69">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chef&#39;s knife — professional"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/chef-s-knife-professional/">Chef&#39;s knife — professional</a></h3>
-      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../item/chef-s-knife-professional/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Victorinox</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Victorinox Swibo — 21 cm chef&#39;s knife</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="69">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../item/chef-s-knife-professional/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Victorinox</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-70">
@@ -467,14 +487,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/489377.jpg" data-full="https://ksp.co.il/shop/items/512/489377.jpg" alt="Glass baking dishes (set of 3)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bakeware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="70">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Glass baking dishes (set of 3)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/glass-baking-dishes-pyrex-set/">Glass baking dishes (set of 3)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-sub"><span class="item-brand">UNIQOOK</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">UNIQOOK — set of 3 ribbed glass baking dishes with lids</p><p class="gift-tags"><span class="badge badge-plain">Price checked 26 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="70">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p>
+      <p class="gift-sub"><span class="item-brand">UNIQOOK</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-71">
@@ -482,14 +504,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/302778.jpg" data-full="https://ksp.co.il/shop/items/512/302778.jpg" alt="Loaf &amp; kugel pans" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bakeware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="71">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Loaf &amp; kugel pans"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/loaf-kugel-pans/">Loaf &amp; kugel pans</a></h3>
-      <p class="gift-price bdi"><strong>₪67</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Soltam set of 3 deep baking &amp; roasting pans in different sizes</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="71">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪67</strong> <span class="usd bdi">≈ $22</span></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-72">
@@ -497,14 +521,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/472138.jpg" data-full="https://ksp.co.il/shop/items/512/472138.jpg" alt="Salad bowl set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="72">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Salad bowl set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/salad-bowl-set/">Salad bowl set</a></h3>
-      <p class="gift-price bdi"><strong>₪68</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal conical acrylic salad bowl, 26.5 cm, with 2 serving spoons</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="72">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪68</strong> <span class="usd bdi">≈ $22</span></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-73">
@@ -512,14 +538,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/243492.jpg" data-full="https://ksp.co.il/shop/items/512/243492.jpg" alt="Knife sharpener" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="73">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife sharpener"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/knife-sharpener/">Knife sharpener</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arcosteel — three-stage knife sharpener</p><p class="gift-tags"><span class="badge badge-plain">Price checked 19 October 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="73">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-74">
@@ -527,14 +555,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/koncis-garlic-press-stainless-steel__0713019_pe729198_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/koncis-garlic-press-stainless-steel__0713019_pe729198_s5.jpg" alt="Garlic press — IKEA KONCIS, stainless steel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="74">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Garlic press — IKEA KONCIS, stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/garlic-press-peelers-set/">Garlic press — IKEA KONCIS, stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪19</strong> <span class="usd bdi">≈ $6</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KONCIS garlic press — stainless steel</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="74">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪19</strong> <span class="usd bdi">≈ $6</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-75">
@@ -542,14 +572,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/4/4/4408066_0_1.jpeg" data-full="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/4/4/4408066_0_1.jpeg" alt="Rolling pin — Bpatent adjustable, stainless steel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-rolling"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="75">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rolling pin — Bpatent adjustable, stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/rolling-pin-pastry-tools/">Rolling pin — Bpatent adjustable, stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Bpatent adjustable rolling pin — stainless steel body, 35 cm wide, removable rings for 2, 3, 6 or 10 mm thickness</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="75">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-76">
@@ -557,15 +589,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/447249.jpg" data-full="https://ksp.co.il/shop/items/512/447249.jpg" alt="Water filter pitcher — 2.4 L, Brita Style Essential with Maxtra Pro filter" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="76">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water filter pitcher — 2.4 L, Brita Style Essential with Maxtra Pro filter"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-filter-pitcher/">Water filter pitcher — 2.4 L, Brita Style Essential with Maxtra Pro filter</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Brita Style Essential 2.4 L + Maxtra Pro filter</p><p class="gift-tags"><span class="badge badge-plain">Price checked 28 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="76">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-77">
@@ -573,14 +606,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/483525.jpg" data-full="https://ksp.co.il/shop/items/512/483525.jpg" alt="Stainless dish drying rack" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dishrack"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="77">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Stainless dish drying rack"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/stainless-dish-drying-rack/">Stainless dish drying rack</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/stainless-dish-drying-rack/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal &#39;Belle&#39; dish rack — stainless steel with plastic parts, built-in drain channel</p><p class="gift-tags"><span class="badge badge-plain">Price checked 20 October 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="77">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/stainless-dish-drying-rack/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-157">
@@ -588,14 +623,16 @@
     <img class="gift-img-img" src="https://www.hakolabait.co.il/images/itempics/165006.jpg" data-full="https://www.hakolabait.co.il/images/itempics/165006.jpg" alt="Stainless pot set — 4 pots with lids" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="157">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Stainless pot set — 4 pots with lids"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/stainless-pot-set-alon-4-piece/">Stainless pot set — 4 pots with lids</a></h3>
-      <p class="gift-price bdi"><strong>₪620</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../item/stainless-pot-set-alon-4-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Alon</span> · <span class="bdi">Hakol LaBait</span></p><p class="gift-model bdi">Alon series 4-pot stainless-steel set with lids (2.5 L / 20 cm, 4.5 L / 24 cm, 6 L / 26 cm, 7 L / 24 cm), 3-layer bonded base</p><p class="gift-tags"><span class="badge badge-plain">Price checked 15 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="157">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪620</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../item/stainless-pot-set-alon-4-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Alon</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-158">
@@ -603,11 +640,13 @@
     <img class="gift-img-img" src="https://www.hakolabait.co.il/images/itempics/7290119837243_20052025112613.jpg" data-full="https://www.hakolabait.co.il/images/itempics/7290119837243_20052025112613.jpg" alt="Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="158">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cast-iron-pot-dutch-oven-26cm/">Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white</a></h3>
-      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Hakol LaBait</span></p><p class="gift-model bdi">Food Appeal Heritage — 26 cm cast-iron bread pot, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 15 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="158">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
   </div>
@@ -619,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../catalog/kitchen/page-2/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -694,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

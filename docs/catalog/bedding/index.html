@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.vardinon.co.il">
 <link rel="preconnect" href="https://www.homestyle.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="bedding">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>64 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-36">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/273832.jpg" data-full="https://ksp.co.il/shop/items/512/273832.jpg" alt="Pillows (×2) — medium (hollowfibre)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="36">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillows (×2) — medium (hollowfibre)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sleeping-pillows-2/">Pillows (×2) — medium (hollowfibre)</a></h3>
-      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/sleeping-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad hollowfibre pillow 50×70, medium support (₪24 each; price is for two)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="36">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/sleeping-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-37">
@@ -270,15 +266,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/481093.jpg" data-full="https://ksp.co.il/shop/items/512/481093.jpg" alt="Summer duvet (double)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="37">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Summer duvet (double)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/summer-duvet/">Summer duvet (double)</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/summer-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad — 100% cotton piqué summer duvet, 200×220, white</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="37">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/summer-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-38">
@@ -286,15 +283,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/442465.jpg" data-full="https://ksp.co.il/shop/items/512/442465.jpg" alt="Sheet sets (x2)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="38">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet sets (x2)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-sets-x2/">Sheet sets (x2)</a></h3>
-      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../item/sheet-sets-x2/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad Ekko Cotton — 100% cotton double sheet set, 160×200 (₪109 each; price is for two)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 19 October 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="38">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../item/sheet-sets-x2/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-39">
@@ -302,15 +300,16 @@
     <img class="gift-img-img" src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg?width=600" data-full="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="Towel set — 4 pieces, Homestyle Barcelona" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="39">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Towel set — 4 pieces, Homestyle Barcelona"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/towel-set/">Towel set — 4 pieces, Homestyle Barcelona</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/towel-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p><p class="gift-model bdi">Homestyle Barcelona 4-towel set: 2 face 50×80 cm + 2 bath 68×125 cm, 100% cotton</p><p class="gift-tags"><span class="badge badge-plain">Price checked 26 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="39">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/towel-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-40">
@@ -318,15 +317,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/273748.jpg" data-full="https://ksp.co.il/shop/items/512/273748.jpg" alt="Mattress protectors" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="40">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress protectors"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mattress-protectors/">Mattress protectors</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/mattress-protectors/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arige Gad — standard mattress protector, double 160×200</p><p class="gift-tags"><span class="badge badge-plain">Price checked 19 October 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="40">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/mattress-protectors/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-41">
@@ -334,14 +334,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/431905.jpg" data-full="https://ksp.co.il/shop/items/512/431905.jpg" alt="Winter blankets" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="41">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Winter blankets"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/winter-blankets/">Winter blankets</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Vardinon Brooks — acrylic winter blanket, double 200×220</p><p class="gift-tags"><span class="badge badge-plain">Price checked 26 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="41">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-42">
@@ -349,14 +351,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/maevinn-laundry-basket-jute-cotton__1429002_pe981729_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/maevinn-laundry-basket-jute-cotton__1429002_pe981729_s5.jpg" alt="Laundry hamper — IKEA MÄVINN, jute/cotton" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="42">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Laundry hamper — IKEA MÄVINN, jute/cotton"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/laundry-hamper-drying-rack/">Laundry hamper — IKEA MÄVINN, jute/cotton</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA MÄVINN laundry basket — jute/cotton (90% jute, 10% cotton), 40 cm diameter, 50 cm high, max load 15 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="42">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-44">
@@ -364,15 +368,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/451589.jpg" data-full="https://ksp.co.il/shop/items/512/451589.jpg" alt="Non-slip bath mat" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="44">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Non-slip bath mat"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bath-mat-non-slip/">Non-slip bath mat</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/bath-mat-non-slip/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Nino</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Nino non-slip bath mat 40×70 cm — cream waves</p><p class="gift-tags"><span class="badge badge-plain">Price checked 26 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="44">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/bath-mat-non-slip/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Nino</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-45">
@@ -380,14 +385,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/425383.jpg" data-full="https://ksp.co.il/shop/items/512/425383.jpg" alt="Shower shelf" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="45">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shower shelf"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shower-shelf/">Shower shelf</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="item-brand">Aquila</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Aquila two-tier shower shelf, hangs two ways</p><p class="gift-tags"><span class="badge badge-plain">Price checked 19 October 2026</span><span class="badge badge-plain badge-warn">Out of stock at last check</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="45">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="item-brand">Aquila</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-109">
@@ -395,15 +402,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/423654.jpg" data-full="https://ksp.co.il/shop/items/512/423654.jpg" alt="Sheet set — premium sateen" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="109">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet set — premium sateen"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-set-premium-sateen/">Sheet set — premium sateen</a></h3>
-      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../item/sheet-set-premium-sateen/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Homestyle Infinity — 100% cotton sateen set, 180×200</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="109">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../item/sheet-set-premium-sateen/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-110">
@@ -411,15 +419,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3187260-1772024982151903.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3187260-1772024982151903.jpg" alt="Towel set — 4 pieces, Vardinon Cecile (550 g/m²)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="110">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Towel set — 4 pieces, Vardinon Cecile (550 g/m²)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/towel-set-luxury-8-piece/">Towel set — 4 pieces, Vardinon Cecile (550 g/m²)</a></h3>
-      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../item/towel-set-luxury-8-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">Vardinon</span></p><p class="gift-model bdi">Vardinon Cecile jacquard 4-towel set, light grey: 2 bath 70×130 cm + 2 face 50×90 cm, 100% combed cotton (Zero Twist), 550 g/m²</p><p class="gift-tags"><span class="badge badge-plain">Price checked 26 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="110">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../item/towel-set-luxury-8-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-111">
@@ -427,14 +436,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/495344.jpg" data-full="https://ksp.co.il/shop/items/512/495344.jpg" alt="Winter-weight duvet" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="111">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Winter-weight duvet"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/winter-weight-duvet/">Winter-weight duvet</a></h3>
-      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/winter-weight-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Vardinon Benjamin — winter duvet, double 200×220</p><p class="gift-tags"><span class="badge badge-plain">Price checked 26 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="111">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/winter-weight-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-112">
@@ -442,15 +453,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/369590.jpg" data-full="https://ksp.co.il/shop/items/512/369590.jpg" alt="Pillows (×2) — firm (memory foam)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="112">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillows (×2) — firm (memory foam)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/memory-foam-pillows-2/">Pillows (×2) — firm (memory foam)</a></h3>
-      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../item/memory-foam-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p><p class="gift-sub"><span class="item-brand">Dr. Gav</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Dr.Gav COOL TOUCH viscoelastic orthopedic pillow with a cooling-gel layer, 60×40 cm — ₪379 each, 2 pillows</p><p class="gift-tags"><span class="badge badge-plain">Price checked 28 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="112">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../item/memory-foam-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Dr. Gav</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-113">
@@ -458,14 +470,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0327540100-1.jpg?v=1787830288&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0327540100-1.jpg?v=1787830288" alt="Bathrobe — plush white, Bianca, Fox Home" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="113">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bathrobe — plush white, Bianca, Fox Home"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bathrobe-set-his-hers/">Bathrobe — plush white, Bianca, Fox Home</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-sub"><span class="item-brand">Fox Home</span></p><p class="gift-model bdi">House robe, plush white, Bianca, sizes S-M and L-XL</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="113">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p>
+      <p class="gift-sub"><span class="item-brand">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-114">
@@ -473,14 +487,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/494500.jpg" data-full="https://ksp.co.il/shop/items/512/494500.jpg" alt="Guest linen set" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="114">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Guest linen set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/guest-linen-set/">Guest linen set</a></h3>
-      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Homestyle Pastel — 3-piece microfiber set, single 90×200</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="114">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p>
+      <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-115">
@@ -488,14 +504,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/a237138a07ed0dd2cc8a6fa440635ea6/3/1/3190697-178704829095385.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/a237138a07ed0dd2cc8a6fa440635ea6/3/1/3190697-178704829095385.jpg" alt="Quilted bedspread" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="115">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Quilted bedspread"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/quilted-bedspread/">Quilted bedspread</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon FIELD — quilted bedspread, 220×240 cm, matte velvet-finish fabric, leaf quilting</p><p class="gift-tags"><span class="badge badge-plain">Price checked 22 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="115">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-143">
@@ -503,14 +521,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3174994-1787228097143941.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3174994-1787228097143941.jpg" alt="Pillow — soft (down-like)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="143">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — soft (down-like)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pillow-soft-down-like/">Pillow — soft (down-like)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../item/pillow-soft-down-like/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Frost classic sleep pillow, 50×70 cm — hollofibre fill that imitates down, 100% cotton cover with down-proof treatment, soft</p><p class="gift-tags"><span class="badge badge-plain">Price checked 15 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="143">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../item/pillow-soft-down-like/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-144">
@@ -518,15 +538,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/0/3072146-1787229006271357.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/0/3072146-1787229006271357.jpg" alt="Pillow — soft (natural down &amp; feather)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="144">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — soft (natural down &amp; feather)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pillow-soft-natural-down/">Pillow — soft (natural down &amp; feather)</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../item/pillow-soft-natural-down/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Royal Pillow, 50×70 cm — 60% goose feather / 40% goose down fill (1,050 g), 20 cm high, 100% cotton cover, soft and full</p><p class="gift-tags"><span class="badge badge-plain">Price checked 15 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="144">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../item/pillow-soft-natural-down/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-145">
@@ -534,14 +555,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3129710-1787228414383640.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3129710-1787228414383640.jpg" alt="Pillow — medium-firm (memory-foam flakes)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="145">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — medium-firm (memory-foam flakes)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pillow-medium-firm-memory-foam-flakes/">Pillow — medium-firm (memory-foam flakes)</a></h3>
-      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Mellow sleep pillow, 50×70 cm — shredded memory-foam (visco) flakes, 1,300 g fill, about 14 cm high, thick-stitched microfibre cover, washable to 40°C</p><p class="gift-tags"><span class="badge badge-plain">Price checked 15 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="145">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-161">
@@ -549,14 +572,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/9/9/9902_101-1780490163114059.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/9/9/9902_101-1780490163114059.jpg" alt="Mattress protector — quilted cotton" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="161">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress protector — quilted cotton"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mattress-protector-quilted-vardinon/">Mattress protector — quilted cotton</a></h3>
-      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../item/mattress-protector-quilted-vardinon/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon quilted mattress protector (cotton) — pick the 160×200 size on the page</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="161">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../item/mattress-protector-quilted-vardinon/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-164">
@@ -564,14 +589,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" alt="Sheet set — 160×200, cotton percale" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="164">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet set — 160×200, cotton percale"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-set-160x200-cotton-percale/">Sheet set — 160×200, cotton percale</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-percale/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon May — double sheet set 160×200, 100% combed cotton percale, 200 thread count; includes sheet, 2 pillowcases 50×70 and a duvet cover for a 200×220 duvet</p><p class="gift-tags"><span class="badge badge-plain">Price checked 16 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="164">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-percale/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-165">
@@ -579,15 +606,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/5/4556_116-1787483815193038.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/5/4556_116-1787483815193038.jpg" alt="Sheet set — 160×200, cotton sateen" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="165">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet set — 160×200, cotton sateen"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-set-160x200-cotton-sateen/">Sheet set — 160×200, cotton sateen</a></h3>
-      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-sateen/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Andre — double sheet set 160×200, 100% combed cotton sateen, 300 thread count; includes sheet, 2 pillowcases 50×70 and a duvet cover for a 200×220 duvet</p><p class="gift-tags"><span class="badge badge-plain">Price checked 16 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="165">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-sateen/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-166">
@@ -595,15 +623,16 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/6/8/6884_999-1793866965492618.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/6/8/6884_999-1793866965492618.jpg" alt="Sheet sets — two singles 90×200, cotton" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="166">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet sets — two singles 90×200, cotton"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-sets-two-singles-90x200-cotton/">Sheet sets — two singles 90×200, cotton</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon Alice — single sheet set 90×200, 100% cotton, 144 thread count; each set includes sheet, 1 pillowcase 50×70 and a duvet cover for a 150×200 duvet (₪149.90 per set; price is for two)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 16 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="166">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-167">
@@ -611,11 +640,13 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" alt="Sheet sets — two singles 90×200, cotton percale" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="167">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet sets — two singles 90×200, cotton percale"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-sets-two-singles-90x200-cotton-percale/">Sheet sets — two singles 90×200, cotton percale</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-model bdi">Vardinon May — single sheet set 90×200, 100% combed cotton percale, 200 thread count; each set includes sheet, 1 pillowcase 50×70 and a duvet cover for a 150×200 duvet (₪149.90 per set; price is for two)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 16 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="167">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
   </div>
@@ -627,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../catalog/bedding/page-2/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -702,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

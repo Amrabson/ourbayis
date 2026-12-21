@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://cookshop.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
 
@@ -149,8 +149,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../../he/gifts/kitchen/">מטבח</a><a href="../../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../../he/send/">שליחת מתנה</a>
-      <a href="../../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../../he/send/">שליחת מתנה</a>
+      <a href="../../../../he/compare/">השוואה</a>
       <a href="../../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -167,9 +167,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -196,23 +195,25 @@
       <input type="hidden" name="cat" value="kitchen">
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -220,7 +221,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>106 מתנות</strong>
@@ -232,11 +232,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -244,7 +239,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-603">
@@ -252,15 +247,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2019/06/%D7%A4%D7%95%D7%AA%D7%97%D7%9F-%D7%9C%D7%99%D7%99%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2019/06/%D7%A4%D7%95%D7%AA%D7%97%D7%9F-%D7%9C%D7%99%D7%99%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C.jpg" alt="חולץ פקקים ליין — Food Appeal כנפיים, נירוסטה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="603">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חולץ פקקים ליין — Food Appeal כנפיים, נירוסטה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/corkscrew-food-appeal-winged/">חולץ פקקים ליין — Food Appeal כנפיים, נירוסטה</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../../he/item/corkscrew-food-appeal-winged/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Food Appeal — חולץ פקקים ליין כנפיים, מנוף כפול, סגסוגת מתכת</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="603">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../../he/item/corkscrew-food-appeal-winged/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-604">
@@ -268,14 +264,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2022/03/%D7%97%D7%95%D7%9C%D7%A5-%D7%A4%D7%A7%D7%A7%D7%99-%D7%99%D7%99%D7%9F-%D7%95%D7%95%D7%A1%D7%98%D7%9E%D7%A8%D7%A7-%D7%92%D7%A8%D7%9E%D7%A0%D7%99%D7%94.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2022/03/%D7%97%D7%95%D7%9C%D7%A5-%D7%A4%D7%A7%D7%A7%D7%99-%D7%99%D7%99%D7%9F-%D7%95%D7%95%D7%A1%D7%98%D7%9E%D7%A8%D7%A7-%D7%92%D7%A8%D7%9E%D7%A0%D7%99%D7%94.jpg" alt="חולץ פקקים ליין — WEST MARK, תוצרת גרמניה, מתכת ופלסטיק" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="604">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חולץ פקקים ליין — WEST MARK, תוצרת גרמניה, מתכת ופלסטיק"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/corkscrew-west-mark-germany/">חולץ פקקים ליין — WEST MARK, תוצרת גרמניה, מתכת ופלסטיק</a></h3>
-      <p class="gift-price bdi"><strong>₪104</strong> <span class="usd bdi">≈ $34</span></p><p class="gift-options"><a href="../../../../he/item/corkscrew-west-mark-germany/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">WEST MARK — חולץ פקקים ליין, 160×39×70 מ״מ, מתכת משולבת פלסטיק, תוצרת גרמניה, 5 שנות אחריות יצרן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="604">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪104</strong> <span class="usd bdi">≈ $34</span></p><p class="gift-options"><a href="../../../../he/item/corkscrew-west-mark-germany/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-608">
@@ -283,15 +281,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/spjutlilja-spice-mill-set-of-2-black-light-beige__1507125_pe1009150_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/spjutlilja-spice-mill-set-of-2-black-light-beige__1507125_pe1009150_s5.jpg" alt="סט מטחנות תבלינים — 2 יחידות, 16 ס״מ, שחור/בז׳, IKEA SPJUTLILJA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="608">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מטחנות תבלינים — 2 יחידות, 16 ס״מ, שחור/בז׳, IKEA SPJUTLILJA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/spice-mill-ikea-spjutlilja-set-2/">סט מטחנות תבלינים — 2 יחידות, 16 ס״מ, שחור/בז׳, IKEA SPJUTLILJA</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../../he/item/spice-mill-ikea-spjutlilja-set-2/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA SPJUTLILJA — סט 2 מטחנות תבלינים שחור/בז׳ בהיר, 16 ס״מ, גוף פוליפרופילן, מנגנון טחינה קרמי</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="608">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../../he/item/spice-mill-ikea-spjutlilja-set-2/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-609">
@@ -299,14 +298,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/halvtom-spice-mill-glass-brown__1160942_pe889203_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/halvtom-spice-mill-glass-brown__1160942_pe889203_s5.jpg" alt="מטחנות תבלינים — 2 יחידות, 19 ס״מ, זכוכית/חום, IKEA HALVTOM" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="609">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מטחנות תבלינים — 2 יחידות, 19 ס״מ, זכוכית/חום, IKEA HALVTOM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/spice-mill-ikea-halvtom-glass/">מטחנות תבלינים — 2 יחידות, 19 ס״מ, זכוכית/חום, IKEA HALVTOM</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../../he/item/spice-mill-ikea-halvtom-glass/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HALVTOM — מטחנת תבלינים, גוף זכוכית חום, 19 ס״מ, מנגנון טחינה מקרמיקה ופלסטיק; המחיר המוצג ל-2 יחידות</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="609">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../../he/item/spice-mill-ikea-halvtom-glass/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-610">
@@ -314,15 +315,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/intressant-spice-mill-acacia__0711108_pe727964_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/intressant-spice-mill-acacia__0711108_pe727964_s5.jpg" alt="מטחנת תבלינים — 27 ס״מ, עץ שיטה מלא, IKEA INTRESSANT" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="610">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מטחנת תבלינים — 27 ס״מ, עץ שיטה מלא, IKEA INTRESSANT"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/spice-mill-ikea-intressant-acacia/">מטחנת תבלינים — 27 ס״מ, עץ שיטה מלא, IKEA INTRESSANT</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../../he/item/spice-mill-ikea-intressant-acacia/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA INTRESSANT — מטחנת תבלינים מעץ שיטה, 27 ס״מ, עץ שיטה מלא משומן, מנגנון טחינה קרמי</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="610">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../../he/item/spice-mill-ikea-intressant-acacia/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-614">
@@ -330,15 +332,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2020/07/257849.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2020/07/257849.jpg" alt="מספריים למטבח — Arcos 19.5 ס״מ, ידית פלסטיק, להבים מתפרקים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="614">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מספריים למטבח — Arcos 19.5 ס״מ, ידית פלסטיק, להבים מתפרקים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/kitchen-scissors-arcos-19-5/">מספריים למטבח — Arcos 19.5 ס״מ, ידית פלסטיק, להבים מתפרקים</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../../he/item/kitchen-scissors-arcos-19-5/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Arcos</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Arcos — מספריים למטבח 19.5 ס״מ, ידית פלסטיק, הלהבים מתפרקים לניקוי, 10 שנות אחריות מהיבואן הרשמי בישראל</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="614">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../../he/item/kitchen-scissors-arcos-19-5/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Arcos</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-615">
@@ -346,14 +349,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2020/12/%D7%9E%D7%A1%D7%A4%D7%A8%D7%99-%D7%A2%D7%95%D7%A3-25-%D7%A1%D7%9E-%D7%90.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2020/12/%D7%9E%D7%A1%D7%A4%D7%A8%D7%99-%D7%A2%D7%95%D7%A3-25-%D7%A1%D7%9E-%D7%90.jpg" alt="מספריים לעוף — ArcoSteel 25 ס״מ, להבים מעוקלים, מנגנון קפיץ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="615">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מספריים לעוף — ArcoSteel 25 ס״מ, להבים מעוקלים, מנגנון קפיץ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/poultry-shears-arcosteel-25/">מספריים לעוף — ArcoSteel 25 ס״מ, להבים מעוקלים, מנגנון קפיץ</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../../he/item/poultry-shears-arcosteel-25/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">ArcoSteel — מספריים לעוף 25 ס״מ, להבים מעוקלים עם מגרעת לעצמות, קפיץ פנימי, תופסן לנעילת הידיות</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="615">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../../he/item/poultry-shears-arcosteel-25/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-616">
@@ -361,15 +366,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2023/10/chicken_sizer_Soltam_cookshop.jpeg" data-full="https://cookshop.co.il/wp-content/uploads/2023/10/chicken_sizer_Soltam_cookshop.jpeg" alt="מספריים לעוף ולדגים — Soltam נירוסטה, מקצועיות" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="616">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מספריים לעוף ולדגים — Soltam נירוסטה, מקצועיות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/poultry-shears-soltam-stainless/">מספריים לעוף ולדגים — Soltam נירוסטה, מקצועיות</a></h3>
-      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../../he/item/poultry-shears-soltam-stainless/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Soltam — מספריים מקצועיות לחיתוך עוף ודגים מנירוסטה, להבים מעוקלים, מנגנון קפיץ, תופסן לנעילת הידיות</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="616">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../../he/item/poultry-shears-soltam-stainless/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-622">
@@ -377,15 +383,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/klippkaktus-storage-box-for-fridge-set-of-6-transparent__1513636_pe1010701_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/klippkaktus-storage-box-for-fridge-set-of-6-transparent__1513636_pe1010701_s5.jpg" alt="קופסאות אחסון למקרר — סט 6 עם מכסים, שקוף, IKEA KLIPPKAKTUS" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="622">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קופסאות אחסון למקרר — סט 6 עם מכסים, שקוף, IKEA KLIPPKAKTUS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/fridge-organizer-ikea-klippkaktus-set-6/">קופסאות אחסון למקרר — סט 6 עם מכסים, שקוף, IKEA KLIPPKAKTUS</a></h3>
-      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../../../he/item/fridge-organizer-ikea-klippkaktus-set-6/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KLIPPKAKTUS — סט 6 קופסאות אחסון למקרר עם מכסים, פלסטיק PET שקוף, ניתנות לערימה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="622">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../../../he/item/fridge-organizer-ikea-klippkaktus-set-6/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-623">
@@ -393,11 +400,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/snurrad-storage-turntable-transparent__1012819_pe829032_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/snurrad-storage-turntable-transparent__1012819_pe829032_s5.jpg" alt="מגש מסתובב למקרר — שקוף, IKEA SNURRAD" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cakestand"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="623">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגש מסתובב למקרר — שקוף, IKEA SNURRAD"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/fridge-organizer-ikea-snurrad-turntable/">מגש מסתובב למקרר — שקוף, IKEA SNURRAD</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/fridge-organizer-ikea-snurrad-turntable/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA SNURRAD — מגש מסתובב שקוף מפלסטיק SAN, נשלף ומסתובב</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="623">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/fridge-organizer-ikea-snurrad-turntable/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
   </div>
@@ -409,6 +418,12 @@
     
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -484,7 +499,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../../demo.js"></script></body>
 </html>

@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://ksp.co.il">
 
@@ -182,8 +182,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -223,12 +223,10 @@
         <p class="gift-sub"><span class="item-brand">Home Decor</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Home Decor &#39;Romi&#39; extendable dining set — table opens 120–160 cm, 4 upholstered chairs, oak/grey</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="124">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://ksp.co.il/web/item/491104" target="_blank" rel="nofollow sponsored noopener">View at KSP<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -260,12 +258,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪795</strong> <span class="usd bdi">≈ $256</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="235">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="235">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -281,12 +277,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪1,490</strong> <span class="usd bdi">≈ $481</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="124">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="124">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -302,12 +296,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪2,475</strong> <span class="usd bdi">≈ $798</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="236">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="236">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -341,7 +333,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Home Essentials</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-238">
@@ -349,13 +341,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/valnaes-coffee-table-oak-veneer__1474541_pe998121_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/valnaes-coffee-table-oak-veneer__1474541_pe998121_s5.jpg" alt="Coffee table — 118×72 cm, IKEA Valnäs oak veneer" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="238">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Coffee table — 118×72 cm, IKEA Valnäs oak veneer"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/coffee-table-ikea-valnas-118x72/">Coffee table — 118×72 cm, IKEA Valnäs oak veneer</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/coffee-table-ikea-valnas-118x72/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Valnäs coffee table, oak veneer — 118×72 cm, 50 cm high, solid birch/beech legs, max load 20 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="238">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/coffee-table-ikea-valnas-118x72/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-240">
@@ -363,13 +356,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hemnes-bookcase-grey-green-light-brown-stained__1590305_pe1038944_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hemnes-bookcase-grey-green-light-brown-stained__1590305_pe1038944_s5.jpg" alt="Bookcase for sefarim — solid pine, 90×37×197 cm, IKEA Hemnes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="240">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bookcase for sefarim — solid pine, 90×37×197 cm, IKEA Hemnes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bookcase-ikea-hemnes-90x197/">Bookcase for sefarim — solid pine, 90×37×197 cm, IKEA Hemnes</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-hemnes-90x197/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Hemnes bookcase, grey-green/light brown stain — 90 cm wide, 37 cm deep, 197 cm high, 5 shelves (1 fixed, 4 adjustable), solid pine, 30 kg per shelf</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="240">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-hemnes-90x197/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-599">
@@ -377,13 +371,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg" alt="Chest of drawers — 3 drawers, 108×50×96 cm, white stain solid pine, IKEA HEMNES" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="599">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chest of drawers — 3 drawers, 108×50×96 cm, white stain solid pine, IKEA HEMNES"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/chest-of-drawers-ikea-hemnes-3/">Chest of drawers — 3 drawers, 108×50×96 cm, white stain solid pine, IKEA HEMNES</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HEMNES chest of 3 drawers — white stain, 108×50×96 cm, solid pine</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="599">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-211">
@@ -391,11 +386,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/brimnes-wardrobe-with-3-doors-white__0176787_pe329567_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/brimnes-wardrobe-with-3-doors-white__0176787_pe329567_s5.jpg" alt="Wardrobe — 3 doors, 117×190 cm, IKEA BRIMNES" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="211">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wardrobe — 3 doors, 117×190 cm, IKEA BRIMNES"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/wardrobe-brimnes-3-doors-white-117x190/">Wardrobe — 3 doors, 117×190 cm, IKEA BRIMNES</a></h3>
-      <p class="gift-price bdi"><strong>₪1,100</strong> <span class="usd bdi">≈ $355</span></p><p class="gift-options"><a href="../../item/wardrobe-brimnes-3-doors-white-117x190/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA BRIMNES — 3-door wardrobe, white, 117×50×190 cm (W×D×H)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 23 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="211">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,100</strong> <span class="usd bdi">≈ $355</span></p><p class="gift-options"><a href="../../item/wardrobe-brimnes-3-doors-white-117x190/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     </div>
   </section>
@@ -406,12 +403,10 @@
       <p class="item-bar-name" dir="auto">Dining table &amp; chairs — extendable 120–160 cm + 4 chairs, Home Decor Romi</p>
       <p class="item-bar-price bdi">₪1,490</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="124">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -470,7 +465,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

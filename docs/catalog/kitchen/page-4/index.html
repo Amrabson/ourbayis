@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.foxhome.co.il">
 <link rel="preconnect" href="https://cookshop.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="kitchen">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>106 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-516">
@@ -254,14 +249,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/7/9708981.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/7/9708981.jpg" alt="Tea, coffee and sugar canisters — set of 3 porcelain jars with bamboo lids" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="516">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tea, coffee and sugar canisters — set of 3 porcelain jars with bamboo lids"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/tea-coffee-sugar-canisters-ace/">Tea, coffee and sugar canisters — set of 3 porcelain jars with bamboo lids</a></h3>
-      <p class="gift-price bdi"><strong>₪92</strong> <span class="usd bdi">≈ $30</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Set of 3 porcelain storage jars with bamboo lids, 10 cm diameter, 13 cm high; SKU 9708981</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="516">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪92</strong> <span class="usd bdi">≈ $30</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-517">
@@ -269,14 +266,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9905556.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9905556.jpg" alt="Dish-soap dispenser — 450 ml brown glass with pump" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="517">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dish-soap dispenser — 450 ml brown glass with pump"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dish-soap-dispenser-glass-ace/">Dish-soap dispenser — 450 ml brown glass with pump</a></h3>
-      <p class="gift-price bdi"><strong>₪14</strong> <span class="usd bdi">≈ $5</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Brown glass dish-soap dispenser, 450 ml; SKU 9905556</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="517">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪14</strong> <span class="usd bdi">≈ $5</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-518">
@@ -284,14 +283,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9907628.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9907628.jpg" alt="Vegetable trolley — round mesh, 4 tiers on wheels, black" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="518">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Vegetable trolley — round mesh, 4 tiers on wheels, black"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/vegetable-trolley-4-tier-ace/">Vegetable trolley — round mesh, 4 tiers on wheels, black</a></h3>
-      <p class="gift-price bdi"><strong>₪329</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Round mesh vegetable trolley, 4 open baskets plus an upper tray, black, 76 cm high, 33 cm deep; max about 30 kg per compartment; SKU 9907628</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="518">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪329</strong> <span class="usd bdi">≈ $106</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-525">
@@ -299,14 +300,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9909687.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9909687.jpg" alt="Magnetic knife holder — wall strip, 45 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="525">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Magnetic knife holder — wall strip, 45 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/magnetic-knife-holder-45cm-ace/">Magnetic knife holder — wall strip, 45 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Magnetic knife strip, 45.1×5.4×1.8 cm; SKU 9909687</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="525">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-530">
@@ -314,14 +317,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8966015_107_a-17717655031534062.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8966015_107_a-17717655031534062.jpg" alt="Oven mitts — set of 2, Golf &amp; Co Ella, cotton, grey" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="530">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Oven mitts — set of 2, Golf &amp; Co Ella, cotton, grey"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/oven-mitts-set-2-golf-ella/">Oven mitts — set of 2, Golf &amp; Co Ella, cotton, grey</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Ella set of 2 kitchen mitts, grey, 14×18 cm, 100% cotton outer and 100% polyester lining; model 89660150700</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="530">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-535">
@@ -329,14 +334,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/MASTER1.jpg" data-full="https://www.lastprice.co.il/uploadimages/MASTER1.jpg" alt="Manual vegetable chopper — Slicer Master, hand-crank with 3 stainless blades" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="535">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Manual vegetable chopper — Slicer Master, hand-crank with 3 stainless blades"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/manual-vegetable-chopper-slicer-master-lastprice/">Manual vegetable chopper — Slicer Master, hand-crank with 3 stainless blades</a></h3>
-      <p class="gift-price bdi"><strong>₪103</strong> <span class="usd bdi">≈ $33</span></p><p class="gift-sub"><span class="item-brand">Slicer</span> · <span class="bdi">Lastprice</span></p><p class="gift-model bdi">Slicer Master Slicer manual food chopper, operating handle, 3 stainless-steel stepped blades; packed size 21×21×20 cm, about 300 g</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="535">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪103</strong> <span class="usd bdi">≈ $33</span></p>
+      <p class="gift-sub"><span class="item-brand">Slicer</span> · <span class="bdi">Lastprice</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-538">
@@ -344,15 +351,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/aptitlig-chopping-board-bamboo__1377033_pe960693_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/aptitlig-chopping-board-bamboo__1377033_pe960693_s5.jpg" alt="Cutting board — IKEA APTITLIG, bamboo, 45×28 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-board"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="538">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutting board — IKEA APTITLIG, bamboo, 45×28 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/cutting-board-ikea-aptitlig-bamboo-45x28/">Cutting board — IKEA APTITLIG, bamboo, 45×28 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪29</strong> <span class="usd bdi">≈ $9</span></p><p class="gift-options"><a href="../../../item/cutting-board-ikea-aptitlig-bamboo-45x28/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">APTITLIG chopping board, oiled bamboo, 45×28 cm, 16 mm thick, hand wash only</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="538">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪29</strong> <span class="usd bdi">≈ $9</span></p><p class="gift-options"><a href="../../../item/cutting-board-ikea-aptitlig-bamboo-45x28/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-539">
@@ -360,14 +368,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/smaaeta-chopping-board-acacia__0711772_pe728445_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/smaaeta-chopping-board-acacia__0711772_pe728445_s5.jpg" alt="Cutting board — IKEA SMÅÄTA, acacia wood, 72×28 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-board"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="539">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutting board — IKEA SMÅÄTA, acacia wood, 72×28 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/cutting-board-ikea-smaeaeta-acacia-72x28/">Cutting board — IKEA SMÅÄTA, acacia wood, 72×28 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/cutting-board-ikea-smaeaeta-acacia-72x28/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">SMÅÄTA chopping board, solid acacia wood, oiled, 72×28 cm, 16 mm thick, hand wash only</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="539">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/cutting-board-ikea-smaeaeta-acacia-72x28/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-540">
@@ -375,15 +385,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/norrsjoen-chopping-board-oak__1442093_pe986660_s.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/norrsjoen-chopping-board-oak__1442093_pe986660_s.jpg" alt="Cutting board — IKEA NORRSJÖN, oak, 44×42 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-board"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="540">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutting board — IKEA NORRSJÖN, oak, 44×42 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/cutting-board-ikea-norrsjoen-oak-44x42/">Cutting board — IKEA NORRSJÖN, oak, 44×42 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/cutting-board-ikea-norrsjoen-oak-44x42/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">NORRSJÖN cutting board, solid oak, oil finish, 44×42 cm, 16 mm thick</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="540">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/cutting-board-ikea-norrsjoen-oak-44x42/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-541">
@@ -391,15 +402,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/foerslag-3-piece-knife-set__0710424_pe727544_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/foerslag-3-piece-knife-set__0710424_pe727544_s5.jpg" alt="Knife set — IKEA FÖRSLAG, 3 pieces (2 chef&#39;s knives + paring knife)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="541">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife set — IKEA FÖRSLAG, 3 pieces (2 chef&#39;s knives + paring knife)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/knife-set-ikea-foerslag-3-piece/">Knife set — IKEA FÖRSLAG, 3 pieces (2 chef&#39;s knives + paring knife)</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/knife-set-ikea-foerslag-3-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">FÖRSLAG 3-piece knife set: chefs knife 17 cm blade, chefs knife 13 cm blade, paring knife 8 cm blade; stainless-steel blades, plastic (polypropylene/TPE) handles; hand wash only</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="541">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/knife-set-ikea-foerslag-3-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-542">
@@ -407,14 +419,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vardagen-3-piece-knife-set-stainless-steel-walnut__1399102_pe968251_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vardagen-3-piece-knife-set-stainless-steel-walnut__1399102_pe968251_s5.jpg" alt="Knife set — IKEA VARDAGEN, 3 pieces, stainless steel and walnut" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="542">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife set — IKEA VARDAGEN, 3 pieces, stainless steel and walnut"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/knife-set-ikea-vardagen-3-piece-walnut/">Knife set — IKEA VARDAGEN, 3 pieces, stainless steel and walnut</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/knife-set-ikea-vardagen-3-piece-walnut/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">VARDAGEN 3-piece knife set: chef&#39;s knife 20 cm blade, santoku knife 16 cm blade, paring knife 9 cm blade; molybdenum/niobium stainless-steel blades, oiled solid walnut handles</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="542">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/knife-set-ikea-vardagen-3-piece-walnut/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-543">
@@ -422,15 +436,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ikea-365-3-piece-knife-set__0448596_pe598262_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ikea-365-3-piece-knife-set__0448596_pe598262_s5.jpg" alt="Knife set — IKEA 365+, 3 pieces (utility + two chef&#39;s knives)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="543">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife set — IKEA 365+, 3 pieces (utility + two chef&#39;s knives)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/knife-set-ikea-365-plus-3-piece/">Knife set — IKEA 365+, 3 pieces (utility + two chef&#39;s knives)</a></h3>
-      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../../item/knife-set-ikea-365-plus-3-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA 365+ 3-piece knife set: utility knife 14 cm blade, chefs knife 16 cm blade, chefs knife 20 cm blade; molybdenum/vanadium stainless steel; hand wash only</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="543">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../../item/knife-set-ikea-365-plus-3-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-585">
@@ -438,15 +453,16 @@
     <img class="gift-img-img" src="https://www.foxhome.co.il/cdn/shop/files/0328955800-1.jpg?v=1771342545&amp;width=600" data-full="https://www.foxhome.co.il/cdn/shop/files/0328955800-1.jpg?v=1771342545" alt="Utensil holder — Fox Home Oval, brushed stainless steel with plastic parts" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="585">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Utensil holder — Fox Home Oval, brushed stainless steel with plastic parts"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/utensil-holder-fox-home-oval-stainless/">Utensil holder — Fox Home Oval, brushed stainless steel with plastic parts</a></h3>
-      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../item/utensil-holder-fox-home-oval-stainless/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Oval — rectangular utensil holder, stainless steel body with ABS plastic parts, 18 cm wide, 19 cm high, grey (SKU 032895580099)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="585">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../item/utensil-holder-fox-home-oval-stainless/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-586">
@@ -454,14 +470,16 @@
     <img class="gift-img-img" src="https://www.foxhome.co.il/cdn/shop/files/0320735700-1.jpg?v=1749038616&amp;width=600" data-full="https://www.foxhome.co.il/cdn/shop/files/0320735700-1.jpg?v=1749038616" alt="Utensil holder — Fox Home Pro, bamboo" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="586">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Utensil holder — Fox Home Pro, bamboo"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/utensil-holder-fox-home-pro-bamboo/">Utensil holder — Fox Home Pro, bamboo</a></h3>
-      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../item/utensil-holder-fox-home-pro-bamboo/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Pro — utensil holder, 100% bamboo with a dark grey coating, 14 cm high (SKU 0320735700)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="586">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../item/utensil-holder-fox-home-pro-bamboo/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-587">
@@ -469,14 +487,16 @@
     <img class="gift-img-img" src="https://www.foxhome.co.il/cdn/shop/files/0336659401-1.jpg?v=1788074670&amp;width=600" data-full="https://www.foxhome.co.il/cdn/shop/files/0336659401-1.jpg?v=1788074670" alt="Box grater — Fox Home Boxi, with storage box and lid, cream" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="587">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Box grater — Fox Home Boxi, with storage box and lid, cream"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/grater-box-fox-home-boxi-cream/">Box grater — Fox Home Boxi, with storage box and lid, cream</a></h3>
-      <p class="gift-price bdi"><strong>₪40</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Boxi — rectangular grater with two interchangeable grating surfaces and a lidded box, 50% stainless steel and 50% plastic, 18×10×7 cm, cream (SKU 0336659401)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="587">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪40</strong> <span class="usd bdi">≈ $13</span></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-588">
@@ -484,14 +504,16 @@
     <img class="gift-img-img" src="https://www.foxhome.co.il/cdn/shop/files/0304589956-1.jpg?v=1739824749&amp;width=600" data-full="https://www.foxhome.co.il/cdn/shop/files/0304589956-1.jpg?v=1739824749" alt="Can opener — Fox Home Splendid, matt stainless steel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="588">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Can opener — Fox Home Splendid, matt stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/can-opener-fox-home-splendid/">Can opener — Fox Home Splendid, matt stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Splendid — manual can opener, 100% metal, silver matt finish (SKU 0304589956)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="588">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-589">
@@ -499,14 +521,16 @@
     <img class="gift-img-img" src="https://www.foxhome.co.il/cdn/shop/files/0304599956-1.jpg?v=1770015554&amp;width=600" data-full="https://www.foxhome.co.il/cdn/shop/files/0304599956-1.jpg?v=1770015554" alt="Hand whisk — Fox Home Splendid, stainless steel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="589">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand whisk — Fox Home Splendid, stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/hand-whisk-fox-home-splendid/">Hand whisk — Fox Home Splendid, stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Splendid — hand whisk, 100% stainless steel with a matt-finish handle (SKU 0304599956)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="589">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-590">
@@ -514,14 +538,16 @@
     <img class="gift-img-img" src="https://www.foxhome.co.il/cdn/shop/files/0336665800-1.jpg?v=1782991931&amp;width=600" data-full="https://www.foxhome.co.il/cdn/shop/files/0336665800-1.jpg?v=1782991931" alt="Silicone cooking utensils — Fox Home, set of 4 in grey" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="590">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Silicone cooking utensils — Fox Home, set of 4 in grey"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/silicone-utensil-set-4-fox-home-grey/">Silicone cooking utensils — Fox Home, set of 4 in grey</a></h3>
-      <p class="gift-price bdi"><strong>₪120</strong> <span class="usd bdi">≈ $39</span></p><p class="gift-options"><a href="../../../item/silicone-utensil-set-4-fox-home-grey/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Set of 4 silicone utensils — ladle, mixing spoon and two spatulas, 100% silicone, grey (SKU 0336665800)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="590">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪120</strong> <span class="usd bdi">≈ $39</span></p><p class="gift-options"><a href="../../../item/silicone-utensil-set-4-fox-home-grey/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-591">
@@ -529,15 +555,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2020/04/20081_7-278x278.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2020/04/20081_7-278x278.jpg" alt="Swivel peeler — OXO Good Grips" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="591">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Swivel peeler — OXO Good Grips"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/vegetable-peeler-oxo-swivel-cookshop/">Swivel peeler — OXO Good Grips</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/vegetable-peeler-oxo-swivel-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">OXO</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">OXO Good Grips swivel peeler with a padded non-slip handle and a built-in potato-eye remover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="591">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/vegetable-peeler-oxo-swivel-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">OXO</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-592">
@@ -545,14 +572,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2022/02/%D7%A7%D7%95%D7%9C%D7%9F-%D7%A1%D7%99%D7%91%D7%95%D7%91%D7%99-%D7%90%D7%A0%D7%9B%D7%99-%D7%AA%D7%95%D7%A8%D7%AA-%D7%92%D7%A8%D7%9E%D7%A0%D7%99%D7%94-%D7%95%D7%95%D7%A1%D7%98%D7%9E%D7%A8%D7%A7.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2022/02/%D7%A7%D7%95%D7%9C%D7%9F-%D7%A1%D7%99%D7%91%D7%95%D7%91%D7%99-%D7%90%D7%A0%D7%9B%D7%99-%D7%AA%D7%95%D7%A8%D7%AA-%D7%92%D7%A8%D7%9E%D7%A0%D7%99%D7%94-%D7%95%D7%95%D7%A1%D7%98%D7%9E%D7%A8%D7%A7.jpg" alt="Rotating vegetable peeler — West Mark, German stainless steel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cakestand"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="592">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rotating vegetable peeler — West Mark, German stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/vegetable-peeler-west-mark-rotating-cookshop/">Rotating vegetable peeler — West Mark, German stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪74</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../../item/vegetable-peeler-west-mark-rotating-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">West Mark — rotating peeler, stainless steel, 157×41×7 mm, made in Germany</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="592">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪74</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../../item/vegetable-peeler-west-mark-rotating-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-593">
@@ -560,15 +589,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2024/09/Soltam_Silicon_kitchen_tools_set_with_holder_cook_shop.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2024/09/Soltam_Silicon_kitchen_tools_set_with_holder_cook_shop.jpg" alt="Silicone cooking utensils — Soltam, set of 12 with stand" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="593">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Silicone cooking utensils — Soltam, set of 12 with stand"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/silicone-utensil-set-12-soltam-cookshop/">Silicone cooking utensils — Soltam, set of 12 with stand</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../item/silicone-utensil-set-12-soltam-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Soltam — 12-piece set of utensils with silicone heads and wooden handles, with a matching stand</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="593">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../item/silicone-utensil-set-12-soltam-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-600">
@@ -576,15 +606,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2021/01/%D7%A1%D7%99%D7%A8-%D7%9C%D7%97%D7%A5-%D7%90%D7%A8%D7%A7%D7%95%D7%A1%D7%98%D7%99%D7%9C-%D7%92%D7%A0%D7%99%D7%95%D7%A1-7-%D7%9C%D7%99%D7%98%D7%A8.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2021/01/%D7%A1%D7%99%D7%A8-%D7%9C%D7%97%D7%A5-%D7%90%D7%A8%D7%A7%D7%95%D7%A1%D7%98%D7%99%D7%9C-%D7%92%D7%A0%D7%99%D7%95%D7%A1-7-%D7%9C%D7%99%D7%98%D7%A8.jpg" alt="Pressure cooker — 7 L stainless steel, Arcosteel Genius" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="600">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pressure cooker — 7 L stainless steel, Arcosteel Genius"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/pressure-cooker-arcosteel-genius-7l/">Pressure cooker — 7 L stainless steel, Arcosteel Genius</a></h3>
-      <p class="gift-price bdi"><strong>₪649</strong> <span class="usd bdi">≈ $209</span></p><p class="gift-options"><a href="../../../item/pressure-cooker-arcosteel-genius-7l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Arcosteel Genius pressure cooker — 7 L, 18/10 stainless steel, 5.5 mm three-layer base, cool Bakelite handles</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="600">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪649</strong> <span class="usd bdi">≈ $209</span></p><p class="gift-options"><a href="../../../item/pressure-cooker-arcosteel-genius-7l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-601">
@@ -592,14 +623,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2022/12/precausre_cooker_6l_Naaman_cookshop.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2022/12/precausre_cooker_6l_Naaman_cookshop.jpg" alt="Pressure cooker — 6 L, 22 cm, Naaman Fast Cook" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="601">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pressure cooker — 6 L, 22 cm, Naaman Fast Cook"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/pressure-cooker-naaman-fast-cook-6l/">Pressure cooker — 6 L, 22 cm, Naaman Fast Cook</a></h3>
-      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../item/pressure-cooker-naaman-fast-cook-6l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Naaman</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Naaman Fast Cook pressure cooker — 6 L, 22 cm diameter, 18/10 stainless steel, induction base, extra glass lid</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="601">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../item/pressure-cooker-naaman-fast-cook-6l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Naaman</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-602">
@@ -607,12 +640,13 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2025/08/WMF_2_pressure_cooker_with_1_lid_cookshop.webp" data-full="https://cookshop.co.il/wp-content/uploads/2025/08/WMF_2_pressure_cooker_with_1_lid_cookshop.webp" alt="Pressure cooker — WMF Perfect One Pot, 6.5 L + 3 L with one lid" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="602">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pressure cooker — WMF Perfect One Pot, 6.5 L + 3 L with one lid"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/pressure-cooker-wmf-perfect-one-pot/">Pressure cooker — WMF Perfect One Pot, 6.5 L + 3 L with one lid</a></h3>
-      <p class="gift-price bdi"><strong>₪1,190</strong> <span class="usd bdi">≈ $384</span></p><p class="gift-options"><a href="../../../item/pressure-cooker-wmf-perfect-one-pot/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">WMF Perfect One Pot — two pressure cookers (6.5 L and 3 L) with one shared lid, Cromargan 18/10 stainless steel</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="602">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,190</strong> <span class="usd bdi">≈ $384</span></p><p class="gift-options"><a href="../../../item/pressure-cooker-wmf-perfect-one-pot/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
   </div>
@@ -624,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../catalog/kitchen/page-5/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -699,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

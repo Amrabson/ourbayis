@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.golfco.co.il">
 <link rel="preconnect" href="https://cookshop.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="dining">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>54 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-332">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-chair-white__1370478_pe958751_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-chair-white__1370478_pe958751_s5.jpg" alt="Dining chair — white, stackable, IKEA Vihals" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-stool"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="332">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dining chair — white, stackable, IKEA Vihals"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dining-chair-ikea-vihals-white/">Dining chair — white, stackable, IKEA Vihals</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/dining-chair-ikea-vihals-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">VIHALS chair, white, steel frame with polypropylene seat and back, 45×47×79 cm, seat height 45 cm, tested to 110 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="332">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/dining-chair-ikea-vihals-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-333">
@@ -270,14 +266,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-chair-white-tibbleby-beige-grey__1370476_pe958749_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-chair-white-tibbleby-beige-grey__1370476_pe958749_s5.jpg" alt="Dining chair — white frame with beige-grey upholstered seat, IKEA Vihals" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-stool"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="333">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dining chair — white frame with beige-grey upholstered seat, IKEA Vihals"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dining-chair-ikea-vihals-upholstered-beige/">Dining chair — white frame with beige-grey upholstered seat, IKEA Vihals</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../item/dining-chair-ikea-vihals-upholstered-beige/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">VIHALS chair, white / Tibbleby beige-grey, steel frame, foam-padded seat, 49×55×81 cm, seat height 48 cm, tested to 110 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="333">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../item/dining-chair-ikea-vihals-upholstered-beige/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-334">
@@ -285,15 +283,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lisabo-chair-ash-tallmyra-white-black__1243660_pe920705_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lisabo-chair-ash-tallmyra-white-black__1243660_pe920705_s5.jpg" alt="Dining chair — ash veneer and birch, upholstered seat, IKEA Lisabo" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-stool"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="334">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dining chair — ash veneer and birch, upholstered seat, IKEA Lisabo"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dining-chair-ikea-lisabo-ash-tallmyra/">Dining chair — ash veneer and birch, upholstered seat, IKEA Lisabo</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../item/dining-chair-ikea-lisabo-ash-tallmyra/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">LISABO chair, ash veneer / Tallmyra white-black, solid birch frame, 46×51×80 cm, seat height 48 cm, tested to 110 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="334">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../item/dining-chair-ikea-lisabo-ash-tallmyra/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-375">
@@ -301,15 +300,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2019/05/%D7%A7%D7%A0%D7%A7%D7%9F-%D7%97%D7%9C%D7%99%D7%98%D7%94-%D7%AA%D7%94-1.2-%D7%9C%D7%99%D7%98%D7%A8.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2019/05/%D7%A7%D7%A0%D7%A7%D7%9F-%D7%97%D7%9C%D7%99%D7%98%D7%94-%D7%AA%D7%94-1.2-%D7%9C%D7%99%D7%98%D7%A8.jpg" alt="Teapot with infuser — 1.6 L, glass with stainless steel strainer" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="375">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Teapot with infuser — 1.6 L, glass with stainless steel strainer"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/teapot-glass-infuser-1-6l-cookshop/">Teapot with infuser — 1.6 L, glass with stainless steel strainer</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../item/teapot-glass-infuser-1-6l-cookshop/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Glass teapot with stainless steel strainer, 1.6 L, plastic lid and handle, gift packaging</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="375">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../../item/teapot-glass-infuser-1-6l-cookshop/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-376">
@@ -317,14 +317,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/9/9/9907729.jpg" data-full="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/9/9/9907729.jpg" alt="Teapot with filter — 1.4 L, glass with stainless steel filter" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kettle"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="376">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Teapot with filter — 1.4 L, glass with stainless steel filter"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/teapot-glass-filter-1-4l-ace/">Teapot with filter — 1.4 L, glass with stainless steel filter</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-options"><a href="../../../item/teapot-glass-filter-1-4l-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Naaman</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">Glass tea pitcher with stainless steel filter, 1.4 L (item 9907729)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="376">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-options"><a href="../../../item/teapot-glass-filter-1-4l-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Naaman</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-377">
@@ -332,15 +334,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2025/11/FOOD-APPEAL-GOLD-TEA-GLASS-SET-COOKSHOP.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2025/11/FOOD-APPEAL-GOLD-TEA-GLASS-SET-COOKSHOP.jpg" alt="Tea set — glass teapot 1.5 L with 4 cups (350 ml), Food Appeal Malaysia" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kettle"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="377">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tea set — glass teapot 1.5 L with 4 cups (350 ml), Food Appeal Malaysia"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/tea-set-food-appeal-malaysia-teapot-4-cups-cookshop/">Tea set — glass teapot 1.5 L with 4 cups (350 ml), Food Appeal Malaysia</a></h3>
-      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../item/tea-set-food-appeal-malaysia-teapot-4-cups-cookshop/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Food Appeal MALAYSIA glass tea set: 1.5 L teapot with filter (silver, gold or bronze finish) and 4 cups of 350 ml</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="377">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../item/tea-set-food-appeal-malaysia-teapot-4-cups-cookshop/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-378">
@@ -348,14 +351,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2026/08/Arcosteel_cake_box_with_kage_wood_design_cookshop.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2026/08/Arcosteel_cake_box_with_kage_wood_design_cookshop.jpg" alt="Cake dome with wood stand — 26 cm, acrylic dome, wooden divided tray, Arcosteel" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cakestand"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="378">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cake dome with wood stand — 26 cm, acrylic dome, wooden divided tray, Arcosteel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/cake-dome-arcosteel-wood-acrylic-26cm-cookshop/">Cake dome with wood stand — 26 cm, acrylic dome, wooden divided tray, Arcosteel</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Arcosteel multi-use cake dome, 26 cm, clear acrylic cover, solid wood tray with compartments</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="378">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-379">
@@ -363,15 +368,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/9/9/9908184.jpg" data-full="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/9/9/9908184.jpg" alt="Cutlery set — 24 pieces, stainless steel, SYMPHONY" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="379">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutlery set — 24 pieces, stainless steel, SYMPHONY"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/cutlery-set-symphony-24-piece-ace/">Cutlery set — 24 pieces, stainless steel, SYMPHONY</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../item/cutlery-set-symphony-24-piece-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">SYMPHONY cutlery set, 24 pieces (6 forks, 6 knives, 6 spoons, 6 teaspoons), stainless steel (item 9908184)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="379">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../item/cutlery-set-symphony-24-piece-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-386">
@@ -379,14 +385,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ombonad-tray-walnut__1028150_pe835259_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ombonad-tray-walnut__1028150_pe835259_s5.jpg" alt="Serving tray — round, walnut veneer, 42 cm, IKEA OMBONAD" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-board"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="386">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Serving tray — round, walnut veneer, 42 cm, IKEA OMBONAD"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/serving-tray-ikea-ombonad-walnut-42cm/">Serving tray — round, walnut veneer, 42 cm, IKEA OMBONAD</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA OMBONAD tray, walnut veneer, oiled, diameter 42 cm, height 4 cm, item 505.047.34</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="386">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-524">
@@ -394,14 +402,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9909458.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9909458.jpg" alt="Drinks dispenser — double glass 3.8 L with two taps on a stand" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="524">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Drinks dispenser — double glass 3.8 L with two taps on a stand"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/drinks-dispenser-double-3-8l-ace/">Drinks dispenser — double glass 3.8 L with two taps on a stand</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Double glass drinks dispenser, 3.8 L, 2 taps, on a metal stand, 24.5×18.5×50 cm; SKU 9909458</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="524">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-528">
@@ -409,14 +419,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9365735_159_a-17845331181827240.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9365735_159_a-17845331181827240.jpg" alt="Tablecloth — Golf &amp; Co Yahel, floral print, 150×250 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="528">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tablecloth — Golf &amp; Co Yahel, floral print, 150×250 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/tablecloth-150x250-golf-yahel/">Tablecloth — Golf &amp; Co Yahel, floral print, 150×250 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Yahel tablecloth, 150×250 cm, natural colour with floral print, 95% polyester and 5% linen; model 93657355900</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="528">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-529">
@@ -424,14 +436,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/3/8347100_161_a-16931370622074647.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/3/8347100_161_a-16931370622074647.jpg" alt="Serving spoons set — Golf &amp; Co Lax, matt stainless steel, 25.5 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="529">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Serving spoons set — Golf &amp; Co Lax, matt stainless steel, 25.5 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/serving-spoons-set-golf-lax/">Serving spoons set — Golf &amp; Co Lax, matt stainless steel, 25.5 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Lax serving spoons set, 100% stainless steel, matt finish, 25.5 cm long, 6.3 cm wide (silver-grey shown; also black and gold-yellow); model 83471006100</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="529">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-531">
@@ -439,14 +453,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9347522_168_a-1791285132471133.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9347522_168_a-1791285132471133.jpg" alt="Oil bottle — Golf &amp; Co Olivo, clear ribbed glass with pouring spout" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="531">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Oil bottle — Golf &amp; Co Olivo, clear ribbed glass with pouring spout"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/oil-bottle-glass-golf-olivo/">Oil bottle — Golf &amp; Co Olivo, clear ribbed glass with pouring spout</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Olivo glass oil or balsamic bottle, clear, 20.5 cm high, 5 cm wide, 100% glass; model 93475226800</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="531">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-532">
@@ -454,14 +470,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8947035_101_a-1778059422733063.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/8/9/8947035_101_a-1778059422733063.jpg" alt="Glass dinnerware set — 18 pieces, Golf &amp; Co London, tempered opal glass, white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="532">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Glass dinnerware set — 18 pieces, Golf &amp; Co London, tempered opal glass, white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/glass-dinnerware-18pc-golf-london/">Glass dinnerware set — 18 pieces, Golf &amp; Co London, tempered opal glass, white</a></h3>
-      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">London set of 18 white tempered opal-glass plates: 6 main plates 26.5 cm, 6 first-course plates 19 cm, 6 soup plates 20.2 cm; model 89470350100</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="532">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-563">
@@ -469,15 +487,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/akerhallon-serving-bowl-set-of-2-bamboo__1386245_pe963690_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/akerhallon-serving-bowl-set-of-2-bamboo__1386245_pe963690_s5.jpg" alt="Serving bowls — IKEA ÅKERHALLON, set of 2, bamboo" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="563">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Serving bowls — IKEA ÅKERHALLON, set of 2, bamboo"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/serving-bowls-ikea-akerhallon-bamboo-set2/">Serving bowls — IKEA ÅKERHALLON, set of 2, bamboo</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/serving-bowls-ikea-akerhallon-bamboo-set2/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">ÅKERHALLON serving bowl set of 2, bamboo with clear lacquer, 17 cm and 15 cm diameter</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="563">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../item/serving-bowls-ikea-akerhallon-bamboo-set2/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-564">
@@ -485,14 +504,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/stockholm-2025-serving-bowl-beige__1387533_pe964285_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/stockholm-2025-serving-bowl-beige__1387533_pe964285_s5.jpg" alt="Serving bowl — IKEA STOCKHOLM 2025, beige earthenware, 34 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="564">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Serving bowl — IKEA STOCKHOLM 2025, beige earthenware, 34 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/serving-bowl-ikea-stockholm-2025-beige-34/">Serving bowl — IKEA STOCKHOLM 2025, beige earthenware, 34 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../../item/serving-bowl-ikea-stockholm-2025-beige-34/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">STOCKHOLM 2025 serving bowl, beige, painted-glaze earthenware, 34 cm diameter, 4.5 cm high, 1.4 L; product code 505.924.29</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="564">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../../item/serving-bowl-ikea-stockholm-2025-beige-34/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-565">
@@ -500,15 +521,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/groensaker-serving-bowl-bamboo__0939901_pe794713_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/groensaker-serving-bowl-bamboo__0939901_pe794713_s5.jpg" alt="Serving bowl — IKEA GRÖNSAKER, bamboo, 28 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="565">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Serving bowl — IKEA GRÖNSAKER, bamboo, 28 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/serving-bowl-ikea-gronsaker-bamboo-28/">Serving bowl — IKEA GRÖNSAKER, bamboo, 28 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/serving-bowl-ikea-gronsaker-bamboo-28/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">GRÖNSAKER serving bowl, bamboo with clear acrylic lacquer, 28 cm diameter, 11 cm high; product code 204.857.27</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="565">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/serving-bowl-ikea-gronsaker-bamboo-28/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-566">
@@ -516,14 +538,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/tuvhaetta-serving-plate-stainless-steel__1156902_pe887330_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/tuvhaetta-serving-plate-stainless-steel__1156902_pe887330_s5.jpg" alt="Serving plate — IKEA TUVHÄTTA, stainless steel, 32 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-board"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="566">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Serving plate — IKEA TUVHÄTTA, stainless steel, 32 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/serving-plate-ikea-tuvhatta-steel-32/">Serving plate — IKEA TUVHÄTTA, stainless steel, 32 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">TUVHÄTTA serving plate, stainless steel, 32 cm diameter, 3 cm high; product code 105.395.56</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="566">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-567">
@@ -531,14 +555,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2020/07/%D7%A7%D7%A2%D7%A8%D7%AA-%D7%A1%D7%9C%D7%98-%D7%90%D7%A7%D7%A8%D7%99%D7%9C%D7%99%D7%AA-%D7%A1%D7%95%D7%9C%D7%AA%D7%9D-%D7%A2%D7%9D-%D7%9B%D7%A4%D7%95%D7%AA-%D7%94%D7%92%D7%A9%D7%94.jpeg" data-full="https://cookshop.co.il/wp-content/uploads/2020/07/%D7%A7%D7%A2%D7%A8%D7%AA-%D7%A1%D7%9C%D7%98-%D7%90%D7%A7%D7%A8%D7%99%D7%9C%D7%99%D7%AA-%D7%A1%D7%95%D7%9C%D7%AA%D7%9D-%D7%A2%D7%9D-%D7%9B%D7%A4%D7%95%D7%AA-%D7%94%D7%92%D7%A9%D7%94.jpeg" alt="Salad bowl — Soltam acrylic bowl with serving utensils, 28.5 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="567">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Salad bowl — Soltam acrylic bowl with serving utensils, 28.5 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/salad-bowl-soltam-acrylic-servers-cookshop/">Salad bowl — Soltam acrylic bowl with serving utensils, 28.5 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">Soltam acrylic salad bowl, 28.5 cm diameter, with a pair of serving utensils, gift packed</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="567">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p>
+      <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-568">
@@ -546,15 +572,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/1/3/1365705_101_a-17122364122049792.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/1/3/1365705_101_a-17122364122049792.jpg" alt="Table runner — Golf &amp; Co linen-look runner, white, 45×150 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="568">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Table runner — Golf &amp; Co linen-look runner, white, 45×150 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/table-runner-golf-linen-look-white-45x150/">Table runner — Golf &amp; Co linen-look runner, white, 45×150 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../item/table-runner-golf-linen-look-white-45x150/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Linen-look runner Blue, white, 45×150 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="568">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../item/table-runner-golf-linen-look-white-45x150/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-569">
@@ -562,14 +589,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/9/3/9365729_162_a-17845330941579142.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/9/3/9365729_162_a-17845330941579142.jpg" alt="Table runner — Golf &amp; Co Layla runner, off-white striped, 160×40 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="569">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Table runner — Golf &amp; Co Layla runner, off-white striped, 160×40 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/table-runner-golf-layla-offwhite-160x40/">Table runner — Golf &amp; Co Layla runner, off-white striped, 160×40 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪130</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../../item/table-runner-golf-layla-offwhite-160x40/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p><p class="gift-model bdi">Layla runner, off-white, 160×40 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 8 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="569">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪130</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../../item/table-runner-golf-layla-offwhite-160x40/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-574">
@@ -577,14 +606,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0304110100-1.jpg?v=1742480942&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0304110100-1.jpg?v=1742480942" alt="Gravy boat — Fox Home Dip, white porcelain sauce jug with wide pouring spout" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="574">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Gravy boat — Fox Home Dip, white porcelain sauce jug with wide pouring spout"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/gravy-boat-fox-home-dip-porcelain/">Gravy boat — Fox Home Dip, white porcelain sauce jug with wide pouring spout</a></h3>
-      <p class="gift-price bdi"><strong>₪43</strong> <span class="usd bdi">≈ $14</span></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Dip — white porcelain sauce jug, rounded shape with wide pouring spout (model 0304110100)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 9 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="574">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪43</strong> <span class="usd bdi">≈ $14</span></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-575">
@@ -592,15 +623,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0331350100-1.jpg?v=1782034648&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/0331350100-1.jpg?v=1782034648" alt="Cloth napkins — Fox Home Elena, set of 4, white with embroidered border" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="575">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cloth napkins — Fox Home Elena, set of 4, white with embroidered border"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/cloth-napkins-fox-home-elena-4-white/">Cloth napkins — Fox Home Elena, set of 4, white with embroidered border</a></h3>
-      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../item/cloth-napkins-fox-home-elena-4-white/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Elena — set of 4 cloth napkins, classic white with a fine embroidered border (model 0331350100); size and fabric not stated on the page</p><p class="gift-tags"><span class="badge badge-plain">Price checked 9 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="575">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../item/cloth-napkins-fox-home-elena-4-white/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-576">
@@ -608,11 +640,13 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9365710_101_a-17845330091366712.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9365710_101_a-17845330091366712.jpg" alt="Cloth napkins — Golf &amp; Co Allison, set of 4, white 40x40 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="576">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cloth napkins — Golf &amp; Co Allison, set of 4, white 40x40 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/cloth-napkins-golf-allison-4-white-40x40/">Cloth napkins — Golf &amp; Co Allison, set of 4, white 40x40 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../item/cloth-napkins-golf-allison-4-white-40x40/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p><p class="gift-model bdi">Allison — set of 4 napkins 40x40 cm, white, 100% polyester, bold-coloured border (model 93657100100)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 9 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="576">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../../item/cloth-napkins-golf-allison-4-white-40x40/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p></div>
   </article>
     
   </div>
@@ -624,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../catalog/dining/page-3/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -699,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

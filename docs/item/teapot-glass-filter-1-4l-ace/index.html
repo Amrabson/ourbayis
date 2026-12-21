@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ace.co.il">
 <link rel="preconnect" href="https://cookshop.co.il">
 <link rel="preconnect" href="https://www.judaicagifts.co.il">
@@ -184,8 +184,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -225,12 +225,10 @@
         <p class="gift-sub"><span class="item-brand">Naaman</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">Glass tea pitcher with stainless steel filter, 1.4 L (item 9907729)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="376">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.ace.co.il/9907729" target="_blank" rel="nofollow sponsored noopener">View at ACE<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -262,12 +260,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="375">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="375">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -283,12 +279,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="376">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="376">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -304,12 +298,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="377">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="377">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -343,7 +335,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Dining &amp; Shabbos table</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-524">
@@ -351,12 +343,14 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9909458.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9909458.jpg" alt="Drinks dispenser — double glass 3.8 L with two taps on a stand" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="524">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Drinks dispenser — double glass 3.8 L with two taps on a stand"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/drinks-dispenser-double-3-8l-ace/">Drinks dispenser — double glass 3.8 L with two taps on a stand</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Double glass drinks dispenser, 3.8 L, 2 taps, on a metal stand, 24.5×18.5×50 cm; SKU 9909458</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="524">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-136">
@@ -364,12 +358,14 @@
     <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2021/02/40-%D7%9E%D7%9C%D7%97%D7%99%D7%94-%D7%9B%D7%A4%D7%95%D7%9C%D7%94-%D7%A8%D7%99%D7%9E%D7%95%D7%9F-%D7%A6%D7%99%D7%A4%D7%95%D7%99-%D7%9B%D7%A1%D7%A3-%D7%9C%D7%9B%D7%94.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2021/02/40-%D7%9E%D7%9C%D7%97%D7%99%D7%94-%D7%9B%D7%A4%D7%95%D7%9C%D7%94-%D7%A8%D7%99%D7%9E%D7%95%D7%9F-%D7%A6%D7%99%D7%A4%D7%95%D7%99-%D7%9B%D7%A1%D7%A3-%D7%9C%D7%9B%D7%94.jpg" alt="Double salt cellar — nickel and silver plating, glass dishes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-spices"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="136">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Double salt cellar — nickel and silver plating, glass dishes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/salt-pepper-shaker-set/">Double salt cellar — nickel and silver plating, glass dishes</a></h3>
-      <p class="gift-price bdi"><strong>₪120</strong> <span class="usd bdi">≈ $39</span></p><p class="gift-sub"><span class="bdi">Judaica Gifts</span></p><p class="gift-model bdi">Double salt cellar, nickel and silver plating, with glass dishes and spoons</p><p class="gift-tags"><span class="badge badge-plain">Price checked 13 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="136">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪120</strong> <span class="usd bdi">≈ $39</span></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-582">
@@ -377,12 +373,14 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/032872010099-1.jpg?v=1771415912&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0658/0610/6774/files/032872010099-1.jpg?v=1771415912" alt="Bowls set — Fox Home Cory, 6 white ceramic soup bowls" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="582">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bowls set — Fox Home Cory, 6 white ceramic soup bowls"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bowls-set-fox-home-cory-6-ceramic-white/">Bowls set — Fox Home Cory, 6 white ceramic soup bowls</a></h3>
-      <p class="gift-price bdi"><strong>₪120</strong> <span class="usd bdi">≈ $39</span></p><p class="gift-sub"><span class="bdi">Fox Home</span></p><p class="gift-model bdi">Cory — set of 6 round ceramic soup bowls, glossy white (also sold in grey and beige) (model 0328720100); diameter not stated on the page</p><p class="gift-tags"><span class="badge badge-plain">Price checked 9 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="582">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪120</strong> <span class="usd bdi">≈ $39</span></p>
+      <p class="gift-sub"><span class="bdi">Fox Home</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-332">
@@ -390,12 +388,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-chair-white__1370478_pe958751_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-chair-white__1370478_pe958751_s5.jpg" alt="Dining chair — white, stackable, IKEA Vihals" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-stool"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="332">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dining chair — white, stackable, IKEA Vihals"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dining-chair-ikea-vihals-white/">Dining chair — white, stackable, IKEA Vihals</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/dining-chair-ikea-vihals-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">VIHALS chair, white, steel frame with polypropylene seat and back, 45×47×79 cm, seat height 45 cm, tested to 110 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="332">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/dining-chair-ikea-vihals-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     </div>
   </section>
@@ -406,12 +405,10 @@
       <p class="item-bar-name" dir="auto">Teapot with filter — 1.4 L, glass with stainless steel filter</p>
       <p class="item-bar-price bdi">₪119</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="376">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -470,7 +467,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

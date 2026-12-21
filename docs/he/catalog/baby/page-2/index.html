@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.shilav.co.il">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://www.baby-star.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../../he/gifts/kitchen/">מטבח</a><a href="../../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../../he/send/">שליחת מתנה</a>
-      <a href="../../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../../he/send/">שליחת מתנה</a>
+      <a href="../../../../he/compare/">השוואה</a>
       <a href="../../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="baby">
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -222,7 +223,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>40 מתנות</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-408">
@@ -254,14 +249,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-3980051-A.jpg?v=1734446969&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-3980051-A.jpg?v=1734446969" alt="מחמם בקבוקים — ניפ 2 ב-1, מחמם ומעקר" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="408">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מחמם בקבוקים — ניפ 2 ב-1, מחמם ומעקר"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bottle-warmer-nip-2in1-steriliser-shilav/">מחמם בקבוקים — ניפ 2 ב-1, מחמם ומעקר</a></h3>
-      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-sub"><span class="item-brand">Nip</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">מחמם בקבוקים ומעקר ניפ, 500 וואט, 11 תוכניות</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="408">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p>
+      <p class="gift-sub"><span class="item-brand">Nip</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-409">
@@ -269,14 +266,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/6320EDAC-DA07-4AF1-ADB9-E42D17BFDB9B.jpg?v=1743941930&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/6320EDAC-DA07-4AF1-ADB9-E42D17BFDB9B.jpg?v=1743941930" alt="טרמפולינה לתינוק — שילב סופט, אפור" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="409">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: טרמפולינה לתינוק — שילב סופט, אפור"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bouncer-shilav-soft-grey/">טרמפולינה לתינוק — שילב סופט, אפור</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">טרמפולינה שילב סופט (כותנה), אפור, מגיל לידה ועד 9 ק״ג או כ-9 חודשים, 3 מנחי ישיבה ושכיבה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="409">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-410">
@@ -284,14 +283,16 @@
     <img class="gift-img-img" src="https://www.baby-star.co.il/cdn/shop/files/Screenshot_7_28a8b6d4-6a40-4677-afd6-afbc0f83a3de.webp?v=1763586891&amp;width=600" data-full="https://www.baby-star.co.il/cdn/shop/files/Screenshot_7_28a8b6d4-6a40-4677-afd6-afbc0f83a3de.webp?v=1763586891" alt="לול קמפינג — קוויק פולד, אפור כוכבים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-crib"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="410">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: לול קמפינג — קוויק פולד, אפור כוכבים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/playpen-travel-cot-quick-fold-grey-stars/">לול קמפינג — קוויק פולד, אפור כוכבים</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-sub"><span class="bdi">Baby Star</span></p><p class="gift-model bdi">לול קמפינג / מיטה ניידת קוויק פולד, אפור כוכבים, תואם מזרון 94x64 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="410">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p>
+      <p class="gift-sub"><span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-411">
@@ -299,14 +300,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-6200060-A_90aa54e6-637d-4a28-865a-3ef3af163221.jpg?v=1734536804&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-6200060-A_90aa54e6-637d-4a28-865a-3ef3af163221.jpg?v=1734536804" alt="תיק החתלה — שילב ספרינג, תיק גב, שחור" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="411">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תיק החתלה — שילב ספרינג, תיק גב, שחור"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/diaper-bag-shilav-spring-black/">תיק החתלה — שילב ספרינג, תיק גב, שחור</a></h3>
-      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">תיק החתלה שילב ספרינג, שחור, 36x36x16 ס״מ, נפח 18 ליטר, PU ופוליאסטר, משקל 1.07 ק״ג</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="411">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-412">
@@ -314,14 +317,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-5009580-A.jpg?v=1763289684&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-5009580-A.jpg?v=1763289684" alt="סט חיתולי עיטוף ומוסלין — טייני לאב, זוג חיתולים גדולים, עיצוב בוהו" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="412">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט חיתולי עיטוף ומוסלין — טייני לאב, זוג חיתולים גדולים, עיצוב בוהו"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/swaddles-tiny-love-large-pair-boho/">סט חיתולי עיטוף ומוסלין — טייני לאב, זוג חיתולים גדולים, עיצוב בוהו</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-sub"><span class="item-brand">Tiny Love</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">זוג חיתולים גדולים של טייני לאב מקולקציית חיתולי במבוק, עיצוב בוהו, 110x110 ס״מ, 100% כותנה לפי התיאור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="412">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p>
+      <p class="gift-sub"><span class="item-brand">Tiny Love</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-413">
@@ -329,14 +334,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-32700631263-A.jpg?v=1791456880&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-32700631263-A.jpg?v=1791456880" alt="מארז מתנה בגדי גוף — שילב, 5 בגדי גוף חלקים, שמנת" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="413">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מארז מתנה בגדי גוף — שילב, 5 בגדי גוף חלקים, שמנת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bodysuits-set-shilav-5-pack-cream/">מארז מתנה בגדי גוף — שילב, 5 בגדי גוף חלקים, שמנת</a></h3>
-      <p class="gift-price bdi"><strong>₪160</strong> <span class="usd bdi">≈ $52</span></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">מארז 5 בגדי גוף שילב, שמנת, מידות SNB / NB / 0-3 חודשים (נבחרת בעמוד)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="413">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪160</strong> <span class="usd bdi">≈ $52</span></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-557">
@@ -344,15 +351,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-7200105-B.jpg?v=1774937122&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-7200105-B.jpg?v=1774937122&amp;width=1080" alt="מנשא — מיני סלינג של Minimonkey, אוף וויט" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="557">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מנשא — מיני סלינג של Minimonkey, אוף וויט"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/baby-carrier-minimonkey-mini-sling-offwhite-shilav/">מנשא — מיני סלינג של Minimonkey, אוף וויט</a></h3>
-      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../../he/item/baby-carrier-minimonkey-mini-sling-offwhite-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Minimonkey</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">מנשא Minimonkey מיני סלינג, אוף וויט, מידה אחת; מגיל לידה ועד גיל שנתיים, משקל מקסימלי 18 ק״ג; בד רשת ממוחזר</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-7 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="557">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../../he/item/baby-carrier-minimonkey-mini-sling-offwhite-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Minimonkey</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-558">
@@ -360,15 +368,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-6200180-A.jpg?v=1734522757&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-6200180-A.jpg?v=1734522757" alt="אמבטיה לתינוק — שילב, אמבטיה מתקפלת מסיליקון, כחול" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="558">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: אמבטיה לתינוק — שילב, אמבטיה מתקפלת מסיליקון, כחול"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/baby-bath-foldable-silicone-blue-shilav/">אמבטיה לתינוק — שילב, אמבטיה מתקפלת מסיליקון, כחול</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../../he/item/baby-bath-foldable-silicone-blue-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Shilav</span></p><p class="gift-model bdi">אמבטיית תינוק מתקפלת מפלסטיק עמיד וסיליקון, כחול (נמכרת גם באפור ובורוד)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="558">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../../he/item/baby-bath-foldable-silicone-blue-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-559">
@@ -376,14 +385,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/L30241-03.jpg?v=1747727248&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/L30241-03.jpg?v=1747727248" alt="אמבטיה לתינוק — בבה-ז׳ו LUMA, אמבטיה מעוצבת, כחול" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="559">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: אמבטיה לתינוק — בבה-ז׳ו LUMA, אמבטיה מעוצבת, כחול"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/baby-bath-bebe-jou-luma-blue-shilav/">אמבטיה לתינוק — בבה-ז׳ו LUMA, אמבטיה מעוצבת, כחול</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../../he/item/baby-bath-bebe-jou-luma-blue-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">אמבטיית תינוק בבה-ז׳ו LUMA עם מעמד תואם, כחול; אמבטיה 75×39×25 ס״מ, מעמד 78×32×16.5 ס״מ; פלסטיק קשיח, מגיל לידה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="559">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../../he/item/baby-bath-bebe-jou-luma-blue-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-560">
@@ -391,15 +402,16 @@
     <img class="gift-img-img" src="https://www.shilav.co.il/cdn/shop/files/XL-4521716-A_263817e5-5fd3-4501-83ff-06c585ad5204.jpg?v=1738667527&amp;width=600" data-full="https://www.shilav.co.il/cdn/shop/files/XL-4521716-A_263817e5-5fd3-4501-83ff-06c585ad5204.jpg?v=1738667527" alt="אמבטיה לתינוק — בבה-ז׳ו, אמבטיה מפוארת עם מעמד, חילזון לבן" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="560">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: אמבטיה לתינוק — בבה-ז׳ו, אמבטיה מפוארת עם מעמד, חילזון לבן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/baby-bath-bebe-jou-deluxe-stand-snail-shilav/">אמבטיה לתינוק — בבה-ז׳ו, אמבטיה מפוארת עם מעמד, חילזון לבן</a></h3>
-      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../../../he/item/baby-bath-bebe-jou-deluxe-stand-snail-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p><p class="gift-model bdi">אמבטיית תינוק מפוארת בבה-ז׳ו עם מעמד תואם, הדפס חילזון לבן; מגיל לידה; כולל מד חום ומתקן סבון עם שני מיכלים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="560">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../../../he/item/baby-bath-bebe-jou-deluxe-stand-snail-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-561">
@@ -407,14 +419,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/len-blanket-white-beige-dot-pattern-muslin__1503086_pe1007773_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/len-blanket-white-beige-dot-pattern-muslin__1503086_pe1007773_s5.jpg" alt="שמיכת מוסלין — איקאה LEN, לבן/בז׳ בדוגמת נקודות, 80×100 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="561">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת מוסלין — איקאה LEN, לבן/בז׳ בדוגמת נקודות, 80×100 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/muslin-blanket-ikea-len-dot-80x100/">שמיכת מוסלין — איקאה LEN, לבן/בז׳ בדוגמת נקודות, 80×100 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">שמיכה LEN, לבן בז׳ / מוסלין בדוגמת נקודות, 80×100 ס״מ, 100% כותנה אורגנית (GOTS), מק״ט 906.250.98</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="561">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-562">
@@ -422,14 +436,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/14894.png" data-full="https://www.lastprice.co.il/uploadimages/14894.png" alt="בלנדר להכנת מזון תינוקות — נוטרי בולט בייבי, 600 וואט, 950 מ״ל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="562">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר להכנת מזון תינוקות — נוטרי בולט בייבי, 600 וואט, 950 מ״ל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/baby-food-blender-nutribullet-baby-bug/">בלנדר להכנת מזון תינוקות — נוטרי בולט בייבי, 600 וואט, 950 מ״ל</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-sub"><span class="item-brand">NutriBullet</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">נוטרי בולט בייבי, בסיס מנוע 600 וואט, מיכל 950 מ״ל, תבנית הקפאה 120 מ״ל, שישה מיכלי אחסון 90 מ״ל, כוס 355 מ״ל עם ידית; מק״ט 90650215</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="562">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p>
+      <p class="gift-sub"><span class="item-brand">NutriBullet</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-570">
@@ -437,15 +453,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/Screenshot_6_bf690789-d052-4534-a5e1-3b2fa142f5c6.webp?v=1762951060&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/Screenshot_6_bf690789-d052-4534-a5e1-3b2fa142f5c6.webp?v=1762951060" alt="סטריליזטור לבקבוקים — MAM למיקרוגל, עד 6 בקבוקים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="570">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטריליזטור לבקבוקים — MAM למיקרוגל, עד 6 בקבוקים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/sterilizer-mam-microwave-baby-star/">סטריליזטור לבקבוקים — MAM למיקרוגל, עד 6 בקבוקים</a></h3>
-      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../../he/item/sterilizer-mam-microwave-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">MAM</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">סטריליזטור MAM למיקרוגל, שתי קומות, עד 6 בקבוקים תוך כ-8 דקות; מק״ט 48009</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="570">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪180</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../../../he/item/sterilizer-mam-microwave-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">MAM</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-571">
@@ -453,14 +470,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/11_2ee6bed0-a954-464a-a302-06da99b84bf8.webp?v=1762872466&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/11_2ee6bed0-a954-464a-a302-06da99b84bf8.webp?v=1762872466" alt="סטריליזטור לבקבוקים — פיליפס אוונט למיקרוגל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="571">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטריליזטור לבקבוקים — פיליפס אוונט למיקרוגל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/sterilizer-avent-microwave-baby-star/">סטריליזטור לבקבוקים — פיליפס אוונט למיקרוגל</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../../he/item/sterilizer-avent-microwave-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Philips Avent</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">סטריליזטור פיליפס אוונט למיקרוגל; מק״ט 01071000056</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="571">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../../he/item/sterilizer-avent-microwave-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Philips Avent</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-572">
@@ -468,14 +487,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/1-1220000205154-jpg.jpg?v=1788266482&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0645/2759/7615/files/1-1220000205154-jpg.jpg?v=1788266482" alt="מנשא לתינוק — ארגו בייבי Embrace Soft Air Mesh" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="572">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מנשא לתינוק — ארגו בייבי Embrace Soft Air Mesh"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/baby-carrier-ergobaby-embrace-mesh-baby-star/">מנשא לתינוק — ארגו בייבי Embrace Soft Air Mesh</a></h3>
-      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../../../he/item/baby-carrier-ergobaby-embrace-mesh-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">מנשא ארגו בייבי Embrace Soft Air Mesh, לתינוקות במשקל 3.2 עד 11.3 ק״ג; בצבע אפור בהיר או שחור ווש</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="572">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../../../he/item/baby-carrier-ergobaby-embrace-mesh-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-573">
@@ -483,12 +504,13 @@
     <img class="gift-img-img" src="https://www.baby-star.co.il/cdn/shop/files/imgi_5_omni-deluxe-mesh-pearl-grey-prod-01.webp?v=1781620048&amp;width=600" data-full="https://www.baby-star.co.il/cdn/shop/files/imgi_5_omni-deluxe-mesh-pearl-grey-prod-01.webp?v=1781620048&amp;width=1946" alt="מנשא לתינוק — ארגו בייבי Omni Deluxe מרשת, 4 מנחי נשיאה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="573">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מנשא לתינוק — ארגו בייבי Omni Deluxe מרשת, 4 מנחי נשיאה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/baby-carrier-ergobaby-omni-deluxe-baby-star/">מנשא לתינוק — ארגו בייבי Omni Deluxe מרשת, 4 מנחי נשיאה</a></h3>
-      <p class="gift-price bdi"><strong>₪1,500</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../../../he/item/baby-carrier-ergobaby-omni-deluxe-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p><p class="gift-model bdi">מנשא רשת ארגונומי Ergobaby Omni Deluxe, 7 צבעים (כחול, גרפיט, אפור בהיר, בז׳, שחור, תכלת פסטל, ירוק זית); מק״ט 40168690</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-8 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="573">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,500</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../../../he/item/baby-carrier-ergobaby-omni-deluxe-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
     
   </div>
@@ -500,6 +522,12 @@
     
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -575,7 +603,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../../demo.js"></script></body>
 </html>

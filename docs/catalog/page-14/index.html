@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 
@@ -149,8 +149,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -167,9 +167,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -196,23 +195,25 @@
       
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -220,7 +221,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>618 gifts</strong>
@@ -229,11 +229,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -241,7 +236,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-232">
@@ -249,15 +244,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/v551225.jpg" data-full="https://www.lastprice.co.il/uploadimages/v551225.jpg" alt="Space heater — oil-filled radiator, 12 fins, DeLonghi V551225" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="232">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Space heater — oil-filled radiator, 12 fins, DeLonghi V551225"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/space-heater-delonghi-v551225-12-fins/">Space heater — oil-filled radiator, 12 fins, DeLonghi V551225</a></h3>
-      <p class="gift-price bdi"><strong>₪667</strong> <span class="usd bdi">≈ $215</span></p><p class="gift-options"><a href="../../item/space-heater-delonghi-v551225-12-fins/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">DeLonghi</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">DeLonghi V551225 — oil-filled radiator, 12 fins, up to 2500 W (2500/1600/900 W), thermostat</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="232">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪667</strong> <span class="usd bdi">≈ $215</span></p><p class="gift-options"><a href="../../item/space-heater-delonghi-v551225-12-fins/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">DeLonghi</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-233">
@@ -265,14 +261,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ektorp-3-seat-sofa-kilanda-light-beige__1577723_pe1033470_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ektorp-3-seat-sofa-kilanda-light-beige__1577723_pe1033470_s5.jpg" alt="Couch — 3-seat sofa, IKEA Ektorp, Kilanda light beige" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="233">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Couch — 3-seat sofa, IKEA Ektorp, Kilanda light beige"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/couch-ikea-ektorp-3-seat-kilanda/">Couch — 3-seat sofa, IKEA Ektorp, Kilanda light beige</a></h3>
-      <p class="gift-price bdi"><strong>₪2,545</strong> <span class="usd bdi">≈ $821</span></p><p class="gift-options"><a href="../../item/couch-ikea-ektorp-3-seat-kilanda/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Ektorp 3-seat sofa, Kilanda light beige — 218 cm wide, 88 cm deep, 88 cm high, seat depth 49 cm, removable machine-washable cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="233">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,545</strong> <span class="usd bdi">≈ $821</span></p><p class="gift-options"><a href="../../item/couch-ikea-ektorp-3-seat-kilanda/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-234">
@@ -280,15 +278,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/stockholm-2025-3-seat-sofa-sundhamn-beige__1577934_pe1033680_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/stockholm-2025-3-seat-sofa-sundhamn-beige__1577934_pe1033680_s5.jpg" alt="Couch — 3-seat sofa, IKEA Stockholm 2025, Sundhamn beige" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="234">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Couch — 3-seat sofa, IKEA Stockholm 2025, Sundhamn beige"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/couch-ikea-stockholm-2025-3-seat-sundhamn/">Couch — 3-seat sofa, IKEA Stockholm 2025, Sundhamn beige</a></h3>
-      <p class="gift-price bdi"><strong>₪5,495</strong> <span class="usd bdi">≈ $1,773</span></p><p class="gift-options"><a href="../../item/couch-ikea-stockholm-2025-3-seat-sundhamn/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Stockholm 2025 3-seat sofa, Sundhamn beige — 233 cm wide, 103 cm deep, 84 cm high, seat depth 69 cm, removable cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="234">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪5,495</strong> <span class="usd bdi">≈ $1,773</span></p><p class="gift-options"><a href="../../item/couch-ikea-stockholm-2025-3-seat-sundhamn/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-235">
@@ -296,15 +295,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-vihals-table-and-4-chairs-white-white-white__1388770_pe964943_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-vihals-table-and-4-chairs-white-white-white__1388770_pe964943_s5.jpg" alt="Dining table &amp; chairs — table + 4 chairs, 125×74 cm, IKEA Vihals white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="235">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dining table &amp; chairs — table + 4 chairs, 125×74 cm, IKEA Vihals white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dining-ikea-vihals-table-4-chairs-125/">Dining table &amp; chairs — table + 4 chairs, 125×74 cm, IKEA Vihals white</a></h3>
-      <p class="gift-price bdi"><strong>₪795</strong> <span class="usd bdi">≈ $256</span></p><p class="gift-options"><a href="../../item/dining-ikea-vihals-table-4-chairs-125/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Vihals table + 4 chairs, white — table 125×74 cm, 75 cm high, seats 4, steel frames, plastic chair seats</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="235">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪795</strong> <span class="usd bdi">≈ $256</span></p><p class="gift-options"><a href="../../item/dining-ikea-vihals-table-4-chairs-125/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-236">
@@ -312,15 +312,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lisabo-lisabo-table-and-4-chairs-ash-tallmyra-white-black__1255122_pe924440_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lisabo-lisabo-table-and-4-chairs-ash-tallmyra-white-black__1255122_pe924440_s5.jpg" alt="Dining table &amp; chairs — table + 4 chairs, 140×78 cm, IKEA Lisabo ash" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="236">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dining table &amp; chairs — table + 4 chairs, 140×78 cm, IKEA Lisabo ash"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dining-ikea-lisabo-table-4-chairs-140/">Dining table &amp; chairs — table + 4 chairs, 140×78 cm, IKEA Lisabo ash</a></h3>
-      <p class="gift-price bdi"><strong>₪2,475</strong> <span class="usd bdi">≈ $798</span></p><p class="gift-options"><a href="../../item/dining-ikea-lisabo-table-4-chairs-140/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Lisabo table + 4 chairs, ash veneer — table 140×78 cm, 4 upholstered chairs with removable covers, solid birch base</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="236">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,475</strong> <span class="usd bdi">≈ $798</span></p><p class="gift-options"><a href="../../item/dining-ikea-lisabo-table-4-chairs-140/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-237">
@@ -328,15 +329,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lack-coffee-table-black-brown__57537_pe163119_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lack-coffee-table-black-brown__57537_pe163119_s5.jpg" alt="Coffee table — 118×78 cm, IKEA Lack black-brown" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="237">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Coffee table — 118×78 cm, IKEA Lack black-brown"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/coffee-table-ikea-lack-118x78/">Coffee table — 118×78 cm, IKEA Lack black-brown</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../item/coffee-table-ikea-lack-118x78/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Lack coffee table, black-brown — 118×78 cm, 45 cm high, particleboard, max load 20 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="237">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../item/coffee-table-ikea-lack-118x78/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-238">
@@ -344,15 +346,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/valnaes-coffee-table-oak-veneer__1474541_pe998121_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/valnaes-coffee-table-oak-veneer__1474541_pe998121_s5.jpg" alt="Coffee table — 118×72 cm, IKEA Valnäs oak veneer" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="238">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Coffee table — 118×72 cm, IKEA Valnäs oak veneer"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/coffee-table-ikea-valnas-118x72/">Coffee table — 118×72 cm, IKEA Valnäs oak veneer</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/coffee-table-ikea-valnas-118x72/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Valnäs coffee table, oak veneer — 118×72 cm, 50 cm high, solid birch/beech legs, max load 20 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="238">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/coffee-table-ikea-valnas-118x72/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-239">
@@ -360,15 +363,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg" alt="Bookcase for sefarim — 5 shelves, 80×28×202 cm, IKEA Billy white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="239">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bookcase for sefarim — 5 shelves, 80×28×202 cm, IKEA Billy white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bookcase-ikea-billy-80x202/">Bookcase for sefarim — 5 shelves, 80×28×202 cm, IKEA Billy white</a></h3>
-      <p class="gift-price bdi"><strong>₪445</strong> <span class="usd bdi">≈ $144</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-billy-80x202/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Billy bookcase, white — 80 cm wide, 28 cm deep, 202 cm high, 5 shelves (1 fixed, 4 adjustable), 30 kg per shelf</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="239">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪445</strong> <span class="usd bdi">≈ $144</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-billy-80x202/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-240">
@@ -376,15 +380,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hemnes-bookcase-grey-green-light-brown-stained__1590305_pe1038944_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hemnes-bookcase-grey-green-light-brown-stained__1590305_pe1038944_s5.jpg" alt="Bookcase for sefarim — solid pine, 90×37×197 cm, IKEA Hemnes" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="240">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bookcase for sefarim — solid pine, 90×37×197 cm, IKEA Hemnes"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bookcase-ikea-hemnes-90x197/">Bookcase for sefarim — solid pine, 90×37×197 cm, IKEA Hemnes</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-hemnes-90x197/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Hemnes bookcase, grey-green/light brown stain — 90 cm wide, 37 cm deep, 197 cm high, 5 shelves (1 fixed, 4 adjustable), solid pine, 30 kg per shelf</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="240">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-hemnes-90x197/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-255">
@@ -392,15 +397,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/252(71).jpg" data-full="https://www.lastprice.co.il/uploadimages/252(71).jpg" alt="Dehumidifier — compact Peltier, 1 L tank, Star Pure Dry STP-1L" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="255">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dehumidifier — compact Peltier, 1 L tank, Star Pure Dry STP-1L"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dehumidifier-star-pure-dry-stp-1l/">Dehumidifier — compact Peltier, 1 L tank, Star Pure Dry STP-1L</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/dehumidifier-star-pure-dry-stp-1l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Star Pure Dry STP-1L — compact dehumidifier, Peltier (no compressor), 40 W, 1 L tank, up to 450 ml/day, 5–15 m²</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="255">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/dehumidifier-star-pure-dry-stp-1l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-256">
@@ -408,15 +414,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/25(300).jpg" data-full="https://www.lastprice.co.il/uploadimages/25(300).jpg" alt="Dehumidifier — 20 L per day, Star Pure Dry STP-20L" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="256">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dehumidifier — 20 L per day, Star Pure Dry STP-20L"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dehumidifier-star-pure-dry-stp-20l/">Dehumidifier — 20 L per day, Star Pure Dry STP-20L</a></h3>
-      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p><p class="gift-options"><a href="../../item/dehumidifier-star-pure-dry-stp-20l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Star Pure Dry STP-20L — dehumidifier, up to 20 L/day (80% RH, 30°C), 380 W, 5.3 L tank, 15–45 m²</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="256">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p><p class="gift-options"><a href="../../item/dehumidifier-star-pure-dry-stp-20l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-267">
@@ -424,14 +431,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lindbyn-mirror-black__1374978_pe960159_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lindbyn-mirror-black__1374978_pe960159_s5.jpg" alt="Standing mirror — 60×170 cm, IKEA Lindbyn, black aluminium frame" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="267">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Standing mirror — 60×170 cm, IKEA Lindbyn, black aluminium frame"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/standing-mirror-ikea-lindbyn-60x170/">Standing mirror — 60×170 cm, IKEA Lindbyn, black aluminium frame</a></h3>
-      <p class="gift-price bdi"><strong>₪450</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../item/standing-mirror-ikea-lindbyn-60x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Lindbyn mirror, black — 60×170 cm, aluminium frame, can lean on the floor against the wall or hang</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="267">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪450</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../item/standing-mirror-ikea-lindbyn-60x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-268">
@@ -439,15 +448,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ikornnes-standing-mirror-ash__0633524_pe695900_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ikornnes-standing-mirror-ash__0633524_pe695900_s5.jpg" alt="Standing mirror — 52×167 cm, IKEA Ikornnes, ash veneer" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="268">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Standing mirror — 52×167 cm, IKEA Ikornnes, ash veneer"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/standing-mirror-ikea-ikornnes-52x167/">Standing mirror — 52×167 cm, IKEA Ikornnes, ash veneer</a></h3>
-      <p class="gift-price bdi"><strong>₪595</strong> <span class="usd bdi">≈ $192</span></p><p class="gift-options"><a href="../../item/standing-mirror-ikea-ikornnes-52x167/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Ikornnes standing mirror, ash veneer — 52 cm wide, 167 cm high, 52 cm deep, wood frame, space on the back for hanging clothes</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="268">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪595</strong> <span class="usd bdi">≈ $192</span></p><p class="gift-options"><a href="../../item/standing-mirror-ikea-ikornnes-52x167/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-269">
@@ -455,15 +465,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/bissa-shoe-cabinet-with-3-compartments-white__1126565_pe875785_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/bissa-shoe-cabinet-with-3-compartments-white__1126565_pe875785_s5.jpg" alt="Shoe cabinet — 3 compartments, white, IKEA Bissa 49×28×135 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="269">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shoe cabinet — 3 compartments, white, IKEA Bissa 49×28×135 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shoe-cabinet-ikea-bissa-3-compartments-white/">Shoe cabinet — 3 compartments, white, IKEA Bissa 49×28×135 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../item/shoe-cabinet-ikea-bissa-3-compartments-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Bissa shoe cabinet, 3 compartments, white — 49×28×135 cm, particleboard, room for about 12 pairs of shoes</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="269">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../item/shoe-cabinet-ikea-bissa-3-compartments-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-270">
@@ -471,15 +482,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/staell-shoe-cabinet-with-3-compartments-white__1126559_pe875779_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/staell-shoe-cabinet-with-3-compartments-white__1126559_pe875779_s5.jpg" alt="Shoe cabinet — 3 compartments, white, IKEA Ställ 79×29×148 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="270">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shoe cabinet — 3 compartments, white, IKEA Ställ 79×29×148 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shoe-cabinet-ikea-staell-3-compartments-white/">Shoe cabinet — 3 compartments, white, IKEA Ställ 79×29×148 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪745</strong> <span class="usd bdi">≈ $240</span></p><p class="gift-options"><a href="../../item/shoe-cabinet-ikea-staell-3-compartments-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Ställ shoe cabinet, 3 compartments, white — 79×29×148 cm, particleboard with solid birch legs, room for about 18 pairs of shoes</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="270">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪745</strong> <span class="usd bdi">≈ $240</span></p><p class="gift-options"><a href="../../item/shoe-cabinet-ikea-staell-3-compartments-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-271">
@@ -487,15 +499,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/tiphede-rug-flatwoven-natural-black__0772066_pe755879_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/tiphede-rug-flatwoven-natural-black__0772066_pe755879_s5.jpg" alt="Area rug — 120×180 cm, IKEA Tiphede flatwoven, washable" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="271">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Area rug — 120×180 cm, IKEA Tiphede flatwoven, washable"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/area-rug-ikea-tiphede-120x180/">Area rug — 120×180 cm, IKEA Tiphede flatwoven, washable</a></h3>
-      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../item/area-rug-ikea-tiphede-120x180/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Tiphede rug, flatwoven, natural/black — 120×180 cm, 2 mm thick, recycled cotton, machine washable at 40°C</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="271">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../item/area-rug-ikea-tiphede-120x180/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-272">
@@ -503,15 +516,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/onsevig-rug-low-pile-multicolour__0941458_pe795476_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/onsevig-rug-low-pile-multicolour__0941458_pe795476_s5.jpg" alt="Area rug — 160×235 cm, IKEA Onsevig low pile, multicolour" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="272">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Area rug — 160×235 cm, IKEA Onsevig low pile, multicolour"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/area-rug-ikea-onsevig-160x235/">Area rug — 160×235 cm, IKEA Onsevig low pile, multicolour</a></h3>
-      <p class="gift-price bdi"><strong>₪550</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../item/area-rug-ikea-onsevig-160x235/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Onsevig rug, low pile, multicolour — 160×235 cm, 1.5 cm thick, polypropylene pile with latex backing, not washable</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="272">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪550</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../item/area-rug-ikea-onsevig-160x235/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-309">
@@ -519,15 +533,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/slibb-laundry-basket-white__1465311_pe995057_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/slibb-laundry-basket-white__1465311_pe995057_s5.jpg" alt="Laundry basket — white, 38 L, IKEA Slibb" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="309">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Laundry basket — white, 38 L, IKEA Slibb"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/laundry-basket-ikea-slibb-38l/">Laundry basket — white, 38 L, IKEA Slibb</a></h3>
-      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-slibb-38l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">SLIBB laundry basket, white, 38 L, 54×40×25 cm, polypropylene (at least 50% recycled)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="309">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-slibb-38l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-310">
@@ -535,14 +550,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/purrpingla-laundry-bag-beige__0954079_pe803161_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/purrpingla-laundry-bag-beige__0954079_pe803161_s5.jpg" alt="Laundry basket — beige fabric bag, 100 L, IKEA Purrpingla" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="310">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Laundry basket — beige fabric bag, 100 L, IKEA Purrpingla"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/laundry-basket-ikea-purrpingla-100l/">Laundry basket — beige fabric bag, 100 L, IKEA Purrpingla</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-purrpingla-100l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">PURRPINGLA laundry bag, beige, 100 L, polyester (at least 90% recycled), 58 cm high, max load 10 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="310">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-purrpingla-100l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-311">
@@ -550,15 +567,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/branaes-laundry-basket-with-lining-rattan__0711142_pe728010_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/branaes-laundry-basket-with-lining-rattan__0711142_pe728010_s5.jpg" alt="Laundry basket — rattan with washable liner, 80 L, IKEA Branäs" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="311">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Laundry basket — rattan with washable liner, 80 L, IKEA Branäs"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/laundry-basket-ikea-branaes-rattan-80l/">Laundry basket — rattan with washable liner, 80 L, IKEA Branäs</a></h3>
-      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-branaes-rattan-80l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">BRANÄS laundry basket with lining, rattan, 80 L, 41×41×60 cm, steel frame, polyester liner</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="311">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-branaes-rattan-80l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-312">
@@ -566,15 +584,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/jaell-ironingboard-table__0710876_pe727816_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/jaell-ironingboard-table__0710876_pe727816_s5.jpg" alt="Ironing board — table-size, 73×32 cm, IKEA Jäll" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-iron"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="312">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ironing board — table-size, 73×32 cm, IKEA Jäll"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/ironing-board-ikea-jaell-73x32/">Ironing board — table-size, 73×32 cm, IKEA Jäll</a></h3>
-      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-options"><a href="../../item/ironing-board-ikea-jaell-73x32/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">JÄLL table ironing board, 73×32 cm, steel frame, 100% cotton cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="312">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-options"><a href="../../item/ironing-board-ikea-jaell-73x32/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-313">
@@ -582,14 +601,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ruter-ironing-board-white__0710877_pe727823_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ruter-ironing-board-white__0710877_pe727823_s5.jpg" alt="Ironing board — 108×33 cm, height-adjustable, IKEA Ruter" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-iron"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="313">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ironing board — 108×33 cm, height-adjustable, IKEA Ruter"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/ironing-board-ikea-ruter-108x33/">Ironing board — 108×33 cm, height-adjustable, IKEA Ruter</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/ironing-board-ikea-ruter-108x33/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">RUTER ironing board, white, board 108×33 cm, adjustable height 77–90 cm, steel frame, cotton cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="313">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/ironing-board-ikea-ruter-108x33/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-314">
@@ -597,15 +618,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/daenka-ironing-board__0710874_pe727814_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/daenka-ironing-board__0710874_pe727814_s5.jpg" alt="Ironing board — 120×37 cm, height-adjustable, IKEA Dänka" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-iron"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="314">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ironing board — 120×37 cm, height-adjustable, IKEA Dänka"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/ironing-board-ikea-daenka-120x37/">Ironing board — 120×37 cm, height-adjustable, IKEA Dänka</a></h3>
-      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../item/ironing-board-ikea-daenka-120x37/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">DÄNKA ironing board, surface 120×37 cm, adjustable height 69–95 cm, steel frame and legs, cotton cover</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="314">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../item/ironing-board-ikea-daenka-120x37/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-315">
@@ -613,12 +635,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/trixig-screwdriver-li-ion__1507001_pe1009091_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/trixig-screwdriver-li-ion__1507001_pe1009091_s5.jpg" alt="Cordless screwdriver — 3.6 V lithium, IKEA Trixig" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="315">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cordless screwdriver — 3.6 V lithium, IKEA Trixig"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cordless-screwdriver-ikea-trixig-3-6v/">Cordless screwdriver — 3.6 V lithium, IKEA Trixig</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../item/cordless-screwdriver-ikea-trixig-3-6v/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">TRIXIG lithium screwdriver, 3.6 V, 1.5 Ah built-in battery, max torque 5 N·m, 200 rpm, with storage box and 3 bits</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="315">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../item/cordless-screwdriver-ikea-trixig-3-6v/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
   </div>
@@ -630,6 +653,12 @@
     <a class="btn btn-ghost btn-sm" href="../../catalog/page-15/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -705,7 +734,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

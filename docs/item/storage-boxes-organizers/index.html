@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 
 <script type="application/ld+json">
@@ -180,8 +180,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -221,12 +221,10 @@
         <p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIELÅNGEN storage box with lid — rattan and bamboo, 25×35×18 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 29 November 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="130">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.ikea.com/il/he/p/vielangen-box-with-lid-80624042/" target="_blank" rel="nofollow sponsored noopener">View at IKEA<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -267,7 +265,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Home Essentials</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-310">
@@ -275,12 +273,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/purrpingla-laundry-bag-beige__0954079_pe803161_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/purrpingla-laundry-bag-beige__0954079_pe803161_s5.jpg" alt="Laundry basket — beige fabric bag, 100 L, IKEA Purrpingla" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-hamper"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="310">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Laundry basket — beige fabric bag, 100 L, IKEA Purrpingla"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/laundry-basket-ikea-purrpingla-100l/">Laundry basket — beige fabric bag, 100 L, IKEA Purrpingla</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-purrpingla-100l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">PURRPINGLA laundry bag, beige, 100 L, polyester (at least 90% recycled), 58 cm high, max load 10 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="310">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/laundry-basket-ikea-purrpingla-100l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-432">
@@ -288,13 +288,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/husbyan-wall-cabinet-grey-beige__1499034_pe1006497_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/husbyan-wall-cabinet-grey-beige__1499034_pe1006497_s5.jpg" alt="Bathroom cabinet — small wall cabinet with lock, grey-beige, 28×11×37.5 cm (IKEA HUSBYÅN)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="432">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bathroom cabinet — small wall cabinet with lock, grey-beige, 28×11×37.5 cm (IKEA HUSBYÅN)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bathroom-cabinet-ikea-husbyan-grey-beige-28x37/">Bathroom cabinet — small wall cabinet with lock, grey-beige, 28×11×37.5 cm (IKEA HUSBYÅN)</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/bathroom-cabinet-ikea-husbyan-grey-beige-28x37/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HUSBYÅN wall cabinet, grey-beige — 28×11×37.5 cm, powder-coated steel, with lock</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="432">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/bathroom-cabinet-ikea-husbyan-grey-beige-28x37/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-605">
@@ -302,13 +303,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0641087_pe700250_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0641087_pe700250_s5.jpg" alt="Wall shelf — 110×26 cm, white, IKEA LACK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="605">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wall shelf — 110×26 cm, white, IKEA LACK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/wall-shelf-ikea-lack-110/">Wall shelf — 110×26 cm, white, IKEA LACK</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/wall-shelf-ikea-lack-110/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA LACK wall shelf — white, 110×26 cm, particleboard with a hidden fixing rail</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="605">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/wall-shelf-ikea-lack-110/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-613">
@@ -316,12 +318,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/blodbjoerk-vase-beige__1527445_pe1014164_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/blodbjoerk-vase-beige__1527445_pe1014164_s5.jpg" alt="Vase — 25 cm, beige glazed ceramic, IKEA BLODBJÖRK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="613">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Vase — 25 cm, beige glazed ceramic, IKEA BLODBJÖRK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/vase-ikea-blodbjork-beige-25/">Vase — 25 cm, beige glazed ceramic, IKEA BLODBJÖRK</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/vase-ikea-blodbjork-beige-25/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA BLODBJÖRK vase — beige, 25 cm, glazed ceramic with a soft matt finish</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="613">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../item/vase-ikea-blodbjork-beige-25/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     </div>
   </section>
@@ -332,12 +335,10 @@
       <p class="item-bar-name" dir="auto">Storage box with lid — IKEA VIELÅNGEN, rattan and bamboo</p>
       <p class="item-bar-price bdi">₪95</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="130">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -396,7 +397,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

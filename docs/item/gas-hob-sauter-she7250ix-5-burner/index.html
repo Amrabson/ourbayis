@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 <link rel="preconnect" href="https://www.payngo.co.il">
 <link rel="preconnect" href="https://cdn.bug.co.il">
@@ -184,8 +184,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -225,12 +225,10 @@
         <p class="gift-sub"><span class="item-brand">Sauter</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">75 × 51 cm, 5 Sabaf burners (3.8 / 3.0 / 1.75 × 2 / 1.0 kW), stainless steel, electronic ignition (SHE7250IX)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="304">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.bug.co.il/כיריים-גז-5-להבות-sauter-9474534554" target="_blank" rel="nofollow sponsored noopener">View at Bug<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -271,7 +269,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Appliances</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-494">
@@ -279,12 +277,14 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/e/new_cs4160_plusn.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/e/new_cs4160_plusn.png" alt="Food processor — Magimix CS4160 Plus, black" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="494">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food processor — Magimix CS4160 Plus, black"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/food-processor-magimix-cs4160-payngo/">Food processor — Magimix CS4160 Plus, black</a></h3>
-      <p class="gift-price bdi"><strong>₪1,299</strong> <span class="usd bdi">≈ $419</span></p><p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Magimix CS4160 PLUS, black, Tritan BPA-free bowls, made in France</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="494">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪1,299</strong> <span class="usd bdi">≈ $419</span></p>
+      <p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-307">
@@ -292,13 +292,14 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/39786197-fbbc-407e-8b84-5a6d3beed3a7.jpg" data-full="https://cdn.bug.co.il/images/site/products/39786197-fbbc-407e-8b84-5a6d3beed3a7.jpg" alt="Electric indoor grill and air fryer — Ninja Grill Max Pro AG653" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="307">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Electric indoor grill and air fryer — Ninja Grill Max Pro AG653"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/indoor-grill-ninja-grill-max-pro-ag653/">Electric indoor grill and air fryer — Ninja Grill Max Pro AG653</a></h3>
-      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../item/indoor-grill-ninja-grill-max-pro-ag653/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">2460 W, 7 cooking programs, open or closed lid, 40–260 °C, probe thermometer, 39.8 × 29.5 × 44.1 cm (AG653)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="307">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../item/indoor-grill-ninja-grill-max-pro-ag653/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-91">
@@ -306,13 +307,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/285018.jpg" data-full="https://ksp.co.il/shop/items/512/285018.jpg" alt="Dishwasher — 60 cm, Midea (14 settings)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-washer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="91">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Midea (14 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dishwasher/">Dishwasher — 60 cm, Midea (14 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,271</strong> <span class="usd bdi">≈ $410</span></p><p class="gift-options"><a href="../../item/dishwasher/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Midea WQP14-W7633C-W — full-size (60 cm), 14 place settings</p><p class="gift-tags"><span class="badge badge-plain">Price checked 22 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="91">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪1,271</strong> <span class="usd bdi">≈ $410</span></p><p class="gift-options"><a href="../../item/dishwasher/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-156">
@@ -320,11 +322,13 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/3452(492).jpg" data-full="https://www.lastprice.co.il/uploadimages/3452(492).jpg" alt="Toaster — 4 slice, retro style" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="156">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Toaster — 4 slice, retro style"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/toaster-4-slice-smeg-tsf03/">Toaster — 4 slice, retro style</a></h3>
-      <p class="gift-price bdi"><strong>₪1,249</strong> <span class="usd bdi">≈ $403</span></p><p class="gift-sub"><span class="item-brand">Smeg</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Smeg TSF03BLEU (black) — 4-slot pop-up toaster, 6 browning levels, 3 automatic programmes (defrost / bagel / centring)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 15 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="156">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,249</strong> <span class="usd bdi">≈ $403</span></p>
+      <p class="gift-sub"><span class="item-brand">Smeg</span> · <span class="bdi">Bug</span></p></div>
   </article>
     </div>
   </section>
@@ -335,12 +339,10 @@
       <p class="item-bar-name" dir="auto">Gas hob — 75 cm, 5 burners, stainless steel, Sauter SHE7250IX</p>
       <p class="item-bar-price bdi">₪1,349</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="304">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -399,7 +401,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

@@ -1,7 +1,7 @@
 # TODO
 
 ## v7: picks, catalog, home page (2026-12-21)
-- [ ] Re-run `tools/export_static.py` after merging, so the public preview shows the new home page and catalog.
+- [x] Re-run `tools/export_static.py` (2026-12-21), so the public preview shows the new home page and catalog.
 - [ ] Optional: remove the stylesheet rules for the homepage sections taken out (hx-strip, hx-mosaic, hx-tool, hx-band, rooms-).
 
 ## Registry v6 (2026-12-21)

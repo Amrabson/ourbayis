@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://www.ace.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>618 gifts</strong>
@@ -231,11 +231,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -243,7 +238,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-444">
@@ -251,14 +246,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7069304922-1.jpg?v=1710262455&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7069304922-1.jpg?v=1710262455" alt="Extension cord — 5 m, white, Nisko" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-powerstrip"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="444">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Extension cord — 5 m, white, Nisko"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/extension-cord-nisko-5m-homecenter/">Extension cord — 5 m, white, Nisko</a></h3>
-      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/extension-cord-nisko-5m-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p><p class="gift-model bdi">Extension cord, 5 m, single socket, white (SKU 7069304922)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="444">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/extension-cord-nisko-5m-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-445">
@@ -266,15 +263,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7071500815-1.jpg?v=1712380988&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/7071500815-1.jpg?v=1712380988" alt="Extension cord — reel with 4 sockets, 10 m, Nisko" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-powerstrip"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="445">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Extension cord — reel with 4 sockets, 10 m, Nisko"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/extension-reel-nisko-4-socket-10m-homecenter/">Extension cord — reel with 4 sockets, 10 m, Nisko</a></h3>
-      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/extension-reel-nisko-4-socket-10m-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p><p class="gift-model bdi">Cable reel, 4 Israeli sockets, 10 m cable (3 x 1.5 mm), resettable thermal cut-out, carry handle</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="445">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/extension-reel-nisko-4-socket-10m-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-446">
@@ -282,15 +280,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063507504-1.jpg?v=1709569363&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063507504-1.jpg?v=1709569363" alt="Shower head — 3 modes, nickel finish, SH 3-2" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="446">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shower head — 3 modes, nickel finish, SH 3-2"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shower-head-3-modes-nickel-sh-3-2-homecenter/">Shower head — 3 modes, nickel finish, SH 3-2</a></h3>
-      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/shower-head-3-modes-nickel-sh-3-2-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">Screw-on shower head, 3 spray modes, silver (nickel) finish, silicone nozzles, model SH 3-2, 18 x 15 x 10 cm, 1-year warranty</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="446">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/shower-head-3-modes-nickel-sh-3-2-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-447">
@@ -298,14 +297,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6060506828-2.jpg?v=1777368031&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6060506828-2.jpg?v=1777368031" alt="Shower head — 5 modes, Mayorka" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="447">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shower head — 5 modes, Mayorka"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shower-head-5-modes-mayorka-homecenter/">Shower head — 5 modes, Mayorka</a></h3>
-      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../item/shower-head-5-modes-mayorka-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">Shower head, 5 spray modes, 20 x 15 x 10 cm (SKU 6060506828)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="447">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../item/shower-head-5-modes-mayorka-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-448">
@@ -313,15 +314,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063508151-1.jpg?v=1709569384&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/6063508151-1.jpg?v=1709569384" alt="Shower head — 20 cm round rain head, stainless, matt black" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="448">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shower head — 20 cm round rain head, stainless, matt black"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shower-head-rain-round-20cm-stainless-black-homecenter/">Shower head — 20 cm round rain head, stainless, matt black</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/shower-head-rain-round-20cm-stainless-black-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">Slim round rain shower head, 200 mm, stainless steel with matt black non-rusting coating, 1-year warranty</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="448">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/shower-head-rain-round-20cm-stainless-black-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-449">
@@ -329,15 +331,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571193-1.jpg?v=1790313325&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571193-1.jpg?v=1790313325" alt="Hand tool set — 19 pieces for everyday home jobs" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="449">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand tool set — 19 pieces for everyday home jobs"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/hand-tool-set-19-piece-homecenter/">Hand tool set — 19 pieces for everyday home jobs</a></h3>
-      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../item/hand-tool-set-19-piece-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">19-piece set: utility knife with 10 spare blades, 3 m tape measure, 15 cm pliers, scissors, screwdriver with bit holder and 10 CR-V bits, 2 precision screwdrivers</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="449">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../item/hand-tool-set-19-piece-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-450">
@@ -345,14 +348,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571183-1.jpg?v=1779865343&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753951571183-1.jpg?v=1779865343" alt="Hand tool set — 23 pieces in a hard case" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="450">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand tool set — 23 pieces in a hard case"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/hand-tool-set-23-piece-case-homecenter/">Hand tool set — 23 pieces in a hard case</a></h3>
-      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/hand-tool-set-23-piece-case-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">23-piece set in a clear hard plastic case: side cutters, long-nose pliers, utility knife, spirit level, 8 hex keys (1.5-6 mm), hammer, flat and Phillips screwdrivers, 6-piece precision screwdriver set</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="450">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/hand-tool-set-23-piece-case-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-451">
@@ -360,15 +365,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1722338091315-1.jpeg?v=1751555760&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1722338091315-1.jpeg?v=1751555760" alt="Hand tool set — 168 pieces in a carry case" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-toolbox"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="451">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand tool set — 168 pieces in a carry case"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/hand-tool-set-168-piece-case-homecenter/">Hand tool set — 168 pieces in a carry case</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">168-piece hand tool set in a carry case: claw hammer, combination, long-nose and pump pliers, adjustable wrench, screwdrivers, 40 screwdriver bits, 9 sockets, hex keys, level, 3 m tape, 40 screws and 40 wall plugs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="451">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-452">
@@ -376,14 +382,16 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1697349808485-1_2efd44b5-b5f6-4bb2-addb-5827a6cf8d3c.jpg?v=1755179585&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1697349808485-1_2efd44b5-b5f6-4bb2-addb-5827a6cf8d3c.jpg?v=1755179585" alt="Rechargeable flashlight — kit with home and car chargers" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-lamp"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="452">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rechargeable flashlight — kit with home and car chargers"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/rechargeable-flashlight-kit-homecenter/">Rechargeable flashlight — kit with home and car chargers</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-sub"><span class="bdi">Home Center</span></p><p class="gift-model bdi">LED hand flashlight with rechargeable battery and wall/car charger (SKU 1697349808485)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="452">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-514">
@@ -391,14 +399,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9906711.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9906711.jpg" alt="Mop and bucket set — Vileda spinning mop with squeeze bucket, telescopic pole" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="514">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mop and bucket set — Vileda spinning mop with squeeze bucket, telescopic pole"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mop-bucket-set-vileda-ace/">Mop and bucket set — Vileda spinning mop with squeeze bucket, telescopic pole</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">Vileda floor-cleaning set: bucket with foot-pedal spin wringer, spinning microfibre mop head, telescopic pole (extends 3x); SKU 9906711</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="514">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-519">
@@ -406,14 +416,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9908196.png" data-full="https://www.ace.co.il/media/catalog/product/9/9/9908196.png" alt="Dustpan and brush set — Vileda, rubber-edged dustpan with two-fibre brush" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="519">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dustpan and brush set — Vileda, rubber-edged dustpan with two-fibre brush"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dustpan-brush-set-vileda-ace/">Dustpan and brush set — Vileda, rubber-edged dustpan with two-fibre brush</a></h3>
-      <p class="gift-price bdi"><strong>₪84</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">Vileda dustpan and brush set (2-in-1), dustpan with rubber strip, brush with fine black fibres and red corner fibres; SKU 9908196</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="519">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪84</strong> <span class="usd bdi">≈ $27</span></p>
+      <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-520">
@@ -421,14 +433,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/3/9351644-1.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/3/9351644-1.jpg" alt="Silicone broom — 33 cm head with 140 cm handle, blue" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cleaning"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="520">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Silicone broom — 33 cm head with 140 cm handle, blue"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/silicone-broom-140cm-ace/">Silicone broom — 33 cm head with 140 cm handle, blue</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Silicone broom with squeegee blade, 33 cm wide head, 140 cm handle, blue; SKU 9351644</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="520">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-521">
@@ -436,15 +450,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9903893.jpeg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9903893.jpeg" alt="Pedal bin — 21 L plastic, HOBBY LIFE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="521">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pedal bin — 21 L plastic, HOBBY LIFE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pedal-bin-21l-hobby-life-ace/">Pedal bin — 21 L plastic, HOBBY LIFE</a></h3>
-      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../item/pedal-bin-21l-hobby-life-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Hobby Life</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">HOBBY LIFE plastic pedal bin, 21 L; comes in white, grey or cream (colour depends on branch stock); SKU 9903893</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="521">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../item/pedal-bin-21l-hobby-life-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Hobby Life</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-522">
@@ -452,14 +467,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9905240.jpg" alt="Pedal bin — 50 L, 45×45×54 cm, nickel finish" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="522">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pedal bin — 50 L, 45×45×54 cm, nickel finish"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pedal-bin-50l-nickel-ace/">Pedal bin — 50 L, 45×45×54 cm, nickel finish</a></h3>
-      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../item/pedal-bin-50l-nickel-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Pedal bin, 50 L, nickel colour, 45×45×54 cm (other colours offered); SKU 9905240</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="522">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../item/pedal-bin-50l-nickel-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-523">
@@ -467,15 +484,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/9/9/9904193.jpg" data-full="https://www.ace.co.il/media/catalog/product/9/9/9904193.jpg" alt="Pedal bin — 30 L silver, soft-close lid with removable inner bin, ARIANE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="523">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pedal bin — 30 L silver, soft-close lid with removable inner bin, ARIANE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pedal-bin-30l-ariane-silver-ace/">Pedal bin — 30 L silver, soft-close lid with removable inner bin, ARIANE</a></h3>
-      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p><p class="gift-model bdi">ARIANE pedal bin, 30 L, silver, 61 cm high × 34 cm × 33.7 cm, soft-close lid, removable inner bin (recommended bag 50 L); SKU 9904193</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="523">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-533">
@@ -483,14 +501,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/XL-a(1).JPG" data-full="https://www.lastprice.co.il/uploadimages/XL-a(1).JPG" alt="Storage ottoman — Homax City XL, faux leather, 73×35×38 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="533">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Storage ottoman — Homax City XL, faux leather, 73×35×38 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/storage-ottoman-homax-city-xl-lastprice/">Storage ottoman — Homax City XL, faux leather, 73×35×38 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪115</strong> <span class="usd bdi">≈ $37</span></p><p class="gift-sub"><span class="item-brand">Homax</span> · <span class="bdi">Lastprice</span></p><p class="gift-model bdi">Homax City XL storage ottoman, MDF sides with PU faux-leather upholstery, padded seat lid; about 73 cm long, 35 cm wide, 38 cm high (lid about 76×38 cm); colours listed: white, light blue, pink, brown; page selector shows grey</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="533">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪115</strong> <span class="usd bdi">≈ $37</span></p>
+      <p class="gift-sub"><span class="item-brand">Homax</span> · <span class="bdi">Lastprice</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-534">
@@ -498,14 +518,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/09b6449.jpg" data-full="https://www.lastprice.co.il/uploadimages/09b6449.jpg" alt="Shoe rack — Ramos PTSS-08-1, 7 shelves, folding metal frame, 55×30×127 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="534">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shoe rack — Ramos PTSS-08-1, 7 shelves, folding metal frame, 55×30×127 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shoe-rack-7-shelf-ramos-lastprice/">Shoe rack — Ramos PTSS-08-1, 7 shelves, folding metal frame, 55×30×127 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">Lastprice</span></p><p class="gift-model bdi">Ramos PTSS-08-1 foldable shoe rack, 7 shelves, metal tube frame with plastic connectors, 55 cm wide, 30 cm deep, 127 cm high</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="534">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p>
+      <p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">Lastprice</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-584">
@@ -513,14 +535,16 @@
     <img class="gift-img-img" src="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9349101_130_a-1792919082522572.jpg" data-full="https://www.golfco.co.il/pub/media/catalog/product/cache/77cc9705327678f33eb9e1447b32504d/9/3/9349101_130_a-1792919082522572.jpg" alt="Wall mirror — Golf &amp; Co Russo, wood-framed, 32x53 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="584">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wall mirror — Golf &amp; Co Russo, wood-framed, 32x53 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/wall-mirror-golf-russo-brown-32x53/">Wall mirror — Golf &amp; Co Russo, wood-framed, 32x53 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p><p class="gift-model bdi">Russo — wall-hanging mirror, brown frame, width 32 cm, length 53 cm, depth 1.5 cm; 80% glass, 20% MDF (model 93491013000)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 9 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="584">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p>
+      <p class="gift-sub"><span class="bdi">Golf &amp; Co</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-594">
@@ -528,15 +552,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/knarrevik-bedside-table-black__1255278_pe924478_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/knarrevik-bedside-table-black__1255278_pe924478_s5.jpg" alt="Bedside table — 42×34×52 cm, black, IKEA KNARREVIK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="594">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedside table — 42×34×52 cm, black, IKEA KNARREVIK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bedside-table-ikea-knarrevik-black/">Bedside table — 42×34×52 cm, black, IKEA KNARREVIK</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-knarrevik-black/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KNARREVIK bedside table — black, 42×34×52 cm</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="594">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-knarrevik-black/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-595">
@@ -544,14 +569,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vikhammer-bedside-table-white__0569519_pe665930_s5.jpg" alt="Bedside table — 40×39 cm, white with drawer, IKEA VIKHAMMER" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="595">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedside table — 40×39 cm, white with drawer, IKEA VIKHAMMER"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bedside-table-ikea-vikhammer-white/">Bedside table — 40×39 cm, white with drawer, IKEA VIKHAMMER</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-vikhammer-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA VIKHAMMER bedside table — white, 40×39 cm, MDF with acrylic paint, steel legs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="595">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-vikhammer-white/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-596">
@@ -559,15 +586,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg" alt="Bedside table — 48×38 cm, solid birch, IKEA BJÖRKSNÄS" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="596">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedside table — 48×38 cm, solid birch, IKEA BJÖRKSNÄS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bedside-table-ikea-bjorksnas-birch/">Bedside table — 48×38 cm, solid birch, IKEA BJÖRKSNÄS</a></h3>
-      <p class="gift-price bdi"><strong>₪545</strong> <span class="usd bdi">≈ $176</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-bjorksnas-birch/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA BJÖRKSNÄS bedside table — birch, 48×38 cm, solid birch with clear acrylic lacquer</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="596">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪545</strong> <span class="usd bdi">≈ $176</span></p><p class="gift-options"><a href="../../item/bedside-table-ikea-bjorksnas-birch/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-597">
@@ -575,15 +603,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/gursken-chest-of-3-drawers-light-beige__0923963_pe788460_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/gursken-chest-of-3-drawers-light-beige__0923963_pe788460_s5.jpg" alt="Chest of drawers — 3 drawers, 69×67 cm, light beige, IKEA GURSKEN" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="597">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chest of drawers — 3 drawers, 69×67 cm, light beige, IKEA GURSKEN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/chest-of-drawers-ikea-gursken/">Chest of drawers — 3 drawers, 69×67 cm, light beige, IKEA GURSKEN</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-gursken/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA GURSKEN chest of 3 drawers — light beige, 69×67 cm, particleboard with acrylic paint</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="597">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-gursken/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-598">
@@ -591,14 +620,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lastare-chest-of-4-drawers-white__1473023_pe997665_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lastare-chest-of-4-drawers-white__1473023_pe997665_s5.jpg" alt="Chest of drawers — 4 drawers, 80×42×100 cm, white, IKEA LASTARE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="598">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chest of drawers — 4 drawers, 80×42×100 cm, white, IKEA LASTARE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/chest-of-drawers-ikea-lastare/">Chest of drawers — 4 drawers, 80×42×100 cm, white, IKEA LASTARE</a></h3>
-      <p class="gift-price bdi"><strong>₪695</strong> <span class="usd bdi">≈ $224</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-lastare/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA LASTARE chest of 4 drawers — white, 80×42×100 cm, particleboard; handles sold separately</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="598">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪695</strong> <span class="usd bdi">≈ $224</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-lastare/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-599">
@@ -606,12 +637,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/hemnes-chest-of-3-drawers-white-stain__1602245_pe1043337_s5.jpg" alt="Chest of drawers — 3 drawers, 108×50×96 cm, white stain solid pine, IKEA HEMNES" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-wardrobe"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="599">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chest of drawers — 3 drawers, 108×50×96 cm, white stain solid pine, IKEA HEMNES"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/chest-of-drawers-ikea-hemnes-3/">Chest of drawers — 3 drawers, 108×50×96 cm, white stain solid pine, IKEA HEMNES</a></h3>
-      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA HEMNES chest of 3 drawers — white stain, 108×50×96 cm, solid pine</p><p class="gift-tags"><span class="badge badge-plain">Price checked 10 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="599">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,195</strong> <span class="usd bdi">≈ $385</span></p><p class="gift-options"><a href="../../item/chest-of-drawers-ikea-hemnes-3/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
   </div>
@@ -623,6 +655,12 @@
     <a class="btn btn-ghost btn-sm" href="../../catalog/page-17/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -698,7 +736,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

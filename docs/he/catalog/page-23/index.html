@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.hakolabait.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../he/send/">שליחת מתנה</a>
-      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../he/send/">שליחת מתנה</a>
+      <a href="../../../he/compare/">השוואה</a>
       <a href="../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -222,7 +223,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>618 מתנות</strong>
@@ -231,11 +231,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -243,7 +238,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-72">
@@ -251,14 +246,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/472138.jpg" data-full="https://ksp.co.il/shop/items/512/472138.jpg" alt="סט קערות סלט" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="72">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט קערות סלט"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/salad-bowl-set/">סט קערות סלט</a></h3>
-      <p class="gift-price bdi"><strong>₪68</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal — קערת סלט קונית מאקריל 26.5 ס״מ עם 2 כפות ערבוב</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-29 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="72">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪68</strong> <span class="usd bdi">≈ $22</span></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-73">
@@ -266,14 +263,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/243492.jpg" data-full="https://ksp.co.il/shop/items/512/243492.jpg" alt="משחיז סכינים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="73">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: משחיז סכינים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/knife-sharpener/">משחיז סכינים</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Arcosteel — משחיז סכינים בשלושה שלבים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-19 באוקטובר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="73">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
+      <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-74">
@@ -281,14 +280,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/koncis-garlic-press-stainless-steel__0713019_pe729198_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/koncis-garlic-press-stainless-steel__0713019_pe729198_s5.jpg" alt="מועך שום — IKEA KONCIS, נירוסטה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="74">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מועך שום — IKEA KONCIS, נירוסטה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/garlic-press-peelers-set/">מועך שום — IKEA KONCIS, נירוסטה</a></h3>
-      <p class="gift-price bdi"><strong>₪19</strong> <span class="usd bdi">≈ $6</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA KONCIS — מועך שום מנירוסטה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-29 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="74">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪19</strong> <span class="usd bdi">≈ $6</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-75">
@@ -296,14 +297,16 @@
     <img class="gift-img-img" src="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/4/4/4408066_0_1.jpeg" data-full="https://www.ace.co.il/media/catalog/product/cache/1a4a2600ea10a3f89257e67d78389a05/4/4/4408066_0_1.jpeg" alt="מערוך — Bpatent מתכוונן, נירוסטה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-rolling"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="75">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מערוך — Bpatent מתכוונן, נירוסטה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/rolling-pin-pastry-tools/">מערוך — Bpatent מתכוונן, נירוסטה</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-sub"><span class="bdi">ACE</span></p><p class="gift-model bdi">Bpatent — מערוך מתכוונן מנירוסטה, רוחב 35 ס״מ, דסקיות נשלפות לעובי 2, 3, 6 או 10 מ״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-29 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="75">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p>
+      <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-76">
@@ -311,15 +314,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/447249.jpg" data-full="https://ksp.co.il/shop/items/512/447249.jpg" alt="קנקן מסנן מים — 2.4 ליטר, Brita Style Essential עם פילטר Maxtra Pro" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="76">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קנקן מסנן מים — 2.4 ליטר, Brita Style Essential עם פילטר Maxtra Pro"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-filter-pitcher/">קנקן מסנן מים — 2.4 ליטר, Brita Style Essential עם פילטר Maxtra Pro</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Brita Style Essential — קנקן 2.4 ל׳ + פילטר Maxtra Pro</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-28 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="76">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-77">
@@ -327,14 +331,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/483525.jpg" data-full="https://ksp.co.il/shop/items/512/483525.jpg" alt="מתקן ייבוש כלים מנירוסטה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dishrack"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="77">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתקן ייבוש כלים מנירוסטה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/stainless-dish-drying-rack/">מתקן ייבוש כלים מנירוסטה</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../he/item/stainless-dish-drying-rack/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Food Appeal דגם Belle — מתקן לייבוש כלים מנירוסטה ופלסטיק עם תעלת ניקוז מובנית</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-20 באוקטובר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="77">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../he/item/stainless-dish-drying-rack/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-157">
@@ -342,14 +348,16 @@
     <img class="gift-img-img" src="https://www.hakolabait.co.il/images/itempics/165006.jpg" data-full="https://www.hakolabait.co.il/images/itempics/165006.jpg" alt="סט 4 סירי נירוסטה עם מכסים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="157">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט 4 סירי נירוסטה עם מכסים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/stainless-pot-set-alon-4-piece/">סט 4 סירי נירוסטה עם מכסים</a></h3>
-      <p class="gift-price bdi"><strong>₪620</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../../he/item/stainless-pot-set-alon-4-piece/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Alon</span> · <span class="bdi">Hakol LaBait</span></p><p class="gift-model bdi">סט 4 סירי נירוסטה סדרת אלון עם מכסים (2.5 ל׳ / 20 ס״מ, 4.5 ל׳ / 24 ס״מ, 6 ל׳ / 26 ס״מ, 7 ל׳ / 24 ס״מ), תחתית משולשת מולחמת</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-15 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="157">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪620</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../../he/item/stainless-pot-set-alon-4-piece/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Alon</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-158">
@@ -357,14 +365,16 @@
     <img class="gift-img-img" src="https://www.hakolabait.co.il/images/itempics/7290119837243_20052025112613.jpg" data-full="https://www.hakolabait.co.il/images/itempics/7290119837243_20052025112613.jpg" alt="סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="158">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/cast-iron-pot-dutch-oven-26cm/">סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן</a></h3>
-      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Hakol LaBait</span></p><p class="gift-model bdi">Food Appeal Heritage — סיר לחם יציקת ברזל 26 ס״מ, לבן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-15 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="158">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-159">
@@ -372,15 +382,16 @@
     <img class="gift-img-img" src="https://www.hakolabait.co.il/images/itempics/362.jpg" data-full="https://www.hakolabait.co.il/images/itempics/362.jpg" alt="סכין שף — 20 ס״מ (Global G-2)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="159">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סכין שף — 20 ס״מ (Global G-2)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/chef-knife-global-g2-20cm/">סכין שף — 20 ס״מ (Global G-2)</a></h3>
-      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/chef-knife-global-g2-20cm/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Global</span> · <span class="bdi">Hakol LaBait</span></p><p class="gift-model bdi">Global G-2 — סכין שף 20 ס״מ, להב נירוסטה Cromova 18 (כ-RC 56-58), 120 גרם</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-15 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="159">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/chef-knife-global-g2-20cm/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Global</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-179">
@@ -388,14 +399,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/genomsnitt-scales__0987700_pe817635_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/genomsnitt-scales__0987700_pe817635_s5.jpg" alt="משקל מטבח דיגיטלי — עד 3 ק״ג (IKEA GENOMSNITT)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-measure"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="179">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: משקל מטבח דיגיטלי — עד 3 ק״ג (IKEA GENOMSNITT)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitchen-scale-genomsnitt-3kg/">משקל מטבח דיגיטלי — עד 3 ק״ג (IKEA GENOMSNITT)</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA GENOMSNITT — משקל מזון דיגיטלי, עומס מרבי 3 ק״ג</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="179">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-181">
@@ -403,14 +416,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/gladelig-oven-dish-set-of-2-grey__1152201_pe885194_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/gladelig-oven-dish-set-of-2-grey__1152201_pe885194_s5.jpg" alt="סט 2 תבניות אפייה לתנור — אפור (IKEA GLADELIG)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bakeware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="181">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט 2 תבניות אפייה לתנור — אפור (IKEA GLADELIG)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/oven-dish-set-gladelig-grey/">סט 2 תבניות אפייה לתנור — אפור (IKEA GLADELIG)</a></h3>
-      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA GLADELIG — סט של 2 תבניות אפייה לתנור, אפור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="181">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪125</strong> <span class="usd bdi">≈ $40</span></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-185">
@@ -418,14 +433,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/variera-pot-lid-organiser-stainless-steel__0626878_pe693056_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/variera-pot-lid-organiser-stainless-steel__0626878_pe693056_s5.jpg" alt="מתקן למכסי סירים — פלדת אל-חלד (IKEA VARIERA)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="185">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתקן למכסי סירים — פלדת אל-חלד (IKEA VARIERA)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pot-lid-organizer-variera/">מתקן למכסי סירים — פלדת אל-חלד (IKEA VARIERA)</a></h3>
-      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA VARIERA — מתקן למכסי סירים, פלדת אל-חלד, אורך מתכוונן 8.5-50 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="185">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪39</strong> <span class="usd bdi">≈ $13</span></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-188">
@@ -433,14 +450,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/uppdatera-cutlery-tray-white__0969117_pe810700_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/uppdatera-cutlery-tray-white__0969117_pe810700_s5.jpg" alt="חלוקה לסכו״ם — לבן, 32×31 ס״מ (IKEA UPPDATERA)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="188">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חלוקה לסכו״ם — לבן, 32×31 ס״מ (IKEA UPPDATERA)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/cutlery-tray-uppdatera-white-32x31/">חלוקה לסכו״ם — לבן, 32×31 ס״מ (IKEA UPPDATERA)</a></h3>
-      <p class="gift-price bdi"><strong>₪29</strong> <span class="usd bdi">≈ $9</span></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA UPPDATERA — חלוקה לסכו״ם, פלסטיק לבן, 32×31 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="188">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪29</strong> <span class="usd bdi">≈ $9</span></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-196">
@@ -448,14 +467,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/knodd-bin-with-lid-white__0711148_pe728016_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/knodd-bin-with-lid-white__0711148_pe728016_s5.jpg" alt="פח אשפה עם מכסה — פלדה לבנה, 40 ליטר (IKEA KNODD)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bin"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="196">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח אשפה עם מכסה — פלדה לבנה, 40 ליטר (IKEA KNODD)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitchen-bin-knodd-40l/">פח אשפה עם מכסה — פלדה לבנה, 40 ליטר (IKEA KNODD)</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA KNODD — פח מפלדה עם מכסה, לבן, 40 ליטר, עם וו מתחת למכסה לתליה על שפת הפח</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-21 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="196">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-204">
@@ -463,15 +484,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/262366.jpg" data-full="https://ksp.co.il/shop/items/512/262366.jpg" alt="בר מים אפיקים אולימפיק מיני בר (מצב שבת, מים קרים)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-waterbar"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="204">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בר מים אפיקים אולימפיק מיני בר (מצב שבת, מים קרים)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-bar-afikim-olympic-mini-bar-silver/">בר מים אפיקים אולימפיק מיני בר (מצב שבת, מים קרים)</a></h3>
-      <p class="gift-price bdi"><strong>₪849</strong> <span class="usd bdi">≈ $274</span></p><p class="gift-options"><a href="../../../he/item/water-bar-afikim-olympic-mini-bar-silver/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">אפיקים אולימפיק מיני בר — שולחני, מים חמים וקרים, צג דיגיטלי, מסנן פחם משולב אבנית, כסוף</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-23 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="204">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪849</strong> <span class="usd bdi">≈ $274</span></p><p class="gift-options"><a href="../../../he/item/water-bar-afikim-olympic-mini-bar-silver/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-205">
@@ -479,14 +501,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/347987.jpg" data-full="https://ksp.co.il/shop/items/512/347987.jpg" alt="בר מים אפיקים טוקיו מכני (מצב שבת, מים קרים)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-waterbar"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="205">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בר מים אפיקים טוקיו מכני (מצב שבת, מים קרים)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-bar-afikim-tokyo-mechanical-cold-grey/">בר מים אפיקים טוקיו מכני (מצב שבת, מים קרים)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,199</strong> <span class="usd bdi">≈ $387</span></p><p class="gift-options"><a href="../../../he/item/water-bar-afikim-tokyo-mechanical-cold-grey/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">אפיקים טוקיו מכני (קר) — בר מים, מים חמים וקרים, אפור, גובה 41 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-23 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="205">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,199</strong> <span class="usd bdi">≈ $387</span></p><p class="gift-options"><a href="../../../he/item/water-bar-afikim-tokyo-mechanical-cold-grey/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-206">
@@ -494,15 +518,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/262362.jpg" data-full="https://ksp.co.il/shop/items/512/262362.jpg" alt="בר מים אפיקים נועם 1 (מצב שבת, מים חמים וקרים)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-waterbar"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="206">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בר מים אפיקים נועם 1 (מצב שבת, מים חמים וקרים)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-bar-afikim-noam-1-silver/">בר מים אפיקים נועם 1 (מצב שבת, מים חמים וקרים)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,349</strong> <span class="usd bdi">≈ $758</span></p><p class="gift-options"><a href="../../../he/item/water-bar-afikim-noam-1-silver/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">אפיקים נועם 1 מיני בר שבת — שלושה כפתורי מזיגה (קר, פושר, רותח), מכלי נירוסטה, חיבור ישיר למערכת המים, כסוף</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-23 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="206">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,349</strong> <span class="usd bdi">≈ $758</span></p><p class="gift-options"><a href="../../../he/item/water-bar-afikim-noam-1-silver/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-260">
@@ -510,15 +535,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ikea-365-frying-pan-stainless-steel-non-stick-coating__1275978_pe930770_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ikea-365-frying-pan-stainless-steel-non-stick-coating__1275978_pe930770_s5.jpg" alt="מחבת קרמית — 28 ס״מ, IKEA 365+ נירוסטה, ציפוי קרמי (סול-ג׳ל)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="260">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מחבת קרמית — 28 ס״מ, IKEA 365+ נירוסטה, ציפוי קרמי (סול-ג׳ל)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/frying-pan-ikea-365-ceramic-28/">מחבת קרמית — 28 ס״מ, IKEA 365+ נירוסטה, ציפוי קרמי (סול-ג׳ל)</a></h3>
-      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../../he/item/frying-pan-ikea-365-ceramic-28/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA 365+ — מחבת 28 ס״מ, גוף נירוסטה עם ציפוי קרמי סול-ג׳ל נון-סטיק, בסיס נירוסטה ואלומיניום, שטיפה ידנית בלבד</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="260">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../../he/item/frying-pan-ikea-365-ceramic-28/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-261">
@@ -526,14 +552,16 @@
     <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2020/07/241365.jpg" data-full="https://cookshop.co.il/wp-content/uploads/2020/07/241365.jpg" alt="סט סכינים עם בלוק — 5 סכינים על מעמד שקוף, ARCOS Niza" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="261">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט סכינים עם בלוק — 5 סכינים על מעמד שקוף, ARCOS Niza"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/knife-block-arcos-niza-5-knives/">סט סכינים עם בלוק — 5 סכינים על מעמד שקוף, ARCOS Niza</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/knife-block-arcos-niza-5-knives/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ARCOS</span> · <span class="bdi">Cookshop</span></p><p class="gift-model bdi">ARCOS סדרת Niza — 5 סכינים (סכין שף 20 ס״מ, סכין לחם, סכין מטבח, שתי סכיני ירקות) על מעמד שקוף מעוצב, להבי נירוסטה NITRUM</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="261">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/knife-block-arcos-niza-5-knives/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ARCOS</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-262">
@@ -541,15 +569,16 @@
     <img class="gift-img-img" src="https://classica-asher.co.il/wp-content/uploads/2026/11/7357808.webp" data-full="https://classica-asher.co.il/wp-content/uploads/2026/11/7357808.webp" alt="סט סכינים עם בלוק — 5 סכינים בבלוק עץ, WMF Classic" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-cutlery"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="262">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט סכינים עם בלוק — 5 סכינים בבלוק עץ, WMF Classic"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/knife-block-wmf-classic-5-knives-classica/">סט סכינים עם בלוק — 5 סכינים בבלוק עץ, WMF Classic</a></h3>
-      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../../he/item/knife-block-wmf-classic-5-knives-classica/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Classica Asher</span></p><p class="gift-model bdi">סט 5 סכינים Classic בבלוק עץ (תגית WMF בעמוד) — העמוד אינו מפרט אורכי להב</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="262">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../../he/item/knife-block-wmf-classic-5-knives-classica/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Classica Asher</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-263">
@@ -557,15 +586,16 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vardagen-pot-with-lid-enamelled-cast-iron-dark-grey-green__1543304_pe1018660_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vardagen-pot-with-lid-enamelled-cast-iron-dark-grey-green__1543304_pe1018660_s5.jpg" alt="סיר ברזל יצוק עם מכסה — 3 ליטר, 22 ס״מ, IKEA Vardagen מצופה אמייל, אפור-ירוק כהה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="263">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר ברזל יצוק עם מכסה — 3 ליטר, 22 ס״מ, IKEA Vardagen מצופה אמייל, אפור-ירוק כהה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/dutch-oven-ikea-vardagen-3l-22cm/">סיר ברזל יצוק עם מכסה — 3 ליטר, 22 ס״מ, IKEA Vardagen מצופה אמייל, אפור-ירוק כהה</a></h3>
-      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../../he/item/dutch-oven-ikea-vardagen-3l-22cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Vardagen — סיר עם מכסה, ברזל יצוק מצופה אמייל, אפור-ירוק כהה — 3 ליטר, קוטר 22 ס״מ, גובה 11 (17 עם מכסה), מתאים לאינדוקציה ולתנור, שטיפה ידנית בלבד</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="263">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../../he/item/dutch-oven-ikea-vardagen-3l-22cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-264">
@@ -573,15 +603,16 @@
     <img class="gift-img-img" src="https://culinartica.co.il/wp-content/uploads/2025/05/61IPBodKA9L._AC_SL1500_.b197b0.webp" data-full="https://culinartica.co.il/wp-content/uploads/2025/05/61IPBodKA9L._AC_SL1500_.b197b0.webp" alt="סיר ברזל יצוק עם מכסה — 5.2 ליטר, 26 ס״מ, מצופה אמייל, Overmont" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="264">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר ברזל יצוק עם מכסה — 5.2 ליטר, 26 ס״מ, מצופה אמייל, Overmont"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/dutch-oven-overmont-enamel-26cm/">סיר ברזל יצוק עם מכסה — 5.2 ליטר, 26 ס״מ, מצופה אמייל, Overmont</a></h3>
-      <p class="gift-price bdi"><strong>₪709</strong> <span class="usd bdi">≈ $229</span></p><p class="gift-options"><a href="../../../he/item/dutch-oven-overmont-enamel-26cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Overmont</span> · <span class="bdi">Culinartica</span></p><p class="gift-model bdi">Overmont — סיר ברזל יצוק מצופה אמייל עם מכסה, אדום דובדבן — 26 ס״מ, 5.2 ליטר, כולל ספר מתכונים</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="264">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪709</strong> <span class="usd bdi">≈ $229</span></p><p class="gift-options"><a href="../../../he/item/dutch-oven-overmont-enamel-26cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Overmont</span> · <span class="bdi">Culinartica</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-265">
@@ -589,14 +620,16 @@
     <img class="gift-img-img" src="https://www.hakolabait.co.il/images/itempics/249138_08042021111721_large.jpg" data-full="https://www.hakolabait.co.il/images/itempics/249138_08042021111721_large.jpg" alt="קנקן מסנן מים — 2.4 ליטר, Brita Maxtra עם 4 פילטרים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-glassware"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="265">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קנקן מסנן מים — 2.4 ליטר, Brita Maxtra עם 4 פילטרים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-filter-pitcher-brita-maxtra-4-filters-hakol/">קנקן מסנן מים — 2.4 ליטר, Brita Maxtra עם 4 פילטרים</a></h3>
-      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-maxtra-4-filters-hakol/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">Hakol LaBait</span></p><p class="gift-model bdi">קנקן Brita עם 4 פילטרי Maxtra — 2.4 ליטר נפח כולל, 1.4 ליטר מים מסוננים, גובה 26.5 ס״מ, MicroFlow</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="265">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-maxtra-4-filters-hakol/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-266">
@@ -604,12 +637,13 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0204/6096/1856/files/17105_glass_1024x1024_logo_16151a2f-8af3-464d-b381-d6186e8082d3.png?v=1772012911&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0204/6096/1856/files/17105_glass_1024x1024_logo_16151a2f-8af3-464d-b381-d6186e8082d3.png?v=1772012911" alt="קנקן מסנן מים — Brita Glass, סודהסטרים ישראל" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-soda"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="266">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קנקן מסנן מים — Brita Glass, סודהסטרים ישראל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-filter-pitcher-brita-glass-sodastream/">קנקן מסנן מים — Brita Glass, סודהסטרים ישראל</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-glass-sodastream/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">SodaStream Israel</span></p><p class="gift-model bdi">Brita Glass — קנקן כחול; העמוד אינו מציין נפח או פרטי פילטר</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="266">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-glass-sodastream/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">SodaStream Israel</span></p></div>
   </article>
     
   </div>
@@ -621,6 +655,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../he/catalog/page-24/" rel="next">הבא ←</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -696,7 +736,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

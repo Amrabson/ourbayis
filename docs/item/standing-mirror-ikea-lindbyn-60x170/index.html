@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://ksp.co.il">
@@ -183,8 +183,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../gifts/kitchen/">Kitchen</a><a href="../../gifts/appliances/">Appliances</a><a href="../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../gifts/judaica/">Judaica</a><a href="../../gifts/home-essentials/">Home Essentials</a><a href="../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../gift-ideas/">Gift ideas</a>
-      <a href="../../send/">Send a gift</a>
-      <a href="../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../send/">Send a gift</a>
+      <a href="../../compare/">Compare</a>
       <a href="../../guides/">Guides</a>
     </div>
   </nav>
@@ -224,12 +224,10 @@
         <p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Lindbyn mirror, black — 60×170 cm, aluminium frame, can lean on the floor against the wall or hang</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../demo-only/">
+          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="267">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.ikea.com/il/he/p/lindbyn-mirror-black-80597232/" target="_blank" rel="nofollow sponsored noopener">View at IKEA<span class="sr-only"> (opens in a new tab)</span></a>
           
@@ -261,12 +259,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="172">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="172">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -282,12 +278,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪450</strong> <span class="usd bdi">≈ $145</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="267">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="267">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -303,12 +297,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪595</strong> <span class="usd bdi">≈ $192</span></p>
-            
-              <form method="post" action="../../demo-only/">
-                <input type="hidden" name="catalog_id" value="268">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="268">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
+  </form>
           </div>
         </li>
         
@@ -342,7 +334,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">More in Home Essentials</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-239">
@@ -350,13 +342,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/billy-bookcase-white__1590272_pe1038911_s5.jpg" alt="Bookcase for sefarim — 5 shelves, 80×28×202 cm, IKEA Billy white" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="239">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bookcase for sefarim — 5 shelves, 80×28×202 cm, IKEA Billy white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bookcase-ikea-billy-80x202/">Bookcase for sefarim — 5 shelves, 80×28×202 cm, IKEA Billy white</a></h3>
-      <p class="gift-price bdi"><strong>₪445</strong> <span class="usd bdi">≈ $144</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-billy-80x202/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA Billy bookcase, white — 80 cm wide, 28 cm deep, 202 cm high, 5 shelves (1 fixed, 4 adjustable), 30 kg per shelf</p><p class="gift-tags"><span class="badge badge-plain">Price checked 24 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="239">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪445</strong> <span class="usd bdi">≈ $144</span></p><p class="gift-options"><a href="../../item/bookcase-ikea-billy-80x202/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-442">
@@ -364,13 +357,14 @@
     <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1677070004908-1.png?v=1794905674&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1677070004908-1.png?v=1794905674" alt="Step ladder — 6-step folding aluminium, Suzuki, 130 cm" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-stool"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="442">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Step ladder — 6-step folding aluminium, Suzuki, 130 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/step-ladder-suzuki-6-step-homecenter/">Step ladder — 6-step folding aluminium, Suzuki, 130 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../item/step-ladder-suzuki-6-step-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p><p class="gift-model bdi">Folding aluminium step ladder, 6 steps, height 130 cm, maximum load 150 kg</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="442">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../item/step-ladder-suzuki-6-step-homecenter/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-126">
@@ -378,12 +372,14 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/197953.jpg" data-full="https://ksp.co.il/shop/items/512/197953.jpg" alt="Coffee table — two-level, Ramos Salonici" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="126">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Coffee table — two-level, Ramos Salonici"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/coffee-table/">Coffee table — two-level, Ramos Salonici</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/coffee-table/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Ramos &#39;Salonici&#39; two-level coffee table, wood-look top, black legs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 28 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="126">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/coffee-table/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-171">
@@ -391,11 +387,13 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/brusali-shoe-cabinet-with-3-compartments-white__0828435_pe776595_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/brusali-shoe-cabinet-with-3-compartments-white__0828435_pe776595_s5.jpg" alt="Shoe cabinet — 3 compartments, white (IKEA BRUSALI)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="171">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shoe cabinet — 3 compartments, white (IKEA BRUSALI)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shoe-cabinet-brusali-3-compartments/">Shoe cabinet — 3 compartments, white (IKEA BRUSALI)</a></h3>
-      <p class="gift-price bdi"><strong>₪495</strong> <span class="usd bdi">≈ $160</span></p><p class="gift-options"><a href="../../item/shoe-cabinet-brusali-3-compartments/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA BRUSALI — shoe cabinet with 3 compartments, white, 61×30×130 cm; the divider spacing can be adjusted</p><p class="gift-tags"><span class="badge badge-plain">Price checked 17 November 2026</span></p><form method="post" action="../../demo-only/">
-            <input type="hidden" name="catalog_id" value="171">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪495</strong> <span class="usd bdi">≈ $160</span></p><p class="gift-options"><a href="../../item/shoe-cabinet-brusali-3-compartments/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     </div>
   </section>
@@ -406,12 +404,10 @@
       <p class="item-bar-name" dir="auto">Standing mirror — 60×170 cm, IKEA Lindbyn, black aluminium frame</p>
       <p class="item-bar-price bdi">₪450</p>
     </div>
-    
-  <form method="post" action="../../demo-only/">
+    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="267">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -470,7 +466,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

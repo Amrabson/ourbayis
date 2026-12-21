@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://pomeranzbooks.co.il">
 
@@ -149,8 +149,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../he/send/">שליחת מתנה</a>
-      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../he/send/">שליחת מתנה</a>
+      <a href="../../../he/compare/">השוואה</a>
       <a href="../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -167,9 +167,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -196,23 +195,25 @@
       
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -220,7 +221,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>618 מתנות</strong>
@@ -229,11 +229,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -241,7 +236,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-353">
@@ -249,14 +244,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/45556/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/45556/image_1024" alt="סידור קול יעקב — ארטסקרול השלם, נוסח אשכנז, גודל גדול" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="353">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סידור קול יעקב — ארטסקרול השלם, נוסח אשכנז, גודל גדול"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/siddur-kol-yaakov-artscroll-ashkenaz-large-49520/">סידור קול יעקב — ארטסקרול השלם, נוסח אשכנז, גודל גדול</a></h3>
-      <p class="gift-price bdi"><strong>₪135</strong> <span class="usd bdi">≈ $44</span></p><p class="gift-options"><a href="../../../he/item/siddur-kol-yaakov-artscroll-ashkenaz-large-49520/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">סידור קול יעקב, הסידור השלם של ארטסקרול, נוסח אשכנז, גודל גדול, 1,043 עמודים (ISBN 9780899066509)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="353">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪135</strong> <span class="usd bdi">≈ $44</span></p><p class="gift-options"><a href="../../../he/item/siddur-kol-yaakov-artscroll-ashkenaz-large-49520/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-354">
@@ -264,15 +261,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/45557/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/45557/image_1024" alt="סידור — ארטסקרול השלם, נוסח אשכנז, גודל מלא, עור בדוגמת תנין" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="354">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סידור — ארטסקרול השלם, נוסח אשכנז, גודל מלא, עור בדוגמת תנין"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/siddur-artscroll-ashkenaz-full-alligator-leather-49521/">סידור — ארטסקרול השלם, נוסח אשכנז, גודל מלא, עור בדוגמת תנין</a></h3>
-      <p class="gift-price bdi"><strong>₪261</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/siddur-artscroll-ashkenaz-full-alligator-leather-49521/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">סידור עברית/אנגלית, שלם, גודל מלא, נוסח אשכנז, עור תנין (ISBN 9780899066530)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="354">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪261</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/siddur-artscroll-ashkenaz-full-alligator-leather-49521/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-355">
@@ -280,14 +278,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/45560/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/45560/image_1024" alt="סידור — ארטסקרול, נוסח ספרד, גודל מלא" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="355">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סידור — ארטסקרול, נוסח ספרד, גודל מלא"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/siddur-artscroll-sefard-full-size-49524/">סידור — ארטסקרול, נוסח ספרד, גודל מלא</a></h3>
-      <p class="gift-price bdi"><strong>₪135</strong> <span class="usd bdi">≈ $44</span></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">סידור ארטסקרול, גודל מלא, נוסח ספרד, 1,086 עמודים (ISBN 9780899066578)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="355">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪135</strong> <span class="usd bdi">≈ $44</span></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-356">
@@ -295,15 +295,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/45568/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/45568/image_1024" alt="תהילים — ארטסקרול, כיס, כריכה רכה, עברית/אנגלית" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="356">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תהילים — ארטסקרול, כיס, כריכה רכה, עברית/אנגלית"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tehillim-artscroll-pocket-soft-49532/">תהילים — ארטסקרול, כיס, כריכה רכה, עברית/אנגלית</a></h3>
-      <p class="gift-price bdi"><strong>₪77</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../../he/item/tehillim-artscroll-pocket-soft-49532/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">תהילים, כיס, כריכה רכה, 365 עמודים, ארטסקרול (ISBN 9780899066714)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="356">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪77</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../../he/item/tehillim-artscroll-pocket-soft-49532/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-357">
@@ -311,14 +312,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/49640/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/49640/image_1024" alt="תהילים — ארטסקרול, כיס, כריכה קשה, תרגום בין השורות" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="357">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תהילים — ארטסקרול, כיס, כריכה קשה, תרגום בין השורות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tehillim-artscroll-pocket-hardcover-interlinear-53604/">תהילים — ארטסקרול, כיס, כריכה קשה, תרגום בין השורות</a></h3>
-      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-options"><a href="../../../he/item/tehillim-artscroll-pocket-hardcover-interlinear-53604/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">תהילים, כיס, כריכה קשה, תרגום בין השורות, 425 עמודים, הרב מנחם דייוויס (ISBN 9781578195596)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="357">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-options"><a href="../../../he/item/tehillim-artscroll-pocket-hardcover-interlinear-53604/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-358">
@@ -326,15 +329,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/49642/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/49642/image_1024" alt="תהילים — ארטסקרול, כיס, עור לבן, תרגום בין השורות" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="358">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תהילים — ארטסקרול, כיס, עור לבן, תרגום בין השורות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tehillim-artscroll-pocket-white-leather-interlinear-53606/">תהילים — ארטסקרול, כיס, עור לבן, תרגום בין השורות</a></h3>
-      <p class="gift-price bdi"><strong>₪135</strong> <span class="usd bdi">≈ $44</span></p><p class="gift-options"><a href="../../../he/item/tehillim-artscroll-pocket-white-leather-interlinear-53606/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">תהילים, גודל כיס, עור לבן, תרגום בין השורות (ISBN 9781578195633)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="358">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪135</strong> <span class="usd bdi">≈ $44</span></p><p class="gift-options"><a href="../../../he/item/tehillim-artscroll-pocket-white-leather-interlinear-53606/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-359">
@@ -342,15 +346,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/30899/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/30899/image_1024" alt="קיצור שולחן ערוך — מוזנאים, סט 2 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="359">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קיצור שולחן ערוך — מוזנאים, סט 2 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitzur-shulchan-aruch-moznaim-2-vol-34597/">קיצור שולחן ערוך — מוזנאים, סט 2 כרכים</a></h3>
-      <p class="gift-price bdi"><strong>₪190</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-moznaim-2-vol-34597/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Moznaim</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">קיצור שולחן ערוך, 2 כרכים (פרקים 1-97 ו־98-221), הוצאת מוזנאים, תרגום הרב אליהו טוגר</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="359">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪190</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-moznaim-2-vol-34597/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Moznaim</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-360">
@@ -358,14 +363,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/52229/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/52229/image_1024" alt="קיצור שולחן ערוך — עברית ואנגלית, סט 3 כרכים בכריכה קשה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="360">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קיצור שולחן ערוך — עברית ואנגלית, סט 3 כרכים בכריכה קשה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitzur-shulchan-aruch-hebrew-english-3-vol-56193/">קיצור שולחן ערוך — עברית ואנגלית, סט 3 כרכים בכריכה קשה</a></h3>
-      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-hebrew-english-3-vol-56193/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Moznaim</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">קיצור שולחן ערוך, עברית ואנגלית, 3 כרכים, כריכה קשה, 895 עמודים, הוצאת מוזנאים, 2022 (ISBN 9781885220752)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="360">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-hebrew-english-3-vol-56193/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Moznaim</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-361">
@@ -373,15 +380,16 @@
     <img class="gift-img-img" src="https://pomeranzbooks.co.il/web/image/product.product/47737/image_1024" data-full="https://pomeranzbooks.co.il/web/image/product.product/47737/image_1024" alt="קיצור שולחן ערוך — מהדורת קליינמן, כיס, סט 10 כרכים בקופסה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="361">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קיצור שולחן ערוך — מהדורת קליינמן, כיס, סט 10 כרכים בקופסה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/">קיצור שולחן ערוך — מהדורת קליינמן, כיס, סט 10 כרכים בקופסה</a></h3>
-      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p><p class="gift-model bdi">קיצור שולחן ערוך מהדורת קליינמן, גודל כיס, כריכה רכה, 10 כרכים עם קופסה (ISBN 9781422611562)</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="361">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-460">
@@ -389,15 +397,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/5141/764897627_110403982.jpg" data-full="https://www.heichal.co.il/pics/5141/764897627_110403982.jpg" alt="משניות — ששה סדרי משנה, מאור המשנה, 3 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="460">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: משניות — ששה סדרי משנה, מאור המשנה, 3 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mishnayos-meor-hamishna-3-vols/">משניות — ששה סדרי משנה, מאור המשנה, 3 כרכים</a></h3>
-      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-options"><a href="../../../he/item/mishnayos-meor-hamishna-3-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">ששה סדרי משנה, מאור המשנה, 3 כרכים, כריכה קשה, מק״ט 11375</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="460">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪85</strong> <span class="usd bdi">≈ $27</span></p><p class="gift-options"><a href="../../../he/item/mishnayos-meor-hamishna-3-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-461">
@@ -405,14 +414,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/2534/1641820895_831833778.jfif" data-full="https://www.heichal.co.il/pics/2534/1641820895_831833778.jfif" alt="משניות — קהתי עם ברטנורא, 13 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="461">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: משניות — קהתי עם ברטנורא, 13 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mishnayos-kehati-bartenura-13-vols/">משניות — קהתי עם ברטנורא, 13 כרכים</a></h3>
-      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../../he/item/mishnayos-kehati-bartenura-13-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">משניות קהתי עם פירוש ברטנורא, 13 כרכים, כריכה קשה, פורמט הדפסה סטנדרטי, מק״ט 109</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="461">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../../he/item/mishnayos-kehati-bartenura-13-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-462">
@@ -420,15 +431,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/4576/2119065823_1020670640.jpg" data-full="https://www.heichal.co.il/pics/4576/2119065823_1020670640.jpg" alt="משניות — וילנא החדש, מסורת הש״ס, 13 כרכים, 26 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="462">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: משניות — וילנא החדש, מסורת הש״ס, 13 כרכים, 26 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mishnayos-vilna-mesorat-hashas-13-vols-26cm/">משניות — וילנא החדש, מסורת הש״ס, 13 כרכים, 26 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../he/item/mishnayos-vilna-mesorat-hashas-13-vols-26cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">משניות וילנא החדש עם מסורת הש״ס, 13 כרכים, פורמט ״פנינים״ 26 ס״מ, כריכה קשה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="462">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../he/item/mishnayos-vilna-mesorat-hashas-13-vols-26cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-463">
@@ -436,15 +448,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/3471/1297977492_405605041.jpg" data-full="https://www.heichal.co.il/pics/3471/1297977492_405605041.jpg" alt="ש״ס — תלמודו רכה, 20 כרכים, 17 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="463">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ש״ס — תלמודו רכה, 20 כרכים, 17 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shas-talmudo-rakha-20-vols-17cm/">ש״ס — תלמודו רכה, 20 כרכים, 17 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">ש״ס תלמודו רכה, 20 כרכים, 17 ס״מ, כריכה קשה, מוציא לאור: ש״ס שינון, מק״ט 13413</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="463">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-464">
@@ -452,14 +465,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/1649/1801051762_219852099.png" data-full="https://www.heichal.co.il/pics/1649/1801051762_219852099.png" alt="ש״ס — עוז והדר, פורמט פנינים, 26 ס״מ, 20 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="464">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ש״ס — עוז והדר, פורמט פנינים, 26 ס״מ, 20 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shas-oz-vehadar-peninim-26cm-20-vols/">ש״ס — עוז והדר, פורמט פנינים, 26 ס״מ, 20 כרכים</a></h3>
-      <p class="gift-price bdi"><strong>₪1,350</strong> <span class="usd bdi">≈ $435</span></p><p class="gift-options"><a href="../../../he/item/shas-oz-vehadar-peninim-26cm-20-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">ש״ס פנינים 26 ס״מ, עוז והדר, 20 כרכים, כריכה קשה, מק״ט 120</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="464">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,350</strong> <span class="usd bdi">≈ $435</span></p><p class="gift-options"><a href="../../../he/item/shas-oz-vehadar-peninim-26cm-20-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-465">
@@ -467,15 +482,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/4955/979296494_991223567.jpg" data-full="https://www.heichal.co.il/pics/4955/979296494_991223567.jpg" alt="ש״ס — וילנא החדש, מסורת הש״ס, 20 כרכים, 31 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="465">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ש״ס — וילנא החדש, מסורת הש״ס, 20 כרכים, 31 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shas-new-vilna-mesorat-hashas-20-vols-31cm/">ש״ס — וילנא החדש, מסורת הש״ס, 20 כרכים, 31 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../../he/item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">ש״ס וילנא החדש, 20 כרכים, 31 ס״מ, כריכה קשה מסקאי, מסורת הש״ס, מק״ט 13420</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="465">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../../he/item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-466">
@@ -483,15 +499,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/2022/795889366_887280326.png" data-full="https://www.heichal.co.il/pics/2022/795889366_887280326.png" alt="רמב״ם — משנה תורה, 8 כרכים, גודל קטן" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="466">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: רמב״ם — משנה תורה, 8 כרכים, גודל קטן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/rambam-mishneh-torah-8-vols-small-shai-lamorah/">רמב״ם — משנה תורה, 8 כרכים, גודל קטן</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/rambam-mishneh-torah-8-vols-small-shai-lamorah/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Shai LaMorah</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">משנה תורה לרמב״ם, סט 8 כרכים, פורמט קטן (כיס), כריכה קשה, שי למורא, מק״ט 132</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="466">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/rambam-mishneh-torah-8-vols-small-shai-lamorah/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Shai LaMorah</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-467">
@@ -499,15 +516,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/3949/1441662284_1264130337.png" data-full="https://www.heichal.co.il/pics/3949/1441662284_1264130337.png" alt="רמב״ם — רמב״ם לעם, 20 כרכים, מנוקד עם פירוש עברי" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="467">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: רמב״ם — רמב״ם לעם, 20 כרכים, מנוקד עם פירוש עברי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/rambam-la-am-20-vols-mosad-harav-kook/">רמב״ם — רמב״ם לעם, 20 כרכים, מנוקד עם פירוש עברי</a></h3>
-      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../he/item/rambam-la-am-20-vols-mosad-harav-kook/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Mosad HaRav Kook</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">סט רמב״ם לעם, 20 כרכים, כריכה קשה, נוסח מנוקד במלואו עם פירוש עברי עממי, מוסד הרב קוק</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="467">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../he/item/rambam-la-am-20-vols-mosad-harav-kook/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Mosad HaRav Kook</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-468">
@@ -515,15 +533,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771153/121246278_1647142324.jpeg" data-full="https://www.heichal.co.il/pics/771153/121246278_1647142324.jpeg" alt="חומש מקראות גדולות — יפה עיניים, כריכה קשה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="468">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חומש מקראות גדולות — יפה עיניים, כריכה קשה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mikraos-gedolos-chumash-yafeh-einayim-5/">חומש מקראות גדולות — יפה עיניים, כריכה קשה</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-yafeh-einayim-5/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Yafeh Nof</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">חמשה חומשי תורה, מקראות גדולות, יפה עיניים, כריכה קשה, הוצאת יפה נוף</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="468">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-yafeh-einayim-5/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Yafeh Nof</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-469">
@@ -531,14 +550,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/2057/357736915_150180636.png" data-full="https://www.heichal.co.il/pics/2057/357736915_150180636.png" alt="חומש מקראות גדולות — המאור, גדול, 5 כרכים, 24 על 16 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="469">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חומש מקראות גדולות — המאור, גדול, 5 כרכים, 24 על 16 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mikraos-gedolos-chumash-hamaor-large-5-vols/">חומש מקראות גדולות — המאור, גדול, 5 כרכים, 24 על 16 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">חומש מקראות גדולות המאור, גדול, 5 כרכים, 24 על 16 ס״מ, כריכה קשה, מק״ט 140</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="469">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-470">
@@ -546,15 +567,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/5107/1976168693_84077468.jpg" data-full="https://www.heichal.co.il/pics/5107/1976168693_84077468.jpg" alt="חומש מקראות גדולות — ארטסקרול, מהדורת צוקער, 5 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="470">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חומש מקראות גדולות — ארטסקרול, מהדורת צוקער, 5 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mikraos-gedolos-chumash-artscroll-zuckerman-5-vols/">חומש מקראות גדולות — ארטסקרול, מהדורת צוקער, 5 כרכים</a></h3>
-      <p class="gift-price bdi"><strong>₪686</strong> <span class="usd bdi">≈ $221</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-artscroll-zuckerman-5-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">חומש מקראות גדולות, ארטסקרול, מהדורת צוקער, 5 כרכים, כריכה קשה, ניקוד מלא</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="470">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪686</strong> <span class="usd bdi">≈ $221</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-artscroll-zuckerman-5-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-471">
@@ -562,15 +584,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/770888/490185370_2140415523.jpg" data-full="https://www.heichal.co.il/pics/770888/490185370_2140415523.jpg" alt="עין יעקב החדש — מסורת הש״ס, 7 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="471">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: עין יעקב החדש — מסורת הש״ס, 7 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/ein-yaakov-hachadash-7-vols-mesorat-hashas/">עין יעקב החדש — מסורת הש״ס, 7 כרכים</a></h3>
-      <p class="gift-price bdi"><strong>₪565</strong> <span class="usd bdi">≈ $182</span></p><p class="gift-options"><a href="../../../he/item/ein-yaakov-hachadash-7-vols-mesorat-hashas/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">עין יעקב החדש, 7 כרכים, כריכה קשה, פורמט סטנדרטי, מסורת הש״ס, מק״ט 11506</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="471">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪565</strong> <span class="usd bdi">≈ $182</span></p><p class="gift-options"><a href="../../../he/item/ein-yaakov-hachadash-7-vols-mesorat-hashas/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-472">
@@ -578,14 +601,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/5143/1120625083_1848379457.jpg" data-full="https://www.heichal.co.il/pics/5143/1120625083_1848379457.jpg" alt="עין יעקב המבואר — מנוקד, 10 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="472">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: עין יעקב המבואר — מנוקד, 10 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/ein-yaakov-hamevoar-10-vols/">עין יעקב המבואר — מנוקד, 10 כרכים</a></h3>
-      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../he/item/ein-yaakov-hamevoar-10-vols/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">עין יעקב המבואר, 10 כרכים, כריכה קשה, פורמט סטנדרטי, מנוקד, מק״ט 11376</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="472">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪770</strong> <span class="usd bdi">≈ $248</span></p><p class="gift-options"><a href="../../../he/item/ein-yaakov-hamevoar-10-vols/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-473">
@@ -593,14 +618,16 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771413/495812924_2109793277.jpg" data-full="https://www.heichal.co.il/pics/771413/495812924_2109793277.jpg" alt="מדרש רבה — מנוקד עם פירוש עץ יוסף, 3 כרכים, 25 על 17 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="473">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מדרש רבה — מנוקד עם פירוש עץ יוסף, 3 כרכים, 25 על 17 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/midrash-rabbah-vocalized-etz-yosef-3-vols/">מדרש רבה — מנוקד עם פירוש עץ יוסף, 3 כרכים, 25 על 17 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪289</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">מדרש רבה מנוקד עם פירוש עץ יוסף (עם ענף יוסף ויד יוסף), 3 כרכים, 25 על 17 ס״מ, כריכה קשה, מק״ט 88415</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="473">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪289</strong> <span class="usd bdi">≈ $93</span></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-474">
@@ -608,12 +635,13 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/pics/771191/985008019_918529930.jpg" data-full="https://www.heichal.co.il/pics/771191/985008019_918529930.jpg" alt="תנ״ך — קורן מהדורת ישראל, כריכת עור, 25 על 18 ס״מ" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="474">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תנ״ך — קורן מהדורת ישראל, כריכת עור, 25 על 18 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tanach-koren-israel-edition-leather-25x18/">תנ״ך — קורן מהדורת ישראל, כריכת עור, 25 על 18 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪420</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../he/item/tanach-koren-israel-edition-leather-25x18/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p><p class="gift-model bdi">תנ״ך קורן, מהדורת ישראל, כריכת עור, 25 על 18 ס״מ, מק״ט 880256</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-6 בדצמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="474">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪420</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../he/item/tanach-koren-israel-edition-leather-25x18/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article>
     
   </div>
@@ -625,6 +653,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../he/catalog/page-21/" rel="next">הבא ←</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -700,7 +734,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

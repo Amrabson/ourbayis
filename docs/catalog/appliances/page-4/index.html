@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The gift catalog — OurBayis</title>
-<meta name="description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta name="description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="The gift catalog — OurBayis">
-<meta property="og:description" content="What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel.">
+<meta property="og:description" content="What an apartment in Israel needs, from stores that deliver here.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.payngo.co.il">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 <link rel="preconnect" href="https://www.soferavi.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../gifts/kitchen/">Kitchen</a><a href="../../../gifts/appliances/">Appliances</a><a href="../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../gifts/judaica/">Judaica</a><a href="../../../gifts/home-essentials/">Home Essentials</a><a href="../../../gifts/baby-and-bris/">Baby &amp; bris</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
-      <a href="../../../send/">Send a gift</a>
-      <a href="../../../compare/">Compare before you choose</a>
+      <a class="cat-send" href="../../../send/">Send a gift</a>
+      <a href="../../../compare/">Compare</a>
       <a href="../../../guides/">Guides</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">Stores that deliver in Israel</p>
     <h1 class="section-title catalog-title">The gift catalog</h1>
-    <p class="page-sub">What an Israeli apartment needs, open to browse before you sign up. Shekel prices, a rough conversion, and stores that deliver in Israel. <a class="link-arrow" href="../../../gift-ideas/">Gift ideas by budget</a> <a class="link-arrow" href="../../../compare/">Compare options side by side</a></p>
+    <p class="page-sub">What an apartment in Israel needs, from stores that deliver here. Tap + to pick; no account needed.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="appliances">
       <label class="ctl ctl-search"><span class="sr-only">Search the catalog…</span>
         <input type="search" name="q" value="" placeholder="Search the catalog…"></label>
-      <label class="ctl"><span class="ctl-label">Price</span>
+      <button class="ctl-go" type="submit" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">Filter</button>
+      <label class="ctl ctl-extra"><span class="sr-only">Price</span>
         <select name="price" data-autosubmit>
           <option value="">Any price</option>
           <option value="under200" >Under ₪200</option><option value="200_500" >₪200–500</option><option value="500_1500" >₪500–1,500</option><option value="1500plus" >₪1,500 and up</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Show</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Show</span>
         <select name="kind" data-autosubmit>
           <option value="">Products and ideas</option>
           <option value="product" >Exact products only</option>
           <option value="idea" >Gift ideas only</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Quality</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Quality</span>
         <select name="tier" data-autosubmit>
           <option value="">All qualities</option>
           <option value="basic" >Basic</option><option value="standard" >Standard</option><option value="premium" >Premium</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">Sort</span>
+      <label class="ctl ctl-extra"><span class="sr-only">Sort</span>
         <select name="sort" data-autosubmit>
           <option value="">Recommended</option>
           <option value="price_asc" >Price: low to high</option>
@@ -222,7 +223,6 @@
           <option value="newest" >Newest first</option>
           <option value="name" >Name A–Z</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Search</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>116 gifts</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>About the prices, drawings and links</summary>
-    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
-    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
-  </details>
   <p class="hint catalog-affiliate">Some store links are affiliate links: OurBayis may earn a small commission at no cost to you or the couple.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">Gifts</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-285">
@@ -254,14 +249,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/3051936_14082024163815.jpg" data-full="https://www.lastprice.co.il/uploadimages/3051936_14082024163815.jpg" alt="Electric kettle — 1.8 L digital with 5 programs, Universe NRI-3056" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kettle"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="285">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Electric kettle — 1.8 L digital with 5 programs, Universe NRI-3056"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/electric-kettle-universe-nri-3056/">Electric kettle — 1.8 L digital with 5 programs, Universe NRI-3056</a></h3>
-      <p class="gift-price bdi"><strong>₪168</strong> <span class="usd bdi">≈ $54</span></p><p class="gift-options"><a href="../../../item/electric-kettle-universe-nri-3056/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Universe NRI-3056 — digital kettle, 1.8 L, 1500 W, LCD touch screen, black</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="285">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪168</strong> <span class="usd bdi">≈ $54</span></p><p class="gift-options"><a href="../../../item/electric-kettle-universe-nri-3056/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-286">
@@ -269,15 +266,16 @@
     <img class="gift-img-img" src="https://www.soferavi.co.il/wp-content/uploads/NRI956X4-%D7%9C%D7%91%D7%9F.jpg" data-full="https://www.soferavi.co.il/wp-content/uploads/NRI956X4-%D7%9C%D7%91%D7%9F.jpg" alt="Shabbos hot plate (platta) — 4 connectable glass plates, Universe NRI-956X4" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-platta"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="286">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos hot plate (platta) — 4 connectable glass plates, Universe NRI-956X4"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shabbos-platta-universe-nri-956x4/">Shabbos hot plate (platta) — 4 connectable glass plates, Universe NRI-956X4</a></h3>
-      <p class="gift-price bdi"><strong>₪560</strong> <span class="usd bdi">≈ $181</span></p><p class="gift-options"><a href="../../../item/shabbos-platta-universe-nri-956x4/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p><p class="gift-model bdi">Universe NRI-956X4 — set of 4 connectable glass hot plates + 1 socket cable, each 26 cm corner to corner, 90 W</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="286">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪560</strong> <span class="usd bdi">≈ $181</span></p><p class="gift-options"><a href="../../../item/shabbos-platta-universe-nri-956x4/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-287">
@@ -285,15 +283,16 @@
     <img class="gift-img-img" src="https://www.soferavi.co.il/wp-content/uploads/NRI856.jpg" data-full="https://www.soferavi.co.il/wp-content/uploads/NRI856.jpg" alt="Shabbos hot plate (platta) — 40 × 77 cm glass, Universe NRI856" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-platta"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="287">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos hot plate (platta) — 40 × 77 cm glass, Universe NRI856"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/shabbos-platta-universe-nri856/">Shabbos hot plate (platta) — 40 × 77 cm glass, Universe NRI856</a></h3>
-      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../item/shabbos-platta-universe-nri856/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p><p class="gift-model bdi">Universe NRI856 — tempered-glass hot plate, 40 × 77 cm, 40 × 60 cm heating surface, ceramic element, 380 W</p><p class="gift-tags"><span class="badge badge-plain">Price checked 25 November 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="287">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../item/shabbos-platta-universe-nri856/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-300">
@@ -301,15 +300,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/EL-290_250.jpg" data-full="https://www.lastprice.co.il/uploadimages/EL-290_250.jpg" alt="Hair dryer — 2300 W, 2 nozzles, Electro Hanan EL-295" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-washer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="300">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hair dryer — 2300 W, 2 nozzles, Electro Hanan EL-295"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/hair-dryer-electro-hanan-el-295/">Hair dryer — 2300 W, 2 nozzles, Electro Hanan EL-295</a></h3>
-      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/hair-dryer-electro-hanan-el-295/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">2300 W, 4 heat settings, 2 speeds, narrow and wide nozzles (EL-295)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="300">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../../item/hair-dryer-electro-hanan-el-295/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-301">
@@ -317,14 +317,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/BA-D580DEILE.JPG" data-full="https://www.lastprice.co.il/uploadimages/BA-D580DEILE.JPG" alt="Hair dryer — 2100 W ionic ceramic, BaByliss BA-D580DE/ILE" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-washer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="301">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hair dryer — 2100 W ionic ceramic, BaByliss BA-D580DE/ILE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/hair-dryer-babyliss-ba-d580de/">Hair dryer — 2100 W ionic ceramic, BaByliss BA-D580DE/ILE</a></h3>
-      <p class="gift-price bdi"><strong>₪214</strong> <span class="usd bdi">≈ $69</span></p><p class="gift-options"><a href="../../../item/hair-dryer-babyliss-ba-d580de/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">BaByliss</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">2100 W, ceramic with ionic frizz control, 3 heat settings, 2 airflow settings (BA-D580DE/ILE)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="301">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪214</strong> <span class="usd bdi">≈ $69</span></p><p class="gift-options"><a href="../../../item/hair-dryer-babyliss-ba-d580de/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">BaByliss</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-302">
@@ -332,15 +334,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/EL-1610_250.jpg" data-full="https://www.lastprice.co.il/uploadimages/EL-1610_250.jpg" alt="Pedestal fan — 16 in with timer, Electro Hanan EL-1610T" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="302">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pedestal fan — 16 in with timer, Electro Hanan EL-1610T"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/fan-pedestal-electro-hanan-el-1610t/">Pedestal fan — 16 in with timer, Electro Hanan EL-1610T</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../item/fan-pedestal-electro-hanan-el-1610t/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">16 in, 65 W, 5 blades, 3 speeds, oscillating, telescopic pole, auto-off timer (EL-1610T)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="302">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../item/fan-pedestal-electro-hanan-el-1610t/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-303">
@@ -348,15 +351,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/venta-gan.jpg" data-full="https://www.lastprice.co.il/uploadimages/venta-gan.jpg" alt="Pedestal fan — 26 in garden, cast aluminum blade, Venta 630C" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="303">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pedestal fan — 26 in garden, cast aluminum blade, Venta 630C"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/fan-garden-venta-630c-26/">Pedestal fan — 26 in garden, cast aluminum blade, Venta 630C</a></h3>
-      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../../item/fan-garden-venta-630c-26/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Venta</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">26 in (630 mm) cast aluminum blade, 195 W, 3 speeds, 11,000 m³/h, 15 kg (630C)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="303">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../../item/fan-garden-venta-630c-26/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Venta</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-304">
@@ -364,14 +368,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/2452(651).jpg" data-full="https://www.lastprice.co.il/uploadimages/2452(651).jpg" alt="Gas hob — 75 cm, 5 burners, stainless steel, Sauter SHE7250IX" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="304">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Gas hob — 75 cm, 5 burners, stainless steel, Sauter SHE7250IX"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/gas-hob-sauter-she7250ix-5-burner/">Gas hob — 75 cm, 5 burners, stainless steel, Sauter SHE7250IX</a></h3>
-      <p class="gift-price bdi"><strong>₪1,349</strong> <span class="usd bdi">≈ $435</span></p><p class="gift-sub"><span class="item-brand">Sauter</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">75 × 51 cm, 5 Sabaf burners (3.8 / 3.0 / 1.75 × 2 / 1.0 kW), stainless steel, electronic ignition (SHE7250IX)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="304">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,349</strong> <span class="usd bdi">≈ $435</span></p>
+      <p class="gift-sub"><span class="item-brand">Sauter</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-305">
@@ -379,14 +385,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/824525(15).jpg" data-full="https://www.lastprice.co.il/uploadimages/824525(15).jpg" alt="Garment steamer — standing with ironing board, 1.6 L, Midea YGJ18DBW" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-iron"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="305">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Garment steamer — standing with ironing board, 1.6 L, Midea YGJ18DBW"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/garment-steamer-midea-ygj18dbw-with-board/">Garment steamer — standing with ironing board, 1.6 L, Midea YGJ18DBW</a></h3>
-      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">1785 W, 1.6 L removable tank, 36 g/min steam, garment rod with 4 heights, ironing board included (YGJ18DBW)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="305">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p>
+      <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-306">
@@ -394,15 +402,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/ppf_139ab5b8-79a3-4fe6-90aa-a1f6cd0452e0_prvdsk.webp" data-full="https://cdn.bug.co.il/images/site/products/ppf_139ab5b8-79a3-4fe6-90aa-a1f6cd0452e0_prvdsk.webp" alt="Electric indoor grill and air fryer — Ninja Foodi Smart Grill Max DG553" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="306">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Electric indoor grill and air fryer — Ninja Foodi Smart Grill Max DG553"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/indoor-grill-ninja-foodi-smart-grill-max-dg553/">Electric indoor grill and air fryer — Ninja Foodi Smart Grill Max DG553</a></h3>
-      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p><p class="gift-options"><a href="../../../item/indoor-grill-ninja-foodi-smart-grill-max-dg553/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">1760 W, 23 × 30.5 cm grill plate, 8.3 L air-fry basket, 40–260 °C, probe thermometer (DG553)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="306">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p><p class="gift-options"><a href="../../../item/indoor-grill-ninja-foodi-smart-grill-max-dg553/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-307">
@@ -410,15 +419,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/39786197-fbbc-407e-8b84-5a6d3beed3a7.jpg" data-full="https://cdn.bug.co.il/images/site/products/39786197-fbbc-407e-8b84-5a6d3beed3a7.jpg" alt="Electric indoor grill and air fryer — Ninja Grill Max Pro AG653" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="307">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Electric indoor grill and air fryer — Ninja Grill Max Pro AG653"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/indoor-grill-ninja-grill-max-pro-ag653/">Electric indoor grill and air fryer — Ninja Grill Max Pro AG653</a></h3>
-      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../item/indoor-grill-ninja-grill-max-pro-ag653/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">2460 W, 7 cooking programs, open or closed lid, 40–260 °C, probe thermometer, 39.8 × 29.5 × 44.1 cm (AG653)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="307">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../item/indoor-grill-ninja-grill-max-pro-ag653/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-308">
@@ -426,14 +436,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/25(300).jpg" data-full="https://www.lastprice.co.il/uploadimages/25(300).jpg" alt="Dehumidifier — 20 L/day, 5.3 L tank, Star Pure Dry STP-20L" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="308">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dehumidifier — 20 L/day, 5.3 L tank, Star Pure Dry STP-20L"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dehumidifier-star-pure-dry-stp-20l-bug/">Dehumidifier — 20 L/day, 5.3 L tank, Star Pure Dry STP-20L</a></h3>
-      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p><p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">20 L/day (80% RH, 30 °C), 5.3 L tank, 15–45 m², 380 W, 2 speeds, 0–24 h timer (STP-20L)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 5 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="308">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪999</strong> <span class="usd bdi">≈ $322</span></p>
+      <p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-453">
@@ -441,15 +453,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/4/8/48152_-1.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/4/8/48152_-1.png" alt="Juicer — citrus, automatic, Morphy Richards 48152" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="453">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Juicer — citrus, automatic, Morphy Richards 48152"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/juicer-citrus-morphy-richards-48152-payngo/">Juicer — citrus, automatic, Morphy Richards 48152</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/juicer-citrus-morphy-richards-48152-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Morphy Richards 48152, automatic citrus juicer, black, 2 interchangeable heads</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="453">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/juicer-citrus-morphy-richards-48152-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-454">
@@ -457,14 +470,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/3/6/369665_4_.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/3/6/369665_4_.png" alt="Juicer — slow, Electra Pro HGM-925BM" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="454">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Juicer — slow, Electra Pro HGM-925BM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/juicer-slow-electra-pro-hgm-925bm-payngo/">Juicer — slow, Electra Pro HGM-925BM</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../item/juicer-slow-electra-pro-hgm-925bm-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Electra</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Electra Pro HGM-925BM, slow juicer, matt grey, 300 W DC motor, 60 rpm, 155 mm feed chute, 1.2 L pulp container, 1 L juice cup</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="454">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../item/juicer-slow-electra-pro-hgm-925bm-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Electra</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-455">
@@ -472,15 +487,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/_/k/_kuvings_auto6_-___999.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/_/k/_kuvings_auto6_-___999.png" alt="Juicer — slow, Kuvings AUTO6, grey" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="455">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Juicer — slow, Kuvings AUTO6, grey"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/juicer-slow-kuvings-auto6-payngo/">Juicer — slow, Kuvings AUTO6, grey</a></h3>
-      <p class="gift-price bdi"><strong>₪1,499</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../../item/juicer-slow-kuvings-auto6-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Kuvings</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Kuvings AUTO6, automatic slow juicer, metallic grey, 200 W, 1,700 ml capacity, 5-year warranty (1 year plus 4 years on the motor)</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="455">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,499</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../../item/juicer-slow-kuvings-auto6-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Kuvings</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-456">
@@ -488,15 +504,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/s/e/sensor_374026.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/s/e/sensor_374026.png" alt="Toaster — 2 slices, white, Sensor SN-TC2000" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="456">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Toaster — 2 slices, white, Sensor SN-TC2000"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/toaster-2-slice-sensor-sn-tc2000-payngo/">Toaster — 2 slices, white, Sensor SN-TC2000</a></h3>
-      <p class="gift-price bdi"><strong>₪35</strong> <span class="usd bdi">≈ $11</span></p><p class="gift-options"><a href="../../../item/toaster-2-slice-sensor-sn-tc2000-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Sensor</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Sensor SN-TC2000, 2-slice pop-up toaster, white, electronic variable browning control, cancel button, removable crumb tray, 1-year warranty</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">Basic</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="456">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪35</strong> <span class="usd bdi">≈ $11</span></p><p class="gift-options"><a href="../../../item/toaster-2-slice-sensor-sn-tc2000-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Sensor</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-457">
@@ -504,14 +521,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/2/2/222142-1.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/2/2/222142-1.png" alt="Toaster — 2 slices, black, Morphy Richards 222142" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="457">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Toaster — 2 slices, black, Morphy Richards 222142"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/toaster-2-slice-morphy-richards-222142-payngo/">Toaster — 2 slices, black, Morphy Richards 222142</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../item/toaster-2-slice-morphy-richards-222142-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Morphy Richards 222142, 2-slice toaster, black, 750 W, frozen-bread setting, wide slots, removable crumb tray</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="457">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../../item/toaster-2-slice-morphy-richards-222142-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-458">
@@ -519,15 +538,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/3/7/371237.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/3/7/371237.png" alt="Toaster — long-slot glass window, Morphy Richards CrystalSteel 222401" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="458">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Toaster — long-slot glass window, Morphy Richards CrystalSteel 222401"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/toaster-morphy-richards-crystalsteel-222401-payngo/">Toaster — long-slot glass window, Morphy Richards CrystalSteel 222401</a></h3>
-      <p class="gift-price bdi"><strong>₪239</strong> <span class="usd bdi">≈ $77</span></p><p class="gift-options"><a href="../../../item/toaster-morphy-richards-crystalsteel-222401-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p><p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Morphy Richards CrystalSteel (model 222401), stainless steel toaster with a clear glass window, frozen-bread program, 7 browning levels, removable inner glass</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">Premium</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="458">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪239</strong> <span class="usd bdi">≈ $77</span></p><p class="gift-options"><a href="../../../item/toaster-morphy-richards-crystalsteel-222401-payngo/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-459">
@@ -535,14 +555,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/4/9/4929_120420211230281_large88_1.jpg" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/4/9/4929_120420211230281_large88_1.jpg" alt="Popcorn maker — hot-air, 1100 W, Sol SL-1016" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="459">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Popcorn maker — hot-air, 1100 W, Sol SL-1016"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/popcorn-maker-sol-sl-1016-payngo/">Popcorn maker — hot-air, 1100 W, Sol SL-1016</a></h3>
-      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p><p class="gift-sub"><span class="item-brand">Sol</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Sol SL-1016, hot-air popcorn maker, 1100 W</p><p class="gift-tags"><span class="badge badge-plain">Price checked 6 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="459">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪119</strong> <span class="usd bdi">≈ $38</span></p>
+      <p class="gift-sub"><span class="item-brand">Sol</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-489">
@@ -550,14 +572,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/p/r/pro_ninja_af143_1.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/p/r/pro_ninja_af143_1.png" alt="Air fryer — 4.7 L, Ninja Pro AF143" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="489">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air fryer — 4.7 L, Ninja Pro AF143"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/air-fryer-ninja-af143-4-7l-payngo/">Air fryer — 4.7 L, Ninja Pro AF143</a></h3>
-      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Ninja Pro AF143, 4.7 L, Hebrew display panel, 4 smart cooking programs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="489">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-490">
@@ -565,14 +589,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/m/a/max_pro_ninja_af183_1.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/m/a/max_pro_ninja_af183_1.png" alt="Air fryer — 6.2 L, Ninja Max Pro AF183" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="490">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air fryer — 6.2 L, Ninja Max Pro AF183"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/air-fryer-ninja-af183-6-2l-payngo/">Air fryer — 6.2 L, Ninja Max Pro AF183</a></h3>
-      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Ninja Max Pro AF183, 6.2 L, up to 240 °C, Hebrew display panel, 6 programs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="490">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-491">
@@ -580,14 +606,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/i/ninja_sl403_7.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/i/ninja_sl403_7.png" alt="Air fryer — 9.5 L two-level, Ninja Double Stack XL SL403" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="491">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air fryer — 9.5 L two-level, Ninja Double Stack XL SL403"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/air-fryer-ninja-sl403-9-5l-double-payngo/">Air fryer — 9.5 L two-level, Ninja Double Stack XL SL403</a></h3>
-      <p class="gift-price bdi"><strong>₪909</strong> <span class="usd bdi">≈ $293</span></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Ninja Double Stack XL SL403, 9.5 L, two cooking levels, Hebrew display panel, 6 programs</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="491">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪909</strong> <span class="usd bdi">≈ $293</span></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-492">
@@ -595,14 +623,16 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/3/3/33191-is-1.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/3/3/33191-is-1.png" alt="Slow cooker — 10 L, Hamilton Beach 33191-IS" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="492">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Slow cooker — 10 L, Hamilton Beach 33191-IS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/slow-cooker-hamilton-beach-33191-10l-payngo/">Slow cooker — 10 L, Hamilton Beach 33191-IS</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-sub"><span class="item-brand">Hamilton Beach</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Hamilton Beach 33191-IS, 10 L, black, removable inner pot, 3 heat settings</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="492">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p>
+      <p class="gift-sub"><span class="item-brand">Hamilton Beach</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-493">
@@ -610,11 +640,13 @@
     <img class="gift-img-img" src="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/i/ninja_bn675.png" data-full="https://www.payngo.co.il/cdn-cgi/image/format=auto,metadata=none,quality=90,width=800/media/catalog/product/n/i/ninja_bn675.png" alt="Food processor — 3 L bowl, 1000 W, Ninja BN675" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="493">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food processor — 3 L bowl, 1000 W, Ninja BN675"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/food-processor-ninja-bn675-3l-payngo/">Food processor — 3 L bowl, 1000 W, Ninja BN675</a></h3>
-      <p class="gift-price bdi"><strong>₪899</strong> <span class="usd bdi">≈ $290</span></p><p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p><p class="gift-model bdi">Ninja BN675, 3 L bowl, 1000 W motor, 3 manual speeds, 4 automatic programs, Hebrew display</p><p class="gift-tags"><span class="badge badge-plain">Price checked 7 December 2026</span></p><form method="post" action="../../../demo-only/">
-            <input type="hidden" name="catalog_id" value="493">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Sign up to add</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪899</strong> <span class="usd bdi">≈ $290</span></p>
+      <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
   </div>
@@ -626,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../catalog/appliances/page-5/" rel="next">Next →</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>About the prices, drawings and links</summary>
+    <p class="hint rates-note">≈ amounts in USD are approximate estimates (rate as of ⁨1 September 2026⁩) for orientation only. Prices are set in shekels; what you actually pay depends on the store or payment provider and your bank&#39;s rate.</p>
+    <p class="hint catalog-legend">Line drawings stand in for product photos. “Price checked” means the shekel price was seen on the store page that day — it is not a promise about stock, delivery or certification.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -701,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · All rights reserved.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../demo-only/">Save my registry</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

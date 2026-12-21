@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://ksp.co.il">
 
@@ -181,8 +181,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../he/gifts/kitchen/">מטבח</a><a href="../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../he/send/">שליחת מתנה</a>
-      <a href="../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../he/send/">שליחת מתנה</a>
+      <a href="../../../he/compare/">השוואה</a>
       <a href="../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -222,12 +222,10 @@
         <p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">FRÖSVI, עץ אשור מלא, 44×51×77 ס״מ, גובה מושב 46 ס״מ, עומס מרבי 110 ק״ג</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p>
 
         <div class="item-actions" id="item-actions">
-          
-  <form method="post" action="../../../he/demo-only/">
+          <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="331">
-    <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+    <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</span><span class="plus-on">✓ נוסף</span></button>
   </form>
-  
           
           <a class="btn btn-ghost btn-lg bdi" href="https://www.ikea.com/il/he/p/froesvi-folding-chair-beech-70534315/" target="_blank" rel="nofollow sponsored noopener">לצפייה ב-IKEA<span class="sr-only"> (נפתח בכרטיסייה חדשה)</span></a>
           
@@ -259,12 +257,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p>
-            
-              <form method="post" action="../../../he/demo-only/">
-                <input type="hidden" name="catalog_id" value="330">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="330">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה</span><span class="plus-on">✓ נוסף</span></button>
+  </form>
           </div>
         </li>
         
@@ -280,12 +276,10 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p>
-            
-              <form method="post" action="../../../he/demo-only/">
-                <input type="hidden" name="catalog_id" value="331">
-                <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-              </form>
-            
+            <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="331">
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה</span><span class="plus-on">✓ נוסף</span></button>
+  </form>
           </div>
         </li>
         
@@ -319,7 +313,7 @@
   <section class="sec-inner item-more" aria-labelledby="item-more-h">
     <h2 id="item-more-h" class="item-h">עוד בציוד לבית</h2>
     <div class="gift-grid">
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-184">
@@ -327,12 +321,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/koege-door-mat-grey-black__0721303_pe733152_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/koege-door-mat-grey-black__0721303_pe733152_s5.jpg" alt="שטיח כניסה — אפור/שחור, 69×90 ס״מ (IKEA KÖGE)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-sofa"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="184">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שטיח כניסה — אפור/שחור, 69×90 ס״מ (IKEA KÖGE)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/door-mat-koege-69x90/">שטיח כניסה — אפור/שחור, 69×90 ס״מ (IKEA KÖGE)</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-sub"><span class="item-brand">IKEA</span></p><p class="gift-model bdi">IKEA KÖGE — שטיח כניסה, אפור/שחור, 69×90 ס״מ, ניילון</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="184">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-335">
@@ -340,12 +336,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/baesingen-step-stool-with-handrail-anthracite__1386022_pe963592_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/baesingen-step-stool-with-handrail-anthracite__1386022_pe963592_s5.jpg" alt="שרפרף מדרגות עם מעקה — שחור, 2 שלבים, איקאה BÄSINGEN" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-stool"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="335">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שרפרף מדרגות עם מעקה — שחור, 2 שלבים, איקאה BÄSINGEN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/step-stool-ikea-baesingen-handrail-black/">שרפרף מדרגות עם מעקה — שחור, 2 שלבים, איקאה BÄSINGEN</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">BÄSINGEN, שחור, 48×39×90 ס״מ, מסגרת פלדה, עומס מרבי 100 ק״ג</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-5 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="335">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-606">
@@ -353,12 +351,14 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0246558_pe385543_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/lack-wall-shelf-white__0246558_pe385543_s5.jpg" alt="מדף לקיר — 190×26 ס״מ, לבן, IKEA LACK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="606">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מדף לקיר — 190×26 ס״מ, לבן, IKEA LACK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/wall-shelf-ikea-lack-190/">מדף לקיר — 190×26 ס״מ, לבן, IKEA LACK</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../he/item/wall-shelf-ikea-lack-190/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="bdi">IKEA</span></p><p class="gift-model bdi">IKEA LACK — מדף לקיר לבן, 190×26 ס״מ, שבבית עם מסילת תלייה נסתרת</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-10 בדצמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="606">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
-  </article><article class="gift-card  "
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../he/item/wall-shelf-ikea-lack-190/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
     
     id="c-63">
@@ -366,11 +366,13 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/337311.jpg" data-full="https://ksp.co.il/shop/items/512/337311.jpg" alt="מנורת שבת" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-lamp"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="63">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מנורת שבת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-lamp/">מנורת שבת</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-sub"><span class="item-brand">KosherLamp</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">KosherLamp — מנורת שבת, 220 וולט, חום</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-29 בנובמבר 2026</span></p><form method="post" action="../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="63">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p>
+      <p class="gift-sub"><span class="item-brand">KosherLamp</span> · <span class="bdi">KSP</span></p></div>
   </article>
     </div>
   </section>
@@ -381,12 +383,10 @@
       <p class="item-bar-name" dir="auto">כיסא מתקפל — עץ אשור מלא, איקאה FRÖSVI</p>
       <p class="item-bar-price bdi">₪145</p>
     </div>
-    
-  <form method="post" action="../../../he/demo-only/">
+    <form class="plus-text-form" method="post" action="../../../he/demo-only/" data-plus="pick">
     <input type="hidden" name="catalog_id" value="331">
-    <button class="btn btn-primary btn-sm" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</button>
+    <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הוספה לרשימה שלכם</span><span class="plus-on">✓ נוסף</span></button>
   </form>
-  
   </div>
 
   <section class="hx-close">
@@ -445,7 +445,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

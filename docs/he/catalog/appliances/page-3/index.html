@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קטלוג המתנות — OurBayis</title>
-<meta name="description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta name="description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta name="robots" content="noindex, nofollow">
 
 
 <meta property="og:title" content="קטלוג המתנות — OurBayis">
-<meta property="og:description" content="מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ.">
+<meta property="og:description" content="מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="OurBayis">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a29a50b413">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a29a782b43">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://cdn.bug.co.il">
@@ -151,8 +151,8 @@
     <div class="wrap cat-bar-inner">
       <a href="../../../../he/gifts/kitchen/">מטבח</a><a href="../../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
       <a href="../../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a href="../../../../he/send/">שליחת מתנה</a>
-      <a href="../../../../he/compare/">משווים לפני שבוחרים</a>
+      <a class="cat-send" href="../../../../he/send/">שליחת מתנה</a>
+      <a href="../../../../he/compare/">השוואה</a>
       <a href="../../../../he/guides/">מדריכים</a>
     </div>
   </nav>
@@ -169,9 +169,8 @@
 <div class="home catalog-page">
 <section class="sheet-page catalog-head">
   <div class="sec-inner">
-    <p class="kicker">חנויות שמשלחות בישראל</p>
     <h1 class="section-title catalog-title">קטלוג המתנות</h1>
-    <p class="page-sub">מה שדירה בארץ צריכה, פתוח לעיון עוד לפני ההרשמה. מחירים בשקלים, המרה משוערת, וחנויות שמשלחות בארץ. <a class="link-arrow" href="../../../../he/gift-ideas/">רעיונות למתנות לפי תקציב</a> <a class="link-arrow" href="../../../../he/compare/">השוואת אפשרויות זו לצד זו</a></p>
+    <p class="page-sub">מה שדירה בארץ צריכה, מחנויות שמשלחות לכאן. לוחצים + ובוחרים, גם בלי להירשם.</p>
   </div>
 </section>
 <div class="wrap section catalog-body">
@@ -198,23 +197,25 @@
       <input type="hidden" name="cat" value="appliances">
       <label class="ctl ctl-search"><span class="sr-only">חיפוש בקטלוג…</span>
         <input type="search" name="q" value="" placeholder="חיפוש בקטלוג…"></label>
-      <label class="ctl"><span class="ctl-label">מחיר</span>
+      <button class="ctl-go" type="submit" aria-label="חיפוש"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="btn btn-ghost ctl-toggle" type="button" hidden aria-expanded="false">סינון</button>
+      <label class="ctl ctl-extra"><span class="sr-only">מחיר</span>
         <select name="price" data-autosubmit>
           <option value="">כל מחיר</option>
           <option value="under200" >עד ₪200</option><option value="200_500" >₪200-500</option><option value="500_1500" >₪500-1,500</option><option value="1500plus" >₪1,500 ומעלה</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">הצגה</span>
+      <label class="ctl ctl-extra"><span class="sr-only">הצגה</span>
         <select name="kind" data-autosubmit>
           <option value="">מוצרים ורעיונות</option>
           <option value="product" >מוצרים מדויקים בלבד</option>
           <option value="idea" >רעיונות למתנה בלבד</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">רמת איכות</span>
+      <label class="ctl ctl-extra"><span class="sr-only">רמת איכות</span>
         <select name="tier" data-autosubmit>
           <option value="">כל הרמות</option>
           <option value="basic" >בסיסי</option><option value="standard" >סטנדרטי</option><option value="premium" >פרימיום</option>
         </select></label>
-      <label class="ctl"><span class="ctl-label">מיון</span>
+      <label class="ctl ctl-extra"><span class="sr-only">מיון</span>
         <select name="sort" data-autosubmit>
           <option value="">מומלץ</option>
           <option value="price_asc" >מחיר: מהנמוך לגבוה</option>
@@ -222,7 +223,6 @@
           <option value="newest" >החדשים קודם</option>
           <option value="name" >שם א–ת</option>
         </select></label>
-      <button class="btn btn-ghost" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> חיפוש</button>
     </form>
     <p class="filter-summary" aria-live="polite">
       <strong>116 מתנות</strong>
@@ -234,11 +234,6 @@
   </div>
 
   <div class="catalog-fine">
-  <details class="catalog-notes">
-    <summary>על המחירים, הציורים והקישורים</summary>
-    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
-    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
-  </details>
   <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
@@ -246,7 +241,7 @@
   <h2 class="sr-only">מתנות</h2>
   <div class="gift-grid">
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-191">
@@ -254,15 +249,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/HEM-2170.jpg" data-full="https://www.lastprice.co.il/uploadimages/HEM-2170.jpg" alt="סיר אורז חשמלי — 1.8 ליטר (Hemilton 2170-HEM)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="191">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר אורז חשמלי — 1.8 ליטר (Hemilton 2170-HEM)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/rice-cooker-hemilton-2170-1-8l/">סיר אורז חשמלי — 1.8 ליטר (Hemilton 2170-HEM)</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/rice-cooker-hemilton-2170-1-8l/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Hemilton</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Hemilton 2170-HEM — סיר אורז חשמלי, 1.8 ליטר, 700 וואט</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="191">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../../he/item/rice-cooker-hemilton-2170-1-8l/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Hemilton</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-192">
@@ -270,14 +266,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/074_11.jpg" data-full="https://www.lastprice.co.il/uploadimages/074_11.jpg" alt="סיר אורז חשמלי — 2.8 ליטר (Gold Line ATL-074)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="192">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר אורז חשמלי — 2.8 ליטר (Gold Line ATL-074)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/rice-cooker-gold-line-atl-074-2-8l/">סיר אורז חשמלי — 2.8 ליטר (Gold Line ATL-074)</a></h3>
-      <p class="gift-price bdi"><strong>₪165</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../../he/item/rice-cooker-gold-line-atl-074-2-8l/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-074 — סיר אורז חשמלי, 2.8 ליטר, קערה נשלפת בציפוי נון-סטיק, 2 נורות חיווי</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-17 בנובמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="192">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪165</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../../he/item/rice-cooker-gold-line-atl-074-2-8l/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-201">
@@ -285,15 +283,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/481548.jpg" data-full="https://ksp.co.il/shop/items/512/481548.jpg" alt="מזגן עילי 9,720 BTU אינוורטר, Tadiran Sfera (מצב שבת)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-aircon"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="201">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזגן עילי 9,720 BTU אינוורטר, Tadiran Sfera (מצב שבת)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/air-conditioner-tadiran-sfera-inverter-10-ng/">מזגן עילי 9,720 BTU אינוורטר, Tadiran Sfera (מצב שבת)</a></h3>
-      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../../he/item/air-conditioner-tadiran-sfera-inverter-10-ng/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Tadiran Sfera Inverter 10 NG — מזגן עילי, אינוורטר, תפוקת קירור וחימום 9,720 BTU, שליטה ב-Wi-Fi, לבן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-23 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="201">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../../he/item/air-conditioner-tadiran-sfera-inverter-10-ng/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-202">
@@ -301,14 +300,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/381560.jpg" data-full="https://ksp.co.il/shop/items/512/381560.jpg" alt="מזגן עילי 12,355 BTU אינוורטר, Electra Relax (מצב שבת)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-aircon"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="202">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזגן עילי 12,355 BTU אינוורטר, Electra Relax (מצב שבת)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/air-conditioner-electra-relax-inverter-170/">מזגן עילי 12,355 BTU אינוורטר, Electra Relax (מצב שבת)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,090</strong> <span class="usd bdi">≈ $352</span></p><p class="gift-options"><a href="../../../../he/item/air-conditioner-electra-relax-inverter-170/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Electra</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Electra Relax Inverter 170 — מזגן עילי, אינוורטר, 12,355 BTU, דירוג אנרגטי ++A, שליטה באפליקציה, לבן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-23 בנובמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="202">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,090</strong> <span class="usd bdi">≈ $352</span></p><p class="gift-options"><a href="../../../../he/item/air-conditioner-electra-relax-inverter-170/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Electra</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-203">
@@ -316,15 +317,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/398855.jpg" data-full="https://ksp.co.il/shop/items/512/398855.jpg" alt="מזגן עילי 18,080 BTU אינוורטר, Tadiran Sfera (מצב שבת)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-aircon"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="203">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזגן עילי 18,080 BTU אינוורטר, Tadiran Sfera (מצב שבת)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/air-conditioner-tadiran-sfera-inverter-21-ng/">מזגן עילי 18,080 BTU אינוורטר, Tadiran Sfera (מצב שבת)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,190</strong> <span class="usd bdi">≈ $706</span></p><p class="gift-options"><a href="../../../../he/item/air-conditioner-tadiran-sfera-inverter-21-ng/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Tadiran Sfera Inverter 21 NG — מזגן עילי, אינוורטר, 18,080 BTU, שליטה ב-Wi-Fi, לבן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-23 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="203">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,190</strong> <span class="usd bdi">≈ $706</span></p><p class="gift-options"><a href="../../../../he/item/air-conditioner-tadiran-sfera-inverter-21-ng/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-225">
@@ -332,15 +334,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/421674.jpg" data-full="https://ksp.co.il/shop/items/512/421674.jpg" alt="מיקרוגל מכני 20 ליטר, Premier PM201B" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="225">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקרוגל מכני 20 ליטר, Premier PM201B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/microwave-premier-pm201b-20l/">מיקרוגל מכני 20 ליטר, Premier PM201B</a></h3>
-      <p class="gift-price bdi"><strong>₪188</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../../../he/item/microwave-premier-pm201b-20l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Premier PM201B — 20 ל׳, 700 וואט, בקרה מכנית, שחור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="225">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪188</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../../../he/item/microwave-premier-pm201b-20l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-226">
@@ -348,15 +351,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/382927.jpg" data-full="https://ksp.co.il/shop/items/512/382927.jpg" alt="מיקרוגל דיגיטלי 28 ליטר עם גריל ואפייה, Samsung MC28A5135CK" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="226">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקרוגל דיגיטלי 28 ליטר עם גריל ואפייה, Samsung MC28A5135CK"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/microwave-samsung-mc28a5135ck-28l/">מיקרוגל דיגיטלי 28 ליטר עם גריל ואפייה, Samsung MC28A5135CK</a></h3>
-      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../../he/item/microwave-samsung-mc28a5135ck-28l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Samsung MC28A5135CK — 28 ל׳, 2900 וואט, דיגיטלי, גריל ואפייה, שחור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="226">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪990</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../../he/item/microwave-samsung-mc28a5135ck-28l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-227">
@@ -364,14 +368,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/67680.jpg" data-full="https://ksp.co.il/shop/items/512/67680.jpg" alt="טוסטר אובן 55 ליטר, Gold Line ATL-6655" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="227">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: טוסטר אובן 55 ליטר, Gold Line ATL-6655"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/toaster-oven-gold-line-atl-6655-55l/">טוסטר אובן 55 ליטר, Gold Line ATL-6655</a></h3>
-      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../../he/item/toaster-oven-gold-line-atl-6655-55l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Gold Line ATL-6655 — טוסטר אובן, 55 ל׳</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="227">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../../he/item/toaster-oven-gold-line-atl-6655-55l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-228">
@@ -379,15 +385,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/317059.jpg" data-full="https://ksp.co.il/shop/items/512/317059.jpg" alt="טוסטר אובן טורבו 60 ליטר, Selmor SE-60" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-oven"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="228">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: טוסטר אובן טורבו 60 ליטר, Selmor SE-60"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/toaster-oven-selmor-se-60-60l-turbo/">טוסטר אובן טורבו 60 ליטר, Selmor SE-60</a></h3>
-      <p class="gift-price bdi"><strong>₪619</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../../../he/item/toaster-oven-selmor-se-60-60l-turbo/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Selmor</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Selmor SE-60 — טוסטר אובן טורבו, 60 ל׳, 2100 וואט, לבן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="228">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪619</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../../../he/item/toaster-oven-selmor-se-60-60l-turbo/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Selmor</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-229">
@@ -395,14 +402,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/CHS-1055-B.jpg" data-full="https://www.lastprice.co.il/uploadimages/CHS-1055-B.jpg" alt="סיר בישול איטי 6.5 ליטר עם סיר קרמי, Chromex CHS-1055-B" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="229">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר בישול איטי 6.5 ליטר עם סיר קרמי, Chromex CHS-1055-B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/slow-cooker-chromex-chs-1055-b/">סיר בישול איטי 6.5 ליטר עם סיר קרמי, Chromex CHS-1055-B</a></h3>
-      <p class="gift-price bdi"><strong>₪197</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../../he/item/slow-cooker-chromex-chs-1055-b/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Chromex</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Chromex CHS-1055-B — 6.5 ל׳, 320 וואט, סיר קרמי נשלף, מכסה זכוכית מחוסמת, 3 מצבי הפעלה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="229">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪197</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../../../he/item/slow-cooker-chromex-chs-1055-b/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Chromex</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-230">
@@ -410,15 +419,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/359283.jpg" data-full="https://ksp.co.il/shop/items/512/359283.jpg" alt="מעבד מזון 3.5 ליטר, Gold Line ATL-685" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="230">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מעבד מזון 3.5 ליטר, Gold Line ATL-685"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/food-processor-gold-line-atl-685-35l/">מעבד מזון 3.5 ליטר, Gold Line ATL-685</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../../he/item/food-processor-gold-line-atl-685-35l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Gold Line ATL-685 — מעבד מזון 3.5 ל׳, 800 וואט, שחור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="230">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../../he/item/food-processor-gold-line-atl-685-35l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-231">
@@ -426,15 +436,16 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/79508.jpg" data-full="https://ksp.co.il/shop/items/512/79508.jpg" alt="מעבד מזון 3.6 ליטר, Magimix 5200JXL Premium" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="231">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מעבד מזון 3.6 ליטר, Magimix 5200JXL Premium"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/food-processor-magimix-5200jxl-premium/">מעבד מזון 3.6 ליטר, Magimix 5200JXL Premium</a></h3>
-      <p class="gift-price bdi"><strong>₪1,459</strong> <span class="usd bdi">≈ $471</span></p><p class="gift-options"><a href="../../../../he/item/food-processor-magimix-5200jxl-premium/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Magimix 5200JXL Premium — מעבד מזון 3.6 ל׳, 1100 וואט, שחור</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="231">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,459</strong> <span class="usd bdi">≈ $471</span></p><p class="gift-options"><a href="../../../../he/item/food-processor-magimix-5200jxl-premium/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Magimix</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-249">
@@ -442,15 +453,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/291_2(3).jpg" data-full="https://www.lastprice.co.il/uploadimages/291_2(3).jpg" alt="בלנדר קנקן זכוכית 1.5 ליטר, Gold Line ATL-369" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="249">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר קנקן זכוכית 1.5 ליטר, Gold Line ATL-369"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/blender-gold-line-atl-369-15l/">בלנדר קנקן זכוכית 1.5 ליטר, Gold Line ATL-369</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../../he/item/blender-gold-line-atl-369-15l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-369 — בלנדר שולחני, קנקן זכוכית 1.5 ל׳, 350 וואט</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="249">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../../he/item/blender-gold-line-atl-369-15l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-250">
@@ -458,15 +470,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/342452(55).jpg" data-full="https://www.lastprice.co.il/uploadimages/342452(55).jpg" alt="בלנדר 1.5 ליטר 1200 וואט, Bosch VitaPower Serie 4 MMB6176B" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="250">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר 1.5 ליטר 1200 וואט, Bosch VitaPower Serie 4 MMB6176B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/blender-bosch-vitapower-mmb6176b/">בלנדר 1.5 ליטר 1200 וואט, Bosch VitaPower Serie 4 MMB6176B</a></h3>
-      <p class="gift-price bdi"><strong>₪459</strong> <span class="usd bdi">≈ $148</span></p><p class="gift-options"><a href="../../../../he/item/blender-bosch-vitapower-mmb6176b/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Bosch VitaPower Serie 4 MMB6176B — בלנדר שולחני, קנקן זכוכית בורוסיליקט 1.5 ל׳, 1200 וואט</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="250">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪459</strong> <span class="usd bdi">≈ $148</span></p><p class="gift-options"><a href="../../../../he/item/blender-bosch-vitapower-mmb6176b/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-251">
@@ -474,15 +487,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/7291044121933_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/7291044121933_1.jpg" alt="בלנדר מוט 1000 וואט עם כוס מדידה, Hyundai HABT-2108" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-measure"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="251">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר מוט 1000 וואט עם כוס מדידה, Hyundai HABT-2108"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/immersion-blender-hyundai-habt-2108/">בלנדר מוט 1000 וואט עם כוס מדידה, Hyundai HABT-2108</a></h3>
-      <p class="gift-price bdi"><strong>₪112</strong> <span class="usd bdi">≈ $36</span></p><p class="gift-options"><a href="../../../../he/item/immersion-blender-hyundai-habt-2108/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Hyundai HABT-2108 — בלנדר מוט 1000 וואט, להב נירוסטה, כפתור טורבו, כוס מדידה + מיכל 700 מ״ל</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="251">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪112</strong> <span class="usd bdi">≈ $36</span></p><p class="gift-options"><a href="../../../../he/item/immersion-blender-hyundai-habt-2108/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-252">
@@ -490,15 +504,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/12(327).jpg" data-full="https://www.lastprice.co.il/uploadimages/12(327).jpg" alt="בלנדר מוט 1000 וואט עם אביזרים, Bosch MSM4B623" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-blender"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="252">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר מוט 1000 וואט עם אביזרים, Bosch MSM4B623"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/immersion-blender-bosch-msm4b623/">בלנדר מוט 1000 וואט עם אביזרים, Bosch MSM4B623</a></h3>
-      <p class="gift-price bdi"><strong>₪455</strong> <span class="usd bdi">≈ $147</span></p><p class="gift-options"><a href="../../../../he/item/immersion-blender-bosch-msm4b623/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Bosch MSM4B623 — בלנדר מוט 1000 וואט, ProPuree, מטרף, כלי ערבול, מיני-קוצץ 500 מ״ל</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="252">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪455</strong> <span class="usd bdi">≈ $147</span></p><p class="gift-options"><a href="../../../../he/item/immersion-blender-bosch-msm4b623/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-253">
@@ -506,15 +521,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/206_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/206_1.jpg" alt="מיקסר יד 300 וואט עם ווי לישה, Gold Line ATL-206" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-mixer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="253">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקסר יד 300 וואט עם ווי לישה, Gold Line ATL-206"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/hand-mixer-gold-line-atl-206/">מיקסר יד 300 וואט עם ווי לישה, Gold Line ATL-206</a></h3>
-      <p class="gift-price bdi"><strong>₪65</strong> <span class="usd bdi">≈ $21</span></p><p class="gift-options"><a href="../../../../he/item/hand-mixer-gold-line-atl-206/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Gold Line ATL-206 — מיקסר יד 300 וואט, 5 מהירויות + טורבו, 2 מקצפים + 2 ווי לישה</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-basic">בסיסי</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="253">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪65</strong> <span class="usd bdi">≈ $21</span></p><p class="gift-options"><a href="../../../../he/item/hand-mixer-gold-line-atl-206/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-254">
@@ -522,15 +538,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/MFQ40302-1.jpg" data-full="https://www.lastprice.co.il/uploadimages/MFQ40302-1.jpg" alt="מיקסר יד 500 וואט, Bosch MFQ40302" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-mixer"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="254">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקסר יד 500 וואט, Bosch MFQ40302"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/hand-mixer-bosch-mfq40302/">מיקסר יד 500 וואט, Bosch MFQ40302</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../../he/item/hand-mixer-bosch-mfq40302/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Bosch MFQ40302 — מיקסר יד 500 וואט, 5 מהירויות + טורבו, 2 מקצפים + 2 ווי לישה מנירוסטה, טורקיז/כסף</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="254">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../../he/item/hand-mixer-bosch-mfq40302/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-257">
@@ -538,14 +555,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/5345(6).jpg" data-full="https://www.lastprice.co.il/uploadimages/5345(6).jpg" alt="מקפיא 162 ליטר 6 מגירות, Premier PF162W" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fridge"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="257">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מקפיא 162 ליטר 6 מגירות, Premier PF162W"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/small-freezer-premier-pf162w-162l/">מקפיא 162 ליטר 6 מגירות, Premier PF162W</a></h3>
-      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../../../he/item/small-freezer-premier-pf162w-162l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Premier PF162W — מקפיא עומד 162 ל׳, 6 מגירות, הפשרה חצי אוטומטית, דירוג אנרגטי F</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="257">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../../../he/item/small-freezer-premier-pf162w-162l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-258">
@@ -553,15 +572,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/1(5500).jpg" data-full="https://www.lastprice.co.il/uploadimages/1(5500).jpg" alt="מקפיא 260 ליטר נו-פרוסט 7 מגירות, Beko RFNE298L31WN" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fridge"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="258">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מקפיא 260 ליטר נו-פרוסט 7 מגירות, Beko RFNE298L31WN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/small-freezer-beko-rfne298l31wn-260l/">מקפיא 260 ליטר נו-פרוסט 7 מגירות, Beko RFNE298L31WN</a></h3>
-      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../../../he/item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Beko</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Beko RFNE298L31WN — מקפיא עומד 260 ל׳, 7 מגירות, נו-פרוסט, דירוג אנרגטי E, לבן</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="258">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../../../he/item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Beko</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-259">
@@ -569,15 +589,16 @@
     <img class="gift-img-img" src="https://cdn.bug.co.il/images/site/products/e229b768-e4ec-48ce-ad47-fd91b264a1b5.png" data-full="https://cdn.bug.co.il/images/site/products/e229b768-e4ec-48ce-ad47-fd91b264a1b5.png" alt="סיר בישול איטי 6.5 ליטר עם סיר קרמי, Morphy Richards Rose Gold 461016" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="259">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר בישול איטי 6.5 ליטר עם סיר קרמי, Morphy Richards Rose Gold 461016"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/slow-cooker-morphy-richards-rose-gold-461016/">סיר בישול איטי 6.5 ליטר עם סיר קרמי, Morphy Richards Rose Gold 461016</a></h3>
-      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../../he/item/slow-cooker-morphy-richards-rose-gold-461016/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Morphy Richards Rose Gold 461016 — 6.5 ל׳, סיר קרמי נשלף בציפוי נון-סטיק, 3 דרגות חום, רוז גולד</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-24 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="259">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../../he/item/slow-cooker-morphy-richards-rose-gold-461016/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Bug</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-282">
@@ -585,14 +606,16 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/7290016674804.jpg" data-full="https://www.lastprice.co.il/uploadimages/7290016674804.jpg" alt="מיחם שבת 40 כוסות (8 ליטר), Universe NR508" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="282">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיחם שבת 40 כוסות (8 ליטר), Universe NR508"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/shabbos-urn-universe-nr508-8l/">מיחם שבת 40 כוסות (8 ליטר), Universe NR508</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../../he/item/shabbos-urn-universe-nr508-8l/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Universe NR508 — מיחם טרמוס חשמלי, 8 ל׳ / 40 כוסות, 800 וואט, 60 וואט שימור חום, כסוף</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-25 בנובמבר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="282">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../../he/item/shabbos-urn-universe-nr508-8l/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-283">
@@ -600,15 +623,16 @@
     <img class="gift-img-img" src="https://www.soferavi.co.il/wp-content/uploads/NR-708-1.jpg" data-full="https://www.soferavi.co.il/wp-content/uploads/NR-708-1.jpg" alt="מיחם שבת 65 כוסות (13 ליטר), Universe NR-713" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="283">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיחם שבת 65 כוסות (13 ליטר), Universe NR-713"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/shabbos-urn-universe-nr713-13l/">מיחם שבת 65 כוסות (13 ליטר), Universe NR-713</a></h3>
-      <p class="gift-price bdi"><strong>₪599</strong> <span class="usd bdi">≈ $193</span></p><p class="gift-options"><a href="../../../../he/item/shabbos-urn-universe-nr713-13l/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p><p class="gift-model bdi">Universe NR-713 — מיחם 13 ל׳ / 65 כוסות, פנים נירוסטה 304, 1800 וואט, 80 וואט שימור חום, גובה 57 ס״מ</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-25 בנובמבר 2026</span></p>
-      <p class="gift-tags"><span class="badge badge-plain tier-tag tier-premium">פרימיום</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="283">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪599</strong> <span class="usd bdi">≈ $193</span></p><p class="gift-options"><a href="../../../../he/item/shabbos-urn-universe-nr713-13l/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p></div>
   </article>
     
-      <article class="gift-card  "
+      <article class="gift-card  gift-card-shop"
     
     
     id="c-284">
@@ -616,11 +640,13 @@
     <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/3051920_220220221227271.jpg" data-full="https://www.lastprice.co.il/uploadimages/3051920_220220221227271.jpg" alt="קומקום שבת 1.8 ליטר, Universe NRI5020" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-kettle"/></svg>
   </div>
+    <form class="plus-form" method="post" action="../../../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="284">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קומקום שבת 1.8 ליטר, Universe NRI5020"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/shabbos-kettle-universe-nri5020/">קומקום שבת 1.8 ליטר, Universe NRI5020</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../../he/item/shabbos-kettle-universe-nri5020/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p><p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-model bdi">Universe NRI5020 — קומקום שבת חכם, 1.8 ל׳, 2200 וואט, זהב</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-25 בנובמבר 2026</span><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p><form method="post" action="../../../../he/demo-only/">
-            <input type="hidden" name="catalog_id" value="284">
-            <button class="btn btn-primary btn-block" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> הירשמו כדי להוסיף</button>
-          </form></div>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../../he/item/shabbos-kettle-universe-nri5020/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
     
   </div>
@@ -632,6 +658,12 @@
     <a class="btn btn-ghost btn-sm" href="../../../../he/catalog/appliances/page-4/" rel="next">הבא ←</a>
   </nav>
   
+
+  <details class="catalog-notes">
+    <summary>על המחירים, הציורים והקישורים</summary>
+    <p class="hint rates-note">סכומים עם ≈ ב-USD הם הערכה משוערת בלבד (שער נכון ל-⁨1 בספטמבר 2026⁩) להתמצאות. המחירים נקבעים בשקלים; מה שתשלמו בפועל תלוי בחנות או בספק התשלום ובשער של הבנק שלכם.</p>
+    <p class="hint catalog-legend">האיורים מחליפים תמונות מוצר. ״המחיר נבדק״ פירושו שהמחיר בשקלים נראה בעמוד החנות באותו יום — לא הבטחה לגבי מלאי, משלוח או תעודה.</p>
+  </details>
 
   
 <section class="req-band" id="ask" aria-labelledby="req-h">
@@ -707,7 +739,17 @@
   <div class="wrap footer-legal">© 2026 OurBayis · כל הזכויות שמורות.</div>
 </footer>
 
-<script src="../../../../static/app.js?v=1a29a5004c4"></script>
+
+
+<div class="basket-bar pick-bar" id="pick-bar" hidden>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong data-pick-n></strong></p>
+    <a class="btn btn-gold" href="../../../../he/demo-only/">שמירת הרשימה</a>
+  </div>
+</div>
+
+
+<script src="../../../../static/app.js?v=1a29a771ff3"></script>
 
 <script src="../../../../demo.js"></script></body>
 </html>
