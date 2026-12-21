@@ -406,6 +406,11 @@ textarea { resize: vertical; }
 .mine-row .check-label { margin: 0; }
 .mine-row .check-label .ic-sm { fill: var(--gold); color: var(--gold); }
 .mine-actions { display: flex; gap: 8px; }
+.mine-row[hidden] { display: none; }
+.mine-find { margin: 0 0 12px; max-width: 420px; }
+.mine-find label { font-weight: 700; margin-bottom: 4px; }
+.mine-find input { margin: 0; }
+.mine-find .hint { margin: 6px 0 0; min-height: 1.2em; }
 .claimed-note { color: var(--gold); font-weight: 700; font-style: normal; }
 
 /* ---------------- new components ---------------- */
@@ -1010,7 +1015,7 @@ dialog:focus-visible { outline: none; }
 .checklist-done-line .ic-sm { color: var(--green); }
 .queue-card a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--gold-bright); }
 .queue-card a:hover { color: var(--gold); }
-.jump-link { font: 600 .9rem var(--font-body); margin-inline-start: 12px; color: var(--gold); }
+.jump-link { font: 600 .9rem var(--font-body); margin-inline-start: 12px; color: var(--gold); white-space: nowrap; }
 .cur-form { display: inline-flex; margin: 0; }
 select.cur-toggle { width: auto; min-height: 0; margin: 0; padding: 5px 28px 5px 12px; background: transparent; font-weight: 700; cursor: pointer; font-size: .9rem; direction: ltr; }
 .reg-controls { margin: 0 0 18px; }

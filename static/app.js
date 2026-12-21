@@ -354,6 +354,33 @@
     if (el && el.form) el.form.submit();
   });
 
+  // add-gifts page: the find box over the couple's own gifts (shown from MINE_FIND_MIN gifts). Every typed word
+  // must appear in the row's data-find (names in both languages, brand, model, store); niqqud and gershayim are
+  // ignored, so ׳ and ' or "מכונת קפה" with vowels still match. Nothing is sent to the server.
+  document.addEventListener("DOMContentLoaded", function () {
+    var box = document.querySelector("[data-mine-find]");
+    if (!box) return;
+    var input = box.querySelector("input");
+    var status = box.querySelector("[aria-live]");
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".mine-row[data-find]"));
+    var norm = function (s) {
+      return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
+        .replace(/\s+/g, " ").trim();
+    };
+    var words = rows.map(function (r) { return norm(r.getAttribute("data-find")); });
+    box.hidden = false;
+    input.addEventListener("input", function () {
+      var q = norm(input.value), parts = q ? q.split(" ") : [], shown = 0;
+      rows.forEach(function (r, i) {
+        var ok = parts.every(function (w) { return words[i].indexOf(w) !== -1; });
+        r.hidden = !ok;
+        if (ok) shown++;
+      });
+      status.textContent = !q ? "" : shown ? (status.getAttribute("data-tpl") || "")
+        .replace("{n}", shown).replace("{total}", rows.length) : status.getAttribute("data-none") || "";
+    });
+  });
+
   // "Send a gift" (/send/<item>): the steps panel is filled in from the form, in this page only. Nothing is
   // stored or sent (the address never reaches OurBayis); without JS the form posts and the server renders the same panel.
   document.addEventListener("change", function (e) {

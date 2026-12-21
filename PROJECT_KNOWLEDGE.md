@@ -617,6 +617,11 @@ string never put a price or number right after a Latin `{store}` ("מ-KSP: ₪35
 - The couple's add-gifts grid on `/registry/items` (2026-12-21) is paged too: `ITEMS_ADD_PAGE_SIZE=36`, `?page=`
   with `cat`/`q`; each card is `#c-<id>` and `items_add` sends the couple back to the same page at that card.
   A search with fewer than 3 word matches adds the paste-list matcher's results, as on /catalog.
+- Above the couple's own gifts on that page, from `MINE_FIND_MIN=12` gifts, a find box (`[data-mine-find]`, rendered
+  `hidden`, shown by app.js) hides the `.mine-row`s whose `data-find` (name, name_he, brand, model, model_he, store,
+  variant, lower case) lacks any typed word; niqqud and gershayim are ignored. Client-side only, nothing is sent; the
+  `aria-live` line says "{n} of {total} gifts" (`mine_find_status`) or `mine_find_none`. Lot numbers keep their
+  registry order while filtered. `.mine-row[hidden]` needs its own `display: none` (the row is `display: flex`).
 - `fmt_date(iso)` Jinja global for human dates (EN/HE); stored dates stay ISO.
 - Tooling: `tools/screenshots.py` (headless Chrome; needs ≥520px windows, phone checks in the Browser
   pane), `tools/render_private.py` (logged-in pages on a temp DB), `tools/export_static.py` (docs/).

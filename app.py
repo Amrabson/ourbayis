@@ -4146,6 +4146,7 @@ def preconnect_links(*groups):
 # browser back button and the pending-add-through-signup redirect keep state).
 CATALOG_PAGE_SIZE = 24
 ITEMS_ADD_PAGE_SIZE = 36   # catalog cards per page on the couple's add-gifts page
+MINE_FIND_MIN = 12         # from this many gifts the add-gifts page offers a find box over the couple's own
 CATALOG_PRICE_BANDS = {  # key -> (min inclusive, max exclusive) in NIS
     "under200": (0, 200),
     "200_500": (200, 500),
@@ -5664,7 +5665,7 @@ def items_manage():
     return render_template("items.html", reg=reg, catalog=catalog, mine=mine, archived=archived,
                            archived_claim_counts=archived_claim_counts,
                            have=have_catalog_ids, claimed=claimed, breakdown=breakdown, cat=cat, q=q,
-                           page=page, pages=pages,
+                           page=page, pages=pages, mine_find_min=MINE_FIND_MIN,
                            n_committed=n_committed, n_needs_link=n_needs_link, price_news=price_news, stock_news=stock_news,
                            prefill=prefill, lookup_note=lookup_note, has_pay=bool(reg_pay_links(reg)))
 

@@ -35,10 +35,17 @@
   {% if not mine %}
     <p class="empty-note">{{ t('no_items') }}</p>
   {% else %}
+  {% if mine | length >= mine_find_min %}
+  <div class="mine-find" data-mine-find hidden>
+    <label for="mine-find-q">{{ t('mine_find_label') }}</label>
+    <input type="search" id="mine-find-q" autocomplete="off" aria-describedby="mine-find-status">
+    <p class="hint" id="mine-find-status" aria-live="polite" data-tpl="{{ t('mine_find_status') }}" data-none="{{ t('mine_find_none') }}"></p>
+  </div>
+  {% endif %}
   <div class="mine-list">
     {% for m in mine %}
     {% set st = gift_status(m, breakdown) %}
-    <form class="mine-row" id="item-{{ m['id'] }}" method="post" action="{{ url_for('items_update', item_id=m['id']) }}">
+    <form class="mine-row" id="item-{{ m['id'] }}" data-find="{{ [m['name'], m['name_he'], m['brand'], m['model'], m['model_he'], m['store'], m['variant']] | select | join(' ') | lower }}" method="post" action="{{ url_for('items_update', item_id=m['id']) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       {% if m['image'] %}<img class="mine-thumb" src="{{ m['image'] | thumb }}" data-full="{{ m['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64">{% else %}<svg class="mine-thumb mine-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% endif %}
       <div class="mine-info">
