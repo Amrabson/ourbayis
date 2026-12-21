@@ -3,7 +3,8 @@
 ## Scheduled runs (branch `auto-improve`)
 - [ ] Owner: review the open PR "Ongoing improvements (scheduled)" and merge it when you're happy; each run adds its
       section to the PR description and a dated entry to CHANGELOG_AI.md. No reload or migration needed for the
-      2026-12-19 and 2026-12-20 runs (all five 2026-12-20 runs) or the four 2026-12-21 runs.
+      2026-12-19 and 2026-12-20 runs (all five 2026-12-20 runs) or the five 2026-12-21 runs. After merging, re-run
+      `tools/export_static.py` so docs/ picks up the corrected Build my list description.
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-21, scheduled run 5 (auto-improve)
+- Checked: merged master (already up to date) and ran the full suite. Read run 4's /find change as a reviewer: the
+  named LIKE parameters, the `_FIND_ORDER` date handling (a blank or bad date sorts with the undated ones), the
+  one-letter check, the Hebrew string, CRLF kept. Nothing wrong found.
+- Improved: email and link boxes on Hebrew pages were right to left, so in Chromium "moshe@" showed as "@moshe" and
+  "https://" as "//:https" while typing. Sign-up, login, forgot password, contact, the homepage sign-up card, the
+  gift dialog, the reminder box, "email me this link" on the guest's page, the couple's PayPal/Stripe/Bit links and
+  the item link now carry `dir="ltr"` (the pay links also bring up a link keyboard). The reminder and "email me
+  this link" boxes have a Hebrew placeholder, which stays on the right until something is typed.
+- Improved: three English strings broke the "registry" rule: the Build my list description ("a draft gift list"),
+  the reminder email ("every gift on the list") and the thank-you page's paste box ("Your list", now "Who gave
+  what"). docs/ (the static export) still has the old Build my list description until the next export.
+- Tests: new `tests/test_ltr_inputs.py` (4), `tests/test_registry_word.py` (2). Full suite: 1176 passed, 3 skipped.
+
 ## 2026-12-21, scheduled run 4 (auto-improve)
 - Checked: the full suite on the branch after merging master (already up to date). Read run 3's guest find box on the
   registry page as a reviewer: `data-find` and `data-syn` are escaped (`tojson` in a single-quoted attribute turns
