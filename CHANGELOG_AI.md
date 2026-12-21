@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-21, scheduled run 4 (auto-improve)
+- Checked: the full suite on the branch after merging master (already up to date). Read run 3's guest find box on the
+  registry page as a reviewer: `data-find` and `data-syn` are escaped (`tojson` in a single-quoted attribute turns
+  `'` into `\u0027`), the box stays hidden without JS, the Hebrew strings are there, the `pageshow` re-check covers a
+  restored query, and app.js, app.py and i18n.py kept CRLF. Nothing wrong found.
+- Improved: /find listed matching registries newest-made first, so a guest typing "Levi" could get last year's couple
+  above the one whose wedding is next week. Results now put open registries first by how close the simcha is to
+  today (either side), then open ones without a date, then closed ones (`_FIND_ORDER`); the "sounds the same"
+  fallback uses the same order. A one-letter search matched nearly every public registry; it now says
+  "Type at least two letters of the couple's name." / "הקלידו לפחות שתי אותיות משם הזוג."
+- Tests: new `tests/test_find_order.py` (4). Full suite: 1170 passed, 3 skipped.
+
 ## 2026-12-21, scheduled run 3 (auto-improve)
 - Checked: run 2's find box over the couple's own gifts as a reviewer (escaping of `data-find`, the hidden rows, the
   Hebrew strings, CRLF kept): correct. Scanned the Hebrew pages a guest and a couple see (registry, guest gift page,
