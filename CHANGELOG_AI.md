@@ -16,7 +16,8 @@
 - Improved: removed the stylesheet rules left by the homepage sections v7 took out (promise strip, room mosaic, tool
   cards, Room by room tabs, dark band, numbered steps): 95 rules, 264KB to 255KB. Nothing a page uses changed
   (checked: no class still in a template, app.js, app.py or tools/make_og_cards.py was dropped).
-- Tests: new `tests/test_hebrew_item_notes.py` (2), `tests/test_picks_landing.py` (6), `tests/test_css_dead.py` (2).
+- Tests: new `tests/test_hebrew_item_notes.py` (2), `tests/test_picks_landing.py` (6), `tests/test_css_dead.py` (2) Full suite before: 1233 passed,
+  3 skipped; after: 1243 passed, 3 skipped.
 
 ## 2026-12-21, v7: pick before signing up, a catalog for phones, a shorter home page (owner: "make more upgrades, including uxui")
 
