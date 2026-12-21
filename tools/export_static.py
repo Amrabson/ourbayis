@@ -173,7 +173,7 @@ def main():
         "document.addEventListener('submit',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-send-form'))return;e.preventDefault();"
         "alert(document.documentElement.lang==='he'?'זו תצוגה סטטית — הטופס אינו פעיל.':"
         "'This is a static preview — forms are disabled.');},true);\n", encoding="utf-8")
-    (out / "static" / "style.css").open("a", encoding="utf-8").write(
+    (out / "static" / "style.css").open("a", encoding="utf-8", newline="\n").write(
         "\n.demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;"
         "padding:8px 16px;letter-spacing:.2px}\n")
 
