@@ -15,7 +15,14 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   `data-plus="add"`: has a registry, goes straight on. `data-plus="pick"`: no registry yet, kept in
   `session["pending_add"]` by `_pick_json` (JSON only; the plain form still queues and goes to sign-up).
 - `pick_ids()` is None for someone with a registry. `picks` / `pick_bar` come from `inject_globals`; the bar shows on
-  `PICK_PAGES`. `_save_picks` applies them at log-in, `registry_new` after sign-up.
+  `PICK_PAGES`. `_save_picks` applies them at log-in, `registry_new` after sign-up; both flash `pick_saved`
+  ("The 3 gifts you picked are on your registry.").
+- Hebrew notes that name a product put it after a colon ("בחרתם: {item}", "ברשימה שלכם עכשיו: {item}"): a verb right
+  after the name ("{item} נבחר") is wrong for every feminine product. `tests/test_hebrew_item_notes.py` checks it.
+- `_maybe_track_first_gifts(db, rid, added)`: every path that adds several gifts at once passes how many, and the
+  `first_gifts` count fires when they take the registry from under 5 to 5 or more.
+- `tests/test_css_dead.py`: every `hx-*` / `room(s)-*` class in style.css must be used by a template, app.js, app.py or
+  tools/make_og_cards.py (classes built from a variable: `room-hit-`, `hx-tile-`). Delete the CSS with the section.
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 

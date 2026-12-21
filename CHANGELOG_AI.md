@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-22, scheduled run 1 (auto-improve)
+- Checked: the first scheduled PR was merged into master, so `auto-improve` restarted from master (v7). Read v7's picks
+  as a reviewer (`_pick_json`, `_save_picks`, the "+" forms and their CSRF token, the pick bar, the sign-up and log-in
+  boxes, the plain-form fallback) and tried them in Hebrew with eight picks.
+- Fixed from v7: the Hebrew note after "+" was "{item} נבחר." / "{item} הוסר.", masculine, so a platta read
+  "פלטת שבת נבחר". Now "בחרתם: {item}" and "הורדתם מהבחירה: {item}". The same problem in `added_note`
+  ("{item} נוסף לרשימה שלכם", now "ברשימה שלכם עכשיו: {item}") and the concierge "delivered" subject ("{item} נמסר",
+  now "המתנה נמסרה: {item}").
+- Fixed: picks made before signing up landed on the new registry without a word. Opening the registry now also says
+  "The 3 gifts you picked are on your registry." (Hebrew "{n} המתנות שבחרתם נמצאות ברשימה שלכם."), as logging in did.
+- Fixed: the `first_gifts` daily counter (a registry reaching five gifts, the "Has 5+ gifts" row of /admin/insights) fired only at exactly five,
+  so eight picks, a collection, the starter picker, a pasted list or the setup-cost start never counted. It now
+  fires when the gifts added together take the registry from under five to five or more.
+- Improved: removed the stylesheet rules left by the homepage sections v7 took out (promise strip, room mosaic, tool
+  cards, Room by room tabs, dark band, numbered steps): 95 rules, 264KB to 255KB. Nothing a page uses changed
+  (checked: no class still in a template, app.js, app.py or tools/make_og_cards.py was dropped).
+- Tests: new `tests/test_hebrew_item_notes.py` (2), `tests/test_picks_landing.py` (6), `tests/test_css_dead.py` (2).
+
 ## 2026-12-21, v7: pick before signing up, a catalog for phones, a shorter home page (owner: "make more upgrades, including uxui")
 
 - **Picks.** Every "+" works without an account: the gift is kept in `session["pending_add"]` (at most 50), a bar at the

@@ -2,7 +2,7 @@
 
 ## v7: picks, catalog, home page (2026-12-21)
 - [x] Re-run `tools/export_static.py` (2026-12-21), so the public preview shows the new home page and catalog.
-- [ ] Optional: remove the stylesheet rules for the homepage sections taken out (hx-strip, hx-mosaic, hx-tool, hx-band, rooms-).
+- [x] Removed the stylesheet rules for the homepage sections taken out (scheduled run, 2026-12-22: 95 rules, about 9KB).
 
 ## Registry v6 (2026-12-21)
 - [ ] Owner: after deploying, press Reload (migrations 55-56 run on start). The daily `backup` task covers rollback.
@@ -11,9 +11,9 @@
 
 ## Scheduled runs (branch `auto-improve`)
 - [ ] Owner: review the open PR "Ongoing improvements (scheduled)" and merge it when you're happy; each run adds its
-      section to the PR description and a dated entry to CHANGELOG_AI.md. No reload or migration needed for the
-      2026-12-19 and 2026-12-20 runs (all five 2026-12-20 runs) or the five 2026-12-21 runs. After merging, re-run
-      `tools/export_static.py` so docs/ picks up the corrected Build my list description.
+      section to the PR description and a dated entry to CHANGELOG_AI.md. The first PR (runs up to 2026-12-21) is
+      merged; the 2026-12-22 runs are in a new one. No reload or migration needed for them. After merging, re-run
+      `tools/export_static.py` so docs/ picks up the smaller stylesheet and the Hebrew notes.
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.
