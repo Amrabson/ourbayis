@@ -3715,3 +3715,8 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .conc-link-fixed { margin-bottom: 8px; }
 .conc-link-check .inline-form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .conc-link-check .inline-form label { display: grid; gap: 4px; }
+
+/* Email addresses and links are typed left to right on Hebrew pages too (dir="ltr" on the box), so "moshe@" and
+   "https://" don't come out as "@moshe" and "//:https" while typing. An email box whose placeholder is its label
+   (Hebrew on these pages) keeps it on the right until something is typed. */
+html[dir="rtl"] input[type="email"][dir="ltr"]:placeholder-shown { direction: rtl; }

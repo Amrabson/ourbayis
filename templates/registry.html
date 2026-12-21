@@ -224,7 +224,7 @@
         {% endif %}
 
         <label>{{ t('claim_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name"></label>
-        <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email"></label>
+        <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
         {% if st.left > 1 %}
         <label>{{ t('claim_qty') }}
           <select name="qty">{% for n in range(1, st.left + 1) %}<option>{{ n }}</option>{% endfor %}</select>
@@ -262,7 +262,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="sr-only" for="remind-email">{{ t('remind_label') }}</label>
-      <input id="remind-email" name="email" type="email" required maxlength="200" autocomplete="email"
+      <input id="remind-email" name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"
              placeholder="{{ t('remind_label') }}" aria-describedby="remind-note">
       <button class="btn btn-ghost" type="submit">{{ t('remind_btn') }}</button>
     </form>
