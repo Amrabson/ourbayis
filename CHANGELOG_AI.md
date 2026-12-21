@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-21, scheduled run 2 (auto-improve)
+- Checked: run 1's add-gifts pager as a reviewer (page clamping, the redirect back to `#c-<id>`, the search fallback
+  with the pager, the `rel` links in Hebrew): correct. Requested every GET page without a path argument as a couple
+  and as a visitor with junk in 32 query keys ("-1", "inf", "1e400", 23 digits, 3,000 characters, Arabic digits):
+  no server errors. Measured a 150-gift registry: 669KB of HTML, sent gzipped, so left alone.
+- Fixed: the out-of-stock note on /registry/items fell back to a hard-coded English "The store" on the Hebrew page
+  when a gift had no store name. It now uses `the_store` ("החנות"). Found by scanning templates for English
+  literals inside `{{ }}` on public pages; the rest are admin pages, which are English only.
+- Improved: a find box over the couple's own gifts on /registry/items, from 12 gifts. 40 gifts are about 10,000px of
+  rows on a phone before the catalog starts. Typing narrows the rows by name in either language, brand, model, store
+  or variant, in the page (niqqud and gershayim ignored), with "6 of 40 gifts" / "6 מתוך 40 מתנות" read out. Without
+  JS the box stays hidden. "Add more gifts ↓" no longer breaks its arrow onto its own line. Checked in Chromium at
+  375px in both languages; nothing scrolls sideways.
+- Tests: new `tests/test_mine_find.py` (5), `tests/test_stock_note_lang.py` (1). Full suite: 1159 passed, 3 skipped.
+
 ## 2026-12-21, scheduled run 1 (auto-improve)
 - Checked: the full suite on the branch after merging master (already up to date): 1147 passed, 3 skipped. Read
   run 5's three changes as a reviewer (the drawing behind homepage and Send a gift pictures, the phone stamp rule,
