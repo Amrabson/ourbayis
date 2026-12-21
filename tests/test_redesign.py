@@ -69,8 +69,9 @@ def test_one_sans_face_is_loaded(client):
 
 def test_guest_forms_remember_name_and_email_in_this_browser_only():
     js = open(os.path.join(ROOT, "static", "app.js"), encoding="utf-8").read()
-    block = js.split('var KEY = "ob_guest"', 1)[1]
-    assert "localStorage" in block and "fetch(" not in block and "XMLHttpRequest" not in block
+    block = js.split('var KEY = "ob_guest"', 1)[1].split("\n  });\n", 1)[0]
+    assert "localStorage.setItem(KEY" in block and js.count('"ob_guest"') == 1   # the whole of it, and nobody else reads it
+    assert "send(" not in block and "fetch(" not in block and "XMLHttpRequest" not in block
 
 
 def test_chumash_comparison_has_both_editions(client):
@@ -120,7 +121,7 @@ def test_couple_pages_show_product_pictures(client, app_module):
 # ------------------------------------------------------------------ v5.2 couple's page + product page (2026-11-30)
 def test_couple_page_hero_is_store_style_with_quick_buttons(client):
     html = client.get("/sample?lang=en").get_data(as_text=True)
-    hero = html.split('class="reg-hero"', 1)[1].split("</section>", 1)[0]
+    hero = html.split('class="reg-hero ', 1)[1].split("</section>", 1)[0]
     assert "<h1" in hero and 'href="#gifts"' in hero and "invite-rule" not in hero
 
 

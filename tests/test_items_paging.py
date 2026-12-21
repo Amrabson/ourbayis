@@ -63,7 +63,7 @@ def test_adding_from_page_two_comes_back_to_the_card(client, app_module):
     _ready(client)
     html = client.get("/registry/items?page=2").get_data(as_text=True)
     cid = _card_ids(html)[0]
-    m = re.search(r'<form method="post" action="([^"]+)">\s*<input type="hidden" name="csrf_token" value="[^"]+">'
+    m = re.search(r'<form method="post" action="([^"]+)"[^>]*>\s*<input type="hidden" name="csrf_token" value="[^"]+">'
                   r'\s*<input type="hidden" name="catalog_id" value="%s">' % cid, html)
     assert m and "page=2" in m.group(1)
     r = client.post(m.group(1).replace("&amp;", "&"), data=dict(csrf_token=get_csrf(html), catalog_id=cid))

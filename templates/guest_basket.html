@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "_cards.html" import price_line with context %}
+{% from "_date.html" import simcha_date with context %}
+{% from "_save_link.html" import save_link_panel with context %}
+{% block title %}{{ t('bpage_title') }} — {{ brand }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+
+{% macro thumb_of(item) -%}
+{% if item['image'] %}<img class="basket-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="88" height="88">
+{%- else %}<span class="basket-thumb basket-thumb-ill" aria-hidden="true"><svg><use href="#ill-{{ illustration_for(item) }}"/></svg></span>{% endif %}
+{%- endmacro %}
+
+{% macro cancel_form(r) -%}
+<form method="post" action="{{ url_for('basket_cancel', token=token) }}" data-confirm="{{ tf('bpage_cancel_confirm', item=pick(r.item, 'name')) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="claim" value="{{ r.claim['id'] }}">
+  <button class="link-btn" type="submit" aria-label="{{ t('bpage_cancel') }} — {{ pick(r.item, 'name') }}">{{ t('bpage_cancel') }}</button>
+</form>
+{%- endmacro %}
+
+{% macro gift_name(r) -%}
+<h3 class="basket-name"><bdi>{{ pick(r.item, 'name') }}</bdi>{% if r.claim['qty'] > 1 %} ×{{ r.claim['qty'] }}{% endif %}</h3>
+{%- endmacro %}
+
+{% block content %}
+{% set save = save_link_panel(ext_url('guest_basket', token=token), url_for('basket_email_link', token=token), email, hint='bpage_save_hint') %}
+<div class="wrap section bpage"{% if just_done %} data-basket-sync="{{ reg['slug'] }}" data-basket-ids=""{% endif %}>
+  <h1 class="section-title">{{ t('bpage_done') if just_done and held else t('bpage_title') }}</h1>
+  <p class="page-sub"><bdi>{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</bdi>{% if reg['event_date'] %} · {{ t('event_' ~ reg['event_type']) }} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
+
+  {% if held %}
+  <div class="notice-panel notice-stack">
+    <strong>{{ tf('bpage_held', date=fmt_date(held)) }}</strong>
+    <p>{{ t('bpage_held_b') }}</p>
+  </div>
+  {% elif todo %}
+  <div class="notice-panel notice-stack"><p>{{ t('bpage_expired') }}</p></div>
+  {% elif settled | selectattr('claim.status', 'in', ['reported', 'received']) | list %}
+  <div class="notice-panel notice-stack"><strong>{{ t('bpage_all_done') }}</strong></div>
+  {% endif %}
+  {% if held %}{{ save }}{% endif %}
+
+  {% if stores %}
+  <section class="bpage-part">
+    <h2>{{ t('bpage_order_h') }}</h2>
+    {% if days_to_simcha is not none and 0 <= days_to_simcha < 10 %}
+    <p class="hint gift-rush">{{ tf('guest_rush', n=days_to_simcha) if days_to_simcha >= 2 else t('guest_rush_now') }}</p>
+    {% endif %}
+    {% for store, gifts in stores.items() %}
+    <div class="bpage-store">
+      <p class="bpage-store-name bdi">{{ tf('bpage_store_n', n=gifts | length, store=store) if store else t('bpage_other_store') }}</p>
+      <ul class="basket-list">
+        {% for r in gifts %}
+        <li class="basket-line">
+          {{ thumb_of(r.item) }}
+          <div class="basket-line-body">
+            {{ gift_name(r) }}
+            {{ price_line(r.item) }}
+            <div class="basket-line-tools">
+              {% if r.item['url'] %}<a class="btn btn-primary btn-sm" href="{{ go_url(r.item) }}"{{ go_attrs(r.item) }} target="_blank" rel="nofollow sponsored noopener" aria-label="{{ t('bpage_open') }} — {{ pick(r.item, 'name') }} {{ t('new_tab_sr') }}">{{ t('bpage_open') }} <span aria-hidden="true">↗</span></a>{% endif %}
+              {{ cancel_form(r) }}
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+    <p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+
+    {% set _addr = pick(reg, 'delivery_note') if (reg['delivery_note'] or reg['delivery_note_he']) else '' %}
+    <div class="bpage-address">
+      <h3>{{ t('bpage_address_h') }}</h3>
+      {% if _addr %}
+      <p dir="auto" class="bpage-address-text">{{ _addr }}</p>
+      <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ _addr }}" data-copied-label="{{ t('copied') }}">{{ t('guest_copy_address') }}</button>
+      {% else %}
+      <p>{{ t('guest_delivery_missing') }}</p>
+      {% endif %}
+      {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if money %}
+  <section class="bpage-part">
+    <h2>{{ t('bpage_money_h') }}</h2>
+    <ul class="basket-list">
+      {% for r in money %}
+      <li class="basket-line">
+        {{ thumb_of(r.item) }}
+        <div class="basket-line-body">
+          {{ gift_name(r) }}
+          <p class="gift-price"><strong class="bdi">{{ fmt_money(r.claim['amount_minor'], 'ILS') }}</strong></p>
+          <div class="basket-line-tools">{{ cancel_form(r) }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="basket-total"><span>{{ t('bpage_money_total') }}</span> <strong class="bdi">{{ fmt_money(money_minor, 'ILS') }}</strong>
+      {% set _e = estimate_label(money_minor // 100) %}{% if _e %}<span class="usd bdi">{{ _e }}</span>{% endif %}</p>
+    {% if pay_links %}
+    <div class="pay-btn-row">
+      {% for key, url in pay_links %}
+      <a class="btn btn-gold pay-btn" href="{{ url }}" target="_blank" rel="noopener">
+        <span>{{ t('guest_open_provider') }} {{ t(key) }} {{ '←' if rtl else '→' }}</span>
+        <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+      {% endfor %}
+    </div>
+    <p class="hint">{{ t('guest_pay_hint') }} {{ t('guest_pay_provider_hint') }}</p>
+    {% endif %}
+    {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not pay_links) }}{% endif %}
+  </section>
+  {% endif %}
+
+  {% if todo %}
+  <section class="bpage-part">
+    <h2>{{ t('bpage_report_h') }}</h2>
+    <form class="report-form" method="post" action="{{ url_for('basket_report', token=token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <fieldset class="bpage-picks">
+        <legend>{{ t('bpage_report_pick') }}</legend>
+        {% for r in todo %}
+        <label class="check-label"><input type="checkbox" name="claim" value="{{ r.claim['id'] }}"{% if todo | length == 1 %} checked{% endif %}> <span><bdi>{{ pick(r.item, 'name') }}</bdi>{% if r.claim['qty'] > 1 %} ×{{ r.claim['qty'] }}{% endif %}</span></label>
+        {% endfor %}
+      </fieldset>
+      <label>{{ t('guest_report_note_label') }}
+        <textarea name="report_note" rows="2" maxlength="500" dir="auto" placeholder="{{ t('guest_report_note_ph_item') }}"></textarea></label>
+      <button class="btn btn-primary" type="submit">{{ t('bpage_report_btn') }}</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if settled %}
+  <section class="bpage-part">
+    <h2>{{ t('bpage_settled_h') }}</h2>
+    <ul class="bpage-settled">
+      {% for r in settled %}
+      <li><bdi>{{ pick(r.item, 'name') }}</bdi>{% if r.claim['qty'] > 1 %} ×{{ r.claim['qty'] }}{% endif %}
+        <span class="hint">{{ t('guest_status_reported') if r.claim['status'] == 'reported' else t('guest_released_note') if r.claim['status'] == 'cancelled' and r.claim['cancelled_by'] == 'owner' else t('claim_status_' ~ r.claim['status']) }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if message %}<p class="gift-msg-yours">{{ t('guest_msg_yours') }} <span dir="auto">“{{ message }}”</span></p>{% endif %}
+  {% if not held %}{{ save }}{% endif %}
+  {% set _n = estimate_note() if todo else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
+  <p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('guest_back_to_registry') }}</a></p>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

@@ -1072,6 +1072,35 @@ def _m054_concierge_links(db):
     _add_column(db, "concierge_requests", "link_image TEXT NOT NULL DEFAULT ''")
 
 
+def _m055_claim_groups(db):
+    """Registry v6 (2026-12-21): a guest who gives several gifts at once has one private page, /b/<token>. Each gift
+    stays its own `claims` row (every count, export and reminder keeps working); `claims.group_id` ties them.
+    `token_hash` is the sha256 of the raw token; `form_key` makes a repeated submit land on the same page."""
+    db.execute("""
+    CREATE TABLE IF NOT EXISTS claim_groups (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      registry_id INTEGER NOT NULL REFERENCES registries(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      form_key TEXT UNIQUE,
+      lang TEXT NOT NULL DEFAULT 'en',
+      created_at TEXT DEFAULT (datetime('now'))
+    )""")
+    _add_column(db, "claims", "group_id INTEGER REFERENCES claim_groups(id) ON DELETE SET NULL")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_claims_group ON claims(group_id)")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_claim_groups_registry ON claim_groups(registry_id)")
+
+
+def _m056_registry_look_and_order(db):
+    """Registry v6: `registries.cover` = key of a drawn cover (ob_covers.COVERS, '' = the plain one);
+    `own_order` = 1 once the couple dragged their gifts, which then show by `registry_items.position` (NULL = added
+    since, shown last). `removed_at` is set when a couple removes a gift: `archived` = 2 (nobody had reserved it,
+    purged after an hour) or 1 (kept for its guests), and "Undo" clears both."""
+    _add_column(db, "registries", "cover TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "registries", "own_order INTEGER NOT NULL DEFAULT 0")
+    _add_column(db, "registry_items", "position INTEGER")
+    _add_column(db, "registry_items", "removed_at TEXT")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1127,6 +1156,8 @@ MIGRATIONS = [
     _m052_concierge_feedback,
     _m053_concierge_eta_messages,
     _m054_concierge_links,
+    _m055_claim_groups,
+    _m056_registry_look_and_order,
 ]
 
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-21, registry v6 (branch registry-upgrade, owner: "Build all five")
+- Guest page: on a phone the first gift is about half a screen higher, gifts stand two across with bigger pictures and
+  one button each, details moved into the gift window, the store menu is gone from registry pages, taken gifts go last.
+- New: gift basket. Guests pick several gifts, give their name and message once and get one private page grouped by
+  store; the couple gets one email. The site still takes no payment.
+- New: six registry covers (plain, rimonim, olive branches, Yerushalayim, Shabbos candles, blue tiles) for the
+  registry page and the printed insert, which was still in the old gold look.
+- Gifts page: quantity and "Most wanted" save as they are tapped, drag (or arrow keys) sets the order guests see,
+  removing no longer asks and can be undone, adding from the catalog doesn't reload the page. A removed gift can also
+  be put back from "Removed gifts". Fixed on the way: a gift that had been removed after a reservation still counted as
+  "on your registry", so it could not be added again.
+- Dashboard: one next step, then Gifts, Thank-yous and Share with what is waiting; the rest is under "More".
+- Fixed: an English title on a Hebrew page sat on the far side of the registry page and dashboard.
+- Migrations 55 and 56 (applied on start). Tests: test_basket, test_covers, test_instant_edit, test_dashboard_v6,
+  test_registry_v6_guest. Full suite: 1228 passed, 3 skipped.
+
 ## 2026-12-21, scheduled run 5 (auto-improve)
 - Checked: merged master (already up to date) and ran the full suite. Read run 4's /find change as a reviewer: the
   named LIKE parameters, the `_FIND_ORDER` date handling (a blank or bad date sorts with the undated ones), the

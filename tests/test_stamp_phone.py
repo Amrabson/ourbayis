@@ -1,13 +1,11 @@
-"""On a phone the gift card is a row (thumbnail beside the text), so the Reserved / Received stamp sits under the
-thumbnail. A later `.gift-card .stamp` rule set both of its ends, which stretched the stamp across the whole card
-and over the lot number (2026-12-20; checked in Chromium at 375px in both languages)."""
+"""On a phone the registry's cards stand two across with the picture on top, so the Reserved / Received stamp sits in the
+picture's corner. It once stretched across the whole card because a rule set both of its ends (2026-12-20)."""
 from conftest import BASE
 
 
-def test_phone_rule_comes_after_the_desktop_stamp_rule():
+def test_phone_stamp_is_anchored_at_one_end_only():
     css = (BASE / "static" / "style.css").read_text(encoding="utf-8")
     desktop = css.rindex(".gift-card .stamp { top: 12px; inset-inline-end: 12px; }")
-    phone = css.index("@media (max-width: 560px) { .gift-card .stamp {", desktop)
-    rule = css[phone:css.index("}", phone + 30)]
-    assert "inset-inline-end: auto" in rule and "top: 114px" in rule
-
+    phone = css.index(".reg-body .gift-card > .stamp {", desktop)
+    rule = css[phone:css.index("}", phone)]
+    assert "inset-inline-end: 10px" in rule and "inset-inline-start: auto" in rule

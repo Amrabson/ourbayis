@@ -109,7 +109,7 @@ def test_partial_quantity_breakdown(client, app_module):
     _claim(app_module, reg["slug"], item["id"], qty="1")
     page = client.get(f"/r/{reg['slug']}").get_data(as_text=True)
     assert "2 of 3 still available" in page and "1 reserved" in page
-    assert "Reserve and buy from the store" in page  # still reservable (store-only route)
+    assert f'data-basket-add="{item["id"]}"' in page and "Gift this" in page  # still reservable (store-only route)
     # the dialog only offers the remaining units
     assert re.search(r'<select name="qty"><option>1</option><option>2</option></select>', page)
     he = client.get(f"/r/{reg['slug']}?lang=he").get_data(as_text=True)
@@ -673,7 +673,7 @@ def test_dashboard_treats_lapsed_reservation_as_expired(client, app_module):
     html = client.get("/dashboard").get_data(as_text=True)
     assert html.index("Active Guest") < html.rindex("Lapsed Guest")      # closed rows sort last
     assert re.search(r'class="gift-row\s+is-closed"[^>]*>\s*<div>\s*<strong><bdi>Lapsed Guest', html)
-    assert re.search(r'<strong>1</strong><span>[^<]*</span></div>\s*<div class="stat-card"><strong>0', html)
+    assert "2 on your registry · 1 reserved<" in html                    # the lapsed one no longer counts
     # a late arrival can still be confirmed as received
     cid = db.execute("SELECT id FROM claims WHERE guest_name='Lapsed Guest'").fetchone()[0]
     r = client.post(f"/claim/{cid}/confirm", data=dict(csrf_token=get_csrf(html)))
@@ -1694,13 +1694,14 @@ def test_dashboard_plan_fills_each_room_by_its_gifts(client, app_module):
     assert fills["kitchen"] == {"done": 1, "total": 1, "pct": 1.0} and fills["entry"]["total"] == 0
 
 
-def test_registry_form_is_four_numbered_sections_with_a_rail(client, app_module):
+def test_registry_form_is_numbered_sections_with_a_rail(client, app_module):
     """Every rail link points at a section that exists; visibility is three stamps, the current one checked."""
     signup(client)
-    create_registry(client)  # the four sections and the rail are on the edit page (first setup is details only)
+    create_registry(client)  # the sections and the rail are on the edit page (first setup is details only)
     html = client.get("/registry/edit?lang=en").get_data(as_text=True)
     rail = re.findall(r'<a href="#(rf-[a-z]+)" data-rail-link>', html)
-    assert rail == ["rf-details", "rf-prefs", "rf-payment", "rf-visibility"]
+    assert rail == ["rf-details", "rf-cover", "rf-prefs", "rf-payment", "rf-visibility"]
+    assert re.findall(r'<h2[^>]*><span class="rail-n">(\d+)</span>', html) == ["01", "02", "03", "04", "05"]
     for sec in rail:
         assert f'id="{sec}" data-rail-sec' in html
     assert html.count('class="vis-stamp"') == 3

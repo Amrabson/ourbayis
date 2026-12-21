@@ -31,10 +31,8 @@
   </p>
   {% endif %}
 
-  <h2 class="sub-title mine-title" id="mine">{{ t('your_items') }} ({{ mine | length }}) <a class="jump-link" href="#add-more">{{ t('items_add_more') }} ↓</a></h2>
-  {% if not mine %}
-    <p class="empty-note">{{ t('no_items') }}</p>
-  {% else %}
+  <h2 class="sub-title mine-title" id="mine">{{ t('your_items') }} (<span data-mine-count>{{ mine | length }}</span>) <a class="jump-link" href="#add-more">{{ t('items_add_more') }} ↓</a></h2>
+  {% if not mine %}<p class="empty-note" id="mine-empty">{{ t('no_items') }}</p>{% endif %}
   {% if mine | length >= mine_find_min %}
   <div class="mine-find" data-mine-find hidden data-syn='{{ find_synonyms | tojson }}'>
     <label for="mine-find-q">{{ t('mine_find_label') }}</label>
@@ -42,55 +40,19 @@
     <p class="hint" id="mine-find-status" aria-live="polite" data-tpl="{{ t('mine_find_status') }}" data-none="{{ t('mine_find_none') }}"></p>
   </div>
   {% endif %}
-  <div class="mine-list">
-    {% for m in mine %}
-    {% set st = gift_status(m, breakdown) %}
-    <form class="mine-row" id="item-{{ m['id'] }}" data-find="{{ [m['name'], m['name_he'], m['brand'], m['model'], m['model_he'], m['store'], m['variant']] | select | join(' ') | lower }}" method="post" action="{{ url_for('items_update', item_id=m['id']) }}">
+  <div class="mine-tools" data-mine-tools{% if not mine %} hidden{% endif %}>
+    <p class="hint" data-order-hint hidden>{{ t('order_hint') }}</p>
+    <form method="post" action="{{ url_for('items_order') }}" data-order-reset{% if not reg['own_order'] %} hidden{% endif %}>
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      {% if m['image'] %}<img class="mine-thumb" src="{{ m['image'] | thumb }}" data-full="{{ m['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64">{% else %}<svg class="mine-thumb mine-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% endif %}
-      <div class="mine-info">
-        <span class="lot-no">{{ tf('lot_no', n='%02d' % loop.index) }}</span>
-        <strong>{{ pick(m, 'name') }}</strong>
-        <span class="gift-meta bdi">{% if m['price_nis'] %}₪{{ '{:,}'.format(m['price_nis']) }}{% endif %}{% if m['store'] %} · {{ m['store'] }}{% endif %}
-        {% if st.committed %}
-          {%- set _parts = [] -%}
-          {%- if st.reserved %}{% set _ = _parts.append(tf('qty_reserved', n=st.reserved)) %}{% endif -%}
-          {%- if st.reported %}{% set _ = _parts.append(tf('qty_reported', n=st.reported)) %}{% endif -%}
-          {%- if st.received %}{% set _ = _parts.append(tf('qty_received', n=st.received)) %}{% endif -%}
-          {{ ' · ' }}<em class="claimed-note">{{ _parts | join(', ') }}</em>{% endif %}
-        {% if st.chip %}{{ ' · ' }}<em class="claimed-note">{{ tf('chip_items_line', given=fmt_money(st.chip.funded_minor, 'ILS'), goal=fmt_money(st.chip.goal_minor, 'ILS')) }}</em>{% endif %}
-        {% if m['availability'] == 'unavailable' %} · <em class="warn-note">{{ t('availability_unavailable_tag') }}</em>{% endif %}
-        {% if not m['url'] and not reg['paypal_url'] and not reg['stripe_url'] and not reg['bit_url'] %}
-          · <em class="warn-note">{{ t('needs_link_note') }}</em>
-        {% endif %}
-        {% if m['price_status'] == 'verified' and m['price_checked_at'] %} · <span class="hint">{{ tf('price_checked', date=fmt_date(m['price_checked_at'])) }}</span>
-        {% elif m['price_status'] == 'estimate' %} · <span class="hint">{{ t('price_estimate') }}</span>{% endif %}
-        </span>
-        {% if m['variant'] %}<span class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ m['variant'] }}</span></span>{% endif %}
-        {% set pn = price_news.get(m['id']) %}
-        {% if pn %}
-        <span class="price-news"><span class="bdi">{{ tf('price_news', price='{:,}'.format(pn['price_nis']), date=fmt_date(pn['price_checked_at'])) }}</span>
-          <button class="btn btn-ghost btn-sm" type="submit" name="use_catalog_price" value="1" formnovalidate>{{ t('price_news_use') }}</button></span>
-        {% endif %}
-        {% set sn = stock_news.get(m['id']) %}
-        {% if sn and (st.received or 0) < m['qty_wanted'] %}
-        <span class="price-news stock-news"><span class="warn-note">{{ tf('stock_news', store=m['store'] or (t('the_store') | capitalize)) }}</span>
-          {% if sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
-        {% endif %}
-      </div>
-      <label class="mine-qty">{{ t('qty') }}
-        <input name="qty_wanted" aria-label="{{ t('qty') }} — {{ pick(m, 'name') }}" type="number" min="{{ [1, st.committed] | max }}" max="{{ 1 if m['chip_in'] else 99 }}" value="{{ m['qty_wanted'] }}"></label>
-      <label class="check-label"><input type="checkbox" name="priority" aria-label="{{ t('priority') }} — {{ pick(m, 'name') }}" {% if m['priority'] %}checked{% endif %}> <svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ t('priority') }}</label>
-      <div class="mine-actions">
-        <a class="btn btn-ghost btn-sm" aria-label="{{ t('edit') }} — {{ pick(m, 'name') }}" href="{{ url_for('item_edit', item_id=m['id']) }}">{{ t('edit') }}</a>
-        <button class="btn btn-ghost btn-sm" type="submit" aria-label="{{ t('save') }} — {{ pick(m, 'name') }}">{{ t('save') }}</button>
-        <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="{{ t('remove') }} — {{ pick(m, 'name') }}" formnovalidate
-                data-confirm="{{ t('remove_claimed_confirm') if st.committed else t('remove') ~ '?' }}">{{ t('remove') }}</button>
-      </div>
+      <button class="link-btn" type="submit" name="reset" value="1">{{ t('order_reset') }}</button>
     </form>
+  </div>
+  <div class="mine-list" id="mine-list" data-order-url="{{ url_for('items_order') }}" data-failed="{{ t('save_failed') }}" data-undo="{{ t('undo') }}"
+       data-moved="{{ t('order_moved') }}">
+    {% for m in mine %}
+    {% include '_mine_row.html' %}
     {% endfor %}
   </div>
-  {% endif %}
 
   <h2 class="sub-title" id="add-more">{{ t('items_catalog') }}</h2>
   <form class="filter-row items-filter" method="get" action="{{ url_for('items_manage', _anchor='add-more') }}">
@@ -122,7 +84,7 @@
       {% if c['id'] in have %}
       <span class="btn btn-ghost btn-sm" aria-disabled="true">{{ t('added_btn') }}</span>
       {% else %}
-      <form method="post" action="{{ url_for('items_add', cat=cat, q=q, page=page if page > 1 else None) }}">
+      <form method="post" action="{{ url_for('items_add', cat=cat, q=q, page=page if page > 1 else None) }}" data-add-inline="{{ t('added_btn') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="catalog_id" value="{{ c['id'] }}">
         <button class="btn btn-primary btn-sm" type="submit" aria-label="{{ t('add_btn') }} — {{ pick(c, 'name') }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
@@ -216,8 +178,12 @@
       <div class="mine-row is-archived">
         <div class="mine-info">
           <strong>{{ pick(a, 'name') }}</strong>
-          <span class="gift-meta">{{ tf('archived_claim_history', n=archived_claim_counts.get(a['id'], 0)) }}</span>
+          {% if archived_claim_counts.get(a['id']) %}<span class="gift-meta">{{ tf('archived_claim_history', n=archived_claim_counts[a['id']]) }}</span>{% endif %}
         </div>
+        <form method="post" action="{{ url_for('items_restore', item_id=a['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-ghost btn-sm" type="submit" aria-label="{{ t('put_back') }} — {{ pick(a, 'name') }}">{{ t('put_back') }}</button>
+        </form>
       </div>
       {% endfor %}
     </div>

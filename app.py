@@ -25,7 +25,7 @@ from functools import wraps
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from pathlib import Path
 
-from flask import (Flask, abort, flash, g, redirect, render_template,
+from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, session, url_for)
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.routing import IntegerConverter
@@ -38,6 +38,7 @@ import ob_collections
 import i18n as i18n_mod
 import ob_affiliate
 import ob_checklist
+import ob_covers
 import ob_db
 import ob_delivery
 import ob_packet
@@ -149,7 +150,10 @@ CONTENT_SECURITY_POLICY = (
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 )
 
+PRIVATE_PATHS = ("/g/", "/b/")  # a guest's own pages, reached only by their private link
+
 NO_STORE_ENDPOINTS = {
+    "basket_page",
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
@@ -278,7 +282,7 @@ def set_security_headers(resp):
     resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
     if app.config["SESSION_COOKIE_SECURE"]:  # live site (https only): browsers stay on https for a year
         resp.headers["Strict-Transport-Security"] = "max-age=31536000"
-    if request.endpoint in NO_STORE_ENDPOINTS or (request.path.startswith("/g/")):
+    if request.endpoint in NO_STORE_ENDPOINTS or (request.path.startswith(PRIVATE_PATHS)):
         resp.headers["Cache-Control"] = "no-store"
     elif request.endpoint == "static" and request.args.get("v") and resp.status_code == 200:
         # versioned URL (see static_cache_bust) — a new file gets a new URL, so cache for good
@@ -351,10 +355,11 @@ def mail_item_pic(item, lang="en"):
         return None
 
 
-def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False, item_label=None, **kw):
+def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False, item_label=None, items=None, **kw):
     """`<key>_subj` / `<key>_body` to the registry owner — and, with `to_helpers` (the gift emails),
     to every helper who turned them on — each in their own language (users.lang; falls back to the
-    current reader's), with the registry title / item name in that language and a dashboard link."""
+    current reader's), with the registry title / item name in that language and a dashboard link.
+    `items`: a function lang -> text, for an email about several gifts (its {items})."""
     people = [db.execute("SELECT email, lang FROM users WHERE id=?", (reg["user_id"],)).fetchone()]
     if to_helpers:
         people += db.execute(
@@ -376,6 +381,8 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
             words["item"] = f"{name} ×{qty}" if qty > 1 else name
         elif item_label:  # a ready-made label: a general cash gift, or a chip-in ("₪180 toward Fridge")
             words["item"] = item_label
+        if items is not None:
+            words["items"] = items(lang)
         dash = ext_url("dashboard")
         footer = _t("mail_owner_footer", lang).format(link=dash)
         body = _t(key + "_body", lang).format(**words) + "\n\n" + footer
@@ -938,10 +945,17 @@ def estimate_note(lang=None):
 def _insert_registry_item_from_catalog(db, reg_id, c):
     """Copy a catalog_items row onto a registry (used by items_add, items_starter,
     and pending_add-after-signup). Carries kind/price_status/price_checked_at
-    forward per SPEC_V3 "Card rules"."""
+    forward per SPEC_V3 "Card rules". A gift the couple removed earlier comes back as it was (same row, with
+    any reservations on it) instead of being added a second time. Returns the row's id."""
+    old = db.execute("SELECT id FROM registry_items WHERE registry_id=? AND catalog_id=? AND archived != 0"
+                     " ORDER BY archived, id DESC LIMIT 1", (reg_id, c["id"])).fetchone()
+    if old:
+        db.execute("UPDATE registry_items SET archived=0, removed_at=NULL, position=NULL WHERE id=?", (old["id"],))
+        return old["id"]
+
     def _c(field, default=""):
         return c[field] if field in c.keys() and c[field] is not None else default
-    db.execute(
+    return db.execute(
         "INSERT INTO registry_items (registry_id, catalog_id, name, name_he, brand,"
         " category, price_nis, store, url, image, kind, price_status, price_checked_at,"
         " model, model_he, availability, notes, notes_he)"
@@ -949,7 +963,7 @@ def _insert_registry_item_from_catalog(db, reg_id, c):
         (reg_id, c["id"], c["name"], c["name_he"], c["brand"], c["category"],
          c["price_nis"], c["store"], c["url"], c["image"], _c("kind", "product"),
          _c("price_status", "estimate"), _c("price_checked_at"),
-         _c("model"), _c("model_he"), _c("availability", "unknown"), _c("notes"), _c("notes_he")))
+         _c("model"), _c("model_he"), _c("availability", "unknown"), _c("notes"), _c("notes_he"))).lastrowid
 
 
 def _apply_pending_add(db, reg_id, catalog_ids):
@@ -961,7 +975,7 @@ def _apply_pending_add(db, reg_id, catalog_ids):
         c = db.execute("SELECT * FROM catalog_items WHERE id=? AND active=1", (cid,)).fetchone()
         if not c:
             continue
-        exists = db.execute("SELECT 1 FROM registry_items WHERE registry_id=? AND catalog_id=?",
+        exists = db.execute("SELECT 1 FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id=?",
                             (reg_id, c["id"])).fetchone()
         if not exists:
             _insert_registry_item_from_catalog(db, reg_id, c)
@@ -991,6 +1005,13 @@ def _chip_state(price_nis, b):
     if b.get("chip_reserved_minor", 0) == 0:
         return True, "reported"
     return True, "reserved"
+
+
+def item_order(reg):
+    """ORDER BY for a registry's gifts: the couple's own order once they have dragged one (gifts added since come
+    last), else most wanted first, then by category."""
+    own = "own_order" in reg.keys() and reg["own_order"]
+    return " ORDER BY position IS NULL, position, category, id" if own else " ORDER BY priority DESC, category, id"
 
 
 def item_claim_breakdown(registry_id):
@@ -1325,7 +1346,7 @@ def inject_globals():
     ep = request.endpoint or ""
     filtered = any(k != "lang" for k in request.args)  # ?q=/?cat= result pages
     default_noindex = (ep.startswith("admin") or ep in NOINDEX_ENDPOINTS
-                       or request.path.startswith("/g/") or filtered)
+                       or request.path.startswith(PRIVATE_PATHS) or filtered)
     return dict(
         brand=BRAND,
         lang=lang,
@@ -1371,6 +1392,11 @@ def inject_globals():
         first_sentence=ob_collections.first_sentence,
         guide_cta=guide_cta,
         gift_status=gift_status,
+        basket_ok=basket_ok,
+        cover_of=ob_covers.cover_of,
+        has_cover_band=ob_covers.has_band,
+        all_covers=ob_covers.COVERS,
+        basket_max=BASKET_MAX,
         illustration_for=illustration_for,
         option_count=option_count,
         preconnect_links=preconnect_links,
@@ -1466,7 +1492,7 @@ def sample_registry(db, limit=16):
         elif res or rep or rec:
             breakdown[row["id"]] = dict(reserved=res, reported=rep, received=rec,
                                         committed=res + rep + rec)
-    reg = dict(id=0, slug="sample", title=_t("sample_reg_title", "en"),
+    reg = dict(id=0, slug="sample", cover="rimonim", own_order=0, title=_t("sample_reg_title", "en"),
                title_he=_t("sample_reg_title", "he"), couple_names=_t("sample_reg_couple", "en"),
                couple_names_he=_t("sample_reg_couple", "he"), event_type="wedding",
                event_date=_sample_date(), city=_t("sample_reg_city", lang), message=_t("sample_reg_message", "en"),
@@ -1671,7 +1697,7 @@ def gift_ideas(band):
         groups = [(cat, its) for cat, its in groups if its]
         if reg:
             have = {r["catalog_id"] for r in db.execute(
-                "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+                "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
                 (reg["id"],))}
     return render_template("gift_ideas.html", band=key, bands=bands, groups=groups,
                            have=have, has_reg=bool(reg), cat_links=GIFT_CATS)
@@ -1715,7 +1741,7 @@ def gift_category(cat_slug):
     have = set()
     if reg:
         have = {r["catalog_id"] for r in db.execute(
-            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
             (reg["id"],))}
     return render_template("gift_category.html", cat=cat, cat_slug=cat_slug, groups=groups, items=rows,
                            have=have, has_reg=bool(reg), cat_links=GIFT_CATS,
@@ -1787,7 +1813,7 @@ def collection_page(slug):
     have = set()
     if reg:
         have = {r["catalog_id"] for r in db.execute(
-            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
             (reg["id"],))}
     present = {}
     for r in items:
@@ -1840,7 +1866,7 @@ def collection_pick(slug):
     db = get_db()
     items = ob_collections.collection_items(db, coll)
     have = {r["catalog_id"] for r in db.execute(
-        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL", (reg["id"],))}
+        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL", (reg["id"],))}
     if request.method == "POST":
         offered = {r["id"] for r in items}  # only this collection's gifts can be added from here
         added = 0
@@ -1959,7 +1985,7 @@ def catalog_page():
     reg = user_registry()
     if reg:
         have = {r["catalog_id"] for r in db.execute(
-            "SELECT catalog_id FROM registry_items WHERE registry_id=?"
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0"
             " AND catalog_id IS NOT NULL", (reg["id"],))}
     filters = dict(cat=cat or None, q=q or None, price=price or None, kind=kind or None,
                    sort=sort or None, tier=tier or None)
@@ -2100,7 +2126,7 @@ def catalog_item(slug):
     have = set()
     if reg:
         have = {r["catalog_id"] for r in db.execute(
-            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
             (reg["id"],))}
     part_of = ob_collections.in_season_for_item(item)[:1]
     return render_template(
@@ -4094,7 +4120,7 @@ def compare_group(slug):
     have = set()
     if reg:
         have = {r["catalog_id"] for r in db.execute(
-            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
             (reg["id"],))}
     return render_template(
         "compare_group.html", slug=slug, items=rows, name=compare_name(slug, lang), intro=compare_intro(slug, lang),
@@ -4404,11 +4430,13 @@ def registry(slug):
     except (ValueError, TypeError):
         pass
     items = db.execute(
-        "SELECT * FROM registry_items WHERE registry_id=? AND archived=0"
-        " ORDER BY priority DESC, category, id", (reg["id"],)).fetchall()
+        "SELECT * FROM registry_items WHERE registry_id=? AND archived=0" + item_order(reg),
+        (reg["id"],)).fetchall()
     items, any_drop = _with_price_drops(db, items)
     breakdown = item_claim_breakdown(reg["id"])
     claimed = {k: v["committed"] for k, v in breakdown.items()}
+    # what a guest can still give comes first; within each half the couple's order stands
+    items = sorted(items, key=lambda i: claimed.get(i["id"], 0) >= i["qty_wanted"])
     total = sum(i["qty_wanted"] for i in items)
     done = sum(min(claimed.get(i["id"], 0), i["qty_wanted"]) for i in items)
     bought_item = None
@@ -4633,23 +4661,29 @@ def claim_item(slug, item_id):
             return ab.response or redirect(url_for("registry", slug=slug) + f"#item-{item_id}")
         return ab.response or redirect(url_for("registry", slug=slug))
 
-    _remember_claim_token(form_key, result["token"])
-    reg, item = result["reg"], result["item"]
+    return _claim_made(db, result["reg"], result["item"], result["claim_id"], result["token"], result["qty"],
+                       result["give_cash"], result["chip_minor"], form_key, lang)
+
+
+def _claim_made(db, reg, item, claim_id, token, qty, give_cash, chip_minor, form_key, lang):
+    """After one gift is reserved (its own form, or a basket holding a single gift): tell the couple, send the
+    guest their link, and go to the private page. The guest's name, email and message come from the form."""
+    _remember_claim_token(form_key, token)
     extra = {}
-    if result["chip_minor"]:
+    if chip_minor:
         owner = db.execute("SELECT lang FROM users WHERE id=?", (reg["user_id"],)).fetchone()
-        extra["amount"] = ob_money.fmt_minor(result["chip_minor"], "ILS",
+        extra["amount"] = ob_money.fmt_minor(chip_minor, "ILS",
                                              owner["lang"] if owner and owner["lang"] in ("en", "he") else lang)
-    notify_owner(db, reg, "mail_reserved_chip" if result["chip_minor"]
-                 else "mail_reserved_cash" if result["give_cash"] else "mail_reserved_item", lang, to_helpers=True,
-                 item=item, qty=max(result["qty"], 1), name=result["name"],
+    notify_owner(db, reg, "mail_reserved_chip" if chip_minor
+                 else "mail_reserved_cash" if give_cash else "mail_reserved_item", lang, to_helpers=True,
+                 item=item, qty=max(qty, 1), name=(request.form.get("guest_name") or "").strip()[:120],
                  guest_message=(request.form.get("message") or "").strip()[:1000], **extra)
     if _guest_email():
-        send_guest_link(db, result["claim_id"], result["token"], _guest_email(), lang)
+        send_guest_link(db, claim_id, token, _guest_email(), lang)
     elif (request.form.get("guest_email") or "").strip():
         flash(_t("guest_email_unusable", lang), "err")  # typed, but not one valid address: say so
     track("reservation", owner_uid=reg["user_id"])
-    return redirect(url_for("guest_manage", token=result["token"]))
+    return redirect(url_for("guest_manage", token=token))
 
 
 CHIP_SUGGEST_FROM = 1500  # shekels: the list check suggests chip-in for an open gift priced at least this
@@ -4693,7 +4727,7 @@ def _guest_email():
 
 
 def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_minor, currency, price_minor,
-                  form_key, lang, days=14):
+                  form_key, lang, days=14, group_id=None):
     """The one place a guest reservation row is written (claim_item and the concierge form both use it): a
     'reserved' claim held for `days`, a fresh recovery token (only its hash is stored) and the audit event.
     Runs inside the caller's write transaction. Returns (claim_id, raw token); a repeated `form_key` raises
@@ -4704,10 +4738,10 @@ def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_m
         "INSERT INTO claims (registry_id, item_id, guest_name, guest_email, message,"
         " qty, kind, status, amount_minor, currency, price_snapshot_minor,"
         " price_snapshot_currency, token_hash, token_created_at, idempotency_key,"
-        " expires_at, lang) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        " expires_at, lang, group_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (reg_id, item_id, name, email, message, qty, kind, "reserved", amount_minor, currency,
          price_minor, "ILS", ob_security.hash_token(token), now.strftime("%Y-%m-%d %H:%M:%S"),
-         form_key or None, (now + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S"), lang))
+         form_key or None, (now + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S"), lang, group_id))
     _log_claim_event(db, cur.lastrowid, "reserved", "guest")
     return cur.lastrowid, token
 
@@ -4740,6 +4774,26 @@ def _cancel_claim_row(db, claim_id, by):
     db.execute("UPDATE claims SET status='cancelled', cancelled_by=?, cancelled_at=? WHERE id=?",
                (by, datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), claim_id))
     _log_claim_event(db, claim_id, "cancelled", by)
+    _keep_group_message(db, claim_id)
+
+
+_MESSAGE_RANK = {"received": 0, "reported": 0, "reserved": 1}
+
+
+def _keep_group_message(db, claim_id):
+    """Several gifts given together carry the guest's message once. When the gift holding it is cancelled, or another
+    one is on its way while this one isn't, move the message there, so the couple never loses it with a gift.
+    Inside the caller's write transaction."""
+    rows = db.execute(
+        "SELECT id, status, message FROM claims WHERE group_id IS NOT NULL AND group_id="
+        "(SELECT group_id FROM claims WHERE id=?) ORDER BY id", (claim_id,)).fetchall()
+    holder = next((r for r in rows if r["message"]), None)
+    if not holder:
+        return
+    best = min(rows, key=lambda r: _MESSAGE_RANK.get(r["status"], 9))  # the first of the best-placed ones
+    if _MESSAGE_RANK.get(best["status"], 9) < _MESSAGE_RANK.get(holder["status"], 9):
+        db.execute("UPDATE claims SET message=? WHERE id=?", (holder["message"], best["id"]))
+        db.execute("UPDATE claims SET message='' WHERE id=?", (holder["id"],))
 
 
 class _Abort(Exception):
@@ -4945,6 +4999,306 @@ def guest_cancel(token):
         _cancel_claim_row(db, claim["id"], "guest")
     flash(_t("guest_cancel_done", lang), "ok")
     return redirect(url_for("guest_manage", token=token))
+
+
+# ---------------------------------------------------------------- several gifts at once (registry v6)
+BASKET_MAX = 20  # gifts per basket; the rate limit counts baskets, so this also caps rows per submit
+
+
+def basket_ok(item, st, pay_links, cash_ok):
+    """Can this gift go in a guest's basket? Open, not a chip-in, and with some way to give it."""
+    return bool(st["left"] > 0 and not st["chip"] and (item["url"] or pay_links or cash_ok))
+
+
+def _basket_ids(values):
+    """Item ids from "12,15" / ["12", "15"]: junk dropped, no repeats, at most BASKET_MAX."""
+    out = []
+    for v in values:
+        if re.fullmatch(r"[0-9]{1,12}", v.strip()) and int(v) not in out:
+            out.append(int(v))
+    return out[:BASKET_MAX]
+
+
+def _basket_lines(db, reg, ids):
+    """(lines, gone) for these ids in this registry, in the order picked. `gone` = gifts that are on the registry but
+    can't be given any more; ids that aren't this registry's (or were removed) are dropped without a word."""
+    if not ids:
+        return [], []
+    rows = {r["id"]: r for r in db.execute(
+        "SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND id IN (%s)" % ",".join("?" * len(ids)),
+        [reg["id"]] + ids)}
+    pay_links, bank = reg_pay_links(reg), reg_bank(reg)
+    cash_ok = bool(pay_links or bank)
+    breakdown = item_claim_breakdown(reg["id"])
+    lines, gone = [], []
+    for i in ids:
+        item = rows.get(i)
+        if item is None:
+            continue
+        st = gift_status(item, breakdown)
+        if not basket_ok(item, st, pay_links, cash_ok):
+            gone.append(item)
+            continue
+        try:
+            asked = max(1, int(request.form.get("qty_%d" % i) or 1))
+        except ValueError:
+            asked = 1
+        store, cash = bool(item["url"]), cash_ok
+        give = "cash" if (cash and request.form.get("give_%d" % i) == "cash") or not store else "buy"
+        lines.append(dict(item=item, st=st, left=st["left"], asked=asked, qty=min(asked, st["left"]),
+                          store=store, cash=cash, give=give))
+    return lines, gone
+
+
+def _basket_registry(db, slug):
+    """The registry a guest may give from, or 404 (unknown, or a draft that isn't theirs)."""
+    reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
+    if not reg or (reg["visibility"] == "draft" and not can_manage(reg)):
+        abort(404)
+    return reg
+
+
+def _basket_label(claim, item, lang):
+    """"Kettle ×2 — from KSP" / "Kettle — ₪300 by payment link": one line of a several-gifts email."""
+    name = item["name_he"] if lang == "he" and item["name_he"] else item["name"]
+    if (claim["qty"] or 1) > 1:
+        name += " ×%d" % claim["qty"]
+    if claim["kind"] == "cash":
+        return tf("basket_line_cash", lang, item=name, amount=ob_money.fmt_minor(claim["amount_minor"] or 0, "ILS", lang))
+    if (item["store"] or "").strip():
+        return tf("basket_line_store", lang, item=name, store=item["store"].strip())
+    return name
+
+
+def _basket_list(rows, lang):
+    return "\n".join("• " + _basket_label(r["claim"], r["item"], lang) for r in rows)
+
+
+def _group_rows(db, group_id, ids=None):
+    """[{claim, item}] of one basket, oldest first (optionally only these claim ids)."""
+    rows = []
+    for c in db.execute("SELECT * FROM claims WHERE group_id=? ORDER BY id", (group_id,)).fetchall():
+        if ids is None or c["id"] in ids:
+            item = db.execute("SELECT * FROM registry_items WHERE id=?", (c["item_id"],)).fetchone()
+            if item:
+                rows.append(dict(claim=c, item=item))
+    return rows
+
+
+def _group_by_token(db, token):
+    row = db.execute("SELECT * FROM claim_groups WHERE token_hash=?", (ob_security.hash_token(token),)).fetchone()
+    if not row:
+        abort(404)
+    return row
+
+
+def send_basket_link(db, group, token, to, lang):
+    """The guest's one email for everything they reserved together: the list, where to send it, and the link."""
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
+    rows = [r for r in _group_rows(db, group["id"]) if r["claim"]["status"] != "cancelled"]
+    he = lang == "he"
+    couple = (reg["couple_names_he"] if he and reg["couple_names_he"] else reg["couple_names"]) or _t("the_couple", lang)
+    link = ext_url("guest_basket", token=token)
+    held = [r["claim"]["expires_at"] for r in rows if r["claim"]["status"] == "reserved" and r["claim"]["expires_at"]]
+    address = ((reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"]) or "").strip()
+    where = ""
+    if any(r["claim"]["kind"] == "item" for r in rows):
+        where = "\n\n" + (_t("mail_guest_address", lang).format(address=address) if address
+                         else _t("mail_guest_no_address", lang))
+    body = _t("mail_guest_many_body", lang).format(
+        couple=couple, items=_basket_list(rows, lang), address=where, link=link,
+        held=_t("mail_guest_held", lang).format(date=format_date(min(held)[:10], lang)) if held else "")
+    html = mail_html(lang, body, button=(_t("mail_btn_gifts_page", lang), link),
+                     typed=[couple, address] + [r["item"]["name"] for r in rows])
+    send_mail(to, _t("mail_guest_many_subj", lang).format(couple=couple), body, html=html)
+
+
+@app.route("/r/<slug>/basket", methods=["GET", "POST"])
+def basket_page(slug):
+    """Several gifts in one go. GET ?items=12,15 lists them with the details asked once; POST reserves them all in
+    one transaction or none: if somebody took one meanwhile the page comes back saying which, with everything typed
+    still there. The basket itself lives in the guest's browser (static/app.js); nothing is stored until they send."""
+    db = get_db()
+    lang = current_lang()
+    reg = _basket_registry(db, slug)
+    if reg["closed_at"]:
+        flash(_t("reg_closed_flash", lang), "err")
+        return redirect(url_for("registry", slug=slug))
+    if request.method == "GET":
+        lines, gone = _basket_lines(db, reg, _basket_ids((request.args.get("items") or "")[:400].split(",")))
+        return _basket_render(reg, lines, gone)
+
+    ids = _basket_ids(request.form.getlist("item"))
+    drop = request.form.get("remove") or ""
+    if drop:   # "Remove" on one line: nothing is sent, the rest stays as typed
+        lines, gone = _basket_lines(db, reg, [i for i in ids if str(i) != drop])
+        return _basket_render(reg, lines, gone)
+    if rate_limited("claim", limit=15, per=600):
+        abort(429)
+    if is_spam():
+        return redirect(url_for("registry", slug=slug))
+    name = (request.form.get("guest_name") or "").strip()[:120]
+    message = (request.form.get("message") or "").strip()[:1000]
+    form_key = (request.form.get("form_key") or "").strip()[:80]
+    if form_key and (session.get("claim_tokens") or {}).get(form_key):
+        return _basket_done(session["claim_tokens"][form_key])  # the same form sent twice
+    lines = gone = ()
+    made, group, token = [], None, ob_security.new_token()
+    try:
+        with ob_db.write_txn(db):
+            reg = _basket_registry(db, slug)  # read again inside the transaction: it may have closed
+            lines, gone = _basket_lines(db, reg, ids)
+            short = [ln for ln in lines if ln["asked"] > ln["left"]]
+            if reg["closed_at"] or gone or short or not lines or not name:
+                raise _Abort()
+            group_id = None
+            if len(lines) > 1:
+                group_id = db.execute(
+                    "INSERT INTO claim_groups (registry_id, token_hash, form_key, lang) VALUES (?,?,?,?)",
+                    (reg["id"], ob_security.hash_token(token), form_key or None, lang)).lastrowid
+            for n, ln in enumerate(lines):
+                price_minor = int(ln["item"]["price_nis"] or 0) * 100
+                cash = ln["give"] == "cash"
+                made.append(_insert_claim(
+                    db, reg["id"], ln["item"]["id"], name, _guest_email(), message if n == 0 else "", ln["qty"],
+                    "cash" if cash else "item", price_minor * ln["qty"] if cash else None, "ILS" if cash else None,
+                    price_minor, form_key if group_id is None else None, lang, group_id=group_id))
+            if group_id:
+                group = db.execute("SELECT * FROM claim_groups WHERE id=?", (group_id,)).fetchone()
+    except _Abort:
+        if reg["closed_at"]:
+            flash(_t("reg_closed_flash", lang), "err")
+            return redirect(url_for("registry", slug=slug))
+        return _basket_render(reg, lines, gone, sent=True, no_name=not name)
+    except sqlite3.IntegrityError:   # the same form from another tab or session: already recorded
+        flash(_t("claim_already", lang), "ok")
+        return redirect(url_for("registry", slug=slug))
+
+    if group is None:   # a basket of one is an ordinary gift, with the ordinary page and emails
+        ln = lines[0]
+        return _claim_made(db, reg, ln["item"], made[0][0], made[0][1], ln["qty"], ln["give"] == "cash", None,
+                           form_key, lang)
+    _remember_claim_token(form_key, "b:" + token)
+    rows = _group_rows(db, group["id"])
+    notify_owner(db, reg, "mail_reserved_many", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg),
+                 n=len(rows), name=name, guest_message=message)
+    if _guest_email():
+        send_basket_link(db, group, token, _guest_email(), lang)
+    elif (request.form.get("guest_email") or "").strip():
+        flash(_t("guest_email_unusable", lang), "err")
+    for _ in rows:
+        track("reservation", owner_uid=reg["user_id"])
+    track("basket", owner_uid=reg["user_id"])
+    return _basket_done("b:" + token)
+
+
+def _basket_done(remembered):
+    """To the private page behind a remembered token ("b:" marks a basket's). `done` tells the page's script to
+    empty the basket in this browser; the link the guest keeps doesn't carry it."""
+    if remembered.startswith("b:"):
+        return redirect(url_for("guest_basket", token=remembered[2:], done=1))
+    return redirect(url_for("guest_manage", token=remembered))
+
+
+def _basket_render(reg, lines, gone, sent=False, no_name=False):
+    short = [ln for ln in lines if ln["asked"] > ln["left"]]
+    if reg["display_currency"] in ob_money.CURRENCIES and reg["display_currency"] != "ILS":
+        g.display_currency = reg["display_currency"]  # same estimates as on the registry
+    resp = app.make_response(render_template(
+        "basket.html", reg=reg, lines=lines, gone=gone, gone_names=[pick(i, "name", current_lang()) for i in gone], short=short, sent=sent, no_name=no_name and bool(lines),
+        typed={k: request.form.get(k, "") for k in ("guest_name", "guest_email", "message")},
+        total=sum((ln["item"]["price_nis"] or 0) * ln["qty"] for ln in lines), noindex=True))
+    resp.status_code = 409 if sent and (gone or short) else 400 if sent else 200
+    return resp
+
+
+@app.route("/b/<token>")
+def guest_basket(token):
+    """The private page for gifts given together: grouped by store, money in one place, one "I've sent these"."""
+    db = get_db()
+    group = _group_by_token(db, token)
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
+    rows = _group_rows(db, group["id"])
+    todo = [r for r in rows if r["claim"]["status"] in ("reserved", "expired")]
+    stores = {}
+    for r in todo:
+        if r["claim"]["kind"] == "item":
+            stores.setdefault((r["item"]["store"] or "").strip(), []).append(r)
+    money = [r for r in rows if r["claim"]["kind"] == "cash" and r["claim"]["status"] in ("reserved", "expired")]
+    held = [r["claim"]["expires_at"] for r in todo if r["claim"]["status"] == "reserved" and r["claim"]["expires_at"]]
+    message = next((r["claim"]["message"] for r in rows if r["claim"]["message"]), "")
+    email = next((r["claim"]["guest_email"] for r in rows if r["claim"]["guest_email"]), "")
+    return render_template(
+        "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, stores=stores, money=money,
+        money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
+        settled=[r for r in rows if r not in todo], message=message, email=email,
+        days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg),
+        can_email=ob_mail.configured(), just_done=request.args.get("done") == "1")
+
+
+@app.route("/b/<token>/email", methods=["POST"])
+def basket_email_link(token):
+    if rate_limited("guest_link_mail", limit=5, per=3600):
+        abort(429)
+    db = get_db()
+    lang = current_lang()
+    group = _group_by_token(db, token)
+    email = (request.form.get("email") or "").strip()[:200]
+    if not ob_security.valid_email(email):
+        flash(_t("guest_email_link_bad", lang), "err")
+        return redirect(url_for("guest_basket", token=token))
+    with ob_db.write_txn(db):   # kept only if none was given, so the reminder reaches them too
+        db.execute("UPDATE claims SET guest_email=? WHERE group_id=? AND COALESCE(guest_email, '')=''",
+                   (email, group["id"]))
+    send_basket_link(db, group, token, email, lang)
+    flash(_t("guest_email_link_sent", lang), "ok")
+    return redirect(url_for("guest_basket", token=token))
+
+
+@app.route("/b/<token>/report", methods=["POST"])
+def basket_report(token):
+    """"I've bought / sent these" for the ticked gifts: one note, one email to the couple."""
+    db = get_db()
+    lang = current_lang()
+    group = _group_by_token(db, token)
+    ids = _basket_ids(request.form.getlist("claim"))
+    note = " ".join((request.form.get("report_note") or "").split())[:500]
+    now = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
+    with ob_db.write_txn(db):
+        rows = [r for r in _group_rows(db, group["id"], ids) if r["claim"]["status"] in ("reserved", "expired")]
+        for r in rows:
+            c = r["claim"]
+            late = 1 if c["status"] == "expired" else 0
+            db.execute("UPDATE claims SET status='reported', reported_at=?, late=?, report_note=? WHERE id=?",
+                       (now, late, note, c["id"]))
+            _log_claim_event(db, c["id"], "reported", "guest", "late" if late else "")
+        if rows:
+            _keep_group_message(db, rows[0]["claim"]["id"])
+    if not rows:
+        flash(_t("basket_report_none", lang), "err")
+        return redirect(url_for("guest_basket", token=token))
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
+    notify_owner(db, reg, "mail_reported_many", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg),
+                 n=len(rows), name=rows[0]["claim"]["guest_name"], note_raw=note,
+                 note={lg: _t("mail_reported_note", lg).format(note=note) if note else "" for lg in ("en", "he")})
+    for _ in rows:
+        track("guest_report", owner_uid=reg["user_id"])
+    flash(_t("guest_report_done", lang), "ok")
+    return redirect(url_for("guest_basket", token=token))
+
+
+@app.route("/b/<token>/cancel", methods=["POST"])
+def basket_cancel(token):
+    db = get_db()
+    lang = current_lang()
+    group = _group_by_token(db, token)
+    ids = _basket_ids(request.form.getlist("claim")[:1])
+    with ob_db.write_txn(db):
+        rows = [r for r in _group_rows(db, group["id"], ids) if r["claim"]["status"] in ("reserved", "expired")]
+        for r in rows:
+            _cancel_claim_row(db, r["claim"]["id"], "guest")
+    flash(_t("guest_cancel_done" if rows else "guest_action_invalid", lang), "ok" if rows else "err")
+    return redirect(url_for("guest_basket", token=token))
 
 
 # ---------------------------------------------------------------- auth
@@ -5165,6 +5519,7 @@ def dashboard():
                 "SELECT id, qty_wanted FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)))
         stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken,
                      brachos=db.execute("SELECT COUNT(*) FROM brachos WHERE registry_id=?", (reg["id"],)).fetchone()[0],
+                     given=any(gft["status"] in ("reported", "received") for gft in gifts),
                      views=reg["views"] if "views" in reg.keys() else 0)
         totals = {}
         for gft in gifts:
@@ -5186,10 +5541,9 @@ def dashboard():
             pass
         if not after_days or after_days < 1:
             after_days = None
-        else:
-            to_thank = (sum(1 for gft in gifts if gft["status"] in ("reported", "received") and not gft["thanked"])
-                        + get_db().execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0",
-                                           (reg["id"],)).fetchone()[0])
+        to_thank = (sum(1 for gft in gifts if gft["status"] in ("reported", "received") and not gft["thanked"])
+                    + get_db().execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0",
+                                       (reg["id"],)).fetchone()[0])
     remind_count = get_db().execute("SELECT COUNT(*) FROM guest_reminders WHERE registry_id=?",
                                     (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
@@ -5561,6 +5915,8 @@ def _save_registry(reg):
                 " delivery_note_he=?, preferences_json=?, bank_holder=?, bank_code=?, bank_branch=?,"
                 " bank_account=?, bank_iban=? WHERE id=?",
                 fields + (reg["id"],))
+            if "cover" in f:
+                db.execute("UPDATE registries SET cover=? WHERE id=?", (ob_covers.clean(f["cover"]), reg["id"]))
             if changed_pay:
                 db.execute("UPDATE users SET session_ver=session_ver+1 WHERE id=?", (session["uid"],))
                 session["sv"] = db.execute("SELECT session_ver FROM users WHERE id=?",
@@ -5662,12 +6018,15 @@ def items_manage():
                           [cat] if cat in CATEGORIES else []).fetchall()
         by_id, seen = {r["id"]: r for r in pool}, {c["id"] for c in catalog}
         catalog = list(catalog) + [by_id[i] for i in ob_match.ranked(q, pool, limit=24) if i not in seen]
+    # gifts removed over an hour ago that no guest ever reserved: "Undo" has lapsed, so they go
+    db.execute("DELETE FROM registry_items WHERE registry_id=? AND archived=2"
+               " AND COALESCE(removed_at, '') < datetime('now', '-1 hour')"
+               " AND NOT EXISTS (SELECT 1 FROM claims WHERE item_id=registry_items.id)", (reg["id"],))
     mine = db.execute(
-        "SELECT * FROM registry_items WHERE registry_id=? AND archived=0"
-        " ORDER BY priority DESC, category, id", (reg["id"],)).fetchall()
+        "SELECT * FROM registry_items WHERE registry_id=? AND archived=0" + item_order(reg), (reg["id"],)).fetchall()
     archived = db.execute(
-        "SELECT * FROM registry_items WHERE registry_id=? AND archived=1"
-        " ORDER BY category, id", (reg["id"],)).fetchall()
+        "SELECT * FROM registry_items WHERE registry_id=? AND archived != 0"
+        " ORDER BY archived DESC, category, id", (reg["id"],)).fetchall()
     archived_claim_counts = {a["id"]: db.execute(
         "SELECT COUNT(*) FROM claims WHERE item_id=?", (a["id"],)).fetchone()[0] for a in archived}
     have_catalog_ids = {m["catalog_id"] for m in mine if m["catalog_id"]}
@@ -5983,11 +6342,15 @@ def items_add():
         if not c:
             abort(404)
         exists = db.execute(
-            "SELECT 1 FROM registry_items WHERE registry_id=? AND catalog_id=?",
+            "SELECT 1 FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id=?",
             (reg["id"], c["id"])).fetchone()
         if not exists:
             _insert_registry_item_from_catalog(db, reg["id"], c)
             _maybe_track_first_gifts(db, reg["id"])
+        if wants_json():
+            item = db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id=?"
+                              " ORDER BY id DESC LIMIT 1", (reg["id"], c["id"])).fetchone()
+            return _row_json(db, reg, item, tf("added_note", current_lang(), item=pick(c, "name", current_lang())))
     else:
         name = (f.get("name") or "").strip()[:200]
         url = (f.get("url") or "").strip()[:500]
@@ -6190,7 +6553,7 @@ def items_starter():
         return redirect(url_for("registry_new"))
     db = get_db()
     have_catalog_ids = {r["catalog_id"] for r in db.execute(
-        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
         (reg["id"],))}
     if request.method == "POST":
         added = 0
@@ -6283,7 +6646,7 @@ def items_paste_confirm():
     added = dupes = 0
     with ob_db.write_txn(db):
         have = {r["catalog_id"] for r in db.execute(
-            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND catalog_id IS NOT NULL",
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
             (reg["id"],))}
         for i in range(n):
             choice = f_.get(f"choice_{i}", "")
@@ -6637,11 +7000,13 @@ def list_quiz_start():
 @app.route("/registry/items/<int:item_id>/update", methods=["POST"])
 @login_required
 def items_update(item_id):
+    """One gift's quantity / "most wanted", its removal, or the catalog's newer price. The page's script sends the
+    same form by fetch and gets JSON back; without it this answers with a redirect, as it always did."""
     reg = user_registry()
     db = get_db()
     item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=?",
                       (item_id, reg["id"] if reg else -1)).fetchone()
-    if not item:
+    if not item or (item["archived"] and not request.form.get("delete")):   # removed meanwhile, in another tab
         abort(404)
     lang = current_lang()
     here = url_for("items_manage", _anchor=f"item-{item_id}")
@@ -6661,10 +7026,12 @@ def items_update(item_id):
             return redirect(here)
         if request.form.get("delete"):
             has_claims = db.execute("SELECT 1 FROM claims WHERE item_id=? LIMIT 1", (item_id,)).fetchone()
-            if has_claims:
-                db.execute("UPDATE registry_items SET archived=1 WHERE id=?", (item_id,))
-            else:
-                db.execute("DELETE FROM registry_items WHERE id=?", (item_id,))
+            # kept either way so it can be put back: 1 = its guests' gifts still point at it, 2 = nobody
+            # reserved it, deleted for good an hour later (items_manage)
+            db.execute("UPDATE registry_items SET archived=?, removed_at=datetime('now') WHERE id=? AND archived=0",
+                       (1 if has_claims else 2, item_id))
+            if wants_json():
+                return jsonify(ok=True, removed=True, message=tf("removed_note", lang, item=pick(item, "name", lang)))
             flash(_t("item_removed", lang), "ok")
             return redirect(url_for("items_manage", _anchor="mine"))
         try:
@@ -6672,16 +7039,93 @@ def items_update(item_id):
         except ValueError:
             qty = 1
         committed = item_claim_counts(reg["id"]).get(item_id, 0)
-        if qty < committed:
-            flash(tf("qty_below_committed", lang, n=committed), "err")
+        refused = (tf("qty_below_committed", lang, n=committed) if qty < committed
+                   else _t("chip_qty_locked", lang) if qty > 1 and item["chip_in"] else "")
+        if refused:
+            if wants_json():   # with what is really stored, so the page can put it back
+                return jsonify(ok=False, message=refused, qty=item["qty_wanted"], priority=bool(item["priority"])), 409
+            flash(refused, "err")
             return redirect(here)
-        if qty > 1 and item["chip_in"]:
-            flash(_t("chip_qty_locked", lang), "err")
-            return redirect(here)
-        db.execute("UPDATE registry_items SET qty_wanted=?, priority=? WHERE id=?",
-                   (qty, 1 if request.form.get("priority") else 0, item_id))
+        priority = 1 if request.form.get("priority") else 0
+        db.execute("UPDATE registry_items SET qty_wanted=?, priority=? WHERE id=?", (qty, priority, item_id))
+    if wants_json():
+        return jsonify(ok=True, message=_t("saved_note", lang), qty=qty, priority=bool(priority))
     flash(_t("item_updated", lang), "ok")
     return redirect(here)
+
+
+def wants_json():
+    """The gifts page's own fetch calls (static/app.js) ask for JSON; every form also works without them."""
+    return request.headers.get("X-Requested-With") == "fetch"
+
+
+def _row_json(db, reg, item, message):
+    """JSON for a gift that has just come (back) on the registry, with its ready-made row for the gifts page."""
+    count = db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0",
+                       (reg["id"],)).fetchone()[0]
+    row = render_template("_mine_row.html", m=item, reg=reg, breakdown=item_claim_breakdown(reg["id"]), price_news={},
+                          stock_news={})
+    return jsonify(ok=True, message=message, id=item["id"], count=count, row=row)
+
+
+@app.route("/registry/items/<int:item_id>/restore", methods=["POST"])
+@login_required
+def items_restore(item_id):
+    """"Undo" after removing a gift, or "Put it back" from the removed ones."""
+    reg = user_registry()
+    db = get_db()
+    lang = current_lang()
+    with ob_db.write_txn(db):
+        item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=?",
+                          (item_id, reg["id"] if reg else -1)).fetchone()
+        if not item:   # another registry's, or the hour is up
+            if wants_json():
+                return jsonify(ok=False, message=_t("restore_gone", lang)), 404
+            flash(_t("restore_gone", lang), "err")
+            return redirect(url_for("items_manage", _anchor="mine"))
+        twin = item["catalog_id"] and db.execute(
+            "SELECT * FROM registry_items WHERE registry_id=? AND catalog_id=? AND archived=0 AND id != ?",
+            (reg["id"], item["catalog_id"], item_id)).fetchone()
+        if twin:       # added again meanwhile: that one is it
+            item = twin
+        else:
+            db.execute("UPDATE registry_items SET archived=0, removed_at=NULL WHERE id=?", (item_id,))
+            item = db.execute("SELECT * FROM registry_items WHERE id=?", (item_id,)).fetchone()
+    if wants_json():
+        return _row_json(db, reg, item, tf("restored_note", lang, item=pick(item, "name", lang)))
+    flash(tf("restored_note", lang, item=pick(item, "name", lang)), "ok")
+    return redirect(url_for("items_manage", _anchor=f"item-{item['id']}"))
+
+
+@app.route("/registry/items/order", methods=["POST"])
+@login_required
+def items_order():
+    """The couple's own order: `ids` = this registry's gifts, first to last. Ids that aren't theirs are ignored, gifts
+    left out go last. `reset` goes back to most wanted first."""
+    reg = user_registry()
+    if not reg:
+        abort(404)
+    db = get_db()
+    lang = current_lang()
+    if request.form.get("reset"):
+        with ob_db.write_txn(db):
+            db.execute("UPDATE registries SET own_order=0 WHERE id=?", (reg["id"],))
+            db.execute("UPDATE registry_items SET position=NULL WHERE registry_id=?", (reg["id"],))
+        flash(_t("order_reset_done", lang), "ok")
+        return redirect(url_for("items_manage", _anchor="mine"))
+    wanted = list(dict.fromkeys(int(x) for x in (request.form.get("ids") or "").split(",")
+                                if re.fullmatch(r"[0-9]{1,12}", x)))[:2000]
+    with ob_db.write_txn(db):
+        ours = {r["id"] for r in db.execute("SELECT id FROM registry_items WHERE registry_id=? AND archived=0",
+                                            (reg["id"],))}
+        ids = [i for i in wanted if i in ours]
+        if ids:
+            db.execute("UPDATE registry_items SET position=NULL WHERE registry_id=?", (reg["id"],))
+            db.executemany("UPDATE registry_items SET position=? WHERE id=?", [(n, i) for n, i in enumerate(ids, 1)])
+            db.execute("UPDATE registries SET own_order=1 WHERE id=?", (reg["id"],))
+    if wants_json():
+        return jsonify(ok=bool(ids), message=_t("order_saved" if ids else "save_failed", lang)), 200 if ids else 400
+    return redirect(url_for("items_manage", _anchor="mine"))
 
 
 _OVERRIDABLE_FIELDS = ("url", "image", "store", "brand", "name", "price_nis")
@@ -7491,7 +7935,7 @@ def account_export():
             return dict(
                 registry={k: reg[k] for k in reg.keys() if k not in ("id", "user_id", "role")},
                 items=[dict(r) for r in db.execute(
-                    "SELECT * FROM registry_items WHERE registry_id=?", (reg["id"],))],
+                    "SELECT * FROM registry_items WHERE registry_id=? AND archived < 2", (reg["id"],))],
                 claims=[{k: v for k, v in dict(r).items() if k not in ("token_hash",)}
                         for r in db.execute("SELECT * FROM claims WHERE registry_id=?", (reg["id"],))],
                 outside_gifts=[
@@ -8454,7 +8898,7 @@ def favicon():
 @app.route("/robots.txt")
 def robots():
     return app.response_class(
-        "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /g/\nDisallow: /go/\nDisallow: /o/\n"
+        "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /g/\nDisallow: /b/\nDisallow: /go/\nDisallow: /o/\n"
         f"Sitemap: {ext_url('sitemap')}\n", mimetype="text/plain")
 
 

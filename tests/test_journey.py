@@ -71,12 +71,12 @@ def test_removing_a_gift_confirms(client):
     _couple(client)
     _add_catalog(client, 2)
     for lang in ("en", "he"):
-        ids = [r["id"] for r in _db().execute("SELECT id FROM registry_items ORDER BY id")]
+        ids = [r["id"] for r in _db().execute("SELECT id FROM registry_items WHERE archived=0 ORDER BY id")]
         page = client.get(f"/registry/items?lang={lang}").get_data(as_text=True)
         r = client.post(f"/registry/items/{ids[0]}/update?lang={lang}", data=dict(csrf_token=get_csrf(page), delete="1"),
                         follow_redirects=True)
         assert r.status_code == 200 and i18n.t("item_removed", lang) in r.get_data(as_text=True)
-    assert _db().execute("SELECT COUNT(*) FROM registry_items").fetchone()[0] == 0
+    assert _db().execute("SELECT COUNT(*) FROM registry_items WHERE archived=0").fetchone()[0] == 0
 
 
 # ------------------------------------------------------------------ "Build my list" keeps the answers
@@ -122,7 +122,7 @@ def test_end_to_end_couple_and_guest(client, app_module):
     assert len(picks) == 3
     r = client.post("/registry/items/starter", data=dict([("csrf_token", get_csrf(page))] + [(f"add_{p}", "1") for p in picks]),
                     follow_redirects=True)
-    assert r.status_code == 200 and "On your registry (3)" in r.get_data(as_text=True)
+    assert r.status_code == 200 and "On your registry (<span data-mine-count>3</span>)" in r.get_data(as_text=True)
 
     db = _db()
     reg = db.execute("SELECT * FROM registries").fetchone()

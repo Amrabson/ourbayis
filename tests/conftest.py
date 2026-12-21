@@ -4,6 +4,9 @@ no SMTP) BEFORE importing app, so app.py's import-time init_db() never
 touches the real ourbayis.db in the repo root."""
 import os
 import re
+import shutil
+import sqlite3
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -14,11 +17,28 @@ BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
 
+@pytest.fixture(scope="session")
+def _ready_db(tmp_path_factory):
+    """One database, migrated and seeded by the real init_db(), that every test starts from a copy of. Building it
+    from nothing (56 migrations, each its own commit) took most of each test's time; init_db() still runs per test,
+    on the copy, where it has nothing left to do. Tests of the migrations themselves build their own databases."""
+    path = tmp_path_factory.mktemp("ready") / "ready.db"
+    env = dict(os.environ, OB_DB_PATH=str(path), OB_SECRET_KEY="test-secret-key", OB_RATES='{"USD": 3.7}',
+               OB_ENV_FILE=str(path.parent / "no-such.env"))
+    env.pop("OB_SMTP_HOST", None)
+    subprocess.run([sys.executable, "-c", "import app"], cwd=str(BASE), env=env, check=True, capture_output=True)
+    con = sqlite3.connect(str(path))
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    con.close()
+    return path
+
+
 @pytest.fixture
-def app_module(tmp_path, monkeypatch):
+def app_module(tmp_path, monkeypatch, _ready_db):
     """Import app fresh against a temp DB for this test. app.py runs init_db()
     at import time, so we remove any cached import and re-import per test."""
     db_path = tmp_path / "test.db"
+    shutil.copyfile(_ready_db, db_path)
     monkeypatch.setenv("OB_DB_PATH", str(db_path))
     monkeypatch.setenv("OB_SECRET_KEY", "test-secret-key")
     monkeypatch.delenv("OB_SMTP_HOST", raising=False)

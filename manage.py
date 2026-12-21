@@ -282,7 +282,7 @@ def cmd_remind_claims(args):
         print("OB_BASE_URL is not set (instance/ob.env) — not queuing reminders with broken links.")
         return 1
     rows = db.execute(
-        "SELECT c.id, c.guest_email, c.token_hash, c.expires_at, c.kind, c.lang, c.amount_minor,"
+        "SELECT c.id, c.group_id, c.guest_email, c.token_hash, c.expires_at, c.kind, c.lang, c.amount_minor,"
         " ri.image AS item_image, ri.name AS item_name, ri.name_he AS item_name_he, r.title AS reg_title,"
         " r.title_he AS reg_title_he, r.slug FROM claims c"
         " JOIN registries r ON r.id = c.registry_id"
@@ -290,11 +290,21 @@ def cmd_remind_claims(args):
         " WHERE c.status='reserved' AND c.guest_email != '' AND c.reminded_at IS NULL"
         " AND c.created_at <= ? AND (c.expires_at IS NULL OR c.expires_at > ?)"
         " ORDER BY c.created_at LIMIT ?", (cutoff, now, REMIND_LIMIT)).fetchall()
+    # gifts reserved together (a guest's basket) get one email between them
+    seen, first_of = set(), []
+    for r in rows:
+        if r["group_id"] is None or r["group_id"] not in seen:
+            seen.add(r["group_id"])
+            first_of.append(r)
     if args.dry_run:
-        print(f"{len(rows)} reminder(s) would be queued.")
+        print(f"{len(first_of)} reminder(s) would be queued.")
         return 0
     sent = 0
-    for r in rows:
+    for r in first_of:
+        others = 0
+        if r["group_id"] is not None:
+            others = db.execute("SELECT COUNT(*) FROM claims WHERE group_id=? AND status='reserved' AND id != ?",
+                                (r["group_id"], r["id"])).fetchone()[0]
         # the raw recovery token is never stored, so the reminder points at the
         # registry (the guest's own "save this link" email carried the /g/ link)
         link = f"{base}/r/{r['slug']}"
@@ -307,6 +317,9 @@ def cmd_remind_claims(args):
             def label(lg, name):
                 return i18n.t("chip_toward", lg).format(amount=ob_money.fmt_minor(r["amount_minor"] or 0, "ILS", lg), item=name)
             item, item_he = label("en", r["item_name"]), label("he", r["item_name_he"] or r["item_name"])
+        if others:  # "Kettle and 2 more"
+            item, item_he = (i18n.t_count("mail_remind_more", others, lg).format(item=nm, n=others)
+                             for lg, nm in (("en", item), ("he", item_he)))
         words = {"en": dict(item=item, title=r["reg_title"], link=link),
                  "he": dict(item=item_he, title=title_he, link=link + "?lang=he")}
         subject = i18n.t("mail_remind_subj", langs[0]).format(item=words[langs[0]]["item"])
@@ -327,8 +340,8 @@ def cmd_remind_claims(args):
                                      also=secs[1] if len(secs) > 1 else None)
         with ob_db.write_txn(db):
             # mark first, then queue — a crash between the two loses one nudge, never repeats it
-            db.execute("UPDATE claims SET reminded_at=? WHERE id=? AND reminded_at IS NULL",
-                       (now, r["id"]))
+            db.execute("UPDATE claims SET reminded_at=? WHERE (id=? OR group_id=?) AND reminded_at IS NULL",
+                       (now, r["id"], r["group_id"]))
             ob_mail.enqueue(db, r["guest_email"], subject, body, html=html)
         sent += 1
     print(f"Queued {sent} reminder(s).")

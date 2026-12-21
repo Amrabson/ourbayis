@@ -1,0 +1,21 @@
+{# the guest's private link, to copy or have emailed: /g/<token> for one gift, /b/<token> for several #}
+{% macro save_link_panel(link, email_action, email, hint='guest_save_link_hint') %}
+    <div class="notice-panel notice-stack save-link-panel">
+      {# with mail on, a guest who gave an address got this link by email when they reserved #}
+      {% set _emailed = can_email and email %}
+      <p><strong>{% if _emailed %}{{ tf('guest_link_emailed', email=email) }}{% else %}{{ t(hint) }}{% endif %}</strong></p>
+      <div class="share-link-row">
+        <code class="share-url bdi">{{ link }}</code>
+        <button class="btn btn-ghost" data-copy="{{ link }}" data-copied-label="{{ t('copied') }}">{{ t('copy_link') }}</button>
+      </div>
+      {% if can_email %}
+      <form class="email-link-form" method="post" action="{{ email_action }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="sr-only" for="email-link">{{ t('guest_email_link_label') }}</label>
+        <input id="email-link" name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"
+               placeholder="{{ t('guest_email_link_label') }}" value="{{ email }}">
+        <button class="btn {{ 'btn-ghost' if _emailed else 'btn-primary' }}" type="submit">{{ t('guest_email_link_again') if _emailed else t('guest_email_link_btn') }}</button>
+      </form>
+      {% endif %}
+    </div>
+{% endmacro %}

@@ -1,5 +1,10 @@
 # TODO
 
+## Registry v6 (2026-12-21)
+- [ ] Owner: after deploying, press Reload (migrations 55-56 run on start). The daily `backup` task covers rollback.
+- [ ] Re-run `tools/export_static.py` after merging so the public preview in docs/ shows the new pages.
+- [ ] Optional: a cover for a bris or a new baby, if couples ask (add it in tools/make_covers.py and ob_covers.py).
+
 ## Scheduled runs (branch `auto-improve`)
 - [ ] Owner: review the open PR "Ongoing improvements (scheduled)" and merge it when you're happy; each run adds its
       section to the PR description and a dated entry to CHANGELOG_AI.md. No reload or migration needed for the
