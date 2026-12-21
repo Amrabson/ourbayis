@@ -3286,9 +3286,6 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .gift-card.is-gifted .gift-ph, .gift-card.is-gifted .gift-img { filter: saturate(.4) opacity(.7); }
 .ph-kitchen, .ph-appliances, .ph-dining, .ph-bedding, .ph-judaica, .ph-home { background: var(--paper-deep); }
 .gift-card .stamp { top: 12px; inset-inline-end: 12px; }
-/* phones: the card is a row, so the stamp goes under the thumbnail; without this the rule above pins both ends and
-   the stamp stretches across the card, over the lot number */
-@media (max-width: 560px) { .gift-card .stamp { top: 114px; inset-inline-end: auto; inset-inline-start: 14px; } }
 
 /* ---------- v5.1: page heads as soft colour bands, like a store's department banners ---------- */
 .catalog-head { background: var(--peach); }
@@ -3720,3 +3717,210 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
    "https://" don't come out as "@moshe" and "//:https" while typing. An email box whose placeholder is its label
    (Hebrew on these pages) keeps it on the right until something is typed. */
 html[dir="rtl"] input[type="email"][dir="ltr"]:placeholder-shown { direction: rtl; }
+
+/* =====================================================================================
+   v6 (2026-12-21): registry pages. Gifts first on a phone, a basket for several gifts.
+   SPEC_REGISTRY_V6.md
+   ===================================================================================== */
+.reg-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reg-title-row .section-title { margin-bottom: 0; }
+.reg-list-head .reg-controls { margin-top: 14px; }
+.reg-list-head { margin-bottom: 20px; }
+.reg-filter-toggle { display: none; }
+.reg-body .reg-how-note { margin: 26px 0 0; max-width: 760px; }
+.reg-body .cash-card { margin: 34px 0; }
+.modal .aff-line { margin: 0 0 6px; }
+
+/* a gift's buttons: give it now, or "+" to collect several */
+.gift-cta { display: flex; gap: 8px; margin-top: 10px; }
+.gift-body .gift-cta .btn { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.basket-add {
+  flex: none; width: 46px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; padding: 0;
+}
+.basket-add[hidden] { display: none; }
+.basket-add .ic { width: 18px; height: 18px; margin: 0; }
+.basket-add:hover { background: var(--navy-soft); }
+.basket-add .basket-check, .basket-add[aria-pressed="true"] .basket-plus { display: none; }
+.basket-add[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.basket-add[aria-pressed="true"] .basket-check { display: inline-block; }
+.reg-body .gift-card.can-open .gift-ph, .reg-body .gift-card.can-open .gift-img { cursor: pointer; }
+
+/* the basket bar: fixed at the bottom once something is in it */
+.basket-bar { position: fixed; inset-inline: 0; bottom: 0; z-index: 40; background: var(--ink); color: #fff; box-shadow: 0 -8px 30px rgba(0, 0, 0, .18); }
+.basket-bar[hidden] { display: none; }
+.basket-bar-inner {
+  max-width: 1180px; margin: 0 auto; padding: 12px clamp(16px, 4vw, 32px); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.basket-sum { margin: 0; line-height: 1.3; }
+.basket-sum strong { font-weight: 800; }
+.basket-sum .bdi { display: block; font-weight: 400; }
+.basket-bar .btn { white-space: nowrap; }
+body.has-basket { padding-bottom: 84px; }
+body.has-basket .flash-toast { bottom: 96px; }
+
+/* basket page + the private page for several gifts */
+.basket-page, .bpage { max-width: 1040px; }
+.bpage { max-width: 760px; }
+.basket-page .back-to-list { margin: 0 0 14px; }
+.basket-page .page-sub, .bpage .page-sub { margin-top: 0; }
+.basket-changed p { margin: 4px 0 0; }
+.basket-form { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.basket-details { background: var(--paper-deep); border-radius: 20px; padding: clamp(18px, 3vw, 28px); position: sticky; top: 92px; }
+.basket-details h2 { margin: 0 0 10px; font-size: 1.3rem; }
+.basket-details .hint { margin: 12px 0 0; }
+.basket-list { list-style: none; margin: 0; padding: 0; }
+.basket-line { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.basket-list .basket-line:first-child { border-top: 1px solid var(--line); }
+.basket-thumb { width: 88px; height: 88px; border-radius: 14px; background: #fff; border: 1px solid var(--line); object-fit: contain; padding: 6px; }
+.basket-thumb-ill { display: grid; place-items: center; color: var(--ink-soft); }
+.basket-thumb-ill svg { width: 56px; height: 56px; }
+.basket-name { margin: 0 0 2px; font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; line-height: 1.35; letter-spacing: 0; }
+.basket-line .gift-price { margin: 0 0 6px; }
+.basket-line .hint { margin: 0; }
+.basket-give { border: 0; padding: 0; margin: 0; }
+.basket-give .check-label { margin: 0; padding: 6px 0; font-weight: 400; }
+.basket-give input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; }
+.basket-line-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 6px; }
+.basket-line-tools form { margin: 0; }
+.basket-line-tools .link-btn { text-transform: none; letter-spacing: 0; padding: 10px 0; min-height: 44px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; border: 0; }
+.basket-line-tools .link-btn:hover { color: var(--accent-deep); }
+.basket-qty { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.basket-qty select { width: auto; margin: 0; }
+.basket-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 18px 0; font-size: 1.05rem; }
+.basket-total strong { font-size: 1.35rem; font-weight: 800; }
+.bpage-part { margin: 40px 0 0; }
+.bpage-part > h2 { margin: 0 0 12px; font-size: 1.5rem; }
+.bpage-store + .bpage-store { margin-top: 26px; }
+.bpage-store-name { margin: 0 0 8px; font-weight: 800; }
+.bpage-address { margin: 22px 0 0; padding: 18px 20px; border-radius: 16px; background: var(--sky); }
+.bpage-address h3 { margin: 0 0 6px; font-family: var(--font-body); font-weight: 800; font-size: 1.05rem; }
+.bpage-address-text { white-space: pre-line; margin: 0 0 12px; overflow-wrap: anywhere; }
+.bpage-address .btn-ghost { background: #fff; }
+.bpage-picks { border: 0; padding: 0; margin: 0 0 14px; }
+.bpage-picks legend { padding: 0; margin-bottom: 6px; }
+.report-form .bpage-picks .check-label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; margin: 0; font-weight: 600; }
+.bpage-picks input { flex: none; }
+.bpage-settled { list-style: none; margin: 0; padding: 0; }
+.bpage-settled li { padding: 10px 0; border-top: 1px solid var(--line); font-weight: 600; }
+.bpage-settled .hint { display: block; font-weight: 400; margin: 0; }
+.bpage .save-link-panel { margin-top: 16px; }
+@media (max-width: 800px) {
+  .basket-form { grid-template-columns: minmax(0, 1fr); }
+  .basket-details { position: static; }
+}
+
+@media (max-width: 640px) {
+  /* the couple's name, the date and how far along they are, then gifts */
+  .reg-hero { padding: 20px 0 18px; }
+  .reg-hero-grid { gap: 12px; }
+  .reg-hero-when { margin: 0 0 4px; font-size: .92rem; }
+  .reg-hero h1 { font-size: 1.85rem; margin: 0 0 4px; }
+  .reg-hero .reg-couple { font-size: 1.05rem; }
+  .reg-hero .reg-message { margin-top: 8px; font-size: .96rem; line-height: 1.45; }
+  .reg-hero-card { background: none; box-shadow: none; border-radius: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
+  .reg-hero-card .progress, .reg-hero-card .progress-label { grid-column: 1; width: 100%; }
+  .reg-hero-card .reg-hero-ctas { grid-column: 2; grid-row: 1 / span 3; }
+  .reg-hero-card .reg-countdown { font-size: 1rem; margin: 0; text-align: start; }
+  .reg-hero-card .progress { background: #fff; margin: 0; }
+  .reg-hero-card .progress-label { margin: 0; font-size: .88rem; text-align: start; }
+  .reg-hero-ctas { margin: 0; }
+  .reg-hero-ctas .reg-jump { display: none; }
+  .reg-hero-ctas .btn { flex: 0 1 auto; padding: 9px 16px; }
+  .reg-hero-ctas .btn-ghost { background: #fff; }
+  .reg-body { padding-top: 12px; }
+  .reg-body .list-title { font-size: 1.5rem; }
+  .reg-list-head, .reg-list-head.has-plan { margin-bottom: 14px; }
+  .reg-list-head .reg-controls { margin-top: 8px; }
+  .reg-controls .chip-row { margin-bottom: 0; }
+  .reg-filter { margin-top: 10px; }
+  .reg-filter-toggle:not([hidden]) { display: inline-flex; }
+  .js .reg-list-head:not(.is-open) .reg-filter, .js .reg-list-head:not(.is-open) .reg-plan { display: none; }
+
+  /* two across, picture on top */
+  .reg-body .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .reg-body .gift-card { display: flex; flex-direction: column; }
+  .reg-body .gift-card > .gift-ph, .reg-body .gift-card > .gift-img { width: 100%; height: auto; aspect-ratio: 1 / 1; margin: 0; border-radius: 14px; }
+  .reg-body .gift-card > .gift-ph.ill-box svg { width: 46%; height: 46%; }
+  .reg-body .gift-card > .gift-body { flex: 1; padding: 10px 2px 0; gap: 3px; }
+  .reg-body .gift-body h3 { font-size: .95rem; line-height: 1.3; }
+  .reg-body .gift-body .gift-price strong { font-size: 1rem; }
+  .reg-body .gift-body .usd { font-size: .8rem; }
+  .reg-body .gift-card > .stamp { top: 10px; inset-inline-end: 10px; inset-inline-start: auto; }
+  .reg-body .gift-cta { margin-top: auto; padding-top: 8px; gap: 6px; }
+  .reg-body .gift-cta .btn { padding: 10px 8px; font-size: .92rem; white-space: normal; line-height: 1.2; }
+  .basket-add { width: 44px; }
+  .basket-line { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+  .basket-thumb { width: 72px; height: 72px; }
+  .basket-bar .btn { padding: 11px 16px; }
+}
+
+/* ---------- v6: registry covers. Drawings are static/covers/<key>.svg (tools/make_covers.py); keys in ob_covers.py ---------- */
+.cover-blush { --cover-bg: var(--blush); }
+.cover-rimonim { --cover-bg: #fdf3ee; --cover-art: url("covers/rimonim.svg"); }
+.cover-olive { --cover-bg: #f4f7ee; --cover-art: url("covers/olive.svg"); }
+.cover-yerushalayim { --cover-bg: #fdf6e9; --cover-art: url("covers/yerushalayim.svg"); }
+.cover-candles { --cover-bg: #eef1f8; --cover-art: url("covers/candles.svg"); }
+.cover-tiles { --cover-bg: #eef5fb; --cover-art: url("covers/tiles.svg"); }
+.cover-band { background: var(--cover-art) repeat-x center / auto 100%; }
+.reg-hero.has-cover { background: var(--cover-bg); border-bottom: 0; padding-top: 0; }
+.reg-hero.has-cover .cover-band { height: clamp(52px, 10vw, 128px); margin-bottom: clamp(28px, 4.5vw, 56px); }
+.reg-hero.has-cover .reg-couple { color: var(--ink); }
+.cover-picks { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.cover-pick { position: relative; display: block; margin: 0; cursor: pointer; }
+.cover-pick input { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 1; width: 22px; height: 22px; min-height: 0; margin: 0; padding: 0; accent-color: var(--ink); }
+.cover-face { display: flex; flex-direction: column; height: 124px; border-radius: 14px; overflow: hidden; background: var(--cover-bg); border: 1.5px solid var(--line); }
+.cover-face .cover-band { flex: none; height: 56px; }
+.cover-names { margin: auto 10px; text-align: center; font-weight: 800; line-height: 1.2; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cover-pick:hover .cover-face { border-color: var(--ink-soft); }
+.cover-pick input:checked + .cover-face { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.cover-pick input:focus-visible + .cover-face { outline: 3px solid var(--accent); outline-offset: 3px; }
+.cover-name { display: block; margin-top: 8px; font-weight: 600; }
+@media (max-width: 640px) {
+  .reg-hero.has-cover { padding-top: 0; }
+  .reg-hero.has-cover .cover-band { height: 48px; margin-bottom: 16px; }
+  .cover-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+}
+
+/* ---------- v6: the couple's list saves as it changes (app.js, "registry v6: the couple's own list") ---------- */
+.mine-grip, .qty-step {
+  display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line);
+  border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer;
+}
+.mine-grip[hidden], .qty-step[hidden] { display: none; }
+.mine-grip { width: 32px; border-color: transparent; color: var(--ink-soft); cursor: grab; touch-action: none; border-radius: 10px; }
+.mine-grip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.mine-grip:hover, .qty-step:hover { background: var(--paper-deep); }
+.mine-grip:focus-visible, .qty-step:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.qty-step[aria-disabled="true"] { opacity: .35; cursor: default; background: #fff; }
+.mine-qty { gap: 6px; font-weight: 600; }
+.mine-qty > span { margin-inline-end: 4px; }
+.items-page .is-live .mine-qty input { width: 52px; -moz-appearance: textfield; appearance: textfield; padding-inline: 4px; }
+.is-live .mine-qty input::-webkit-inner-spin-button, .is-live .mine-qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.is-live .mine-save { display: none; }
+.items-page .mine-row.is-held { background: #fff; border-radius: 16px; box-shadow: 0 0 0 2px var(--ink), 0 14px 34px rgba(0, 0, 0, .16); position: relative; z-index: 2; user-select: none; }
+.mine-row.is-held .mine-grip { cursor: grabbing; }
+.mine-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin: 0 0 10px; }
+.mine-tools[hidden] { display: none; }
+.mine-tools .hint, .mine-tools form { margin: 0; }
+.is-archived { justify-content: space-between; }
+.toast {
+  position: fixed; inset-inline: 16px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: fit-content; max-width: min(520px, calc(100vw - 32px));
+  margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; border-radius: 16px; background: var(--ink); color: #fff;
+  font-weight: 600; box-shadow: 0 12px 34px rgba(0, 0, 0, .28); opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .2s, transform .2s, visibility .2s;
+}
+.toast.is-on { opacity: 1; visibility: visible; transform: none; }
+.toast.is-bad { background: var(--accent-deep); }
+.toast button { flex: none; padding: 6px 14px; border: 1.5px solid #fff; border-radius: 999px; background: none; color: #fff; font: inherit; cursor: pointer; }
+.toast button:hover { background: #fff; color: var(--ink); }
+.toast button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; transform: none; } }
+@media (max-width: 640px) {
+  .items-page .mine-row { gap: 10px 12px; flex-wrap: wrap; }
+  .items-page .mine-info { flex: 1 1 0; min-width: 0; }
+  .items-page .mine-qty { margin-inline-start: 0; }
+  .items-page .mine-row .mine-qty { flex: 1 0 100%; order: 2; }
+  .items-page .mine-row .check-label { order: 3; margin-inline-end: auto; }
+  .items-page .mine-row .mine-actions { order: 4; }
+}

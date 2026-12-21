@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_cards.html" import price_line with context %}
+{% block title %}{{ t('basket_title') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+{% block content %}
+{% set _back = url_for('registry', slug=reg['slug'], _anchor='gifts') %}
+{# the ids shown here are the basket now: app.js writes them back to this browser's copy #}
+<div class="wrap section basket-page" data-basket-sync="{{ reg['slug'] }}" data-basket-ids="{% for ln in lines %}{{ ln.item['id'] }}{% if not loop.last %},{% endif %}{% endfor %}">
+  <p class="back-to-list"><a href="{{ _back }}">{{ '→' if rtl else '←' }} {{ t('basket_back') }}</a></p>
+  <h1 class="section-title">{{ t('basket_title') }}</h1>
+  <p class="page-sub"><bdi>{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</bdi></p>
+
+  {% if gone or short %}
+  <div class="flash flash-err basket-changed" role="alert">
+    {% if gone %}<strong>{{ t('basket_gone_t') }}</strong>
+    <p>{{ tf('basket_gone_b', items=gone_names | join(', ')) }}</p>{% endif %}
+    {% for ln in short %}<p>{{ tf('basket_short_b', n=ln.left, item=pick(ln.item, 'name')) }}</p>{% endfor %}
+    {% if lines %}<p>{{ t('basket_check_again') }}</p>{% endif %}
+  </div>
+  {% endif %}
+  {% if no_name %}<p class="flash flash-err" role="alert">{{ t('claim_name_required') }}</p>{% endif %}
+
+  {% if not lines %}
+  <div class="empty-note">
+    <p><strong>{{ t('basket_empty') }}</strong> {{ t('basket_empty_hint') }}</p>
+    <a class="btn btn-primary" href="{{ _back }}">{{ t('basket_back') }}</a>
+  </div>
+  {% else %}
+  <form method="post" action="{{ url_for('basket_page', slug=reg['slug']) }}" class="basket-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="form_key" value="{{ form_key }}">
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    {# Enter in a text box presses a form's first button: this one, not "Remove" on the first gift #}
+    <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">{{ t('basket_submit') }}</button>
+
+    <div class="basket-lines">
+      <ul class="basket-list">
+        {% for ln in lines %}
+        {% set item = ln.item %}
+        <li class="basket-line" data-price="{{ item['price_nis'] or 0 }}">
+          <input type="hidden" name="item" value="{{ item['id'] }}">
+          {% if item['image'] %}<img class="basket-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="88" height="88">
+          {% else %}<span class="basket-thumb basket-thumb-ill" aria-hidden="true"><svg><use href="#ill-{{ illustration_for(item) }}"/></svg></span>{% endif %}
+          <div class="basket-line-body">
+            <h2 class="basket-name"><bdi>{{ pick(item, 'name') }}</bdi></h2>
+            {{ price_line(item) }}
+            {% if ln.store and ln.cash %}
+            <fieldset class="basket-give">
+              <legend class="sr-only">{{ t('claim_how') }}</legend>
+              <label class="check-label"><input type="radio" name="give_{{ item['id'] }}" value="buy"{% if ln.give == 'buy' %} checked{% endif %}> <span>{{ tf('basket_buy', store=item['store']) if item['store'] else t('basket_buy_nostore') }}</span></label>
+              <label class="check-label"><input type="radio" name="give_{{ item['id'] }}" value="cash"{% if ln.give == 'cash' %} checked{% endif %}> <span>{{ t('basket_cash') }}</span></label>
+            </fieldset>
+            {% elif ln.store %}
+            <p class="hint">{{ tf('basket_buy', store=item['store']) if item['store'] else t('basket_buy_nostore') }}</p>
+            {% else %}
+            <p class="hint">{{ t('basket_only_cash') }}</p>
+            {% endif %}
+            <div class="basket-line-tools">
+              {% if ln.left > 1 %}
+              <label class="basket-qty">{{ t('basket_qty') }}
+                <select name="qty_{{ item['id'] }}" data-basket-qty>{% for n in range(1, [ln.left, 50] | min + 1) %}<option{% if n == ln.qty %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+              {% endif %}
+              <button type="submit" class="link-btn basket-remove" name="remove" value="{{ item['id'] }}" formnovalidate aria-label="{{ t('remove') }} — {{ pick(item, 'name') }}">{{ t('remove') }}</button>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="basket-total"><span>{{ t('basket_total') }}</span> <strong class="bdi" data-basket-sum>₪{{ '{:,}'.format(total) }}</strong></p>
+      <p class="back-to-list"><a href="{{ _back }}">+ {{ t('basket_add_more') }}</a></p>
+    </div>
+
+    <div class="basket-details">
+      <h2>{{ t('basket_details') }}</h2>
+      <label>{{ t('claim_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name" value="{{ typed.guest_name }}"></label>
+      <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr" value="{{ typed.guest_email }}"></label>
+      <label>{{ t('claim_msg') }}<textarea name="message" rows="3" maxlength="1000" dir="auto">{{ typed.message }}</textarea></label>
+      <button class="btn btn-primary btn-block" type="submit">{{ t('basket_submit') if lines | length > 1 else t('basket_submit_single') }}</button>
+      <p class="hint">{{ t('basket_next_hint') if lines | length > 1 else t('claim_next_hint') }} {{ t('claim_expiry_hint') }}</p>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

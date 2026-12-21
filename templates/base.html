@@ -167,7 +167,7 @@
       <button class="hamburger" id="hamburger" aria-label="{{ t('menu') }}" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
-  <nav class="cat-bar" aria-label="{{ t('cat_bar_label') }}">
+  {% block cat_bar %}<nav class="cat-bar" aria-label="{{ t('cat_bar_label') }}">
     <div class="wrap cat-bar-inner">
       {% for _c in ('kitchen', 'appliances', 'dining', 'bedding', 'judaica', 'home', 'baby') %}<a href="{{ gift_category_url(_c) }}">{{ cat_label(_c) }}</a>{% endfor %}
       <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
@@ -175,7 +175,7 @@
       <a href="{{ url_for('compare_index') }}">{{ t('home_tools_cmp_t') }}</a>
       <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
     </div>
-  </nav>
+  </nav>{% endblock %}
 </header>
 
 {% block flashes %}

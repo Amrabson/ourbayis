@@ -109,7 +109,7 @@ def test_partial_quantity_breakdown(client, app_module):
     _claim(app_module, reg["slug"], item["id"], qty="1")
     page = client.get(f"/r/{reg['slug']}").get_data(as_text=True)
     assert "2 of 3 still available" in page and "1 reserved" in page
-    assert "Reserve and buy from the store" in page  # still reservable (store-only route)
+    assert f'data-basket-add="{item["id"]}"' in page and "Gift this" in page  # still reservable (store-only route)
     # the dialog only offers the remaining units
     assert re.search(r'<select name="qty"><option>1</option><option>2</option></select>', page)
     he = client.get(f"/r/{reg['slug']}?lang=he").get_data(as_text=True)
