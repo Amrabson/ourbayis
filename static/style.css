@@ -3960,3 +3960,7 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
   .site-header .brand-name { font-size: 1.2rem; }
 }
 .notice-panel .btn .ic { color: inherit; fill: currentColor; margin-top: 0; }   /* the star was dark red on the red button */
+.not-yet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: -6px 0 18px; }
+.not-yet .hint { margin: 0; }
+.not-yet .link-btn { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+.bpage-settled .not-yet { margin: 6px 0 0; font-weight: 400; }

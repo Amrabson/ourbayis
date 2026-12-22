@@ -1021,7 +1021,8 @@
       form.remove();
       box.focus({ preventScroll: true });
       // what they send this way is dollars: the "say it's from you" form below should say so too
-      var steps = box.closest(".cash-steps");
+      // (the cash window, or the private page of a gift with no price)
+      var steps = box.closest(".cash-steps") || box.closest(".gift-sheet");
       var cur = steps && steps.querySelector('select[name="currency"]');
       if (cur && cur.querySelector('option[value="USD"]')) cur.value = "USD";
     });

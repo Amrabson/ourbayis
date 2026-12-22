@@ -141,7 +141,13 @@
     <ul class="bpage-settled">
       {% for r in settled %}
       <li><bdi>{{ pick(r.item, 'name') }}</bdi>{% if r.claim['qty'] > 1 %} ×{{ r.claim['qty'] }}{% endif %}
-        <span class="hint">{{ t('guest_status_reported') if r.claim['status'] == 'reported' else t('guest_released_note') if r.claim['status'] == 'cancelled' and r.claim['cancelled_by'] == 'owner' else t('claim_status_' ~ r.claim['status']) }}</span></li>
+        <span class="hint">{{ t('guest_status_reported') if r.claim['status'] == 'reported' else t('guest_released_note') if r.claim['status'] == 'cancelled' and r.claim['cancelled_by'] == 'owner' else t('claim_status_' ~ r.claim['status']) }}</span>
+        {% if r.can_undo %}
+        <form class="not-yet" method="post" action="{{ url_for('basket_not_yet', token=token) }}" data-confirm="{{ t('guest_not_yet_confirm') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="claim" value="{{ r.claim['id'] }}">
+          <button class="link-btn" type="submit" aria-label="{{ t('guest_not_yet_btn') }} — {{ pick(r.item, 'name') }}">{{ t('guest_not_yet_btn') }}</button>
+        </form>
+        {% endif %}</li>
       {% endfor %}
     </ul>
   </section>

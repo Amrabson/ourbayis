@@ -4951,7 +4951,7 @@ def guest_manage(token):
             pass
     return render_template("guest_manage.html", claim=claim, reg=reg, item=item, days_to_simcha=days_to_simcha,
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
-                           can_email=ob_mail.configured())
+                           can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
 
 
 @app.route("/g/<token>/email", methods=["POST"])
@@ -5013,6 +5013,8 @@ def guest_report(token):
                 if claim["item_id"] else None)
     owner_lang = (db.execute("SELECT lang FROM users WHERE id=?", (reg["user_id"],)).fetchone() or {"lang": ""})["lang"]
     owner_lang = owner_lang if owner_lang in ("en", "he") else lang
+    # what they typed for a gift with no price: the couple reads it in the email, not only on the dashboard
+    wrote = (ob_money.fmt_minor(amount_minor, currency) if claim["amount_minor"] is None and amount_minor else "")
     # the item row (its name is localised per reader), or a ready label via `item_label`
     if not item:
         mail_item = {"item_label": _t("gift_cash", owner_lang)}
@@ -5021,9 +5023,75 @@ def guest_report(token):
     else:
         mail_item = {"item": item}
     notify_owner(db, reg, "mail_reported", lang, to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"],
-                 note=_t("mail_reported_note", owner_lang).format(note=note) if note else "", **mail_item)
+                 note={lg: (_t("mail_reported_amount", lg).format(amount=wrote) if wrote else "")
+                       + (_t("mail_reported_note", lg).format(note=note) if note else "") for lg in ("en", "he")},
+                 **mail_item)
     track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
+    return redirect(url_for("guest_manage", token=token))
+
+
+TAKE_BACK_DAYS = 3  # a report taken back leaves the guest at least this long to buy it
+
+
+def can_take_back(db, claim):
+    """Can the guest say "I haven't bought or sent it yet"? Only while the couple hasn't confirmed it, and only for
+    their own report: one made for them (a concierge order) is a purchase that really happened."""
+    if claim["status"] != "reported":
+        return False
+    last = db.execute("SELECT actor FROM claim_events WHERE claim_id=? AND event='reported' ORDER BY id DESC LIMIT 1",
+                      (claim["id"],)).fetchone()
+    return bool(last and last["actor"] == "guest")
+
+
+def _take_back(db, claim):
+    """A guest pressed "I've bought/sent it" too early: the gift goes back to reserved. A general cash gift has no
+    reservation to go back to, so it's cancelled. Inside the caller's write transaction; returns the hold's new end."""
+    if not claim["item_id"]:
+        _cancel_claim_row(db, claim["id"], "guest")
+        return None
+    soonest = (datetime.now(timezone.utc).replace(tzinfo=None)
+               + timedelta(days=TAKE_BACK_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
+    until = max(claim["expires_at"] or "", soonest)
+    own = claim["kind"] == "cash" and claim["price_snapshot_minor"] == 0   # they had typed the amount themselves
+    db.execute("UPDATE claims SET status='reserved', reported_at=NULL, late=0, report_note='', thanked=0,"
+               " expires_at=?, amount_minor=? WHERE id=?",
+               (until, None if own else claim["amount_minor"], claim["id"]))
+    _log_claim_event(db, claim["id"], "reserved", "guest", "report taken back")
+    _keep_group_message(db, claim["id"])
+    return until
+
+
+def _tell_taken_back(db, claim, item, until, lang):
+    """The couple was told it's on its way, so they hear that it isn't."""
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
+    if until is None:
+        notify_owner(db, reg, "mail_not_sent", lang, to_helpers=True, name=claim["guest_name"])
+        return
+    notify_owner(db, reg, "mail_not_yet", lang, to_helpers=True, item=item, qty=claim["qty"] or 1,
+                 name=claim["guest_name"],
+                 note={lg: _t("mail_not_yet_held", lg).format(date=format_date(until[:10], lg)) for lg in ("en", "he")})
+
+
+@app.route("/g/<token>/not-yet", methods=["POST"])
+def guest_not_yet(token):
+    if rate_limited("guest_not_yet", limit=10, per=3600):   # each one emails the couple
+        abort(429)
+    lang = current_lang()
+    db = get_db()
+    with ob_db.write_txn(db):
+        claim = db.execute("SELECT * FROM claims WHERE token_hash=?", (ob_security.hash_token(token),)).fetchone()
+        if not claim:
+            abort(404)
+        ok = can_take_back(db, claim)
+        until = _take_back(db, claim) if ok else None
+    if not ok:
+        flash(_t("guest_action_invalid", lang), "err")
+        return redirect(url_for("guest_manage", token=token))
+    item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
+            if claim["item_id"] else None)
+    _tell_taken_back(db, claim, item, until, lang)
+    flash(_t("guest_not_yet_done" if until else "guest_not_sent_done", lang), "ok")
     return redirect(url_for("guest_manage", token=token))
 
 
@@ -5276,7 +5344,8 @@ def guest_basket(token):
     return render_template(
         "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
-        settled=[r for r in rows if r not in todo], message=message, email=email,
+        settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows if r not in todo],
+        message=message, email=email,
         days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
         can_email=ob_mail.configured(), just_done=request.args.get("done") == "1")
 
@@ -5329,6 +5398,23 @@ def basket_report(token):
     for _ in rows:
         track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
+    return redirect(url_for("guest_basket", token=token))
+
+
+@app.route("/b/<token>/not-yet", methods=["POST"])
+def basket_not_yet(token):
+    if rate_limited("guest_not_yet", limit=10, per=3600):
+        abort(429)
+    db = get_db()
+    lang = current_lang()
+    group = _group_by_token(db, token)
+    ids = _basket_ids(request.form.getlist("claim")[:1])
+    with ob_db.write_txn(db):
+        row = next((r for r in _group_rows(db, group["id"], ids) if can_take_back(db, r["claim"])), None)
+        until = _take_back(db, row["claim"]) if row else None
+    if row:
+        _tell_taken_back(db, row["claim"], row["item"], until, lang)
+    flash(_t("guest_not_yet_done" if row else "guest_action_invalid", lang), "ok" if row else "err")
     return redirect(url_for("guest_basket", token=token))
 
 
