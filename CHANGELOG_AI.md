@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-22, scheduled run 2 (auto-improve)
+- Checked: merged master (Zelle and US bank accounts, migration 57) into `auto-improve`; one conflict, in this file,
+  both entries kept. Read run 1's diff again (first_gifts, the pick-saved note after sign-up, the Hebrew notes, the
+  stylesheet clean-up) and master's US feature as a reviewer: CSRF on the reveal form, the details never in a page,
+  the masked account number in the email, T_HE for every `us_*` key. Swept 23 pages in Hebrew for leftover English
+  (only brand names and the intentional English share message) and 14 public pages at 375px in both languages for
+  sideways scrolling (none).
+- Fixed (master): `reg_pay_links_for_item` read `a or b or [] if reg else []`, so a missing registry crashed on
+  `reg_pay_links(None)` instead of giving `[]`. Parentheses added.
+- Improved: the share kit's "family abroad" message now says "From the US you can send dollars by Zelle straight to
+  us. The details are on the registry page." (or the US bank account version) when the couple added US details,
+  never the details themselves. It also mentions sending money when the couple has only an Israeli account; before,
+  only a PayPal/Bit link counted.
+- Improved: when a guest presses "Show the details" in the cash window, the currency in "say it's from you" below
+  switches to USD, so a $100 Zelle gift isn't recorded as 100 shekels. Checked in Chromium in both languages.
+- Improved: `us_details_shown` was counted but shown nowhere. /admin/insights (Guests) and `manage.py insights` now
+  show how often guests opened the US details and how many registries have them.
+- Tests: new `tests/test_us_share.py` (8). Full suite before (after the merge): 1251 passed, 3 skipped; after: 1259 passed,
+  3 skipped.
+
 ## 2026-12-21, Zelle and US bank accounts for guests in the US
 
 The owner asked whether OurBayis should collect cash gifts through Wise and keep about 2%. Decided against: it would mean
