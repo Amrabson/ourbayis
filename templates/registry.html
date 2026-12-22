@@ -289,6 +289,7 @@
   <p class="hint viral-note"><a href="{{ url_for('index') }}">{{ t('reg_make_your_own') }}</a></p>
   {% endif %}
   {% endif %}{# closed #}
+  {% if can_email and not is_sample and not is_owner %}<p class="hint viral-note"><a href="{{ url_for('guest_find') }}">{{ t('gfind_link') }}</a></p>{% endif %}
 
   <section class="bracha" id="bracha" aria-labelledby="bracha-title">
     <div class="bracha-card">

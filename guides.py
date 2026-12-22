@@ -197,13 +197,13 @@ GUIDES = [
                       "the gift, open it and tap “I've bought / sent it” so the couple knows "
                       "what is coming.",
                       "Reservations are held for 14 days. If you change your mind, cancel from that same "
-                      "link so someone else can give it. Save the link — it is the only way back to your "
-                      "reservation, and we cannot resend it."],
+                      "link so someone else can give it. Save the link. If you gave your email address when "
+                      "you reserved, we can email it to you again."],
                 "p_he": ["שריון מתנה שומר אותה כדי שאף אחד לא יקנה את אותו דבר פעמיים. זו לא רכישה — "
                          "לא מחויב שום סכום ולא מוזמן שום דבר בשמכם. אחרי השריון תקבלו קישור פרטי משלכם; "
                          "כשבאמת קניתם או שלחתם, פתחו אותו ולחצו ״קניתי / שלחתי״ כדי שהזוג ידע מה בדרך.",
                          "שריון נשמר 14 יום. אם שיניתם דעתכם, בטלו מאותו קישור כדי שמישהו אחר יוכל לתת. "
-                         "שמרו את הקישור — זו הדרך היחידה לחזור לשריון, ואנחנו לא יכולים לשלוח אותו שוב."],
+                         "שמרו את הקישור. אם מסרתם כתובת אימייל כששריינתם, נוכל לשלוח לכם אותו שוב."],
             },
         ],
         "cta": "sample",

@@ -13,6 +13,7 @@
       <h1 class="sheet-title">{{ t('err_' ~ code ~ '_t') }}</h1>
       <p class="page-sub">{{ t('err_' ~ code ~ '_b') }}</p>
       {% endif %}
+      {% if code == 404 and lost_gift %}<p><a class="btn btn-primary" href="{{ url_for('guest_find') }}">{{ t('gfind_link') }}</a></p>{% endif %}
       <form class="find-form err-find" method="get" action="{{ url_for('find') }}">
         <input type="search" name="q" placeholder="{{ t('find_placeholder') }}" aria-label="{{ t('notfound_search_label') }}">
         <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>

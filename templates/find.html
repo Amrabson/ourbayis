@@ -34,6 +34,7 @@
       <p class="empty-note">{{ t('find_none') }}</p>
       {% endif %}
     {% endif %}
+    {% if can_email %}<p class="hint viral-note"><a href="{{ url_for('guest_find') }}">{{ t('gfind_link') }}</a></p>{% endif %}
   </div>
 </div>
 {% endblock %}

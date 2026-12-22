@@ -270,7 +270,7 @@ def cmd_remind_claims(args):
     """Queue ONE reminder to each guest who reserved a gift with an email,
     hasn't reported it after REMIND_AFTER_DAYS, and hasn't been reminded.
     Idempotent: sets claims.reminded_at, so re-running never sends twice.
-    Bodies are bilingual (claims don't record the guest's language)."""
+    Gifts we order for the guest are left out: buying those isn't up to them."""
     import i18n
     db = _open()
     cutoff = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=REMIND_AFTER_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
@@ -289,6 +289,7 @@ def cmd_remind_claims(args):
         " LEFT JOIN registry_items ri ON ri.id = c.item_id"
         " WHERE c.status='reserved' AND c.guest_email != '' AND c.reminded_at IS NULL"
         " AND c.created_at <= ? AND (c.expires_at IS NULL OR c.expires_at > ?)"
+        " AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.claim_id=c.id)"
         " ORDER BY c.created_at LIMIT ?", (cutoff, now, REMIND_LIMIT)).fetchall()
     # gifts reserved together (a guest's basket) get one email between them
     seen, first_of = set(), []
@@ -299,15 +300,16 @@ def cmd_remind_claims(args):
     if args.dry_run:
         print(f"{len(first_of)} reminder(s) would be queued.")
         return 0
+    import app as A
     sent = 0
     for r in first_of:
         others = 0
         if r["group_id"] is not None:
             others = db.execute("SELECT COUNT(*) FROM claims WHERE group_id=? AND status='reserved' AND id != ?",
                                 (r["group_id"], r["id"])).fetchone()[0]
-        # the raw recovery token is never stored, so the reminder points at the
-        # registry (the guest's own "save this link" email carried the /g/ link)
         link = f"{base}/r/{r['slug']}"
+        with A.app.test_request_context("/", base_url=base):
+            page = A.gift_page_url(r["id"], r["group_id"])
         item = r["item_name"] or i18n.t("gift_cash", "en")
         item_he = r["item_name_he"] or r["item_name"] or i18n.t("gift_cash", "he")
         title_he = r["reg_title_he"] or r["reg_title"]
@@ -320,8 +322,8 @@ def cmd_remind_claims(args):
         if others:  # "Kettle and 2 more"
             item, item_he = (i18n.t_count("mail_remind_more", others, lg).format(item=nm, n=others)
                              for lg, nm in (("en", item), ("he", item_he)))
-        words = {"en": dict(item=item, title=r["reg_title"], link=link),
-                 "he": dict(item=item_he, title=title_he, link=link + "?lang=he")}
+        words = {"en": dict(item=item, title=r["reg_title"], link=link, page=page),
+                 "he": dict(item=item_he, title=title_he, link=link + "?lang=he", page=page + "?lang=he")}
         subject = i18n.t("mail_remind_subj", langs[0]).format(item=words[langs[0]]["item"])
         texts = {lg: i18n.t("mail_remind_body", lg).format(until=i18n.format_date(r["expires_at"], lg), **words[lg])
                  for lg in langs}
@@ -332,7 +334,8 @@ def cmd_remind_claims(args):
             nm = (r["item_name_he"] if lg == "he" and r["item_name_he"] else r["item_name"]) or ""
             secs.append(dict(
                 lang=lg, paragraphs=ob_mailhtml.split_body(texts[lg])[0],
-                button=(i18n.t("mail_btn_registry", lg), words[lg]["link"]),
+                button=[(i18n.t("mail_btn_gifts_page" if r["group_id"] else "mail_btn_gift_page", lg), words[lg]["page"]),
+                        (i18n.t("mail_btn_registry", lg), words[lg]["link"])],
                 item={"name": nm, "image": img} if img and nm else None,
                 typed=(words[lg]["item"], words[lg]["title"])))
         html = ob_mailhtml.safe_html(secs[0]["lang"], secs[0]["paragraphs"], button=secs[0]["button"],

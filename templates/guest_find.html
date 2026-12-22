@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('gfind_title') }} — {{ brand }}{% endblock %}
+{% block content %}
+<div class="home sheet-page">
+  <div class="sec-inner sheet-grid sheet-solo">
+    <div class="sheet">
+      <p class="kicker">{{ t('how_guests') }}</p>
+      <h1 class="sheet-title">{{ t('gfind_title') }}</h1>
+      <p class="page-sub">{{ t('gfind_b') }}</p>
+      <form method="post" action="{{ url_for('guest_find') }}" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>{{ t('conc_find_email') }}<input type="email" name="email" required maxlength="200" autocomplete="email" dir="ltr"></label>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('gfind_btn') }}</button>
+      </form>
+      <p class="hint">{{ t('gfind_noemail') }}</p>
+      {% if concierge_on %}<p class="auth-alt sheet-stub"><a href="{{ url_for('concierge_find') }}">{{ t('conc_find_link') }}</a></p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
