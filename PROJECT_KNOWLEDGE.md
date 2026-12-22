@@ -132,6 +132,17 @@ trail (event/actor/note per status change). Also: `catalog_items`, `messages`, `
 `registry_invites` [m26] (co-managers, see "Managing it together"), `outside_gifts` [m28] (gifts the couple
 notes from outside the list, thank-you page only), `brachos` [m29] (guests' wishes without a gift; couple-only).
 
+## A guest's private link, again (2026-12-23)
+- Every `/g/<token>` and `/b/<token>` route finds its row through `_claim_by_token` / `_group_by_token`. Two kinds of
+  token work: the one made with the gift (only its hash is stored) and `gift_page_token(claim_id, group_id)`, the id
+  signed with OB_SECRET_KEY, for emails sent later. Changing the key breaks the signed ones; `manage.py` must see the
+  same key as the site (instance/ob.env). Only email a signed link to the address on the gift.
+- `/my-gifts` (`guest_find`, `_send_gift_links`): one email with a link per gift, basket links once, cancelled gifts and
+  gifts we order (concierge) left out. Same answer whatever the address; limited per visitor and per address; 404 and
+  no links to it without SMTP (`can_email`). `remind-claims` uses `gift_page_url` and also skips concierge gifts.
+- Taking back a report (`_take_back`) returns (status, until): reserved, or expired when the hold had run out and the
+  gift is given in full without it (`_over_taken`), or cancelled for a general cash gift.
+
 ## Gift lifecycle (see SPEC_V3.md "Gift lifecycle" for the full spec)
 `claims.status`: reserved → reported → received, or → cancelled/expired. Committed quantity for
 an item = `SUM(qty)` of claims in (reserved, reported, received), excluding reserved claims whose

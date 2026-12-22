@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-23, scheduled run 1 (auto-improve)
+- Checked: the last PR was merged, so `auto-improve` restarted from master. Read run 5's "I haven't bought or sent it
+  yet", its confirm-once change and master's privacy / terms texts as a reviewer.
+- Fixed (run 5): a guest whose reservation had run out could report the gift, then take the report back, and got a new
+  three-day hold even when another guest had taken the gift meanwhile. Two guests then held one gift. It now goes back
+  to expired, and both the guest and the couple are told that someone else has it.
+- Fixed (old): five days after asking us to order a registry gift, a guest got the "gentle reminder" telling them to say
+  they had bought it. Gifts we order are left out of that reminder.
+- Improved: a guest who lost their private link had no way back. New page "Find your gift" (`/my-gifts`): they type their
+  email address and get a working link to each gift given with it. It's offered on the registry page, on Find a registry,
+  on the page a broken gift link leads to, and on "Find your gift order". Only when the site can send email.
+- Improved: the reminder email told guests to look for the link in their first email. It now has the link and a button.
+- Improved: "Find your gift order" had its title stuck under the menu and a box as wide as the screen. Both find pages
+  use the same sheet as "Forgot password". The guests' guide no longer says a link can't be sent again.
+- Looked at the changed pages in Chromium at 320, 375 and 1280px in both languages: nothing scrolls sideways.
+- Tests: new `tests/test_find_gift.py` (15). Full suite before: 1296 passed, 3 skipped; after: 1311 passed, 3 skipped.
+
 ## 2026-12-22, privacy and terms: every way to send money (owner's request)
 - The privacy page ("What we never see"), the terms ("What OurBayis is", "Cash gifts") and the FAQ said cash gifts go only
   through the couple's payment link. They now also name Zelle and a transfer to the couple's own bank account, in both

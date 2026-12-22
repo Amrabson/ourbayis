@@ -19,6 +19,9 @@
       merged; the 2026-12-22 runs are in a new one. After merging and deploying, press Reload: migration 58 (from run 4)
       runs on start and clears "₪0" from money gifts that had no price. Then re-run
       `tools/export_static.py` so docs/ picks up the smaller stylesheet and the Hebrew notes. (Run 5 adds no migration.)
+- [ ] Owner, 2026-12-23 run: no migration, just Reload. If OB_SECRET_KEY is set only in the WSGI file, put the same value
+      in instance/ob.env too: the reminder emails now carry links signed with it.
+- [ ] Native Hebrew read of the `gfind_*` strings (the "Find your gift" page and its email).
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.
