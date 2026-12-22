@@ -24,3 +24,21 @@
   <p class="hint">{{ t('abroad_disclosure') }}</p>
 </details>
 {% endmacro %}
+{# Guests in the US: the button fetches the couple's Zelle / US account (route us_details); the page never holds them #}
+{% macro us_block(reg, us, open=False) %}
+<details class="he-fields abroad"{% if open %} open{% endif %}>
+  <summary>{{ t('us_h') }}</summary>
+  <p>{{ tf('us_intro_zelle' if us.zelle else 'us_intro_bank', couple=(pick(reg, 'couple_names') or reg['couple_names'])) }}</p>
+  <form method="post" action="{{ url_for('us_details', slug=reg['slug']) }}" data-us-reveal>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-primary btn-block" type="submit">{{ t('us_show') }}</button>
+  </form>
+</details>
+{% endmacro %}
+{# For the couple: getting dollars that landed in the US to their Israeli account #}
+{% macro dollars_home() %}
+<p class="hint">{{ t('us_home_b') }}
+  <a href="{{ url_for('go_transfer', provider='wise', for='couple') }}" target="_blank" rel="nofollow sponsored noopener">Wise<span class="sr-only"> {{ t('new_tab_sr') }}</span></a> ·
+  <a href="{{ url_for('go_transfer', provider='remitly', for='couple') }}" target="_blank" rel="nofollow sponsored noopener">Remitly<span class="sr-only"> {{ t('new_tab_sr') }}</span></a><br>
+  {{ t('us_home_ref') }}</p>
+{% endmacro %}

@@ -283,3 +283,41 @@ def validate_bank(holder, code, branch, account, iban):
         return keep, "bank_err_incomplete"
     return dict(bank_holder=holder, bank_code=code, bank_branch=branch,
                 bank_account=account, bank_iban=iban), None
+
+
+def routing_ok(s):
+    """True for a US routing number: nine digits that pass the ABA checksum."""
+    return bool(re.fullmatch(r"[0-9]{9}", s or "")) and s != "0" * 9 and sum(
+        int(d) * w for d, w in zip(s, (3, 7, 1) * 3)) % 10 == 0
+
+
+def validate_us(holder, zelle, routing, account, kind):
+    """Validate the optional "guests in the US" fields: a Zelle email or US mobile number, a US bank account, or both.
+    Returns (data, error_key) like validate_bank."""
+    holder = " ".join((holder or "").split())[:120]
+    zelle = (zelle or "").strip()[:200]
+    routing = re.sub(r"[\s\-]", "", routing or "")[:20]
+    account = re.sub(r"[\s\-]", "", account or "")[:20]
+    kind = kind if kind in ("checking", "savings") else "checking"
+    if not (holder or zelle or routing or account):
+        return dict(us_holder="", us_zelle="", us_routing="", us_account="", us_kind=""), None
+    data = dict(us_holder=holder, us_zelle=zelle, us_routing=routing, us_account=account, us_kind=kind)
+    if zelle:
+        if "@" in zelle:
+            if not re.fullmatch(r"[^@\s<>\"']+@[^@\s<>\"']+\.[^@\s<>\"']+", zelle):
+                return data, "us_err_zelle"
+        else:
+            digits = re.sub(r"[\s().+\-]", "", zelle)
+            if len(digits) == 11 and digits.startswith("1"):
+                digits = digits[1:]
+            if not re.fullmatch(r"[2-9][0-9]{9}", digits):
+                return data, "us_err_zelle"
+            data["us_zelle"] = "(%s) %s-%s" % (digits[:3], digits[3:6], digits[6:])
+    if routing or account:
+        if routing and not routing_ok(routing):
+            return data, "us_err_routing"
+        if not routing or not re.fullmatch(r"[0-9]{4,17}", account):
+            return data, "us_err_incomplete"
+    if not holder or not (zelle or account):
+        return data, "us_err_incomplete"
+    return data, None

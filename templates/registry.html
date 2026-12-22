@@ -350,7 +350,8 @@
           {% endfor %}
           </div>
           {% if pay_links %}<p class="hint">{{ t('cash_s1_hint') }}</p>{% endif %}
-          {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not pay_links) }}{% endif %}
+          {% if us %}{% from "_abroad.html" import us_block with context %}{{ us_block(reg, us, open=not pay_links) }}{% endif %}
+          {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not (pay_links or us)) }}{% endif %}
         </div>
       </li>
       <li>

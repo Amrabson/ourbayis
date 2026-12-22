@@ -1006,6 +1006,22 @@
   var pickBar = document.getElementById("pick-bar");
   if (pickBar && !pickBar.hidden) document.body.classList.add("has-basket");
 
+  // "Show Zelle and bank details": fetched when asked, so the page itself never carries them
+  document.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || !form.hasAttribute("data-us-reveal")) return;
+    e.preventDefault();
+    var b = form.querySelector("button");
+    b.disabled = true;
+    send(form.action, new FormData(form)).then(function (d) {
+      if (!d || !d.ok) { form.submit(); return; }
+      form.insertAdjacentHTML("afterend", d.html);
+      var box = form.nextElementSibling;
+      form.remove();
+      box.focus({ preventScroll: true });
+    });
+  });
+
   // "Add" on a catalog card
   document.addEventListener("submit", function (e) {
     var form = e.target;

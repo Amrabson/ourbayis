@@ -3937,3 +3937,7 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 .catalog-page .catalog-head .sec-inner { max-width: var(--max-w); padding-inline: 20px; }
 .hx-start-grid { align-items: start; }
 @media (max-width: 640px) { .catalog-page .filter-bar { padding-bottom: 0; } .catalog-fine { margin: 6px 0 12px; } }
+
+.us-details:focus { outline: none; }
+.us-home { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
+.us-home .hint { margin: 4px 0 0; }

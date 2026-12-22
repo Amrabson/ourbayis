@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ t('us_h') }} — {{ brand }}{% endblock %}
+{% block content %}
+<div class="home sheet-page">
+  <div class="sec-inner sheet-grid sheet-solo">
+    <div class="sheet">
+      <h1 class="sheet-title">{{ t('us_h') }}</h1>
+      {% include "_us_details.html" %}
+      <p><a class="btn btn-ghost" href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('us_back') }}</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}
