@@ -4,6 +4,8 @@
 {% from "_save_link.html" import save_link_panel with context %}
 {% block title %}{{ t('guest_manage_title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
+{# money for a gift the couple put no price on: the guest decides how much, and can say it when they report #}
+{% set _open_amount = claim['kind'] == 'cash' and claim['item_id'] and claim['amount_minor'] is none %}
 {% macro cash_pay_block() %}
     {# pay buttons only while the money may still be on its way — never after the couple confirmed
        it (or it was cancelled), or a returning guest could send it a second time #}
@@ -17,6 +19,8 @@
         {% if claim['currency'] == 'ILS' %}{% set _e = estimate_label(claim['amount_minor'] // 100) %}{% if _e %}<span class="usd bdi">{{ _e }}</span>{% endif %}{% endif %}</p>
       {% elif claim['amount'] %}
       <p class="pay-amount">{{ t('guest_send_amount') }} <strong class="bdi">{{ claim['amount'] }}</strong></p>
+      {% elif _open_amount and claim['status'] == 'reserved' %}
+      <p class="pay-amount">{{ t('claim_cash_open') }}</p>
       {% endif %}
       {% if pay_links %}
       <div class="pay-btn-row">
@@ -73,7 +77,7 @@
       {% endif %}
       {% if claim['status'] == 'reserved' and _steps_mode %}
       {% elif claim['status'] == 'reserved' %}
-        <p>{% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) %}{{ t('guest_reserved_note_cash') }}{% elif item and item['url'] and claim['kind'] not in ('cash', 'chip') %}{{ t('guest_reserved_note_buy') }}{% else %}{{ t('guest_reserved_note') }}{% endif %}</p>
+        <p>{% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) %}{{ t('guest_reserved_note_cash_open' if _open_amount else 'guest_reserved_note_cash') }}{% elif item and item['url'] and claim['kind'] not in ('cash', 'chip') %}{{ t('guest_reserved_note_buy') }}{% else %}{{ t('guest_reserved_note') }}{% endif %}</p>
       {% elif claim['status'] == 'reported' %}
         <p>{{ t('guest_reported_note') }}</p>
         {% if claim['report_note'] %}<p>{{ t('guest_report_note_yours') }} <span dir="auto">“{{ claim['report_note'] }}”</span></p>{% endif %}
@@ -171,6 +175,13 @@
       {% if not _steps_mode %}
       <form class="report-form" method="post" action="{{ url_for('guest_report', token=token) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if _open_amount %}
+        <div class="form-2col">
+          <label>{{ t('guest_sent_amount') }}<input name="amount" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label>{{ t('cash_currency') }}
+            <select name="currency">{% for c in currencies %}<option value="{{ c }}"{% if c == display_currency %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+        </div>
+        {% endif %}
         <label>{{ t('guest_report_note_label') }}
           <textarea name="report_note" rows="2" maxlength="500" dir="auto"
                     placeholder="{{ t('guest_report_note_ph_cash' if claim['kind'] in ('cash', 'chip') else 'guest_report_note_ph_item') }}"></textarea></label>

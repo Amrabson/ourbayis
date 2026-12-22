@@ -625,7 +625,7 @@
       var tpl = (ids.length === 1 && bar.getAttribute("data-one")) || (ids.length === 2 && bar.getAttribute("data-two")) ||
                 bar.getAttribute("data-many");
       nEl.textContent = tpl.replace("{n}", ids.length);
-      totalEl.textContent = "₪" + total.toLocaleString("en-US");
+      totalEl.textContent = total ? "₪" + total.toLocaleString("en-US") : "";   // only gifts with no price: no sum
       go.setAttribute("href", base + (ids.length ? "?items=" + ids.join(",") : ""));
       bar.hidden = !ids.length;
       document.body.classList.toggle("has-basket", !!ids.length);

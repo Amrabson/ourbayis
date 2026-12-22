@@ -90,14 +90,18 @@
         {{ thumb_of(r.item) }}
         <div class="basket-line-body">
           {{ gift_name(r) }}
-          <p class="gift-price"><strong class="bdi">{{ fmt_money(r.claim['amount_minor'], 'ILS') }}</strong></p>
+          <p class="gift-price">{% if r.claim['amount_minor'] is none %}{{ t('bpage_any_amount') }}{% else %}<strong class="bdi">{{ fmt_money(r.claim['amount_minor'], 'ILS') }}</strong>{% endif %}</p>
           <div class="basket-line-tools">{{ cancel_form(r) }}</div>
         </div>
       </li>
       {% endfor %}
     </ul>
+    {% set _open = money | selectattr('claim.amount_minor', 'none') | list %}
+    {% if money_minor %}
     <p class="basket-total"><span>{{ t('bpage_money_total') }}</span> <strong class="bdi">{{ fmt_money(money_minor, 'ILS') }}</strong>
       {% set _e = estimate_label(money_minor // 100) %}{% if _e %}<span class="usd bdi">{{ _e }}</span>{% endif %}</p>
+    {% if _open %}<p class="hint">{{ t('basket_total_open') }}</p>{% endif %}
+    {% endif %}
     {% if pay_links %}
     <div class="pay-btn-row">
       {% for key, url in pay_links %}
@@ -106,7 +110,7 @@
         <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
       {% endfor %}
     </div>
-    <p class="hint">{{ t('guest_pay_hint') }} {{ t('guest_pay_provider_hint') }}</p>
+    <p class="hint">{{ t('guest_pay_hint') }} {{ t('guest_pay_provider_hint' if money_minor else 'guest_pay_provider_hint_short') }}</p>
     {% endif %}
     {% if us %}{% from "_abroad.html" import us_block with context %}{{ us_block(reg, us, open=not pay_links) }}{% endif %}
     {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not (pay_links or us)) }}{% endif %}
@@ -125,7 +129,7 @@
         {% endfor %}
       </fieldset>
       <label>{{ t('guest_report_note_label') }}
-        <textarea name="report_note" rows="2" maxlength="500" dir="auto" placeholder="{{ t('guest_report_note_ph_item') }}"></textarea></label>
+        <textarea name="report_note" rows="2" maxlength="500" dir="auto" placeholder="{{ t('bpage_note_ph_open' if money | selectattr('claim.amount_minor', 'none') | list else 'guest_report_note_ph_item') }}"></textarea></label>
       <button class="btn btn-primary" type="submit">{{ t('bpage_report_btn') }}</button>
     </form>
   </section>

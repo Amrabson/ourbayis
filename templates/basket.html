@@ -53,7 +53,7 @@
             {% elif ln.store %}
             <p class="hint">{{ tf('basket_buy', store=item['store']) if item['store'] else t('basket_buy_nostore') }}</p>
             {% else %}
-            <p class="hint">{{ t('basket_only_cash') }}</p>
+            <p class="hint">{{ t('basket_only_cash') }}{% if not item['price_nis'] %} {{ t('claim_cash_open') }}{% endif %}</p>
             {% endif %}
             <div class="basket-line-tools">
               {% if ln.left > 1 %}
@@ -66,7 +66,8 @@
         </li>
         {% endfor %}
       </ul>
-      <p class="basket-total"><span>{{ t('basket_total') }}</span> <strong class="bdi" data-basket-sum>₪{{ '{:,}'.format(total) }}</strong></p>
+      {% if total %}<p class="basket-total"><span>{{ t('basket_total') }}</span> <strong class="bdi" data-basket-sum>₪{{ '{:,}'.format(total) }}</strong></p>
+      {% if no_price %}<p class="hint">{{ t('basket_total_open') }}</p>{% endif %}{% endif %}
       <p class="back-to-list"><a href="{{ _back }}">+ {{ t('basket_add_more') }}</a></p>
     </div>
 

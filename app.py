@@ -455,9 +455,9 @@ def send_guest_link(db, claim_id, token, to, lang):
         body = _t("mail_guest_cash_body", lang).format(**kw)
     else:
         if c["kind"] in ("cash", "chip"):
-            amount = (ob_money.fmt_minor(c["amount_minor"], c["currency"] or "ILS", lang)
-                      if c["amount_minor"] is not None else _t("gift_cash", lang))
-            nxt = _t("mail_guest_next_cash", lang).format(amount=amount)
+            nxt = (_t("mail_guest_next_cash_open", lang) if c["amount_minor"] is None else
+                   _t("mail_guest_next_cash", lang).format(
+                       amount=ob_money.fmt_minor(c["amount_minor"], c["currency"] or "ILS", lang)))
         elif item is not None and item["url"]:
             address = ((reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"]) or "").strip()
             store = (item["store"] or "").strip()
@@ -4650,7 +4650,7 @@ def claim_item(slug, item_id):
             if chip_minor:
                 give_cash, amount_minor, currency = False, chip_minor, "ILS"
             else:
-                amount_minor = price_minor * qty if give_cash else None
+                amount_minor = (price_minor * qty or None) if give_cash else None  # no price: the guest decides
                 currency = "ILS" if give_cash else None
             try:
                 claim_id, token = _insert_claim(
@@ -4992,9 +4992,19 @@ def guest_report(token):
             return redirect(url_for("guest_manage", token=token))
         late = 1 if claim["status"] == "expired" else 0
         note = " ".join((request.form.get("report_note") or "").split())[:500]
-        db.execute("UPDATE claims SET status='reported', reported_at=?, late=?, report_note=? WHERE id=?",
+        amount_minor, currency = claim["amount_minor"], claim["currency"]
+        if claim["kind"] == "cash" and amount_minor is None:   # a gift with no price: they can say what they sent
+            typed = (request.form.get("currency") or "ILS").upper()
+            try:
+                amount_minor = ob_money.to_minor((request.form.get("amount") or "").strip() or "0", typed) or None
+            except ValueError:
+                flash(_t("guest_amount_bad", lang), "err")
+                return redirect(url_for("guest_manage", token=token))
+            currency = typed if typed in ob_money.CURRENCIES else "ILS"
+        db.execute("UPDATE claims SET status='reported', reported_at=?, late=?, report_note=?, amount_minor=?,"
+                   " currency=? WHERE id=?",
                    (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), late, note,
-                    claim["id"]))
+                    amount_minor, currency, claim["id"]))
         _log_claim_event(db, claim["id"], "reported", "guest", "late" if late else "")
         reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
         item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
@@ -5094,7 +5104,9 @@ def _basket_label(claim, item, lang):
     if (claim["qty"] or 1) > 1:
         name += " ×%d" % claim["qty"]
     if claim["kind"] == "cash":
-        return tf("basket_line_cash", lang, item=name, amount=ob_money.fmt_minor(claim["amount_minor"] or 0, "ILS", lang))
+        if claim["amount_minor"] is None:   # the couple set no price: any amount
+            return tf("basket_line_cash_open", lang, item=name)
+        return tf("basket_line_cash", lang, item=name, amount=ob_money.fmt_minor(claim["amount_minor"], "ILS", lang))
     if (item["store"] or "").strip():
         return tf("basket_line_store", lang, item=name, store=item["store"].strip())
     return name
@@ -5191,7 +5203,7 @@ def basket_page(slug):
                 cash = ln["give"] == "cash"
                 made.append(_insert_claim(
                     db, reg["id"], ln["item"]["id"], name, _guest_email(), message if n == 0 else "", ln["qty"],
-                    "cash" if cash else "item", price_minor * ln["qty"] if cash else None, "ILS" if cash else None,
+                    "cash" if cash else "item", (price_minor * ln["qty"] or None) if cash else None, "ILS" if cash else None,
                     price_minor, form_key if group_id is None else None, lang, group_id=group_id))
             if group_id:
                 group = db.execute("SELECT * FROM claim_groups WHERE id=?", (group_id,)).fetchone()
@@ -5237,7 +5249,8 @@ def _basket_render(reg, lines, gone, sent=False, no_name=False):
     resp = app.make_response(render_template(
         "basket.html", reg=reg, lines=lines, gone=gone, gone_names=[pick(i, "name", current_lang()) for i in gone], short=short, sent=sent, no_name=no_name and bool(lines),
         typed={k: request.form.get(k, "") for k in ("guest_name", "guest_email", "message")},
-        total=sum((ln["item"]["price_nis"] or 0) * ln["qty"] for ln in lines), noindex=True))
+        total=sum((ln["item"]["price_nis"] or 0) * ln["qty"] for ln in lines),
+        no_price=any(not ln["item"]["price_nis"] for ln in lines), noindex=True))
     resp.status_code = 409 if sent and (gone or short) else 400 if sent else 200
     return resp
 

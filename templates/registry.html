@@ -185,13 +185,13 @@
           <label class="radio"><input type="radio" name="give" value="buy" checked>
             <span><strong>{{ t('claim_buy_opt') }}</strong><small>{{ tf('claim_buy_opt_note', store=item['store'] or t('the_store')) }}</small></span></label>
           <label class="radio"><input type="radio" name="give" value="cash">
-            <span><strong>{{ t('claim_cash_opt') }}</strong><small>{{ t('claim_cash_opt_note') }}</small></span></label>
+            <span><strong>{{ t('claim_cash_opt') }}</strong><small>{{ t('claim_cash_opt_note') }}{% if not item['price_nis'] %} {{ t('claim_cash_open') }}{% endif %}</small></span></label>
         </fieldset>
         {% elif item['url'] %}
         <p class="route-note"><strong>{{ t('claim_buy_opt') }}</strong> — {{ tf('claim_buy_opt_note', store=item['store'] or t('the_store')) }}</p>
         {% else %}
         <input type="hidden" name="give" value="cash">
-        <p class="route-note"><strong>{{ t('claim_cash_opt') }}</strong> — {{ t('claim_cash_only_note') }}</p>
+        <p class="route-note"><strong>{{ t('claim_cash_opt') }}</strong> — {{ t('claim_cash_only_note') }}{% if not item['price_nis'] %} {{ t('claim_cash_open') }}{% endif %}</p>
         {% endif %}
 
         <label>{{ t('claim_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name"></label>
