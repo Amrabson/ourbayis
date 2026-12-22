@@ -576,6 +576,7 @@ Never render the details into a page: `us_block` only shows a button; POST `/r/<
 `dollars_home()` in `_abroad.html` holds the couple's Wise/Remitly links (`?for=couple`).
 The share kit's "abroad" message adds `share_msg_abroad_zelle` / `_usbank` when `reg_us` is set (never the details).
 When a guest reveals the details inside the cash window, app.js sets that window's currency select to USD.
+`us_details` counts `us_details_shown`; /admin/insights and `manage.py insights` show it (Guests) with how many registries have US details.
 
 ## Accessibility (2026-12-10, SPEC_ACCESSIBILITY.md)
 - Target IS 5568 / WCAG 2.0 AA, no overlay widget. Statement at `/accessibility` (keys `a11y_*`,

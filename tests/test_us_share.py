@@ -63,3 +63,26 @@ def test_revealing_us_details_switches_the_cash_form_to_dollars():
     js = (BASE / "static" / "app.js").read_text(encoding="utf-8")
     block = js[js.index("data-us-reveal"):js.index('"Add" on a catalog card')]
     assert 'closest(".cash-steps")' in block and 'cur.value = "USD"' in block
+
+
+def test_insights_count_guests_opening_us_details(app_module, client):
+    from conftest import get_csrf
+    from test_p1 import admin_login
+    slug = _setup(client, paypal=False, **US)
+    guest = app_module.app.test_client()
+    for _ in range(2):
+        tok = get_csrf(guest.get(f"/r/{slug}").get_data(as_text=True))
+        assert guest.post(f"/r/{slug}/us", data=dict(csrf_token=tok)).status_code == 200
+    g = _data(app_module)["guests"]
+    assert g["us_shown"][0] == 2 and g["us_registries"] == 1
+    admin = app_module.app.test_client()
+    admin_login(admin)
+    html = admin.get("/admin/insights").get_data(as_text=True)
+    assert "times guests opened Zelle / US details" in html
+    import manage
+    assert "US details opened by guests: 2 (1 registries have them)" in manage.insights_lines(_data(app_module))
+
+
+def _data(app_module):
+    with app_module.app.test_request_context("/"):
+        return app_module.insights_data(app_module.get_db(), days=7)

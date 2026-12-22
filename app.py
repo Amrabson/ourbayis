@@ -8723,6 +8723,9 @@ def insights_data(db, days=30, today=None):
     d["guests"] = dict(
         reservations=cl["item"]["n"], cash=cl["cash"], chip=cl["chip"], brachos=made("brachos"),
         active_registries=active_regs,
+        # "Sending from the US?": how often guests pressed "Show the details", and how many couples added them
+        us_shown=pair("us_details_shown"),
+        us_registries=db.execute("SELECT COUNT(*) FROM registries WHERE COALESCE(us_holder,'')!=''").fetchone()[0],
         avg_per_registry=round(cl["item"]["n"] / active_regs, 1) if active_regs else 0)
 
     # 4. store clicks
