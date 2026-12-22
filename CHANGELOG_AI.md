@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22, privacy and terms: every way to send money (owner's request)
+- The privacy page ("What we never see"), the terms ("What OurBayis is", "Cash gifts") and the FAQ said cash gifts go only
+  through the couple's payment link. They now also name Zelle and a transfer to the couple's own bank account, in both
+  languages. `TERMS_UPDATED` is 2026-12-22; the terms stay marked as a draft until the owner has reviewed them.
+- Tests: `tests/test_legal_ways.py` (2).
+
 ## 2026-12-22, scheduled run 5 (auto-improve)
 - Checked: master had nothing new. Read the diff of runs 1-4 as a reviewer. Opened 28 public and couple's pages in
   Chromium at 375 and 1280px in both languages: no sideways scrolling, doubled ids, script errors or unlabelled boxes.
