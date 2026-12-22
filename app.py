@@ -1400,7 +1400,7 @@ def inject_globals():
         classify_pay_url=ob_security.classify_pay_url,
         il_banks=ob_security.IL_BANKS,
         form_key=secrets.token_urlsafe(16),
-        gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)),
+        gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)), reg_cash_ok=reg_cash_ok,
         item_url=item_url,
         gift_category_url=gift_category_url,
         deliver_from_line=deliver_from_line,
@@ -5555,7 +5555,7 @@ def dashboard():
                              (reg["id"],)).fetchone()[0]
         n_usable = db.execute(
             "SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0"
-            " AND (url != '' OR ?)", (reg["id"], 1 if reg_pay_links(reg) else 0)).fetchone()[0]
+            " AND (url != '' OR ?)", (reg["id"], 1 if reg_cash_ok(reg) else 0)).fetchone()[0]
         live = [gft for gft in gifts if gft["status"] in ("reserved", "reported", "received")]
         committed = item_claim_counts(reg["id"])
         # an item chipped in on counts as reserved only once it is fully funded (committed counts it then)
@@ -6099,7 +6099,7 @@ def items_manage():
     breakdown = item_claim_breakdown(reg["id"])
     claimed = {k: v["committed"] for k, v in breakdown.items()}
     n_committed = sum(1 for m in mine if claimed.get(m["id"]))
-    n_needs_link = sum(1 for m in mine if not m["url"] and not reg_pay_links(reg))
+    n_needs_link = 0 if reg_cash_ok(reg) else sum(1 for m in mine if not m["url"])
     price_news = _catalog_price_news(db, mine)
     stock_news = _catalog_stock_news(db, mine, have_catalog_ids)
     return render_template("items.html", reg=reg, catalog=catalog, mine=mine, archived=archived,
@@ -6600,13 +6600,14 @@ def list_check(db, reg):
                        " ORDER BY priority DESC, price_nis, id", (reg["id"],)).fetchall()
     committed = {k: v["committed"] for k, v in item_claim_breakdown(reg["id"]).items()}
     have = {r["catalog_id"] for r in items if r["catalog_id"]}
-    pay = bool(reg_pay_links(reg))
+    pay = reg_cash_ok(reg)
+    share = bool(reg_pay_links(reg))   # chip-in and funds go through a payment link only
     bands = {k: {"open": 0, "total": 0, "names": []} for k in CATALOG_PRICE_BANDS}
     rooms = {k: {"open": 0, "total": 0} for k in CHECK_ROOMS}
     no_price, cant_give, chip_suggest = [], [], None
     for r in items:
         left = max(r["qty_wanted"] - committed.get(r["id"], 0), 0)
-        if (chip_suggest is None and pay and left and r["qty_wanted"] == 1 and not r["chip_in"]
+        if (chip_suggest is None and share and left and r["qty_wanted"] == 1 and not r["chip_in"]
                 and (r["price_nis"] or 0) >= CHIP_SUGGEST_FROM):
             chip_suggest = r  # a big open gift guests could share
         room = rooms[room_of(r["category"])]
@@ -6634,7 +6635,7 @@ def list_check(db, reg):
     return dict(
         items=len(items), open=sum(b["open"] for b in bands.values()),
         bands=bands, rooms=rooms, no_price=no_price, cant_give=cant_give, pay=pay, chip_suggest=chip_suggest,
-        fund_suggest=pay and not any(r["chip_in"] for r in items),
+        fund_suggest=share and not any(r["chip_in"] for r in items),
         budgets_ok=sum(1 for k in budget_keys if bands[k]["status"] == "good"), budgets_n=len(budget_keys),
         rooms_ok=sum(1 for rm in rooms.values() if rm["status"] == "listed"), rooms_n=len(rooms),
     )

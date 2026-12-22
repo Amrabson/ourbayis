@@ -16,7 +16,7 @@
       {{ ' · ' }}<em class="claimed-note">{{ _parts | join(', ') }}</em>{% endif %}
     {% if st.chip %}{{ ' · ' }}<em class="claimed-note">{{ tf('chip_items_line', given=fmt_money(st.chip.funded_minor, 'ILS'), goal=fmt_money(st.chip.goal_minor, 'ILS')) }}</em>{% endif %}
     {% if m['availability'] == 'unavailable' %} · <em class="warn-note">{{ t('availability_unavailable_tag') }}</em>{% endif %}
-    {% if not m['url'] and not reg['paypal_url'] and not reg['stripe_url'] and not reg['bit_url'] %}
+    {% if not m['url'] and not reg_cash_ok(reg) %}
       · <em class="warn-note">{{ t('needs_link_note') }}</em>
     {% endif %}
     {% if m['price_status'] == 'verified' and m['price_checked_at'] %} · <span class="hint">{{ tf('price_checked', date=fmt_date(m['price_checked_at'])) }}</span>
