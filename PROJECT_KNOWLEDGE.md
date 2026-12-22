@@ -571,7 +571,9 @@ handles money. A bank-only registry's guest page (`/g/<token>`) shows no pay but
 
 ## Sending from the US (2026-12-21)
 `us_holder/us_zelle/us_routing/us_account/us_kind` on `registries` (migration 57), validated by `ob_security.validate_us`, read
-by `reg_us(reg)`. `reg_cash_ok(reg)` = pay link, Israeli account or US details: use it wherever "can guests send money" matters.
+by `reg_us(reg)`. `reg_cash_ok(reg)` = pay link, Israeli account or US details: use it wherever "can guests send money" matters
+(also a Jinja global; since 2026-12-22 the gifts page, the dashboard's gift count and /registry/check use it). Only chip-in and
+funds look at `reg_pay_links` alone. Copy that every couple's guests read says "straight to the couple", not "payment link".
 Never render the details into a page: `us_block` only shows a button; POST `/r/<slug>/us` (`us_details`) returns them.
 `dollars_home()` in `_abroad.html` holds the couple's Wise/Remitly links (`?for=couple`).
 The share kit's "abroad" message adds `share_msg_abroad_zelle` / `_usbank` when `reg_us` is set (never the details).

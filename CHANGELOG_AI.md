@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-22, scheduled run 3 (auto-improve)
+- Checked: master had nothing new. Read run 2's diff (share message, dollars after "Show the details", insights figures)
+  and master's Zelle / US account change again as a reviewer, following every place that asks "can guests send this
+  couple money". Looked at the guest's gift pages, the registry, the dashboard and the couple's other pages in Chromium
+  at 375px in both languages.
+- Fixed (missed when bank accounts and Zelle were added): with only an Israeli account, a US account or Zelle, the
+  couple's gifts page still marked every gift without a store link "needs a link or payment method", the dashboard
+  didn't count those gifts, and the registry check said guests can't give them. Guests really can. Those pages now use
+  `reg_cash_ok`. Chip-in and funds still need a payment link, as SPEC_TRANSFERS.md says (see TODO_AI.md, Proposals).
+- Fixed: guests of such a couple were told to send "through the couple's own payment link" on the gift window, their
+  private page and in the emails, where there is no such link. The texts now say "straight to the couple" and that the
+  private page shows how. The password prompt no longer says it's for a payment link when the change is something else.
+- Fixed: on a phone the dashboard's gift rows kept the wide-screen columns: at 320px "Confirm receipt" and "Cancel
+  reservation" ran 38px off the screen. The buttons now go under the gift, as they were meant to.
+- Fixed: Hebrew examples inside boxes that follow the typed language (`dir="auto"`) were laid out left to right, so
+  "לדוגמה: נשלח היום ב-PayPal" had PayPal at its start. Seven boxes on the guest, thank-you, bracha and gift-edit pages.
+- Tests: new `tests/test_cash_ways.py` (12). Full suite before: 1259 passed, 3 skipped; after: 1271 passed,
+  3 skipped.
+
 ## 2026-12-22, scheduled run 2 (auto-improve)
 - Checked: merged master (Zelle and US bank accounts, migration 57) into `auto-improve`; one conflict, in this file,
   both entries kept. Read run 1's diff again (first_gifts, the pick-saved note after sign-up, the Hebrew notes, the

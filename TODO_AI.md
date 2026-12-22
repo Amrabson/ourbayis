@@ -23,6 +23,13 @@
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.
       Gifts couples already added keep their copied text.
 
+## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-22): let couples with only a bank account or Zelle use chip-in and funds. Today both need a
+      payment link (SPEC_TRANSFERS.md). The guest's private page already shows bank and Zelle details for a chip-in, so it's
+      a small change (`_chip_amount_minor`, `items_fund`, `_chip_edit_state`, `_chip_in_for_save`, the card and window).
+- [ ] Owner decision (2026-12-22), legal text: `privacy_never_b` and `terms_what_b` say cash gifts go through the couple's
+      payment link only. They should also name a transfer to the couple's own bank account or Zelle.
+
 ## Concierge order packet (2026-12-16)
 - [ ] Owner: on the first real KSP order, check the packet's boxes match KSP's checkout (name split, street/number,
       apartment/floor, city list spelling) and add any city a guest typed that `ob_packet._CITIES` didn't know.
