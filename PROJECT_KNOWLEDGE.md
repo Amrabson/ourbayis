@@ -586,6 +586,18 @@ zeros). Test it with `is none`: pages then say `claim_cash_open` ("the amount is
 `mail_guest_next_cash_open`. `guest_report` takes an optional `amount` + `currency` for such a claim only; a listed price can't
 be changed by the guest. Totals on the several-gifts pages leave these gifts out and say so (`basket_total_open`).
 
+After the report the page says `guest_sent_line` with the typed amount (`_own_amount` in guest_manage.html:
+`price_snapshot_minor == 0`), never "Amount to send", and the couple's email has it (`mail_reported_amount`).
+
+## Taking back "I've bought/sent it" (2026-12-22)
+`POST /g/<token>/not-yet` and `/b/<token>/not-yet` (one `claim`). `can_take_back(db, claim)`: status 'reported' and the last
+'reported' event is the guest's own (a concierge order is reported by 'owner'). `_take_back` sets it to 'reserved', clears the
+report and `thanked`, and holds it at least `TAKE_BACK_DAYS` (3) more days; a general cash gift (no item) is cancelled.
+`_tell_taken_back` emails the couple (`mail_not_yet_*` / `mail_not_sent_*`). Rate limit `guest_not_yet`, 10 an hour. The pay
+buttons on `/g/` are hidden after the report of a listed gift that can be taken back; a general cash gift keeps them,
+because it's recorded as reported from the start.
+`data-confirm` in app.js: on a button it asks on the click, on a `<form>` once, on submit.
+
 ## Small phones (2026-12-22)
 The header must fit at 320px: its small sizes are at the end of style.css (`.site-header ...`), after the v5 ones. A grid
 column minimum over 280px is written `minmax(min(340px, 100%), 1fr)`. `tests/test_small_phone.py` checks both.

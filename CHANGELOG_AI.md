@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-22, scheduled run 5 (auto-improve)
+- Checked: master had nothing new. Read the diff of runs 1-4 as a reviewer. Opened 28 public and couple's pages in
+  Chromium at 375 and 1280px in both languages: no sideways scrolling, doubled ids, script errors or unlabelled boxes.
+- Fixed (run 4): a guest who reported "$50" for a gift with no price was then told "Amount to send: $50" and that this
+  was the couple's listed price. The page now says "You told the couple you sent: $50". The couple's email left the
+  amount out (only the dashboard had it); it's in the email now.
+- Fixed (run 2): opening the Zelle / US details switched the currency to dollars in the cash window but not on the
+  guest's private page, where the same question is asked for a gift with no price.
+- Fixed (old): every form that asks "are you sure?" asked twice, and asked on any click inside it. In "Delete account"
+  a click in the password box already asked whether to delete. Same for close the registry, cancel a gift on the
+  several-gifts page, remove or leave as a helper, and remove a bracha or an outside gift. Now it asks once, on submit.
+- Fixed (old): a product request with a mistyped email said only "Thanks, we'll look for it" and dropped the address.
+  It still saves the request, and says that no answer can come.
+- Improved: a guest who pressed "I've bought/sent it" too early was stuck: they couldn't go back or cancel, and the
+  couple waited for a gift nobody had ordered. Their private page (and each gift on the several-gifts page) now has "I
+  haven't bought or sent it yet": the gift is reserved for them again, for at least three more days, and the couple gets
+  an email. A general cash gift has "I didn't send it", which cancels it. Not offered once the couple confirmed the gift,
+  or for a gift we ordered for them.
+- Improved: once a guest said they sent the money for a listed gift, the page no longer shows the payment buttons, so
+  they don't pay twice. "I haven't bought or sent it yet" brings them back.
+- Tests: new `tests/test_not_yet.py` (9) and `tests/test_confirm_once.py` (3). Full suite before: 1282 passed, 3 skipped;
+  after: 1294 passed, 3 skipped.
+
 ## 2026-12-22, scheduled run 4 (auto-improve)
 - Checked: master had nothing new. Read the diff of runs 1-3 as a reviewer and found nothing to correct in it. Then went
   through the guest's gift pages, the several-gifts pages and the couple's pages in Chromium at 320, 375, 768 and

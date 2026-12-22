@@ -18,7 +18,7 @@
       section to the PR description and a dated entry to CHANGELOG_AI.md. The first PR (runs up to 2026-12-21) is
       merged; the 2026-12-22 runs are in a new one. After merging and deploying, press Reload: migration 58 (from run 4)
       runs on start and clears "₪0" from money gifts that had no price. Then re-run
-      `tools/export_static.py` so docs/ picks up the smaller stylesheet and the Hebrew notes.
+      `tools/export_static.py` so docs/ picks up the smaller stylesheet and the Hebrew notes. (Run 5 adds no migration.)
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.
