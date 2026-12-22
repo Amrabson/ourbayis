@@ -562,7 +562,6 @@ html, body { overflow-x: clip; }
   .pop-grid { grid-template-columns: 1fr 1fr; }
   .form-2col { grid-template-columns: 1fr; }
   .footer-inner { grid-template-columns: 1fr; gap: 22px; }
-
 }
 @media (max-width: 520px) {
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -863,7 +862,6 @@ dialog:focus-visible { outline: none; }
 .rates-note { font-size: .85rem; max-width: 70ch; margin: 6px 0 16px; }
 .badge-warn { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
 .item-model { font-size: .82rem; color: var(--ink-soft); margin: 4px 0 6px; }
-
 
 /* =====================================================================
    review pass 2026-09-15 — split hero with live sample preview, shared gift
@@ -1276,50 +1274,17 @@ html[dir="rtl"] .route-end h3 { font-style: normal; }
 }
 
 /* ---------- 3. rooms ---------- */
-.rooms-sec { background: var(--stone); padding: clamp(56px, 8vw, 110px) 0; border-block: 1px solid var(--line); }
-.rooms-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 40px; margin-bottom: clamp(28px, 4vw, 52px); }
+
 .rooms { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: start; }
-.rooms-nav { display: flex; flex-direction: column; position: sticky; top: 96px; }
-.room-link {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; position: relative;
-  padding: 12px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.088); text-decoration: none;
-  font-family: var(--ed); font-size: clamp(1.35rem, 2.2vw, 1.95rem); line-height: 1.1; color: var(--ink-soft);
-  transition: color .2s ease, padding .25s ease;
-}
-.room-link-n { font: 700 .72rem/1 var(--font-body); letter-spacing: .1em; color: var(--gold); }
-.room-link:hover, .room-link[aria-selected="true"] { color: var(--navy); padding-inline-start: 18px; }
-.room-link::before {
-  content: ""; position: absolute; inset-inline-start: 0; top: 50%; width: 0; height: 2px; background: var(--gold); transition: width .25s ease;
-}
-.room-link:hover::before, .room-link[aria-selected="true"]::before { width: 10px; }
-.room-panel + .room-panel { margin-top: 48px; }
-.room-panel-title { font-size: 1.6rem; color: var(--navy); margin: 0 0 16px; }
-.rooms.is-tabbed .room-panel[hidden] { display: none; }
-.rooms.is-tabbed .room-panel + .room-panel { margin-top: 0; }
-.rooms.is-tabbed .room-panel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.home .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.home .room-grid .gift-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: stretch; }
-.home .room-grid .gift-ph, .home .room-grid .gift-img { aspect-ratio: auto; height: 100%; min-height: 112px; border-radius: 0; }
-.home .room-grid .gift-body { padding: 12px 14px; }
-.home .room-grid .gift-body h3 { font-size: 1.02rem; }
-.home .room-grid .gift-ph.ill-box svg { width: 58%; height: 58%; }
+
 @media (max-width: 640px) {
   .ribbon { grid-template-columns: 1fr; }
   .ribbon-label { border-inline-end: 0; border-bottom: 1px solid rgba(0, 0, 0, 0.14); padding: 12px 20px; }
 }
-.room-all { margin-top: 22px; }
-@media (prefers-reduced-motion: no-preference) {
-  .rooms.is-tabbed .room-panel:not([hidden]) { animation: plan-fade .35s ease both; }
-}
+
 @media (max-width: 860px) {
   .rooms { grid-template-columns: 1fr; }
-  .rooms-nav { position: static; flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 6px; scrollbar-width: none; }
-  .room-link { flex: none; border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 999px; padding: 8px 14px; font-size: 1.05rem; background: rgba(255, 255, 255, .6); }
-  .room-link:hover, .room-link[aria-selected="true"] { padding-inline-start: 14px; background: var(--navy); color: var(--paper); }
-  .room-link:hover .room-link-n, .room-link[aria-selected="true"] .room-link-n { color: var(--gold-bright); }
-  .room-link::before { display: none; }
 }
-@media (max-width: 560px) { .home .room-grid { grid-template-columns: 1fr; } }
 
 /* ---------- 4. ribbon ---------- */
 .ribbon { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; background: var(--navy); color: var(--paper); overflow: hidden; }
@@ -1366,7 +1331,6 @@ html[dir="rtl"] .give-never { font-style: normal; }
 .give-never::before, .give-never::after { content: ""; flex: 1; height: 1px; background: var(--gold-bright); }
 @media (max-width: 760px) { .give-split { grid-template-columns: 1fr; } .give-never::before, .give-never::after { flex-basis: 24px; } }
 
-
 /* ---------- 7. FAQ ---------- */
 .faq-sec { padding: clamp(64px, 9vw, 110px) 0 clamp(40px, 5vw, 64px); }
 .faq-cols { list-style: none; margin: clamp(24px, 4vw, 44px) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 5vw, 64px); }
@@ -1395,7 +1359,7 @@ html[dir="rtl"] .give-never { font-style: normal; }
 /* Hebrew is never letter-spaced: wide tracking pulls the letters apart */
 html[dir="rtl"] .home .kicker, html[dir="rtl"] .plan-facts, html[dir="rtl"] .plan-tag-meta,
 html[dir="rtl"] .route-guest span, html[dir="rtl"] .ribbon-label, html[dir="rtl"] .faq-n,
-html[dir="rtl"] .plan-titleblock, html[dir="rtl"] .room-link-n { letter-spacing: .02em; }
+html[dir="rtl"] .plan-titleblock { letter-spacing: .02em; }
 html[dir="rtl"] .plan-labels text { letter-spacing: 0; font-size: 12px; }
 html[dir="rtl"] .home .kicker, html[dir="rtl"] .plan-tag-meta, html[dir="rtl"] .ribbon-label { font-size: .82rem; }
 html[dir="rtl"] .mega-em::after { bottom: .1em; }
@@ -2180,10 +2144,6 @@ html[dir="rtl"] .keepsake-head h1 { font-style: normal; }
 .join-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 22px 0 10px; }
 .join-note { font-weight: 600; color: var(--navy); margin-top: 18px; }
 
-/* homepage "Room by room": keep each drawing inside its own column (the v4 catalog rule
-   `.gift-card .gift-ph.ill-box { aspect-ratio: 16/9 }` otherwise widens it under the text) */
-.home .room-grid .gift-ph.ill-box { aspect-ratio: auto; height: 100%; width: 100%; }
-
 /* ---------- list check: how the list looks to guests (budgets, rooms, giveable) ---------- */
 .check-head { border-bottom: 1px solid var(--line); }
 .check-head .kicker a { color: inherit; text-decoration: none; }
@@ -2591,11 +2551,6 @@ main:focus { outline: none; }
 /* /admin/insights: wide tables scroll inside their panel; "(before: N)" stays on one line */
 .ins-scroll { overflow-x: auto; }
 .ins-prev { white-space: nowrap; }
-/* homepage rooms: "All N gifts" and the setup-cost link share one row */
-.room-links { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 22px; }
-.room-links .room-all { margin-top: 0; }
-.rooms:not(.is-tabbed) .room-panel:not(:last-child) .room-setup { display: none; }
-@media (max-width: 560px) { .room-links { flex-direction: column; gap: 12px; } }
 /* options block: bigger, square thumbnails so the alternatives can be told apart (2026-11-15) */
 .opt-row { grid-template-columns: 76px minmax(0, 1fr) auto; }
 .opt-row .gift-ph-sm { width: 76px; height: 76px; aspect-ratio: 1; }
@@ -2672,21 +2627,15 @@ main:focus { outline: none; }
   .quiz-page .quiz-q { padding-inline: 12px; }
 }
 
-/* Room by room: two cards per row only when the room panel is wide enough; otherwise one per row, so the
-   text beside the 112px picture isn't squeezed into a narrow strip (owner screenshot 2026-11-19, ~860px) */
-.home .room-panel { container-type: inline-size; }
-@container (max-width: 600px) {
-  .home .room-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* 2026-11-21 in-between widths QA (768-1200px; earlier passes only looked at 390 and 1280).
    Each rule fixes text squeezed into a narrow column at a laptop-sized window. */
 /* /dashboard gifts ledger: the three action buttons took ~420px of a ~490px column and left the guest's
    name, gift and message about 50px; the actions now wrap and the text keeps a readable minimum. */
 .dash-gifts .gift-row { grid-template-columns: minmax(14rem, 1fr) auto; }
 .dash-gifts .mine-actions { flex-wrap: wrap; }
+@media (max-width: 640px) { .dash-gifts .gift-row { grid-template-columns: minmax(0, 1fr); } }   /* on a phone the buttons go under the gift; beside it they ran off the screen */
 /* /registry/items "add more" list: three cards at ~984px left ~140px for the name beside thumb + Add. */
-.items-page .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); }
+.items-page .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); }
 /* Catalog filter bar: the "Show" select clipped "Products and ideas"; wider minimums wrap the last control. */
 .catalog-controls .ctl { flex-basis: 190px; }
 .catalog-controls .ctl-search { flex-basis: 200px; }
@@ -2699,7 +2648,7 @@ main:focus { outline: none; }
    column, hiding the first letters of each title; pin it to the column. */
 .cmp-index-pic { display: block; min-width: 0; }
 .cmp-index-pic .gift-ph { width: 96px; height: 96px; aspect-ratio: auto; }
-.cmp-index { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }  /* was 260px: three ~290px cards at laptop width wrapped the link text */
+.cmp-index { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }  /* was 260px: three ~290px cards at laptop width wrapped the link text */
 
 /* 2026-11-24: /compare in sections by category with chip jump links; "Compare before you choose" box on guides */
 .cmp-jump ul { list-style: none; padding: 0; }
@@ -2875,8 +2824,6 @@ input, select, textarea { border-radius: 10px; }
 .hx-wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
 .hx-h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); margin: 0 0 18px; }
 .hx-h2-sm { font-size: 1.15rem; font-weight: 700; letter-spacing: 0; color: var(--ink-soft); margin: 0 0 18px; text-align: center; }
-.hx-sub { color: var(--ink-soft); max-width: 44ch; margin: 0; }
-.hx-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 28px 0 0; }
 
 /* 1. hero */
 .hx-hero { padding: clamp(36px, 6vw, 80px) 0 clamp(32px, 5vw, 64px); }
@@ -2915,8 +2862,7 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-door { background: #fff; border-radius: 24px; padding: clamp(24px, 3.5vw, 40px); display: flex; flex-direction: column; }
 .hx-door h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); margin: 0 0 12px; }
 .hx-door > p { color: var(--ink-soft); margin: 0 0 18px; }
-.hx-perks { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
-.hx-perks li { background: var(--accent-soft); color: var(--accent-deep); border-radius: 999px; padding: 5px 12px; font-size: .86rem; font-weight: 600; }
+
 .hx-form { display: grid; gap: 12px; }
 .hx-field { display: grid; gap: 5px; font-weight: 600; font-size: .9rem; }
 .hx-field input {
@@ -2936,18 +2882,6 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px;
 }
 .hx-store-list li { font-weight: 800; font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.02em; color: #757571; white-space: nowrap; }  /* was #7d7d79 (4.13:1 on white) */
-
-/* 4. steps */
-.hx-steps { padding: clamp(48px, 7vw, 96px) 0; }
-.hx-step-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 28px); }
-.hx-step { background: var(--paper-deep); border-radius: 20px; padding: clamp(22px, 3vw, 32px); }
-.hx-step-n {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff;
-  font-weight: 800; margin-bottom: 18px;
-}
-.hx-step h3 { font-size: 1.25rem; margin: 0 0 8px; }
-.hx-step p { margin: 0 0 10px; color: var(--ink-soft); }
-.hx-step .hx-step-guest { margin: 0; color: var(--ink); font-size: .94rem; }
 
 /* 5. feature rows */
 .hx-feature { padding: clamp(28px, 4vw, 48px) 0; }
@@ -2973,33 +2907,6 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-ui-btn { display: block; text-align: center; background: var(--ink); color: #fff; border-radius: 999px; padding: 10px; font-weight: 700; margin-top: 4px; }
 .hx-ui-bar { height: 10px; border-radius: 999px; background: var(--navy-soft); overflow: hidden; }
 .hx-ui-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
-.hx-shot-bands { gap: 12px; align-content: center; place-items: stretch; }
-.hx-band {
-  display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 16px;
-  padding: 18px 22px; font-weight: 800; font-size: 1.15rem; text-decoration: none; color: var(--ink);
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.hx-band:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-
-/* 6. tools */
-.hx-tools { padding: clamp(48px, 7vw, 96px) 0; }
-.hx-tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
-.hx-tool { border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 6px; }
-.hx-tool h3 { font-size: 1.1rem; margin: 0; }
-.hx-tool p { color: var(--ink-soft); margin: 0 0 10px; font-size: .95rem; }
-.hx-tool .link-arrow { margin-top: auto; }
-
-/* 7. rooms: the existing rooms component, quieter */
-.hx-rooms { background: var(--paper-deep); padding: clamp(48px, 7vw, 96px) 0; }
-.hx-head-row { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
-.hx-rooms .room-link-name { font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; color: var(--ink); }
-.hx-rooms .room-link::before { display: none; }
-
-/* 8. dark band */
-.hx-band-dark { background: var(--ink); color: rgba(255, 255, 255, .82); padding: clamp(44px, 6vw, 80px) 0; }
-.hx-band-dark h2 { color: #fff; }
-.hx-dark-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: center; }
-.hx-band-dark p { max-width: 62ch; margin: 0; }
 
 /* 9. FAQ */
 .hx-faq { padding: clamp(48px, 7vw, 96px) 0; }
@@ -3019,9 +2926,9 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-close p { color: var(--ink-soft); max-width: 56ch; margin: 0 auto 28px; font-size: 1.06rem; }
 
 @media (max-width: 900px) {
-  .hx-hero-grid, .hx-feature-grid, .hx-faq-grid, .hx-dark-grid { grid-template-columns: minmax(0, 1fr); }
+  .hx-hero-grid, .hx-feature-grid, .hx-faq-grid { grid-template-columns: minmax(0, 1fr); }
   .hx-feature-flip .hx-shot { order: 0; }
-  .hx-step-list { grid-template-columns: minmax(0, 1fr); }
+
   .hx-shot { min-height: 260px; }
 }
 @media (max-width: 700px) {
@@ -3030,14 +2937,14 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
   .hx-table .hx-tile { grid-row: auto; grid-column: auto; aspect-ratio: 1; }
   .main-nav a.nav-login, .main-nav a.nav-cta { margin: 6px 0 0; text-align: center; }
 }
-@media (prefers-reduced-motion: reduce) { .hx-tile img, .hx-band { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hx-tile img { transition: none; } }
 
 /* ---------- v5: no letter-spaced capitals anywhere ---------- */
 *, *::before, *::after { text-transform: none !important; }
 .ad-tag, .badge, .bracha-kicker, .check-tag, .dash-gifts .gift-row .badge-plain, .dash-page .queue-card h3, .dash-vis,
 .faq-n, .gift-body > .gift-sub .item-brand, .gift-body > .item-brand, .gift-card > .stamp, .invite-card .reg-eyebrow,
 .list-count, .lot-no, .plan-counts text, .plan-labels text, .plan-tag-meta, .plan-titleblock, .rail-n, .reg-countdown,
-.reg-eyebrow, .reg-plan .plan-labels text, .reg-plan-kicker, .room-link-n, .sample-flag, .thanks-count,
+.reg-eyebrow, .reg-plan .plan-labels text, .reg-plan-kicker, .sample-flag, .thanks-count,
 .thanks-quote figcaption, .vis-stamp,
 html[dir="rtl"] .invite-card .reg-eyebrow, html[dir="rtl"] .lot-no, html[dir="rtl"] .vis-stamp {
   letter-spacing: 0;
@@ -3090,7 +2997,6 @@ input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus
 .sheet input:not([type=checkbox]):not([type=radio]):focus, .sheet select:focus, .sheet textarea:focus { border-color: var(--ink); }
 /* the soft focus halo alone is too faint for keyboard users: always draw a ring on :focus-visible */
 input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--ink) !important; outline-offset: 2px; }
-.hx-band-dark :focus-visible { outline-color: #fff; box-shadow: none; }
 
 /* ---------- v5: the route (how it works) as numbered circles, no dashed track ---------- */
 .route::before, .route-stop::before, .route-end::before { display: none; }
@@ -3108,7 +3014,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus
 }
 
 /* ---------- v5: dark sections keep white headings; the arrivals board in the site's own type ---------- */
-.reg-hero h1, .hx-band-dark h2 { color: #fff; }
+.reg-hero h1 { color: #fff; }
 
 /* =====================================================================================
    v5.1 (2026-11-30): the store rows, after The Knot's registry store — a black category bar,
@@ -3140,12 +3046,6 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 @media (max-width: 1099px) { .hdr-find { display: none; } }
 @media (max-width: 860px) { .main-nav .nav-catalog { display: block; } }
 
-/* a strip of promises */
-.hx-strip { background: var(--sky); }
-.hx-strip .hx-wrap { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 28px; padding-block: 12px; }
-.hx-strip span { font-weight: 700; font-size: .95rem; }
-.hx-strip span + span::before { content: "·"; margin-inline-end: 28px; color: var(--ink-soft); }
-
 /* section heads with "See all" and arrows */
 .hx-row-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .hx-row-head .hx-h2 { margin: 0; }
@@ -3171,13 +3071,7 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 }
 .hx-pcard-img img { width: 100%; height: 100%; object-fit: contain; padding: 14%; mix-blend-mode: multiply; transition: transform .3s ease; }
 .hx-pcard:hover .hx-pcard-img img { transform: scale(1.04); }
-.hx-plus {
-  position: absolute; top: calc(100% - 100% + 0px); inset-inline-end: 10px; margin-top: 10px;
-  width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; text-decoration: none;
-  display: grid; place-items: center; font-size: 1.5rem; font-weight: 400; line-height: 1;
-  box-shadow: 0 4px 12px rgba(196, 49, 75, .35);
-}
-.hx-plus:hover { background: var(--accent-deep); }
+
 .hx-pcard-brand { margin: 0 0 2px; color: var(--ink-soft); font-size: .84rem; }
 .hx-pcard-name {
   color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.35; font-size: .95rem;
@@ -3216,49 +3110,17 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .hx-brand-name { font-weight: 800; font-size: 1.1rem; letter-spacing: -.02em; }
 .hx-brand img { width: 100%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; background: var(--paper-deep); border-radius: 12px; padding: 12%; }
 
-/* the rooms as a mosaic */
-.hx-mosaic-sec { padding: clamp(48px, 6vw, 88px) 0; }
-.hx-mosaic {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(200px, 1fr));
-  gap: 14px;
-}
-.hx-mosaic-text {
-  grid-column: 2 / span 2; grid-row: 1; background: var(--sky); border-radius: 20px; padding: clamp(22px, 3vw, 36px);
-  display: flex; flex-direction: column; justify-content: center;
-}
-.hx-mosaic-text p { margin: 0; color: var(--ink); max-width: 44ch; }
-.hx-mtile {
-  position: relative; display: block; border-radius: 20px; overflow: hidden; background: var(--paper-deep); min-height: 200px;
-}
-.hx-mtile:nth-of-type(2) { background: var(--blush); }
-.hx-mtile:nth-of-type(3) { background: var(--sage); }
-.hx-mtile:nth-of-type(4) { background: var(--peach); }
-.hx-mtile-1 { grid-column: 1; grid-row: 1 / span 2; }
-.hx-mtile-4 { grid-column: 4; grid-row: 1 / span 2; }
-.hx-mtile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 14% 14% 26%; mix-blend-mode: multiply; transition: transform .4s; }
-.hx-mtile:hover img { transform: scale(1.05); }
-.hx-mtile-btn {
-  position: absolute; inset-inline-start: 14px; bottom: 14px; background: #fff; color: var(--ink); font-weight: 700;
-  border-radius: 10px; padding: 9px 14px; font-size: .95rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
-}
-.hx-mtile:hover .hx-mtile-btn { background: var(--ink); color: #fff; }
-
 @media (max-width: 1000px) {
   .hx-track { grid-auto-columns: minmax(190px, 42%); }
   .hx-circle-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hx-brands-grid { grid-template-columns: minmax(0, 1fr); }
-  .hx-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
-  .hx-mosaic-text { grid-column: 1 / -1; grid-row: auto; }
-  .hx-mtile-1, .hx-mtile-4 { grid-column: auto; grid-row: auto; }
-  .hx-mtile { aspect-ratio: 1; min-height: 0; }
 }
 @media (max-width: 600px) {
   .hx-track { grid-auto-columns: 62%; }
   .hx-brand-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hx-row-tools .hx-arrow { display: none; }
-  .hx-strip span + span::before { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .hx-pcard-img img, .hx-mtile img, .hx-brand { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hx-pcard-img img, .hx-brand { transition: none; } }
 @media (min-width: 861px) { .main-nav .nav-guides { display: none; } }
 
 /* ---------- v5.1: product cards in the store style (picture on soft grey, quiet facts, bold price) ---------- */
@@ -3315,7 +3177,7 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 }
 /* the name link covers the whole card (one link per product); the "+" sits above it */
 .hx-pcard-name::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
-.hx-plus { z-index: 2; }
+
 .hx-pcard:focus-within .hx-pcard-img { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* =====================================================================================
@@ -3582,7 +3444,7 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
   .ck-line label, .ck-line input:checked + label { font-weight: 400; color: #000; text-decoration: none; }
   .ck-price { font-size: 8.5pt; color: #333; text-decoration: none; padding: 0; }
 }
-.hx-tool-alt { margin: 8px 0 0; font-size: .95rem; }
+
 .guide-sec-cta { margin: 14px 0 0; }
 
 /* guest reminder block on the registry page */
@@ -3717,6 +3579,8 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
    "https://" don't come out as "@moshe" and "//:https" while typing. An email box whose placeholder is its label
    (Hebrew on these pages) keeps it on the right until something is typed. */
 html[dir="rtl"] input[type="email"][dir="ltr"]:placeholder-shown { direction: rtl; }
+/* an empty dir="auto" box counts as left to right, which put the end of a Hebrew example ("ב-PayPal") at its start */
+html[dir="rtl"] [dir="auto"]:placeholder-shown { direction: rtl; }
 
 /* =====================================================================================
    v6 (2026-12-21): registry pages. Gifts first on a phone, a basket for several gifts.
@@ -4080,3 +3944,23 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 .us-details:focus { outline: none; }
 .us-home { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
 .us-home .hint { margin: 4px 0 0; }
+
+/* Small phones (and a page zoomed to 400%): the menu button has to stay on the screen. The sizes set for this at the
+   v5 header above are the wide-screen ones; at 320px they pushed the button past the edge on every page. */
+@media (max-width: 1200px) { .site-header .header-side { margin-inline-start: auto; } }   /* the menu button at the edge, not mid-bar */
+@media (max-width: 400px) {
+  .site-header .header-inner { gap: 8px; }
+  .site-header .header-side { gap: 5px; }
+  .site-header .lang-toggle { padding-inline: 9px; }
+  .site-header .hamburger { flex: none; padding: 10px 6px; }
+}
+@media (max-width: 350px) {
+  .site-header .brand { gap: 6px; }
+  .site-header .brand-mark { width: 28px; height: 28px; }
+  .site-header .brand-name { font-size: 1.2rem; }
+}
+.notice-panel .btn .ic { color: inherit; fill: currentColor; margin-top: 0; }   /* the star was dark red on the red button */
+.not-yet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: -6px 0 18px; }
+.not-yet .hint { margin: 0; }
+.not-yet .link-btn { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+.bpage-settled .not-yet { margin: 6px 0 0; font-weight: 400; }

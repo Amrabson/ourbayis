@@ -455,9 +455,9 @@ def send_guest_link(db, claim_id, token, to, lang):
         body = _t("mail_guest_cash_body", lang).format(**kw)
     else:
         if c["kind"] in ("cash", "chip"):
-            amount = (ob_money.fmt_minor(c["amount_minor"], c["currency"] or "ILS", lang)
-                      if c["amount_minor"] is not None else _t("gift_cash", lang))
-            nxt = _t("mail_guest_next_cash", lang).format(amount=amount)
+            nxt = (_t("mail_guest_next_cash_open", lang) if c["amount_minor"] is None else
+                   _t("mail_guest_next_cash", lang).format(
+                       amount=ob_money.fmt_minor(c["amount_minor"], c["currency"] or "ILS", lang)))
         elif item is not None and item["url"]:
             address = ((reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"]) or "").strip()
             store = (item["store"] or "").strip()
@@ -1299,14 +1299,16 @@ def track(name, owner_uid=None):
             " ON CONFLICT(day, name) DO UPDATE SET n = n + 1", (day, name))
 
 
-def _maybe_track_first_gifts(db, registry_id):
+def _maybe_track_first_gifts(db, registry_id, added=1):
     """Fire the `first_gifts` funnel event the moment a registry reaches 5
     usable items — SPEC_V3 "Privacy / SEO" funnel counters list. Cheap COUNT
     each call; fine at this scale (idempotent day+name PK on funnel_events,
-    but we still only want to fire once per registry: gate on ==5 exactly)."""
+    but we still only want to fire once per registry: only when these `added`
+    items took it from under 5 to 5 or more. Before 2026-12-22 it fired at
+    exactly 5, so eight picks or a collection added at once never counted)."""
     n = db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0",
                    (registry_id,)).fetchone()[0]
-    if n == 5:
+    if n >= 5 > n - added:
         track("first_gifts")
 
 
@@ -1398,7 +1400,7 @@ def inject_globals():
         classify_pay_url=ob_security.classify_pay_url,
         il_banks=ob_security.IL_BANKS,
         form_key=secrets.token_urlsafe(16),
-        gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)),
+        gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)), reg_cash_ok=reg_cash_ok,
         item_url=item_url,
         gift_category_url=gift_category_url,
         deliver_from_line=deliver_from_line,
@@ -1438,7 +1440,7 @@ def reg_pay_links_for_item(item):
     if "registry_id" not in item.keys():
         return []
     reg = get_db().execute("SELECT * FROM registries WHERE id=?", (item["registry_id"],)).fetchone()
-    return reg_pay_links(reg) or reg_cash_ok(reg) or [] if reg else []
+    return (reg_pay_links(reg) or reg_cash_ok(reg)) if reg else []
 
 
 # ---------------------------------------------------------------- public pages
@@ -1902,7 +1904,7 @@ def collection_pick(slug):
                 have.add(cid)
                 added += 1
             if added:
-                _maybe_track_first_gifts(db, reg["id"])
+                _maybe_track_first_gifts(db, reg["id"], added)
         lang = current_lang()
         flash(tf("coll_pick_added", lang, n=added, coll=ob_guides.pick(coll, "title", lang)), "ok")
         return redirect(url_for("items_manage") + "#mine")
@@ -2323,6 +2325,8 @@ def request_product():
                                              button=(_t("mail_btn_admin", "en"), ext_url("admin_requests")),
                                              typed=(text, link, email)))
     flash(_t("req_done", lang), "ok")
+    if email and not ob_security.valid_email(email):   # they're waiting for an answer that couldn't come
+        flash(_t("req_email_bad", lang), "err")
     return redirect(back)
 
 
@@ -4648,7 +4652,7 @@ def claim_item(slug, item_id):
             if chip_minor:
                 give_cash, amount_minor, currency = False, chip_minor, "ILS"
             else:
-                amount_minor = price_minor * qty if give_cash else None
+                amount_minor = (price_minor * qty or None) if give_cash else None  # no price: the guest decides
                 currency = "ILS" if give_cash else None
             try:
                 claim_id, token = _insert_claim(
@@ -4947,7 +4951,7 @@ def guest_manage(token):
             pass
     return render_template("guest_manage.html", claim=claim, reg=reg, item=item, days_to_simcha=days_to_simcha,
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
-                           can_email=ob_mail.configured())
+                           can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
 
 
 @app.route("/g/<token>/email", methods=["POST"])
@@ -4990,15 +4994,27 @@ def guest_report(token):
             return redirect(url_for("guest_manage", token=token))
         late = 1 if claim["status"] == "expired" else 0
         note = " ".join((request.form.get("report_note") or "").split())[:500]
-        db.execute("UPDATE claims SET status='reported', reported_at=?, late=?, report_note=? WHERE id=?",
+        amount_minor, currency = claim["amount_minor"], claim["currency"]
+        if claim["kind"] == "cash" and amount_minor is None:   # a gift with no price: they can say what they sent
+            typed = (request.form.get("currency") or "ILS").upper()
+            try:
+                amount_minor = ob_money.to_minor((request.form.get("amount") or "").strip() or "0", typed) or None
+            except ValueError:
+                flash(_t("guest_amount_bad", lang), "err")
+                return redirect(url_for("guest_manage", token=token))
+            currency = typed if typed in ob_money.CURRENCIES else "ILS"
+        db.execute("UPDATE claims SET status='reported', reported_at=?, late=?, report_note=?, amount_minor=?,"
+                   " currency=? WHERE id=?",
                    (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), late, note,
-                    claim["id"]))
+                    amount_minor, currency, claim["id"]))
         _log_claim_event(db, claim["id"], "reported", "guest", "late" if late else "")
         reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
         item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
                 if claim["item_id"] else None)
     owner_lang = (db.execute("SELECT lang FROM users WHERE id=?", (reg["user_id"],)).fetchone() or {"lang": ""})["lang"]
     owner_lang = owner_lang if owner_lang in ("en", "he") else lang
+    # what they typed for a gift with no price: the couple reads it in the email, not only on the dashboard
+    wrote = (ob_money.fmt_minor(amount_minor, currency) if claim["amount_minor"] is None and amount_minor else "")
     # the item row (its name is localised per reader), or a ready label via `item_label`
     if not item:
         mail_item = {"item_label": _t("gift_cash", owner_lang)}
@@ -5007,9 +5023,75 @@ def guest_report(token):
     else:
         mail_item = {"item": item}
     notify_owner(db, reg, "mail_reported", lang, to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"],
-                 note=_t("mail_reported_note", owner_lang).format(note=note) if note else "", **mail_item)
+                 note={lg: (_t("mail_reported_amount", lg).format(amount=wrote) if wrote else "")
+                       + (_t("mail_reported_note", lg).format(note=note) if note else "") for lg in ("en", "he")},
+                 **mail_item)
     track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
+    return redirect(url_for("guest_manage", token=token))
+
+
+TAKE_BACK_DAYS = 3  # a report taken back leaves the guest at least this long to buy it
+
+
+def can_take_back(db, claim):
+    """Can the guest say "I haven't bought or sent it yet"? Only while the couple hasn't confirmed it, and only for
+    their own report: one made for them (a concierge order) is a purchase that really happened."""
+    if claim["status"] != "reported":
+        return False
+    last = db.execute("SELECT actor FROM claim_events WHERE claim_id=? AND event='reported' ORDER BY id DESC LIMIT 1",
+                      (claim["id"],)).fetchone()
+    return bool(last and last["actor"] == "guest")
+
+
+def _take_back(db, claim):
+    """A guest pressed "I've bought/sent it" too early: the gift goes back to reserved. A general cash gift has no
+    reservation to go back to, so it's cancelled. Inside the caller's write transaction; returns the hold's new end."""
+    if not claim["item_id"]:
+        _cancel_claim_row(db, claim["id"], "guest")
+        return None
+    soonest = (datetime.now(timezone.utc).replace(tzinfo=None)
+               + timedelta(days=TAKE_BACK_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
+    until = max(claim["expires_at"] or "", soonest)
+    own = claim["kind"] == "cash" and claim["price_snapshot_minor"] == 0   # they had typed the amount themselves
+    db.execute("UPDATE claims SET status='reserved', reported_at=NULL, late=0, report_note='', thanked=0,"
+               " expires_at=?, amount_minor=? WHERE id=?",
+               (until, None if own else claim["amount_minor"], claim["id"]))
+    _log_claim_event(db, claim["id"], "reserved", "guest", "report taken back")
+    _keep_group_message(db, claim["id"])
+    return until
+
+
+def _tell_taken_back(db, claim, item, until, lang):
+    """The couple was told it's on its way, so they hear that it isn't."""
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
+    if until is None:
+        notify_owner(db, reg, "mail_not_sent", lang, to_helpers=True, name=claim["guest_name"])
+        return
+    notify_owner(db, reg, "mail_not_yet", lang, to_helpers=True, item=item, qty=claim["qty"] or 1,
+                 name=claim["guest_name"],
+                 note={lg: _t("mail_not_yet_held", lg).format(date=format_date(until[:10], lg)) for lg in ("en", "he")})
+
+
+@app.route("/g/<token>/not-yet", methods=["POST"])
+def guest_not_yet(token):
+    if rate_limited("guest_not_yet", limit=10, per=3600):   # each one emails the couple
+        abort(429)
+    lang = current_lang()
+    db = get_db()
+    with ob_db.write_txn(db):
+        claim = db.execute("SELECT * FROM claims WHERE token_hash=?", (ob_security.hash_token(token),)).fetchone()
+        if not claim:
+            abort(404)
+        ok = can_take_back(db, claim)
+        until = _take_back(db, claim) if ok else None
+    if not ok:
+        flash(_t("guest_action_invalid", lang), "err")
+        return redirect(url_for("guest_manage", token=token))
+    item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
+            if claim["item_id"] else None)
+    _tell_taken_back(db, claim, item, until, lang)
+    flash(_t("guest_not_yet_done" if until else "guest_not_sent_done", lang), "ok")
     return redirect(url_for("guest_manage", token=token))
 
 
@@ -5092,7 +5174,9 @@ def _basket_label(claim, item, lang):
     if (claim["qty"] or 1) > 1:
         name += " ×%d" % claim["qty"]
     if claim["kind"] == "cash":
-        return tf("basket_line_cash", lang, item=name, amount=ob_money.fmt_minor(claim["amount_minor"] or 0, "ILS", lang))
+        if claim["amount_minor"] is None:   # the couple set no price: any amount
+            return tf("basket_line_cash_open", lang, item=name)
+        return tf("basket_line_cash", lang, item=name, amount=ob_money.fmt_minor(claim["amount_minor"], "ILS", lang))
     if (item["store"] or "").strip():
         return tf("basket_line_store", lang, item=name, store=item["store"].strip())
     return name
@@ -5189,7 +5273,7 @@ def basket_page(slug):
                 cash = ln["give"] == "cash"
                 made.append(_insert_claim(
                     db, reg["id"], ln["item"]["id"], name, _guest_email(), message if n == 0 else "", ln["qty"],
-                    "cash" if cash else "item", price_minor * ln["qty"] if cash else None, "ILS" if cash else None,
+                    "cash" if cash else "item", (price_minor * ln["qty"] or None) if cash else None, "ILS" if cash else None,
                     price_minor, form_key if group_id is None else None, lang, group_id=group_id))
             if group_id:
                 group = db.execute("SELECT * FROM claim_groups WHERE id=?", (group_id,)).fetchone()
@@ -5235,7 +5319,8 @@ def _basket_render(reg, lines, gone, sent=False, no_name=False):
     resp = app.make_response(render_template(
         "basket.html", reg=reg, lines=lines, gone=gone, gone_names=[pick(i, "name", current_lang()) for i in gone], short=short, sent=sent, no_name=no_name and bool(lines),
         typed={k: request.form.get(k, "") for k in ("guest_name", "guest_email", "message")},
-        total=sum((ln["item"]["price_nis"] or 0) * ln["qty"] for ln in lines), noindex=True))
+        total=sum((ln["item"]["price_nis"] or 0) * ln["qty"] for ln in lines),
+        no_price=any(not ln["item"]["price_nis"] for ln in lines), noindex=True))
     resp.status_code = 409 if sent and (gone or short) else 400 if sent else 200
     return resp
 
@@ -5259,7 +5344,8 @@ def guest_basket(token):
     return render_template(
         "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
-        settled=[r for r in rows if r not in todo], message=message, email=email,
+        settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows if r not in todo],
+        message=message, email=email,
         days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
         can_email=ob_mail.configured(), just_done=request.args.get("done") == "1")
 
@@ -5312,6 +5398,23 @@ def basket_report(token):
     for _ in rows:
         track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
+    return redirect(url_for("guest_basket", token=token))
+
+
+@app.route("/b/<token>/not-yet", methods=["POST"])
+def basket_not_yet(token):
+    if rate_limited("guest_not_yet", limit=10, per=3600):
+        abort(429)
+    db = get_db()
+    lang = current_lang()
+    group = _group_by_token(db, token)
+    ids = _basket_ids(request.form.getlist("claim")[:1])
+    with ob_db.write_txn(db):
+        row = next((r for r in _group_rows(db, group["id"], ids) if can_take_back(db, r["claim"])), None)
+        until = _take_back(db, row["claim"]) if row else None
+    if row:
+        _tell_taken_back(db, row["claim"], row["item"], until, lang)
+    flash(_t("guest_not_yet_done" if row else "guest_action_invalid", lang), "ok" if row else "err")
     return redirect(url_for("guest_basket", token=token))
 
 
@@ -5378,7 +5481,7 @@ def _save_picks(db):
     with ob_db.write_txn(db):
         added = _apply_pending_add(db, reg["id"], session["pending_add"])
         if added:
-            _maybe_track_first_gifts(db, reg["id"])
+            _maybe_track_first_gifts(db, reg["id"], added)
     session.pop("pending_add", None)
     session.pop("pending_qty", None)
     if added:
@@ -5553,7 +5656,7 @@ def dashboard():
                              (reg["id"],)).fetchone()[0]
         n_usable = db.execute(
             "SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0"
-            " AND (url != '' OR ?)", (reg["id"], 1 if reg_pay_links(reg) else 0)).fetchone()[0]
+            " AND (url != '' OR ?)", (reg["id"], 1 if reg_cash_ok(reg) else 0)).fetchone()[0]
         live = [gft for gft in gifts if gft["status"] in ("reserved", "reported", "received")]
         committed = item_claim_counts(reg["id"])
         # an item chipped in on counts as reserved only once it is fully funded (committed counts it then)
@@ -5708,10 +5811,14 @@ SHARE_KINDS = ("family", "friends", "abroad", "invite", "reminder")
 def share_messages(reg, msg_lang):
     """Ready-to-send messages in `msg_lang`, each linking to the registry page in that language
     (a Hebrew message opens the Hebrew page whatever language the couple uses). The abroad
-    message mentions the cash option only when the couple has a payment link; the reminder
-    only shows while the date is 3+ days away."""
+    message mentions the cash option only when the couple has a payment link or an Israeli account, and
+    Zelle / the US account when they added one (never the details: those stay behind the page's button);
+    the reminder only shows while the date is 3+ days away."""
     link = ext_url("registry", slug=reg["slug"], **({"lang": "he"} if msg_lang == "he" else {}))
-    cash = _t("share_msg_abroad_cash", msg_lang) if reg_pay_links(reg) else ""
+    cash = _t("share_msg_abroad_cash", msg_lang) if (reg_pay_links(reg) or reg_bank(reg)) else ""
+    us = reg_us(reg)
+    if us:
+        cash += _t("share_msg_abroad_zelle" if us["zelle"] else "share_msg_abroad_usbank", msg_lang)
     try:
         days = (date.fromisoformat(reg["event_date"]) - date.today()).days
     except (ValueError, TypeError):
@@ -6028,11 +6135,14 @@ def _save_registry(reg):
         if request.args.get("another") == "1":
             session["rid"] = reg_id
         pending = session.pop("pending_add", None) or []
-        if pending:
-            _apply_pending_add(db, reg_id, pending)
+        picked = _apply_pending_add(db, reg_id, pending) if pending else 0
+        if picked:
+            _maybe_track_first_gifts(db, reg_id, picked)
         session.pop("pending_qty", None)
     track("registry_created")
     flash(_t("r_created", lang), "ok")
+    if picked:
+        flash(tf("pick_saved", lang, n=picked), "ok")   # what they picked with "+" before signing up is on it
     _flash_date_note(event_type, event_date, "", lang)
     pending_link = session.pop("pending_link", None)  # they came from an "Add to OurBayis" button/share
     if pending_link:
@@ -6090,7 +6200,7 @@ def items_manage():
     breakdown = item_claim_breakdown(reg["id"])
     claimed = {k: v["committed"] for k, v in breakdown.items()}
     n_committed = sum(1 for m in mine if claimed.get(m["id"]))
-    n_needs_link = sum(1 for m in mine if not m["url"] and not reg_pay_links(reg))
+    n_needs_link = 0 if reg_cash_ok(reg) else sum(1 for m in mine if not m["url"])
     price_news = _catalog_price_news(db, mine)
     stock_news = _catalog_stock_news(db, mine, have_catalog_ids)
     return render_template("items.html", reg=reg, catalog=catalog, mine=mine, archived=archived,
@@ -6591,13 +6701,14 @@ def list_check(db, reg):
                        " ORDER BY priority DESC, price_nis, id", (reg["id"],)).fetchall()
     committed = {k: v["committed"] for k, v in item_claim_breakdown(reg["id"]).items()}
     have = {r["catalog_id"] for r in items if r["catalog_id"]}
-    pay = bool(reg_pay_links(reg))
+    pay = reg_cash_ok(reg)
+    share = bool(reg_pay_links(reg))   # chip-in and funds go through a payment link only
     bands = {k: {"open": 0, "total": 0, "names": []} for k in CATALOG_PRICE_BANDS}
     rooms = {k: {"open": 0, "total": 0} for k in CHECK_ROOMS}
     no_price, cant_give, chip_suggest = [], [], None
     for r in items:
         left = max(r["qty_wanted"] - committed.get(r["id"], 0), 0)
-        if (chip_suggest is None and pay and left and r["qty_wanted"] == 1 and not r["chip_in"]
+        if (chip_suggest is None and share and left and r["qty_wanted"] == 1 and not r["chip_in"]
                 and (r["price_nis"] or 0) >= CHIP_SUGGEST_FROM):
             chip_suggest = r  # a big open gift guests could share
         room = rooms[room_of(r["category"])]
@@ -6625,7 +6736,7 @@ def list_check(db, reg):
     return dict(
         items=len(items), open=sum(b["open"] for b in bands.values()),
         bands=bands, rooms=rooms, no_price=no_price, cant_give=cant_give, pay=pay, chip_suggest=chip_suggest,
-        fund_suggest=pay and not any(r["chip_in"] for r in items),
+        fund_suggest=share and not any(r["chip_in"] for r in items),
         budgets_ok=sum(1 for k in budget_keys if bands[k]["status"] == "good"), budgets_n=len(budget_keys),
         rooms_ok=sum(1 for rm in rooms.values() if rm["status"] == "listed"), rooms_n=len(rooms),
     )
@@ -6684,7 +6795,7 @@ def items_starter():
                               (qty, reg["id"], cid))
                 added += 1
             if added:
-                _maybe_track_first_gifts(db, reg["id"])
+                _maybe_track_first_gifts(db, reg["id"], added)
         flash(tf("starter_added", current_lang(), n=added), "ok")
         return redirect(url_for("items_manage") + "#mine")
     groups = starter_groups(db)
@@ -6791,7 +6902,7 @@ def items_paste_confirm():
                     db.execute("UPDATE registry_items SET qty_wanted=? WHERE id=?", (qty, cur.lastrowid))
                 added += 1
         if added:
-            _maybe_track_first_gifts(db, reg["id"])
+            _maybe_track_first_gifts(db, reg["id"], added)
     msg = tf("paste_done", lang, n=added) if added else _t("paste_none_added", lang)
     if dupes:
         msg += " " + tf("paste_dupes", lang, n=dupes)
@@ -7025,7 +7136,7 @@ def _start_registry_from_ids(db, ids, lang, qtys=None, cap=50):
             with ob_db.write_txn(db):
                 added = _apply_pending_add(db, reg["id"], ids)
                 if added:
-                    _maybe_track_first_gifts(db, reg["id"])
+                    _maybe_track_first_gifts(db, reg["id"], added)
         finally:
             session.pop("pending_qty", None)
         flash(tf("starter_added", lang, n=added) if added else _t("setup_nothing_new", lang), "ok")
@@ -8714,6 +8825,9 @@ def insights_data(db, days=30, today=None):
     d["guests"] = dict(
         reservations=cl["item"]["n"], cash=cl["cash"], chip=cl["chip"], brachos=made("brachos"),
         active_registries=active_regs,
+        # "Sending from the US?": how often guests pressed "Show the details", and how many couples added them
+        us_shown=pair("us_details_shown"),
+        us_registries=db.execute("SELECT COUNT(*) FROM registries WHERE COALESCE(us_holder,'')!=''").fetchone()[0],
         avg_per_registry=round(cl["item"]["n"] / active_regs, 1) if active_regs else 0)
 
     # 4. store clicks

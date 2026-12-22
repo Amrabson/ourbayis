@@ -524,6 +524,7 @@ def insights_lines(d):
             f"chip-ins: {g['chip']['n']} (pledged {g['chip']['pledged']}, reported {g['chip']['reported']},"
             f" received {g['chip']['received']} ILS)",
             f"brachos: {g['brachos']}",
+            f"US details opened by guests: {g['us_shown'][0]} ({g['us_registries']} registries have them)",
             f"store clicks: {c['period'][0]} (tagged {c['tagged'][0]}); lifetime {c['lifetime']},"
             f" covered by a rule {pc(c['covered_pct'])}",
             f"catalog: {k['active']} active, {k['with_link']} linked, {k['verified']} verified,"

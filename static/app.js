@@ -314,8 +314,9 @@
     if (printBtn) window.print();
 
     // data-confirm on a button (not the whole form): only that submitter needs
-    // confirmation, e.g. a "delete" button next to a harmless "save" button
-    var confirmBtn = e.target.closest("[data-confirm]");
+    // confirmation, e.g. a "delete" button next to a harmless "save" button. A form that has it asks when it's
+    // submitted (below), not on every click inside it.
+    var confirmBtn = e.target.closest("button[data-confirm], a[data-confirm], input[data-confirm]");
     if (confirmBtn && !window.confirm(confirmBtn.getAttribute("data-confirm"))) {
       e.preventDefault();
     }
@@ -625,7 +626,7 @@
       var tpl = (ids.length === 1 && bar.getAttribute("data-one")) || (ids.length === 2 && bar.getAttribute("data-two")) ||
                 bar.getAttribute("data-many");
       nEl.textContent = tpl.replace("{n}", ids.length);
-      totalEl.textContent = "₪" + total.toLocaleString("en-US");
+      totalEl.textContent = total ? "₪" + total.toLocaleString("en-US") : "";   // only gifts with no price: no sum
       go.setAttribute("href", base + (ids.length ? "?items=" + ids.join(",") : ""));
       bar.hidden = !ids.length;
       document.body.classList.toggle("has-basket", !!ids.length);
@@ -1019,6 +1020,11 @@
       var box = form.nextElementSibling;
       form.remove();
       box.focus({ preventScroll: true });
+      // what they send this way is dollars: the "say it's from you" form below should say so too
+      // (the cash window, or the private page of a gift with no price)
+      var steps = box.closest(".cash-steps") || box.closest(".gift-sheet");
+      var cur = steps && steps.querySelector('select[name="currency"]');
+      if (cur && cur.querySelector('option[value="USD"]')) cur.value = "USD";
     });
   });
 

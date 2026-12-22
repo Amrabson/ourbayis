@@ -1108,6 +1108,12 @@ def _m057_us_details(db):
         _add_column(db, "registries", col + " TEXT DEFAULT ''")
 
 
+def _m058_cash_without_a_price(db):
+    """Money offered for a gift with no price was saved as 0 shekels, so the guest was asked to send "₪0" and the
+    couple saw "₪0" (2026-12-22). No amount is NULL, as for a general cash gift."""
+    db.execute("UPDATE claims SET amount_minor=NULL WHERE kind='cash' AND amount_minor=0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1166,6 +1172,7 @@ MIGRATIONS = [
     _m055_claim_groups,
     _m056_registry_look_and_order,
     _m057_us_details,
+    _m058_cash_without_a_price,
 ]
 
 

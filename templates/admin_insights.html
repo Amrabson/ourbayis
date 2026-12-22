@@ -60,6 +60,7 @@
     <div class="stat-card"><strong>{{ g.chip.n }}</strong><span>chip-ins</span></div>
     <div class="stat-card"><strong>{{ g.brachos }}</strong><span>brachos</span></div>
     <div class="stat-card"><strong>{{ g.avg_per_registry }}</strong><span>reservations per active registry ({{ g.active_registries }})</span></div>
+    <div class="stat-card"><strong>{{ g.us_shown[0] }}</strong><span>times guests opened Zelle / US details{{ was(g.us_shown[1]) }} ({{ g.us_registries }} registries have them)</span></div>
   </div>
   <div class="ins-scroll"><table class="admin-table">
     <thead><tr><th scope="col">Money (₪, in the period)</th><th scope="col">Count</th><th scope="col">Pledged</th><th scope="col">Reported</th><th scope="col">Received</th></tr></thead>

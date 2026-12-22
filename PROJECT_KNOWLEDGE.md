@@ -15,7 +15,14 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   `data-plus="add"`: has a registry, goes straight on. `data-plus="pick"`: no registry yet, kept in
   `session["pending_add"]` by `_pick_json` (JSON only; the plain form still queues and goes to sign-up).
 - `pick_ids()` is None for someone with a registry. `picks` / `pick_bar` come from `inject_globals`; the bar shows on
-  `PICK_PAGES`. `_save_picks` applies them at log-in, `registry_new` after sign-up.
+  `PICK_PAGES`. `_save_picks` applies them at log-in, `registry_new` after sign-up; both flash `pick_saved`
+  ("The 3 gifts you picked are on your registry.").
+- Hebrew notes that name a product put it after a colon ("בחרתם: {item}", "ברשימה שלכם עכשיו: {item}"): a verb right
+  after the name ("{item} נבחר") is wrong for every feminine product. `tests/test_hebrew_item_notes.py` checks it.
+- `_maybe_track_first_gifts(db, rid, added)`: every path that adds several gifts at once passes how many, and the
+  `first_gifts` count fires when they take the registry from under 5 to 5 or more.
+- `tests/test_css_dead.py`: every `hx-*` / `room(s)-*` class in style.css must be used by a template, app.js, app.py or
+  tools/make_og_cards.py (classes built from a variable: `room-hit-`, `hx-tile-`). Delete the CSS with the section.
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
@@ -564,9 +571,36 @@ handles money. A bank-only registry's guest page (`/g/<token>`) shows no pay but
 
 ## Sending from the US (2026-12-21)
 `us_holder/us_zelle/us_routing/us_account/us_kind` on `registries` (migration 57), validated by `ob_security.validate_us`, read
-by `reg_us(reg)`. `reg_cash_ok(reg)` = pay link, Israeli account or US details: use it wherever "can guests send money" matters.
+by `reg_us(reg)`. `reg_cash_ok(reg)` = pay link, Israeli account or US details: use it wherever "can guests send money" matters
+(also a Jinja global; since 2026-12-22 the gifts page, the dashboard's gift count and /registry/check use it). Only chip-in and
+funds look at `reg_pay_links` alone. Copy that every couple's guests read says "straight to the couple", not "payment link".
 Never render the details into a page: `us_block` only shows a button; POST `/r/<slug>/us` (`us_details`) returns them.
 `dollars_home()` in `_abroad.html` holds the couple's Wise/Remitly links (`?for=couple`).
+The share kit's "abroad" message adds `share_msg_abroad_zelle` / `_usbank` when `reg_us` is set (never the details).
+When a guest reveals the details inside the cash window, app.js sets that window's currency select to USD.
+`us_details` counts `us_details_shown`; /admin/insights and `manage.py insights` show it (Guests) with how many registries have US details.
+
+## Money for a gift with no price (2026-12-22)
+`claims.amount_minor` is NULL, never 0, when the couple set no price (`claim_item`, `basket_page`; migration 58 cleared old
+zeros). Test it with `is none`: pages then say `claim_cash_open` ("the amount is up to you") and the email uses
+`mail_guest_next_cash_open`. `guest_report` takes an optional `amount` + `currency` for such a claim only; a listed price can't
+be changed by the guest. Totals on the several-gifts pages leave these gifts out and say so (`basket_total_open`).
+
+After the report the page says `guest_sent_line` with the typed amount (`_own_amount` in guest_manage.html:
+`price_snapshot_minor == 0`), never "Amount to send", and the couple's email has it (`mail_reported_amount`).
+
+## Taking back "I've bought/sent it" (2026-12-22)
+`POST /g/<token>/not-yet` and `/b/<token>/not-yet` (one `claim`). `can_take_back(db, claim)`: status 'reported' and the last
+'reported' event is the guest's own (a concierge order is reported by 'owner'). `_take_back` sets it to 'reserved', clears the
+report and `thanked`, and holds it at least `TAKE_BACK_DAYS` (3) more days; a general cash gift (no item) is cancelled.
+`_tell_taken_back` emails the couple (`mail_not_yet_*` / `mail_not_sent_*`). Rate limit `guest_not_yet`, 10 an hour. The pay
+buttons on `/g/` are hidden after the report of a listed gift that can be taken back; a general cash gift keeps them,
+because it's recorded as reported from the start.
+`data-confirm` in app.js: on a button it asks on the click, on a `<form>` once, on submit.
+
+## Small phones (2026-12-22)
+The header must fit at 320px: its small sizes are at the end of style.css (`.site-header ...`), after the v5 ones. A grid
+column minimum over 280px is written `minmax(min(340px, 100%), 1fr)`. `tests/test_small_phone.py` checks both.
 
 ## Accessibility (2026-12-10, SPEC_ACCESSIBILITY.md)
 - Target IS 5568 / WCAG 2.0 AA, no overlay widget. Statement at `/accessibility` (keys `a11y_*`,
@@ -600,7 +634,8 @@ route passes `after_days` (days since the date) for the "Mazel tov" line; the da
 
 ## Share kit (2026-11-04)
 `/registry/share` → `share_messages(reg, msg_lang)` per language (texts are `share_msg_<kind>` in i18n with
-`{link}`, `{names}`, `{cash}`, `{n}`). The link is built per message language, not from `registry_share_url`
+`{link}`, `{names}`, `{cash}`, `{n}`; `{cash}` on the abroad message = `share_msg_abroad_cash` when there's a pay link
+or an Israeli account, plus the Zelle / US-account sentence when there are US details). The link is built per message language, not from `registry_share_url`
 (which follows the UI language). app.js `[data-share-text]` input handler rewrites the message's
 `[data-share-wa]` / `[data-share-mail]` hrefs and its `[data-copy]`.
 

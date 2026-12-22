@@ -1,5 +1,84 @@
 # Changelog
 
+## 2026-12-22, scheduled run 5 (auto-improve)
+- Checked: master had nothing new. Read the diff of runs 1-4 as a reviewer. Opened 28 public and couple's pages in
+  Chromium at 375 and 1280px in both languages: no sideways scrolling, doubled ids, script errors or unlabelled boxes.
+- Fixed (run 4): a guest who reported "$50" for a gift with no price was then told "Amount to send: $50" and that this
+  was the couple's listed price. The page now says "You told the couple you sent: $50". The couple's email left the
+  amount out (only the dashboard had it); it's in the email now.
+- Fixed (run 2): opening the Zelle / US details switched the currency to dollars in the cash window but not on the
+  guest's private page, where the same question is asked for a gift with no price.
+- Fixed (old): every form that asks "are you sure?" asked twice, and asked on any click inside it. In "Delete account"
+  a click in the password box already asked whether to delete. Same for close the registry, cancel a gift on the
+  several-gifts page, remove or leave as a helper, and remove a bracha or an outside gift. Now it asks once, on submit.
+- Fixed (old): a product request with a mistyped email said only "Thanks, we'll look for it" and dropped the address.
+  It still saves the request, and says that no answer can come.
+- Improved: a guest who pressed "I've bought/sent it" too early was stuck: they couldn't go back or cancel, and the
+  couple waited for a gift nobody had ordered. Their private page (and each gift on the several-gifts page) now has "I
+  haven't bought or sent it yet": the gift is reserved for them again, for at least three more days, and the couple gets
+  an email. A general cash gift has "I didn't send it", which cancels it. Not offered once the couple confirmed the gift,
+  or for a gift we ordered for them.
+- Improved: once a guest said they sent the money for a listed gift, the page no longer shows the payment buttons, so
+  they don't pay twice. "I haven't bought or sent it yet" brings them back.
+- Tests: new `tests/test_not_yet.py` (9) and `tests/test_confirm_once.py` (3). Full suite before: 1282 passed, 3 skipped;
+  after: 1294 passed, 3 skipped.
+
+## 2026-12-22, scheduled run 4 (auto-improve)
+- Checked: master had nothing new. Read the diff of runs 1-3 as a reviewer and found nothing to correct in it. Then went
+  through the guest's gift pages, the several-gifts pages and the couple's pages in Chromium at 320, 375, 768 and
+  1280px in both languages, looking for anything cut off, doubled ids, script errors and weak contrast.
+- Fixed: a guest who offered money for a gift with no price was told to send "₪0", on their private page and in their
+  email, and the couple saw "₪0" on the dashboard. Now everyone reads that no price was set and the amount is up to the
+  guest. When they report it sent they can write how much and in which currency, and the couple sees that.
+  The several-gifts pages, their emails and totals follow the same rule. Migration 58 clears the old zeros.
+- Fixed: on a 320px phone (or a page zoomed to 400%) the menu button was past the edge of the screen on every page, and
+  in Hebrew it was gone completely. The v5 header had overridden the small-phone sizes. On wider screens up to
+  1200px the button stood away from the edge, on a tablet in the middle of the header; it's at the edge now.
+- Fixed: the catalog cards on the couple's gifts page were at least 350px wide, so on phones the "Add" button was partly
+  cut off (at 375px by a few pixels, at 320px by most of it). The compare page cards had the same problem.
+- Fixed: the star on the "Pick a starter pack" button was dark red on red.
+- Tests: new `tests/test_cash_open_amount.py` (8) and `tests/test_small_phone.py` (3). Full suite before: 1271 passed,
+  3 skipped; after: 1282 passed, 3 skipped.
+
+## 2026-12-22, scheduled run 3 (auto-improve)
+- Checked: master had nothing new. Read run 2's diff (share message, dollars after "Show the details", insights figures)
+  and master's Zelle / US account change again as a reviewer, following every place that asks "can guests send this
+  couple money". Looked at the guest's gift pages, the registry, the dashboard and the couple's other pages in Chromium
+  at 375px in both languages.
+- Fixed (missed when bank accounts and Zelle were added): with only an Israeli account, a US account or Zelle, the
+  couple's gifts page still marked every gift without a store link "needs a link or payment method", the dashboard
+  didn't count those gifts, and the registry check said guests can't give them. Guests really can. Those pages now use
+  `reg_cash_ok`. Chip-in and funds still need a payment link, as SPEC_TRANSFERS.md says (see TODO_AI.md, Proposals).
+- Fixed: guests of such a couple were told to send "through the couple's own payment link" on the gift window, their
+  private page and in the emails, where there is no such link. The texts now say "straight to the couple" and that the
+  private page shows how. The password prompt no longer says it's for a payment link when the change is something else.
+- Fixed: on a phone the dashboard's gift rows kept the wide-screen columns: at 320px "Confirm receipt" and "Cancel
+  reservation" ran 38px off the screen. The buttons now go under the gift, as they were meant to.
+- Fixed: Hebrew examples inside boxes that follow the typed language (`dir="auto"`) were laid out left to right, so
+  "לדוגמה: נשלח היום ב-PayPal" had PayPal at its start. Seven boxes on the guest, thank-you, bracha and gift-edit pages.
+- Tests: new `tests/test_cash_ways.py` (12). Full suite before: 1259 passed, 3 skipped; after: 1271 passed,
+  3 skipped.
+
+## 2026-12-22, scheduled run 2 (auto-improve)
+- Checked: merged master (Zelle and US bank accounts, migration 57) into `auto-improve`; one conflict, in this file,
+  both entries kept. Read run 1's diff again (first_gifts, the pick-saved note after sign-up, the Hebrew notes, the
+  stylesheet clean-up) and master's US feature as a reviewer: CSRF on the reveal form, the details never in a page,
+  the masked account number in the email, T_HE for every `us_*` key. Swept 23 pages in Hebrew for leftover English
+  (only brand names and the intentional English share message) and 14 public pages at 375px in both languages for
+  sideways scrolling (none).
+- Fixed (master): `reg_pay_links_for_item` read `a or b or [] if reg else []`, so a missing registry crashed on
+  `reg_pay_links(None)` instead of giving `[]`. Parentheses added.
+- Improved: the share kit's "family abroad" message now says "From the US you can send dollars by Zelle straight to
+  us. The details are on the registry page." (or the US bank account version) when the couple added US details,
+  never the details themselves. It also mentions sending money when the couple has only an Israeli account; before,
+  only a PayPal/Bit link counted.
+- Improved: when a guest presses "Show the details" in the cash window, the currency in "say it's from you" below
+  switches to USD, so a $100 Zelle gift isn't recorded as 100 shekels. Checked in Chromium in both languages.
+- Improved: `us_details_shown` was counted but shown nowhere. /admin/insights (Guests) and `manage.py insights` now
+  show how often guests opened the US details and how many registries have them.
+- Tests: new `tests/test_us_share.py` (8). Full suite before (after the merge): 1251 passed, 3 skipped; after: 1259 passed,
+  3 skipped.
+
 ## 2026-12-21, Zelle and US bank accounts for guests in the US
 
 The owner asked whether OurBayis should collect cash gifts through Wise and keep about 2%. Decided against: it would mean
@@ -11,6 +90,25 @@ holding guests' money (Wise's rules restrict it, and it probably needs a licence
 - Income: once a cash gift arrives, couples with US details see "Moving your dollars to Israel" with the Wise and Remitly
   links (also on the setup form), with the referral disclosure. Counted as `transfer_click_couple` on admin insights.
 - Tests: `tests/test_us_details.py`.
+
+## 2026-12-22, scheduled run 1 (auto-improve)
+- Checked: the first scheduled PR was merged into master, so `auto-improve` restarted from master (v7). Read v7's picks
+  as a reviewer (`_pick_json`, `_save_picks`, the "+" forms and their CSRF token, the pick bar, the sign-up and log-in
+  boxes, the plain-form fallback) and tried them in Hebrew with eight picks.
+- Fixed from v7: the Hebrew note after "+" was "{item} נבחר." / "{item} הוסר.", masculine, so a platta read
+  "פלטת שבת נבחר". Now "בחרתם: {item}" and "הורדתם מהבחירה: {item}". The same problem in `added_note`
+  ("{item} נוסף לרשימה שלכם", now "ברשימה שלכם עכשיו: {item}") and the concierge "delivered" subject ("{item} נמסר",
+  now "המתנה נמסרה: {item}").
+- Fixed: picks made before signing up landed on the new registry without a word. Opening the registry now also says
+  "The 3 gifts you picked are on your registry." (Hebrew "{n} המתנות שבחרתם נמצאות ברשימה שלכם."), as logging in did.
+- Fixed: the `first_gifts` daily counter (a registry reaching five gifts, the "Has 5+ gifts" row of /admin/insights) fired only at exactly five,
+  so eight picks, a collection, the starter picker, a pasted list or the setup-cost start never counted. It now
+  fires when the gifts added together take the registry from under five to five or more.
+- Improved: removed the stylesheet rules left by the homepage sections v7 took out (promise strip, room mosaic, tool
+  cards, Room by room tabs, dark band, numbered steps): 95 rules, 264KB to 255KB. Nothing a page uses changed
+  (checked: no class still in a template, app.js, app.py or tools/make_og_cards.py was dropped).
+- Tests: new `tests/test_hebrew_item_notes.py` (2), `tests/test_picks_landing.py` (6), `tests/test_css_dead.py` (2) Full suite before: 1233 passed,
+  3 skipped; after: 1243 passed, 3 skipped.
 
 ## 2026-12-21, v7: pick before signing up, a catalog for phones, a shorter home page (owner: "make more upgrades, including uxui")
 
