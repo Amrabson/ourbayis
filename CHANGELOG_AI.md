@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-22, scheduled run 4 (auto-improve)
+- Checked: master had nothing new. Read the diff of runs 1-3 as a reviewer and found nothing to correct in it. Then went
+  through the guest's gift pages, the several-gifts pages and the couple's pages in Chromium at 320, 375, 768 and
+  1280px in both languages, looking for anything cut off, doubled ids, script errors and weak contrast.
+- Fixed: a guest who offered money for a gift with no price was told to send "₪0", on their private page and in their
+  email, and the couple saw "₪0" on the dashboard. Now everyone reads that no price was set and the amount is up to the
+  guest. When they report it sent they can write how much and in which currency, and the couple sees that.
+  The several-gifts pages, their emails and totals follow the same rule. Migration 58 clears the old zeros.
+- Fixed: on a 320px phone (or a page zoomed to 400%) the menu button was past the edge of the screen on every page, and
+  in Hebrew it was gone completely. The v5 header had overridden the small-phone sizes. On wider screens up to
+  1200px the button stood away from the edge, on a tablet in the middle of the header; it's at the edge now.
+- Fixed: the catalog cards on the couple's gifts page were at least 350px wide, so on phones the "Add" button was partly
+  cut off (at 375px by a few pixels, at 320px by most of it). The compare page cards had the same problem.
+- Fixed: the star on the "Pick a starter pack" button was dark red on red.
+- Tests: new `tests/test_cash_open_amount.py` (8) and `tests/test_small_phone.py` (3). Full suite before: 1271 passed,
+  3 skipped; after: 1282 passed, 3 skipped.
+
 ## 2026-12-22, scheduled run 3 (auto-improve)
 - Checked: master had nothing new. Read run 2's diff (share message, dollars after "Show the details", insights figures)
   and master's Zelle / US account change again as a reviewer, following every place that asks "can guests send this

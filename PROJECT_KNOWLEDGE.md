@@ -580,6 +580,16 @@ The share kit's "abroad" message adds `share_msg_abroad_zelle` / `_usbank` when 
 When a guest reveals the details inside the cash window, app.js sets that window's currency select to USD.
 `us_details` counts `us_details_shown`; /admin/insights and `manage.py insights` show it (Guests) with how many registries have US details.
 
+## Money for a gift with no price (2026-12-22)
+`claims.amount_minor` is NULL, never 0, when the couple set no price (`claim_item`, `basket_page`; migration 58 cleared old
+zeros). Test it with `is none`: pages then say `claim_cash_open` ("the amount is up to you") and the email uses
+`mail_guest_next_cash_open`. `guest_report` takes an optional `amount` + `currency` for such a claim only; a listed price can't
+be changed by the guest. Totals on the several-gifts pages leave these gifts out and say so (`basket_total_open`).
+
+## Small phones (2026-12-22)
+The header must fit at 320px: its small sizes are at the end of style.css (`.site-header ...`), after the v5 ones. A grid
+column minimum over 280px is written `minmax(min(340px, 100%), 1fr)`. `tests/test_small_phone.py` checks both.
+
 ## Accessibility (2026-12-10, SPEC_ACCESSIBILITY.md)
 - Target IS 5568 / WCAG 2.0 AA, no overlay widget. Statement at `/accessibility` (keys `a11y_*`,
   `ACCESSIBILITY_UPDATED` in i18n.py, named contact from env `OB_ACCESSIBILITY_CONTACT`, `manage.py check` warns when

@@ -16,7 +16,8 @@
 ## Scheduled runs (branch `auto-improve`)
 - [ ] Owner: review the open PR "Ongoing improvements (scheduled)" and merge it when you're happy; each run adds its
       section to the PR description and a dated entry to CHANGELOG_AI.md. The first PR (runs up to 2026-12-21) is
-      merged; the 2026-12-22 runs are in a new one. No reload or migration needed for them. After merging, re-run
+      merged; the 2026-12-22 runs are in a new one. After merging and deploying, press Reload: migration 58 (from run 4)
+      runs on start and clears "₪0" from money gifts that had no price. Then re-run
       `tools/export_static.py` so docs/ picks up the smaller stylesheet and the Hebrew notes.
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
