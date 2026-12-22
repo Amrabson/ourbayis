@@ -2635,7 +2635,7 @@ main:focus { outline: none; }
 .dash-gifts .mine-actions { flex-wrap: wrap; }
 @media (max-width: 640px) { .dash-gifts .gift-row { grid-template-columns: minmax(0, 1fr); } }   /* on a phone the buttons go under the gift; beside it they ran off the screen */
 /* /registry/items "add more" list: three cards at ~984px left ~140px for the name beside thumb + Add. */
-.items-page .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); }
+.items-page .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); }
 /* Catalog filter bar: the "Show" select clipped "Products and ideas"; wider minimums wrap the last control. */
 .catalog-controls .ctl { flex-basis: 190px; }
 .catalog-controls .ctl-search { flex-basis: 200px; }
@@ -2648,7 +2648,7 @@ main:focus { outline: none; }
    column, hiding the first letters of each title; pin it to the column. */
 .cmp-index-pic { display: block; min-width: 0; }
 .cmp-index-pic .gift-ph { width: 96px; height: 96px; aspect-ratio: auto; }
-.cmp-index { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }  /* was 260px: three ~290px cards at laptop width wrapped the link text */
+.cmp-index { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }  /* was 260px: three ~290px cards at laptop width wrapped the link text */
 
 /* 2026-11-24: /compare in sections by category with chip jump links; "Compare before you choose" box on guides */
 .cmp-jump ul { list-style: none; padding: 0; }
@@ -3944,3 +3944,19 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 .us-details:focus { outline: none; }
 .us-home { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
 .us-home .hint { margin: 4px 0 0; }
+
+/* Small phones (and a page zoomed to 400%): the menu button has to stay on the screen. The sizes set for this at the
+   v5 header above are the wide-screen ones; at 320px they pushed the button past the edge on every page. */
+@media (max-width: 1200px) { .site-header .header-side { margin-inline-start: auto; } }   /* the menu button at the edge, not mid-bar */
+@media (max-width: 400px) {
+  .site-header .header-inner { gap: 8px; }
+  .site-header .header-side { gap: 5px; }
+  .site-header .lang-toggle { padding-inline: 9px; }
+  .site-header .hamburger { flex: none; padding: 10px 6px; }
+}
+@media (max-width: 350px) {
+  .site-header .brand { gap: 6px; }
+  .site-header .brand-mark { width: 28px; height: 28px; }
+  .site-header .brand-name { font-size: 1.2rem; }
+}
+.notice-panel .btn .ic { color: inherit; fill: currentColor; margin-top: 0; }   /* the star was dark red on the red button */
