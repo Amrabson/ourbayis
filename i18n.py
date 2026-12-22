@@ -9,7 +9,7 @@ English-only by design (single admin) and don't use this module.
 # Terms of use (templates/terms.html, keys terms_*). Drafted 2026-10-22 for the owner's review:
 # while TERMS_REVIEWED is False the page says it is a draft and `manage.py check` warns.
 # After reviewing (and editing) the text, set TERMS_REVIEWED = True and TERMS_UPDATED to that date.
-TERMS_UPDATED = "2026-10-22"
+TERMS_UPDATED = "2026-12-22"
 TERMS_REVIEWED = False
 
 # Accessibility statement (templates/accessibility.html, keys a11y_*), reviewed against IS 5568 / WCAG 2.0 AA.
@@ -533,7 +533,7 @@ T_EN = {
     "price_estimate_tag": "Estimated price",
     "faq_title": "Questions",
     "faq_q1": "Do you handle the money?",
-    "faq_a1": "No. Store gifts go through the retailer's own checkout; cash gifts go through the couple's own PayPal, Stripe, Bit or PayBox link. OurBayis never touches or holds guest money.",
+    "faq_a1": "No. Store gifts go through the retailer's own checkout; cash gifts go straight to the couple, through their own PayPal, Stripe, Bit or PayBox link, by Zelle, or by transfer to their own bank account. OurBayis never touches or holds guest money.",
     "faq_q3": "Can guests pay in dollars?",
     "faq_a3": "It depends on the couple's payment link provider. Amounts shown on the site are estimates based on a published exchange rate, not a live quote.",
     "faq_q4": "Is my registry public?",
@@ -1141,11 +1141,11 @@ T_EN = {
     "terms_intro": "The rules for using OurBayis, in plain language.",
     "terms_draft_note": "Draft — these terms are being reviewed before the site launches.",
     "terms_what_t": "What OurBayis is",
-    "terms_what_b": "A gift-registry website. Couples list the gifts they would like for their home in Israel; guests reserve a gift and then buy it from a store or send the couple money through the couple's own payment link. OurBayis is not a store and not a payment service, and it does not sell or deliver anything itself.",
+    "terms_what_b": "A gift-registry website. Couples list the gifts they would like for their home in Israel; guests reserve a gift and then buy it from a store or send money straight to the couple, through their own payment link, by Zelle or by bank transfer. OurBayis is not a store and not a payment service, and it does not sell or deliver anything itself.",
     "terms_buy_t": "Store purchases",
     "terms_buy_b": "When you buy a gift through a store link, you are buying from that store, on its own website and under its own terms. Price, stock, delivery, returns, warranty and installation are between you and the store.",
     "terms_cash_t": "Cash gifts",
-    "terms_cash_b": "Cash gifts go straight to the couple through their own PayPal, Stripe, Bit or PayBox link, under that provider's terms. OurBayis never receives, holds, converts or refunds money. When a guest reports sending money, that is their own report — we do not confirm payments.",
+    "terms_cash_b": "Cash gifts go straight to the couple: through their own PayPal, Stripe, Bit or PayBox link, by Zelle, or by transfer to their own bank account, under the terms of that provider or bank. OurBayis never receives, holds, converts or refunds money. When a guest reports sending money, that is their own report — we do not confirm payments.",
     "terms_prices_t": "Prices and product details",
     "terms_prices_b": "A price marked as checked is what we saw on the store's page on the date shown; other prices are estimates. Stores change prices and stock, so the store's page is what counts. Amounts in other currencies are approximate. Drawings stand in for product photos. Shabbos, kashrus or tevilah details are as the store lists them — check them yourself and ask your rav.",
     "terms_reserve_t": "Reservations",
@@ -1281,7 +1281,7 @@ T_EN = {
     "privacy_store_t": "What we store",
     "privacy_store_b": "Your account email and name, your registry details, and the names, optional emails and messages guests leave when reserving a gift or leaving a bracha, and any gifts you note down yourself on your thank-you page. Bank details you choose to add are shown to anyone who opens your registry's cash-gift window (Zelle and US account details after they press a button), and are deleted with your account. That's it — we keep only what the site needs to work.",
     "privacy_never_t": "What we never see",
-    "privacy_never_b": "Your money and your card details. Store purchases happen on the store's own site; cash gifts go through the couple's own PayPal, Stripe, Bit or PayBox link. OurBayis never processes payments.",
+    "privacy_never_b": "Your money and your card details. Store purchases happen on the store's own site; cash gifts go straight to the couple, through their own PayPal, Stripe, Bit or PayBox link, by Zelle, or by transfer to their own bank account. OurBayis never processes payments.",
     "privacy_visibility_t": "Registry visibility",
     "privacy_visibility_b": "New registries start as “Unlisted”: anyone with the link can open them, but they aren't searchable. “Draft” hides your registry from everyone but you; “Public” also lets guests find it by searching your names. Change this any time in your registry settings. If you invite someone to help manage your registry, they see what you see on the dashboard, but only the owner can change the payment links.",
     "privacy_delete_b": "Couples can download their data (JSON) and delete their account — registry, gifts and guest reservations included — from the Account page. Guests can cancel a reservation from their gift link or ask the couple to remove it. Deleted data also drops out of our dated database backups as those backups are rotated.",
@@ -2892,7 +2892,7 @@ T_HE = {
     "price_estimate_tag": "מחיר משוער",
     "faq_title": "שאלות",
     "faq_q1": "אתם מטפלים בכסף?",
-    "faq_a1": "לא. מתנות מהחנות עוברות דרך הקופה של החנות עצמה; מתנות כספיות עוברות דרך קישור ה-PayPal, Stripe, Bit או PayBox של הזוג. OurBayis אף פעם לא נוגע בכסף של האורחים ולא מחזיק אותו.",
+    "faq_a1": "לא. מתנות מהחנות עוברות דרך הקופה של החנות עצמה; מתנות כספיות עוברות ישירות לזוג: דרך קישור ה-PayPal, Stripe, Bit או PayBox שלהם, ב-Zelle או בהעברה לחשבון הבנק שלהם. OurBayis אף פעם לא נוגע בכסף של האורחים ולא מחזיק אותו.",
     "faq_q3": "אורחים יכולים לשלם בדולרים?",
     "faq_a3": "זה תלוי בספק קישור התשלום של הזוג. הסכומים המוצגים באתר הם הערכה לפי שער חליפין מפורסם, לא הצעת מחיר בזמן אמת.",
     "faq_q4": "הרשימה שלי ציבורית?",
@@ -3502,11 +3502,11 @@ T_HE = {
     "terms_conc_t": "הזמנות שאנחנו מבצעים בשבילכם",
     "terms_conc_b": "אם ביקשתם שנזמין מתנה בשבילכם, שליחת הבקשה לא מחייבת אתכם בכלום. נשלח לכם באימייל את הסכום (מחיר המוצר, דמי המשלוח מהחנות ודמי השירות) וקישור לתשלום מהעסק שמטפל בהזמנה; נזמין את המתנה רק אחרי שתשלמו. אם המחיר או המלאי בחנות השתנו, נעדכן אתכם לפני ההזמנה. משלוח, החזרות ואחריות הם לפי התנאים של החנות. מתנה מהרשימה שביקשתם שנזמין נשמרת עבורכם 30 יום.",
     "terms_what_t": "מה זה OurBayis",
-    "terms_what_b": "אתר של רשימות מתנות. זוגות רושמים את המתנות שהם רוצים לבית שלהם בישראל; אורחים משריינים מתנה ואז קונים אותה בחנות או שולחים לזוג כסף דרך קישור התשלום של הזוג עצמו. OurBayis איננו חנות ואיננו שירות תשלומים, והוא לא מוכר ולא משלח שום דבר בעצמו.",
+    "terms_what_b": "אתר של רשימות מתנות. זוגות רושמים את המתנות שהם רוצים לבית שלהם בישראל; אורחים משריינים מתנה ואז קונים אותה בחנות או שולחים כסף ישירות לזוג, דרך קישור התשלום שלהם, ב-Zelle או בהעברה בנקאית. OurBayis איננו חנות ואיננו שירות תשלומים, והוא לא מוכר ולא משלח שום דבר בעצמו.",
     "terms_buy_t": "קנייה בחנות",
     "terms_buy_b": "כשקונים מתנה דרך קישור לחנות, קונים מאותה חנות, באתר שלה ולפי התנאים שלה. מחיר, מלאי, משלוח, החזרות, אחריות והתקנה — כל אלה בינכם לבין החנות.",
     "terms_cash_t": "מתנות כספיות",
-    "terms_cash_b": "מתנות כספיות עוברות ישירות לזוג דרך קישור ה-PayPal,‏ Stripe,‏ Bit או PayBox שלהם, לפי התנאים של אותו ספק. OurBayis אף פעם לא מקבל, מחזיק, ממיר או מחזיר כסף. כשאורח מדווח ששלח כסף, זה דיווח שלו — אנחנו לא מאשרים תשלומים.",
+    "terms_cash_b": "מתנות כספיות עוברות ישירות לזוג: דרך קישור ה-PayPal,‏ Stripe,‏ Bit או PayBox שלהם, ב-Zelle או בהעברה לחשבון הבנק שלהם, לפי התנאים של אותו ספק או בנק. OurBayis אף פעם לא מקבל, מחזיק, ממיר או מחזיר כסף. כשאורח מדווח ששלח כסף, זה דיווח שלו — אנחנו לא מאשרים תשלומים.",
     "terms_prices_t": "מחירים ופרטי מוצרים",
     "terms_prices_b": "מחיר שמסומן כנבדק הוא מה שראינו בעמוד החנות בתאריך המצוין; מחירים אחרים הם הערכה. חנויות משנות מחירים ומלאי, ולכן הקובע הוא עמוד החנות. סכומים במטבעות אחרים הם בקירוב. איורים מחליפים תמונות מוצר. פרטים על שבת, כשרות או טבילת כלים הם כפי שהחנות מציגה אותם — בדקו בעצמכם ושאלו את הרב.",
     "terms_reserve_t": "שריונים",
@@ -3640,7 +3640,7 @@ T_HE = {
     "privacy_store_t": "מה אנחנו שומרים",
     "privacy_store_b": "האימייל והשם של החשבון שלכם, פרטי הרשימה, והשמות, האימיילים (אופציונלי) וההודעות שאורחים משאירים כשהם משריינים מתנה או משאירים ברכה, ומתנות שאתם רושמים בעצמכם בעמוד מכתבי התודה. פרטי בנק שתבחרו להוסיף מוצגים לכל מי שפותח את חלון המתנות הכספיות ברשימה שלכם (פרטי Zelle והחשבון בארה״ב מוצגים רק אחרי לחיצה על כפתור), ונמחקים יחד עם החשבון. זהו — אנחנו שומרים רק מה שהאתר צריך כדי לעבוד.",
     "privacy_never_t": "מה אנחנו אף פעם לא רואים",
-    "privacy_never_b": "את הכסף ואת פרטי הכרטיס שלכם. רכישות מהחנות מתבצעות באתר של החנות; מתנות כספיות עוברות דרך קישור ה-PayPal, Stripe, Bit או PayBox של הזוג. OurBayis אף פעם לא מעבד תשלומים.",
+    "privacy_never_b": "את הכסף ואת פרטי הכרטיס שלכם. רכישות מהחנות מתבצעות באתר של החנות; מתנות כספיות עוברות ישירות לזוג: דרך קישור ה-PayPal, Stripe, Bit או PayBox שלהם, ב-Zelle או בהעברה לחשבון הבנק שלהם. OurBayis אף פעם לא מעבד תשלומים.",
     "privacy_visibility_t": "נראות הרשימה",
     "privacy_visibility_b": "רשימות חדשות מתחילות כ״לא רשומה״: כל מי שיש לו את הקישור יכול לפתוח אותן, אבל אי אפשר למצוא אותן בחיפוש. ״טיוטה״ מסתירה את הרשימה מכולם חוץ מכם; ״ציבורית״ מאפשרת לאורחים גם למצוא אותה לפי השמות שלכם. אפשר לשנות בכל עת בהגדרות הרשימה. אם אתם מזמינים מישהו לעזור בניהול הרשימה, הוא רואה את מה שאתם רואים בלוח הבקרה, אבל רק הבעלים יכולים לשנות את קישורי התשלום.",
     "privacy_delete_b": "זוגות יכולים להוריד את הנתונים שלהם (JSON) ולמחוק את החשבון — כולל הרשימה, המתנות ושריוני האורחים — מעמוד החשבון. אורחים יכולים לבטל שריון דרך קישור המתנה שלהם או לבקש מהזוג להסיר אותו. נתונים שנמחקו נעלמים גם מגיבויי בסיס הנתונים המתוארכים שלנו כשהגיבויים מתחלפים.",
