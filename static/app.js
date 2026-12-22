@@ -314,8 +314,9 @@
     if (printBtn) window.print();
 
     // data-confirm on a button (not the whole form): only that submitter needs
-    // confirmation, e.g. a "delete" button next to a harmless "save" button
-    var confirmBtn = e.target.closest("[data-confirm]");
+    // confirmation, e.g. a "delete" button next to a harmless "save" button. A form that has it asks when it's
+    // submitted (below), not on every click inside it.
+    var confirmBtn = e.target.closest("button[data-confirm], a[data-confirm], input[data-confirm]");
     if (confirmBtn && !window.confirm(confirmBtn.getAttribute("data-confirm"))) {
       e.preventDefault();
     }

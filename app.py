@@ -2325,6 +2325,8 @@ def request_product():
                                              button=(_t("mail_btn_admin", "en"), ext_url("admin_requests")),
                                              typed=(text, link, email)))
     flash(_t("req_done", lang), "ok")
+    if email and not ob_security.valid_email(email):   # they're waiting for an answer that couldn't come
+        flash(_t("req_email_bad", lang), "err")
     return redirect(back)
 
 
