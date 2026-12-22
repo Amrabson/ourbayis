@@ -574,6 +574,8 @@ handles money. A bank-only registry's guest page (`/g/<token>`) shows no pay but
 by `reg_us(reg)`. `reg_cash_ok(reg)` = pay link, Israeli account or US details: use it wherever "can guests send money" matters.
 Never render the details into a page: `us_block` only shows a button; POST `/r/<slug>/us` (`us_details`) returns them.
 `dollars_home()` in `_abroad.html` holds the couple's Wise/Remitly links (`?for=couple`).
+The share kit's "abroad" message adds `share_msg_abroad_zelle` / `_usbank` when `reg_us` is set (never the details).
+When a guest reveals the details inside the cash window, app.js sets that window's currency select to USD.
 
 ## Accessibility (2026-12-10, SPEC_ACCESSIBILITY.md)
 - Target IS 5568 / WCAG 2.0 AA, no overlay widget. Statement at `/accessibility` (keys `a11y_*`,
@@ -607,7 +609,8 @@ route passes `after_days` (days since the date) for the "Mazel tov" line; the da
 
 ## Share kit (2026-11-04)
 `/registry/share` → `share_messages(reg, msg_lang)` per language (texts are `share_msg_<kind>` in i18n with
-`{link}`, `{names}`, `{cash}`, `{n}`). The link is built per message language, not from `registry_share_url`
+`{link}`, `{names}`, `{cash}`, `{n}`; `{cash}` on the abroad message = `share_msg_abroad_cash` when there's a pay link
+or an Israeli account, plus the Zelle / US-account sentence when there are US details). The link is built per message language, not from `registry_share_url`
 (which follows the UI language). app.js `[data-share-text]` input handler rewrites the message's
 `[data-share-wa]` / `[data-share-mail]` hrefs and its `[data-copy]`.
 

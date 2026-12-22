@@ -1440,7 +1440,7 @@ def reg_pay_links_for_item(item):
     if "registry_id" not in item.keys():
         return []
     reg = get_db().execute("SELECT * FROM registries WHERE id=?", (item["registry_id"],)).fetchone()
-    return reg_pay_links(reg) or reg_cash_ok(reg) or [] if reg else []
+    return (reg_pay_links(reg) or reg_cash_ok(reg)) if reg else []
 
 
 # ---------------------------------------------------------------- public pages
@@ -5710,10 +5710,14 @@ SHARE_KINDS = ("family", "friends", "abroad", "invite", "reminder")
 def share_messages(reg, msg_lang):
     """Ready-to-send messages in `msg_lang`, each linking to the registry page in that language
     (a Hebrew message opens the Hebrew page whatever language the couple uses). The abroad
-    message mentions the cash option only when the couple has a payment link; the reminder
-    only shows while the date is 3+ days away."""
+    message mentions the cash option only when the couple has a payment link or an Israeli account, and
+    Zelle / the US account when they added one (never the details: those stay behind the page's button);
+    the reminder only shows while the date is 3+ days away."""
     link = ext_url("registry", slug=reg["slug"], **({"lang": "he"} if msg_lang == "he" else {}))
-    cash = _t("share_msg_abroad_cash", msg_lang) if reg_pay_links(reg) else ""
+    cash = _t("share_msg_abroad_cash", msg_lang) if (reg_pay_links(reg) or reg_bank(reg)) else ""
+    us = reg_us(reg)
+    if us:
+        cash += _t("share_msg_abroad_zelle" if us["zelle"] else "share_msg_abroad_usbank", msg_lang)
     try:
         days = (date.fromisoformat(reg["event_date"]) - date.today()).days
     except (ValueError, TypeError):
