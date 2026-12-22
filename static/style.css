@@ -2633,6 +2633,7 @@ main:focus { outline: none; }
    name, gift and message about 50px; the actions now wrap and the text keeps a readable minimum. */
 .dash-gifts .gift-row { grid-template-columns: minmax(14rem, 1fr) auto; }
 .dash-gifts .mine-actions { flex-wrap: wrap; }
+@media (max-width: 640px) { .dash-gifts .gift-row { grid-template-columns: minmax(0, 1fr); } }   /* on a phone the buttons go under the gift; beside it they ran off the screen */
 /* /registry/items "add more" list: three cards at ~984px left ~140px for the name beside thumb + Add. */
 .items-page .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); }
 /* Catalog filter bar: the "Show" select clipped "Products and ideas"; wider minimums wrap the last control. */
@@ -3578,6 +3579,8 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
    "https://" don't come out as "@moshe" and "//:https" while typing. An email box whose placeholder is its label
    (Hebrew on these pages) keeps it on the right until something is typed. */
 html[dir="rtl"] input[type="email"][dir="ltr"]:placeholder-shown { direction: rtl; }
+/* an empty dir="auto" box counts as left to right, which put the end of a Hebrew example ("ב-PayPal") at its start */
+html[dir="rtl"] [dir="auto"]:placeholder-shown { direction: rtl; }
 
 /* =====================================================================================
    v6 (2026-12-21): registry pages. Gifts first on a phone, a basket for several gifts.

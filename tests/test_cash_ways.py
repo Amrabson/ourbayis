@@ -2,6 +2,8 @@
 """A couple whose only way to get money is a bank account (Israeli or US) or Zelle: guests can send money for a gift
 with no store link, so the couple's own pages must not say that it can't be given, and what guests read must not
 point them to a payment link that isn't there (fixed 2026-12-22). Chip-in and funds still need a payment link."""
+from pathlib import Path
+
 import pytest
 
 import i18n
@@ -9,6 +11,7 @@ from conftest import add_item, get_csrf
 from test_transfers import FULL, _db, _setup
 from test_us_details import US
 
+BASE = Path(__file__).resolve().parent.parent
 WAYS = {"israeli": FULL, "us": US}
 
 
@@ -76,3 +79,18 @@ def test_shared_money_strings_name_no_single_way():
                 "claim_cash_opt_note", "claim_cash_only_note", "basket_line_cash", "check_cant_give", "check_pay_ok"):
         assert "payment link" not in i18n.T_EN[key], key
         assert "קישור התשלום" not in i18n.T_HE[key] and "קישור תשלום" not in i18n.T_HE[key], key
+
+
+def _css():
+    return (BASE / "static" / "style.css").read_text(encoding="utf-8")
+
+
+def test_dashboard_gift_rows_are_one_column_on_a_phone():
+    """The phone rule has to come after the wide one (same specificity), or the buttons run off a small screen."""
+    css = _css()
+    wide = css.rindex(".dash-gifts .gift-row { grid-template-columns: minmax(14rem, 1fr) auto; }")
+    assert "@media (max-width: 640px) { .dash-gifts .gift-row { grid-template-columns: minmax(0, 1fr); } }" in css[wide:]
+
+
+def test_hebrew_examples_in_auto_direction_boxes_are_right_to_left():
+    assert 'html[dir="rtl"] [dir="auto"]:placeholder-shown { direction: rtl; }' in _css()
