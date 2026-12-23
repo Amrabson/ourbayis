@@ -208,6 +208,12 @@
             </button>
           </form>
           {% endif %}
+          {% if gft['can_unconfirm'] %}
+          <form method="post" action="{{ url_for('claim_unconfirm', claim_id=gft['id']) }}" data-confirm="{{ t('dash_unconfirm_confirm') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-ghost btn-sm" type="submit">{{ t('dash_unconfirm') }}</button>
+          </form>
+          {% endif %}
         </div>
       </div>
       {% endfor %}

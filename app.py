@@ -5868,7 +5868,8 @@ def dashboard():
         breakdown = item_claim_breakdown(reg["id"])
         for row in db.execute(
                 "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he,"
-                " ri.url AS item_url, ri.store AS item_store, ri.availability AS item_availability, ri.qty_wanted"
+                " ri.url AS item_url, ri.store AS item_store, ri.availability AS item_availability, ri.qty_wanted,"
+                " EXISTS (SELECT 1 FROM concierge_requests q WHERE q.claim_id=c.id) AS ordered_by_us"
                 " FROM claims c"
                 " LEFT JOIN registry_items ri ON ri.id = c.item_id"
                 " WHERE c.registry_id=? ORDER BY c.created_at DESC", (reg["id"],)):
@@ -5882,6 +5883,7 @@ def dashboard():
                 gft["status"] = "expired"
             gft["over"] = bool(gft["qty_wanted"] and gft["kind"] != "chip" and gft["status"] in ("reserved", "reported")
                                and gift_over(gft, breakdown.get(gft["item_id"]) or _blank_breakdown()))
+            gft["can_unconfirm"] = can_unconfirm(gft, gft["ordered_by_us"])
             gifts.append(gft)
         # open gifts first, cancelled/expired ones last (still newest-first within each group)
         gifts.sort(key=lambda gft: gft["status"] in ("cancelled", "expired"))
@@ -7724,6 +7726,37 @@ def claim_confirm(claim_id):
             lang = current_lang()
             flash(tf("claim_confirmed_told", lang, name=c["guest_name"]) if told
                   else _t("claim_confirmed_ok", lang), "ok")
+    return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
+
+
+def can_unconfirm(claim, ordered_by_us):
+    """Can the couple take "Confirm receipt" back? Until they mark the guest as thanked. Not a gift we ordered:
+    confirming it closed that order and removed its address."""
+    return claim["status"] == "received" and not claim["thanked"] and not ordered_by_us
+
+
+@app.route("/claim/<int:claim_id>/not-arrived", methods=["POST"])
+@login_required
+def claim_unconfirm(claim_id):
+    """The couple pressed "Confirm receipt" by mistake: the gift goes back to what it was, on its way or reserved. The
+    guest was told it arrived, so they hear that it hasn't."""
+    if rate_limited("claim_unconfirm", limit=10, per=3600):
+        abort(429)
+    db = get_db()
+    lang = current_lang()
+    with ob_db.write_txn(db):
+        c = _owned_claim(claim_id)
+        if not c:
+            abort(404)
+        ours = db.execute("SELECT 1 FROM concierge_requests WHERE claim_id=?", (claim_id,)).fetchone()
+        if can_unconfirm(c, ours):
+            # a general cash gift is recorded as sent from the start and has no reported_at
+            status = "reported" if c["reported_at"] or not c["item_id"] else "reserved"
+            db.execute("UPDATE claims SET status=?, confirmed_at=NULL WHERE id=?", (status, claim_id))
+            _log_claim_event(db, claim_id, "unconfirmed", "owner")
+            told = notify_guest(db, c, "mail_guest_unconfirmed")
+            flash(tf("claim_unconfirmed_told", lang, name=c["guest_name"]) if told
+                  else _t("claim_unconfirmed_ok", lang), "ok")
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 
 
