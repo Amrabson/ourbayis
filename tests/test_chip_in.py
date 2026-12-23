@@ -226,8 +226,8 @@ def test_couple_sees_chips_as_chips_not_x0(client, app_module):
     dash = client.get("/dashboard").get_data(as_text=True)
     assert "chipped in ₪180 toward Fridge" in dash and "×0" not in dash and "× 0" not in dash
     csv = client.get("/dashboard/claims.csv").get_data(as_text=True)
-    row = [ln for ln in csv.splitlines() if "chip" in ln][0].split(",")
-    assert row[3] == "Fridge" and row[4] == "" and row[5] == "chip" and row[7] == "18000"
+    row = [ln for ln in csv.splitlines() if "Chips in" in ln][0].split(",")
+    assert row[3] == "Fridge" and row[4] == "" and row[6] == "180" and row[7] == "ILS"
     # confirm it -> thanks page + drafted note
     cid = _db().execute("SELECT id FROM claims").fetchone()[0]
     tok = get_csrf(dash)

@@ -8228,21 +8228,40 @@ def join_registry(token):
 @app.route("/dashboard/claims.csv")
 @login_required
 def dashboard_claims_csv():
+    """Every gift as a table for Excel or Google Sheets, in the couple's language: the guests' gifts and the ones the
+    couple noted from outside the registry, newest first, with the messages and who was thanked."""
     reg = user_registry()
     if not reg:
         abort(404)
+    lang = current_lang()
+    db = get_db()
+    yes_no = (_t("csv_no", lang), _t("csv_yes", lang))
+    rows = []
+    for r in db.execute(
+            "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
+            " LEFT JOIN registry_items ri ON ri.id=c.item_id WHERE c.registry_id=?", (reg["id"],)):
+        gift = (r["item_name_he"] if lang == "he" and r["item_name_he"] else r["item_name"]) or _t("gift_cash", lang)
+        paid = r["amount_minor"] is not None and r["kind"] in ("cash", "chip")
+        # rows from before the money columns hold only the text the guest typed
+        amount = ("%.2f" % (r["amount_minor"] / 100)).replace(".00", "") if paid else r["amount"]
+        status = "expired" if hold_over(r) else r["status"]
+        rows.append((r["created_at"], [
+            r["guest_name"], r["guest_email"], gift, "" if r["kind"] == "chip" else r["qty"],
+            _t("csv_kind_" + (r["kind"] if r["kind"] in ("cash", "chip") else "item"), lang),
+            amount, (r["currency"] or "ILS") if paid else "", _t("csv_status_" + status, lang),
+            yes_no[bool(r["thanked"])], r["message"], r["report_note"]]))
+    for r in db.execute("SELECT * FROM outside_gifts WHERE registry_id=?", (reg["id"],)):
+        rows.append((r["created_at"], [
+            r["giver_name"], r["email"], r["gift"] or _t("outside_gift_some", lang), "", _t("outside_stamp", lang), "", "",
+            _t("csv_status_received", lang), yes_no[bool(r["thanked"])], r["message"], ""]))
+    rows.sort(key=lambda row: row[0] or "", reverse=True)
     buf = io.StringIO()
+    buf.write("\ufeff")   # without it Excel shows Hebrew names as gibberish
     w = csv.writer(buf)
-    w.writerow(["id", "guest_name", "guest_email", "item", "qty", "kind", "status",
-               "amount", "currency", "created_at"])
-    for r in get_db().execute(
-            "SELECT c.*, ri.name AS item_name FROM claims c"
-            " LEFT JOIN registry_items ri ON ri.id=c.item_id"
-            " WHERE c.registry_id=? ORDER BY c.created_at DESC", (reg["id"],)):
-        w.writerow([csv_safe(r["id"]), csv_safe(r["guest_name"]), csv_safe(r["guest_email"]),
-                   csv_safe(r["item_name"]), csv_safe("" if r["kind"] == "chip" else r["qty"]), csv_safe(r["kind"]),
-                   csv_safe(r["status"]), csv_safe(r["amount_minor"]), csv_safe(r["currency"]),
-                   csv_safe(r["created_at"])])
+    w.writerow([_t("csv_h_" + h, lang) for h in ("date", "name", "email", "gift", "qty", "kind", "amount", "currency",
+                                                "status", "thanked", "message", "note")])
+    for created, cells in rows:
+        w.writerow([csv_safe(cell) for cell in [(created or "")[:10]] + cells])
     resp = app.response_class(buf.getvalue(), mimetype="text/csv")
     resp.headers["Content-Disposition"] = "attachment; filename=gifts.csv"
     resp.headers["Cache-Control"] = "no-store"

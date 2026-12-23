@@ -12,6 +12,7 @@
         <span class="thanks-count">{{ tf('thanks_count', n=to_thank | length, m=thanked | length) }}</span>
         {% if brachos %}<a class="link-arrow" href="#brachos">{{ tf('brachos_count', n=brachos | length) if brachos | length > 1 else t('brachos_count_one') }}</a>{% endif %}
         <a class="link-arrow" href="{{ url_for('dashboard_keepsake') }}">{{ t('thanks_keepsake_link') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>
+        {% if to_thank or thanked %}<a class="link-arrow" href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a>{% endif %}
       </p>
     </div>
   </section>
