@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t('guides_title') }} — {{ brand }}{% endblock %}
 {% block meta_desc %}{{ t('guides_sub') }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(*(topics | map(attribute='pics') | list)) }}{% endblock %}
 {% block content %}
 <div class="home guides-page">
   <section class="sheet-page guides-head">
@@ -11,24 +12,28 @@
     </div>
   </section>
 
-  <div class="sec-inner">
-    <ol class="guide-list guide-toc">
-      {% for g in guides %}
-      <li>
-        <a class="guide-card" href="{{ url_for('guide', slug=g['slug']) }}">
-          <span class="guide-n">{{ '%02d' % loop.index }}</span>
-          <span class="guide-body">
-            <strong>{{ gpick(g, 'title') }}</strong>
-            <span class="guide-summary">{{ gpick(g, 'summary') }}</span>
+  <div class="sec-inner gtopics">
+    {% for t_ in topics %}
+    {% set lead = t_.guides[0] %}
+    <section class="gtopic" aria-labelledby="gt-{{ t_.key }}">
+      <h2 id="gt-{{ t_.key }}">{{ t('guides_t_' ~ t_.key) }}</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="{{ url_for('guide', slug=lead['slug']) }}">
+          <span class="gtopic-pics gtopic-{{ t_.key }}" aria-hidden="true">
+            {% for p in t_.pics %}<span class="hx-pcard-img"><img src="{{ p['image'] | thumb }}" data-full="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-{{ illustration_for(p) }}"/></svg></span>
+            {% else %}<span class="hx-pcard-img"><svg class="ic ic-lg"><use href="#{{ lead['icon'] }}"/></svg></span>{% endfor %}
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#{{ g['icon'] }}"/></svg></span>
-          <span class="guide-more">{{ t('guide_read') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></span>
+          <strong>{{ gpick(lead, 'title') }}</strong>
+          <span class="gtopic-sum">{{ gpick(lead, 'summary') }}</span>
         </a>
-      </li>
-      {% endfor %}
-    </ol>
-    <p class="guides-coll-line"><a class="link-arrow" href="{{ url_for('checklist_page') }}">{{ t('ck_guides_line') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
-    <p class="guides-coll-line"><a class="link-arrow" href="{{ url_for('collections_index') }}">{{ t('coll_guides_line') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
+        <ul class="gtopic-list">
+          {% for g in t_.guides[1:] %}<li><a href="{{ url_for('guide', slug=g['slug']) }}">{{ gpick(g, 'title') }}</a></li>{% endfor %}
+          {% if t_.key == 'home' %}<li><a href="{{ url_for('checklist_page') }}">{{ t('ck_guides_line') }}</a></li>{% endif %}
+          {% if t_.key == 'shabbos' %}<li><a href="{{ url_for('collections_index') }}">{{ t('coll_guides_line') }}</a></li>{% endif %}
+        </ul>
+      </div>
+    </section>
+    {% endfor %}
   </div>
 
   <div class="cta-panel">

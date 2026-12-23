@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ t('share_title') }} — {{ brand }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
-{% macro message(m, mlang) %}
-<article class="share-msg" data-share-msg>
-  <h3 class="share-msg-h">{{ t('share_k_' ~ m.kind) }}</h3>
+{% macro message(m, mlang, open=False) %}
+<details class="share-msg" data-share-msg name="share-{{ mlang }}"{% if open %} open{% endif %}>
+  <summary class="share-msg-h">{{ t('share_k_' ~ m.kind) }}</summary>
   <textarea class="share-text" data-share-text rows="{{ [m.text.count('\n') + (m.text | length) // 44 + 1, 3] | max }}" lang="{{ mlang }}"
             dir="{{ 'rtl' if mlang == 'he' else 'ltr' }}" aria-label="{{ t('share_k_' ~ m.kind) }}">{{ m.text }}</textarea>
   <div class="share-msg-actions">
@@ -14,7 +14,7 @@
     <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ m.text }}" data-copied-label="{{ t('copied') }}"
             data-share-beacon="{{ url_for('dashboard_shared') }}">{{ t('share_copy_text') }}</button>
   </div>
-</article>
+</details>
 {% endmacro %}
 {% block content %}
 <div class="home sheet-page">
@@ -22,7 +22,7 @@
     <div class="sheet share-sheet">
       <p class="kicker">{{ t('dash_share') }}</p>
       <h1 class="sheet-title">{{ t('share_title') }}</h1>
-      <p class="page-sub">{{ t('share_sub') }}</p><p class="hint"><a class="link-arrow" href="{{ url_for('dashboard') }}">{{ t('back_to_dashboard') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
+      <p class="page-sub">{{ t('share_sub') }}</p><p class="hint"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
       {% if reg['visibility'] == 'draft' %}
       <p class="share-draft">{{ t('share_draft') }} <a href="{{ url_for('registry_edit', _anchor='rf-visibility') }}">{{ t('share_draft_cta') }}</a></p>
       {% endif %}
@@ -31,12 +31,12 @@
       {% if loop.first %}
       <section class="share-group">
         <h2 class="rform-h">{{ t('share_in_' ~ mlang) }}</h2>
-        {% for m in msgs %}{{ message(m, mlang) }}{% endfor %}
+        {% for m in msgs %}{{ message(m, mlang, loop.first) }}{% endfor %}
       </section>
       {% else %}
       <details class="he-fields share-group share-other">
         <summary>{{ t('share_in_' ~ mlang) }}</summary>
-        {% for m in msgs %}{{ message(m, mlang) }}{% endfor %}
+        {% for m in msgs %}{{ message(m, mlang, loop.first) }}{% endfor %}
       </details>
       {% endif %}
       {% endfor %}

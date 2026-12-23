@@ -252,14 +252,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('share_whatsapp') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         </div>
         <p class="share-more"><a href="{{ url_for('registry_share') }}">{{ t('share_more') }} {{ arrow }}</a></p>
-      </div>
-      <div class="qr-box share-ticket-stub">
-        <img src="{{ url_for('dashboard_qr') }}" width="120" height="120" alt="QR — {{ pick(reg, 'title') }}">
-        <div>
-          <strong>{{ t('qr_title') }}</strong>
-          <p class="hint">{{ t('qr_hint') }}</p>
-          <a class="btn btn-ghost btn-sm" href="{{ url_for('dashboard_print') }}" target="_blank">{{ t('dash_print_insert') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
-        </div>
+        <p class="share-more"><a href="{{ url_for('dashboard_print') }}">{{ t('dash_print_insert') }} {{ arrow }}</a></p>
       </div>
     </div>
 

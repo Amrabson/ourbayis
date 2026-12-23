@@ -291,6 +291,8 @@
   {% endif %}{# closed #}
   {% if can_email and not is_sample and not is_owner %}<p class="hint viral-note"><a href="{{ url_for('guest_find') }}">{{ t('gfind_link') }}</a></p>{% endif %}
 
+  {% if not is_sample and not is_owner and not reg['closed_at'] %}<p class="hint viral-note"><a href="{{ url_for('card_page', r=reg['slug']) }}">{{ t('card_reg_link') }}</a></p>{% endif %}
+
   <section class="bracha" id="bracha" aria-labelledby="bracha-title">
     <div class="bracha-card">
       <p class="bracha-kicker">{{ t('bracha_kicker') }}</p>

@@ -49,7 +49,7 @@
         {% if groups.get(grp) %}
         <div class="starter-group sheet" data-group="{{ grp }}">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ t('starter_group_' ~ grp) }}</h2>
+            <h2 class="sub-title">{{ t('starter_group_' ~ grp) }}</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="{{ t('starter_select_all') }}" data-label-none="{{ t('starter_clear_group') }}">{{ t('starter_select_all') }}</button>
           </div>
@@ -98,7 +98,7 @@
       <h2 class="sec-title">{{ t('setup_faq_title') }}</h2>
       <ol class="faq-cols">
         {% for n in [1, 2, 3, 4] %}
-        <li><details><summary><span class="faq-n" aria-hidden="true">{{ '%02d' % n }}</span><span>{{ t('setup_faq_q' ~ n) }}</span></summary>
+        <li><details><summary><span>{{ t('setup_faq_q' ~ n) }}</span></summary>
           <p>{{ t('setup_faq_a' ~ n) }}</p>
           {% if n == 3 and appliances_guide %}<p><a class="link-arrow" href="{{ url_for('guide', slug='appliances-from-abroad-or-buy-in-israel') }}">{{ t('setup_faq_guide') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
         </details></li>

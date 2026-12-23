@@ -102,7 +102,7 @@ def test_category_bar_and_header_search_on_every_page(client):
         html = client.get(path).get_data(as_text=True)
         bar = html.split('class="cat-bar"', 1)[1].split("</nav>", 1)[0]
         assert 'href="/gifts/kitchen"' in bar and 'href="/compare"' in bar and 'href="/guides"' in bar
-        assert '<form class="hdr-find" method="get" action="/find"' in html
+        assert 'action="/search" role="search" data-suggest="/search/suggest"' in html
 
 
 def test_couple_pages_show_product_pictures(client, app_module):

@@ -4,7 +4,7 @@
 <form class="mine-row" id="item-{{ m['id'] }}" data-find="{{ [m['name'], m['name_he'], m['brand'], m['model'], m['model_he'], m['store'], m['variant']] | select | join(' ') | lower }}" method="post" action="{{ url_for('items_update', item_id=m['id']) }}" data-restore="{{ url_for('items_restore', item_id=m['id']) }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <button class="mine-grip" type="button" hidden data-grip aria-label="{{ tf('order_grip', item=pick(m, 'name')) }}" title="{{ t('order_grip_title') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></svg></button>
-  {% if m['image'] %}<img class="mine-thumb" src="{{ m['image'] | thumb }}" data-full="{{ m['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64">{% else %}<svg class="mine-thumb mine-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% endif %}
+  {% if m['image'] %}<img class="mine-thumb" src="{{ m['image'] | thumb }}" data-full="{{ m['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% else %}<svg class="mine-thumb mine-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% endif %}
   <div class="mine-info">
     <strong>{{ pick(m, 'name') }}</strong>
     <span class="gift-meta bdi">{% if m['price_nis'] %}₪{{ '{:,}'.format(m['price_nis']) }}{% endif %}{% if m['store'] %} · {{ m['store'] }}{% endif %}
@@ -34,11 +34,11 @@
       {% if sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
     {% endif %}
   </div>
-  <div class="mine-qty"><span aria-hidden="true">{{ t('qty') }}</span>
+  <div class="mine-qty"><span class="mine-word" aria-hidden="true">{{ t('qty') }}</span>
     <button class="qty-step" type="button" hidden data-step="-1" aria-label="{{ t('qty_less') }} — {{ pick(m, 'name') }}">−</button>
     <input name="qty_wanted" aria-label="{{ t('qty') }} — {{ pick(m, 'name') }}" type="number" min="{{ [1, st.committed] | max }}" max="{{ 1 if m['chip_in'] else 99 }}" value="{{ m['qty_wanted'] }}">
     <button class="qty-step" type="button" hidden data-step="1" aria-label="{{ t('qty_more') }} — {{ pick(m, 'name') }}">+</button></div>
-  <label class="check-label"><input type="checkbox" name="priority" aria-label="{{ t('priority') }} — {{ pick(m, 'name') }}" {% if m['priority'] %}checked{% endif %}> <svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> {{ t('priority') }}</label>
+  <label class="check-label"><input type="checkbox" name="priority" aria-label="{{ t('priority') }} — {{ pick(m, 'name') }}" {% if m['priority'] %}checked{% endif %}> <svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> <span class="mine-word">{{ t('priority') }}</span></label>
   <div class="mine-actions">
     <a class="btn btn-ghost btn-sm" aria-label="{{ t('edit') }} — {{ pick(m, 'name') }}" href="{{ url_for('item_edit', item_id=m['id']) }}">{{ t('edit') }}</a>
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="{{ t('save') }} — {{ pick(m, 'name') }}">{{ t('save') }}</button>

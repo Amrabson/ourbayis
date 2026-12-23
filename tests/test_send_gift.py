@@ -248,7 +248,7 @@ def test_starter_page_shows_the_baby_group_only_for_a_baby_registry(client):
     _registry(client, "baby")
     html = client.get("/registry/items/starter").get_data(as_text=True)
     assert f'name="add_{cid}"' in html
-    first_group = re.search(r'<h2 class="sub-title"><span class="rail-n">01</span>([^<]+)</h2>', html).group(1)
+    first_group = re.search(r'<h2 class="sub-title">([^<]+)</h2>', html).group(1)
     assert first_group == "Baby &amp; bris"
     # a wedding registry never sees it, and the public calculator does not count it
     db = _db()

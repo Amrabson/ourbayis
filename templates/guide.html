@@ -52,14 +52,14 @@
       <p class="kicker">{{ t('toc_label') }}</p>
       <ol>
         {% for s in guide['sections'] %}
-        <li><a href="#g-{{ loop.index }}" data-rail-link><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ gpick(s, 'h') }}</a></li>
+        <li><a href="#g-{{ loop.index }}" data-rail-link>{{ gpick(s, 'h') }}</a></li>
         {% endfor %}
       </ol>
     </nav>
     <div class="guide-article">
       {% for s in guide['sections'] %}
       <section class="guide-section legal-sec" id="g-{{ loop.index }}" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ gpick(s, 'h') }}</h2>
+        <h2 class="rform-h">{{ gpick(s, 'h') }}</h2>
         {% for para in gpick(s, 'p') %}<p>{{ para }}</p>{% endfor %}
         {% set bullets = gpick(s, 'list') %}
         {% if bullets %}

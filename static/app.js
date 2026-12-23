@@ -52,6 +52,119 @@
   }
   // end of in-page find helpers
 
+  // a find box over a plain list on the page (/compare): rows that don't match hide, and so do emptied sections
+  document.addEventListener("DOMContentLoaded", function () {
+    var label = document.querySelector("[data-list-find]"), none = document.querySelector("[data-list-none]");
+    var list = label && document.querySelector(label.getAttribute("data-list-find"));
+    if (!list) return;
+    var box = label.querySelector("input"), syn = findSynFrom(box);
+    var rows = [].slice.call(list.querySelectorAll("[data-find]"));
+    label.hidden = false;
+    function run() {
+      var parts = findParts(box.value, syn), left = 0;
+      rows.forEach(function (r) {
+        var on = findMatch(findNorm(r.getAttribute("data-find")), parts);
+        r.hidden = !on;
+        if (on) left++;
+      });
+      [].forEach.call(list.querySelectorAll("section"), function (s) { s.hidden = !s.querySelector("[data-find]:not([hidden])"); });
+      if (none) none.hidden = left > 0;
+    }
+    box.addEventListener("input", run);
+    if (box.value) run();
+  });
+
+  // the search box in the header: suggestions while typing. Plain links in a list; arrow keys move through them.
+  document.addEventListener("DOMContentLoaded", function () {
+    var form = document.getElementById("hdr-find"), opener = document.querySelector("[data-search-open]");
+    if (!form) return;
+    var input = form.querySelector("input"), box = null, timer = 0, asked = 0, at = -1, last = "";
+    if (opener) opener.addEventListener("click", function (e) {
+      e.preventDefault();
+      var open = document.querySelector(".site-header").classList.toggle("is-searching");
+      opener.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) input.focus(); else close();
+    });
+    if (!window.fetch || !form.hasAttribute("data-suggest")) return;
+    function links() { return box ? [].slice.call(box.querySelectorAll("a")) : []; }
+    function close() {
+      if (box) { box.remove(); box = null; }
+      at = -1;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
+    function mark(i) {
+      var all = links();
+      if (!all.length) return;
+      at = (i + all.length + 1) % (all.length + 1);   // the last place is the box itself
+      all.forEach(function (a, n) { a.setAttribute("aria-selected", n === at ? "true" : "false"); });
+      if (all[at]) { input.setAttribute("aria-activedescendant", all[at].id); all[at].scrollIntoView({ block: "nearest" }); }
+      else { at = -1; input.removeAttribute("aria-activedescendant"); }
+    }
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+    function draw(d) {
+      close();
+      box = el("div", "suggest");
+      box.id = "hdr-suggest";
+      box.setAttribute("role", "listbox");
+      box.setAttribute("aria-label", input.getAttribute("aria-label"));
+      d.rows.concat([{ kind: "all", label: d.all, url: d.url }]).forEach(function (r, i) {
+        var a = el("a", "suggest-row suggest-" + r.kind), pic = el("span", "suggest-pic");
+        a.href = r.url;
+        a.id = "sg-" + i;
+        a.tabIndex = -1;
+        a.setAttribute("role", "option");
+        a.setAttribute("aria-selected", "false");
+        if (r.kind !== "all") {
+          if (r.img) {
+            var img = el("img");
+            img.alt = "";
+            img.referrerPolicy = "no-referrer";
+            img.addEventListener("error", function () { img.remove(); });
+            img.src = r.img;
+            pic.appendChild(img);
+          }
+          a.appendChild(pic);
+        }
+        var name = el("span", "suggest-name", r.label);
+        name.dir = "auto";
+        a.appendChild(name);
+        if (r.note) a.appendChild(el("span", "suggest-note bdi", r.note));
+        box.appendChild(a);
+      });
+      form.appendChild(box);
+      input.setAttribute("aria-expanded", "true");
+    }
+    function ask() {
+      var q = input.value.trim(), n = ++asked;
+      if (q.length < 2) { last = ""; close(); return; }
+      if (q === last && box) return;
+      fetch(form.getAttribute("data-suggest") + "?q=" + encodeURIComponent(q), { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && n === asked && document.activeElement === input) { last = q; draw(d); } })
+        .catch(function () {});
+    }
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", "hdr-suggest");
+    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(ask, 140); });
+    input.addEventListener("focus", ask);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" && box) { e.preventDefault(); mark(at + 1); }
+      else if (e.key === "ArrowUp" && box) { e.preventDefault(); mark(at === -1 ? links().length - 1 : at - 1); }
+      else if (e.key === "Enter" && at > -1) { e.preventDefault(); links()[at].click(); }
+      else if (e.key === "Escape" && box) { e.preventDefault(); close(); }
+    });
+    document.addEventListener("click", function (e) { if (!form.contains(e.target)) close(); });
+    form.addEventListener("focusout", function (e) { if (e.relatedTarget && !form.contains(e.relatedTarget)) close(); });
+  });
+
   document.addEventListener("DOMContentLoaded", function () {
     // hamburger nav toggle
     var burger = document.getElementById("hamburger"), nav = document.getElementById("main-nav");
@@ -1265,4 +1378,138 @@
   rows().forEach(remember);
   list.classList.add("is-live");
   refresh();
+})();
+
+// The card maker (/card): the canvas is the card itself, so what is shown, saved and printed is one picture.
+(function () {
+  "use strict";
+  var page = document.getElementById("card-maker"), canvas = document.getElementById("card-canvas");
+  if (!page || !canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, art = {}, drawn = 0;
+  var f = {};
+  ["kind", "to", "head", "text", "from"].forEach(function (k) { f[k] = document.getElementById("card-" + k); });
+  var FONT = "Heebo, Arial, sans-serif";
+  function isHebrew(s) { return /[\u0590-\u05ff]/.test(s); }
+  function wrap(text, width) {
+    var out = [];
+    text.split("\n").forEach(function (para) {
+      var line = "";
+      para.split(/\s+/).forEach(function (w) {
+        while (ctx.measureText(w).width > width && w.length > 1) {   // one very long word: break it
+          var n = w.length;
+          while (n > 1 && ctx.measureText(w.slice(0, n)).width > width) n--;
+          if (line) { out.push(line); line = ""; }
+          out.push(w.slice(0, n));
+          w = w.slice(n);
+        }
+        var next = line ? line + " " + w : w;
+        if (line && ctx.measureText(next).width > width) { out.push(line); line = w; } else line = next;
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  // the biggest size, from `max` down to `min`, at which `text` fits the box; {size, lines}
+  function fit(text, weight, max, min, width, height, lead) {
+    for (var size = max; ; size -= 2) {
+      ctx.font = weight + " " + size + "px " + FONT;
+      var lines = wrap(text, width);
+      if (lines.length * size * lead <= height || size <= min) return { size: size, lines: lines, h: lines.length * size * lead };
+    }
+  }
+  function put(block, weight, colour, top, lead) {
+    ctx.font = weight + " " + block.size + "px " + FONT;
+    ctx.fillStyle = colour;
+    block.lines.forEach(function (l, i) {
+      ctx.direction = isHebrew(l) ? "rtl" : "ltr";
+      ctx.fillText(l, W / 2, top + (i + 0.78) * block.size * lead);
+    });
+  }
+  function design() { return page.querySelector("input[name=design]:checked"); }
+  function draw() {
+    var d = design(), url = d.getAttribute("data-art"), n = ++drawn;
+    if (url && !art[url]) {
+      var im = new Image();
+      im.onload = function () { art[url] = im; if (n === drawn) draw(); };
+      im.src = url;
+    }
+    ctx.fillStyle = d.getAttribute("data-paper");
+    ctx.fillRect(0, 0, W, H);
+    var ink = d.getAttribute("data-ink"), top = 120;
+    if (url && art[url]) {
+      ctx.drawImage(art[url], 0, 0, W, W / 4);
+      ctx.drawImage(art[url], 0, 0, 480, 120, 0, H - 100, 400, 100);
+      ctx.drawImage(art[url], 0, 0, 480, 120, 400, H - 100, 400, 100);
+      ctx.drawImage(art[url], 0, 0, 480, 120, 800, H - 100, 400, 100);
+      top = 300;
+    } else if (!url) {
+      ctx.fillStyle = ink;
+      ctx.fillRect(0, 0, W, 56);
+      ctx.fillRect(0, H - 56, W, 56);
+    }
+    ctx.textAlign = "center";
+    var width = W - 240, body = "#2a2a2a", room = H - 100 - top - 120;
+    var to = f.to.value.trim(), head = f.head.value.trim(), text = f.text.value.trim(), from = f.from.value.trim();
+    var parts = [];
+    if (to) parts.push([fit(to, 700, 60, 34, width, 130, 1.2), 700, body, 1.2, 34]);
+    if (head) parts.push([fit(head, 800, 132, 56, width, 300, 1.08), 800, ink, 1.08, 50]);
+    var used = parts.reduce(function (s, p) { return s + p[0].h + p[4]; }, 0) + (from ? 150 : 0);
+    if (text) parts.push([fit(text, 400, 54, 24, width, room - used, 1.45), 400, body, 1.45, 56]);
+    if (from) parts.push([fit(from, 700, 54, 30, width, 130, 1.2), 700, body, 1.2, 0]);
+    var total = parts.reduce(function (s, p, i) { return s + p[0].h + (i < parts.length - 1 ? p[4] : 0); }, 0);
+    var y = top + 60 + Math.max(0, (room - total) / 2);
+    parts.forEach(function (p) { put(p[0], p[1], p[2], y, p[3]); y += p[0].h + p[4]; });
+    canvas.setAttribute("aria-label", [to, head, text, from].filter(Boolean).join(". "));
+  }
+  function file(done) {
+    canvas.toBlob(function (b) { if (b) done(b); }, "image/png");
+  }
+  page.addEventListener("input", function (e) {
+    if (e.target === f.kind) {
+      // the ready words follow the occasion, but only while they are still the ready words
+      var opts = [].slice.call(f.kind.options), now = f.kind.options[f.kind.selectedIndex];
+      ["head", "text"].forEach(function (k) {
+        var own = f[k].value.trim();
+        if (!own || opts.some(function (o) { return o.getAttribute("data-" + k) === own; })) f[k].value = now.getAttribute("data-" + k);
+      });
+    }
+    draw();
+  });
+  document.getElementById("card-save").addEventListener("click", function () {
+    file(function (b) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(b);
+      a.download = "card.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    });
+  });
+  document.getElementById("card-print").addEventListener("click", function () {
+    var im = document.getElementById("card-print-img");
+    im.onload = function () { window.print(); };
+    im.hidden = false;
+    im.src = canvas.toDataURL("image/png");
+  });
+  var share = document.getElementById("card-share");
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "card.png", { type: "image/png" })] })) {
+      share.hidden = false;
+      document.getElementById("card-save").className = "btn btn-ghost";
+      var ready = null, timer = 0;   // made ahead: sharing must start straight from the tap
+      var make = function () { clearTimeout(timer); timer = setTimeout(function () { file(function (b) { ready = b; }); }, 250); };
+      page.addEventListener("input", function () { ready = null; make(); });
+      make();
+      setTimeout(make, 1500);         // again once the drawing and the font are in
+      share.addEventListener("click", function () {
+        var go = function (b) { navigator.share({ files: [new File([b], "card.png", { type: "image/png" })] }).catch(function () {}); };
+        if (ready) go(ready); else file(go);
+      });
+    }
+  } catch (e) { share.hidden = true; }
+  draw();
+  if (document.fonts && document.fonts.load) {
+    Promise.all([400, 700, 800].map(function (w) { return document.fonts.load(w + " 40px Heebo", "Mazal tov מזל טוב"); })).then(draw, function () {});
+  }
 })();

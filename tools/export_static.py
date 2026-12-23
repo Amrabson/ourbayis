@@ -57,6 +57,7 @@ PAGES = {  # url -> output dir (relative)
     "/setup-cost": "setup-cost",
     "/checklist": "checklist",
     "/send": "send",
+    "/card": "card",
     "/build-my-list": "build-my-list",
 }
 # /catalog/<slug> item pages -> item/<slug>/ and /gifts/<slug> category pages -> gifts/<slug>/ are
@@ -91,6 +92,8 @@ def rewrite(html, out_dir, lang, go_map):
             return "send/" + path.rsplit("/", 1)[1] + "/"
         if path == "/compare" or (path.startswith("/compare/") and path.count("/") == 2):
             return "compare/" + (path.rsplit("/", 1)[1] + "/" if path != "/compare" else "")
+        if path == "/search":   # needs the server: the preview's magnifier opens the catalog
+            return "catalog/"
         if path == "/catalog":
             m = re.search(r"cat=([a-z]+)", query or "")
             pg = re.search(r"page=(\d+)", query or "")
@@ -142,6 +145,8 @@ def rewrite(html, out_dir, lang, go_map):
     # "Turn this into my registry" needs the server: render it disabled, as the sample's buttons are
     html = html.replace("data-ck-start>", 'data-ck-start disabled aria-disabled="true">')
     html = re.sub(r'<meta property="og:image"[^>]*>\n?', "", html)
+    html = html.replace(" data-search-open>", ">")
+    html = re.sub(r' data-suggest="[^"]*"', "", html)
     html = html.replace("http://localhost", "")
     # a static copy can't submit anything, and a fresh token per run rewrote every page on each export
     html = re.sub(r'<meta name="csrf-token"[^>]*>\n?', "", html)

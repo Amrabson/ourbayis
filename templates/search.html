@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_card, gift_media with context %}
+{% from "_date.html" import simcha_date with context %}
+{% block title %}{{ tf('search_h_q', q=q) if q else t('search_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+{% set any = found.gifts or found.couples or found.compares or found.guides %}
+<div class="wrap search-page">
+  <h1 class="search-h">{% if q %}{{ t('search_for') }} “<bdi>{{ q }}</bdi>”{% else %}{{ t('search_h') }}{% endif %}</h1>
+  <form class="search-big" method="get" action="{{ url_for('search_page') }}" role="search">
+    <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{{ t('hdr_find_ph') }}" aria-label="{{ t('hdr_find_ph') }}">
+    <button class="btn btn-primary" type="submit">{{ t('find_btn') }}</button>
+  </form>
+
+  {% if found.couples %}
+  <section class="search-sec" aria-labelledby="s-couples">
+    <h2 id="s-couples">{{ t('search_couples') }}</h2>
+    <ul class="search-rows">
+      {% for r in found.couples %}
+      <li><a href="{{ url_for('registry', slug=r['slug']) }}"><strong>{{ pick(r, 'couple_names') or r['couple_names'] }}</strong>
+        <span>{{ t('event_' ~ r['event_type']) }}{% if r['event_date'] %} · {{ simcha_date(r['event_date']) }}{% endif %}{% if r['city'] %} · {{ r['city'] }}{% endif %}</span></a></li>
+      {% endfor %}
+    </ul>
+    <p><a class="link-arrow" href="{{ url_for('find', q=q) }}">{{ t('search_couples_all') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+  </section>
+  {% endif %}
+
+  {% if found.gifts %}
+  <section class="search-sec" aria-labelledby="s-gifts">
+    <h2 id="s-gifts">{{ tf('search_gifts', n=found.total) }}</h2>
+    <div class="gift-grid">
+      {% for item in found.gifts %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg, back_args={'q': q}) }}{% endfor %}
+    </div>
+    {% if found.total > found.gifts | length %}<p class="search-more"><a class="btn btn-ghost" href="{{ url_for('catalog_page', q=q) }}">{{ tf('search_gifts_all', n=found.total) }}</a></p>{% endif %}
+    <p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+  </section>
+  {% endif %}
+
+  {% if found.compares %}
+  <section class="search-sec" aria-labelledby="s-cmp">
+    <h2 id="s-cmp">{{ t('nav_compare') }}</h2>
+    <ul class="search-rows">
+      {% for c in found.compares %}<li><a href="{{ url_for('compare_group', slug=c.slug) }}"><strong>{{ c.name }}</strong> <span>{{ tf('cmp_count', n=c.n) }}</span></a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if found.guides %}
+  <section class="search-sec" aria-labelledby="s-guides">
+    <h2 id="s-guides">{{ t('nav_guides') }}</h2>
+    <ul class="search-rows">
+      {% for x in found.guides %}<li><a href="{{ url_for('guide', slug=x['slug']) }}"><strong>{{ gpick(x, 'title') }}</strong></a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if not any %}
+  {% if q %}<p class="search-none">{{ t('search_none_b') }}</p>
+  <p><a class="link-arrow" href="{{ url_for('find', q=q) }}">{{ t('search_couples_all') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
+  <h2 class="search-pop-h">{{ t('search_popular') }}</h2>
+  <ul class="chip-row">{% for w in popular %}<li><a class="chip" href="{{ url_for('search_page', q=w) }}">{{ w }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% endblock %}

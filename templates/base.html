@@ -29,7 +29,7 @@
 <link rel="icon" href="{{ url_for('favicon') }}" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
 <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
-<meta name="theme-color" content="#223354">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -131,9 +131,9 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="{{ url_for('find') }}" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="{{ t('hdr_find_ph') }}" aria-label="{{ t('hdr_find_ph') }}">
-    </form>
+    {% if request.endpoint != 'search_page' %}<form class="hdr-find" id="hdr-find" method="get" action="{{ url_for('search_page') }}" role="search" data-suggest="{{ url_for('search_suggest') }}">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="{{ t('hdr_find_ph') }}" aria-label="{{ t('hdr_find_ph') }}">
+    </form>{% endif %}
     <nav class="main-nav" id="main-nav" aria-label="{{ t('menu') }}">
       <a href="{{ url_for('catalog_page') }}" class="nav-catalog">{{ t('nav_catalog') }}</a>
       <a href="{{ url_for('find') }}" class="nav-find">{{ t('nav_find') }}</a>
@@ -153,6 +153,7 @@
       {% endif %}
     </nav>
     <div class="header-side">
+      {% if request.endpoint != 'search_page' %}<a class="hdr-search" href="{{ url_for('search_page') }}" aria-label="{{ t('hdr_find_ph') }}" data-search-open><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>{% endif %}
       {% if currencies | length > 2 %}
       <form class="cur-form" method="get" action="{{ url_for('set_currency') }}">
         <select class="lang-toggle cur-toggle" name="code" data-autosubmit aria-label="{{ t('currency_toggle_title') }}" title="{{ t('currency_toggle_title') }}">
@@ -223,6 +224,7 @@
       <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
       <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
       <a href="{{ url_for('collections_index') }}">{{ t('nav_collections') }}</a>
+      <a href="{{ url_for('card_page') }}">{{ t('card_h') }}</a>
       <a href="{{ url_for('setup_cost') }}">{{ t('setup_nav') }}</a>
       <a href="{{ url_for('checklist_page') }}">{{ t('ck_nav') }}</a>
     </nav>

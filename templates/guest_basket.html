@@ -185,6 +185,7 @@
   </section>
   {% endif %}
 
+  {% if todo or settled %}<p class="card-line"><a class="link-arrow" href="{{ url_for('basket_card_page', token=token) }}">{{ t('card_link') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>{% endif %}
   {% if message %}<p class="gift-msg-yours">{{ t('guest_msg_yours') }} <span dir="auto">“{{ message }}”</span></p>{% endif %}
   {% if not held %}{{ save }}{% endif %}
   {% set _n = estimate_note() if todo else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}

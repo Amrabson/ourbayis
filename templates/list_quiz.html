@@ -16,7 +16,7 @@
       {% if lang == 'he' %}<input type="hidden" name="lang" value="he">{% endif %}
       {% for key, vals in questions %}
       <fieldset class="quiz-q">
-        <legend><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ t('quiz_q_' ~ key) }}</legend>
+        <legend>{{ t('quiz_q_' ~ key) }}</legend>
         <div class="quiz-opts">
           {% for v in vals %}
           <label class="quiz-opt">
@@ -47,7 +47,7 @@
           {% for cat, items in cats %}
           <div class="starter-group sheet" data-group="{{ cat }}">
             <div class="starter-group-head">
-              <h3 class="sub-title"><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ cat_label(cat) }}</h3>
+              <h3 class="sub-title">{{ cat_label(cat) }}</h3>
               <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                       data-label-all="{{ t('starter_select_all') }}" data-label-none="{{ t('starter_clear_group') }}">{{ t('starter_select_all') }}</button>
             </div>

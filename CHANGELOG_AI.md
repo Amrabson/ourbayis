@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-24, v8: one search, cards from guests, browsing pages without walls of cards (owner: "major improvements in every way")
+- **Search for the whole site**: the header box (a magnifier on phones) now finds gifts, couples, comparisons and guides, and
+  suggests while you type (arrow keys, Enter, Escape). `/search` works without the script. Before, the box only found couples.
+- **A card from the guest** (`/card`, and from a guest's own gift pages with the names and message filled in): six designs, any
+  occasion, English or Hebrew; send it as a picture, save it or print it. Drawn in the browser: nothing written on it reaches us.
+- Guides are grouped by what the reader came for, one with pictures and the rest as plain links. Compare is a compact list with
+  pictures and a find box (it was about 150 equal boxes). Gift ideas shows four real gifts for each budget. "Send a gift" is two across on
+  a phone. Collections show the drawing where a store took its picture down.
+- The ornamental 01/02/03 are gone from every page (FAQ, list check, guides, privacy, terms, forms, quiz, setup cost).
+- Couples: a gift on "Manage your registry" takes two short lines on a phone (about 155px instead of 215px) and a missing store picture shows
+  the drawing; the share messages open one at a time; back links point back; the dashboard no longer repeats the share page's QR code.
+- Speed: 27KB of rules no page uses removed from the stylesheet, and our notes are left out of what visitors download (55KB to 40KB
+  compressed). The browser bar colour is white like the header.
+- Tests: new `tests/test_v8.py` (11).
+
 ## 2026-12-24, scheduled run 1 (auto-improve)
 - Checked: master had nothing new. Read the diff of the earlier runs as a reviewer, mostly the newest change (guests can
   extend a reservation), which no run had reviewed yet.

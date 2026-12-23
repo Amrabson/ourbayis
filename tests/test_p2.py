@@ -1703,7 +1703,7 @@ def test_registry_form_is_numbered_sections_with_a_rail(client, app_module):
     html = client.get("/registry/edit?lang=en").get_data(as_text=True)
     rail = re.findall(r'<a href="#(rf-[a-z]+)" data-rail-link>', html)
     assert rail == ["rf-details", "rf-cover", "rf-prefs", "rf-payment", "rf-visibility"]
-    assert re.findall(r'<h2[^>]*><span class="rail-n">(\d+)</span>', html) == ["01", "02", "03", "04", "05"]
+    assert "rail-n" not in html  # 2026-12-24: no ornamental numbers beside the headings
     for sec in rail:
         assert f'id="{sec}" data-rail-sec' in html
     assert html.count('class="vis-stamp"') == 3

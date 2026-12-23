@@ -55,7 +55,7 @@
     {% set bmax = [1] + check['bands'].values() | map(attribute='open') | list %}
     {% set bmax = bmax | max %}
     <section class="check-sec" id="budgets">
-      <h2 class="rform-h"><span class="rail-n">01</span>{{ t('check_budgets_h') }}</h2>
+      <h2 class="rform-h">{{ t('check_budgets_h') }}</h2>
       <p class="hint">{{ t('check_budgets_hint') }}</p>
       {% for key, b in check['bands'].items() %}
       <div class="check-row check-{{ b['status'] }}">
@@ -74,7 +74,7 @@
 
     {# ---- 02 every room ---- #}
     <section class="check-sec" id="rooms">
-      <h2 class="rform-h"><span class="rail-n">02</span>{{ t('check_rooms_h') }}</h2>
+      <h2 class="rform-h">{{ t('check_rooms_h') }}</h2>
       <p class="hint">{{ t('check_rooms_hint') }}</p>
       {% for key, rm in check['rooms'].items() %}
       <div class="check-row check-{{ rm['status'] }}">
@@ -90,7 +90,7 @@
 
     {# ---- 03 every gift can be given ---- #}
     <section class="check-sec" id="giving">
-      <h2 class="rform-h"><span class="rail-n">03</span>{{ t('check_giving_h') }}</h2>
+      <h2 class="rform-h">{{ t('check_giving_h') }}</h2>
       {% if check['cant_give'] %}
       <div class="check-row check-none">
         <p class="check-warn">{{ t('check_cant_give') }}</p>

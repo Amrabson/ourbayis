@@ -2,7 +2,7 @@
 {% from "_cards.html" import gift_card with context %}
 {% block title %}{{ t('ideas_h_' ~ band) if band else t('ideas_title') }} — {{ brand }}{% endblock %}
 {% block meta_desc %}{{ t('ideas_for_' ~ band) if band else t('ideas_sub') }}{% endblock %}
-{% block head_extra %}{{ preconnect_links(groups) }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(groups, *(bands | map(attribute='picks') | list)) }}{% endblock %}
 {% block content %}
 {% set arrow = '←' if rtl else '→' %}
 <div class="home ideas-page">
@@ -19,15 +19,20 @@
   </header>
 
   {% if not band %}
-  <div class="sec-inner ideas-index">
+  <div class="sec-inner ideas-shelves">
     {% for b in bands %}
-    <a class="ideas-band-card" href="{{ url_for('gift_ideas', band=b.slug) }}">
-      <span class="ideas-band-price">{{ t('price_band_' ~ b.key) }}</span>
-      <span class="ideas-band-for">{{ t('ideas_for_' ~ b.key) }}</span>
-      {% if b.examples %}<span class="hint">{{ tf('ideas_examples', list=b.examples | join(', ')) }}</span>{% endif %}
-      <span class="link-arrow">{{ t('ideas_count_one') if b.n == 1 else tf('ideas_count', n=b.n) }} {{ arrow }}</span>
-    </a>
+    <section class="ideas-shelf" aria-labelledby="shelf-{{ b.slug }}">
+      <div class="ideas-shelf-head">
+        <h2 id="shelf-{{ b.slug }}"><a href="{{ url_for('gift_ideas', band=b.slug) }}">{{ t('price_band_' ~ b.key) }}</a></h2>
+        <p>{{ t('ideas_for_' ~ b.key) }}</p>
+        <a class="link-arrow" href="{{ url_for('gift_ideas', band=b.slug) }}">{{ t('ideas_count_one') if b.n == 1 else tf('ideas_count', n=b.n) }} <span aria-hidden="true">{{ arrow }}</span></a>
+      </div>
+      <div class="gift-grid">
+        {% for item in b.picks %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg) }}{% endfor %}
+      </div>
+    </section>
     {% endfor %}
+    <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
   </div>
   {% else %}
   <div class="sec-inner ideas-body">

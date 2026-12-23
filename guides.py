@@ -2822,3 +2822,28 @@ def pick(guide_or_section, field, lang):
         if he:
             return he
     return guide_or_section.get(field, "")
+
+
+# /guides lists them by what the reader came for; the first of each topic is shown with pictures
+TOPICS = (
+    ("home", ("first-apartment-checklist", "eight-week-timeline-engagement-to-working-apartment", "sizes-plugs-delivery",
+              "appliances-from-abroad-or-buy-in-israel", "israeli-bed-mattress-and-linen-sizes",
+              "where-to-shop-for-a-home-in-israel", "kosher-kitchen-basics", "first-home-on-a-kollel-budget",
+              "helping-your-children-set-up-a-home-in-israel")),
+    ("shabbos", ("shabbos-kitchen-equipment-buying-guide", "first-yom-tov-year-in-a-new-home", "a-first-pesach-kitchen",
+                 "a-first-seforim-shelf")),
+    ("gifts", ("wedding-gifts-israel-guests-from-abroad", "giving-from-abroad", "sending-a-cash-gift-to-israel-from-abroad",
+               "sheva-brachos-gifts", "gifts-for-the-chassan-and-kallah", "chanukas-habayis-and-aliyah-gifts",
+               "bar-mitzvah-gifts-that-last", "gifts-for-a-bris-in-israel", "gifts-for-a-new-baby-girl")),
+    ("registry", ("building-your-registry", "how-to-tell-guests-about-a-registry",
+                  "registry-when-you-already-have-hand-me-downs", "baby-registry-checklist-israel",
+                  "chessed-registry-helping-a-kallah-or-family")),
+)
+
+
+def by_topic():
+    """[(topic, [guides])] in TOPICS order; a guide nobody filed goes under the first topic, so none is ever lost."""
+    filed = {slug for _t, slugs in TOPICS for slug in slugs}
+    loose = [g for g in GUIDES if g["slug"] not in filed]
+    return [(t, [BY_SLUG[s] for s in slugs if s in BY_SLUG] + (loose if i == 0 else []))
+            for i, (t, slugs) in enumerate(TOPICS)]

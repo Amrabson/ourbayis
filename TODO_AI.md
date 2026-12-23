@@ -1,5 +1,10 @@
 # TODO
 
+## v8: search, cards, browsing pages (2026-12-24)
+- [ ] Re-run `tools/export_static.py` when the owner wants the public preview updated.
+- [ ] Native Hebrew read of the `card_*`, `search_*`, `guides_t_*` and `cmp_find*` strings.
+- [ ] Optional: host the Heebo font ourselves (one connection fewer on a first visit).
+
 ## US transfers (2026-12-21)
 - [ ] Owner: join the Wise and Remitly affiliate programmes, then add a rule for wise.com and remitly.com in the admin's
   affiliate rules. Until then the links work but earn nothing.

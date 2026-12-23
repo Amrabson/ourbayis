@@ -63,7 +63,8 @@ def test_items_and_share_pages_lead_back_to_the_dashboard(client):
     for path in ("/registry/items", "/registry/share"):
         for lang in ("en", "he"):
             page = client.get(f"{path}?lang={lang}").get_data(as_text=True)
-            assert f'href="/dashboard">{i18n.t("back_to_dashboard", lang)}' in page, (path, lang)
+            back = "→" if lang == "he" else "←"   # the arrow points the way back in either direction of reading
+            assert f'href="/dashboard"><span aria-hidden="true">{back}</span> {i18n.t("back_to_dashboard", lang)}' in page, (path, lang)
 
 
 # ------------------------------------------------------------------ removing a gift says so

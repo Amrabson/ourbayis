@@ -153,3 +153,8 @@ def search_clause(q, fields=SEARCH_FIELDS, literal_fields=LITERAL_FIELDS):
             params.append(_like(typed))
         sql +=" AND (" + " OR ".join(ors) + ")"
     return sql, params
+
+
+# shown on the search page before anything is typed, and when nothing was found
+POPULAR = {"en": ("platta", "urn", "towels", "pots", "candlesticks", "dinnerware", "vacuum", "sheets"),
+           "he": ("פלטה", "מיחם", "מגבות", "סירים", "פמוטים", "כלי אוכל", "שואב אבק", "מצעים")}

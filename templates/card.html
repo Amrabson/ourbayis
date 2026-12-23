@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ t('card_h') }} — {{ brand }}{% endblock %}
+{% block meta_desc %}{{ t('card_sub') }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+{% block content %}
+<div class="wrap card-page" id="card-maker">
+  <div class="card-form">
+    {% if back %}<p class="kicker"><a href="{{ back }}">{{ '→' if rtl else '←' }} {{ t('card_back') }}</a></p>{% endif %}
+    <h1>{{ t('card_h') }}</h1>
+    <p class="page-sub">{{ t('card_sub') }}</p>
+    <noscript><p class="notice-panel">{{ t('card_noscript') }}</p></noscript>
+
+    <fieldset class="card-designs">
+      <legend>{{ t('card_design') }}</legend>
+      {% for d in designs %}
+      <label class="card-design"><input type="radio" name="design" value="{{ d }}" data-paper="{{ colours[d][0] }}" data-ink="{{ colours[d][1] }}"{% if d != 'blush' %} data-art="{{ url_for('static', filename='covers/' ~ d ~ '.svg') }}"{% endif %}{% if loop.first %} checked{% endif %}>
+        <span class="card-swatch cover-{{ d }}"><span class="cover-band"{% if d == 'blush' %} style="background:#c4314b"{% endif %}></span></span><span class="sr-only">{{ t('cover_' ~ d) }}</span></label>
+      {% endfor %}
+    </fieldset>
+
+    <div class="field"><label for="card-kind">{{ t('card_kind') }}</label>
+      <select id="card-kind">{% for k in kinds %}<option value="{{ k }}" data-head="{{ t('card_head_' ~ k) }}" data-text="{{ t('card_text_' ~ k) }}"{% if k == kind %} selected{% endif %}>{{ t('event_' ~ k) }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="card-to">{{ t('card_to') }}</label>
+      <input id="card-to" maxlength="60" dir="auto" value="{{ to }}" placeholder="{{ t('card_to_ph') }}"></div>
+    <div class="field"><label for="card-head">{{ t('card_head') }}</label>
+      <input id="card-head" maxlength="40" dir="auto" value="{{ t('card_head_' ~ kind) }}"></div>
+    <div class="field"><label for="card-text">{{ t('card_text') }}</label>
+      <textarea id="card-text" rows="5" maxlength="600" dir="auto">{{ text or t('card_text_' ~ kind) }}</textarea></div>
+    <div class="field"><label for="card-from">{{ t('card_from') }}</label>
+      <input id="card-from" maxlength="60" dir="auto" autocomplete="name" value="{{ sender }}" placeholder="{{ t('card_from_ph') }}"></div>
+  </div>
+
+  <div class="card-show">
+    <canvas id="card-canvas" width="1200" height="1600" role="img" aria-label="{{ t('card_preview') }}"></canvas>
+    <img id="card-print-img" alt="" hidden>
+    <div class="card-actions">
+      <button class="btn btn-primary" type="button" id="card-share" hidden>{{ t('card_share') }}</button>
+      <button class="btn btn-primary" type="button" id="card-save">{{ t('card_save') }}</button>
+      <button class="btn btn-ghost" type="button" id="card-print">{{ t('card_print') }}</button>
+    </div>
+    <p class="hint">{{ t('card_private') }}</p>
+  </div>
+</div>
+{% endblock %}

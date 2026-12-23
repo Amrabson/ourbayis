@@ -53,7 +53,7 @@
     <h2 class="sec-title">{{ t('faq_title') }}</h2>
     <ol class="faq-cols">
       {% for n in [1, 2, 3, 4, 5, 6] %}
-      <li><details><summary><span class="faq-n" aria-hidden="true">{{ '%02d' % n }}</span><span>{{ t('faq_q' ~ n) }}</span></summary>
+      <li><details><summary><span>{{ t('faq_q' ~ n) }}</span></summary>
         <p>{{ t('faq_a' ~ n) }}</p></details></li>
       {% endfor %}
     </ol>

@@ -17,14 +17,14 @@
       <p class="kicker">{{ t('toc_label') }}</p>
       <ol>
         {% for key in sections %}
-        <li><a href="#a-{{ key }}" data-rail-link><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ t('a11y_' ~ key ~ '_t') }}</a></li>
+        <li><a href="#a-{{ key }}" data-rail-link>{{ t('a11y_' ~ key ~ '_t') }}</a></li>
         {% endfor %}
       </ol>
     </nav>
     <div class="prose legal-body">
       {% for key in sections %}
       <section class="legal-sec" id="a-{{ key }}" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ t('a11y_' ~ key ~ '_t') }}</h2>
+        <h2 class="rform-h">{{ t('a11y_' ~ key ~ '_t') }}</h2>
         <p>{{ t('a11y_' ~ key ~ '_b') }}</p>
         {% if key == 'report' %}
         <p><a href="{{ url_for('contact', topic='accessibility') }}">{{ t('contact_title') }}</a></p>

@@ -29,7 +29,7 @@
         {% else %}
           <p class="join-note">{{ t({'already': 'join_already', 'own': 'join_has_own', 'other': 'join_has_other'}[state]) }}</p>
           <p class="hint">{{ tf('join_signed_in_as', email=user['email']) }}</p>
-          <p class="auth-alt sheet-stub"><a class="link-arrow" href="{{ url_for('dashboard') }}">{{ t('back_to_dashboard') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
+          <p class="auth-alt sheet-stub"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
         {% endif %}
       {% endif %}
     </div>

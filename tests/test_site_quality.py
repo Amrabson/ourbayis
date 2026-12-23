@@ -2,6 +2,7 @@
 """Site quality (2026-11-08): skip link, compressed CSS/JS, gift-ideas views counted."""
 import gzip
 import os
+import re
 import sqlite3
 
 
@@ -31,7 +32,11 @@ def test_css_and_js_go_out_compressed(client):
         body = gzip.decompress(r.data)
         assert len(r.data) < len(body) / 3
         with open(os.path.join(client.application.static_folder, path.rsplit("/", 1)[1]), "rb") as fh:
-            assert body == fh.read()
+            raw = fh.read()
+        if path.endswith(".css"):  # 2026-12-24: our notes are left out of what visitors download, every rule stays
+            assert b"/*" not in body and body.count(b"{") == re.sub(rb"/\*.*?\*/", b"", raw, flags=re.S).count(b"{")
+        else:
+            assert body == raw
     plain = client.get("/static/style.css")  # no Accept-Encoding: the file as is
     assert "Content-Encoding" not in plain.headers and b"--paper" in plain.data
 

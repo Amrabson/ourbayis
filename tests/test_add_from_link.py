@@ -162,7 +162,7 @@ def test_manifest(client):
     assert r.status_code == 200 and r.mimetype == "application/manifest+json"
     data = json.loads(r.get_data(as_text=True))
     assert data["start_url"] == "/dashboard" and data["display"] == "standalone"
-    assert data["background_color"] == "#faf6ec" and data["theme_color"] == "#223354"
+    assert data["background_color"] == data["theme_color"] == "#ffffff"
     st = data["share_target"]
     assert st["action"] == "/add" and st["method"] == "GET"
     assert st["params"] == {"url": "url", "text": "text", "title": "title"}

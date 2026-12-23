@@ -26,6 +26,16 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
+## Search, cards, browsing pages (v8, 2026-12-24)
+- `site_search(q)` is the one search: `_gift_matches` (the catalog's own clause and order, then `ob_match.ranked`), `find_registries`
+  (public only; a match by sound is dropped when gifts match), comparisons and guides by word start. `/search` is the page
+  (noindex), `/search/suggest` the JSON the header box draws (app.js). `/find` stays for couples only.
+- `/card`, `/g/<token>/card`, `/b/<token>/card` → `card.html`. The canvas is the card: preview, saved picture and print are the same
+  image. Keep it free of any request with what the guest wrote (a test checks). Colours: `CARD_COLOURS`, art: `static/covers/`.
+- `guides.TOPICS` files each guide under a topic; an unfiled one lands under the first. `_band_picks` chooses the four gifts per budget.
+- A find box over any plain list: `data-list-find="#list"` on its label, `data-find` on the rows, `data-list-none` on the empty note.
+- No ornamental numbers beside headings or questions, anywhere (a test checks the templates).
+
 ## Registry v6 (2026-12-21, SPEC_REGISTRY_V6.md)
 - **Guest page** (`registry.html`, `_cards.html`): gifts first. On a phone two across, picture on top, one button
   ("Gift this" / "Chip in" / "Send the money"); model, price check and notes are in the gift window. The black store
@@ -229,6 +239,7 @@ year under the day below 480px; the add-gifts category box (`.items-filter`) tak
 `gzip_response` after_request: text mimetypes, GET 2xx only, and only when every query key is in
 `GZIP_SAFE_ARGS` (`lang`, `preview`) — the BREACH guard, since search/filter pages echo input next to
 the CSRF token. Keep it the first-registered after_request hook (Flask runs hooks in reverse).
+`_gzip_static` leaves the comments out of style.css, so write as many there as you need.
 
 ## Auth & admin
 - Couples: email+password (werkzeug hashes), session `uid` + `sv` (must match `users.session_ver`

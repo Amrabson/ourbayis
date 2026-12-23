@@ -167,7 +167,7 @@ NOINDEX_ENDPOINTS = {
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
     "account_export", "account_delete", "admin_home", "admin_login",
-    "concierge_form", "concierge_thanks", "concierge_track", "concierge_find", "guest_find", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
+    "concierge_form", "concierge_thanks", "concierge_track", "concierge_find", "guest_find", "gift_card_page", "basket_card_page", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
 }
 
 
@@ -195,7 +195,10 @@ def _gzip_static(resp):
         return resp
     if key not in _STATIC_GZ:
         with open(path, "rb") as fh:
-            _STATIC_GZ[key] = gzip.compress(fh.read(), compresslevel=9)
+            data = fh.read()
+        if path.endswith(".css"):   # a fifth of the stylesheet is notes to ourselves
+            data = re.sub(rb"\s*\r?\n\s*", b"\n", re.sub(rb"/\*.*?\*/", b"", data, flags=re.S))
+        _STATIC_GZ[key] = gzip.compress(data, compresslevel=9)
     resp.direct_passthrough = False
     resp.set_data(_STATIC_GZ[key])
     resp.headers["Content-Encoding"] = "gzip"
@@ -229,9 +232,9 @@ def gzip_response(resp):
 
 # ---------------------------------------------------------------- security
 PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "how", "about",
-                         "find", "advertise", "privacy", "terms", "accessibility", "contact", "guides", "guide", "gift_ideas",
+                         "find", "search_page", "advertise", "privacy", "terms", "accessibility", "contact", "guides", "guide", "gift_ideas",
                          "catalog_item", "gift_category", "setup_cost", "checklist_page", "list_quiz", "compare_index", "compare_group",
-                         "send_page", "send_item", "collections_index", "collection_page"}
+                         "send_page", "send_item", "collections_index", "collection_page", "card_page"}
 
 
 @app.after_request
@@ -1697,6 +1700,19 @@ def accessibility():
 IDEAS_BANDS = {"under-200": "under200", "200-500": "200_500", "500-1500": "500_1500", "1500-plus": "1500plus"}
 
 
+def _band_picks(items, n=4):
+    """`n` gifts to show for a budget: with a picture, each from another room, and never two of the same thing."""
+    out, rooms, kinds = [], set(), set()
+    for again in (False, True):   # rooms may repeat only when there are not enough of them
+        for i in items:
+            if len(out) < n and i["image"] and i not in out and (again or i["category"] not in rooms) \
+                    and (not i["option_group"] or i["option_group"] not in kinds):
+                out.append(i)
+                rooms.add(i["category"])
+                kinds.add(i["option_group"])
+    return out
+
+
 def _band_items(db, key):
     """Active catalog items in one CATALOG_PRICE_BANDS band, featured first, then cheapest."""
     lo, hi = CATALOG_PRICE_BANDS[key]
@@ -1716,23 +1732,21 @@ def gift_ideas(band):
     if band is not None and band not in IDEAS_BANDS:
         abort(404)
     db = get_db()
-    lang = current_lang()
     key = IDEAS_BANDS.get(band)
     bands = []
     for slug, k in IDEAS_BANDS.items():
         items = _band_items(db, k)
-        bands.append(dict(slug=slug, key=k, n=len(items),
-                          examples=[pick(i, "name", lang) for i in items[:3]]))
+        bands.append(dict(slug=slug, key=k, n=len(items), picks=_band_picks(items) if key is None else []))
     groups, have = [], set()
     reg = user_registry()
     if key:
         items = _band_items(db, key)
         groups = [(cat, [i for i in items if i["category"] == cat]) for cat in CATEGORIES]
         groups = [(cat, its) for cat, its in groups if its]
-        if reg:
-            have = {r["catalog_id"] for r in db.execute(
-                "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
-                (reg["id"],))}
+    if reg:
+        have = {r["catalog_id"] for r in db.execute(
+            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
+            (reg["id"],))}
     return render_template("gift_ideas.html", band=key, bands=bands, groups=groups,
                            have=have, has_reg=bool(reg), cat_links=GIFT_CATS)
 
@@ -1785,7 +1799,11 @@ def gift_category(cat_slug):
 
 @app.route("/guides")
 def guides():
-    return render_template("guides.html", guides=ob_guides.GUIDES)
+    topics = []
+    for topic, rows in ob_guides.by_topic():
+        cards = compare_cards(get_db(), ob_guides.GUIDE_COMPARE.get(rows[0]["slug"]) or ()) if rows else []
+        topics.append(dict(key=topic, guides=rows, pics=[c["cheapest"] for c in cards if c["cheapest"]["image"]][:3]))
+    return render_template("guides.html", topics=[t for t in topics if t["guides"]])
 
 
 @app.route("/guides/<slug>")
@@ -4406,9 +4424,8 @@ _FIND_ORDER = ("(closed_at IS NOT NULL AND closed_at != ''), "
                "abs(julianday(event_date) - julianday(:today)), created_at DESC")
 
 
-@app.route("/find")
-def find():
-    q = (request.args.get("q") or "").strip()
+def find_registries(q):
+    """(public registries for a couple's name, found only by sound, too short to search)."""
     results, close = None, False
     if q:
         # every name typed must appear, in any order: "Sarah Dovid" finds "Sarah & Dovid",
@@ -4416,8 +4433,7 @@ def find():
         words = [w for w in re.split(r"[\s,&+/]+", q) if w.lower() not in _FIND_SKIP_WORDS and len(w) > 1]
         if not words and len(q) < 2:
             # one letter matched nearly every public registry: ask for a little more instead
-            return render_template("find.html", q=q, results=None, close=False, too_short=True,
-                                   can_email=ob_mail.configured())
+            return None, False, True
         sql, params = "SELECT * FROM registries WHERE visibility='public'", {"today": _today().isoformat()}
         for w in (words or [q])[:6]:
             alts = [w] + ([w[1:]] if len(w) > 2 and w[0] == "ו" and _HE_LETTER.match(w[1]) else [])
@@ -4432,7 +4448,94 @@ def find():
         if not results and words:
             results = _find_by_sound(words[:6])
             close = bool(results)
-    return render_template("find.html", q=q, results=results, close=close, can_email=ob_mail.configured())
+    return results, close, False
+
+
+@app.route("/find")
+def find():
+    q = (request.args.get("q") or "").strip()
+    results, close, too_short = find_registries(q)
+    return render_template("find.html", q=q, results=results, close=close, too_short=too_short,
+                           can_email=ob_mail.configured())
+
+
+# ---------------------------------------------------------------- one search for the whole site (2026-12-24)
+SEARCH_MAX = 80        # characters of a search that are used
+SEARCH_GIFTS = 12      # gift cards on /search ("all" opens the catalog)
+
+
+def _gift_matches(db, q, limit):
+    """(catalog rows, how many match) for the site search: the catalog page's own matching and order."""
+    clause, params = ob_search.search_clause(q)
+    base = "FROM catalog_items WHERE active=1" + clause
+    total = db.execute("SELECT COUNT(*) " + base, params).fetchone()[0]
+    rank, rank_params = ob_search.rank_expr(q)
+    rows = db.execute("SELECT * " + base + f" ORDER BY {rank + ', ' if rank else ''}category, sort LIMIT ?",
+                      params + rank_params + [limit]).fetchall()
+    if total < 3:
+        pool = db.execute("SELECT * FROM catalog_items WHERE active=1").fetchall()
+        by_id, seen = {r["id"]: r for r in pool}, {r["id"] for r in rows}
+        extra = [by_id[i] for i in ob_match.ranked(q, pool, limit=limit) if i not in seen]
+        rows = (list(rows) + extra)[:limit]
+        total = max(total, len(rows))
+    return rows, total
+
+
+def _text_matcher(q):
+    """A test for guides and comparisons: every word of `q` starts a word of the text, in some spelling."""
+    words = [[re.compile(r"(?<!\w)" + re.escape(v.lower())) for v in ob_search.word_variants(w)]
+             for w in re.split(r"[\s,/]+", q.lower()) if w]
+    return lambda text: bool(words) and all(any(v.search(text) for v in vs) for vs in words)
+
+
+def site_search(q, gifts=SEARCH_GIFTS, couples=4, compares=6, guides=4):
+    """Everything on the site for `q`: gifts, public registries, comparisons and guides."""
+    db, lang = get_db(), current_lang()
+    out = dict(gifts=[], total=0, couples=[], compares=[], guides=[])
+    if len(q) < 2:
+        return out
+    out["gifts"], out["total"] = _gift_matches(db, q, gifts)
+    found, by_sound, _short = find_registries(q)
+    if found and not (by_sound and out["gifts"]):   # a name that only sounds alike is noise beside real gifts
+        out["couples"] = found[:couples]
+    hit = _text_matcher(q)
+    out["compares"] = [c for c in compare_cards(db, lang=lang)
+                       if hit((c["name"] + " " + compare_name(c["slug"], "en")).lower())][:compares]
+    out["guides"] = [x for x in ob_guides.GUIDES
+                     if hit((x["title"] + " " + x.get("title_he", "") + " " + ob_guides.pick(x, "summary", lang)).lower())][:guides]
+    return out
+
+
+@app.route("/search")
+def search_page():
+    q = (request.args.get("q") or "").strip()[:SEARCH_MAX]
+    found = site_search(q)
+    reg = user_registry()
+    have = {r["catalog_id"] for r in get_db().execute(
+        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
+        (reg["id"],))} if reg else set()
+    return render_template("search.html", q=q, found=found, have=have, has_reg=bool(reg),
+                           popular=ob_search.POPULAR[current_lang()])
+
+
+@app.route("/search/suggest")
+def search_suggest():
+    """What the search box shows while someone types (app.js). Nothing typed is stored."""
+    q, lang = (request.args.get("q") or "").strip()[:SEARCH_MAX], current_lang()
+    found = site_search(q, gifts=5, couples=3, compares=2, guides=1)
+    rows = [dict(kind="couple", label=pick(r, "couple_names", lang) or r["couple_names"], note=_t("find_title", lang),
+                 url=url_for("registry", slug=r["slug"])) for r in found["couples"]]
+    rows += [dict(kind="gift", label=pick(r, "name", lang), url=item_url(r),
+                  note="₪{:,}".format(r["price_nis"]) if r["price_nis"] else "",
+                  img=r["image"] if (r["image"] or "").startswith("https://") else "") for r in found["gifts"]]
+    rows += [dict(kind="compare", label=c["name"], note=tf("cmp_count", lang, n=c["n"]),
+                  url=url_for("compare_group", slug=c["slug"])) for c in found["compares"]]
+    rows += [dict(kind="guide", label=ob_guides.pick(x, "title", lang), note=_t("search_guide", lang),
+                  url=url_for("guide", slug=x["slug"])) for x in found["guides"]]
+    resp = jsonify(q=q, rows=rows, all=tf("search_all", lang, q=q) if rows else _t("search_none", lang),
+                   url=url_for("search_page", q=q))
+    resp.headers["Cache-Control"] = "private, max-age=120"
+    return resp
 
 
 @app.route("/contact", methods=["GET", "POST"])
@@ -5028,6 +5131,56 @@ def guest_manage(token):
                            can_longer=can_hold_longer(db, reg, claim, item),
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
                            can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
+
+
+# ---------------------------------------------------------------- a card from the guest (2026-12-24)
+# Drawn in the guest's own browser (app.js), so nothing written on it is sent or kept. It opens with the couple's
+# name filled in from a registry (?r=slug), and also the guest's name and message from their own private page.
+CARD_COLOURS = {  # cover key -> (paper, ink of the big line)
+    "rimonim": ("#fdf3ee", "#8f2437"), "olive": ("#f4f7ee", "#3f5a2a"), "yerushalayim": ("#fdf6e9", "#8a4b12"),
+    "candles": ("#eef1f8", "#27365c"), "tiles": ("#eef5fb", "#1f4e86"), "blush": ("#ffffff", "#c4314b"),
+}
+CARD_KINDS = ("wedding", "bar", "baby", "home", "other")
+
+
+def _card_page(to="", sender="", text="", kind="wedding", back=None):
+    kind = kind if kind in CARD_KINDS else "other"
+    return render_template("card.html", to=to, sender=sender, text=text, kind=kind, kinds=CARD_KINDS, back=back,
+                           designs=[k for k in CARD_COLOURS], colours=CARD_COLOURS)
+
+
+@app.route("/card")
+def card_page():
+    """A card to print or send: anyone, for any simcha."""
+    slug, reg = (request.args.get("r") or "").strip(), None
+    if slug:
+        reg = get_db().execute("SELECT * FROM registries WHERE slug=? AND visibility!='draft'", (slug,)).fetchone()
+    if not reg:
+        return _card_page()
+    return _card_page(to=pick(reg, "couple_names", current_lang()), kind=reg["event_type"],
+                      back=url_for("registry", slug=reg["slug"]))
+
+
+@app.route("/g/<token>/card")
+def gift_card_page(token):
+    db = get_db()
+    claim = _claim_by_token(db, token)
+    if not claim:
+        abort(404)
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
+    return _card_page(to=pick(reg, "couple_names", current_lang()), sender=claim["guest_name"], text=claim["message"],
+                      kind=reg["event_type"], back=url_for("guest_manage", token=token))
+
+
+@app.route("/b/<token>/card")
+def basket_card_page(token):
+    db = get_db()
+    group = _group_by_token(db, token)
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
+    claims = [r["claim"] for r in _group_rows(db, group["id"])]
+    return _card_page(to=pick(reg, "couple_names", current_lang()), sender=claims[0]["guest_name"] if claims else "",
+                      text=next((c["message"] for c in claims if c["message"]), ""),
+                      kind=reg["event_type"], back=url_for("guest_basket", token=token))
 
 
 def hold_over(claim):
@@ -6884,7 +7037,7 @@ def _with_price_drops(db, items):
 
 
 PICK_MAX = 50   # gifts a visitor can pick before opening a registry (session["pending_add"])
-PICK_PAGES = {"index", "catalog_page", "catalog_item", "gift_ideas", "gift_category", "collection_page", "compare_group"}
+PICK_PAGES = {"index", "search_page", "catalog_page", "catalog_item", "gift_ideas", "gift_category", "collection_page", "compare_group"}
 
 
 def pick_ids():
@@ -9192,6 +9345,7 @@ INSIGHT_ENDPOINT_NAMES = {
     "gift_ideas": "Gift ideas", "catalog_item": "Item pages", "gift_category": "Category pages",
     "setup_cost": "Setup cost calculator", "checklist_page": "New home checklist", "list_quiz": "Build my list quiz",
     "compare_index": "Compare index", "compare_group": "Comparison pages",
+    "search_page": "Search", "card_page": "Card maker",
     "send_page": "Send a gift (landing)", "send_item": "Send a gift (item pages)",
     "collections_index": "Collections index", "collection_page": "Collection pages",
 }
@@ -9605,7 +9759,7 @@ def robots():
 def sitemap():
     pages = [ext_url(p) for p in
              ("index", "how", "find", "catalog_page", "sample", "about", "contact", "privacy", "terms", "accessibility",
-              "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page")]
+              "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page", "card_page")]
     pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]

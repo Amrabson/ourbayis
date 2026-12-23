@@ -12,7 +12,7 @@
       <p class="kicker">{{ t('rform_rail') }}</p>
       <ol>
         {% for id, key in sections %}
-        <li><a href="#{{ id }}" data-rail-link><span class="rail-n">{{ '%02d' % loop.index }}</span>{{ t(key) }}</a></li>
+        <li><a href="#{{ id }}" data-rail-link>{{ t(key) }}</a></li>
         {% endfor %}
       </ol>
     </nav>
@@ -25,7 +25,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
         <section class="rform-sec" id="rf-details" data-rail-sec>
-          <h2 class="rform-h"><span class="rail-n">01</span>{{ t('rform_step_details') }}</h2>
+          <h2 class="rform-h">{{ t('rform_step_details') }}</h2>
           <div class="form-2col">
             <label>{{ t('r_title_label') }}{% if reg %} *{% endif %}<input name="title" {% if reg %}required {% endif %}maxlength="160" placeholder="{{ t('r_title_ph') if reg else t('r_default_title') }}" value="{{ val('title') }}"></label>
             <label>{{ t('r_couple') }} *<input name="couple_names" required maxlength="160" placeholder="Sarah & Dovid Cohen" value="{{ val('couple_names') }}"></label>
@@ -89,7 +89,7 @@
         <p class="hint rform-later">{{ t('rform_later') }}</p>
         {% else %}
         <section class="rform-sec" id="rf-cover" data-rail-sec>
-          <h2 class="rform-h"><span class="rail-n">02</span>{{ t('rform_step_cover') }}</h2>
+          <h2 class="rform-h">{{ t('rform_step_cover') }}</h2>
           <p class="hint">{{ t('rform_cover_hint') }}</p>
           {% set _cover = (form.get('cover') if form else None) or cover_of(reg) %}
           <fieldset class="cover-picks">
@@ -105,7 +105,7 @@
         </section>
 
         <section class="rform-sec" id="rf-prefs" data-rail-sec>
-          <h2 class="rform-h"><span class="rail-n">03</span>{{ t('rform_step_prefs') }}</h2>
+          <h2 class="rform-h">{{ t('rform_step_prefs') }}</h2>
           <p class="hint">{{ t('rform_prefs_hint') }}</p>
           <div class="form-2col">
             <label>{{ t('pref_bed_size') }}
@@ -150,7 +150,7 @@
         </section>
 
         <section class="rform-sec" id="rf-payment" data-rail-sec>
-          <h2 class="rform-h"><span class="rail-n">04</span>{{ t('rform_step_payment') }}</h2>
+          <h2 class="rform-h">{{ t('rform_step_payment') }}</h2>
           {% set pay_locked = reg and not is_reg_owner(reg) %}
           <p class="hint" id="pay-hint">{{ t('r_pay_hint') }}</p>
           {% if pay_locked %}<p class="pay-locked">{{ tf('r_pay_owner_only', owner=registry_owner_name(reg)) }}</p>{% endif %}
@@ -196,7 +196,7 @@
         </section>
 
         <section class="rform-sec" id="rf-visibility" data-rail-sec>
-          <h2 class="rform-h"><span class="rail-n">05</span>{{ t('rform_step_visibility') }}</h2>
+          <h2 class="rform-h">{{ t('rform_step_visibility') }}</h2>
           {% set cur_vis = (form.get('visibility') if form and form.get('visibility') else (reg['visibility'] if reg else 'unlisted')) %}
           <div class="visibility-radios">
             {% for v in ['draft', 'unlisted', 'public'] %}
@@ -211,7 +211,7 @@
 
         <div class="rform-save">
           <button class="btn btn-primary btn-lg" type="submit">{{ t('save') if reg else t('rnew_btn') }}</button>
-          {% if reg %}<a class="link-arrow" href="{{ url_for('dashboard') }}">{{ t('back_to_dashboard') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% endif %}
+          {% if reg %}<a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a>{% endif %}
         </div>
       </form>
 
