@@ -359,6 +359,9 @@ T_EN = {
     "message_body": "Your message",
     "send": "Send",
     "contact_done": "Thanks — we'll get back to you soon!",
+    "contact_empty": "Write your message first, then send it.",
+    "contact_email_bad": "That email address doesn't look right, and we'd need it to answer you. Please check it and send again.",
+    "contact_done_noemail": "Thanks, we got your message. You didn't leave an email address, so we can't write back.",
 
     # Misc
     "required": "required",
@@ -2748,6 +2751,9 @@ T_HE = {
     "message_body": "ההודעה שלכם",
     "send": "שליחה",
     "contact_done": "תודה — נחזור אליכם בקרוב!",
+    "contact_empty": "כתבו קודם את ההודעה ואז שלחו.",
+    "contact_email_bad": "כתובת האימייל לא נראית תקינה, ובלעדיה לא נוכל לענות לכם. בדקו אותה ושלחו שוב.",
+    "contact_done_noemail": "תודה, קיבלנו את ההודעה. לא השארתם כתובת אימייל, ולכן לא נוכל לענות לכם.",
 
     "required": "חובה",
     "form_error": "בדקו את השדות המסומנים ונסו שוב.",

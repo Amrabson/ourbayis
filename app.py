@@ -4430,9 +4430,12 @@ def contact():
         if is_spam():
             return redirect(url_for("contact"))
         body = (request.form.get("body") or "").strip()
-        if body:
+        c_email = (request.form.get("email") or "").strip()[:200]
+        bad = "contact_empty" if not body else "contact_email_bad" if c_email and not ob_security.valid_email(c_email) else ""
+        if bad:   # the page comes back with what they typed
+            flash(_t(bad, current_lang()), "err")
+        else:
             c_name = " ".join((request.form.get("name") or "").split())[:120]
-            c_email = (request.form.get("email") or "").strip()[:200]
             c_topic = " ".join((request.form.get("topic") or "general").split())[:40]
             get_db().execute(
                 "INSERT INTO messages (name, email, topic, body) VALUES (?,?,?,?)",
@@ -4447,7 +4450,7 @@ def contact():
                 html=ob_mailhtml.safe_html(
                     "en", [c_from, body[:4000]], button=(_t("mail_btn_admin", "en"), ext_url("admin_home")),
                     typed=(c_name, c_email, body[:4000])))
-            flash(_t("contact_done", current_lang()), "ok")
+            flash(_t("contact_done" if c_email else "contact_done_noemail", current_lang()), "ok")
             return redirect(url_for("contact"))
     return render_template("contact.html")
 

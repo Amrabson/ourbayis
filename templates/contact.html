@@ -11,17 +11,17 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-2col">
-          <label>{{ t('your_name') }}<input name="name" maxlength="120" autocomplete="name"></label>
-          <label>{{ t('email') }}<input name="email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
+          <label>{{ t('your_name') }}<input name="name" value="{{ request.form.get('name', '') }}" maxlength="120" autocomplete="name"></label>
+          <label>{{ t('email') }}<input name="email" type="email" value="{{ request.form.get('email', '') }}" maxlength="200" autocomplete="email" dir="ltr"></label>
         </div>
         <label>{{ t('topic') }}
           <select name="topic">
             {% for val in ['general', 'registry', 'partner', 'accessibility'] %}
-            <option value="{{ val }}" {% if request.args.get('topic') == val %}selected{% endif %}>{{ t('topic_' ~ val) }}</option>
+            <option value="{{ val }}" {% if (request.form.get('topic') or request.args.get('topic')) == val %}selected{% endif %}>{{ t('topic_' ~ val) }}</option>
             {% endfor %}
           </select>
         </label>
-        <label>{{ t('message_body') }} *<textarea name="body" rows="6" required maxlength="4000"></textarea></label>
+        <label>{{ t('message_body') }} *<textarea name="body" rows="6" required maxlength="4000">{{ request.form.get('body', '') }}</textarea></label>
         <button class="btn btn-primary btn-lg" type="submit">{{ t('send') }}</button>
       </form>
     </div>
