@@ -4595,6 +4595,16 @@ def reminder_off(token):
     return render_template("reminder_off.html", found=bool(row))
 
 
+def _move_reminders(db, reg_id, event_date):
+    """The simcha has a new date: guests who asked for a reminder get it before that date, not the old one: the day before
+    when it's too close for the usual day. Inside the caller's write transaction."""
+    event, today = _event_day(event_date), _today()
+    if not event or event <= today:
+        return
+    send_on = reminder_send_on(event, today) or event - timedelta(days=1)
+    db.execute("UPDATE guest_reminders SET send_on=? WHERE registry_id=?", (send_on.isoformat(), reg_id))
+
+
 REMIND_SEND_LIMIT = 500   # per run, so a backlog never floods the outbox
 
 
@@ -6317,6 +6327,8 @@ def _save_registry(reg):
                 fields + (reg["id"],))
             if "cover" in f:
                 db.execute("UPDATE registries SET cover=? WHERE id=?", (ob_covers.clean(f["cover"]), reg["id"]))
+            if event_date != (reg["event_date"] or ""):
+                _move_reminders(db, reg["id"], event_date)
             if changed_pay:
                 db.execute("UPDATE users SET session_ver=session_ver+1 WHERE id=?", (session["uid"],))
                 session["sv"] = db.execute("SELECT session_ver FROM users WHERE id=?",

@@ -305,6 +305,33 @@ def test_dashboard_counts_guests_but_never_shows_addresses(pinned, client, app_m
     assert "שני אורחים ביקשו תזכורת לפני השמחה." in client.get("/dashboard?lang=he").get_data(as_text=True)
 
 
+def _move_simcha(client, days):
+    reg = _db().execute("SELECT * FROM registries").fetchone()
+    form = {k: reg[k] or "" for k in ("title", "couple_names", "event_type", "visibility", "paypal_url", "stripe_url", "bit_url")}
+    form["csrf_token"] = get_csrf(client.get("/registry/edit").get_data(as_text=True))
+    form["event_date"] = (TODAY + timedelta(days=days)).isoformat()
+    client.post("/registry/edit", data=form)
+    assert _db().execute("SELECT event_date FROM registries").fetchone()[0] == form["event_date"]
+
+
+@pytest.mark.parametrize("days, send_in", [(60, 53),      # put off: not three weeks too early
+                                           (12, 5),       # brought forward: the old day would be after the simcha
+                                           (2, 1), (1, 0)])
+def test_the_reminder_moves_with_the_simcha(pinned, client, app_module, days, send_in):
+    slug = _make(client, days=30)
+    _post(app_module.app.test_client(), slug)
+    _move_simcha(client, days)
+    assert _rows()[0]["send_on"] == (TODAY + timedelta(days=send_in)).isoformat()
+
+
+def test_saving_the_form_without_a_new_date_leaves_reminders_alone(pinned, client, app_module, monkeypatch):
+    slug = _make(client, days=30)
+    _post(app_module.app.test_client(), slug)
+    monkeypatch.setattr(app_module, "_today", lambda: TODAY + timedelta(days=25))   # due, the daily job hasn't run yet
+    _move_simcha(client, 30)
+    assert _rows()[0]["send_on"] == (TODAY + timedelta(days=23)).isoformat()
+
+
 def test_migration_46_table_and_cascade(app_module):
     import ob_db
     assert ob_db.MIGRATIONS[45].__name__ == "_m046_guest_reminders"   # later migrations may follow
