@@ -160,8 +160,15 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
   toward a gift that someone gives whole. `_over_taken` uses it too (a report taken back). Chip-ins never get the note.
 - `POST /claim/<id>/not-arrived` (`claim_unconfirm`): received goes back to reported, or to reserved when the guest never reported.
   `can_unconfirm`: not once thanked, and not a gift we ordered (confirming closed that order and removed its address). The guest
-  gets `mail_guest_unconfirmed`. The event is logged as 'unconfirmed', so `can_take_back` still reads the guest's own report.
+  gets `mail_guest_unconfirmed`. Back to reserved goes through `_back_to_hold` (also `_take_back`): held for at least
+  `TAKE_BACK_DAYS` more, or expired when the hold had run out and someone else has the gift. The event is logged as 'unconfirmed', so `can_take_back` still reads the guest's own report.
 - `send_basket_link` lists only gifts still held; with none held it sends `mail_guest_many_again_body` (names and link only).
+
+## The couple's gifts as a table (2026-12-23)
+- `/dashboard/claims.csv` (`dashboard_claims_csv`): claims and `outside_gifts` together, newest first, headers and values in the
+  reader's language (`csv_*` strings), amounts as people write them (never minor units), a BOM so Excel reads Hebrew,
+  every cell through `csv_safe`. Linked from the dashboard's "More" and the thank-you page. Raw data is `/account/export.json`.
+- The contact form refuses a mistyped address (`contact_email_bad`) and re-renders with what was typed.
 
 ## Gift lifecycle (see SPEC_V3.md "Gift lifecycle" for the full spec)
 `claims.status`: reserved → reported → received, or → cancelled/expired. Committed quantity for

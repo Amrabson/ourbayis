@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-23, scheduled run 4 (auto-improve)
+- Checked: master had nothing new. Read the diff of runs 1-3 as a reviewer: the signed links, "Reserve it again", "It hasn't
+  arrived yet", the may-come-twice note, the emails.
+- Fixed (run 3): "It hasn't arrived yet" on a gift the guest had only reserved brought back the old end date. If that had
+  passed meanwhile, the gift was free for others at once, and nobody was told. It's now held for at least three more days,
+  or marked as run out when another guest has it. The same rule as a guest's report taken back (`_back_to_hold`).
+- Fixed (old): the couple's gifts file (CSV) wrote amounts in agorot and cents, so ₪300 read as 30000. Hebrew names showed as
+  gibberish in Excel, a reservation that ran out could still say reserved, and gifts from outside the registry were missing.
+- Improved: that file is now a table the couple can use for their thank-yous: in their language, with the guest's message,
+  the note with their report and who was thanked. The link is also on the thank-you page.
+- Fixed (old): the contact form accepted a mistyped email address and answered "we'll get back to you soon", which couldn't
+  happen. It now asks to check the address and keeps what was typed. An empty message is no longer ignored without a word,
+  and someone who leaves no address is told we can't write back.
+- Looked at the thank-you page, the dashboard and the contact form in Chromium at 320, 375 and 1280px in both languages:
+  nothing scrolls sideways.
+- Tests: new `tests/test_gifts_table.py` (6) and `tests/test_contact_form.py` (4), two more in `tests/test_arrived_undo.py`.
+  `tests/test_chip_in.py` expected "18000" for a ₪180 chip-in in the file; that was the bug, so it now expects "180".
+  Full suite before: 1349 passed, 3 skipped; after: 1361 passed, 3 skipped.
+
 ## 2026-12-23, scheduled run 3 (auto-improve)
 - Checked: master had nothing new. Read the diff of runs 1 and 2 as a reviewer: the signed links, "Find your gift", "Reserve
   it again", the reminder, the Hebrew links in emails.
