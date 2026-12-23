@@ -176,6 +176,7 @@
           {% if gft['report_note'] %}<p class="gift-msg report-note"><strong>{{ t('dash_report_note') }}</strong> <span dir="auto">{{ gft['report_note'] }}</span></p>{% endif %}
           {% if gft['guest_email'] %}<p class="gift-msg"><a class="bdi" href="mailto:{{ gft['guest_email'] }}">{{ gft['guest_email'] }}</a></p>{% endif %}
           {% if gft['item_availability'] == 'unavailable' and gft['status'] != 'received' %}<p class="gift-msg warn-note">{{ t('availability_unavailable_tag') }} — {{ t('dash_unavailable_hint') }}</p>{% endif %}
+          {% if gft['over'] %}<p class="gift-msg warn-note">{{ t('dash_over_note') }}</p>{% endif %}
           {% if gft['kind'] == 'cash' and gft['item_url'] %}
           <a class="btn btn-gold btn-sm order-link" href="{{ gft['item_url'] }}" target="_blank" rel="noopener">
             <svg class="ic ic-sm" aria-hidden="true"><use href="#i-link"/></svg>

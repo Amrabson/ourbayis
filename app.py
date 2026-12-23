@@ -5178,6 +5178,7 @@ def guest_report(token):
                 if claim["item_id"] else None)
     owner_lang = (db.execute("SELECT lang FROM users WHERE id=?", (reg["user_id"],)).fetchone() or {"lang": ""})["lang"]
     owner_lang = owner_lang if owner_lang in ("en", "he") else lang
+    twice = _may_come_twice(db, [dict(claim=claim, item=item)] if late else [])
     # what they typed for a gift with no price: the couple reads it in the email, not only on the dashboard
     wrote = (ob_money.fmt_minor(amount_minor, currency) if claim["amount_minor"] is None and amount_minor else "")
     # the item row (its name is localised per reader), or a ready label via `item_label`
@@ -5189,7 +5190,8 @@ def guest_report(token):
         mail_item = {"item": item}
     notify_owner(db, reg, "mail_reported", lang, to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"],
                  note={lg: (_t("mail_reported_amount", lg).format(amount=wrote) if wrote else "")
-                       + (_t("mail_reported_note", lg).format(note=note) if note else "") for lg in ("en", "he")},
+                       + (_t("mail_reported_note", lg).format(note=note) if note else "") + twice[lg]
+                       for lg in ("en", "he")},
                  **mail_item)
     track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
@@ -5239,7 +5241,21 @@ def _over_taken(db, claim):
     br = item_claim_breakdown(claim["registry_id"]).get(claim["item_id"]) or _blank_breakdown()
     if claim["kind"] == "chip":
         return br["chip_minor"] > int(item["price_nis"] or 0) * 100 or (br["committed"] and not br.get("chip_full"))
-    return br["committed"] > item["qty_wanted"]
+    return gift_over(item, br)
+
+
+def gift_over(item, br):
+    """Is more of this gift given than the couple asked for? Or did guests start chipping in toward a gift that
+    someone gives whole? For an item with at least one whole-gift claim; `br` is its item_claim_breakdown row."""
+    return br["committed"] > item["qty_wanted"] or br["chip_count"] > 0
+
+
+def _may_come_twice(db, rows):
+    """{lang: text} for the couple's email about gifts reported after their hold ran out ([{claim, item}]): which of
+    them another guest has taken meanwhile. Empty texts when none. A chip-in is money, so it can't come twice."""
+    rows = [r for r in rows if r["item"] and r["claim"]["kind"] != "chip" and _over_taken(db, r["claim"])]
+    return {lg: _t("mail_reported_twice", lg).format(item=", ".join(pick(r["item"], "name", lg) for r in rows))
+            if rows else "" for lg in ("en", "he")}
 
 
 _TAKEN_BACK = {"reserved": "guest_not_yet_done", "expired": "guest_not_yet_gone", "cancelled": "guest_not_sent_done"}
@@ -5388,22 +5404,28 @@ def _group_by_token(db, token):
 
 
 def send_basket_link(db, group, token, to, lang):
-    """The guest's one email for everything they reserved together: the list, where to send it, and the link."""
+    """The guest's one email for everything they reserved together: the list, where to send it, and the link. Asked for
+    again later, it lists only what is still held for them; with nothing held it is the link and the gifts' names."""
     reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
-    rows = [r for r in _group_rows(db, group["id"]) if r["claim"]["status"] != "cancelled"]
+    made = _group_rows(db, group["id"])
+    rows = [r for r in made if r["claim"]["status"] == "reserved" and not hold_over(r["claim"])]
     he = lang == "he"
     couple = (reg["couple_names_he"] if he and reg["couple_names_he"] else reg["couple_names"]) or _t("the_couple", lang)
     link = mail_url("guest_basket", lang, token=token)
-    held = [r["claim"]["expires_at"] for r in rows if r["claim"]["status"] == "reserved" and r["claim"]["expires_at"]
-            and not hold_over(r["claim"])]
+    held = [r["claim"]["expires_at"] for r in rows if r["claim"]["expires_at"]]
     address = ((reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"]) or "").strip()
     where = ""
     if any(r["claim"]["kind"] == "item" for r in rows):
         where = "\n\n" + (_t("mail_guest_address", lang).format(address=address) if address
                          else _t("mail_guest_no_address", lang))
-    body = _t("mail_guest_many_body", lang).format(
-        couple=couple, items=_basket_list(rows, lang), address=where, link=link,
-        held=_t("mail_guest_held", lang).format(date=format_date(min(held)[:10], lang)) if held else "")
+    if rows:
+        body = _t("mail_guest_many_body", lang).format(
+            couple=couple, items=_basket_list(rows, lang), address=where, link=link,
+            held=_t("mail_guest_held", lang).format(date=format_date(min(held)[:10], lang)) if held else "")
+    else:
+        rows = [r for r in made if r["claim"]["status"] != "cancelled"] or made
+        body = _t("mail_guest_many_again_body", lang).format(
+            couple=couple, link=link, items="\n".join("• " + pick(r["item"], "name", lang) for r in rows))
     html = mail_html(lang, body, button=(_t("mail_btn_gifts_page", lang), link),
                      typed=[couple, address] + [r["item"]["name"] for r in rows])
     send_mail(to, _t("mail_guest_many_subj", lang).format(couple=couple), body, html=html)
@@ -5579,9 +5601,11 @@ def basket_report(token):
         flash(_t("basket_report_none", lang), "err")
         return redirect(url_for("guest_basket", token=token))
     reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
+    twice = _may_come_twice(db, [r for r in rows if hold_over(r["claim"])])
     notify_owner(db, reg, "mail_reported_many", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg),
                  n=len(rows), name=rows[0]["claim"]["guest_name"], note_raw=note,
-                 note={lg: _t("mail_reported_note", lg).format(note=note) if note else "" for lg in ("en", "he")})
+                 note={lg: (_t("mail_reported_note", lg).format(note=note) if note else "") + twice[lg]
+                       for lg in ("en", "he")})
     for _ in rows:
         track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
@@ -5841,9 +5865,10 @@ def dashboard():
         db = get_db()
         now = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
         gifts = []
+        breakdown = item_claim_breakdown(reg["id"])
         for row in db.execute(
                 "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he,"
-                " ri.url AS item_url, ri.store AS item_store, ri.availability AS item_availability"
+                " ri.url AS item_url, ri.store AS item_store, ri.availability AS item_availability, ri.qty_wanted"
                 " FROM claims c"
                 " LEFT JOIN registry_items ri ON ri.id = c.item_id"
                 " WHERE c.registry_id=? ORDER BY c.created_at DESC", (reg["id"],)):
@@ -5855,6 +5880,8 @@ def dashboard():
             # same way here even before `manage.py expire-claims` flips the stored status
             if gft["status"] == "reserved" and gft["expires_at"] and gft["expires_at"] <= now:
                 gft["status"] = "expired"
+            gft["over"] = bool(gft["qty_wanted"] and gft["kind"] != "chip" and gft["status"] in ("reserved", "reported")
+                               and gift_over(gft, breakdown.get(gft["item_id"]) or _blank_breakdown()))
             gifts.append(gft)
         # open gifts first, cancelled/expired ones last (still newest-first within each group)
         gifts.sort(key=lambda gft: gft["status"] in ("cancelled", "expired"))
@@ -5864,7 +5891,7 @@ def dashboard():
             "SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0"
             " AND (url != '' OR ?)", (reg["id"], 1 if reg_cash_ok(reg) else 0)).fetchone()[0]
         live = [gft for gft in gifts if gft["status"] in ("reserved", "reported", "received")]
-        committed = item_claim_counts(reg["id"])
+        committed = {k: v["committed"] for k, v in breakdown.items()}
         # an item chipped in on counts as reserved only once it is fully funded (committed counts it then)
         n_claimed = len({gft["item_id"] for gft in live if gft["item_id"] is not None
                          and (gft["kind"] != "chip" or committed.get(gft["item_id"], 0) > 0)})
