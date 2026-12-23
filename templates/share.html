@@ -41,6 +41,16 @@
       {% endif %}
       {% endfor %}
 
+      {% if reg['visibility'] != 'draft' %}
+      <section class="share-pic">
+        <div>
+          <h2 class="rform-h">{{ t('share_pic_h') }}</h2>
+          <p class="hint">{{ t('share_pic_b') }}</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('share_picture') }}">{{ t('share_pic_btn') }}</a>
+      </section>
+      {% endif %}
+
       <section class="share-paper">
         <img src="{{ url_for('dashboard_qr') }}" width="120" height="120" alt="QR — {{ pick(reg, 'title') }}">
         <div>

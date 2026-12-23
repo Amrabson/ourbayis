@@ -1,21 +1,43 @@
-{# One checklist card (picture, name, price, store, checkbox, qty) shared by the starter picker and the
-   collection picker. Needs `t`, `pick`, `illustration_for` from the app's context. #}
+{# One row of a "tick what you want" list: checkbox, picture, name, price, and how many once it is ticked. Shared by the
+   starter packs, the collection picker, the setup cost and the draft list. Needs `t`, `pick`, `item_url`,
+   `estimate_label`, `illustration_for` from the app's context. #}
+{% macro pick_thumb(c) -%}
+{% if c['image'] %}<img class="starter-thumb" src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="56" height="56">{% endif %}<svg class="starter-thumb starter-thumb-ill{% if c['image'] %} pic-alt{% endif %}" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
+{%- endmacro %}
+
 {% macro starter_card(c, added=false, checked=false, note='') %}
 <div class="starter-card {% if added %}is-added{% endif %}">
   <label class="starter-card-top">
     <input type="checkbox" name="add_{{ c['id'] }}" value="1" data-price="{{ c['price_nis'] or 0 }}" {% if added %}disabled{% elif checked %}checked{% endif %}>
-    {% if c['image'] %}<img class="starter-thumb" src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="56" height="56">{% else %}<svg class="starter-thumb starter-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>{% endif %}
-    <span>
-      <strong>{% if c['brand'] %}<span class="item-brand">{{ c['brand'] }}</span> {% endif %}{{ pick(c, 'name') }}</strong>
-      <span class="gift-meta bdi">{% if c['price_nis'] %}₪{{ '{:,}'.format(c['price_nis']) }}{% endif %}{% if c['store'] %} · {{ c['store'] }}{% endif %}</span>
+    {{ pick_thumb(c) }}
+    <span class="starter-words">
+      <strong>{{ pick(c, 'name') }}</strong>
+      <span class="gift-meta">{% if added %}{{ t('already_added') }}{% else %}{{ [c['brand'], c['store']] | select | unique | join(' · ') }}{% endif %}</span>
+      {% if note and not added %}<span class="hint">{{ note }}</span>{% endif %}
     </span>
+    <span class="starter-price bdi">{% if c['price_nis'] %}₪{{ '{:,}'.format(c['price_nis']) }}{% endif %}</span>
   </label>
-  {% if added %}
-    <span class="hint">{{ t('already_added') }}</span>
-  {% else %}
-    {% if note %}<span class="hint">{{ note }}</span>{% endif %}
+  {% if not added %}
     <label class="mine-qty">{{ t('qty') }}
       <input name="qty_{{ c['id'] }}" type="number" min="1" max="99" value="1"></label>
   {% endif %}
+</div>
+{% endmacro %}
+
+{# the same row where the name opens the gift's page (setup cost, draft list). `pre`: what its ids start with #}
+{% macro linked_row(c, pre, checked=false, q=1, setqty=false) %}
+{% set href = item_url(c) %}{% set _p = (c['price_nis'] or 0) * q %}{% set _e = estimate_label(_p) if _p else '' %}
+<div class="starter-card">
+  <div class="starter-card-top setup-row">
+    <input type="checkbox" name="add_{{ c['id'] }}" value="1" id="{{ pre }}-i-{{ c['id'] }}" aria-labelledby="{{ pre }}-n-{{ c['id'] }}"
+           data-price="{{ c['price_nis'] or 0 }}" {% if checked %}checked{% endif %}>
+    {% if setqty and q > 1 %}<input type="hidden" name="qty_{{ c['id'] }}" value="{{ q }}">{% endif %}
+    <label class="starter-pic" for="{{ pre }}-i-{{ c['id'] }}" aria-hidden="true">{{ pick_thumb(c) }}</label>
+    <span class="starter-words">
+      <strong id="{{ pre }}-n-{{ c['id'] }}">{% if href %}<a href="{{ href }}">{% endif %}{{ pick(c, 'name') }}{% if href %}</a>{% endif %}{% if q > 1 %} <span class="quiz-qty bdi">×{{ q }}</span>{% endif %}</strong>
+      <span class="gift-meta">{{ [c['brand'], c['store']] | select | unique | join(' · ') }}{% if c['price_status'] == 'estimate' %} · {{ t('price_estimate') }}{% endif %}</span>
+    </span>
+    <span class="starter-price bdi">{% if _p %}₪{{ '{:,}'.format(_p) }}{% if _e %} <small>{{ _e }}</small>{% endif %}{% endif %}</span>
+  </div>
 </div>
 {% endmacro %}

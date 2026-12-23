@@ -203,9 +203,9 @@
 {% endblock %}
 
 <footer class="site-footer">
-  {% if request.endpoint != 'index' %}<div class="wrap footer-signoff">
+  {% if not user and request.endpoint not in ('index', 'signup', 'login', 'forgot', 'reset_password', 'join_registry', 'admin_login') %}<div class="wrap footer-signoff">
     <p class="footer-mega">{{ t('hero_title_a') }} <em>{{ t('hero_title_em') }}</em> {{ t('hero_title_b') }}</p>
-    <a class="btn btn-gold" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
+    <a class="btn btn-gold" href="{{ url_for('signup') }}">{{ t('cta_start') }}</a>
   </div>{% endif %}
   <div class="wrap footer-inner">
     <div>

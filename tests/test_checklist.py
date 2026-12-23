@@ -91,11 +91,13 @@ def test_links_are_valid(client):
 
 def test_starter_tag_follows_starter_groups(client, app_module):
     html = _page(client)
-    tagged = re.findall(r'<label for="ck-([^"]+)">[^<]*</label>\s*<span class="ck-tag">', html)
+    first = i18n.T_EN["ck_tag_start"]
+    tagged = [i for part in html.split(f'<p class="ck-sub">{first}</p>')[1:]
+              for i in re.findall(r'<label for="ck-([^"]+)">', part.split("</ul>", 1)[0])]
     assert "platta" in tagged and "kettle" in tagged and "candlesticks" in tagged
     assert "stroller" not in tagged and "baby-crib" not in tagged
     assert "dryer" not in tagged  # no starter item in the dryer group
-    assert i18n.T_EN["ck_tag_start"] == "Most homes start with this"
+    assert i18n.T_EN["ck_tag_start"] == "Most homes start with these"
 
 
 def test_accessibility_basics(client):

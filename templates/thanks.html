@@ -118,6 +118,7 @@
           <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ g['notes'][nl]['body'] }}" data-copied-label="{{ t('copied') }}" data-note-copy>{{ t('thanks_copy') }}</button>
           <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-note-wa
              href="https://wa.me/?text={{ g['notes'][nl]['body'] | urlencode }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('thanks_whatsapp') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('thanks_card_page', anchor=g['anchor']) }}">{{ t('thanks_card') }}</a>
           {% if g['guest_email'] %}
           <a class="btn btn-ghost btn-sm" data-note-mail
              href="mailto:{{ g['guest_email'] }}?subject={{ g['notes'][nl]['subject'] | urlencode }}&amp;body={{ g['notes'][nl]['body'] | urlencode }}">{{ t('thanks_email') }}</a>

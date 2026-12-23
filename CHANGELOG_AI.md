@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-24, v9: planning tools, a couple's own cards (owner: "another round of major improvements")
+- **Thank-you cards**: every gift on the thank-you page has "Make a card", with the giver's name, the gift and a few words already
+  filled in, in the language the guest used. Gifts from outside the registry too. "Thank you" is also an occasion on `/card`.
+- **A picture of the registry** (`/registry/share/picture`, from the share page): names, QR code and link on one picture, in the
+  couple's own cover design, for a WhatsApp status or a sign at the vort. Not offered for a draft.
+- **Tick lists** (starter packs, collections, setup cost, draft list) share one row: picture or drawing, name, store, price. "Qty" appears
+  once a gift is ticked; gifts already on the registry go last. Setup cost had no pictures.
+- **Build my list**: the answers are buttons side by side; all six questions take about 1,000px on a phone instead of about 2,300.
+- **Checklist**: "Most homes start with these" is a heading over its lines instead of a tag on nearly every line.
+- The registry's gifts line up: "Most wanted" sits on the picture and the buttons share one line across a row.
+- The footer is about half as tall on a phone; its sign-up band no longer shows to people who are signed in, signing up or logging in.
+- Homepage: a drawing in "Shop by room" when a store took its picture down; prices on the hero pictures are never cut off.
+- Tests: new `tests/test_v9.py` (8). Full suite: 1423 passed, 3 skipped.
+
 ## 2026-12-24, v8: one search, cards from guests, browsing pages without walls of cards (owner: "major improvements in every way")
 - **Search for the whole site**: the header box (a magnifier on phones) now finds gifts, couples, comparisons and guides, and
   suggests while you type (arrow keys, Enter, Escape). `/search` works without the script. Before, the box only found couples.

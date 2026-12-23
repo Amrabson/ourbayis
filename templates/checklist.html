@@ -19,12 +19,17 @@
 </script>
 {% endblock %}
 {% macro ck_lines(sec) %}
+{% set first, later = sec.lines | selectattr('starter') | list, sec.lines | rejectattr('starter') | list %}
+{% if first %}<p class="ck-sub">{{ t('ck_tag_start') }}</p>{{ ck_rows(first) }}{% endif %}
+{% if first and later %}<p class="ck-sub">{{ t('ck_later') }}</p>{% endif %}
+{{ ck_rows(later) }}
+{% endmacro %}
+{% macro ck_rows(lines) %}
 <ul class="ck-list">
-  {% for l in sec.lines %}
+  {% for l in lines %}
   <li class="ck-line">
     <input type="checkbox" id="ck-{{ l.id }}" data-ck="{{ l.id }}" {% if l.start_id %}name="add_{{ l.start_id }}" value="1"{% endif %}>
     <label for="ck-{{ l.id }}">{{ l.name }}</label>
-    {% if l.starter %}<span class="ck-tag">{{ t('ck_tag_start') }}</span>{% endif %}
     {% if l.price %}
     <a class="ck-price" href="{{ l.href }}"><bdi>{{ l.price }}</bdi><span class="sr-only"> — {{ tf('ck_compare_sr', name=l.name) if l.kind == 'compare' else tf('ck_see_sr', name=l.name) }}</span></a>
     {% else %}

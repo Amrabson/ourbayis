@@ -47,7 +47,7 @@
       {% for c in hero_items %}
       <a class="hx-tile hx-tile-{{ loop.index }}" href="{{ url_for('catalog_item', slug=c['seed_key']) }}">
         <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="{{ pick(c, 'name') }}" loading="{{ 'eager' if loop.first else 'lazy' }}" referrerpolicy="no-referrer" decoding="async" width="480" height="480">
-        <span class="hx-tag"><span class="hx-dot" aria-hidden="true"></span><span class="hx-tag-text"><span class="bdi">{{ pick(c, 'name') | truncate(34, True, '…') }}</span> <strong>₪{{ '{:,}'.format(c['price_nis'] or 0) }}</strong></span></span>
+        <span class="hx-tag"><span class="hx-dot" aria-hidden="true"></span><span class="hx-tag-text bdi">{{ pick(c, 'name') | truncate(34, True, '…') }}</span> <strong>₪{{ '{:,}'.format(c['price_nis'] or 0) }}</strong></span>
       </a>
       {% endfor %}
     </figure>
@@ -146,14 +146,12 @@
     <ul class="hx-circle-list">
       {% for r in rooms %}{% set c = room_pics.get(r.slug) %}{% if c %}
       <li><a class="hx-circle" href="{{ gift_category_url(r.slug) }}">
-        <span class="hx-circle-img"><img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"></span>
+        <span class="hx-circle-img"><img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"><svg class="pic-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg></span>
         <span class="hx-circle-name">{{ cat_label(r.slug) }}</span>
       </a></li>
       {% endif %}{% endfor %}
       <li><a class="hx-circle hx-circle-text" href="{{ url_for('gift_ideas', band='under-200') }}">
         <span class="hx-circle-img"><span>₪200</span></span><span class="hx-circle-name">{{ t('price_band_under200') }}</span></a></li>
-      <li><a class="hx-circle hx-circle-text" href="{{ url_for('compare_index') }}">
-        <span class="hx-circle-img"><span aria-hidden="true">⇄</span></span><span class="hx-circle-name">{{ t('home_tools_cmp_t') }}</span></a></li>
     </ul>
   </div>
 </section>

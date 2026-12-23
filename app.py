@@ -167,7 +167,7 @@ NOINDEX_ENDPOINTS = {
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
     "account_export", "account_delete", "admin_home", "admin_login",
-    "concierge_form", "concierge_thanks", "concierge_track", "concierge_find", "guest_find", "gift_card_page", "basket_card_page", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
+    "concierge_form", "concierge_thanks", "concierge_track", "concierge_find", "guest_find", "gift_card_page", "basket_card_page", "thanks_card_page", "share_picture", "reset_password", "forgot", "signup", "login", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
 }
 
 
@@ -5140,12 +5140,14 @@ CARD_COLOURS = {  # cover key -> (paper, ink of the big line)
     "rimonim": ("#fdf3ee", "#8f2437"), "olive": ("#f4f7ee", "#3f5a2a"), "yerushalayim": ("#fdf6e9", "#8a4b12"),
     "candles": ("#eef1f8", "#27365c"), "tiles": ("#eef5fb", "#1f4e86"), "blush": ("#ffffff", "#c4314b"),
 }
-CARD_KINDS = ("wedding", "bar", "baby", "home", "other")
+CARD_KINDS = ("wedding", "bar", "baby", "home", "other", "thanks")
 
 
-def _card_page(to="", sender="", text="", kind="wedding", back=None):
+def _card_page(to="", sender="", text="", kind="wedding", back=None, head="", mode="gift", design=None, link=""):
+    """`mode`: gift (to a couple), thanks (from a couple), share (a couple's own registry, with its QR code)."""
     kind = kind if kind in CARD_KINDS else "other"
     return render_template("card.html", to=to, sender=sender, text=text, kind=kind, kinds=CARD_KINDS, back=back,
+                           head=head, mode=mode, link=link, picked=design if design in CARD_COLOURS else "rimonim",
                            designs=[k for k in CARD_COLOURS], colours=CARD_COLOURS)
 
 
@@ -5181,6 +5183,48 @@ def basket_card_page(token):
     return _card_page(to=pick(reg, "couple_names", current_lang()), sender=claims[0]["guest_name"] if claims else "",
                       text=next((c["message"] for c in claims if c["message"]), ""),
                       kind=reg["event_type"], back=url_for("guest_basket", token=token))
+
+
+@app.route("/dashboard/thanks/<anchor>/card")
+@login_required
+def thanks_card_page(anchor):
+    """The couple's thank-you card for one gift: `anchor` is a claim's id, or o<id> for a gift from outside the list
+    (the same names thanks.html gives its notes)."""
+    reg, db = user_registry(), get_db()
+    m = re.fullmatch(r"(o?)([0-9]{1,12})", anchor)
+    if not reg or not m:
+        abort(404)
+    if m[1]:
+        row = db.execute("SELECT * FROM outside_gifts WHERE id=? AND registry_id=?", (int(m[2]), reg["id"])).fetchone()
+        gift = row and dict(row, kind="outside", guest_name=row["giver_name"], item_name=row["gift"], item_name_he=None)
+    else:
+        row = db.execute("SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
+                         " LEFT JOIN registry_items ri ON ri.id = c.item_id"
+                         " WHERE c.id=? AND c.registry_id=? AND c.status IN ('reported', 'received')",
+                         (int(m[2]), reg["id"])).fetchone()
+        gift = row and dict(row)
+    if not gift:
+        abort(404)
+    lang = gift["lang"] if gift["lang"] in ("en", "he") else current_lang()
+    # the note without its greeting and signature: the card has its own lines for those
+    words = "\n\n".join(_thanks_note(reg, gift, lang)["body"].split("\n\n")[1:-1])
+    return _card_page(to=gift["guest_name"] or "", sender=pick(reg, "couple_names", lang), text=words, kind="thanks",
+                      head=_t("card_head_thanks", lang), mode="thanks", design=ob_covers.cover_of(reg),
+                      back=url_for("dashboard_thanks", _anchor=f"thanks-{anchor}"))
+
+
+@app.route("/registry/share/picture")
+@login_required
+def share_picture():
+    """A picture of the registry with its QR code, for a WhatsApp status or a sign at the vort."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("dashboard"))
+    if reg["visibility"] == "draft":   # nobody could open the link yet; the share page says so
+        return redirect(url_for("registry_share"))
+    return _card_page(to=pick(reg, "couple_names", current_lang()), mode="share", design=ob_covers.cover_of(reg),
+                      head=_t("card_head_share", current_lang()), text=_t("card_text_share", current_lang()),
+                      link=registry_share_url(reg["slug"]), back=url_for("registry_share"))
 
 
 def hold_over(claim):

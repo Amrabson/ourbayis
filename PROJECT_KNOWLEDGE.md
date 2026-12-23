@@ -32,6 +32,10 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   (noindex), `/search/suggest` the JSON the header box draws (app.js). `/find` stays for couples only.
 - `/card`, `/g/<token>/card`, `/b/<token>/card` → `card.html`. The canvas is the card: preview, saved picture and print are the same
   image. Keep it free of any request with what the guest wrote (a test checks). Colours: `CARD_COLOURS`, art: `static/covers/`.
+- The card has three `mode`s in `_card_page`: gift, thanks (`thanks_card_page`, words from `_thanks_note`) and share (`share_picture`,
+  with `/dashboard/qr.svg` drawn on the canvas). A new use should be a mode, not another canvas.
+- Tick lists: `_starter_card.html` (`starter_card`, and `linked_row` where the name opens the gift's page). Quantity shows once ticked (CSS `:has`).
+- `.pic-alt` right after a store picture is the drawing shown when that picture fails to load.
 - `guides.TOPICS` files each guide under a topic; an unfiled one lands under the first. `_band_picks` chooses the four gifts per budget.
 - A find box over any plain list: `data-list-find="#list"` on its label, `data-find` on the rows, `data-list-none` on the empty note.
 - No ornamental numbers beside headings or questions, anywhere (a test checks the templates).

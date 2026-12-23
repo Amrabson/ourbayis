@@ -1,5 +1,9 @@
 # TODO
 
+## v9: planning tools, a couple's cards (2026-12-24)
+- [ ] Native Hebrew read of `card_*_thanks`, `card_*_share`, `share_pic_*`, `ck_later`.
+- [ ] After a deploy: scan the QR code on a printed registry picture once with a phone.
+
 ## v8: search, cards, browsing pages (2026-12-24)
 - [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v8.
 - [ ] Native Hebrew read of the `card_*`, `search_*`, `guides_t_*` and `cmp_find*` strings.

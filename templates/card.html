@@ -1,33 +1,35 @@
 {% extends "base.html" %}
-{% block title %}{{ t('card_h') }} — {{ brand }}{% endblock %}
-{% block meta_desc %}{{ t('card_sub') }}{% endblock %}
+{% set _h, _sub = {"share": (t("card_h_share"), t("card_sub_share")), "thanks": (t("card_h_thanks"), t("card_sub_thanks"))}.get(mode, (t("card_h"), t("card_sub"))) %}
+{% block title %}{{ _h }} — {{ brand }}{% endblock %}
+{% block meta_desc %}{{ _sub }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {% block content %}
 <div class="wrap card-page" id="card-maker">
   <div class="card-form">
     {% if back %}<p class="kicker"><a href="{{ back }}">{{ '→' if rtl else '←' }} {{ t('card_back') }}</a></p>{% endif %}
-    <h1>{{ t('card_h') }}</h1>
-    <p class="page-sub">{{ t('card_sub') }}</p>
+    <h1>{{ _h }}</h1>
+    <p class="page-sub">{{ _sub }}</p>
     <noscript><p class="notice-panel">{{ t('card_noscript') }}</p></noscript>
 
     <fieldset class="card-designs">
       <legend>{{ t('card_design') }}</legend>
       {% for d in designs %}
-      <label class="card-design"><input type="radio" name="design" value="{{ d }}" data-paper="{{ colours[d][0] }}" data-ink="{{ colours[d][1] }}"{% if d != 'blush' %} data-art="{{ url_for('static', filename='covers/' ~ d ~ '.svg') }}"{% endif %}{% if loop.first %} checked{% endif %}>
+      <label class="card-design"><input type="radio" name="design" value="{{ d }}" data-paper="{{ colours[d][0] }}" data-ink="{{ colours[d][1] }}"{% if d != 'blush' %} data-art="{{ url_for('static', filename='covers/' ~ d ~ '.svg') }}"{% endif %}{% if d == picked %} checked{% endif %}>
         <span class="card-swatch cover-{{ d }}"><span class="cover-band"{% if d == 'blush' %} style="background:#c4314b"{% endif %}></span></span><span class="sr-only">{{ t('cover_' ~ d) }}</span></label>
       {% endfor %}
     </fieldset>
 
-    <div class="field"><label for="card-kind">{{ t('card_kind') }}</label>
-      <select id="card-kind">{% for k in kinds %}<option value="{{ k }}" data-head="{{ t('card_head_' ~ k) }}" data-text="{{ t('card_text_' ~ k) }}"{% if k == kind %} selected{% endif %}>{{ t('event_' ~ k) }}</option>{% endfor %}</select></div>
-    <div class="field"><label for="card-to">{{ t('card_to') }}</label>
+    {% if mode == 'gift' %}<div class="field"><label for="card-kind">{{ t('card_kind') }}</label>
+      <select id="card-kind">{% for k in kinds %}<option value="{{ k }}" data-head="{{ t('card_head_' ~ k) }}" data-text="{{ t('card_text_' ~ k) }}"{% if k == kind %} selected{% endif %}>{{ t('card_kind_thanks') if k == 'thanks' else t('event_' ~ k) }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="field"><label for="card-to">{{ t('card_names') if mode == 'share' else t('card_to') }}</label>
       <input id="card-to" maxlength="60" dir="auto" value="{{ to }}" placeholder="{{ t('card_to_ph') }}"></div>
     <div class="field"><label for="card-head">{{ t('card_head') }}</label>
-      <input id="card-head" maxlength="40" dir="auto" value="{{ t('card_head_' ~ kind) }}"></div>
-    <div class="field"><label for="card-text">{{ t('card_text') }}</label>
+      <input id="card-head" maxlength="40" dir="auto" value="{{ head or t('card_head_' ~ kind) }}"></div>
+    <div class="field"><label for="card-text">{{ t('card_text') if mode == 'gift' else t('card_text_own') }}</label>
       <textarea id="card-text" rows="5" maxlength="600" dir="auto">{{ text or t('card_text_' ~ kind) }}</textarea></div>
-    <div class="field"><label for="card-from">{{ t('card_from') }}</label>
-      <input id="card-from" maxlength="60" dir="auto" autocomplete="name" value="{{ sender }}" placeholder="{{ t('card_from_ph') }}"></div>
+    {% if mode == 'share' %}<input type="hidden" id="card-from" value="{{ link.split('?')[0] | replace('https://', '') | replace('http://', '') }}" data-qr="{{ url_for('dashboard_qr') }}" data-link="{{ link }}">
+    {% else %}<div class="field"><label for="card-from">{{ t('card_from') }}</label>
+      <input id="card-from" maxlength="60" dir="auto" autocomplete="name" value="{{ sender }}" placeholder="{{ t('card_from_ph') }}"></div>{% endif %}
   </div>
 
   <div class="card-show">
@@ -38,7 +40,7 @@
       <button class="btn btn-primary" type="button" id="card-save">{{ t('card_save') }}</button>
       <button class="btn btn-ghost" type="button" id="card-print">{{ t('card_print') }}</button>
     </div>
-    <p class="hint">{{ t('card_private') }}</p>
+    <p class="hint">{{ t('card_private') if mode == 'gift' else t('card_private_own') }}</p>
   </div>
 </div>
 {% endblock %}

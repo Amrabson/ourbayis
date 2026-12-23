@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_media with context %}
+{% from "_starter_card.html" import linked_row with context %}
 {% block title %}{{ t('quiz_title') }}{% endblock %}
 {% block meta_desc %}{{ t('quiz_meta') }}{% endblock %}
 {% block content %}
@@ -53,20 +53,7 @@
             </div>
             <div class="starter-grid">
               {% for c in items %}
-              {% set href = item_url(c) %}
-              {% set q = qty[c['id']] %}
-              <div class="starter-card">
-                <div class="starter-card-top setup-row quiz-row">
-                  <input type="checkbox" name="add_{{ c['id'] }}" value="1" id="quiz-i-{{ c['id'] }}" aria-labelledby="quiz-n-{{ c['id'] }}"
-                         data-price="{{ c['price_nis'] or 0 }}" checked>
-                  {% if q > 1 %}<input type="hidden" name="qty_{{ c['id'] }}" value="{{ q }}">{% endif %}
-                  <div class="quiz-pic">{{ gift_media(c, small=True) }}</div>
-                  <span>
-                    <strong id="quiz-n-{{ c['id'] }}">{% if href %}<a href="{{ href }}">{% endif %}{% if c['brand'] %}<span class="item-brand">{{ c['brand'] }}</span> {% endif %}{{ pick(c, 'name') }}{% if href %}</a>{% endif %}{% if q > 1 %} <span class="quiz-qty bdi">×{{ q }}</span>{% endif %}</strong>
-                    <span class="gift-meta bdi">{% if c['price_nis'] %}₪{{ '{:,}'.format(c['price_nis'] * q) }}{% set _e = estimate_label(c['price_nis'] * q) %}{% if _e %} {{ _e }}{% endif %}{% endif %}{% if c['store'] %} · {{ c['store'] }}{% endif %}{% if c['price_status'] == 'estimate' %} · {{ t('price_estimate') }}{% endif %}</span>
-                  </span>
-                </div>
-              </div>
+              {{ linked_row(c, "quiz", checked=true, q=qty[c["id"]], setqty=true) }}
               {% endfor %}
             </div>
           </div>
