@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-23, guests can extend a reservation (owner left the choice to us)
+- In the last 9 days of a reservation the guest's private page and the several-gifts page offer "Hold it for 14 days from
+  today". The reminder email, which goes out when those days start, says so. It stays the guest's own choice each time: holding every gift until the
+  simcha would keep gifts from other guests for months when someone forgot. The couple can still release a reservation.
+- The terms ("Reserving a gift") and the guests' guide say it can be extended. `TERMS_UPDATED` is 2026-12-23; the terms
+  stay marked as a draft.
+- Tests: new `tests/test_hold_longer.py` (9). `test_arrived_undo.py` looked for "Reserve it again" by its
+  address, which the new button shares; it now looks for the button. Full suite: 1388 passed, 3 skipped (that one test
+  corrected and run again after the full run).
+
 ## 2026-12-23, scheduled run 5 (auto-improve)
 - Checked: master had nothing new. Read the diff of runs 1-4 as a reviewer: the signed links, "Reserve it again", "It hasn't
   arrived yet", the gifts file, the contact form.

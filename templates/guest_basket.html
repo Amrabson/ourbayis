@@ -32,6 +32,13 @@
     <strong>{{ tf('bpage_held', date=fmt_date(held)) }}</strong>
     <p>{{ t('bpage_held_b') }}</p>
   </div>
+  {% if can_longer %}
+  <form class="not-yet" method="post" action="{{ url_for('basket_again', token=token) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="do" value="longer">
+    <span class="hint">{{ tf('guest_longer_q', date=fmt_date(held)) }}</span>
+    <button class="link-btn" type="submit">{{ t('bpage_longer_btn') }}</button>
+  </form>
+  {% endif %}
   {% elif not lapsed and settled | selectattr('claim.status', 'in', ['reported', 'received']) | list %}
   <div class="notice-panel notice-stack"><strong>{{ t('bpage_all_done') }}</strong></div>
   {% endif %}

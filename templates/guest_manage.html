@@ -102,6 +102,14 @@
       {% endif %}
     </div>
 
+    {% if can_longer %}
+    <form class="not-yet" method="post" action="{{ url_for('guest_again', token=token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <span class="hint">{{ tf('guest_longer_q', date=fmt_date(claim['expires_at'])) }}</span>
+      <button class="link-btn" type="submit">{{ t('guest_longer_btn') }}</button>
+    </form>
+    {% endif %}
+
     {% if can_undo %}
     <form class="not-yet" method="post" action="{{ url_for('guest_not_yet', token=token) }}" data-confirm="{{ t('guest_not_yet_confirm' if claim['item_id'] else 'guest_not_sent_confirm') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

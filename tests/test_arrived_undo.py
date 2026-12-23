@@ -56,7 +56,8 @@ def test_hold_that_ran_out_meanwhile(client, app_module, shop):
     held = i18n.T_EN["mail_guest_unconfirmed_held"].format(date=i18n.format_date(row["expires_at"][:10], "en"))
     assert held in _last_mail()["body"]
     assert row["expires_at"] > _db().execute("SELECT datetime('now', '+2 days')").fetchone()[0]
-    assert url + "/again" not in guest.get(url).get_data(as_text=True)
+    page = guest.get(url).get_data(as_text=True)      # still theirs: to extend, not to reserve again
+    assert i18n.T_EN["guest_again_btn"] not in page and i18n.T_EN["guest_longer_btn"] in page
 
 
 def test_hold_ran_out_and_another_guest_has_it(client, app_module, shop):

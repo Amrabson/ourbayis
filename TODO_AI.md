@@ -33,10 +33,8 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
-- [ ] Owner decision (2026-12-23): let a guest extend a reservation before it runs out. A guest who picks a gift two months
-      before the wedding loses it after 14 days unless they come back; now they can reserve it again afterwards, if it's still
-      free. A "hold it longer" button in the last days, or a hold until the simcha, would change what the terms and the
-      registry page say ("held for 14 days"), so it wasn't built.
+- [x] Owner decision (2026-12-23): guests can extend a reservation in its last 9 days, to 14 days from the day they press. Not a
+      hold until the simcha: a guest who forgot would keep a gift from everyone else for months. The terms say so (still a draft).
 - [ ] Owner decision (2026-12-22): let couples with only a bank account or Zelle use chip-in and funds. Today both need a
       payment link (SPEC_TRANSFERS.md). The guest's private page already shows bank and Zelle details for a chip-in, so it's
       a small change (`_chip_amount_minor`, `items_fund`, `_chip_edit_state`, `_chip_in_for_save`, the card and window).

@@ -5022,6 +5022,7 @@ def guest_manage(token):
     return render_template("guest_manage.html", claim=claim, reg=reg, item=item, days_to_simcha=days_to_simcha,
                            status="expired" if over else claim["status"],
                            can_again=over and can_reserve_again(db, reg, claim, item),
+                           can_longer=can_hold_longer(db, reg, claim, item),
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
                            can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
 
@@ -5065,9 +5066,33 @@ def _reserve_again(db, claim, item):
     return until
 
 
+HOLD_LONGER_WITHIN = 9  # days before the end: from when the "gentle reminder" (manage.py, after 5 of the 14 days) goes out
+
+
+def can_hold_longer(db, reg, claim, item):
+    """Can a guest keep a gift reserved for another 14 days? In the last days of the hold, while the registry is open
+    and the gift is still on it. Not a gift we order (concierge): that hold isn't theirs to change."""
+    if (claim["status"] != "reserved" or not claim["expires_at"] or hold_over(claim)
+            or claim["expires_at"] > _utc_stamp(timedelta(days=HOLD_LONGER_WITHIN))):
+        return False
+    if item is None or item["archived"] or reg["closed_at"] or reg["visibility"] == "draft":
+        return False
+    return not db.execute("SELECT 1 FROM concierge_requests WHERE claim_id=?", (claim["id"],)).fetchone()
+
+
+def _hold_longer(db, claim):
+    """Another 14 days from today. The amount stays as it was: the money may already be on its way. No "gentle
+    reminder" after this. Inside the caller's write transaction; returns the hold's new end."""
+    until = _utc_stamp(timedelta(days=HOLD_DAYS))
+    db.execute("UPDATE claims SET expires_at=?, reminded_at=COALESCE(reminded_at, ?) WHERE id=?",
+               (until, _utc_stamp(), claim["id"]))
+    _log_claim_event(db, claim["id"], "reserved", "guest", "held longer")
+    return until
+
+
 @app.route("/g/<token>/again", methods=["POST"])
 def guest_again(token):
-    """"Reserve it again" on a private page whose hold ran out."""
+    """"Reserve it again" on a private page whose hold ran out, or "Hold it for 14 days from today" shortly before."""
     if rate_limited("claim", limit=15, per=600):
         abort(429)
     lang = current_lang()
@@ -5082,6 +5107,8 @@ def guest_again(token):
         over = hold_over(claim)
         if over and can_reserve_again(db, reg, claim, item):
             until = _reserve_again(db, claim, item)
+        elif can_hold_longer(db, reg, claim, item):
+            until = _hold_longer(db, claim)
     if until:
         flash(tf("guest_again_done", lang, date=format_date(until[:10], lang)), "ok")
     elif not over:   # a second press, or an old tab
@@ -5578,6 +5605,7 @@ def guest_basket(token):
     return render_template(
         "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, lapsed=lapsed, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
+        can_longer=any(can_hold_longer(db, reg, r["claim"], r["item"]) for r in todo),
         settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows
                  if r["claim"]["status"] not in ("reserved", "expired")],
         message=message, email=email,
@@ -5640,17 +5668,22 @@ def basket_report(token):
 
 @app.route("/b/<token>/again", methods=["POST"])
 def basket_again(token):
-    """"Reserve again" on the several-gifts page: every gift whose hold ran out and that is still free."""
+    """On the several-gifts page: "Reserve again" (`do=again`) for every gift whose hold ran out and that is still
+    free, or "Hold them for 14 days from today" (`do=longer`) for the ones whose hold ends soon."""
     if rate_limited("claim", limit=15, per=600):
         abort(429)
     db = get_db()
     lang = current_lang()
     group = _group_by_token(db, token)
+    longer = request.form.get("do") == "longer"
     until = None
     with ob_db.write_txn(db):
         reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
         for r in _group_rows(db, group["id"]):
-            if hold_over(r["claim"]) and can_reserve_again(db, reg, r["claim"], r["item"]):
+            if longer:
+                if can_hold_longer(db, reg, r["claim"], r["item"]):
+                    until = _hold_longer(db, r["claim"])
+            elif hold_over(r["claim"]) and can_reserve_again(db, reg, r["claim"], r["item"]):
                 until = _reserve_again(db, r["claim"], r["item"])
     if until:
         flash(tf("guest_again_done", lang, date=format_date(until[:10], lang)), "ok")

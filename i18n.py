@@ -9,7 +9,7 @@ English-only by design (single admin) and don't use this module.
 # Terms of use (templates/terms.html, keys terms_*). Drafted 2026-10-22 for the owner's review:
 # while TERMS_REVIEWED is False the page says it is a draft and `manage.py check` warns.
 # After reviewing (and editing) the text, set TERMS_REVIEWED = True and TERMS_UPDATED to that date.
-TERMS_UPDATED = "2026-12-22"
+TERMS_UPDATED = "2026-12-23"
 TERMS_REVIEWED = False
 
 # Accessibility statement (templates/accessibility.html, keys a11y_*), reviewed against IS 5568 / WCAG 2.0 AA.
@@ -420,6 +420,9 @@ T_EN = {
     "guest_expired_free": "Your reservation ran out, so another guest can choose this gift now. If you still plan to give it, reserve it again before you buy it or send money.",
     "guest_expired_gone": "Your reservation ran out and this gift isn't available any more, so please don't buy it or send money for it now. If you already did, tell the couple below.",
     "guest_again_btn": "Reserve it again",
+    "guest_longer_q": "Need it held past {date}?",
+    "guest_longer_btn": "Hold it for 14 days from today",
+    "bpage_longer_btn": "Hold them for 14 days from today",
     "guest_again_done": "Reserved for you until {date}.",
     "guest_pay_hint": "This payment goes directly to the couple. Return here after sending it.",
     "guest_held_h": "Reserved for you until {date}",
@@ -1192,7 +1195,7 @@ T_EN = {
     "terms_prices_t": "Prices and product details",
     "terms_prices_b": "A price marked as checked is what we saw on the store's page on the date shown; other prices are estimates. Stores change prices and stock, so the store's page is what counts. Amounts in other currencies are approximate. Drawings stand in for product photos. Shabbos, kashrus or tevilah details are as the store lists them — check them yourself and ask your rav.",
     "terms_reserve_t": "Reservations",
-    "terms_reserve_b": "Reserving a gift tells other guests it is taken, so nobody buys it twice. It is not a purchase. A reservation is held for 14 days unless the guest reports buying or sending the gift; the guest can cancel it, and the couple can release it.",
+    "terms_reserve_b": "Reserving a gift tells other guests it is taken, so nobody buys it twice. It is not a purchase. A reservation is held for 14 days unless the guest reports buying or sending the gift; the guest can extend it to 14 days from that day, or cancel it, and the couple can release it.",
     "terms_couples_t": "If you run a registry",
     "terms_couples_b": "Keep your details accurate and add only payment links and a bank account that are your own. You are responsible for what you put on your registry. We may hide or remove a registry or an item that is unlawful, abusive or misleading, or that sends guests' money to someone other than the couple.",
     "terms_accounts_t": "Accounts",
@@ -1309,7 +1312,7 @@ T_EN = {
     "adv_cta_b": "Send a short note about your business and what you'd like to reach. We reply personally.",
     "adv_cta_btn": "Get in touch",
     "mail_remind_subj": "A gentle reminder about your gift: {item}",
-    "mail_remind_body": "Hi,\n\nYou reserved “{item}” on the registry “{title}” a few days ago, and we haven't heard that it's on its way yet.\n\nIf you've already bought or sent it, open your private page and tap “I've bought/sent it” so the couple knows. If you no longer plan to give it, you can cancel there too, so someone else can.\n{page}\n\nYour reservation is held until {until}. The registry: {link}\n\nThank you for helping them build their bayis!\nOurBayis",
+    "mail_remind_body": "Hi,\n\nYou reserved “{item}” on the registry “{title}” a few days ago, and we haven't heard that it's on its way yet.\n\nIf you've already bought or sent it, open your private page and tap “I've bought/sent it” so the couple knows. If you no longer plan to give it, you can cancel there too, so someone else can.\n{page}\n\nYour reservation is held until {until}. If you need more time, you can extend it on that page. The registry: {link}\n\nThank you for helping them build their bayis!\nOurBayis",
     "menu": "Menu",
     "items_add_more": "Add more gifts",
     "mine_find_label": "Find a gift on your registry",
@@ -2848,6 +2851,9 @@ T_HE = {
     "guest_expired_free": "השריון נגמר, ועכשיו גם אורח אחר יכול לבחור את המתנה. אם אתם עדיין מתכננים לתת אותה, שריינו אותה שוב לפני שאתם קונים או שולחים כסף.",
     "guest_expired_gone": "השריון נגמר והמתנה כבר לא זמינה, אז אל תקנו אותה עכשיו ואל תשלחו עליה כסף. אם כבר עשיתם זאת, ספרו לזוג כאן למטה.",
     "guest_again_btn": "לשריין שוב",
+    "guest_longer_q": "צריכים עוד זמן אחרי {date}?",
+    "guest_longer_btn": "להאריך את השריון ל-14 יום מהיום",
+    "bpage_longer_btn": "להאריך את השריון ל-14 יום מהיום",
     "guest_again_done": "השריון שלכם בתוקף עד {date}.",
     "guest_pay_hint": "התשלום הזה הולך ישירות לזוג. חִזרו לכאן אחרי השליחה.",
     "guest_held_h": "משוריין עבורכם עד {date}",
@@ -3622,7 +3628,7 @@ T_HE = {
     "terms_prices_t": "מחירים ופרטי מוצרים",
     "terms_prices_b": "מחיר שמסומן כנבדק הוא מה שראינו בעמוד החנות בתאריך המצוין; מחירים אחרים הם הערכה. חנויות משנות מחירים ומלאי, ולכן הקובע הוא עמוד החנות. סכומים במטבעות אחרים הם בקירוב. איורים מחליפים תמונות מוצר. פרטים על שבת, כשרות או טבילת כלים הם כפי שהחנות מציגה אותם — בדקו בעצמכם ושאלו את הרב.",
     "terms_reserve_t": "שריונים",
-    "terms_reserve_b": "שריון מתנה מודיע לשאר האורחים שהיא תפוסה, כדי שאף אחד לא יקנה אותה פעמיים. זו לא קנייה. השריון נשמר 14 יום אלא אם האורח מדווח שקנה או שלח את המתנה; האורח יכול לבטל אותו, והזוג יכול לשחרר אותו.",
+    "terms_reserve_b": "שריון מתנה מודיע לשאר האורחים שהיא תפוסה, כדי שאף אחד לא יקנה אותה פעמיים. זו לא קנייה. השריון נשמר 14 יום אלא אם האורח מדווח שקנה או שלח את המתנה; האורח יכול להאריך אותו ל-14 יום מאותו יום או לבטל אותו, והזוג יכול לשחרר אותו.",
     "terms_couples_t": "אם אתם מנהלים רשימה",
     "terms_couples_b": "הקפידו שהפרטים שלכם יהיו נכונים, והוסיפו רק קישורי תשלום וחשבון בנק שהם שלכם. אתם אחראים למה שאתם מפרסמים ברשימה. אנחנו רשאים להסתיר או להסיר רשימה או פריט שהם לא חוקיים, פוגעניים או מטעים, או ששולחים את כסף האורחים למישהו שאינו הזוג.",
     "terms_accounts_t": "חשבונות",
@@ -3737,7 +3743,7 @@ T_HE = {
     "adv_cta_b": "שלחו לנו כמה מילים על העסק שלכם ולמי תרצו להגיע. אנחנו עונים אישית.",
     "adv_cta_btn": "צרו קשר",
     "mail_remind_subj": "תזכורת עדינה לגבי המתנה שלכם: {item}",
-    "mail_remind_body": "שלום,\n\nלפני כמה ימים שריינתם את ״{item}״ ברשימה ״{title}״, ועדיין לא שמענו שהמתנה בדרך.\n\nאם כבר קניתם או שלחתם, פתחו את העמוד הפרטי שלכם ולחצו ״קניתי/שלחתי את זה״ כדי שהזוג ידע. אם כבר לא מתכננים לתת, אפשר לבטל שם, כדי שמישהו אחר יוכל.\n{page}\n\nהשריון שמור עד {until}. הרשימה: {link}\n\nתודה שאתם עוזרים להם לבנות בית!\nOurBayis",
+    "mail_remind_body": "שלום,\n\nלפני כמה ימים שריינתם את ״{item}״ ברשימה ״{title}״, ועדיין לא שמענו שהמתנה בדרך.\n\nאם כבר קניתם או שלחתם, פתחו את העמוד הפרטי שלכם ולחצו ״קניתי/שלחתי את זה״ כדי שהזוג ידע. אם כבר לא מתכננים לתת, אפשר לבטל שם, כדי שמישהו אחר יוכל.\n{page}\n\nהשריון שמור עד {until}. צריכים עוד זמן? אפשר להאריך אותו באותו עמוד. הרשימה: {link}\n\nתודה שאתם עוזרים להם לבנות בית!\nOurBayis",
     "menu": "תפריט",
     "items_add_more": "להוסיף מתנות",
     "mine_find_label": "חיפוש מתנה ברשימה שלכם",
