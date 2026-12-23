@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-23, scheduled run 5 (auto-improve)
+- Checked: master had nothing new. Read the diff of runs 1-4 as a reviewer: the signed links, "Reserve it again", "It hasn't
+  arrived yet", the gifts file, the contact form.
+- Fixed (runs 3 and 4): after "It hasn't arrived yet" the guest was always told "you don't have to do anything". A guest who had
+  only reserved the gift does have to say they bought it, or the reservation runs out; and when another guest has it by now,
+  they shouldn't buy it. The email now says which it is, with a link to their private page.
+- Fixed (old): a couple who wrote their delivery address only in the Hebrew box had no address for English guests. The email
+  said "the couple hasn't added a delivery address yet", and the private page showed that or an empty line.
+- Fixed (old): "Remind me before the simcha" kept the day worked out from the first date. With the simcha put off the reminder
+  went out too early; brought forward, it was dropped without a word. It now moves with the date.
+- Improved: when the couple changed their address, guests who had already chosen a gift kept the old one in their email and
+  nobody was told. The dashboard now names those guests, and one button emails them the new address with a link to their gifts.
+  Guests who left no email are named too. "They already know" takes the note away.
+- Looked at the dashboard, the registry form, account, helpers, share, thank-you and guest's gift pages in Chromium at 320, 375
+  and 1280px in both languages: nothing scrolls sideways.
+- Tests: new `tests/test_new_address.py` (13), five more in `tests/test_guest_reminder.py`, and `tests/test_arrived_undo.py` checks
+  what the email says. Full suite before: 1361 passed, 3 skipped; after: 1379 passed, 3 skipped.
+
 ## 2026-12-23, scheduled run 4 (auto-improve)
 - Checked: master had nothing new. Read the diff of runs 1-3 as a reviewer: the signed links, "Reserve it again", "It hasn't
   arrived yet", the may-come-twice note, the emails.

@@ -160,9 +160,19 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
   toward a gift that someone gives whole. `_over_taken` uses it too (a report taken back). Chip-ins never get the note.
 - `POST /claim/<id>/not-arrived` (`claim_unconfirm`): received goes back to reported, or to reserved when the guest never reported.
   `can_unconfirm`: not once thanked, and not a gift we ordered (confirming closed that order and removed its address). The guest
-  gets `mail_guest_unconfirmed`. Back to reserved goes through `_back_to_hold` (also `_take_back`): held for at least
+  gets `mail_guest_unconfirmed`; what it asks of them depends on where the gift went back to (`_unconfirmed_note`). Back to reserved goes through `_back_to_hold` (also `_take_back`): held for at least
   `TAKE_BACK_DAYS` more, or expired when the hold had run out and someone else has the gift. The event is logged as 'unconfirmed', so `can_take_back` still reads the guest's own report.
 - `send_basket_link` lists only gifts still held; with none held it sends `mail_guest_many_again_body` (names and link only).
+
+## The delivery address changes (2026-12-23)
+- `reg_address(reg, lang)` (also a Jinja global) is the address for a reader: their language's box, else the other one. Use it
+  instead of `pick(reg, 'delivery_note')`, which gives an English guest nothing when only the Hebrew box is filled.
+- Saving a different address stamps `address_changed_at` in `preferences_json` (`_address_changed`: not when it's cleared, nor
+  for spaces). `old_address_guests` lists guests whose store gift was chosen before that and is still held or on its way; not
+  money gifts, nor gifts we order. The dashboard names them (`#new-address`); `POST /dashboard/new-address` with `do=mail` sends
+  each one email with the address and their private pages, `do=known` only takes the note away. Nothing is sent by itself.
+- `_move_reminders`: a new simcha date moves the guests' reminders (`guest_reminders.send_on`) with it.
+- `notify_guest(..., note=)`: a function (lang, page) for the text's {note}; `page` is the guest's signed private link.
 
 ## The couple's gifts as a table (2026-12-23)
 - `/dashboard/claims.csv` (`dashboard_claims_csv`): claims and `outside_gifts` together, newest first, headers and values in the
