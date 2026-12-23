@@ -5219,12 +5219,7 @@ def _take_back(db, claim):
     if not claim["item_id"]:
         _cancel_claim_row(db, claim["id"], "guest")
         return "cancelled", None
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    soonest = (now + timedelta(days=TAKE_BACK_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
-    until = max(claim["expires_at"] or "", soonest)
-    status = "reserved"
-    if (claim["expires_at"] or "9") <= now.strftime("%Y-%m-%d %H:%M:%S") and _over_taken(db, claim):
-        status, until = "expired", claim["expires_at"]
+    status, until = _back_to_hold(db, claim)
     own = claim["kind"] == "cash" and claim["price_snapshot_minor"] == 0   # they had typed the amount themselves
     db.execute("UPDATE claims SET status=?, reported_at=NULL, late=0, report_note='', thanked=0,"
                " expires_at=?, amount_minor=? WHERE id=?",
@@ -5232,6 +5227,14 @@ def _take_back(db, claim):
     _log_claim_event(db, claim["id"], status, "guest", "report taken back")
     _keep_group_message(db, claim["id"])
     return status, until if status == "reserved" else None
+
+
+def _back_to_hold(db, claim):
+    """(status, expires_at) for a reported or received gift that goes back to being only reserved: held for at least
+    TAKE_BACK_DAYS more, or expired when its hold had run out and someone else has the gift by now."""
+    if (claim["expires_at"] or "9") <= _utc_stamp() and _over_taken(db, claim):
+        return "expired", claim["expires_at"]
+    return "reserved", max(claim["expires_at"] or "", _utc_stamp(timedelta(days=TAKE_BACK_DAYS)))
 
 
 def _over_taken(db, claim):
@@ -7751,8 +7754,12 @@ def claim_unconfirm(claim_id):
         ours = db.execute("SELECT 1 FROM concierge_requests WHERE claim_id=?", (claim_id,)).fetchone()
         if can_unconfirm(c, ours):
             # a general cash gift is recorded as sent from the start and has no reported_at
-            status = "reported" if c["reported_at"] or not c["item_id"] else "reserved"
-            db.execute("UPDATE claims SET status=?, confirmed_at=NULL WHERE id=?", (status, claim_id))
+            status, until = "reported", c["expires_at"]
+            if c["item_id"] and not c["reported_at"]:
+                # its hold may have run out while it was marked as received (rows from before v3 have no end date)
+                status, until = _back_to_hold(db, c) if until else ("reserved", None)
+            db.execute("UPDATE claims SET status=?, expires_at=?, confirmed_at=NULL WHERE id=?",
+                       (status, until, claim_id))
             _log_claim_event(db, claim_id, "unconfirmed", "owner")
             told = notify_guest(db, c, "mail_guest_unconfirmed")
             flash(tf("claim_unconfirmed_told", lang, name=c["guest_name"]) if told

@@ -38,6 +38,31 @@ def test_receipt_taken_back(client, app_module, shop, lang, reported):
         assert url + "/not-yet" in guest.get(url).get_data(as_text=True)
 
 
+def test_hold_that_ran_out_meanwhile(client, app_module, shop):
+    """The hold ends while the gift is marked as received: undoing that must not free the gift at once."""
+    slug, ids = shop
+    guest, url = _give(app_module, slug, ids["Bowl"])
+    cid = _claims()["Rivka"]["id"]
+    _couple(client, "confirm", cid)
+    _db().execute("UPDATE claims SET expires_at=datetime('now', '-1 day')")
+    _couple(client, "not-arrived", cid)
+    row = _claims()["Rivka"]
+    assert row["status"] == "reserved"
+    assert row["expires_at"] > _db().execute("SELECT datetime('now', '+2 days')").fetchone()[0]
+    assert url + "/again" not in guest.get(url).get_data(as_text=True)
+
+
+def test_hold_ran_out_and_another_guest_has_it(client, app_module, shop):
+    slug, ids = shop
+    _give(app_module, slug, ids["Bowl"])
+    _db().execute("UPDATE claims SET expires_at=datetime('now', '-1 day')")
+    _give(app_module, slug, ids["Bowl"], email="", name="Leah")
+    cid = _claims()["Rivka"]["id"]
+    _couple(client, "confirm", cid)
+    _couple(client, "not-arrived", cid)
+    assert _claims()["Rivka"]["status"] == "expired" and _claims()["Leah"]["status"] == "reserved"
+
+
 def test_general_cash_gift_goes_back_to_sent(client, app_module, shop):
     slug, _ids = shop
     guest = app_module.app.test_client()
