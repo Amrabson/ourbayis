@@ -5,12 +5,13 @@ import pytest
 
 import i18n
 from conftest import get_csrf
-from test_find_gift import _db, _give, esc, shop  # noqa: F401 (shop is a fixture)
+from test_find_gift import _db, _give, _paths, esc, shop  # noqa: F401 (shop is a fixture)
 from test_hold_ran_out import _claims
 from test_may_come_twice import _couple, _last_mail, _report, _speak, _table
 
 STRINGS = ("dash_unconfirm", "dash_unconfirm_confirm", "claim_unconfirmed_ok", "claim_unconfirmed_told",
-           "mail_guest_unconfirmed_subj", "mail_guest_unconfirmed_body")
+           "mail_guest_unconfirmed_subj", "mail_guest_unconfirmed_body", "mail_guest_unconfirmed_reported",
+           "mail_guest_unconfirmed_held", "mail_guest_unconfirmed_gone", "mail_guest_unconfirmed_page")
 
 
 @pytest.mark.parametrize("lang", ["en", "he"])
@@ -34,6 +35,10 @@ def test_receipt_taken_back(client, app_module, shop, lang, reported):
     assert row["expires_at"] == before["expires_at"]
     assert _last_mail()["to_addr"] == "rivka@example.com"
     assert _last_mail()["subject"] == T["mail_guest_unconfirmed_subj"].format(item="Bowl")
+    # a guest who only reserved it still has to say they bought it, or the hold runs out
+    path = _paths(_last_mail()["body"])
+    assert (T["mail_guest_unconfirmed_reported"] in _last_mail()["body"]) == reported
+    assert (path == []) == reported and all(guest.get(p).status_code == 200 for p in path)
     if reported:   # and the guest can still say it was too early
         assert url + "/not-yet" in guest.get(url).get_data(as_text=True)
 
@@ -48,6 +53,8 @@ def test_hold_that_ran_out_meanwhile(client, app_module, shop):
     _couple(client, "not-arrived", cid)
     row = _claims()["Rivka"]
     assert row["status"] == "reserved"
+    held = i18n.T_EN["mail_guest_unconfirmed_held"].format(date=i18n.format_date(row["expires_at"][:10], "en"))
+    assert held in _last_mail()["body"]
     assert row["expires_at"] > _db().execute("SELECT datetime('now', '+2 days')").fetchone()[0]
     assert url + "/again" not in guest.get(url).get_data(as_text=True)
 
@@ -61,6 +68,7 @@ def test_hold_ran_out_and_another_guest_has_it(client, app_module, shop):
     _couple(client, "confirm", cid)
     _couple(client, "not-arrived", cid)
     assert _claims()["Rivka"]["status"] == "expired" and _claims()["Leah"]["status"] == "reserved"
+    assert i18n.T_EN["mail_guest_unconfirmed_gone"] in _last_mail()["body"]    # or she'd buy a second one
 
 
 def test_general_cash_gift_goes_back_to_sent(client, app_module, shop):

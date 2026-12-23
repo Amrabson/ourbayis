@@ -399,9 +399,10 @@ def chip_label(amount_minor, item_name, item_name_he, lang):
     return tf("chip_toward", lang, amount=ob_money.fmt_minor(amount_minor or 0, "ILS", lang), item=name or "")
 
 
-def notify_guest(db, claim, key):
+def notify_guest(db, claim, key, note=None):
     """`<key>_subj` / `<key>_body` to the guest who made `claim`, if they left an email — in the
     language they reserved in (both languages for claims from before that was recorded).
+    `note`: a function (lang, page) -> text for the body's {note}; `page` is the guest's private page.
     Returns True when a message was queued."""
     if not claim["guest_email"]:
         return False
@@ -419,10 +420,13 @@ def notify_guest(db, claim, key):
                   link=mail_url("registry", lang, slug=reg["slug"]))
         if claim["kind"] == "chip" and item:
             kw["item"] = chip_label(claim["amount_minor"], item["name"], item["name_he"], lang)
+        page = gift_page_url(claim["id"], claim["group_id"], lang)
+        kw["note"] = note(lang, page) if note else ""
         text = _t(key + "_body", lang).format(**kw)
         parts.append((_t(key + "_subj", lang).format(**kw), text))
-        # a button only when the text itself carries the registry link
-        btn = (_t("mail_btn_registry", lang), kw["link"]) if kw["link"] in text else None
+        # a button only when the text itself carries the link
+        btn = ((_t("mail_btn_gifts_page" if claim["group_id"] else "mail_btn_gift_page", lang), page) if page in text
+               else (_t("mail_btn_registry", lang), kw["link"]) if kw["link"] in text else None)
         paras, _foot = ob_mailhtml.split_body(text)
         htmls.append(dict(lang=lang, paragraphs=paras, button=btn, item=mail_item_pic(item, lang),
                           typed=(kw["couple"], kw["item"], kw["title"])))
@@ -7753,6 +7757,16 @@ def can_unconfirm(claim, ordered_by_us):
     return claim["status"] == "received" and not claim["thanked"] and not ordered_by_us
 
 
+def _unconfirmed_note(status, until, page, lang):
+    """What the guest should do now: nothing when they had said it's on its way. Otherwise say so if they bought it, or
+    not buy it any more when someone else has it."""
+    if status == "reported":
+        return _t("mail_guest_unconfirmed_reported", lang)
+    held = (_t("mail_guest_unconfirmed_gone", lang) if status == "expired"
+            else _t("mail_guest_unconfirmed_held", lang).format(date=format_date(until[:10], lang)) if until else "")
+    return held + _t("mail_guest_unconfirmed_page", lang).format(page=page)
+
+
 @app.route("/claim/<int:claim_id>/not-arrived", methods=["POST"])
 @login_required
 def claim_unconfirm(claim_id):
@@ -7776,7 +7790,7 @@ def claim_unconfirm(claim_id):
             db.execute("UPDATE claims SET status=?, expires_at=?, confirmed_at=NULL WHERE id=?",
                        (status, until, claim_id))
             _log_claim_event(db, claim_id, "unconfirmed", "owner")
-            told = notify_guest(db, c, "mail_guest_unconfirmed")
+            told = notify_guest(db, c, "mail_guest_unconfirmed", lambda lg, page: _unconfirmed_note(status, until, page, lg))
             flash(tf("claim_unconfirmed_told", lang, name=c["guest_name"]) if told
                   else _t("claim_unconfirmed_ok", lang), "ok")
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
