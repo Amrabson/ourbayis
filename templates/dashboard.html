@@ -115,6 +115,19 @@
       </form>
     </div>
     {% endif %}
+    {% if old_address %}
+    <div class="dash-after" id="new-address">
+      <h2>{{ t('address_changed_h') }}</h2>
+      <p>{{ tf('address_changed_b', n=old_address | length, names=old_address | map(attribute='guest_name') | join(', ')) }}</p>
+      {% set _mailable = old_address | selectattr('guest_email') | list %}
+      {% if can_email and _mailable | length < old_address | length %}<p>{{ tf('address_changed_noemail', names=old_address | rejectattr('guest_email') | map(attribute='guest_name') | join(', ')) }}</p>{% endif %}
+      <form class="dash-after-btns" method="post" action="{{ url_for('dashboard_new_address') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if can_email and _mailable %}<button class="btn btn-primary btn-sm" name="do" value="mail">{{ t('address_changed_btn') }}</button>{% endif %}
+        <button class="btn btn-ghost btn-sm" name="do" value="known">{{ t('address_changed_known') }}</button>
+      </form>
+    </div>
+    {% endif %}
     {% if remind_count %}
     <p class="notice-panel">{{ tf('dash_remind', n=remind_count) }}</p>
     {% endif %}

@@ -2289,6 +2289,7 @@ html[dir="rtl"] .bracha-note blockquote { font-style: normal; }
 .dash-after h2 { font-size: 1.3rem; color: var(--navy); margin: 2px 0 8px; }
 .dash-after p { margin: 0 0 10px; }
 .dash-after form { margin: 0; }
+.dash-after-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .dash-closed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .dash-closed p { margin: 0; }
 .rform-close { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }

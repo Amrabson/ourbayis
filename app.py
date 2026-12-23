@@ -465,7 +465,7 @@ def send_guest_link(db, claim_id, token, to, lang):
                    _t("mail_guest_next_cash", lang).format(
                        amount=ob_money.fmt_minor(c["amount_minor"], c["currency"] or "ILS", lang)))
         elif item is not None and item["url"]:
-            address = ((reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"]) or "").strip()
+            address = reg_address(reg, lang)
             store = (item["store"] or "").strip()
             # " from KSP" / " ב-KSP" ("ב" alone before a Hebrew store name); nothing when the store isn't named
             store_part = ("" if not store else f" ב{'' if _HE_LETTER.match(store) else '-'}{store}" if he
@@ -484,7 +484,7 @@ def send_guest_link(db, claim_id, token, to, lang):
     buttons = ([store_btn] if store_btn else []) + [(_t("mail_btn_gift_page", lang), kw["link"])]
     html = mail_html(lang, body, button=buttons, item=item,
                      typed=(couple, item_label, (item["store"] if item is not None else ""),
-                            (reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"])))
+                            reg_address(reg, lang)))
     send_mail(to, _t("mail_guest_manage_subj", lang).format(**kw), body, html=html)
 
 
@@ -765,6 +765,12 @@ def pick(row, field, lang):
         if he:
             return he
     return row[field]
+
+
+def reg_address(reg, lang):
+    """The couple's delivery address for this reader. Couples who wrote it in one language only still have an address."""
+    first, other = ("delivery_note_he", "delivery_note") if lang == "he" else ("delivery_note", "delivery_note_he")
+    return (reg[first] or "").strip() or (reg[other] or "").strip()
 
 
 def is_spam():
@@ -3849,7 +3855,7 @@ def _concierge_packet(db, row, item, reg):
                 tagged = final
     note, contact = "", None
     if reg is not None:
-        note = (reg["delivery_note"] or "").strip() or (reg["delivery_note_he"] or "").strip()
+        note = reg_address(reg, "en")
         owner = db.execute("SELECT email FROM users WHERE id=?", (reg["user_id"],)).fetchone()
         contact = dict(couple=reg["couple_names"] or reg["slug"], email=(owner["email"] if owner else "") or "",
                        city=(reg["city"] or "").strip(), city_he=ob_packet.city_he(reg["city"] or ""))
@@ -5433,7 +5439,7 @@ def send_basket_link(db, group, token, to, lang):
     couple = (reg["couple_names_he"] if he and reg["couple_names_he"] else reg["couple_names"]) or _t("the_couple", lang)
     link = mail_url("guest_basket", lang, token=token)
     held = [r["claim"]["expires_at"] for r in rows if r["claim"]["expires_at"]]
-    address = ((reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"]) or "").strip()
+    address = reg_address(reg, lang)
     where = ""
     if any(r["claim"]["kind"] == "item" for r in rows):
         where = "\n\n" + (_t("mail_guest_address", lang).format(address=address) if address
@@ -5952,7 +5958,8 @@ def dashboard():
                                     (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
                            after_days=after_days, to_thank=to_thank, remind_count=remind_count,
-                           checklist=checklist, queues=queues, room_fills=room_fills,
+                           checklist=checklist, queues=queues, room_fills=room_fills, can_email=ob_mail.configured(),
+                           old_address=[rows[-1] for rows in old_address_guests(get_db(), reg)] if reg else [],
                            has_bank=bool(reg_bank(reg)) if reg else False, has_us=bool(reg_us(reg)) if reg else False,
                            helping_owner=(_people(reg)[0] if reg and not is_reg_owner(reg) else None))
 
@@ -6004,6 +6011,67 @@ def dashboard_shared():
                           (json.dumps(prefs), reg["id"]))
         track("share_click")
     return ("", 204)
+
+
+def old_address_guests(db, reg):
+    """[[claim rows], ...], one list per guest, for guests who may still have the couple's old delivery address: they
+    chose a gift to be delivered before the address changed, and it hasn't arrived. Gifts we order don't count."""
+    changed = _prefs(reg).get("address_changed_at")
+    if not changed or not reg_address(reg, "en"):
+        return []
+    guests = {}
+    for c in db.execute(
+            "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
+            " JOIN registry_items ri ON ri.id=c.item_id WHERE c.registry_id=? AND c.kind NOT IN ('cash', 'chip')"
+            " AND c.status IN ('reserved', 'reported') AND c.created_at <= ?"
+            " AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.claim_id=c.id) ORDER BY c.id",
+            (reg["id"], changed)):
+        if not hold_over(c):
+            guests.setdefault((c["guest_email"] or "").lower() or c["id"], []).append(c)
+    return list(guests.values())
+
+
+def _send_new_address(reg, rows, fallback_lang):
+    """One guest's email about the new address, with a link to each of their gifts (one for gifts given together)."""
+    lang = rows[-1]["lang"] if rows[-1]["lang"] in ("en", "he") else fallback_lang
+    couple = pick(reg, "couple_names", lang) or _t("the_couple", lang)
+    names = {}   # private page -> the gifts on it
+    for c in rows:
+        names.setdefault(gift_page_url(c["id"], c["group_id"], lang), []).append(pick(c, "item_name", lang))
+    address = reg_address(reg, lang)
+    body = _t("mail_address_body", lang).format(
+        couple=couple, address=address, list="\n\n".join(", ".join(n) + "\n" + page for page, n in names.items()))
+    send_mail(rows[-1]["guest_email"], _t("mail_address_subj", lang).format(couple=couple), body,
+              html=mail_html(lang, body, typed=[couple, address] + [n for ns in names.values() for n in ns]))
+
+
+@app.route("/dashboard/new-address", methods=["POST"])
+@login_required
+def dashboard_new_address():
+    """The dashboard's note after the delivery address changed: email the new one to guests who may have the old one, or
+    just take the note away."""
+    if rate_limited("new_address", limit=5, per=3600):
+        abort(429)
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    lang = current_lang()
+    db = get_db()
+    with ob_db.write_txn(db):   # the note goes first, so a second press finds nobody to write to
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (reg["id"],)).fetchone()
+        guests = old_address_guests(db, reg)
+        prefs = _prefs(reg)
+        prefs.pop("address_changed_at", None)
+        db.execute("UPDATE registries SET preferences_json=? WHERE id=?", (json.dumps(prefs), reg["id"]))
+    if request.form.get("do") == "mail" and guests:
+        told = [rows for rows in guests if rows[-1]["guest_email"]]
+        for rows in told:
+            _send_new_address(reg, rows, lang)
+        if told:
+            flash(tf("address_told", lang, n=len(told)), "ok")
+    elif guests:
+        flash(_t("address_known", lang), "ok")
+    return redirect(url_for("dashboard"))
 
 
 @app.route("/registry/close", methods=["POST"])
@@ -6224,6 +6292,12 @@ US_COLS = ("us_holder", "us_zelle", "us_routing", "us_account", "us_kind")
 BANK_COLS = ("bank_holder", "bank_code", "bank_branch", "bank_account", "bank_iban") + US_COLS
 
 
+def _address_changed(reg, f):
+    """Did the form change the delivery address to another one? (Not when it's cleared, or for spaces and line ends.)"""
+    new = [" ".join((f.get(k) or "").split()) for k in ("delivery_note", "delivery_note_he")]
+    return any(new) and new != [" ".join((reg[k] or "").split()) for k in ("delivery_note", "delivery_note_he")]
+
+
 def _save_registry(reg):
     """4-section form: Details -> Israel preferences -> Payment (optional) ->
     Visibility. On any validation error, re-render with `request.form` so the
@@ -6273,6 +6347,8 @@ def _save_registry(reg):
             prefs["deliver_from"] = date.fromisoformat(prefs["deliver_from"][:10]).isoformat()
     except ValueError:
         prefs.pop("deliver_from", None)
+    if reg and _address_changed(reg, f):
+        prefs["address_changed_at"] = _utc_stamp()   # guests who reserved before this may have the old one
     if "visibility" in f:
         prefs["visibility_reviewed_at"] = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
     if not reg and not title:  # first-time setup: the title can wait ("Our new home" until they change it)
@@ -8524,7 +8600,7 @@ def shana_gone():
     return redirect(url_for("index"), code=301)
 
 
-app.jinja_env.globals.update(room_of=room_of,
+app.jinja_env.globals.update(room_of=room_of, reg_address=reg_address,
                              hdate_form=hdate_form, hnumeral=ob_hebcal.numeral,
                              is_reg_owner=is_reg_owner, registry_owner_name=registry_owner_name)
 

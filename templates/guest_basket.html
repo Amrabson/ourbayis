@@ -91,7 +91,7 @@
     {% endfor %}
     <p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
 
-    {% set _addr = pick(reg, 'delivery_note') if (reg['delivery_note'] or reg['delivery_note_he']) else '' %}
+    {% set _addr = reg_address(reg, lang) %}
     <div class="bpage-address">
       <h3>{{ t('bpage_address_h') }}</h3>
       {% if _addr %}

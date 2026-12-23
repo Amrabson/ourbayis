@@ -122,8 +122,8 @@
     <h2 class="sub-title"><bdi>{{ pick(item, 'name') }}</bdi>{% if claim['qty'] > 1 %} ×{{ claim['qty'] }}{% endif %}</h2>
     {% if claim['kind'] not in ('cash', 'chip') %}{{ price_line(item) }}{% endif %}
     {{ gift_facts(item, show_tags=_to_buy) }}
+    {% set _addr = reg_address(reg, lang) %}
     {% if _steps_mode %}
-    {% set _addr = pick(reg, 'delivery_note') if (reg['delivery_note'] or reg['delivery_note_he']) else '' %}
     <ol class="gift-steps">
       <li>
         <span class="gift-step-n" aria-hidden="true">1</span>
@@ -168,8 +168,8 @@
     {% if _to_buy and not _steps_mode %}
     <div class="delivery-box">
       <h3>{{ t('guest_delivery_h') }}</h3>
-      {% if reg['delivery_note'] or reg['delivery_note_he'] %}
-      <p dir="auto">{{ pick(reg, 'delivery_note') }}</p>
+      {% if _addr %}
+      <p dir="auto">{{ _addr }}</p>
       {% else %}
       <p>{{ t('guest_delivery_missing') }}</p>
       {% endif %}
