@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/wedding-gifts-israel-guests-from-abroad/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,24 +206,24 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>מה ישראלים בדרך כלל נותנים</a></li>
+        <li><a href="#g-1" data-rail-link>מה ישראלים בדרך כלל נותנים</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>כמה</a></li>
+        <li><a href="#g-2" data-rail-link>כמה</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>נתינה בכפולות של 18</a></li>
+        <li><a href="#g-3" data-rail-link>נתינה בכפולות של 18</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>לשלוח מתנה מחו״ל</a></li>
+        <li><a href="#g-4" data-rail-link>לשלוח מתנה מחו״ל</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>מטבע ועמלות</a></li>
+        <li><a href="#g-5" data-rail-link>מטבע ועמלות</a></li>
         
-        <li><a href="#g-6" data-rail-link><span class="rail-n">06</span>לכתוב את הברכה</a></li>
+        <li><a href="#g-6" data-rail-link>לכתוב את הברכה</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>מה ישראלים בדרך כלל נותנים</h2>
+        <h2 class="rform-h">מה ישראלים בדרך כלל נותנים</h2>
         <p>בחתונה ישראלית המנהג הנפוץ הוא לתת כסף, לרוב במעטפה שמוסרים באירוע או בקופסה ליד הכניסה. זה שונה מהרגל בהרבה מדינות בחו״ל לקנות משהו מרשימת מתנות. שניהם נורמליים. אלה שתי תרבויות נתינה שונות, וזוג עם אורחים משתיהן בדרך כלל שמח לקבל כל אחת.</p><p>יש זוגות ומשפחות שרואים בתשורה עזרה לזוג להקים בית. אחרים, במיוחד בחוגים חילוניים, חושבים עליה גם כעל כיסוי חלקו של האורח בערב. המנהגים שונים מאוד בין קהילות, ולכן אין כלל אחד שאפשר לפעול לפיו.</p>
         
         
@@ -230,7 +231,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>כמה</h2>
+        <h2 class="rform-h">כמה</h2>
         <p>אנחנו לא נותנים מספר, כי אין מספר ישר. תראו טווחים שמצוטטים בעיתונות הישראלית ובפורומים, והם משתנים לפי הקרבה לזוג, באיזו קהילה החתונה, באיזו עיר, והאם מגיע זוג או משפחה. אלה טווחים שמצוטטים בדרך כלל, לא נורמות שמישהו חייב לעמוד בהן.</p><p>מדריך טוב יותר הוא המצב שלכם. תנו מה שנוח לכם לתת, ושאלו קרוב משפחה או חבר שמכיר את המשפחה ואת הקהילה אם אתם לא בטוחים. מתנה מחושבת שבהישג ידכם מתקבלת בברכה בכל סכום.</p>
         
         
@@ -238,7 +239,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>נתינה בכפולות של 18</h2>
+        <h2 class="rform-h">נתינה בכפולות של 18</h2>
         <p>הרבה אנשים נותנים בכפולות של 18, כי האותיות חית ויוד מרכיבות את המילה חי וערכן המספרי 18. זה מנהג ולא חובה. יש משפחות שמקפידות, יש שלא מזכירות את זה בכלל, ובקהל מעורב אף אחד לא ישים לב כך או כך.</p><p>אם רוצים לנהוג כך, מעגלים לכפולה הקרובה במטבע שלכם או בשקלים. מה שלא תבחרו, הכנות של המתנה חשובה יותר מהמספר.</p>
         
         
@@ -246,7 +247,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>לשלוח מתנה מחו״ל</h2>
+        <h2 class="rform-h">לשלוח מתנה מחו״ל</h2>
         <p>האפשרויות לקרובים ולחברים בחו״ל זהות לכל מתנה, והזוג בוחר מה הוא מעדיף. אפשר להשתמש בקישור התשלום של הזוג, בדרך כלל PayPal; לקנות פריט מהרשימה מחנות ישראלית שמשלחת בישראל, וכך חוסכים משלוח ומכס; או לשלוח חפץ אישי בדואר.</p><p>Bit ו-PayBox הן אפליקציות ישראליות שבדרך כלל מוגדרות סביב מספרי טלפון וחשבונות בנק ישראליים, ולכן הן בעיקר לאורחים שחיים בארץ. אם אתם בחו״ל, שאלו אם לזוג יש קישור PayPal או שהוא יכול לקבל העברה בנקאית, ואל תשלחו מעטפה עם מזומן בדואר.</p>
         
         
@@ -256,7 +257,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>מטבע ועמלות</h2>
+        <h2 class="rform-h">מטבע ועמלות</h2>
         <p>המתנה שלכם כנראה בדולרים, בלירות שטרלינג או במטבע אחר, והזוג יוציא אותה בשקלים. איפשהו בדרך הכסף מומר, וזה עולה: מרווח המרה, עמלת העברה או שניהם. הסכומים תלויים בשירות, בגודל המתנה ובמסלול, והם משתנים, אז השוו לפני ששולחים.</p><p>שאלו שני דברים: מי משלם את העמלה, ובאיזה שער? יש שירותים שמראים את הסכום שיתקבל לפני האישור. מתנה גדולה יותר שנשלחת פחות פעמים בדרך כלל זולה יותר מכמה קטנות אם יש עמלה עם חלק קבוע. OurBayis אף פעם לא נוגע בכסף; הוא עובר ישירות מכם לזוג.</p>
         
         
@@ -264,7 +265,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-6" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>לכתוב את הברכה</h2>
+        <h2 class="rform-h">לכתוב את הברכה</h2>
         <p>מה שלא שולחים, הוסיפו ברכה קצרה. זוג שפותח הרבה מעטפות והתראות תשלום יזכור מי כתב כמה שורות חמות. אם נתתם דרך רשימת מתנות, העמוד הפרטי שלכם מספר לזוג מה בדרך, וברכה מעל זה היא החלק האישי.</p>
         
         
@@ -395,6 +396,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -413,7 +415,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

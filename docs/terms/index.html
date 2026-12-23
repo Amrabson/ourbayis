@@ -21,12 +21,12 @@
 <link rel="icon" href="../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../static/style.css?v=1a2a52fb2f0">
 
 
 
@@ -124,8 +124,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../catalog/" class="nav-catalog">Gift catalog</a>
@@ -139,6 +139,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../he/terms/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -169,7 +170,7 @@
     <div class="sec-inner">
       <h1 class="section-title">Terms of use</h1>
       <p class="legal-intro">The rules for using OurBayis, in plain language.</p>
-      <p class="hint">Last updated 22 October 2026.</p>
+      <p class="hint">Last updated 23 December 2026.</p>
       <p class="notice-panel terms-draft">Draft — these terms are being reviewed before the site launches.</p>
     </div>
   </section>
@@ -179,70 +180,70 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#t-what" data-rail-link><span class="rail-n">01</span>What OurBayis is</a></li>
+        <li><a href="#t-what" data-rail-link>What OurBayis is</a></li>
         
-        <li><a href="#t-buy" data-rail-link><span class="rail-n">02</span>Store purchases</a></li>
+        <li><a href="#t-buy" data-rail-link>Store purchases</a></li>
         
-        <li><a href="#t-cash" data-rail-link><span class="rail-n">03</span>Cash gifts</a></li>
+        <li><a href="#t-cash" data-rail-link>Cash gifts</a></li>
         
-        <li><a href="#t-prices" data-rail-link><span class="rail-n">04</span>Prices and product details</a></li>
+        <li><a href="#t-prices" data-rail-link>Prices and product details</a></li>
         
-        <li><a href="#t-reserve" data-rail-link><span class="rail-n">05</span>Reservations</a></li>
+        <li><a href="#t-reserve" data-rail-link>Reservations</a></li>
         
-        <li><a href="#t-couples" data-rail-link><span class="rail-n">06</span>If you run a registry</a></li>
+        <li><a href="#t-couples" data-rail-link>If you run a registry</a></li>
         
-        <li><a href="#t-accounts" data-rail-link><span class="rail-n">07</span>Accounts</a></li>
+        <li><a href="#t-accounts" data-rail-link>Accounts</a></li>
         
-        <li><a href="#t-links" data-rail-link><span class="rail-n">08</span>Affiliate links and ads</a></li>
+        <li><a href="#t-links" data-rail-link>Affiliate links and ads</a></li>
         
-        <li><a href="#t-site" data-rail-link><span class="rail-n">09</span>The site itself</a></li>
+        <li><a href="#t-site" data-rail-link>The site itself</a></li>
         
       </ol>
     </nav>
     <div class="prose legal-body">
       
       <section class="legal-sec" id="t-what" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>What OurBayis is</h2>
-        <p>A gift-registry website. Couples list the gifts they would like for their home in Israel; guests reserve a gift and then buy it from a store or send the couple money through the couple&#39;s own payment link. OurBayis is not a store and not a payment service, and it does not sell or deliver anything itself.</p>
+        <h2 class="rform-h">What OurBayis is</h2>
+        <p>A gift-registry website. Couples list the gifts they would like for their home in Israel; guests reserve a gift and then buy it from a store or send money straight to the couple, through their own payment link, by Zelle or by bank transfer. OurBayis is not a store and not a payment service, and it does not sell or deliver anything itself.</p>
       </section>
       
       <section class="legal-sec" id="t-buy" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>Store purchases</h2>
+        <h2 class="rform-h">Store purchases</h2>
         <p>When you buy a gift through a store link, you are buying from that store, on its own website and under its own terms. Price, stock, delivery, returns, warranty and installation are between you and the store.</p>
       </section>
       
       <section class="legal-sec" id="t-cash" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Cash gifts</h2>
-        <p>Cash gifts go straight to the couple through their own PayPal, Stripe, Bit or PayBox link, under that provider&#39;s terms. OurBayis never receives, holds, converts or refunds money. When a guest reports sending money, that is their own report — we do not confirm payments.</p>
+        <h2 class="rform-h">Cash gifts</h2>
+        <p>Cash gifts go straight to the couple: through their own PayPal, Stripe, Bit or PayBox link, by Zelle, or by transfer to their own bank account, under the terms of that provider or bank. OurBayis never receives, holds, converts or refunds money. When a guest reports sending money, that is their own report — we do not confirm payments.</p>
       </section>
       
       <section class="legal-sec" id="t-prices" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Prices and product details</h2>
+        <h2 class="rform-h">Prices and product details</h2>
         <p>A price marked as checked is what we saw on the store&#39;s page on the date shown; other prices are estimates. Stores change prices and stock, so the store&#39;s page is what counts. Amounts in other currencies are approximate. Drawings stand in for product photos. Shabbos, kashrus or tevilah details are as the store lists them — check them yourself and ask your rav.</p>
       </section>
       
       <section class="legal-sec" id="t-reserve" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>Reservations</h2>
-        <p>Reserving a gift tells other guests it is taken, so nobody buys it twice. It is not a purchase. A reservation is held for 14 days unless the guest reports buying or sending the gift; the guest can cancel it, and the couple can release it.</p>
+        <h2 class="rform-h">Reservations</h2>
+        <p>Reserving a gift tells other guests it is taken, so nobody buys it twice. It is not a purchase. A reservation is held for 14 days unless the guest reports buying or sending the gift; the guest can extend it to 14 days from that day, or cancel it, and the couple can release it.</p>
       </section>
       
       <section class="legal-sec" id="t-couples" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>If you run a registry</h2>
+        <h2 class="rform-h">If you run a registry</h2>
         <p>Keep your details accurate and add only payment links and a bank account that are your own. You are responsible for what you put on your registry. We may hide or remove a registry or an item that is unlawful, abusive or misleading, or that sends guests&#39; money to someone other than the couple.</p>
       </section>
       
       <section class="legal-sec" id="t-accounts" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">07</span>Accounts</h2>
+        <h2 class="rform-h">Accounts</h2>
         <p>One account holds one registry. Keep your password to yourself. You can download your data or delete your account at any time from the Account page.</p>
       </section>
       
       <section class="legal-sec" id="t-links" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">08</span>Affiliate links and ads</h2>
+        <h2 class="rform-h">Affiliate links and ads</h2>
         <p>Some store links are affiliate links: OurBayis may earn a small commission, at no cost to you or the couple. Ads are marked “Sponsored”; an ad is not a recommendation. Links to money-transfer services in the cash-gift window may earn a referral fee too.</p>
       </section>
       
       <section class="legal-sec" id="t-site" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">09</span>The site itself</h2>
+        <h2 class="rform-h">The site itself</h2>
         <p>We work to keep OurBayis running and accurate, but it is offered as it is: it may sometimes be unavailable, and we may change or stop features. We are not responsible for stores&#39; products or deliveries, or for payments between guests and couples. If these terms change, the date below changes with them.</p>
       </section>
       
@@ -279,6 +280,7 @@
       <a href="../guides/">Guides</a>
       <a href="../gift-ideas/">Gift ideas</a>
       <a href="../collections/">Collections</a>
+      <a href="../card/">Make a card</a>
       <a href="../setup-cost/">Setup cost</a>
       <a href="../checklist/">New home checklist</a>
     </nav>
@@ -297,7 +299,7 @@
 
 
 
-<script src="../static/app.js?v=1a29a90918e"></script>
+<script src="../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../demo.js"></script></body>
 </html>

@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/gifts-for-a-new-baby-girl/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,20 +206,20 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>נותנים שם, והמשפחה חוגגת</a></li>
+        <li><a href="#g-1" data-rail-link>נותנים שם, והמשפחה חוגגת</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>מה משפחות צריכות בדרך כלל</a></li>
+        <li><a href="#g-2" data-rail-link>מה משפחות צריכות בדרך כלל</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>לקידוש, ולאמא</a></li>
+        <li><a href="#g-3" data-rail-link>לקידוש, ולאמא</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>לשלוח מתנה אחת לכתובת שלהם</a></li>
+        <li><a href="#g-4" data-rail-link>לשלוח מתנה אחת לכתובת שלהם</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>נותנים שם, והמשפחה חוגגת</h2>
+        <h2 class="rform-h">נותנים שם, והמשפחה חוגגת</h2>
         <p>בדרך כלל נותנים שם לבת כשאביה עולה לתורה, ומשפחות רבות עורכות קידוש בבית הכנסת או בבית זמן קצר אחר כך. המנהגים שונים מקהילה לקהילה, אז כדאי ללכת לפי המשפחה בשאלה מתי ואיך הם חוגגים.</p><p>אין תאריך אחד שצריך לכוון אליו. מתנה שמגיעה בשבועות הראשונים, כשהמשפחה מתארגנת לתינוקת, נכנסת לשימוש מיד.</p>
         
         
@@ -226,7 +227,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>מה משפחות צריכות בדרך כלל</h2>
+        <h2 class="rform-h">מה משפחות צריכות בדרך כלל</h2>
         <p>הצרכים המעשיים זהים לכל תינוק חדש. אם במשפחה יש ילדים גדולים יותר, ייתכן שחלק גדול מהציוד הגדול כבר נמצא בבית, אז שאלו קרוב משפחה מה חסר לפני שבוחרים משהו גדול.</p>
         
         
@@ -236,7 +237,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>לקידוש, ולאמא</h2>
+        <h2 class="rform-h">לקידוש, ולאמא</h2>
         <p>אם המשפחה עורכת קידוש, מגשי הגשה, מעמד לעוגה או מתקן שתייה שימושיים ביום עצמו והרבה אחריו. מתנה לאמא, משהו לבית שמקל על השבועות הראשונים, מתקבלת לא פעם בהערכה כמו מתנה לתינוקת.</p><p>יודאיקה שנשארת עם הבת, כמו קופת צדקה או ספר לעתיד, היא מזכרת יותר מאשר משהו לשבועות הראשונים.</p>
         
         
@@ -244,7 +245,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>לשלוח מתנה אחת לכתובת שלהם</h2>
+        <h2 class="rform-h">לשלוח מתנה אחת לכתובת שלהם</h2>
         <p>בעמוד שליחת מתנה, בחרו ״קידוש / בת חדשה״, בחרו מתנה אחת מדף של חנות, והזינו את כתובת המשפחה. אפשר לבקש שהמתנה תגיע אחרי תאריך שתבחרו, כדי שלא תגיע כשהאמא עדיין בבית החולים. האתר לא מוכר דבר: אתם קונים מהחנות, והיא שולחת לכתובת אחת.</p>
         
         
@@ -375,6 +376,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -393,7 +395,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

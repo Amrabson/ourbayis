@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 
 <script type="application/ld+json">
@@ -38,7 +38,7 @@
     {
       "@type": "Question",
       "name": "\u05d0\u05ea\u05dd \u05de\u05d8\u05e4\u05dc\u05d9\u05dd \u05d1\u05db\u05e1\u05e3?",
-      "acceptedAnswer": { "@type": "Answer", "text": "\u05dc\u05d0. \u05de\u05ea\u05e0\u05d5\u05ea \u05de\u05d4\u05d7\u05e0\u05d5\u05ea \u05e2\u05d5\u05d1\u05e8\u05d5\u05ea \u05d3\u05e8\u05da \u05d4\u05e7\u05d5\u05e4\u05d4 \u05e9\u05dc \u05d4\u05d7\u05e0\u05d5\u05ea \u05e2\u05e6\u05de\u05d4; \u05de\u05ea\u05e0\u05d5\u05ea \u05db\u05e1\u05e4\u05d9\u05d5\u05ea \u05e2\u05d5\u05d1\u05e8\u05d5\u05ea \u05d3\u05e8\u05da \u05e7\u05d9\u05e9\u05d5\u05e8 \u05d4-PayPal, Stripe, Bit \u05d0\u05d5 PayBox \u05e9\u05dc \u05d4\u05d6\u05d5\u05d2. OurBayis \u05d0\u05e3 \u05e4\u05e2\u05dd \u05dc\u05d0 \u05e0\u05d5\u05d2\u05e2 \u05d1\u05db\u05e1\u05e3 \u05e9\u05dc \u05d4\u05d0\u05d5\u05e8\u05d7\u05d9\u05dd \u05d5\u05dc\u05d0 \u05de\u05d7\u05d6\u05d9\u05e7 \u05d0\u05d5\u05ea\u05d5." }
+      "acceptedAnswer": { "@type": "Answer", "text": "\u05dc\u05d0. \u05de\u05ea\u05e0\u05d5\u05ea \u05de\u05d4\u05d7\u05e0\u05d5\u05ea \u05e2\u05d5\u05d1\u05e8\u05d5\u05ea \u05d3\u05e8\u05da \u05d4\u05e7\u05d5\u05e4\u05d4 \u05e9\u05dc \u05d4\u05d7\u05e0\u05d5\u05ea \u05e2\u05e6\u05de\u05d4; \u05de\u05ea\u05e0\u05d5\u05ea \u05db\u05e1\u05e4\u05d9\u05d5\u05ea \u05e2\u05d5\u05d1\u05e8\u05d5\u05ea \u05d9\u05e9\u05d9\u05e8\u05d5\u05ea \u05dc\u05d6\u05d5\u05d2: \u05d3\u05e8\u05da \u05e7\u05d9\u05e9\u05d5\u05e8 \u05d4-PayPal, Stripe, Bit \u05d0\u05d5 PayBox \u05e9\u05dc\u05d4\u05dd, \u05d1-Zelle \u05d0\u05d5 \u05d1\u05d4\u05e2\u05d1\u05e8\u05d4 \u05dc\u05d7\u05e9\u05d1\u05d5\u05df \u05d4\u05d1\u05e0\u05e7 \u05e9\u05dc\u05d4\u05dd. OurBayis \u05d0\u05e3 \u05e4\u05e2\u05dd \u05dc\u05d0 \u05e0\u05d5\u05d2\u05e2 \u05d1\u05db\u05e1\u05e3 \u05e9\u05dc \u05d4\u05d0\u05d5\u05e8\u05d7\u05d9\u05dd \u05d5\u05dc\u05d0 \u05de\u05d7\u05d6\u05d9\u05e7 \u05d0\u05d5\u05ea\u05d5." }
     },
     
     {
@@ -170,8 +170,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -185,6 +185,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../how-it-works/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -252,22 +253,22 @@
     <h2 class="sec-title">שאלות</h2>
     <ol class="faq-cols">
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">01</span><span>אתם מטפלים בכסף?</span></summary>
-        <p>לא. מתנות מהחנות עוברות דרך הקופה של החנות עצמה; מתנות כספיות עוברות דרך קישור ה-PayPal, Stripe, Bit או PayBox של הזוג. OurBayis אף פעם לא נוגע בכסף של האורחים ולא מחזיק אותו.</p></details></li>
+      <li><details><summary><span>אתם מטפלים בכסף?</span></summary>
+        <p>לא. מתנות מהחנות עוברות דרך הקופה של החנות עצמה; מתנות כספיות עוברות ישירות לזוג: דרך קישור ה-PayPal, Stripe, Bit או PayBox שלהם, ב-Zelle או בהעברה לחשבון הבנק שלהם. OurBayis אף פעם לא נוגע בכסף של האורחים ולא מחזיק אותו.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">02</span><span>אורחים בחו״ל יכולים להשתמש בלי עברית, ואורחים מהארץ בעברית?</span></summary>
+      <li><details><summary><span>אורחים בחו״ל יכולים להשתמש בלי עברית, ואורחים מהארץ בעברית?</span></summary>
         <p>כן לשניהם. כל האתר עובד בעברית ובאנגלית, וכל רשימה אפשר לצפות בה בכל אחת מהשפות, לא משנה מי יצר אותה.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">03</span><span>אורחים יכולים לשלם בדולרים?</span></summary>
+      <li><details><summary><span>אורחים יכולים לשלם בדולרים?</span></summary>
         <p>זה תלוי בספק קישור התשלום של הזוג. הסכומים המוצגים באתר הם הערכה לפי שער חליפין מפורסם, לא הצעת מחיר בזמן אמת.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">04</span><span>הרשימה שלי ציבורית?</span></summary>
+      <li><details><summary><span>הרשימה שלי ציבורית?</span></summary>
         <p>רק אם תבחרו. רשימה חדשה לא מופיעה בחיפוש: כל מי שיש לו את הקישור יכול לפתוח אותה, אבל אי אפשר למצוא אותה בלי הקישור. אפשר להפוך אותה לציבורית בכל רגע בהגדרות הרשימה.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">05</span><span>&#34;שוריין&#34; — מה זה אומר?</span></summary>
+      <li><details><summary><span>&#34;שוריין&#34; — מה זה אומר?</span></summary>
         <p>אורח אמר שהוא יקנה או ישלח את המתנה הזו. זו עדיין לא קנייה: האורח מודיע לזוג כשהמתנה בדרך, והזוג מסמן שהתקבלה כשהיא מגיעה.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">06</span><span>אפשר שכמה אורחים ייתנו יחד מתנה גדולה אחת?</span></summary>
+      <li><details><summary><span>אפשר שכמה אורחים ייתנו יחד מתנה גדולה אחת?</span></summary>
         <p>כן. במתנה עם מחיר וכמות 1 הזוג יכול להפעיל השתתפות משותפת. אורחים נותנים כל סכום (החל מ-₪20) דרך קישורי התשלום של הזוג עצמם, והכרטיס מראה כמה כבר נאסף. OurBayis לא מטפלת בכסף, וכל השתתפות נשארת דיווח של האורח עד שהזוג מאשר שהיא הגיעה.</p></details></li>
       
     </ol>
@@ -310,6 +311,7 @@
       <a href="../../he/guides/">מדריכים</a>
       <a href="../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../he/collections/">אוספים</a>
+      <a href="../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../he/setup-cost/">עלות הקמה</a>
       <a href="../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -328,7 +330,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

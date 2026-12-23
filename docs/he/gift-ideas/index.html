@@ -21,12 +21,16 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
+<link rel="preconnect" href="https://ksp.co.il">
+<link rel="preconnect" href="https://www.heichal.co.il">
+<link rel="preconnect" href="https://www.vardinon.co.il">
+<link rel="preconnect" href="https://www.ikea.com">
 
 
 
@@ -124,8 +128,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -139,6 +143,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../gift-ideas/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -187,36 +192,293 @@
   </header>
 
   
-  <div class="sec-inner ideas-index">
+  <div class="sec-inner ideas-shelves">
     
-    <a class="ideas-band-card" href="../../he/gift-ideas/under-200/">
-      <span class="ideas-band-price">עד ₪200</span>
-      <span class="ideas-band-for">מתנה מחברים, משכנים או מהעבודה: דברים יומיומיים שמטבח ובית חדשים צריכים כבר מהשבוע הראשון.</span>
-      <span class="hint">למשל: סט מגבות — 4 חלקים, Homestyle ברצלונה, שולחן מתקפל לאורחי שבת (180 ס״מ), סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט)</span>
-      <span class="link-arrow">לכל 312 הרעיונות ←</span>
-    </a>
+    <section class="ideas-shelf" aria-labelledby="shelf-under-200">
+      <div class="ideas-shelf-head">
+        <h2 id="shelf-under-200"><a href="../../he/gift-ideas/under-200/">עד ₪200</a></h2>
+        <p>מתנה מחברים, משכנים או מהעבודה: דברים יומיומיים שמטבח ובית חדשים צריכים כבר מהשבוע הראשון.</p>
+        <a class="link-arrow" href="../../he/gift-ideas/under-200/">לכל 312 הרעיונות <span aria-hidden="true">←</span></a>
+      </div>
+      <div class="gift-grid">
+        <article class="gift-card  gift-card-shop"
     
-    <a class="ideas-band-card" href="../../he/gift-ideas/200-500/">
-      <span class="ideas-band-price">₪200-500</span>
-      <span class="ideas-band-for">מקום למשהו רציני: סירים טובים, סט כלים מלא, מצעים, פלטה לשבת.</span>
-      <span class="hint">למשל: פמוטי שבת, מיחם מים לשבת, כיסוי מיטה</span>
-      <span class="link-arrow">לכל 171 הרעיונות ←</span>
-    </a>
     
-    <a class="ideas-band-card" href="../../he/gift-ideas/500-1500/">
-      <span class="ideas-band-price">₪500-1,500</span>
-      <span class="ideas-band-for">מתנה גדולה יותר, הרבה פעמים מחברים קרובים או מהמשפחה: מכשירי חשמל קטנים ודברים שהבית משתמש בהם כל יום במשך שנים.</span>
-      <span class="hint">למשל: סט חומשים — עוז והדר, מקרא מפורש עם רש״י, 5 כרכים, סטי מצעים — שתי מיטות יחיד 90×200, סאטן כותנה, מגש פסח — פרספקס, 3 קומות עם בומצים, 38×17 ס״מ</span>
-      <span class="link-arrow">לכל 103 הרעיונות ←</span>
-    </a>
+    id="c-39">
+    <div class="gift-ph gift-img ph-bedding ">
+    <img class="gift-img-img" src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg?width=600" data-full="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="סט מגבות — 4 חלקים, Homestyle ברצלונה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="39">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מגבות — 4 חלקים, Homestyle ברצלונה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/towel-set/">סט מגבות — 4 חלקים, Homestyle ברצלונה</a></h3>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../he/item/towel-set/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
     
-    <a class="ideas-band-card" href="../../he/gift-ideas/1500-plus/">
-      <span class="ideas-band-price">₪1,500 ומעלה</span>
-      <span class="ideas-band-for">הדברים הגדולים, הרבה פעמים מההורים, מסבא וסבתא או מכמה קרובים יחד: מכשירי חשמל גדולים, ספה, פינת אוכל, סט ש״ס.</span>
-      <span class="hint">למשל: מיקסר עומד, מנשא לתינוק — ארגו בייבי Omni Deluxe מרשת, 4 מנחי נשיאה, מכונת קפה קפסולות — צינור קיטור וקנקן חלב</span>
-      <span class="link-arrow">לכל 32 הרעיונות ←</span>
-    </a>
     
+    id="c-57">
+    <div class="gift-ph gift-img ph-home ">
+    <img class="gift-img-img" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506" alt="שולחן מתקפל לאורחי שבת (180 ס״מ)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="57">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שולחן מתקפל לאורחי שבת (180 ס״מ)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/folding-table-6-chairs-shabbos-guests/">שולחן מתקפל לאורחי שבת (180 ס״מ)</a></h3>
+      <p class="gift-price bdi"><strong>₪128</strong> <span class="usd bdi">≈ $41</span></p>
+      <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-20">
+    <div class="gift-ph gift-img ph-appliances ">
+    <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/124966.jpg" data-full="https://ksp.co.il/shop/items/512/124966.jpg" alt="סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="20">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/slow-cooker-for-cholent/">סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט)</a></h3>
+      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../he/item/slow-cooker-for-cholent/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-27">
+    <div class="gift-ph gift-img ph-dining ">
+    <img class="gift-img-img" src="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" data-full="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" alt="סט כלי אוכל — בשרי" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="27">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי אוכל — בשרי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/dinnerware-set-fleishig/">סט כלי אוכל — בשרי</a></h3>
+      <p class="gift-price bdi"><strong>₪199</strong> <span class="usd bdi">≈ $64</span></p><p class="gift-options"><a href="../../he/item/dinnerware-set-fleishig/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Luminarc</span> · <span class="bdi">Hakol LaBait</span></p></div>
+  </article>
+      </div>
+    </section>
+    
+    <section class="ideas-shelf" aria-labelledby="shelf-200-500">
+      <div class="ideas-shelf-head">
+        <h2 id="shelf-200-500"><a href="../../he/gift-ideas/200-500/">₪200-500</a></h2>
+        <p>מקום למשהו רציני: סירים טובים, סט כלים מלא, מצעים, פלטה לשבת.</p>
+        <a class="link-arrow" href="../../he/gift-ideas/200-500/">לכל 171 הרעיונות <span aria-hidden="true">←</span></a>
+      </div>
+      <div class="gift-grid">
+        <article class="gift-card  gift-card-shop"
+    
+    
+    id="c-46">
+    <div class="gift-ph gift-img ph-judaica ">
+    <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" alt="פמוטי שבת" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="46">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פמוטי שבת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/shabbos-candlesticks/">פמוטי שבת</a></h3>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../he/item/shabbos-candlesticks/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-15">
+    <div class="gift-ph gift-img ph-appliances ">
+    <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/117602.jpg" data-full="https://ksp.co.il/shop/items/512/117602.jpg" alt="מיחם מים לשבת" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="15">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיחם מים לשבת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/shabbos-urn-meicham/">מיחם מים לשבת</a></h3>
+      <p class="gift-price bdi"><strong>₪462</strong> <span class="usd bdi">≈ $149</span></p><p class="gift-options"><a href="../../he/item/shabbos-urn-meicham/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Hidurit</span> · <span class="bdi">KSP</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-115">
+    <div class="gift-ph gift-img ph-bedding ">
+    <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/a237138a07ed0dd2cc8a6fa440635ea6/3/1/3190697-178704829095385.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/a237138a07ed0dd2cc8a6fa440635ea6/3/1/3190697-178704829095385.jpg" alt="כיסוי מיטה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="115">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי מיטה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/quilted-bedspread/">כיסוי מיטה</a></h3>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-350">
+    <div class="gift-ph gift-img ph-baby ">
+    <img class="gift-img-img" src="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260915_193349.jpg" data-full="https://www.judaicagifts.co.il/wp-content/uploads/2026/09/20260915_193349.jpg" alt="כרית לברית מילה מהודרת — דגם חדש, סטן עם רקמת כסף" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="350">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כרית לברית מילה מהודרת — דגם חדש, סטן עם רקמת כסף"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/bris-pillow-mehudar-new-model-silver/">כרית לברית מילה מהודרת — דגם חדש, סטן עם רקמת כסף</a></h3>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../he/item/bris-pillow-mehudar-new-model-silver/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
+  </article>
+      </div>
+    </section>
+    
+    <section class="ideas-shelf" aria-labelledby="shelf-500-1500">
+      <div class="ideas-shelf-head">
+        <h2 id="shelf-500-1500"><a href="../../he/gift-ideas/500-1500/">₪500-1,500</a></h2>
+        <p>מתנה גדולה יותר, הרבה פעמים מחברים קרובים או מהמשפחה: מכשירי חשמל קטנים ודברים שהבית משתמש בהם כל יום במשך שנים.</p>
+        <a class="link-arrow" href="../../he/gift-ideas/500-1500/">לכל 103 הרעיונות <span aria-hidden="true">←</span></a>
+      </div>
+      <div class="gift-grid">
+        <article class="gift-card  gift-card-shop"
+    
+    
+    id="c-298">
+    <div class="gift-ph gift-img ph-judaica ">
+    <img class="gift-img-img" src="https://www.heichal.co.il/pics/771643/955093617_240307721.png" data-full="https://www.heichal.co.il/pics/771643/955093617_240307721.png" alt="סט חומשים — עוז והדר, מקרא מפורש עם רש״י, 5 כרכים" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-books"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="298">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט חומשים — עוז והדר, מקרא מפורש עם רש״י, 5 כרכים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/chumash-oz-vehadar-mikra-meforash-5-vols-heichal/">סט חומשים — עוז והדר, מקרא מפורש עם רש״י, 5 כרכים</a></h3>
+      <p class="gift-price bdi"><strong>₪500</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../he/item/chumash-oz-vehadar-mikra-meforash-5-vols-heichal/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-168">
+    <div class="gift-ph gift-img ph-bedding ">
+    <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/5/4556_116-1787483815193038.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/5/4556_116-1787483815193038.jpg" alt="סטי מצעים — שתי מיטות יחיד 90×200, סאטן כותנה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="168">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי מצעים — שתי מיטות יחיד 90×200, סאטן כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/sheet-sets-two-singles-90x200-cotton-sateen/">סטי מצעים — שתי מיטות יחיד 90×200, סאטן כותנה</a></h3>
+      <p class="gift-price bdi"><strong>₪520</strong> <span class="usd bdi">≈ $168</span></p><p class="gift-options"><a href="../../he/item/sheet-sets-two-singles-90x200-cotton-sateen/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-596">
+    <div class="gift-ph gift-img ph-home ">
+    <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/bjoerksnaes-bedside-table-birch__0598067_pe677433_s5.jpg" alt="שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-table"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="596">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/bedside-table-ikea-bjorksnas-birch/">שידת לילה — 48×38 ס״מ, ליבנה מלא, IKEA BJÖRKSNÄS</a></h3>
+      <p class="gift-price bdi"><strong>₪545</strong> <span class="usd bdi">≈ $176</span></p><p class="gift-options"><a href="../../he/item/bedside-table-ikea-bjorksnas-birch/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-303">
+    <div class="gift-ph gift-img ph-appliances ">
+    <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/venta-gan.jpg" data-full="https://www.lastprice.co.il/uploadimages/venta-gan.jpg" alt="מאוורר גן — 26 אינץ&#39;, להב אלומיניום יצוק, ונטה 630C" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-fan"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="303">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מאוורר גן — 26 אינץ&#39;, להב אלומיניום יצוק, ונטה 630C"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/fan-garden-venta-630c-26/">מאוורר גן — 26 אינץ&#39;, להב אלומיניום יצוק, ונטה 630C</a></h3>
+      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../he/item/fan-garden-venta-630c-26/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Venta</span> · <span class="bdi">Bug</span></p></div>
+  </article>
+      </div>
+    </section>
+    
+    <section class="ideas-shelf" aria-labelledby="shelf-1500-plus">
+      <div class="ideas-shelf-head">
+        <h2 id="shelf-1500-plus"><a href="../../he/gift-ideas/1500-plus/">₪1,500 ומעלה</a></h2>
+        <p>הדברים הגדולים, הרבה פעמים מההורים, מסבא וסבתא או מכמה קרובים יחד: מכשירי חשמל גדולים, ספה, פינת אוכל, סט ש״ס.</p>
+        <a class="link-arrow" href="../../he/gift-ideas/1500-plus/">לכל 32 הרעיונות <span aria-hidden="true">←</span></a>
+      </div>
+      <div class="gift-grid">
+        <article class="gift-card  gift-card-shop"
+    
+    
+    id="c-573">
+    <div class="gift-ph gift-img ph-baby ">
+    <img class="gift-img-img" src="https://www.baby-star.co.il/cdn/shop/files/imgi_5_omni-deluxe-mesh-pearl-grey-prod-01.webp?v=1781620048&amp;width=600" data-full="https://www.baby-star.co.il/cdn/shop/files/imgi_5_omni-deluxe-mesh-pearl-grey-prod-01.webp?v=1781620048&amp;width=1946" alt="מנשא לתינוק — ארגו בייבי Omni Deluxe מרשת, 4 מנחי נשיאה" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-baby"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="573">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מנשא לתינוק — ארגו בייבי Omni Deluxe מרשת, 4 מנחי נשיאה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/baby-carrier-ergobaby-omni-deluxe-baby-star/">מנשא לתינוק — ארגו בייבי Omni Deluxe מרשת, 4 מנחי נשיאה</a></h3>
+      <p class="gift-price bdi"><strong>₪1,500</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../he/item/baby-carrier-ergobaby-omni-deluxe-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-153">
+    <div class="gift-ph gift-img ph-appliances ">
+    <img class="gift-img-img" src="https://www.lastprice.co.il/uploadimages/Creatista_Plus_8.jpg" data-full="https://www.lastprice.co.il/uploadimages/Creatista_Plus_8.jpg" alt="מכונת קפה קפסולות — צינור קיטור וקנקן חלב" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-coffee"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="153">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מכונת קפה קפסולות — צינור קיטור וקנקן חלב"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/coffee-machine-capsule-nespresso-creatista/">מכונת קפה קפסולות — צינור קיטור וקנקן חלב</a></h3>
+      <p class="gift-price bdi"><strong>₪1,629</strong> <span class="usd bdi">≈ $525</span></p><p class="gift-options"><a href="../../he/item/coffee-machine-capsule-nespresso-creatista/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">Nespresso</span> · <span class="bdi">Bug</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-292">
+    <div class="gift-ph gift-img ph-kitchen ">
+    <img class="gift-img-img" src="https://cookshop.co.il/wp-content/uploads/2026/01/WMF_Comfort_5_casserolle_cookshop.webp" data-full="https://cookshop.co.il/wp-content/uploads/2026/01/WMF_Comfort_5_casserolle_cookshop.webp" alt="סט סירים לפסח — 4 סירי נירוסטה עם מכסי זכוכית + קלחת, WMF Comfort Line" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-pots"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="292">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט סירים לפסח — 4 סירי נירוסטה עם מכסי זכוכית + קלחת, WMF Comfort Line"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/pesach-pots-set-wmf-comfort-line-4-pots-casserole/">סט סירים לפסח — 4 סירי נירוסטה עם מכסי זכוכית + קלחת, WMF Comfort Line</a></h3>
+      <p class="gift-price bdi"><strong>₪1,690</strong> <span class="usd bdi">≈ $545</span></p>
+      <p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Cookshop</span></p></div>
+  </article><article class="gift-card  gift-card-shop"
+    
+    
+    id="c-217">
+    <div class="gift-ph gift-img ph-bedding ">
+    <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vesteroey-pocket-sprung-mattress-firm-light-blue__1579333_pe1034433_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vesteroey-pocket-sprung-mattress-firm-light-blue__1579333_pe1034433_s5.jpg" alt="מזרן 160×200, IKEA VESTERÖY" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
+    <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
+  </div>
+    <form class="plus-form" method="post" action="../../he/demo-only/" data-plus="pick">
+    <input type="hidden" name="catalog_id" value="217">
+    <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזרן 160×200, IKEA VESTERÖY"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
+  </form>
+    <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../he/item/mattress-vesteroey-pocket-firm-160x200/">מזרן 160×200, IKEA VESTERÖY</a></h3>
+      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../he/item/mattress-vesteroey-pocket-firm-160x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
+  </article>
+      </div>
+    </section>
+    
+    <p class="hint catalog-affiliate">חלק מקישורי החנויות הם קישורי שותפים: OurBayis עשוי לקבל עמלה קטנה, ללא עלות לכם או לזוג.</p>
   </div>
   
 
@@ -276,6 +538,7 @@
       <a href="../../he/guides/">מדריכים</a>
       <a href="../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../he/collections/">אוספים</a>
+      <a href="../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../he/setup-cost/">עלות הקמה</a>
       <a href="../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -302,7 +565,7 @@
 </div>
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

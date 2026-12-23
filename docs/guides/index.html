@@ -21,12 +21,16 @@
 <link rel="icon" href="../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../static/style.css?v=1a2a52fb2f0">
+<link rel="preconnect" href="https://ksp.co.il">
+<link rel="preconnect" href="https://www.lastprice.co.il">
+<link rel="preconnect" href="https://www.heichal.co.il">
+<link rel="preconnect" href="https://cdn.shopify.com">
 
 
 
@@ -124,8 +128,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../catalog/" class="nav-catalog">Gift catalog</a>
@@ -139,6 +143,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../he/guides/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -172,336 +177,96 @@
     </div>
   </section>
 
-  <div class="sec-inner">
-    <ol class="guide-list guide-toc">
-      
-      <li>
-        <a class="guide-card" href="../guides/first-apartment-checklist/">
-          <span class="guide-n">01</span>
-          <span class="guide-body">
-            <strong>What a first apartment in Israel actually needs</strong>
-            <span class="guide-summary">A room-by-room starting list for couples setting up a home in Israel — what to buy first, what can wait, and what an Israeli apartment needs that a list from abroad usually misses.</span>
+  <div class="sec-inner gtopics">
+    
+    
+    <section class="gtopic" aria-labelledby="gt-home">
+      <h2 id="gt-home">Setting up a home</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../guides/first-apartment-checklist/">
+          <span class="gtopic-pics gtopic-home" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/374035.jpg" data-full="https://ksp.co.il/shop/items/512/374035.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-fridge"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/398950.jpg" data-full="https://ksp.co.il/shop/items/512/398950.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-washer"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/421674.jpg" data-full="https://ksp.co.il/shop/items/512/421674.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-oven"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
+          <strong>What a first apartment in Israel actually needs</strong>
+          <span class="gtopic-sum">A room-by-room starting list for couples setting up a home in Israel — what to buy first, what can wait, and what an Israeli apartment needs that a list from abroad usually misses.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/giving-from-abroad/">
-          <span class="guide-n">02</span>
-          <span class="guide-body">
-            <strong>Giving a gift to a couple in Israel from abroad</strong>
-            <span class="guide-summary">You are in New York, London or Johannesburg and they are moving into an apartment in Yerushalayim. Here is how to give something that actually arrives — and what the buttons on a registry mean.</span>
+        <ul class="gtopic-list">
+          <li><a href="../guides/eight-week-timeline-engagement-to-working-apartment/">An eight-week timeline: from engagement to a working apartment</a></li><li><a href="../guides/sizes-plugs-delivery/">Before you buy: sizes, plugs and delivery in Israel</a></li><li><a href="../guides/appliances-from-abroad-or-buy-in-israel/">Bringing appliances to Israel, or buying them here</a></li><li><a href="../guides/israeli-bed-mattress-and-linen-sizes/">Israeli bed, mattress and linen sizes for Americans and Brits</a></li><li><a href="../guides/where-to-shop-for-a-home-in-israel/">Where to shop for a home in Israel</a></li><li><a href="../guides/kosher-kitchen-basics/">Setting up a kosher kitchen in a new home</a></li><li><a href="../guides/first-home-on-a-kollel-budget/">Setting up a first home on a kollel budget</a></li><li><a href="../guides/helping-your-children-set-up-a-home-in-israel/">For parents abroad: helping your children set up a home in Israel</a></li>
+          <li><a href="../checklist/">A printable room-by-room checklist for a new home</a></li>
+          
+        </ul>
+      </div>
+    </section>
+    
+    
+    <section class="gtopic" aria-labelledby="gt-shabbos">
+      <h2 id="gt-shabbos">Shabbos, Yom Tov and seforim</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../guides/shabbos-kitchen-equipment-buying-guide/">
+          <span class="gtopic-pics gtopic-shabbos" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/30696.jpg" data-full="https://ksp.co.il/shop/items/512/30696.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-platta"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.lastprice.co.il/uploadimages/21691w(1).jpg" data-full="https://www.lastprice.co.il/uploadimages/21691w(1).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-urn"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753004175608-1.jpg?v=1777366962&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753004175608-1.jpg?v=1777366962" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-timer"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
+          <strong>Shabbos kitchen equipment: what to look for when buying</strong>
+          <span class="gtopic-sum">Platta, urn or Shabbos kettle, Shabbos clock, slow cooker and lamp: sizes, wattage and the Israeli standard mark worth checking, and what suits a couple compared with a household that hosts.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/kosher-kitchen-basics/">
-          <span class="guide-n">03</span>
-          <span class="guide-body">
-            <strong>Setting up a kosher kitchen in a new home</strong>
-            <span class="guide-summary">The practical side of a first kosher kitchen: two sets of everything, how couples keep them apart, and the Shabbos equipment an Israeli kitchen is built around.</span>
+        <ul class="gtopic-list">
+          <li><a href="../guides/first-yom-tov-year-in-a-new-home/">Your first year of Yom Tov in a new home: a checklist by season</a></li><li><a href="../guides/a-first-pesach-kitchen/">A first Pesach kitchen: what a new couple needs</a></li><li><a href="../guides/a-first-seforim-shelf/">A first seforim shelf for a new home</a></li>
+          
+          <li><a href="../collections/">Looking for something for the coming Yom Tov or the first week at home? See the collections.</a></li>
+        </ul>
+      </div>
+    </section>
+    
+    
+    <section class="gtopic" aria-labelledby="gt-gifts">
+      <h2 id="gt-gifts">Giving a gift</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../guides/wedding-gifts-israel-guests-from-abroad/">
+          <span class="gtopic-pics gtopic-gifts" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://www.heichal.co.il/pics/3459/2019770109_290206625.jpg" data-full="https://www.heichal.co.il/pics/3459/2019770109_290206625.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-candlesticks"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.heichal.co.il/pics/772272/1909576286_1006632763.jpg" data-full="https://www.heichal.co.il/pics/772272/1909576286_1006632763.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-kiddush"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-havdalah"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-pot"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
+          <strong>Wedding gifts in Israel: what to give and how to send it</strong>
+          <span class="gtopic-sum">In Israel most wedding guests give money, not a household item. A tactful look at that custom, how family and friends abroad can send a gift, and what to know about currency, fees and giving in multiples of 18.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/sizes-plugs-delivery/">
-          <span class="guide-n">04</span>
-          <span class="guide-body">
-            <strong>Before you buy: sizes, plugs and delivery in Israel</strong>
-            <span class="guide-summary">The three things that turn a good gift into a returned one — the wrong bed size, a plug that doesn&#39;t fit, and a delivery nobody is home for.</span>
+        <ul class="gtopic-list">
+          <li><a href="../guides/giving-from-abroad/">Giving a gift to a couple in Israel from abroad</a></li><li><a href="../guides/sending-a-cash-gift-to-israel-from-abroad/">Sending a cash gift to a couple in Israel from abroad</a></li><li><a href="../guides/sheva-brachos-gifts/">Sheva brachos gifts: what to bring the new couple</a></li><li><a href="../guides/gifts-for-the-chassan-and-kallah/">Gifts for the chassan and kallah: what families usually give</a></li><li><a href="../guides/chanukas-habayis-and-aliyah-gifts/">Chanukas habayis and aliyah gifts: what to bring a family in a new home</a></li><li><a href="../guides/bar-mitzvah-gifts-that-last/">Bar mitzvah gifts that last</a></li><li><a href="../guides/gifts-for-a-bris-in-israel/">Gifts for a bris in Israel: what a family needs in the first weeks</a></li><li><a href="../guides/gifts-for-a-new-baby-girl/">Gifts for a new baby girl in Israel</a></li>
+          
+          
+        </ul>
+      </div>
+    </section>
+    
+    
+    <section class="gtopic" aria-labelledby="gt-registry">
+      <h2 id="gt-registry">Making a registry</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../guides/building-your-registry/">
+          <span class="gtopic-pics gtopic-registry" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://www.lastprice.co.il/uploadimages/54947_a_Inissia_Black_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/54947_a_Inissia_Black_1.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-coffee"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.lastprice.co.il/uploadimages/MK-37rm_500x500.jpg" data-full="https://www.lastprice.co.il/uploadimages/MK-37rm_500x500.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-mixer"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/359283.jpg" data-full="https://ksp.co.il/shop/items/512/359283.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-blender"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-plug"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
+          <strong>How to build a registry when you&#39;re moving to Israel</strong>
+          <span class="gtopic-sum">Your guests are in three countries and your apartment is still empty. A practical way to choose what goes on the registry, so it fits both the home and the people giving.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/building-your-registry/">
-          <span class="guide-n">05</span>
-          <span class="guide-body">
-            <strong>How to build a registry when you&#39;re moving to Israel</strong>
-            <span class="guide-summary">Your guests are in three countries and your apartment is still empty. A practical way to choose what goes on the registry, so it fits both the home and the people giving.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-star"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/appliances-from-abroad-or-buy-in-israel/">
-          <span class="guide-n">06</span>
-          <span class="guide-body">
-            <strong>Bringing appliances to Israel, or buying them here</strong>
-            <span class="guide-summary">What actually works on Israel&#39;s 230 V supply with just a plug adapter, what needs a transformer and why that is rarely worth it, and how couples usually split the list between suitcase and store.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-plug"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/israeli-bed-mattress-and-linen-sizes/">
-          <span class="guide-n">07</span>
-          <span class="guide-body">
-            <strong>Israeli bed, mattress and linen sizes for Americans and Brits</strong>
-            <span class="guide-summary">Israeli beds are sold in centimetres and the names do not line up with Twin, Full, Queen or UK single, double and king. Here is how the sizes map, why American sheets often do not fit, and what to buy for two single beds.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-bed"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/shabbos-kitchen-equipment-buying-guide/">
-          <span class="guide-n">08</span>
-          <span class="guide-body">
-            <strong>Shabbos kitchen equipment: what to look for when buying</strong>
-            <span class="guide-summary">Platta, urn or Shabbos kettle, Shabbos clock, slow cooker and lamp: sizes, wattage and the Israeli standard mark worth checking, and what suits a couple compared with a household that hosts.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-candles"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/wedding-gifts-israel-guests-from-abroad/">
-          <span class="guide-n">09</span>
-          <span class="guide-body">
-            <strong>Wedding gifts in Israel: what to give and how to send it</strong>
-            <span class="guide-summary">In Israel most wedding guests give money, not a household item. A tactful look at that custom, how family and friends abroad can send a gift, and what to know about currency, fees and giving in multiples of 18.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/where-to-shop-for-a-home-in-israel/">
-          <span class="guide-n">10</span>
-          <span class="guide-body">
-            <strong>Where to shop for a home in Israel</strong>
-            <span class="guide-summary">An orientation to the kinds of stores couples use, how delivery and installation usually work, and what Israeli consumer law says about returns. No rankings, just how the landscape is laid out.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/first-yom-tov-year-in-a-new-home/">
-          <span class="guide-n">11</span>
-          <span class="guide-body">
-            <strong>Your first year of Yom Tov in a new home: a checklist by season</strong>
-            <span class="guide-summary">What a couple tends to need as the year goes round, from Rosh Hashanah and Sukkos through Chanukah, Purim, Pesach and Shavuos, so nothing is a surprise the week before.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-star"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/helping-your-children-set-up-a-home-in-israel/">
-          <span class="guide-n">12</span>
-          <span class="guide-body">
-            <strong>For parents abroad: helping your children set up a home in Israel</strong>
-            <span class="guide-summary">Your son or daughter is setting up an apartment in Israel and you are an ocean away. What helps most from a distance, and what tends to cause more work than it saves.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/eight-week-timeline-engagement-to-working-apartment/">
-          <span class="guide-n">13</span>
-          <span class="guide-body">
-            <strong>An eight-week timeline: from engagement to a working apartment</strong>
-            <span class="guide-summary">A week-by-week order of work for the weeks between finding an apartment and living in it, so the long-lead items start early and the last week is only cleaning and food.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-star"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/how-to-tell-guests-about-a-registry/">
-          <span class="guide-n">14</span>
-          <span class="guide-body">
-            <strong>How to tell guests about a registry without it feeling awkward</strong>
-            <span class="guide-summary">Registries are more familiar in some communities than others. How to share one kindly, who should say it, example wording, and how to handle guests who would rather give their own gift.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/registry-when-you-already-have-hand-me-downs/">
-          <span class="guide-n">15</span>
-          <span class="guide-body">
-            <strong>What to put on a registry when you already have hand-me-downs</strong>
-            <span class="guide-summary">Parents, grandparents and friends have handed you plates, pots and a bed frame. How to take stock, what is worth buying new, what is fine as it is, and how to build a list around the gaps.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-pot"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/chanukas-habayis-and-aliyah-gifts/">
-          <span class="guide-n">16</span>
-          <span class="guide-body">
-            <strong>Chanukas habayis and aliyah gifts: what to bring a family in a new home</strong>
-            <span class="guide-summary">For guests and friends: useful gifts for a family who has just moved in, customs people mention, how to give from abroad, and a note for families who have just made aliyah.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-candles"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/gifts-for-a-bris-in-israel/">
-          <span class="guide-n">17</span>
-          <span class="guide-body">
-            <strong>Gifts for a bris in Israel: what a family needs in the first weeks</strong>
-            <span class="guide-summary">What families tend to need after a birth, what to check before you order, why timing matters when a bris is eight days after the birth, and how to send one gift to the family&#39;s address.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/bar-mitzvah-gifts-that-last/">
-          <span class="guide-n">18</span>
-          <span class="guide-body">
-            <strong>Bar mitzvah gifts that last</strong>
-            <span class="guide-summary">Seforim, a tallis and tefillin bag, a shtender and a kiddush cup: gifts a bar mitzvah boy keeps for years, with rough budget bands and how to send one gift to the family.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/chessed-registry-helping-a-kallah-or-family/">
-          <span class="guide-n">19</span>
-          <span class="guide-body">
-            <strong>Helping a kallah or a family in need: a chessed registry</strong>
-            <span class="guide-summary">How a chessed or hachnasas kallah registry works, what a new home needs first, how to give together toward big items, and how to send one gift to the address given.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/sheva-brachos-gifts/">
-          <span class="guide-n">20</span>
-          <span class="guide-body">
-            <strong>Sheva brachos gifts: what to bring the new couple</strong>
-            <span class="guide-summary">Practical gifts for the week after the chasuna and for hosting sheva brachos: Shabbos table items, serving pieces, a kiddush cup, an urn and a platta, and how to avoid duplicates.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/sending-a-cash-gift-to-israel-from-abroad/">
-          <span class="guide-n">21</span>
-          <span class="guide-body">
-            <strong>Sending a cash gift to a couple in Israel from abroad</strong>
-            <span class="guide-summary">The ways guests abroad send money to a couple in Israel: the couple&#39;s own PayPal link, a transfer service to their Israeli bank account, or a wire from your bank, and what to check so more of the gift arrives.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/baby-registry-checklist-israel/">
-          <span class="guide-n">22</span>
-          <span class="guide-body">
-            <strong>A baby registry in Israel: what to put on it</strong>
-            <span class="guide-summary">What parents expecting a baby usually list, grouped by what it is for: sleeping, getting around, bathing, feeding and carrying, with the sizes and checks that matter in Israel and what can wait until later.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-baby"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/gifts-for-a-new-baby-girl/">
-          <span class="guide-n">23</span>
-          <span class="guide-body">
-            <strong>Gifts for a new baby girl in Israel</strong>
-            <span class="guide-summary">What families with a new baby girl usually need, gifts for the kiddush and for the mother, how to time a delivery when the family is busy, and how to send one gift to their address.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-baby"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/first-home-on-a-kollel-budget/">
-          <span class="guide-n">24</span>
-          <span class="guide-body">
-            <strong>Setting up a first home on a kollel budget</strong>
-            <span class="guide-summary">What to buy first, what can wait, where a gemach or family hand-me-downs make sense, and how a registry lets several relatives share the big items.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/gifts-for-the-chassan-and-kallah/">
-          <span class="guide-n">25</span>
-          <span class="guide-body">
-            <strong>Gifts for the chassan and kallah: what families usually give</strong>
-            <span class="guide-summary">The gifts the two families often exchange around the engagement and the chasuna, how customs differ between communities, and gifts for the new home they will use every day.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/a-first-seforim-shelf/">
-          <span class="guide-n">26</span>
-          <span class="guide-body">
-            <strong>A first seforim shelf for a new home</strong>
-            <span class="guide-summary">The seforim a new home usually starts with, how to think about sizes and bindings, a bookcase, and how guests can split a set between them.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../guides/a-first-pesach-kitchen/">
-          <span class="guide-n">27</span>
-          <span class="guide-body">
-            <strong>A first Pesach kitchen: what a new couple needs</strong>
-            <span class="guide-summary">What a newly married couple needs for their first Pesach: pots, dishes, cutlery, a seder plate and covers, what can wait for a later year, and why to buy early.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">Read the guide <span aria-hidden="true">→</span></span>
-        </a>
-      </li>
-      
-    </ol>
-    <p class="guides-coll-line"><a class="link-arrow" href="../checklist/">A printable room-by-room checklist for a new home <span aria-hidden="true">→</span></a></p>
-    <p class="guides-coll-line"><a class="link-arrow" href="../collections/">Looking for something for the coming Yom Tov or the first week at home? See the collections. <span aria-hidden="true">→</span></a></p>
+        <ul class="gtopic-list">
+          <li><a href="../guides/how-to-tell-guests-about-a-registry/">How to tell guests about a registry without it feeling awkward</a></li><li><a href="../guides/registry-when-you-already-have-hand-me-downs/">What to put on a registry when you already have hand-me-downs</a></li><li><a href="../guides/baby-registry-checklist-israel/">A baby registry in Israel: what to put on it</a></li><li><a href="../guides/chessed-registry-helping-a-kallah-or-family/">Helping a kallah or a family in need: a chessed registry</a></li>
+          
+          
+        </ul>
+      </div>
+    </section>
+    
   </div>
 
   <div class="cta-panel">
@@ -539,6 +304,7 @@
       <a href="../guides/">Guides</a>
       <a href="../gift-ideas/">Gift ideas</a>
       <a href="../collections/">Collections</a>
+      <a href="../card/">Make a card</a>
       <a href="../setup-cost/">Setup cost</a>
       <a href="../checklist/">New home checklist</a>
     </nav>
@@ -557,7 +323,7 @@
 
 
 
-<script src="../static/app.js?v=1a29a90918e"></script>
+<script src="../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../demo.js"></script></body>
 </html>

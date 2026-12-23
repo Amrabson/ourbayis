@@ -21,12 +21,16 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
+<link rel="preconnect" href="https://ksp.co.il">
+<link rel="preconnect" href="https://www.lastprice.co.il">
+<link rel="preconnect" href="https://www.heichal.co.il">
+<link rel="preconnect" href="https://cdn.shopify.com">
 
 
 
@@ -124,8 +128,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -139,6 +143,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../guides/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -172,336 +177,96 @@
     </div>
   </section>
 
-  <div class="sec-inner">
-    <ol class="guide-list guide-toc">
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/first-apartment-checklist/">
-          <span class="guide-n">01</span>
-          <span class="guide-body">
-            <strong>מה דירה ראשונה בישראל באמת צריכה</strong>
-            <span class="guide-summary">רשימת פתיחה חדר-חדר לזוגות שמקימים בית בישראל — מה לקנות קודם, מה יכול לחכות, ומה דירה ישראלית צריכה שרשימות מחו״ל בדרך כלל מפספסות.</span>
+  <div class="sec-inner gtopics">
+    
+    
+    <section class="gtopic" aria-labelledby="gt-home">
+      <h2 id="gt-home">הקמת בית</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../../he/guides/first-apartment-checklist/">
+          <span class="gtopic-pics gtopic-home" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/374035.jpg" data-full="https://ksp.co.il/shop/items/512/374035.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-fridge"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/398950.jpg" data-full="https://ksp.co.il/shop/items/512/398950.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-washer"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/421674.jpg" data-full="https://ksp.co.il/shop/items/512/421674.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-oven"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
+          <strong>מה דירה ראשונה בישראל באמת צריכה</strong>
+          <span class="gtopic-sum">רשימת פתיחה חדר-חדר לזוגות שמקימים בית בישראל — מה לקנות קודם, מה יכול לחכות, ומה דירה ישראלית צריכה שרשימות מחו״ל בדרך כלל מפספסות.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/giving-from-abroad/">
-          <span class="guide-n">02</span>
-          <span class="guide-body">
-            <strong>לתת מתנה לזוג בישראל מחו״ל</strong>
-            <span class="guide-summary">אתם בניו יורק, בלונדון או ביוהנסבורג, והם נכנסים לדירה בירושלים. ככה נותנים מתנה שבאמת מגיעה — ומה המשמעות של הכפתורים ברשימת המתנות.</span>
+        <ul class="gtopic-list">
+          <li><a href="../../he/guides/eight-week-timeline-engagement-to-working-apartment/">ציר זמן של שמונה שבועות: מהאירוסין לדירה שעובדת</a></li><li><a href="../../he/guides/sizes-plugs-delivery/">לפני שקונים: מידות, תקעים ומשלוחים בישראל</a></li><li><a href="../../he/guides/appliances-from-abroad-or-buy-in-israel/">להביא מכשירי חשמל לישראל או לקנות כאן</a></li><li><a href="../../he/guides/israeli-bed-mattress-and-linen-sizes/">מידות מיטות, מזרנים ומצעים בישראל, לדוברי אנגלית</a></li><li><a href="../../he/guides/where-to-shop-for-a-home-in-israel/">איפה קונים לבית בישראל</a></li><li><a href="../../he/guides/kosher-kitchen-basics/">להקים מטבח כשר בבית חדש</a></li><li><a href="../../he/guides/first-home-on-a-kollel-budget/">להקים בית ראשון בתקציב של כולל</a></li><li><a href="../../he/guides/helping-your-children-set-up-a-home-in-israel/">להורים בחו״ל: לעזור לילדים להקים בית בישראל</a></li>
+          <li><a href="../../he/checklist/">רשימת ציוד לבית חדש להדפסה, חדר אחרי חדר</a></li>
+          
+        </ul>
+      </div>
+    </section>
+    
+    
+    <section class="gtopic" aria-labelledby="gt-shabbos">
+      <h2 id="gt-shabbos">שבת, יום טוב וספרי קודש</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../../he/guides/shabbos-kitchen-equipment-buying-guide/">
+          <span class="gtopic-pics gtopic-shabbos" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/30696.jpg" data-full="https://ksp.co.il/shop/items/512/30696.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-platta"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.lastprice.co.il/uploadimages/21691w(1).jpg" data-full="https://www.lastprice.co.il/uploadimages/21691w(1).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-urn"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753004175608-1.jpg?v=1777366962&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1753004175608-1.jpg?v=1777366962" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-timer"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
+          <strong>ציוד מטבח לשבת: על מה להסתכל כשקונים</strong>
+          <span class="gtopic-sum">פלטה, מיחם או קומקום שבת, שעון שבת, סיר בישול איטי ומנורה: גדלים, הספק ותו התקן הישראלי שכדאי לבדוק, ומה מתאים לזוג לעומת בית שמארח.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/kosher-kitchen-basics/">
-          <span class="guide-n">03</span>
-          <span class="guide-body">
-            <strong>להקים מטבח כשר בבית חדש</strong>
-            <span class="guide-summary">הצד המעשי של מטבח כשר ראשון: שני סטים מכל דבר, איך זוגות מפרידים ביניהם, והציוד לשבת שמטבח ישראלי בנוי סביבו.</span>
+        <ul class="gtopic-list">
+          <li><a href="../../he/guides/first-yom-tov-year-in-a-new-home/">שנת החגים הראשונה בבית חדש: רשימה לפי עונה</a></li><li><a href="../../he/guides/a-first-pesach-kitchen/">מטבח פסח ראשון: מה זוג חדש צריך</a></li><li><a href="../../he/guides/a-first-seforim-shelf/">מדף ספרים ראשון לבית חדש</a></li>
+          
+          <li><a href="../../he/collections/">מחפשים משהו לחג הקרוב או לשבוע הראשון בבית? ראו את האוספים.</a></li>
+        </ul>
+      </div>
+    </section>
+    
+    
+    <section class="gtopic" aria-labelledby="gt-gifts">
+      <h2 id="gt-gifts">לתת מתנה</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../../he/guides/wedding-gifts-israel-guests-from-abroad/">
+          <span class="gtopic-pics gtopic-gifts" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://www.heichal.co.il/pics/3459/2019770109_290206625.jpg" data-full="https://www.heichal.co.il/pics/3459/2019770109_290206625.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-candlesticks"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.heichal.co.il/pics/772272/1909576286_1006632763.jpg" data-full="https://www.heichal.co.il/pics/772272/1909576286_1006632763.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-kiddush"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-havdalah"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-pot"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
+          <strong>מתנות חתונה בישראל: מה לתת ואיך לשלוח</strong>
+          <span class="gtopic-sum">בישראל רוב אורחי החתונה נותנים כסף ולא חפץ לבית. מבט עדין על המנהג, איך משפחה וחברים בחו״ל יכולים לשלוח מתנה, ומה כדאי לדעת על מטבע, עמלות ונתינה בכפולות של 18.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/sizes-plugs-delivery/">
-          <span class="guide-n">04</span>
-          <span class="guide-body">
-            <strong>לפני שקונים: מידות, תקעים ומשלוחים בישראל</strong>
-            <span class="guide-summary">שלושת הדברים שהופכים מתנה טובה למתנה שמוחזרת — מידת מיטה לא נכונה, תקע שלא מתאים, ומשלוח שאין מי שיקבל.</span>
+        <ul class="gtopic-list">
+          <li><a href="../../he/guides/giving-from-abroad/">לתת מתנה לזוג בישראל מחו״ל</a></li><li><a href="../../he/guides/sending-a-cash-gift-to-israel-from-abroad/">לשלוח מתנה כספית לזוג בישראל מחו״ל</a></li><li><a href="../../he/guides/sheva-brachos-gifts/">מתנות לשבע ברכות: מה להביא לזוג החדש</a></li><li><a href="../../he/guides/gifts-for-the-chassan-and-kallah/">מתנות לחתן ולכלה: מה משפחות נותנות בדרך כלל</a></li><li><a href="../../he/guides/chanukas-habayis-and-aliyah-gifts/">חנוכת בית ומתנות לעולים: מה מביאים למשפחה בבית חדש</a></li><li><a href="../../he/guides/bar-mitzvah-gifts-that-last/">מתנות לבר מצווה שנשארות</a></li><li><a href="../../he/guides/gifts-for-a-bris-in-israel/">מתנות לברית בישראל: מה משפחה צריכה בשבועות הראשונים</a></li><li><a href="../../he/guides/gifts-for-a-new-baby-girl/">מתנות לבת שנולדה בישראל</a></li>
+          
+          
+        </ul>
+      </div>
+    </section>
+    
+    
+    <section class="gtopic" aria-labelledby="gt-registry">
+      <h2 id="gt-registry">להכין רשימה</h2>
+      <div class="gtopic-grid">
+        <a class="gtopic-lead" href="../../he/guides/building-your-registry/">
+          <span class="gtopic-pics gtopic-registry" aria-hidden="true">
+            <span class="hx-pcard-img"><img src="https://www.lastprice.co.il/uploadimages/54947_a_Inissia_Black_1.jpg" data-full="https://www.lastprice.co.il/uploadimages/54947_a_Inissia_Black_1.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-coffee"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://www.lastprice.co.il/uploadimages/MK-37rm_500x500.jpg" data-full="https://www.lastprice.co.il/uploadimages/MK-37rm_500x500.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-mixer"/></svg></span>
+            <span class="hx-pcard-img"><img src="https://ksp.co.il/shop/items/512/359283.jpg" data-full="https://ksp.co.il/shop/items/512/359283.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-blender"/></svg></span>
+            
           </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-plug"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
+          <strong>איך בונים רשימת מתנות כשעוברים לגור בישראל</strong>
+          <span class="gtopic-sum">האורחים שלכם בשלוש מדינות והדירה עדיין ריקה. דרך מעשית לבחור מה נכנס לרשימה, כך שתתאים גם לבית וגם לאנשים שנותנים.</span>
         </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/building-your-registry/">
-          <span class="guide-n">05</span>
-          <span class="guide-body">
-            <strong>איך בונים רשימת מתנות כשעוברים לגור בישראל</strong>
-            <span class="guide-summary">האורחים שלכם בשלוש מדינות והדירה עדיין ריקה. דרך מעשית לבחור מה נכנס לרשימה, כך שתתאים גם לבית וגם לאנשים שנותנים.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-star"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/appliances-from-abroad-or-buy-in-israel/">
-          <span class="guide-n">06</span>
-          <span class="guide-body">
-            <strong>להביא מכשירי חשמל לישראל או לקנות כאן</strong>
-            <span class="guide-summary">מה באמת עובד ברשת של 230 וולט עם מתאם תקע בלבד, מה דורש שנאי ולמה זה כמעט אף פעם לא משתלם, ואיך זוגות בדרך כלל מחלקים את הרשימה בין המזוודה לחנות.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-plug"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/israeli-bed-mattress-and-linen-sizes/">
-          <span class="guide-n">07</span>
-          <span class="guide-body">
-            <strong>מידות מיטות, מזרנים ומצעים בישראל, לדוברי אנגלית</strong>
-            <span class="guide-summary">מיטות בישראל נמכרות בסנטימטרים, והשמות לא מתיישרים עם Twin, Full, Queen או single, double ו-king הבריטיים. כך המידות מתאימות זו לזו, למה סדינים אמריקאיים בדרך כלל לא מתאימים, ומה לקנות לשתי מיטות נפרדות.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-bed"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/shabbos-kitchen-equipment-buying-guide/">
-          <span class="guide-n">08</span>
-          <span class="guide-body">
-            <strong>ציוד מטבח לשבת: על מה להסתכל כשקונים</strong>
-            <span class="guide-summary">פלטה, מיחם או קומקום שבת, שעון שבת, סיר בישול איטי ומנורה: גדלים, הספק ותו התקן הישראלי שכדאי לבדוק, ומה מתאים לזוג לעומת בית שמארח.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-candles"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/wedding-gifts-israel-guests-from-abroad/">
-          <span class="guide-n">09</span>
-          <span class="guide-body">
-            <strong>מתנות חתונה בישראל: מה לתת ואיך לשלוח</strong>
-            <span class="guide-summary">בישראל רוב אורחי החתונה נותנים כסף ולא חפץ לבית. מבט עדין על המנהג, איך משפחה וחברים בחו״ל יכולים לשלוח מתנה, ומה כדאי לדעת על מטבע, עמלות ונתינה בכפולות של 18.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/where-to-shop-for-a-home-in-israel/">
-          <span class="guide-n">10</span>
-          <span class="guide-body">
-            <strong>איפה קונים לבית בישראל</strong>
-            <span class="guide-summary">היכרות עם סוגי החנויות שזוגות משתמשים בהן, איך משלוח והתקנה בדרך כלל עובדים, ומה חוק הגנת הצרכן אומר על החזרות. בלי דירוגים, רק איך המפה בנויה.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/first-yom-tov-year-in-a-new-home/">
-          <span class="guide-n">11</span>
-          <span class="guide-body">
-            <strong>שנת החגים הראשונה בבית חדש: רשימה לפי עונה</strong>
-            <span class="guide-summary">מה זוג נוטה להזדקק לו ככל שהשנה מתגלגלת, מראש השנה וסוכות דרך חנוכה, פורים, פסח ושבועות, כך שדבר לא יהיה הפתעה בשבוע שלפני.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-star"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/helping-your-children-set-up-a-home-in-israel/">
-          <span class="guide-n">12</span>
-          <span class="guide-body">
-            <strong>להורים בחו״ל: לעזור לילדים להקים בית בישראל</strong>
-            <span class="guide-summary">הבן או הבת שלכם מקימים דירה בישראל ואתם רחוקים מעבר לים. מה עוזר הכי הרבה מרחוק, ומה נוטה ליצור יותר עבודה ממה שהוא חוסך.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/eight-week-timeline-engagement-to-working-apartment/">
-          <span class="guide-n">13</span>
-          <span class="guide-body">
-            <strong>ציר זמן של שמונה שבועות: מהאירוסין לדירה שעובדת</strong>
-            <span class="guide-summary">סדר עבודה שבוע אחר שבוע לשבועות שבין מציאת דירה לחיים בה, כך שהפריטים עם זמן אספקה ארוך מתחילים מוקדם והשבוע האחרון הוא רק ניקיון ואוכל.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-star"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/how-to-tell-guests-about-a-registry/">
-          <span class="guide-n">14</span>
-          <span class="guide-body">
-            <strong>איך מספרים לאורחים על רשימת מתנות בלי שזה יהיה מביך</strong>
-            <span class="guide-summary">רשימות מתנות מוכרות יותר בקהילות מסוימות מאחרות. איך משתפים אחת בעדינות, מי צריך להגיד את זה, נוסחים לדוגמה, ואיך מתנהלים עם אורחים שמעדיפים לתת מתנה משלהם.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/registry-when-you-already-have-hand-me-downs/">
-          <span class="guide-n">15</span>
-          <span class="guide-body">
-            <strong>מה לשים ברשימת מתנות כשכבר קיבלתם דברים יד שנייה מהמשפחה</strong>
-            <span class="guide-summary">הורים, סבים וחברים נתנו לכם צלחות, סירים ומסגרת מיטה. איך עושים מלאי, מה כדאי לקנות חדש, מה בסדר כמו שהוא, ואיך בונים רשימה סביב החסרים.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-pot"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/chanukas-habayis-and-aliyah-gifts/">
-          <span class="guide-n">16</span>
-          <span class="guide-body">
-            <strong>חנוכת בית ומתנות לעולים: מה מביאים למשפחה בבית חדש</strong>
-            <span class="guide-summary">לאורחים ולחברים: מתנות שימושיות למשפחה שזה עתה נכנסה, מנהגים שאנשים מזכירים, איך לתת מחו״ל, והערה למשפחות שזה עתה עלו.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-candles"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/gifts-for-a-bris-in-israel/">
-          <span class="guide-n">17</span>
-          <span class="guide-body">
-            <strong>מתנות לברית בישראל: מה משפחה צריכה בשבועות הראשונים</strong>
-            <span class="guide-summary">מה משפחות נוטות להצטרך אחרי לידה, מה כדאי לבדוק לפני שמזמינים, למה התזמון חשוב כשהברית היא שמונה ימים אחרי הלידה, ואיך שולחים מתנה אחת לכתובת המשפחה.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/bar-mitzvah-gifts-that-last/">
-          <span class="guide-n">18</span>
-          <span class="guide-body">
-            <strong>מתנות לבר מצווה שנשארות</strong>
-            <span class="guide-summary">ספרים, תיק לטלית ותפילין, שטנדר וגביע קידוש: מתנות שבחור בר מצווה שומר שנים, עם טווחי תקציב כלליים ואיך שולחים מתנה אחת למשפחה.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/chessed-registry-helping-a-kallah-or-family/">
-          <span class="guide-n">19</span>
-          <span class="guide-body">
-            <strong>לעזור לכלה או למשפחה במצוקה: רשימת חסד</strong>
-            <span class="guide-summary">איך עובדת רשימת חסד או הכנסת כלה, מה בית חדש צריך קודם, איך נותנים יחד לפריטים גדולים, ואיך שולחים מתנה אחת לכתובת שניתנה.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/sheva-brachos-gifts/">
-          <span class="guide-n">20</span>
-          <span class="guide-body">
-            <strong>מתנות לשבע ברכות: מה להביא לזוג החדש</strong>
-            <span class="guide-summary">מתנות מעשיות לשבוע שאחרי החתונה ולאירוח שבע ברכות: פריטים לשולחן שבת, כלי הגשה, גביע קידוש, מיחם ופלטה, ואיך נמנעים מכפילויות.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/sending-a-cash-gift-to-israel-from-abroad/">
-          <span class="guide-n">21</span>
-          <span class="guide-body">
-            <strong>לשלוח מתנה כספית לזוג בישראל מחו״ל</strong>
-            <span class="guide-summary">הדרכים שבהן אורחים מחו״ל שולחים כסף לזוג בישראל: קישור ה-PayPal של הזוג, שירות העברות לחשבון הבנק הישראלי שלהם, או העברה בנקאית מהבנק שלכם, ומה כדאי לבדוק כדי שיותר מהמתנה יגיע.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/baby-registry-checklist-israel/">
-          <span class="guide-n">22</span>
-          <span class="guide-body">
-            <strong>רשימת מתנות לתינוק בישראל: מה לשים בה</strong>
-            <span class="guide-summary">מה הורים שמצפים לתינוק רושמים בדרך כלל, לפי מה שהדבר משמש: שינה, יציאות מהבית, רחצה, האכלה ונשיאה, עם המידות והבדיקות שחשובות בישראל ומה יכול לחכות.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-baby"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/gifts-for-a-new-baby-girl/">
-          <span class="guide-n">23</span>
-          <span class="guide-body">
-            <strong>מתנות לבת שנולדה בישראל</strong>
-            <span class="guide-summary">מה משפחות שנולדה להן בת צריכות בדרך כלל, מתנות לקידוש ולאמא, איך לתזמן משלוח כשהמשפחה עסוקה, ואיך שולחים מתנה אחת לכתובת שלהם.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-baby"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/first-home-on-a-kollel-budget/">
-          <span class="guide-n">24</span>
-          <span class="guide-body">
-            <strong>להקים בית ראשון בתקציב של כולל</strong>
-            <span class="guide-summary">מה קונים קודם, מה יכול לחכות, מתי גמ״ח או ציוד מהמשפחה מתאימים, ואיך רשימת מתנות מאפשרת לכמה קרובים להתחלק בפריטים הגדולים.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/gifts-for-the-chassan-and-kallah/">
-          <span class="guide-n">25</span>
-          <span class="guide-body">
-            <strong>מתנות לחתן ולכלה: מה משפחות נותנות בדרך כלל</strong>
-            <span class="guide-summary">המתנות שהמשפחות מחליפות לעיתים קרובות סביב האירוסין והחתונה, איך המנהגים שונים בין קהילות, ומתנות לבית החדש שישתמשו בהן כל יום.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gift"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/a-first-seforim-shelf/">
-          <span class="guide-n">26</span>
-          <span class="guide-body">
-            <strong>מדף ספרים ראשון לבית חדש</strong>
-            <span class="guide-summary">הספרים שבית חדש בדרך כלל מתחיל איתם, איך חושבים על גדלים וכריכות, ארון ספרים, ואיך אורחים יכולים לחלוק ביניהם סט.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-      <li>
-        <a class="guide-card" href="../../he/guides/a-first-pesach-kitchen/">
-          <span class="guide-n">27</span>
-          <span class="guide-body">
-            <strong>מטבח פסח ראשון: מה זוג חדש צריך</strong>
-            <span class="guide-summary">מה זוג טרי צריך לפסח הראשון שלו: סירים, כלים, סכו״ם, קערת סדר וכיסויים, מה יכול לחכות לשנה מאוחרת יותר, ולמה כדאי לקנות מוקדם.</span>
-          </span>
-          <span class="guide-icon"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-house"/></svg></span>
-          <span class="guide-more">לקריאת המדריך <span aria-hidden="true">←</span></span>
-        </a>
-      </li>
-      
-    </ol>
-    <p class="guides-coll-line"><a class="link-arrow" href="../../he/checklist/">רשימת ציוד לבית חדש להדפסה, חדר אחרי חדר <span aria-hidden="true">←</span></a></p>
-    <p class="guides-coll-line"><a class="link-arrow" href="../../he/collections/">מחפשים משהו לחג הקרוב או לשבוע הראשון בבית? ראו את האוספים. <span aria-hidden="true">←</span></a></p>
+        <ul class="gtopic-list">
+          <li><a href="../../he/guides/how-to-tell-guests-about-a-registry/">איך מספרים לאורחים על רשימת מתנות בלי שזה יהיה מביך</a></li><li><a href="../../he/guides/registry-when-you-already-have-hand-me-downs/">מה לשים ברשימת מתנות כשכבר קיבלתם דברים יד שנייה מהמשפחה</a></li><li><a href="../../he/guides/baby-registry-checklist-israel/">רשימת מתנות לתינוק בישראל: מה לשים בה</a></li><li><a href="../../he/guides/chessed-registry-helping-a-kallah-or-family/">לעזור לכלה או למשפחה במצוקה: רשימת חסד</a></li>
+          
+          
+        </ul>
+      </div>
+    </section>
+    
   </div>
 
   <div class="cta-panel">
@@ -539,6 +304,7 @@
       <a href="../../he/guides/">מדריכים</a>
       <a href="../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../he/collections/">אוספים</a>
+      <a href="../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../he/setup-cost/">עלות הקמה</a>
       <a href="../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -557,7 +323,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

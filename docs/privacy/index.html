@@ -21,12 +21,12 @@
 <link rel="icon" href="../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../static/style.css?v=1a2a52fb2f0">
 
 
 
@@ -124,8 +124,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../catalog/" class="nav-catalog">Gift catalog</a>
@@ -139,6 +139,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../he/privacy/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -174,7 +175,7 @@
         
         <div><dt>What we store</dt><dd>Your account email and name, your registry details, and the names, optional emails and messages guests leave when reserving a gift or leaving a bracha, and any gifts you note down yourself on your thank-you page. Bank details you choose to add are shown to anyone who opens your registry&#39;s cash-gift window (Zelle and US account details after they press a button), and are deleted with your account. That&#39;s it — we keep only what the site needs to work.</dd></div>
         
-        <div><dt>What we never see</dt><dd>Your money and your card details. Store purchases happen on the store&#39;s own site; cash gifts go through the couple&#39;s own PayPal, Stripe, Bit or PayBox link. OurBayis never processes payments.</dd></div>
+        <div><dt>What we never see</dt><dd>Your money and your card details. Store purchases happen on the store&#39;s own site; cash gifts go straight to the couple, through their own PayPal, Stripe, Bit or PayBox link, by Zelle, or by transfer to their own bank account. OurBayis never processes payments.</dd></div>
         
         <div><dt>Registry visibility</dt><dd>New registries start as “Unlisted”: anyone with the link can open them, but they aren&#39;t searchable. “Draft” hides your registry from everyone but you; “Public” also lets guests find it by searching your names. Change this any time in your registry settings. If you invite someone to help manage your registry, they see what you see on the dashboard, but only the owner can change the payment links.</dd></div>
         
@@ -187,63 +188,63 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#p-cookies" data-rail-link><span class="rail-n">01</span>Cookies</a></li>
+        <li><a href="#p-cookies" data-rail-link>Cookies</a></li>
         
-        <li><a href="#p-counters" data-rail-link><span class="rail-n">02</span>Aggregate counters</a></li>
+        <li><a href="#p-counters" data-rail-link>Aggregate counters</a></li>
         
-        <li><a href="#p-mail" data-rail-link><span class="rail-n">03</span>Outgoing email</a></li>
+        <li><a href="#p-mail" data-rail-link>Outgoing email</a></li>
         
-        <li><a href="#p-guest" data-rail-link><span class="rail-n">04</span>Guest recovery links</a></li>
+        <li><a href="#p-guest" data-rail-link>Guest recovery links</a></li>
         
-        <li><a href="#p-affiliate" data-rail-link><span class="rail-n">05</span>Affiliate links</a></li>
+        <li><a href="#p-affiliate" data-rail-link>Affiliate links</a></li>
         
-        <li><a href="#p-conc" data-rail-link><span class="rail-n">06</span>Orders we place for you</a></li>
+        <li><a href="#p-conc" data-rail-link>Orders we place for you</a></li>
         
-        <li><a href="#p-remind" data-rail-link><span class="rail-n">07</span>Reminder emails</a></li>
+        <li><a href="#p-remind" data-rail-link>Reminder emails</a></li>
         
-        <li><a href="#p-delete" data-rail-link><span class="rail-n">08</span>Deleting your data</a></li>
+        <li><a href="#p-delete" data-rail-link>Deleting your data</a></li>
         
       </ol>
     </nav>
     <div class="prose legal-body">
       
       <section class="legal-sec" id="p-cookies" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>Cookies</h2>
+        <h2 class="rform-h">Cookies</h2>
         <p>One session cookie, used for login and your language/currency preference. No analytics cookies and no tracking pixels.</p>
       </section>
       
       <section class="legal-sec" id="p-counters" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>Aggregate counters</h2>
+        <h2 class="rform-h">Aggregate counters</h2>
         <p>We keep daily counts of things like signups and reservations to understand how the site is used. These counters carry no personal data — no names, no emails, no IP addresses.</p>
       </section>
       
       <section class="legal-sec" id="p-mail" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Outgoing email</h2>
+        <h2 class="rform-h">Outgoing email</h2>
         <p>Emails we send (confirmations, notifications) sit in an internal outbox — recipient address and message body — until they&#39;re sent, then the record is kept only for delivery troubleshooting.</p>
       </section>
       
       <section class="legal-sec" id="p-guest" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Guest recovery links</h2>
+        <h2 class="rform-h">Guest recovery links</h2>
         <p>When a guest reserves a gift, we generate a private link so they can manage that reservation without an account. Only a hash of that link&#39;s token is stored — not the link itself.</p>
       </section>
       
       <section class="legal-sec" id="p-affiliate" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>Affiliate links</h2>
+        <h2 class="rform-h">Affiliate links</h2>
         <p>Some store links earn OurBayis a small commission at no cost to you or your guests. This never affects which items are shown or their price. Links to money-transfer services may earn a referral fee too.</p>
       </section>
       
       <section class="legal-sec" id="p-conc" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>Orders we place for you</h2>
+        <h2 class="rform-h">Orders we place for you</h2>
         <p>If you ask us to order a gift for you, we keep your name, email, country, the delivery address you give us and your gift note, so we can place the order. When the order is delivered or cancelled we delete the recipient&#39;s street, apartment, city and phone number; the rest stays in our records. The site never takes payment.</p>
       </section>
       
       <section class="legal-sec" id="p-remind" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">07</span>Reminder emails</h2>
+        <h2 class="rform-h">Reminder emails</h2>
         <p>If a guest asks to be reminded before a simcha, we keep their email address and the day to send it until that one reminder is sent or the guest cancels it, and then delete both. The couple sees only how many guests asked, never the addresses, and we use them for nothing else.</p>
       </section>
       
       <section class="legal-sec" id="p-delete" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">08</span>Deleting your data</h2>
+        <h2 class="rform-h">Deleting your data</h2>
         <p>Couples can download their data (JSON) and delete their account — registry, gifts and guest reservations included — from the Account page. Guests can cancel a reservation from their gift link or ask the couple to remove it. Deleted data also drops out of our dated database backups as those backups are rotated.</p>
       </section>
       
@@ -281,6 +282,7 @@
       <a href="../guides/">Guides</a>
       <a href="../gift-ideas/">Gift ideas</a>
       <a href="../collections/">Collections</a>
+      <a href="../card/">Make a card</a>
       <a href="../setup-cost/">Setup cost</a>
       <a href="../checklist/">New home checklist</a>
     </nav>
@@ -299,7 +301,7 @@
 
 
 
-<script src="../static/app.js?v=1a29a90918e"></script>
+<script src="../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../demo.js"></script></body>
 </html>

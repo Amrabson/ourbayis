@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/kosher-kitchen-basics/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,18 +206,18 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>Two of everything — and a way to tell them apart</a></li>
+        <li><a href="#g-1" data-rail-link>Two of everything — and a way to tell them apart</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>The Shabbos shelf</a></li>
+        <li><a href="#g-2" data-rail-link>The Shabbos shelf</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>Buy once, not twice</a></li>
+        <li><a href="#g-3" data-rail-link>Buy once, not twice</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>Two of everything — and a way to tell them apart</h2>
+        <h2 class="rform-h">Two of everything — and a way to tell them apart</h2>
         <p>A kosher kitchen needs separate milchig and fleishig sets: plates, cutlery, pots, boards, sponges and dish racks. The most common way couples keep it simple is colour: one colour for milchig, another for fleishig, chosen once and used for everything from the cutting boards to the dish towels.</p><p>Write your two colours on your registry. Guests buying a pot or a set of towels will get the right one, and you will not end up with three blue colanders.</p><p>Questions about what needs separating, what can be kashered and how to handle a shared oven or dishwasher are halachic questions — ask your rav rather than a website.</p>
         
         
@@ -224,7 +225,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>The Shabbos shelf</h2>
+        <h2 class="rform-h">The Shabbos shelf</h2>
         <p>An Israeli kitchen is built around Shabbos, and a handful of appliances do most of the work. They are cheap relative to their use and they are the first thing worth putting on a registry.</p>
         
         
@@ -234,7 +235,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Buy once, not twice</h2>
+        <h2 class="rform-h">Buy once, not twice</h2>
         <p>Where couples regret saving money: a knife that cannot cut, a thin pot that burns everything, and a cheap platta replaced within a year. Where saving money makes sense: serving platters, extra glassware, anything you use twice a year.</p><p>A registry is good at this. Put the two or three things worth doing properly at the top and let several guests contribute the smaller items around them.</p>
         
         
@@ -365,6 +366,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -383,7 +385,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

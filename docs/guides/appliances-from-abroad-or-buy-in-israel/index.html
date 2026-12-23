@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/appliances-from-abroad-or-buy-in-israel/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,22 +206,22 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>What the supply is, and what the label tells you</a></li>
+        <li><a href="#g-1" data-rail-link>What the supply is, and what the label tells you</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>What works with just an adapter</a></li>
+        <li><a href="#g-2" data-rail-link>What works with just an adapter</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>What needs a transformer, and why it is usually not worth it</a></li>
+        <li><a href="#g-3" data-rail-link>What needs a transformer, and why it is usually not worth it</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>Warranty and service</a></li>
+        <li><a href="#g-4" data-rail-link>Warranty and service</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>How couples usually split it</a></li>
+        <li><a href="#g-5" data-rail-link>How couples usually split it</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>What the supply is, and what the label tells you</h2>
+        <h2 class="rform-h">What the supply is, and what the label tells you</h2>
         <p>Israel runs on 230 V at 50 Hz. North America is 120 V at 60 Hz, so both numbers differ. The UK is 230 V at 50 Hz, so British appliances match the supply and only need a plug adapter. The plug itself is a separate question: Israeli sockets are type H (three pins), and newer ones also take the two-pin europlug (type C).</p><p>The rating label on the appliance or its power brick is the thing to read. Look for “Input” followed by a voltage range and a frequency. “100-240 V, 50/60 Hz” means it adapts by itself. A single figure such as “120 V, 60 Hz” means it does not.</p>
         
         
@@ -228,7 +229,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>What works with just an adapter</h2>
+        <h2 class="rform-h">What works with just an adapter</h2>
         <p>Anything electronic with a rating of 100-240 V is fine with a plug adapter and nothing else. In practice that is most things with a small power brick. Check each one rather than assuming, but these are usually marked this way:</p>
         
         
@@ -238,7 +239,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>What needs a transformer, and why it is usually not worth it</h2>
+        <h2 class="rform-h">What needs a transformer, and why it is usually not worth it</h2>
         <p>A 120 V appliance that is not marked for 230 V needs a step-down transformer, and the transformer has to be rated well above the appliance&#39;s wattage. Heating appliances draw a lot: kettles, toasters, hair dryers, irons, hot plates, coffee makers. A transformer big enough for them is heavy, costs money and is one more box on the counter. These appliances are cheap to replace here, so most people leave them behind.</p><p>Motors are a separate problem. Even with a transformer, a motor built for 60 Hz can run slower and hotter on 50 Hz, and the manufacturer may not support that use. Stand mixers, blenders, food processors and vacuum cleaners are the usual examples. Anything that keeps time from the mains frequency has the same issue: plug-in clocks, some older timers and some old record players.</p><p>Whether a particular model tolerates 50 Hz is for the manufacturer to say. If you love the appliance, ask them before you pack it.</p>
         
         
@@ -246,7 +247,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Warranty and service</h2>
+        <h2 class="rform-h">Warranty and service</h2>
         <p>A warranty from the country where you bought something often covers only that country, and service centers here may not have parts or manuals for a model sold elsewhere. Read the warranty terms before you decide, and do not assume one carries over.</p><p>An appliance bought from an Israeli importer or store comes with its own warranty and a local service line, which is a real advantage the first time something breaks. Look at the product page or the box for who the importer is and how to reach them.</p>
         
         
@@ -254,7 +255,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>How couples usually split it</h2>
+        <h2 class="rform-h">How couples usually split it</h2>
         <p>There is no single rule, but a sensible split is: bring what is small, personal and universal, buy what heats, spins or is big. Fridges, washing machines and ovens are bought here because they are sized for Israeli kitchens and delivered and serviced locally.</p>
         
         
@@ -387,6 +388,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -405,7 +407,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

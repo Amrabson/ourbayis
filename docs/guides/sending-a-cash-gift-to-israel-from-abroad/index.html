@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/sending-a-cash-gift-to-israel-from-abroad/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,22 +206,22 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>Why it matters how you send</a></li>
+        <li><a href="#g-1" data-rail-link>Why it matters how you send</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>The couple&#39;s own payment link</a></li>
+        <li><a href="#g-2" data-rail-link>The couple&#39;s own payment link</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>A transfer service to their Israeli bank account</a></li>
+        <li><a href="#g-3" data-rail-link>A transfer service to their Israeli bank account</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>A wire from your own bank</a></li>
+        <li><a href="#g-4" data-rail-link>A wire from your own bank</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>Tell the couple it came from you</a></li>
+        <li><a href="#g-5" data-rail-link>Tell the couple it came from you</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>Why it matters how you send</h2>
+        <h2 class="rform-h">Why it matters how you send</h2>
         <p>A gift sent in dollars, pounds or euros reaches the couple in shekels. Somewhere on the way the money is converted, and every route charges for that differently: some as a visible fee, some inside the exchange rate. Two guests who send the same amount can see quite different sums arrive.</p><p>The simple check is the same for every route: before you confirm, look at how many shekels the couple will receive, not only what you pay.</p>
         
         
@@ -228,7 +229,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>The couple&#39;s own payment link</h2>
+        <h2 class="rform-h">The couple&#39;s own payment link</h2>
         <p>Many couples add a PayPal link to their registry. It is quick if you already use PayPal. When you pay in another currency, PayPal converts it and adds its own currency-conversion fee; its fee page for your country lists the current amount.</p><p>Bit and PayBox links work only with an Israeli bank account and phone number, so they suit family and friends in Israel rather than guests abroad.</p>
         
         
@@ -236,7 +237,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>A transfer service to their Israeli bank account</h2>
+        <h2 class="rform-h">A transfer service to their Israeli bank account</h2>
         <p>Services such as Wise and Remitly take money from your bank account or card abroad and pay it into an Israeli bank account in shekels. They show the exchange rate and the fee before you send, which makes it easy to compare.</p><p>You need the couple&#39;s bank details. If their registry has them, open the cash-gift window on the registry and tap “Sending from abroad?”; otherwise ask the family. A first transfer can take longer while the service checks your identity, so do not leave it to the day before the chasuna.</p>
         
         
@@ -246,7 +247,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>A wire from your own bank</h2>
+        <h2 class="rform-h">A wire from your own bank</h2>
         <p>Your bank can send an international wire with the same details. Banks often charge a fixed fee for the wire, and the couple&#39;s bank in Israel may charge a fee for receiving it, so ask your bank what the couple will actually receive.</p>
         
         
@@ -254,7 +255,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>Tell the couple it came from you</h2>
+        <h2 class="rform-h">Tell the couple it came from you</h2>
         <p>A bank transfer arrives with little or no message. After you send, record the gift on the registry with your name and a few words, so the couple knows who to thank.</p><p>If you would rather send something they will use every day, the same registry lists gifts you can buy from Israeli stores and have delivered to them.</p>
         
         
@@ -340,6 +341,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -358,7 +360,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

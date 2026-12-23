@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/sheva-brachos-gifts/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,20 +206,20 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>השבוע שאחרי החתונה</a></li>
+        <li><a href="#g-1" data-rail-link>השבוע שאחרי החתונה</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>מתנות לשולחן השבת ולאירוח</a></li>
+        <li><a href="#g-2" data-rail-link>מתנות לשולחן השבת ולאירוח</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>לתאם כדי שלא יהיו כפילויות</a></li>
+        <li><a href="#g-3" data-rail-link>לתאם כדי שלא יהיו כפילויות</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>לשלוח מתנה לכתובת הזוג</a></li>
+        <li><a href="#g-4" data-rail-link>לשלוח מתנה לכתובת הזוג</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>השבוע שאחרי החתונה</h2>
+        <h2 class="rform-h">השבוע שאחרי החתונה</h2>
         <p>השבוע הראשון של הנישואין מלא בסעודות: שבע ברכות בבתי חברים, ולעיתים גם בשולחן של הזוג עצמו. מתנה שעוזרת להם לארח, או פשוט לאכול ולעשות שבת בבית החדש, נכנסת לשימוש מיד.</p><p>חשבו על מה שהם ישתמשו בו בשבועות הראשונים, ולא על מה שנראה יפה בקופסה.</p>
         
         
@@ -226,7 +227,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>מתנות לשולחן השבת ולאירוח</h2>
+        <h2 class="rform-h">מתנות לשולחן השבת ולאירוח</h2>
         <p>אם הזוג יארח שבע ברכות, אלה הפריטים שנוטים להיות רצויים. אף אחד מהם אינו חובה, ומה שכבר יש להם או שקיבלו מהמשפחה משנה את התמונה.</p>
         
         
@@ -236,7 +237,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>לתאם כדי שלא יהיו כפילויות</h2>
+        <h2 class="rform-h">לתאם כדי שלא יהיו כפילויות</h2>
         <p>לפני שקונים, שאלו את המשפחה, או חבר קרוב של הזוג, מה כבר ניתן. פמוטים וגביעי קידוש הם הפריטים שמקבלים הכי הרבה פעמים יותר מפעם אחת.</p><p>אם לזוג יש רשימת מתנות, תנו מתוכה. זו הדרך הפשוטה ביותר לוודא שהמתנה רצויה ושהיא מסומנת כנלקחה בשביל כל השאר.</p>
         
         
@@ -244,7 +245,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>לשלוח מתנה לכתובת הזוג</h2>
+        <h2 class="rform-h">לשלוח מתנה לכתובת הזוג</h2>
         <p>בעמוד שליחת מתנה, בחרו את אירוע החתונה, בחרו מתנה אחת מדף של חנות, והזינו את כתובת הזוג. האתר לא מוכר דבר: אתם קונים מהחנות, והמתנה נשלחת לכתובת אחת.</p><p>ייתכן שזוג טרי עדיין לא נמצא בכתובת החדשה, לכן ודאו איפה ומתי אפשר לקבל משלוח, ושאלו את החנות מה זמן המשלוח, כי אנחנו לא יודעים אותו. למטה אפשר להשוות כמה פריטים לשולחן השבת.</p>
         
         
@@ -375,6 +376,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -393,7 +395,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

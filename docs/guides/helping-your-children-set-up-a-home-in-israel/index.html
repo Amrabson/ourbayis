@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/helping-your-children-set-up-a-home-in-israel/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,24 +206,24 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>Agree the plan before anyone buys anything</a></li>
+        <li><a href="#g-1" data-rail-link>Agree the plan before anyone buys anything</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>A registry, so relatives do not double up</a></li>
+        <li><a href="#g-2" data-rail-link>A registry, so relatives do not double up</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>Paying Israeli stores from abroad</a></li>
+        <li><a href="#g-3" data-rail-link>Paying Israeli stores from abroad</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>Delivery before the couple arrives</a></li>
+        <li><a href="#g-4" data-rail-link>Delivery before the couple arrives</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>What not to ship</a></li>
+        <li><a href="#g-5" data-rail-link>What not to ship</a></li>
         
-        <li><a href="#g-6" data-rail-link><span class="rail-n">06</span>What OurBayis does</a></li>
+        <li><a href="#g-6" data-rail-link>What OurBayis does</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>Agree the plan before anyone buys anything</h2>
+        <h2 class="rform-h">Agree the plan before anyone buys anything</h2>
         <p>The most useful conversation happens early and costs nothing: what is the overall budget, what will you cover, and what will the couple cover or leave to other relatives. Parents who say “we would like to buy the big appliances” or “we will cover the bed and linen” give the couple something to plan around. Parents who just say “let us know what you need” often get a long list later, or silence out of politeness.</p><p>Decide who owns each decision. If the couple is choosing the fridge, let them choose it, and treat your role as paying for it, not picking it. They are the ones who know the kitchen, the lift and the landlord.</p>
         
         
@@ -232,7 +233,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>A registry, so relatives do not double up</h2>
+        <h2 class="rform-h">A registry, so relatives do not double up</h2>
         <p>When aunts, grandparents and family friends all want to help, someone buys a kettle and someone else buys the same kettle. A single shared registry that shows what has been taken ends that. It also gives relatives who ask “what do they need?” a link to send instead of a guess.</p><p>Help the couple make the registry useful: a spread of small and large items, the mattress measurements before anyone buys linen, and a note on what the apartment already has. Our guide on building a registry covers how to choose what goes on it.</p>
         
         
@@ -240,7 +241,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Paying Israeli stores from abroad</h2>
+        <h2 class="rform-h">Paying Israeli stores from abroad</h2>
         <p>Many Israeli online stores accept foreign credit cards, but not all do, and some checkouts are only in Hebrew. Some may also ask for an Israeli ID number or an Israeli phone number for delivery updates, which a parent abroad does not have. We have not tested every store, so do not assume.</p><p>The practical approach is to try the checkout before the day you need it, and if it will not accept your card, you have two easy ways round it. You can send the money to the couple and let them order, or ask the couple to put their own phone number and delivery details on the order. Your bank may also add a foreign-currency fee, so a larger single payment is often less hassle than several small ones.</p>
         
         
@@ -248,7 +249,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Delivery before the couple arrives</h2>
+        <h2 class="rform-h">Delivery before the couple arrives</h2>
         <p>If you want the bed and fridge in place before they land, someone has to be there to receive them. Ask whether a relative, a friend or the landlord can hold the keys on the delivery day, and confirm the time window with the store the week before. Our guide on sizes, plugs and delivery explains what to ask a store.</p><p>Big deliveries often arrive in boxes, and assembly is usually separate. Arriving to an apartment full of flat-pack boxes is not always the welcome you imagined, so ask the store about assembly, or arrange it with the couple.</p>
         
         
@@ -256,7 +257,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>What not to ship</h2>
+        <h2 class="rform-h">What not to ship</h2>
         <p>Shipping from abroad costs freight, may involve customs handling, and the goods may not suit Israeli electricity or sizes. For most household things it is simpler to buy in Israel. Our guide on bringing appliances or buying them here goes through the electricity side in detail.</p><p>Keep the suitcase for what is small, personal and hard to find here.</p>
         
         
@@ -266,7 +267,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-6" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>What OurBayis does</h2>
+        <h2 class="rform-h">What OurBayis does</h2>
         <p>OurBayis is a registry where each gift can be bought at an Israeli store or paid for through the couple&#39;s own payment link. The site never holds the money.</p>
         
         
@@ -397,6 +398,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -415,7 +417,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

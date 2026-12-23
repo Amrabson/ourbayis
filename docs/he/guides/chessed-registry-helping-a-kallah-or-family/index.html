@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/chessed-registry-helping-a-kallah-or-family/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,20 +206,20 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>איך עובדת רשימת חסד</a></li>
+        <li><a href="#g-1" data-rail-link>איך עובדת רשימת חסד</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>מה בית חדש צריך קודם</a></li>
+        <li><a href="#g-2" data-rail-link>מה בית חדש צריך קודם</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>לתת יחד לפריטים גדולים</a></li>
+        <li><a href="#g-3" data-rail-link>לתת יחד לפריטים גדולים</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>לשלוח מתנה אחת</a></li>
+        <li><a href="#g-4" data-rail-link>לשלוח מתנה אחת</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>איך עובדת רשימת חסד</h2>
+        <h2 class="rform-h">איך עובדת רשימת חסד</h2>
         <p>כשפותחים רשימה, בחרו את סוג האירוע ״חסד / הכנסת כלה״. הוא מיועד לכלה, או למשפחה, שאתם עוזרים לה. אתם, המארגנים, יוצרים את הרשימה ומוסיפים את הפריטים. האורחים שולחים מתנות לכתובת שתמסרו, ואפשר לא להציג בדף את שמות המשפחה.</p><p>תאמו עם המשפחה לפני שמתחילים, כדי שהרשימה תשקף מה שהם צריכים והם יהיו נוחים עם הדרך שבה היא משותפת. תנו כתובת משלוח שהמשפחה מסכימה לה, וטלפון לשליח.</p>
         
         
@@ -226,7 +227,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>מה בית חדש צריך קודם</h2>
+        <h2 class="rform-h">מה בית חדש צריך קודם</h2>
         <p>התחילו ממה שגורם לשבוע הראשון לעבוד: מקום לישון, דרך לאכול ולעשות שבת, ודרך לנקות. המדריך שלנו על מה שדירה ראשונה בישראל צריכה כולל רשימה חדר-חדר, וחבילות ההתחלה, בדיקת הרשימה ועמוד עלות ההקמה יכולים לעזור לראות מה מכוסה ומה עדיין חסר.</p><p>שאלו מה כבר יש למשפחה. מקרר משומש מקרוב משפחה, או דירה שמגיעה עם תנור, משנים את הרשימה.</p>
         
         
@@ -236,7 +237,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>לתת יחד לפריטים גדולים</h2>
+        <h2 class="rform-h">לתת יחד לפריטים גדולים</h2>
         <p>מקרר או מכונת כביסה הם יותר ממה שרוב האנשים נותנים לבד. רשימה יכולה לאפשר לכמה אורחים להשתתף בפריט גדול אחד, כך שכל אחד נותן מה שהוא יכול והמשפחה מקבלת את הפריט כולו. האתר לא מחזיק את הכסף; בדקו איך התרומה מועברת לפני שנותנים.</p><p>אם אתם המארגנים, כדאי לכתוב בתיאור למה הקרן מיועדת, כדי שאנשים ידעו לאן החלק שלהם הולך.</p>
         
         
@@ -244,7 +245,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>לשלוח מתנה אחת</h2>
+        <h2 class="rform-h">לשלוח מתנה אחת</h2>
         <p>אם רוצים לשלוח מתנה אחת בלי רשימה, בחרו באירוע החסד בעמוד שליחת מתנה , בחרו מתנה אחת מדף של חנות, והזינו את הכתובת שקיבלתם. האתר לא מוכר דבר: אתם קונים מהחנות, והמתנה נשלחת לכתובת אחת.</p><p>הוסיפו ברכה קצרה וטובה, ושאלו את החנות מה זמן המשלוח לפני שסומכים על תאריך. למטה אפשר להשוות כמה מהדברים הראשונים שבית חדש צריך בדרך כלל.</p>
         
         
@@ -375,6 +376,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -393,7 +395,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/first-yom-tov-year-in-a-new-home/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,22 +206,22 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>ראש השנה והימים שאחריו</a></li>
+        <li><a href="#g-1" data-rail-link>ראש השנה והימים שאחריו</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>סוכות</a></li>
+        <li><a href="#g-2" data-rail-link>סוכות</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>חנוכה ופורים</a></li>
+        <li><a href="#g-3" data-rail-link>חנוכה ופורים</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>פסח</a></li>
+        <li><a href="#g-4" data-rail-link>פסח</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>שבועות</a></li>
+        <li><a href="#g-5" data-rail-link>שבועות</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>ראש השנה והימים שאחריו</h2>
+        <h2 class="rform-h">ראש השנה והימים שאחריו</h2>
         <p>החג הראשון בבית החדש הוא לרוב ראש השנה, והוא מגיע עם שולחן מלא. רוב מה שצריך כבר ברשימת השבת, ועוד כמה פריטים לסימנים ולאירוח. שאלות על שופר ועל איזה מנהגים לנהוג מופנות לרב שלכם.</p>
         
         
@@ -230,7 +231,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>סוכות</h2>
+        <h2 class="rform-h">סוכות</h2>
         <p>הסוכה היא ההחלטה הגדולה. בהרבה דירות יש מרפסת סוכה, ובאחרות לבניין יש מקום משותף. שאלו את בעל הדירה ואת ועד הבית בזמן, ומדדו את המקום לפני שבוחרים ערכה. איזה סכך ואילו חומרי סוכה להשתמש הן שאלות הלכתיות לרב שלכם. ערכות סוכה וסכך נמכרות בשבועות שלפני סוכות בחנויות יודאיקה וברשתות גדולות.</p><p>ארבעת המינים נקנים בדרך כלל בנפרד, כמה שבועות לפני, והרבה אנשים שואלים את הרב או מוכר אמין איזו ערכה לבחור.</p>
         
         
@@ -240,7 +241,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>חנוכה ופורים</h2>
+        <h2 class="rform-h">חנוכה ופורים</h2>
         <p>לחנוכה צריך חנוכייה ומלאי שמן עם פתילות או נרות, לפי מה שהמשפחה נוהגת. התאימו את הנרות לבתים, והעמידו את החנוכייה על מגש שתופס טיפות. איפה ואיך מדליקים הוא עניין לשאול את הרב, והוא שונה בין בתים.</p><p>פורים הוא בעיקר עונת משלוחי מנות. סלים, קופסאות וצלופן נמכרים בשבועות שלפני, ומגילה, תחפושת ושולחן לסעודה משלימים.</p>
         
         
@@ -250,7 +251,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>פסח</h2>
+        <h2 class="rform-h">פסח</h2>
         <p>פסח הוא הקנייה הגדולה של השנה, כי הרבה משפחות מחזיקות סט נפרד של כלים, סירים וסכו״ם. פסח ראשון בבית חדש הוא לעיתים המקום שבו זוגות מבקשים עזרה, כי זה מטבח שני בקטן. יש משפחות שמחזיקות גם סט אחד לחלבי ואחד לבשרי, מה שמכפיל את הרשימה.</p><p>מה אפשר להכשיר, מה חייבים להחליף ומה כל משפחה עושה, אלה שאלות לרב שלכם. העלו אותן הרבה לפני החג, כי בשבועות שלפני גם החנויות וגם הרבנים עמוסים מאוד.</p>
         
         
@@ -260,7 +261,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>שבועות</h2>
+        <h2 class="rform-h">שבועות</h2>
         <p>שבועות הוא החג הקל ביותר להתכונן אליו. המנהג לאכול חלבי אומר תבנית אחת או שתיים לעוגת גבינה, מגש גבינות, מחבת לבלינצ׳ס אם מכינים, ופרחים או ירק לשולחן, שהרבה משפחות אוהבות.</p><p>אם אתם שומרים על צבע החלבי שבחרתם כשהקמתם את המטבח, הסעודה החלבית תשתמש בסט הקיים שלכם. זו עוד סיבה להחליט על שני הצבעים מוקדם.</p>
         
         
@@ -391,6 +392,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -409,7 +411,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

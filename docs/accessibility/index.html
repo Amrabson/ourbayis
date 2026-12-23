@@ -21,12 +21,12 @@
 <link rel="icon" href="../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../static/style.css?v=1a2a52fb2f0">
 
 
 
@@ -124,8 +124,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../catalog/" class="nav-catalog">Gift catalog</a>
@@ -139,6 +139,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../he/accessibility/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -178,38 +179,38 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#a-did" data-rail-link><span class="rail-n">01</span>What we did</a></li>
+        <li><a href="#a-did" data-rail-link>What we did</a></li>
         
-        <li><a href="#a-tech" data-rail-link><span class="rail-n">02</span>Using the site with assistive technology</a></li>
+        <li><a href="#a-tech" data-rail-link>Using the site with assistive technology</a></li>
         
-        <li><a href="#a-limits" data-rail-link><span class="rail-n">03</span>Known limits</a></li>
+        <li><a href="#a-limits" data-rail-link>Known limits</a></li>
         
-        <li><a href="#a-report" data-rail-link><span class="rail-n">04</span>Report a problem or ask for help</a></li>
+        <li><a href="#a-report" data-rail-link>Report a problem or ask for help</a></li>
         
       </ol>
     </nav>
     <div class="prose legal-body">
       
       <section class="legal-sec" id="a-did" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>What we did</h2>
+        <h2 class="rform-h">What we did</h2>
         <p>Every page starts with a link that skips to the main content, and has a clear heading structure and labelled page areas. Pictures have text descriptions, and form fields have visible labels. Buttons, menus, filters and pop-up windows work from the keyboard, and an outline shows where you are on the page. We checked the contrast between text or button colours and their backgrounds. Messages such as &#34;saved&#34; or &#34;that did not work&#34; are announced to screen readers. Links that open in a new tab say so. If your device is set to reduce motion, animations and automatic scrolling are turned off, and you can zoom the page to 200% without losing content.</p>
         
       </section>
       
       <section class="legal-sec" id="a-tech" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>Using the site with assistive technology</h2>
+        <h2 class="rform-h">Using the site with assistive technology</h2>
         <p>The site is built from ordinary web pages, so it works with the keyboard (Tab, Shift+Tab, Enter, Space and Esc), with screen readers, and with your browser&#39;s zoom and text-size settings. It is available in English and in Hebrew, and each page declares its language and direction.</p>
         
       </section>
       
       <section class="legal-sec" id="a-limits" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Known limits</h2>
+        <h2 class="rform-h">Known limits</h2>
         <p>When you go to a store or to a payment page such as PayPal, you leave OurBayis, and we do not control how accessible those sites are. Product pictures come from the stores, and we describe them by the product name only. Some text written by couples, such as a note on a registry, may not be marked with its language, so a screen reader may read it with the wrong accent. We are still improving, and we do not claim that every page fully meets the standard.</p>
         
       </section>
       
       <section class="legal-sec" id="a-report" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Report a problem or ask for help</h2>
+        <h2 class="rform-h">Report a problem or ask for help</h2>
         <p>If something on the site is hard to use, write to us through the contact page and choose the topic &#34;Accessibility&#34;. Tell us which page it was and which device or assistive tool you used, and we will reply and fix it as soon as we can.</p>
         
         <p><a href="../contact/">Contact us</a></p>
@@ -249,6 +250,7 @@
       <a href="../guides/">Guides</a>
       <a href="../gift-ideas/">Gift ideas</a>
       <a href="../collections/">Collections</a>
+      <a href="../card/">Make a card</a>
       <a href="../setup-cost/">Setup cost</a>
       <a href="../checklist/">New home checklist</a>
     </nav>
@@ -267,7 +269,7 @@
 
 
 
-<script src="../static/app.js?v=1a29a90918e"></script>
+<script src="../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../demo.js"></script></body>
 </html>

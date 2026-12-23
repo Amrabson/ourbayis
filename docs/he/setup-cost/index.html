@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 
 <script type="application/ld+json">
@@ -158,8 +158,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -173,6 +173,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../setup-cost/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -238,7 +239,7 @@
         
         <div class="starter-group sheet" data-group="first_week">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">01</span>השבוע הראשון</h2>
+            <h2 class="sub-title">השבוע הראשון</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="בחירת הכל" data-label-none="ניקוי">בחירת הכל</button>
           </div>
@@ -384,7 +385,7 @@
         
         <div class="starter-group sheet" data-group="kitchen">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">02</span>בסיס מטבח</h2>
+            <h2 class="sub-title">בסיס מטבח</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="בחירת הכל" data-label-none="ניקוי">בחירת הכל</button>
           </div>
@@ -482,7 +483,7 @@
         
         <div class="starter-group sheet" data-group="shabbos">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">03</span>אירוח שבת</h2>
+            <h2 class="sub-title">אירוח שבת</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="בחירת הכל" data-label-none="ניקוי">בחירת הכל</button>
           </div>
@@ -616,7 +617,7 @@
         
         <div class="starter-group sheet" data-group="bedbath">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">04</span>מצעים ואמבטיה</h2>
+            <h2 class="sub-title">מצעים ואמבטיה</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="בחירת הכל" data-label-none="ניקוי">בחירת הכל</button>
           </div>
@@ -750,7 +751,7 @@
         
         <div class="starter-group sheet" data-group="furniture">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">05</span>ריהוט</h2>
+            <h2 class="sub-title">ריהוט</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="בחירת הכל" data-label-none="ניקוי">בחירת הכל</button>
           </div>
@@ -824,7 +825,7 @@
         
         <div class="starter-group sheet" data-group="appliances">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">06</span>מוצרי חשמל</h2>
+            <h2 class="sub-title">מוצרי חשמל</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="בחירת הכל" data-label-none="ניקוי">בחירת הכל</button>
           </div>
@@ -981,22 +982,22 @@
       <h2 class="sec-title">שאלות</h2>
       <ol class="faq-cols">
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">01</span><span>זה מה שכולם מוציאים?</span></summary>
+        <li><details><summary><span>זה מה שכולם מוציאים?</span></summary>
           <p>לא. זו רשימה של דברי בסיס במחירי חנות ממוצעים. מי שמקבל מתנות או ציוד יד שנייה מוציא פחות, ומי שבוחר מותגי פרימיום מוציא יותר.</p>
           
         </details></li>
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">02</span><span>האם זה כולל רהיטים?</span></summary>
+        <li><details><summary><span>האם זה כולל רהיטים?</span></summary>
           <p>לא. רהיטים ומזרנים לא ברשימה. היא מכסה את השבוע הראשון, בסיס למטבח, אירוח בשבת, מצעים ואמבטיה, ואם בוחרים בנקודת הפתיחה המלאה, גם מוצרי חשמל.</p>
           
         </details></li>
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">03</span><span>כדאי להביא מוצרי חשמל מחו״ל?</span></summary>
+        <li><details><summary><span>כדאי להביא מוצרי חשמל מחו״ל?</span></summary>
           <p>תלוי במתח, בתקעים, באחריות ובמותג. המדריך עובר על זה פריט אחרי פריט.</p>
           <p><a class="link-arrow" href="../../he/guides/appliances-from-abroad-or-buy-in-israel/">מוצרי חשמל: להביא או לקנות בארץ <span aria-hidden="true">←</span></a></p>
         </details></li>
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">04</span><span>איך האורחים עוזרים בזה?</span></summary>
+        <li><details><summary><span>איך האורחים עוזרים בזה?</span></summary>
           <p>מעלים את הפריטים האלה לרשימת מתנות. כל פריט אפשר לתת במתנה, ואת הגדולים אפשר לממן ביחד, כמה אנשים בחלקים.</p>
           
         </details></li>
@@ -1040,6 +1041,7 @@
       <a href="../../he/guides/">מדריכים</a>
       <a href="../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../he/collections/">אוספים</a>
+      <a href="../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../he/setup-cost/">עלות הקמה</a>
       <a href="../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -1058,7 +1060,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

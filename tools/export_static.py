@@ -105,6 +105,8 @@ def rewrite(html, out_dir, lang, go_map):
             return "guides/" + path.rsplit("/", 1)[1] + "/"
         if path == "/collections":
             return "collections/"
+        if re.fullmatch(r"/collections/[a-z-]+/pick", path):   # needs an account
+            return "demo-only/"
         if path.startswith("/collections/") and path.count("/") == 2:
             return "collections/" + path.rsplit("/", 1)[1] + "/"
         if path.startswith("/r/") or path == "/sample":
@@ -139,7 +141,7 @@ def rewrite(html, out_dir, lang, go_map):
             return m.group(0)
         return f'{attr}="{pre_lang}{target}{frag}"'
 
-    html = re.sub(r'(href|action|src)="(/[^"]*)"', sub, html)
+    html = re.sub(r'(href|action|src|data-art)="(/[^"]*)"', sub, html)
     # server-only head tags that carry localhost URLs
     html = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', "", html)
     # "Turn this into my registry" needs the server: render it disabled, as the sample's buttons are

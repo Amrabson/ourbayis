@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/appliances-from-abroad-or-buy-in-israel/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,22 +206,22 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>מה הרשת, ומה כתוב על התווית</a></li>
+        <li><a href="#g-1" data-rail-link>מה הרשת, ומה כתוב על התווית</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>מה עובד עם מתאם בלבד</a></li>
+        <li><a href="#g-2" data-rail-link>מה עובד עם מתאם בלבד</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>מה דורש שנאי, ולמה בדרך כלל זה לא משתלם</a></li>
+        <li><a href="#g-3" data-rail-link>מה דורש שנאי, ולמה בדרך כלל זה לא משתלם</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>אחריות ושירות</a></li>
+        <li><a href="#g-4" data-rail-link>אחריות ושירות</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>איך זוגות בדרך כלל מחלקים</a></li>
+        <li><a href="#g-5" data-rail-link>איך זוגות בדרך כלל מחלקים</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>מה הרשת, ומה כתוב על התווית</h2>
+        <h2 class="rform-h">מה הרשת, ומה כתוב על התווית</h2>
         <p>ישראל פועלת על 230 וולט ב-50 הרץ. בצפון אמריקה זה 120 וולט ב-60 הרץ, כך ששני המספרים שונים. בבריטניה זה 230 וולט ב-50 הרץ, ולכן מכשירים בריטיים מתאימים לרשת וצריכים רק מתאם תקע. התקע עצמו הוא שאלה נפרדת: השקעים בישראל הם סוג H (שלושה פינים), ושקעים חדשים יותר מקבלים גם תקע אירופי דו-פיני (סוג C).</p><p>מה שצריך לקרוא הוא תווית הנתונים על המכשיר או על המשנאי הקטן שלו. חפשו Input ואחריו טווח מתח ותדר. ״100-240 V, 50/60 Hz״ אומר שהמכשיר מסתגל לבד. מספר בודד כמו ״120 V, 60 Hz״ אומר שלא.</p>
         
         
@@ -228,7 +229,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>מה עובד עם מתאם בלבד</h2>
+        <h2 class="rform-h">מה עובד עם מתאם בלבד</h2>
         <p>כל מוצר אלקטרוני עם דירוג של 100-240 וולט מתאים עם מתאם תקע בלבד ושום דבר נוסף. בפועל זה רוב המוצרים עם משנאי קטן. בדקו כל אחד ואל תניחו, אבל לרוב הם מסומנים כך:</p>
         
         
@@ -238,7 +239,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>מה דורש שנאי, ולמה בדרך כלל זה לא משתלם</h2>
+        <h2 class="rform-h">מה דורש שנאי, ולמה בדרך כלל זה לא משתלם</h2>
         <p>מכשיר של 120 וולט שלא מסומן גם ל-230 וולט צריך שנאי מוריד מתח, והשנאי חייב להיות מדורג בהרבה מעל הספק המכשיר. מכשירי חימום צורכים הרבה: קומקומים, טוסטרים, מייבשי שיער, מגהצים, פלטות, מכונות קפה. שנאי שמספיק גדול בשבילם כבד, עולה כסף והוא עוד קופסה על השיש. את המכשירים האלה קל וזול להחליף כאן, ולכן רוב האנשים משאירים אותם מאחור.</p><p>מנועים הם בעיה נפרדת. גם עם שנאי, מנוע שנבנה ל-60 הרץ עלול לעבוד לאט יותר ולהתחמם יותר ב-50 הרץ, והיצרן אולי לא תומך בשימוש כזה. מיקסרים, בלנדרים, מעבדי מזון ושואבי אבק הם הדוגמאות הרגילות. כל מה שמודד זמן לפי תדר הרשת סובל מאותה בעיה: שעוני קיר חשמליים, חלק מהטיימרים הישנים וחלק מפטיפונים ישנים.</p><p>אם דגם מסוים מתאים ל-50 הרץ, זו שאלה ליצרן. אם אתם אוהבים את המכשיר, שאלו אותו לפני שאתם אורזים.</p>
         
         
@@ -246,7 +247,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>אחריות ושירות</h2>
+        <h2 class="rform-h">אחריות ושירות</h2>
         <p>אחריות ממדינה שבה קניתם מכשיר מכסה לא פעם רק את אותה מדינה, ולמוקדי שירות בארץ אולי אין חלפים או מדריכים לדגם שנמכר במקום אחר. קראו את תנאי האחריות לפני שמחליטים, ואל תניחו שהיא עוברת איתכם.</p><p>מכשיר שנקנה מיבואן או מחנות ישראלית מגיע עם אחריות משלו ועם מוקד שירות מקומי, וזה יתרון אמיתי בפעם הראשונה שמשהו מתקלקל. בדפי המוצר ועל האריזה מופיע מי היבואן ואיך מגיעים אליו.</p>
         
         
@@ -254,7 +255,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>איך זוגות בדרך כלל מחלקים</h2>
+        <h2 class="rform-h">איך זוגות בדרך כלל מחלקים</h2>
         <p>אין כלל אחד, אבל חלוקה הגיונית היא: מביאים את מה שקטן, אישי ואוניברסלי, וקונים את מה שמחמם, מסתובב או גדול. מקררים, מכונות כביסה ותנורים נקנים כאן כי הם בגודל שמתאים למטבחים בישראל, ומגיעים עם משלוח ושירות מקומיים.</p>
         
         
@@ -387,6 +388,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -405,7 +407,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

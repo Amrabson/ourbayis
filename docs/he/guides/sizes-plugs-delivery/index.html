@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/sizes-plugs-delivery/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,18 +206,18 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>חשמל ותקעים</a></li>
+        <li><a href="#g-1" data-rail-link>חשמל ותקעים</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>מיטות ומצעים</a></li>
+        <li><a href="#g-2" data-rail-link>מיטות ומצעים</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>משלוח, ולהיות שם בשבילו</a></li>
+        <li><a href="#g-3" data-rail-link>משלוח, ולהיות שם בשבילו</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>חשמל ותקעים</h2>
+        <h2 class="rform-h">חשמל ותקעים</h2>
         <p>רשת החשמל בישראל היא 230 וולט ב-50 הרץ, והשקעים מתאימים לתקע הישראלי תלת-פיני (סוג H); שקעים מודרניים מקבלים גם תקע אירופי עגול דו-פיני (סוג C). מוצרי חשמל שנקנים בחנות ישראלית נמכרים עבור הרשת הזו.</p><p>מכשיר שמביאים ממדינה עם 110-120 וולט זה סיפור אחר: מתאם נסיעות משנה רק את צורת התקע, לא את המתח, ושנאי הוא עוד קופסה לקנות, למקם ולהיתקל בה. בדקו את התווית על המכשיר עצמו — הרבה מוצרי אלקטרוניקה מודרניים מסומנים 100-240 וולט ועובדים בכל מקום, ומנועים וגופי חימום בדרך כלל לא.</p><p>אם אתם לא בטוחים לגבי מוצר מסוים, עמוד החנות הוא המקום לבדוק — לא כלל כללי.</p>
         
         
@@ -224,7 +225,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>מיטות ומצעים</h2>
+        <h2 class="rform-h">מיטות ומצעים</h2>
         <p>מידות מיטות בישראל לא תואמות לשמות האמריקאיים או הבריטיים, ו״זוגית״ אומר דברים שונים בחנויות שונות. המידות שזוגות כאן בדרך כלל בוחרים מהן הן בערך 90×190 ליחיד, 140×190 לזוגית סטנדרטית, 160×200 לקווין ו-180×200 לקינג — אבל יצרנים נבדלים בכמה סנטימטרים, ומצעים נתפרים למזרן, לא לשם.</p><p>אז מדדו את המזרן לפני שקונים מצעים, וכתבו את המידה ברשימה. אם עוד לא נכנסתם ואי אפשר למדוד — כתבו את זה; אורח יכול לתת מגבות עכשיו ומצעים אחר כך.</p>
         
         
@@ -232,7 +233,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>משלוח, ולהיות שם בשבילו</h2>
+        <h2 class="rform-h">משלוח, ולהיות שם בשבילו</h2>
         <p>פריטים גדולים מגיעים בחלון זמן מתואם, לא פעם עד כניסת הבניין ולא במעלה המדרגות, ולרוב עם SMS באותו בוקר. צריך שמישהו יהיה שם. לפני שמזמינים מקרר או ספה, תחליטו מי מקבל.</p><p>אם אתם עדיין בחו״ל, אל תתאמו משלוחים גדולים לשבוע שאתם נוחתים — תהיו במשרד הפנים, לא בבית. או שתדחו בשבוע, או שתבקשו ממי שמחזיק את המפתחות לקבל.</p><p>הרכבה היא בדרך כלל נפרדת מהמשלוח. רהיטים מגיעים בקרטונים; התקנה של מוצרי חשמל, אם בכלל מוצעת, היא בדרך כלל שורה נוספת בהזמנה. בדקו את שניהם בקנייה.</p>
         
         
@@ -363,6 +364,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -381,7 +383,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

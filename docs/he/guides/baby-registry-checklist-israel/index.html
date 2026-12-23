@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/baby-registry-checklist-israel/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,22 +206,22 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>מתחילים ממה שצריך בשבועות הראשונים</a></li>
+        <li><a href="#g-1" data-rail-link>מתחילים ממה שצריך בשבועות הראשונים</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>שינה</a></li>
+        <li><a href="#g-2" data-rail-link>שינה</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>יציאות מהבית</a></li>
+        <li><a href="#g-3" data-rail-link>יציאות מהבית</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>רחצה והאכלה</a></li>
+        <li><a href="#g-4" data-rail-link>רחצה והאכלה</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>לתת לאורחים להתחלק בפריטים הגדולים</a></li>
+        <li><a href="#g-5" data-rail-link>לתת לאורחים להתחלק בפריטים הגדולים</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>מתחילים ממה שצריך בשבועות הראשונים</h2>
+        <h2 class="rform-h">מתחילים ממה שצריך בשבועות הראשונים</h2>
         <p>רשימת מתנות לתינוק נוחה יותר לאורחים כשהעמוד הראשון הוא מה שתשתמשו בו בחודש הראשון: מקום לישון, דרך לצאת מהבית, אמבטיה ובסיס להאכלה. אורחים שרוצים לעזור מסתכלים בדרך כלל קודם על תחילת הרשימה.</p><p>דברים שתינוק משתמש בהם מגיל חצי שנה בערך, כמו כיסא אוכל, יכולים לרדת נמוך יותר ברשימה או להיכנס אליה מאוחר יותר. גם בגדים וציוד שעוברים מהמשפחה משנים את התמונה, אז בדקו מה מגיע לפני שרושמים משהו גדול.</p>
         
         
@@ -228,7 +229,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>שינה</h2>
+        <h2 class="rform-h">שינה</h2>
         <p>רוב מיטות התינוק שנמכרות בארץ מתאימות למזרן 60×120 ס״מ, ובדרך כלל קונים את המיטה, המזרן והסדינים בנפרד. אם רושמים מיטה, רשמו לידה מזרן ושני סטים של מצעים באותה מידה, כדי שהמתנה תגיע שלמה.</p>
         
         
@@ -238,7 +239,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>יציאות מהבית</h2>
+        <h2 class="rform-h">יציאות מהבית</h2>
         <p>לפני שבוחרים עגלה, מדדו את המעלית בבניין וחשבו על המדרגות: בהרבה בניינים יש מעלית קטנה או שאין בכלל, ועגלה קלה שמתקפלת ביד אחת משמשת יותר מעגלה גדולה שנשארת למטה.</p><p>בסלקל, בדקו את התקן הישראלי שמופיע בעמוד המוצר (ת״י) ושהוא מתאים לרכב שתשתמשו בו. מנשא או מנשא בד עוזר במדרגות ובמקומות שעגלה לא נכנסת אליהם.</p>
         
         
@@ -246,7 +247,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>רחצה והאכלה</h2>
+        <h2 class="rform-h">רחצה והאכלה</h2>
         <p>אמבטיה על מעמד חוסכת כיפוף מעל אמבטיה רגילה; אמבטיה מתקפלת מתאימה לחדר רחצה קטן. בהאכלה, מעקר בקבוקים וכמה בקבוקים הם בדרך כלל הפריטים הראשונים, ומחמם בקבוקים עוזר בלילה. מכשיר להכנת מזון וכיסא אוכל יכולים לחכות עד שהתינוק מתחיל לאכול מוצקים.</p>
         
         
@@ -254,7 +255,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>לתת לאורחים להתחלק בפריטים הגדולים</h2>
+        <h2 class="rform-h">לתת לאורחים להתחלק בפריטים הגדולים</h2>
         <p>עגלה או מיטה הן יותר ממה שרוב האורחים נותנים לבד. ב-OurBayis אפשר לאפשר לאורחים להשתתף בפריט אחד, כך שכמה אנשים יכולים לתת חלק ממנו. גם משפחה בחו״ל יכולה לשלוח כסף; הרשימה מסבירה להם איך.</p><p>למטה אפשר להשוות את האפשרויות בקטלוג לפריטים העיקריים.</p>
         
         
@@ -385,6 +386,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -403,7 +405,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

@@ -21,12 +21,12 @@
 <link rel="icon" href="../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../static/style.css?v=1a2a52fb2f0">
 
 
 <script type="application/ld+json">
@@ -158,8 +158,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../catalog/" class="nav-catalog">Gift catalog</a>
@@ -173,6 +173,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../he/setup-cost/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -238,7 +239,7 @@
         
         <div class="starter-group sheet" data-group="first_week">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">01</span>First Week</h2>
+            <h2 class="sub-title">First Week</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="Select all" data-label-none="Clear">Select all</button>
           </div>
@@ -384,7 +385,7 @@
         
         <div class="starter-group sheet" data-group="kitchen">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">02</span>Kitchen Basics</h2>
+            <h2 class="sub-title">Kitchen Basics</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="Select all" data-label-none="Clear">Select all</button>
           </div>
@@ -482,7 +483,7 @@
         
         <div class="starter-group sheet" data-group="shabbos">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">03</span>Shabbos Hosting</h2>
+            <h2 class="sub-title">Shabbos Hosting</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="Select all" data-label-none="Clear">Select all</button>
           </div>
@@ -616,7 +617,7 @@
         
         <div class="starter-group sheet" data-group="bedbath">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">04</span>Bedding &amp; Bath</h2>
+            <h2 class="sub-title">Bedding &amp; Bath</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="Select all" data-label-none="Clear">Select all</button>
           </div>
@@ -750,7 +751,7 @@
         
         <div class="starter-group sheet" data-group="furniture">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">05</span>Furniture</h2>
+            <h2 class="sub-title">Furniture</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="Select all" data-label-none="Clear">Select all</button>
           </div>
@@ -824,7 +825,7 @@
         
         <div class="starter-group sheet" data-group="appliances">
           <div class="starter-group-head">
-            <h2 class="sub-title"><span class="rail-n">06</span>Appliances</h2>
+            <h2 class="sub-title">Appliances</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden
                     data-label-all="Select all" data-label-none="Clear">Select all</button>
           </div>
@@ -981,22 +982,22 @@
       <h2 class="sec-title">Questions</h2>
       <ol class="faq-cols">
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">01</span><span>Is this what everyone spends?</span></summary>
+        <li><details><summary><span>Is this what everyone spends?</span></summary>
           <p>No. It is a list of basics at mid-range store prices. People spend less when they receive gifts or hand-me-downs, and more when they choose premium brands.</p>
           
         </details></li>
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">02</span><span>Does it include furniture?</span></summary>
+        <li><details><summary><span>Does it include furniture?</span></summary>
           <p>No. Furniture and mattresses are not on this list. It covers the first week, kitchen basics, Shabbos hosting, bedding and bath, and, if you pick that starting point, appliances.</p>
           
         </details></li>
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">03</span><span>Are appliances worth bringing from abroad?</span></summary>
+        <li><details><summary><span>Are appliances worth bringing from abroad?</span></summary>
           <p>It depends on voltage, plugs, warranty and the brand. The guide goes through it item by item.</p>
           <p><a class="link-arrow" href="../guides/appliances-from-abroad-or-buy-in-israel/">Appliances: bring them or buy in Israel <span aria-hidden="true">→</span></a></p>
         </details></li>
         
-        <li><details><summary><span class="faq-n" aria-hidden="true">04</span><span>How do guests help with this?</span></summary>
+        <li><details><summary><span>How do guests help with this?</span></summary>
           <p>Put these items on a registry. Each one can be gifted by a guest, and the bigger ones can be chipped in toward by several people.</p>
           
         </details></li>
@@ -1040,6 +1041,7 @@
       <a href="../guides/">Guides</a>
       <a href="../gift-ideas/">Gift ideas</a>
       <a href="../collections/">Collections</a>
+      <a href="../card/">Make a card</a>
       <a href="../setup-cost/">Setup cost</a>
       <a href="../checklist/">New home checklist</a>
     </nav>
@@ -1058,7 +1060,7 @@
 
 
 
-<script src="../static/app.js?v=1a29a90918e"></script>
+<script src="../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../demo.js"></script></body>
 </html>

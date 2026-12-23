@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/chessed-registry-helping-a-kallah-or-family/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,20 +206,20 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>How a chessed registry works</a></li>
+        <li><a href="#g-1" data-rail-link>How a chessed registry works</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>What a new home needs first</a></li>
+        <li><a href="#g-2" data-rail-link>What a new home needs first</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>Giving together toward big items</a></li>
+        <li><a href="#g-3" data-rail-link>Giving together toward big items</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>Sending one gift</a></li>
+        <li><a href="#g-4" data-rail-link>Sending one gift</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>How a chessed registry works</h2>
+        <h2 class="rform-h">How a chessed registry works</h2>
         <p>When you start a registry, choose the event type “Chessed / hachnasas kallah”. It is for a kallah, or a family, that you are helping. You, the organiser, create the registry and add the items. Guests send gifts to the address you give, and you can keep the family&#39;s names off the page.</p><p>Check with the family before you start, so the list reflects what they need and they are comfortable with how it is shared. Give a delivery address that the family agrees to, and a phone number for the courier.</p>
         
         
@@ -226,7 +227,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>What a new home needs first</h2>
+        <h2 class="rform-h">What a new home needs first</h2>
         <p>Start with what makes the first week work: somewhere to sleep, a way to eat and make Shabbos, and a way to clean up. Our guide on what a first apartment in Israel needs has a room-by-room list, and the starter packs, the list check and the setup cost page can help you see what is covered and what is still missing.</p><p>Ask what the family already has. A used fridge from a relative, or an apartment that comes with an oven, changes the list.</p>
         
         
@@ -236,7 +237,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Giving together toward big items</h2>
+        <h2 class="rform-h">Giving together toward big items</h2>
         <p>A fridge or a washing machine is more than most people give alone. A registry can let several guests chip in toward one big item, so each gives what they can and the family gets the whole thing. The site does not hold the money; check how a contribution is passed on before you give.</p><p>If you are organising, it helps to say in the description what the fund is for, so people know where their share is going.</p>
         
         
@@ -244,7 +245,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Sending one gift</h2>
+        <h2 class="rform-h">Sending one gift</h2>
         <p>If you want to send a single gift without a registry, choose the chessed occasion on the Send a gift page, pick one gift from a store&#39;s own page, and enter the address you were given. The site never sells anything: you buy from the store, and the gift goes to one address.</p><p>Add a short, kind note, and ask the store about its delivery time before you rely on a date. Below you can compare a few of the first things a new home usually needs.</p>
         
         
@@ -375,6 +376,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -393,7 +395,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/shabbos-kitchen-equipment-buying-guide/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,24 +206,24 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>לפני שקונים: על מה המדריך הזה</a></li>
+        <li><a href="#g-1" data-rail-link>לפני שקונים: על מה המדריך הזה</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>הפלטה</a></li>
+        <li><a href="#g-2" data-rail-link>הפלטה</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>מיחם או קומקום שבת</a></li>
+        <li><a href="#g-3" data-rail-link>מיחם או קומקום שבת</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>שעון שבת, סיר בישול איטי ומנורה</a></li>
+        <li><a href="#g-4" data-rail-link>שעון שבת, סיר בישול איטי ומנורה</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>תו תקן וכבלים</a></li>
+        <li><a href="#g-5" data-rail-link>תו תקן וכבלים</a></li>
         
-        <li><a href="#g-6" data-rail-link><span class="rail-n">06</span>רשימה קצרה לפי סוג הבית</a></li>
+        <li><a href="#g-6" data-rail-link>רשימה קצרה לפי סוג הבית</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>לפני שקונים: על מה המדריך הזה</h2>
+        <h2 class="rform-h">לפני שקונים: על מה המדריך הזה</h2>
         <p>המדריך הזה עוסק במכשירים עצמם: גודל, הספק, בנייה וכמה זמן הם מחזיקים. איך מותר להשתמש בכל אחד מהם בשבת, ומה בית מסוים עושה איתו, שונה בין משפחות וקהילות. אלה שאלות לרב שלכם, ואנחנו לא עונים עליהן כאן.</p><p>אם קראתם קודם את מדריך יסודות המטבח הכשר, המדריך הזה יורד רמה אחת לעומק ומסביר מה להשוות בחנות.</p>
         
         
@@ -230,7 +231,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>הפלטה</h2>
+        <h2 class="rform-h">הפלטה</h2>
         <p>פלטות נמכרות כמשטח של מתכת או קרמיקת זכוכית עם בקרה, וההבדלים העיקריים הם גודל, חומר ואיך החום מתפזר. תחשבו על הסירים שיש לכם בפועל: המשטח צריך להכיל אותם עם מקום סביב כל אחד. פלטה גדולה יותר נותנת גמישות אבל דורשת יותר מקום על השיש וצורכת יותר חשמל, אז הסתכלו על ההספק בתווית ועל המעגל שאליו תחברו אותה.</p><p>פלטות זולות נוטות להתחמם בצורה לא אחידה, והן הפריט שזוגות מספרים שהחליפו תוך שנה. דגמים עם משטח מתכת קלים יותר לניגוב; משטחי זכוכית נראים נקיים יותר אבל אפשר לפגוע בהם בגרירת סירים.</p>
         
         
@@ -238,7 +239,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>מיחם או קומקום שבת</h2>
+        <h2 class="rform-h">מיחם או קומקום שבת</h2>
         <p>מיחם הוא מיכל גדול ומבודד למים חמים שמחזיק את המים חמים זמן רב, בדרך כלל עם ברז. קומקום שבת או תרמוס משאבה קטנים יותר ולרוב עם פיה שפועלת בלחיצה. הקיבולת רשומה בליטרים בדף המוצר, והשאלה המעשית היא כמה מים חמים אתם צורכים: זוג שאוכל סעודות שבת לבד מסתדר עם קטן יותר, ובית שמארח שולחן אורחים נהנה מגדול יותר.</p><p>השוו משקל כשהוא מלא, יציבות הבסיס, והאם הברז או המשאבה קלים לניקוי. כשהמקום צר, הסיר הקטן הוא הבחירה המעשית.</p>
         
         
@@ -246,7 +247,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>שעון שבת, סיר בישול איטי ומנורה</h2>
+        <h2 class="rform-h">שעון שבת, סיר בישול איטי ומנורה</h2>
         <p>שעון שבת הוא טיימר שמחברים לשקע. הסתכלו על העומס המרבי המודפס עליו, באמפר או בוואט, וודאו שהוא גבוה מהמכשיר שאתם מתכוונים לחבר דרכו. נמכרים סוגים מכניים ודיגיטליים, ושניהם זולים מספיק כדי שיהיה אחד רזרבי. טיימר של 60 הרץ מחו״ל אולי לא ישמור זמן נכון ברשת של 50 הרץ בישראל, ועוד סיבה לקנות אותו כאן.</p><p>סיר בישול איטי לצ׳ולנט הוא עניין של נפח. סיר קטן, בערך 3 עד 4 ליטר, מתאים לשניים; בית שמארח בדרך כלל רוצה קרוב ל-6 ליטר ומעלה. תבנית קרמית נשלפת קלה יותר לניקוי מתבנית קבועה.</p><p>מנורת שבת היא מנורת לילה שנשארת דולקת, עם כיסוי שמזיזים או מסובבים כדי להסתיר את האור. בדקו שהכיסוי נסגר עד הסוף, שהבסיס יציב, ואיזו נורה מתאימה לה כדי שתוכלו להחליף.</p>
         
         
@@ -254,7 +255,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>תו תקן וכבלים</h2>
+        <h2 class="rform-h">תו תקן וכבלים</h2>
         <p>הרבה מכשירי חשמל ביתיים חייבים לעמוד בתקן ישראלי לפני שמותר למכור אותם כאן. כשמשווים, העדיפו מכשיר שנמכר דרך יבואן ישראלי, בדקו בדף המוצר או על האריזה אם מופיע תו תקן ישראלי או פרטי היבואן, ושאלו בחנות אם לא רשום. הימנעו מיבוא פרטי ללא מותג וללא יבואן מצוין.</p><p>מה שלא תקנו, חברו מכשירים כבדים כמו פלטה ומיחם ישירות לשקע בקיר אם היצרן אומר כך, והשתמשו במאריך רק אם הדירוג שלו גבוה מזה של המכשיר. קראו את ההוראות ואל תסמכו עלינו לגבי דגם מסוים.</p>
         
         
@@ -262,7 +263,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-6" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>רשימה קצרה לפי סוג הבית</h2>
+        <h2 class="rform-h">רשימה קצרה לפי סוג הבית</h2>
         <p>הגודל הנכון תלוי יותר בתדירות האירוח מאשר בגודל הדירה.</p>
         
         
@@ -395,6 +396,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -413,7 +415,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

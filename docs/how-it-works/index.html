@@ -21,12 +21,12 @@
 <link rel="icon" href="../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../static/style.css?v=1a2a52fb2f0">
 
 
 <script type="application/ld+json">
@@ -38,7 +38,7 @@
     {
       "@type": "Question",
       "name": "Do you handle the money?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. Store gifts go through the retailer\u0027s own checkout; cash gifts go through the couple\u0027s own PayPal, Stripe, Bit or PayBox link. OurBayis never touches or holds guest money." }
+      "acceptedAnswer": { "@type": "Answer", "text": "No. Store gifts go through the retailer\u0027s own checkout; cash gifts go straight to the couple, through their own PayPal, Stripe, Bit or PayBox link, by Zelle, or by transfer to their own bank account. OurBayis never touches or holds guest money." }
     },
     
     {
@@ -170,8 +170,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../catalog/" class="nav-catalog">Gift catalog</a>
@@ -185,6 +185,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../he/how-it-works/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -252,22 +253,22 @@
     <h2 class="sec-title">Questions</h2>
     <ol class="faq-cols">
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">01</span><span>Do you handle the money?</span></summary>
-        <p>No. Store gifts go through the retailer&#39;s own checkout; cash gifts go through the couple&#39;s own PayPal, Stripe, Bit or PayBox link. OurBayis never touches or holds guest money.</p></details></li>
+      <li><details><summary><span>Do you handle the money?</span></summary>
+        <p>No. Store gifts go through the retailer&#39;s own checkout; cash gifts go straight to the couple, through their own PayPal, Stripe, Bit or PayBox link, by Zelle, or by transfer to their own bank account. OurBayis never touches or holds guest money.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">02</span><span>Can guests abroad use it without Hebrew, and Israeli guests in Hebrew?</span></summary>
+      <li><details><summary><span>Can guests abroad use it without Hebrew, and Israeli guests in Hebrew?</span></summary>
         <p>Yes to both. The whole site works in English and Hebrew, and every registry can be viewed in either language regardless of who created it.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">03</span><span>Can guests pay in dollars?</span></summary>
+      <li><details><summary><span>Can guests pay in dollars?</span></summary>
         <p>It depends on the couple&#39;s payment link provider. Amounts shown on the site are estimates based on a published exchange rate, not a live quote.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">04</span><span>Is my registry public?</span></summary>
+      <li><details><summary><span>Is my registry public?</span></summary>
         <p>Not unless you choose. A new registry is unlisted: anyone with the link can open it, but it doesn&#39;t come up in search. You can make it public any time in your registry settings.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">05</span><span>What does &#34;Reserved&#34; mean?</span></summary>
+      <li><details><summary><span>What does &#34;Reserved&#34; mean?</span></summary>
         <p>A guest has said they&#39;ll buy or send this gift. It isn&#39;t a purchase yet: the guest tells the couple once it&#39;s on its way, and the couple marks it received when it arrives.</p></details></li>
       
-      <li><details><summary><span class="faq-n" aria-hidden="true">06</span><span>Can several guests give one big gift together?</span></summary>
+      <li><details><summary><span>Can several guests give one big gift together?</span></summary>
         <p>Yes. On a gift with a price and a quantity of 1, the couple can switch on chip-in. Guests then give any amount toward it (from ₪20) through the couple&#39;s own payment links, and the card shows how much has been given so far. OurBayis never handles the money, and each contribution stays the guest&#39;s own report until the couple confirms it arrived.</p></details></li>
       
     </ol>
@@ -310,6 +311,7 @@
       <a href="../guides/">Guides</a>
       <a href="../gift-ideas/">Gift ideas</a>
       <a href="../collections/">Collections</a>
+      <a href="../card/">Make a card</a>
       <a href="../setup-cost/">Setup cost</a>
       <a href="../checklist/">New home checklist</a>
     </nav>
@@ -328,7 +330,7 @@
 
 
 
-<script src="../static/app.js?v=1a29a90918e"></script>
+<script src="../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../demo.js"></script></body>
 </html>

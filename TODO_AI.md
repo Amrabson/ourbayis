@@ -1,7 +1,7 @@
 # TODO
 
 ## v8: search, cards, browsing pages (2026-12-24)
-- [ ] Re-run `tools/export_static.py` when the owner wants the public preview updated.
+- [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v8.
 - [ ] Native Hebrew read of the `card_*`, `search_*`, `guides_t_*` and `cmp_find*` strings.
 - [ ] Optional: host the Heebo font ourselves (one connection fewer on a first visit).
 

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chana &amp; Moshe · Our new bayis in Yerushalayim — OurBayis</title>
-<meta name="description" content="Wedding · 2 March 2027 — Chana &amp; Moshe are setting up their new home. See the gifts they&#39;d love and reserve one.">
+<meta name="description" content="Wedding · 9 March 2027 — Chana &amp; Moshe are setting up their new home. See the gifts they&#39;d love and reserve one.">
 
 
 
 
 <meta property="og:title" content="Chana &amp; Moshe: our registry">
-<meta property="og:description" content="Wedding · 2 March 2027 · Yerushalayim. 12 of 18 gifts still open. Reserve one so nothing is bought twice.">
+<meta property="og:description" content="Wedding · 9 March 2027 · Yerushalayim. 12 of 18 gifts still open. Reserve one so nothing is bought twice.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="OurBayis">
@@ -21,12 +21,12 @@
 <link rel="icon" href="../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../static/style.css?v=1a2a52fb2f0">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.judaicagifts.co.il">
 <link rel="preconnect" href="https://www.hakolabait.co.il">
@@ -128,8 +128,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../catalog/" class="nav-catalog">Gift catalog</a>
@@ -143,6 +143,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../he/sample/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -166,7 +167,7 @@
   <div class="hx-wrap reg-hero-grid">
     <div class="reg-hero-copy">
       <span class="sample-flag">Sample registry</span>
-      <p class="reg-hero-when">Wedding · <time datetime="2027-03-02">2 March 2027</time> · <span class="hdate">23 Adar I 5787</span> · <bdi>Yerushalayim</bdi></p>
+      <p class="reg-hero-when">Wedding · <time datetime="2027-03-09">9 March 2027</time> · <span class="hdate">30 Adar I 5787</span> · <bdi>Yerushalayim</bdi></p>
       <h1 dir="auto">Our new bayis in Yerushalayim</h1>
       <p class="reg-couple bdi">Chana &amp; Moshe</p>
       <p class="reg-message" dir="auto">“Thank you for helping us set up our first home in Eretz Yisrael. Big or small, we&#39;ll think of you every time we use it.”</p>
@@ -598,17 +599,17 @@
 </svg>
       <div class="room-hits" id="room-hits">
         
-        <button type="button" class="room-hit room-hit-entry" data-room="entry" data-room-name="Entrance" aria-pressed="false"
-                aria-label="Entrance: 0 of 1 given. Show these gifts"></button>
-        
-        <button type="button" class="room-hit room-hit-kitchen" data-room="kitchen" data-room-name="Kitchen" aria-pressed="false"
-                aria-label="Kitchen: 2 of 9 given. Show these gifts"></button>
-        
         <button type="button" class="room-hit room-hit-bedroom" data-room="bedroom" data-room-name="Bedroom" aria-pressed="false"
                 aria-label="Bedroom: 1 of 5 given. Show these gifts"></button>
         
         <button type="button" class="room-hit room-hit-salon" data-room="salon" data-room-name="Salon &amp; Shabbos table" aria-pressed="false"
                 aria-label="Salon &amp; Shabbos table: 3 of 3 given. Show these gifts"></button>
+        
+        <button type="button" class="room-hit room-hit-kitchen" data-room="kitchen" data-room-name="Kitchen" aria-pressed="false"
+                aria-label="Kitchen: 2 of 9 given. Show these gifts"></button>
+        
+        <button type="button" class="room-hit room-hit-entry" data-room="entry" data-room-name="Entrance" aria-pressed="false"
+                aria-label="Entrance: 0 of 1 given. Show these gifts"></button>
         
       </div>
     </div></div>
@@ -637,6 +638,9 @@
     <a class="btn btn-primary btn-lg" href="../demo-only/">Create your registry</a>
   </div>
   
+  
+  
+
   
 
   <section class="bracha" id="bracha" aria-labelledby="bracha-title">
@@ -682,6 +686,7 @@
       <a href="../guides/">Guides</a>
       <a href="../gift-ideas/">Gift ideas</a>
       <a href="../collections/">Collections</a>
+      <a href="../card/">Make a card</a>
       <a href="../setup-cost/">Setup cost</a>
       <a href="../checklist/">New home checklist</a>
     </nav>
@@ -700,7 +705,7 @@
 
 
 
-<script src="../static/app.js?v=1a29a90918e"></script>
+<script src="../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../demo.js"></script></body>
 </html>

@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/building-your-registry/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,20 +206,20 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>Start with the first month</a></li>
+        <li><a href="#g-1" data-rail-link>Start with the first month</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>Give every guest something to choose</a></li>
+        <li><a href="#g-2" data-rail-link>Give every guest something to choose</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>Think about where your guests are</a></li>
+        <li><a href="#g-3" data-rail-link>Think about where your guests are</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>Share it early and keep it current</a></li>
+        <li><a href="#g-4" data-rail-link>Share it early and keep it current</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>Start with the first month</h2>
+        <h2 class="rform-h">Start with the first month</h2>
         <p>Before anything decorative, list what you will reach for in the first weeks: a kettle, something to cook in, plates and cutlery for milchig and fleishig, sheets that fit the bed, towels, and what you need for Shabbos — a platta, an urn, candlesticks.</p><p>Check the apartment first. A furnished rental may already have a fridge, a washing machine and beds, and Israeli bed sizes are not the ones you know from abroad — measure the mattress before anyone buys linen for it.</p>
         
         
@@ -226,7 +227,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>Give every guest something to choose</h2>
+        <h2 class="rform-h">Give every guest something to choose</h2>
         <p>A registry made only of big appliances leaves most guests with nothing in their range, and a registry of small things leaves the people who want to give something substantial without a way to do it. Aim for a spread:</p>
         
         
@@ -236,7 +237,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Think about where your guests are</h2>
+        <h2 class="rform-h">Think about where your guests are</h2>
         <p>Relatives abroad usually find it easiest to order from an Israeli store that delivers here, or to send money through your payment link and let you buy. Guests in Israel may prefer Bit or PayBox. Adding each link you have gives every guest a familiar way to give.</p><p>Write a delivery note: your address, a phone number for the courier, or where to send things if you have not moved in yet. Guests see it only after they reserve a gift, on their private page — it is never shown on the public registry.</p>
         
         
@@ -244,7 +245,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Share it early and keep it current</h2>
+        <h2 class="rform-h">Share it early and keep it current</h2>
         <p>Put the link on the invitation or send it with the first WhatsApp message about the wedding — guests who plan ahead like to give early. Mark the few things you want most so they show first.</p><p>Come back to it as gifts arrive: confirm what reached you, write your thank-yous while you still remember who sent what, and add a few more items if the registry runs out — the last guests to look should still find something to give.</p>
         
         
@@ -375,6 +376,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -393,7 +395,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

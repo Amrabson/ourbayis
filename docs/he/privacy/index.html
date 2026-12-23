@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 
 
@@ -124,8 +124,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -139,6 +139,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../privacy/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -174,7 +175,7 @@
         
         <div><dt>מה אנחנו שומרים</dt><dd>האימייל והשם של החשבון שלכם, פרטי הרשימה, והשמות, האימיילים (אופציונלי) וההודעות שאורחים משאירים כשהם משריינים מתנה או משאירים ברכה, ומתנות שאתם רושמים בעצמכם בעמוד מכתבי התודה. פרטי בנק שתבחרו להוסיף מוצגים לכל מי שפותח את חלון המתנות הכספיות ברשימה שלכם (פרטי Zelle והחשבון בארה״ב מוצגים רק אחרי לחיצה על כפתור), ונמחקים יחד עם החשבון. זהו — אנחנו שומרים רק מה שהאתר צריך כדי לעבוד.</dd></div>
         
-        <div><dt>מה אנחנו אף פעם לא רואים</dt><dd>את הכסף ואת פרטי הכרטיס שלכם. רכישות מהחנות מתבצעות באתר של החנות; מתנות כספיות עוברות דרך קישור ה-PayPal, Stripe, Bit או PayBox של הזוג. OurBayis אף פעם לא מעבד תשלומים.</dd></div>
+        <div><dt>מה אנחנו אף פעם לא רואים</dt><dd>את הכסף ואת פרטי הכרטיס שלכם. רכישות מהחנות מתבצעות באתר של החנות; מתנות כספיות עוברות ישירות לזוג: דרך קישור ה-PayPal, Stripe, Bit או PayBox שלהם, ב-Zelle או בהעברה לחשבון הבנק שלהם. OurBayis אף פעם לא מעבד תשלומים.</dd></div>
         
         <div><dt>נראות הרשימה</dt><dd>רשימות חדשות מתחילות כ״לא רשומה״: כל מי שיש לו את הקישור יכול לפתוח אותן, אבל אי אפשר למצוא אותן בחיפוש. ״טיוטה״ מסתירה את הרשימה מכולם חוץ מכם; ״ציבורית״ מאפשרת לאורחים גם למצוא אותה לפי השמות שלכם. אפשר לשנות בכל עת בהגדרות הרשימה. אם אתם מזמינים מישהו לעזור בניהול הרשימה, הוא רואה את מה שאתם רואים בלוח הבקרה, אבל רק הבעלים יכולים לשנות את קישורי התשלום.</dd></div>
         
@@ -187,63 +188,63 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#p-cookies" data-rail-link><span class="rail-n">01</span>עוגיות</a></li>
+        <li><a href="#p-cookies" data-rail-link>עוגיות</a></li>
         
-        <li><a href="#p-counters" data-rail-link><span class="rail-n">02</span>מונים מצטברים</a></li>
+        <li><a href="#p-counters" data-rail-link>מונים מצטברים</a></li>
         
-        <li><a href="#p-mail" data-rail-link><span class="rail-n">03</span>אימיילים יוצאים</a></li>
+        <li><a href="#p-mail" data-rail-link>אימיילים יוצאים</a></li>
         
-        <li><a href="#p-guest" data-rail-link><span class="rail-n">04</span>קישורי שחזור לאורחים</a></li>
+        <li><a href="#p-guest" data-rail-link>קישורי שחזור לאורחים</a></li>
         
-        <li><a href="#p-affiliate" data-rail-link><span class="rail-n">05</span>קישורי שותפים</a></li>
+        <li><a href="#p-affiliate" data-rail-link>קישורי שותפים</a></li>
         
-        <li><a href="#p-conc" data-rail-link><span class="rail-n">06</span>הזמנות שאנחנו מבצעים בשבילכם</a></li>
+        <li><a href="#p-conc" data-rail-link>הזמנות שאנחנו מבצעים בשבילכם</a></li>
         
-        <li><a href="#p-remind" data-rail-link><span class="rail-n">07</span>אימיילים של תזכורת</a></li>
+        <li><a href="#p-remind" data-rail-link>אימיילים של תזכורת</a></li>
         
-        <li><a href="#p-delete" data-rail-link><span class="rail-n">08</span>מחיקת הנתונים שלכם</a></li>
+        <li><a href="#p-delete" data-rail-link>מחיקת הנתונים שלכם</a></li>
         
       </ol>
     </nav>
     <div class="prose legal-body">
       
       <section class="legal-sec" id="p-cookies" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>עוגיות</h2>
+        <h2 class="rform-h">עוגיות</h2>
         <p>עוגיית session אחת, לכניסה ולהעדפת שפה/מטבע. בלי עוגיות אנליטיקס ובלי פיקסלי מעקב.</p>
       </section>
       
       <section class="legal-sec" id="p-counters" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>מונים מצטברים</h2>
+        <h2 class="rform-h">מונים מצטברים</h2>
         <p>אנחנו שומרים ספירות יומיות של דברים כמו הרשמות ושריונים כדי להבין איך האתר בשימוש. למונים האלה אין מידע אישי — בלי שמות, בלי אימיילים, בלי כתובות IP.</p>
       </section>
       
       <section class="legal-sec" id="p-mail" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>אימיילים יוצאים</h2>
+        <h2 class="rform-h">אימיילים יוצאים</h2>
         <p>אימיילים שאנחנו שולחים (אישורים, התראות) יושבים בתיבת יוצא פנימית — כתובת נמען וגוף ההודעה — עד שהם נשלחים, ואז הרשומה נשמרת רק לצורך פתרון בעיות משלוח.</p>
       </section>
       
       <section class="legal-sec" id="p-guest" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>קישורי שחזור לאורחים</h2>
+        <h2 class="rform-h">קישורי שחזור לאורחים</h2>
         <p>כשאורח משריין מתנה, אנחנו יוצרים קישור פרטי כדי שיוכל לנהל את השריון בלי חשבון. רק hash של הטוקן של הקישור נשמר — לא הקישור עצמו.</p>
       </section>
       
       <section class="legal-sec" id="p-affiliate" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>קישורי שותפים</h2>
+        <h2 class="rform-h">קישורי שותפים</h2>
         <p>חלק מקישורי החנויות מזכים את OurBayis בעמלה קטנה, ללא עלות עבורכם או עבור האורחים. זה אף פעם לא משפיע על אילו פריטים מוצגים או על המחיר שלהם. גם קישורים לשירותי העברת כסף עשויים לזכות בעמלת הפניה.</p>
       </section>
       
       <section class="legal-sec" id="p-conc" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>הזמנות שאנחנו מבצעים בשבילכם</h2>
+        <h2 class="rform-h">הזמנות שאנחנו מבצעים בשבילכם</h2>
         <p>אם ביקשתם שנזמין מתנה בשבילכם, אנחנו שומרים את השם, האימייל, המדינה, כתובת המסירה והברכה שכתבתם, כדי שנוכל לבצע את ההזמנה. כשההזמנה נמסרת או מבוטלת אנחנו מוחקים את הרחוב, הדירה, העיר והטלפון של מקבל המתנה; שאר הפרטים נשארים ברישומים שלנו. האתר לא גובה תשלום.</p>
       </section>
       
       <section class="legal-sec" id="p-remind" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">07</span>אימיילים של תזכורת</h2>
+        <h2 class="rform-h">אימיילים של תזכורת</h2>
         <p>אם אורח מבקש תזכורת לפני שמחה, אנחנו שומרים את כתובת האימייל שלו ואת היום לשליחה עד שהתזכורת האחת נשלחת או שהאורח מבטל אותה, ואז מוחקים את שניהם. הזוג רואה רק כמה אורחים ביקשו, אף פעם לא את הכתובות, ואנחנו לא משתמשים בהן לשום דבר אחר.</p>
       </section>
       
       <section class="legal-sec" id="p-delete" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">08</span>מחיקת הנתונים שלכם</h2>
+        <h2 class="rform-h">מחיקת הנתונים שלכם</h2>
         <p>זוגות יכולים להוריד את הנתונים שלהם (JSON) ולמחוק את החשבון — כולל הרשימה, המתנות ושריוני האורחים — מעמוד החשבון. אורחים יכולים לבטל שריון דרך קישור המתנה שלהם או לבקש מהזוג להסיר אותו. נתונים שנמחקו נעלמים גם מגיבויי בסיס הנתונים המתוארכים שלנו כשהגיבויים מתחלפים.</p>
       </section>
       
@@ -281,6 +282,7 @@
       <a href="../../he/guides/">מדריכים</a>
       <a href="../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../he/collections/">אוספים</a>
+      <a href="../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../he/setup-cost/">עלות הקמה</a>
       <a href="../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -299,7 +301,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

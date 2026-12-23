@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 
 
@@ -124,8 +124,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -139,6 +139,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../accessibility/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -178,38 +179,38 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#a-did" data-rail-link><span class="rail-n">01</span>מה עשינו</a></li>
+        <li><a href="#a-did" data-rail-link>מה עשינו</a></li>
         
-        <li><a href="#a-tech" data-rail-link><span class="rail-n">02</span>שימוש באתר עם טכנולוגיה מסייעת</a></li>
+        <li><a href="#a-tech" data-rail-link>שימוש באתר עם טכנולוגיה מסייעת</a></li>
         
-        <li><a href="#a-limits" data-rail-link><span class="rail-n">03</span>מגבלות ידועות</a></li>
+        <li><a href="#a-limits" data-rail-link>מגבלות ידועות</a></li>
         
-        <li><a href="#a-report" data-rail-link><span class="rail-n">04</span>דיווח על בעיה או בקשת עזרה</a></li>
+        <li><a href="#a-report" data-rail-link>דיווח על בעיה או בקשת עזרה</a></li>
         
       </ol>
     </nav>
     <div class="prose legal-body">
       
       <section class="legal-sec" id="a-did" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>מה עשינו</h2>
+        <h2 class="rform-h">מה עשינו</h2>
         <p>כל עמוד נפתח בקישור לדילוג לתוכן הראשי, ויש בו מבנה כותרות ברור ואזורים מסומנים. לתמונות יש תיאור טקסטואלי, ולשדות בטפסים יש תוויות גלויות. כפתורים, תפריטים, מסננים וחלונות קופצים עובדים מהמקלדת, ומסגרת מדגישה את המקום שבו אתם נמצאים בעמוד. בדקנו את הניגודיות בין צבעי הטקסט והכפתורים לבין הרקע. הודעות כמו ״נשמר״ או ״הפעולה לא הצליחה״ מוקראות לקוראי מסך. קישורים שנפתחים בכרטיסייה חדשה מציינים זאת. אם המכשיר שלכם מוגדר להפחתת תנועה, האנימציות והגלילה האוטומטית כבויות, ואפשר להגדיל את העמוד עד 200% בלי לאבד תוכן.</p>
         
       </section>
       
       <section class="legal-sec" id="a-tech" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>שימוש באתר עם טכנולוגיה מסייעת</h2>
+        <h2 class="rform-h">שימוש באתר עם טכנולוגיה מסייעת</h2>
         <p>האתר בנוי מדפי אינטרנט רגילים, ולכן הוא עובד עם המקלדת (Tab,‏ Shift+Tab,‏ Enter, רווח ו-Esc), עם קוראי מסך ועם הגדלת העמוד והטקסט בדפדפן. האתר זמין בעברית ובאנגלית, וכל עמוד מצהיר על השפה ועל הכיוון שלו.</p>
         
       </section>
       
       <section class="legal-sec" id="a-limits" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>מגבלות ידועות</h2>
+        <h2 class="rform-h">מגבלות ידועות</h2>
         <p>כשעוברים לחנות או לדף תשלום כמו PayPal יוצאים מ-OurBayis, ואין לנו שליטה בנגישות של האתרים האלה. תמונות המוצרים מגיעות מהחנויות, ואנחנו מתארים אותן בשם המוצר בלבד. בטקסטים שהזוגות כותבים, למשל הערה ברשימה, לא תמיד מסומנת השפה, ולכן קורא מסך עלול להקריא אותם במבטא לא מתאים. אנחנו ממשיכים לשפר, ואיננו טוענים שכל עמוד עומד בתקן במלואו.</p>
         
       </section>
       
       <section class="legal-sec" id="a-report" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>דיווח על בעיה או בקשת עזרה</h2>
+        <h2 class="rform-h">דיווח על בעיה או בקשת עזרה</h2>
         <p>אם משהו באתר קשה לשימוש, כתבו לנו דרך עמוד יצירת הקשר ובחרו בנושא ״נגישות״. ציינו באיזה עמוד מדובר ובאיזה מכשיר או כלי עזר השתמשתם, ונחזור אליכם ונתקן בהקדם האפשרי.</p>
         
         <p><a href="../../he/contact/">צור קשר</a></p>
@@ -249,6 +250,7 @@
       <a href="../../he/guides/">מדריכים</a>
       <a href="../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../he/collections/">אוספים</a>
+      <a href="../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../he/setup-cost/">עלות הקמה</a>
       <a href="../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -267,7 +269,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

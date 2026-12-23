@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/where-to-shop-for-a-home-in-israel/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,24 +206,24 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>Electronics and appliance chains</a></li>
+        <li><a href="#g-1" data-rail-link>Electronics and appliance chains</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>Home, kitchen and linen stores</a></li>
+        <li><a href="#g-2" data-rail-link>Home, kitchen and linen stores</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>Judaica, local shops and second-hand</a></li>
+        <li><a href="#g-3" data-rail-link>Judaica, local shops and second-hand</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>Comparing prices</a></li>
+        <li><a href="#g-4" data-rail-link>Comparing prices</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>Delivery and installation</a></li>
+        <li><a href="#g-5" data-rail-link>Delivery and installation</a></li>
         
-        <li><a href="#g-6" data-rail-link><span class="rail-n">06</span>Returns under Israeli consumer law</a></li>
+        <li><a href="#g-6" data-rail-link>Returns under Israeli consumer law</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>Electronics and appliance chains</h2>
+        <h2 class="rform-h">Electronics and appliance chains</h2>
         <p>For large and small appliances, the names you will meet most are KSP and Machsanei Chashmal, alongside a long tail of local electrical-goods stores. Fridges, washing machines, ovens, air conditioners and kitchen appliances are all sold through them, and most also sell online and deliver.</p><p>These chains have different ranges and promotions, and they change. We make no ranking: compare the same model across two or three of them, and use the importer&#39;s warranty details on the product page to see who stands behind it.</p>
         
         
@@ -230,7 +231,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>Home, kitchen and linen stores</h2>
+        <h2 class="rform-h">Home, kitchen and linen stores</h2>
         <p>For everything that is not an appliance there are several well-known chains: Home Center and IKEA Israel for furniture and household goods, Fox Home and Golf &amp; Co for home and kitchen items, Naaman for tableware and kitchenware, and Vardinon for textiles and home goods. Each has its own mix, and the selection and prices move with the season.</p><p>Check the current website or the nearest branch before planning a trip, since branch lists and what each chain stocks change from year to year.</p>
         
         
@@ -238,7 +239,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>Judaica, local shops and second-hand</h2>
+        <h2 class="rform-h">Judaica, local shops and second-hand</h2>
         <p>Judaica and seforim shops, which you will find in religious neighbourhoods and town centres, are the usual place for candlesticks, a kiddush cup, a challah board, a netilas yadayim cup and bentchers. Small neighbourhood housewares shops (klei bayis) often have the odd thing a chain does not.</p><p>For second-hand furniture and appliances, many people use Yad2 and community groups, especially for a first apartment. Check anything electrical before you take it, and ask whether the seller has a warranty or receipt.</p>
         
         
@@ -246,7 +247,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>Comparing prices</h2>
+        <h2 class="rform-h">Comparing prices</h2>
         <p>Zap (zap.co.il) is a price-comparison site that lists the same product across many stores, with a recorded range. It is a useful starting point, but check the store&#39;s own page before you buy: the price, the stock and the delivery terms may differ from the comparison listing.</p><p>A cheaper price from a seller you have never heard of can mean no local warranty or a slower return. Compare the whole offer: delivery, installation, warranty and who the importer is.</p>
         
         
@@ -254,7 +255,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>Delivery and installation</h2>
+        <h2 class="rform-h">Delivery and installation</h2>
         <p>Large items come by scheduled delivery (hovala) in a time window. Ask before ordering what floor the delivery goes to, whether the price includes carrying it upstairs when there is no elevator, and whether the crew takes away the old unit. Floor and elevator access are common reasons for extra charges.</p><p>Installation (hatkana) is a separate service for items such as air conditioners, ovens and dishwashers. In some cases it is included or available as an add-on, and in others you hire your own technician. Ask for it in writing, and find out who is responsible if something is damaged.</p>
         
         
@@ -262,7 +263,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-6" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>Returns under Israeli consumer law</h2>
+        <h2 class="rform-h">Returns under Israeli consumer law</h2>
         <p>For purchases made remotely, such as online or by phone, the Consumer Protection Law generally lets you cancel within 14 days, with the seller allowed to charge a cancellation fee of up to 5 percent of the price or ₪100, whichever is lower. There are exceptions, for example for made-to-order goods, and in some cases the period is longer for olim, people with disabilities and people over 65. Check the exact conditions with the Ministry of Justice or Kol Zchut before relying on them.</p><p>In a physical shop, the law does not generally give you a right to return a product that works and that you simply changed your mind about. Returns there depend on the store&#39;s own policy, which is often posted and may be generous, so ask before buying and keep the receipt. A defective product is a different matter and you are entitled to a remedy.</p>
         
         
@@ -393,6 +394,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -411,7 +413,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>

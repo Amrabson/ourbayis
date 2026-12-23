@@ -21,12 +21,12 @@
 <link rel="icon" href="../../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../../he/find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="חיפוש רשימה של זוג" aria-label="חיפוש רשימה של זוג">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
       <a href="../../../he/catalog/" class="nav-catalog">קטלוג המתנות</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../../he/catalog/" aria-label="חיפוש מתנה או שם של זוג"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../../guides/eight-week-timeline-engagement-to-working-apartment/">English</a>
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,24 +206,24 @@
       <p class="kicker">בעמוד הזה</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>איך להשתמש בזה</a></li>
+        <li><a href="#g-1" data-rail-link>איך להשתמש בזה</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>שבועות 8 ו-7: החוזה והמידות</a></li>
+        <li><a href="#g-2" data-rail-link>שבועות 8 ו-7: החוזה והמידות</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>שבועות 6 ו-5: מכשירים גדולים וזמני אספקה</a></li>
+        <li><a href="#g-3" data-rail-link>שבועות 6 ו-5: מכשירים גדולים וזמני אספקה</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>שבוע 4: רשימת המתנות והודעה לאורחים</a></li>
+        <li><a href="#g-4" data-rail-link>שבוע 4: רשימת המתנות והודעה לאורחים</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>שבוע 3 ושבוע 2: מטבח, שבת ומצעים</a></li>
+        <li><a href="#g-5" data-rail-link>שבוע 3 ושבוע 2: מטבח, שבת ומצעים</a></li>
         
-        <li><a href="#g-6" data-rail-link><span class="rail-n">06</span>השבוע האחרון: מנקים, ממלאים מלאי, מסדרים</a></li>
+        <li><a href="#g-6" data-rail-link>השבוע האחרון: מנקים, ממלאים מלאי, מסדרים</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>איך להשתמש בזה</h2>
+        <h2 class="rform-h">איך להשתמש בזה</h2>
         <p>שמונה שבועות זו מסגרת ולא כלל. אם יש לכם יותר זמן, פזרו; אם פחות, עשו את שני השלבים הראשונים במקביל. הסדר חשוב יותר מהתאריכים: הדירה קובעת את הרשימה, והפריטים הגדולים לוקחים הכי הרבה זמן להגיע.</p><p>המדריך הזה הוא רק סדר העבודה. מה נכנס לכל חדר מופיע ברשימת הציוד לדירה ראשונה שלנו.</p>
         
         
@@ -230,7 +231,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>שבועות 8 ו-7: החוזה והמידות</h2>
+        <h2 class="rform-h">שבועות 8 ו-7: החוזה והמידות</h2>
         <p>חתמו על החוזה, ואז שאלו את בעל הדירה בכתב מה נשאר: מקרר, תנור, מכונת כביסה, מיזוג, וילונות, תאורה. בדקו שכל אחד עובד. כל מה שבתשובה הזו משנה מה קונים.</p><p>מדדו כל עוד אפשר להיכנס: הנישות במטבח למקרר ולמכונת כביסה, רוחב הדלת וחדר המדרגות או המעלית, המזרן אם המיטות נשארות, והמרפסת אם מתכננים סוכה. רשמו את המספרים במקום שתמצאו.</p>
         
         
@@ -240,7 +241,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>שבועות 6 ו-5: מכשירים גדולים וזמני אספקה</h2>
+        <h2 class="rform-h">שבועות 6 ו-5: מכשירים גדולים וזמני אספקה</h2>
         <p>הזמינו עכשיו את הפריטים הגדולים. אספקה יכולה לקחת שבוע או יותר, תלוי בחנות, בפריט ובעונה, אז שאלו את החנות מה החלון בפועל ואל תניחו. אם אתם רוצים התקנה, שאלו אם היא כלולה ומי עושה אותה. איפה קונים? המדריך שלנו על איפה קונים לבית בישראל נותן את המפה.</p><p>החליטו מי יהיה בדירה ביום המשלוח. אם אתם עוד לא בארץ, זה השבוע לסדר קרוב משפחה או חבר.</p>
         
         
@@ -248,7 +249,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>שבוע 4: רשימת המתנות והודעה לאורחים</h2>
+        <h2 class="rform-h">שבוע 4: רשימת המתנות והודעה לאורחים</h2>
         <p>כשהדירה ידועה, בנו את הרשימה: פריטי השבוע הראשון למעלה, פיזור של מחירים, והערה על מה שכבר יש לכם. ואז שלחו את הקישור. נוסח אפשרי מופיע במדריך שלנו על איך מספרים לאורחים על רשימת מתנות.</p><p>אורחים שמתכננים מראש אוהבים לקנות מוקדם, ופריטים מסוימים ברשימה צריכים זמן להגיע, אז קישור שנשלח בשבוע הרביעי עוזר לשני הצדדים.</p>
         
         
@@ -256,7 +257,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>שבוע 3 ושבוע 2: מטבח, שבת ומצעים</h2>
+        <h2 class="rform-h">שבוע 3 ושבוע 2: מטבח, שבת ומצעים</h2>
         <p>בשבוע השלישי סוגרים את המטבח: שני הצבעים שלכם, הסירים והסכינים ששווה לעשות כמו שצריך, והבסיס לשבת כמו פלטה, מיחם ושעון שבת. אם מביאים סט מהבית, שאלו את הרב עכשיו ולא בליל שבת. המדריכים שלנו על מטבח כשר ועל ציוד מטבח לשבת מסבירים את האפשרויות.</p><p>בשבוע השני, כשמידת המיטה והמזרן ידועה, קונים את המצעים: סדינים מצוידים לפי המידה, מגן מזרן, שמיכה, כריות ומגבות. קנייה מוקדמת יותר מסכנת סדינים שלא מתאימים.</p>
         
         
@@ -266,7 +267,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-6" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>השבוע האחרון: מנקים, ממלאים מלאי, מסדרים</h2>
+        <h2 class="rform-h">השבוע האחרון: מנקים, ממלאים מלאי, מסדרים</h2>
         <p>מנקים לפני שהקרטונים מגיעים, כשהחדרים ריקים. אחר כך ממלאים מלאי בסיסי: חומרי ניקוי, שקיות אשפה, נורות, נייר טואלט, ערכת עזרה ראשונה, ואוכל לשבוע הראשון כמו לחם, ביצים, שמן, תה ומה שמבשלים ממנו בלי לחשוב.</p><p>תזכירו לעצמכם את סידורי ההקמה שלא קורים לבד: אינטרנט, חשמל, מים וארנונה, וגז אם יש. שאלו את בעל הדירה על שם מי החשבונות ומה הדייר הקודם סגר. אל תניחו שמשהו מזה עובר מעצמו.</p>
         
         
@@ -399,6 +400,7 @@
       <a href="../../../he/guides/">מדריכים</a>
       <a href="../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../he/collections/">אוספים</a>
+      <a href="../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../he/setup-cost/">עלות הקמה</a>
       <a href="../../../he/checklist/">רשימת ציוד לבית חדש</a>
     </nav>
@@ -417,7 +419,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a29a90918e"></script>
+<script src="../../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

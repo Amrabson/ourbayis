@@ -21,12 +21,12 @@
 <link rel="icon" href="../../static/favicon.svg?v=1a29a301d13" type="image/svg+xml">
 <link rel="icon" href="../../static/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
-<link rel="manifest" href="../../static/manifest.webmanifest?v=1a29a301d14">
-<meta name="theme-color" content="#223354">
+<link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a29a909190">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a52fb2f0">
 
 <script type="application/ld+json">
 {
@@ -152,8 +152,8 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" method="get" action="../../find/" role="search">
-      <input type="search" name="q" maxlength="120" placeholder="Find a couple&#39;s registry" aria-label="Find a couple&#39;s registry">
+    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+      <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
       <a href="../../catalog/" class="nav-catalog">Gift catalog</a>
@@ -167,6 +167,7 @@
       
     </nav>
     <div class="header-side">
+      <a class="hdr-search" href="../../catalog/" aria-label="Search gifts or a couple&#39;s name"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>
       
       <a class="lang-toggle" href="../../he/guides/registry-when-you-already-have-hand-me-downs/">עברית</a>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
@@ -205,24 +206,24 @@
       <p class="kicker">On this page</p>
       <ol>
         
-        <li><a href="#g-1" data-rail-link><span class="rail-n">01</span>Take stock first</a></li>
+        <li><a href="#g-1" data-rail-link>Take stock first</a></li>
         
-        <li><a href="#g-2" data-rail-link><span class="rail-n">02</span>What is worth buying new</a></li>
+        <li><a href="#g-2" data-rail-link>What is worth buying new</a></li>
         
-        <li><a href="#g-3" data-rail-link><span class="rail-n">03</span>What is fine second-hand</a></li>
+        <li><a href="#g-3" data-rail-link>What is fine second-hand</a></li>
         
-        <li><a href="#g-4" data-rail-link><span class="rail-n">04</span>A mixed kitchen set</a></li>
+        <li><a href="#g-4" data-rail-link>A mixed kitchen set</a></li>
         
-        <li><a href="#g-5" data-rail-link><span class="rail-n">05</span>Balance the price points</a></li>
+        <li><a href="#g-5" data-rail-link>Balance the price points</a></li>
         
-        <li><a href="#g-6" data-rail-link><span class="rail-n">06</span>Big items as group gifts or funds</a></li>
+        <li><a href="#g-6" data-rail-link>Big items as group gifts or funds</a></li>
         
       </ol>
     </nav>
     <div class="guide-article">
       
       <section class="guide-section legal-sec" id="g-1" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">01</span>Take stock first</h2>
+        <h2 class="rform-h">Take stock first</h2>
         <p>Before adding anything to a registry, put everything you have been given in one place and go room by room. Note what works, what is worn, and what is missing entirely. A short written inventory takes an hour and prevents a lot of duplicates.</p><p>Include the date and who gave it, if you can. You may want to thank them later, and it helps when a relative asks what you still need.</p>
         
         
@@ -232,7 +233,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-2" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">02</span>What is worth buying new</h2>
+        <h2 class="rform-h">What is worth buying new</h2>
         <p>The usual advice is to buy new what touches your body or gets used every day, and what wears out. Things people tend to replace include:</p>
         
         
@@ -242,7 +243,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-3" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">03</span>What is fine second-hand</h2>
+        <h2 class="rform-h">What is fine second-hand</h2>
         <p>Plenty of things last for decades and lose nothing by being used: solid furniture, a table and chairs, baking trays, glass and ceramic dishes, a platter, cast iron, a bookcase. These are worth keeping even if they do not match.</p><p>Be more careful with electrical items. Test them before you rely on them, check the voltage on the label if they came from abroad, and ask whether the giver has a receipt or a warranty. Our guide on bringing appliances from abroad covers voltage.</p>
         
         
@@ -250,7 +251,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-4" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">04</span>A mixed kitchen set</h2>
+        <h2 class="rform-h">A mixed kitchen set</h2>
         <p>If you inherit dishes or pots from a family that kept kosher differently, or that used the same set for everything, you may end up with items whose history you do not know. Whether they can be used, kashered, or must be set aside is a halachic question. Ask your rav before you use or register around any of it.</p><p>The two-set question also affects the registry. If you will use two colours for milchig and fleishig, check what each inherited item already is, and list only what is missing in each colour. Our kosher kitchen guide explains the colour system.</p>
         
         
@@ -258,7 +259,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-5" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">05</span>Balance the price points</h2>
+        <h2 class="rform-h">Balance the price points</h2>
         <p>Once you know the gaps, you may find the registry is mostly small things. That is fine, but remember that some guests want to give something larger. Keep a few mid-range and bigger items so that every guest finds something that fits their budget and closeness.</p><p>Quantities help too. If you need four towels, list four, so more than one guest can give toward it.</p>
         
         
@@ -266,7 +267,7 @@
       </section>
       
       <section class="guide-section legal-sec" id="g-6" data-rail-sec>
-        <h2 class="rform-h"><span class="rail-n">06</span>Big items as group gifts or funds</h2>
+        <h2 class="rform-h">Big items as group gifts or funds</h2>
         <p>A bed, a couch or a washing machine is a lot for one guest. Offering it as something several relatives can contribute to, or as a general home fund through your own payment link, lets people give what they can toward it. Be clear in the description what the fund is for.</p><p>Because the site never holds the money, a contribution goes straight to your payment link. Keep track of what has come in so you know when you can order.</p>
         
         
@@ -397,6 +398,7 @@
       <a href="../../guides/">Guides</a>
       <a href="../../gift-ideas/">Gift ideas</a>
       <a href="../../collections/">Collections</a>
+      <a href="../../card/">Make a card</a>
       <a href="../../setup-cost/">Setup cost</a>
       <a href="../../checklist/">New home checklist</a>
     </nav>
@@ -415,7 +417,7 @@
 
 
 
-<script src="../../static/app.js?v=1a29a90918e"></script>
+<script src="../../static/app.js?v=1a2a52ddc90"></script>
 
 <script src="../../demo.js"></script></body>
 </html>
