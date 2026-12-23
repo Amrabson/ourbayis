@@ -309,7 +309,7 @@ def cmd_remind_claims(args):
                                 (r["group_id"], r["id"])).fetchone()[0]
         link = f"{base}/r/{r['slug']}"
         with A.app.test_request_context("/", base_url=base):
-            page = A.gift_page_url(r["id"], r["group_id"])
+            pages = {lg: A.gift_page_url(r["id"], r["group_id"], lg) for lg in ("en", "he")}
         item = r["item_name"] or i18n.t("gift_cash", "en")
         item_he = r["item_name_he"] or r["item_name"] or i18n.t("gift_cash", "he")
         title_he = r["reg_title_he"] or r["reg_title"]
@@ -322,8 +322,8 @@ def cmd_remind_claims(args):
         if others:  # "Kettle and 2 more"
             item, item_he = (i18n.t_count("mail_remind_more", others, lg).format(item=nm, n=others)
                              for lg, nm in (("en", item), ("he", item_he)))
-        words = {"en": dict(item=item, title=r["reg_title"], link=link, page=page),
-                 "he": dict(item=item_he, title=title_he, link=link + "?lang=he", page=page + "?lang=he")}
+        words = {"en": dict(item=item, title=r["reg_title"], link=link, page=pages["en"]),
+                 "he": dict(item=item_he, title=title_he, link=link + "?lang=he", page=pages["he"])}
         subject = i18n.t("mail_remind_subj", langs[0]).format(item=words[langs[0]]["item"])
         texts = {lg: i18n.t("mail_remind_body", lg).format(until=i18n.format_date(r["expires_at"], lg), **words[lg])
                  for lg in langs}

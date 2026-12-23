@@ -32,12 +32,36 @@
     <strong>{{ tf('bpage_held', date=fmt_date(held)) }}</strong>
     <p>{{ t('bpage_held_b') }}</p>
   </div>
-  {% elif todo %}
-  <div class="notice-panel notice-stack"><p>{{ t('bpage_expired') }}</p></div>
-  {% elif settled | selectattr('claim.status', 'in', ['reported', 'received']) | list %}
+  {% elif not lapsed and settled | selectattr('claim.status', 'in', ['reported', 'received']) | list %}
   <div class="notice-panel notice-stack"><strong>{{ t('bpage_all_done') }}</strong></div>
   {% endif %}
   {% if held %}{{ save }}{% endif %}
+
+  {% if lapsed %}
+  <section class="bpage-part">
+    <h2>{{ t('bpage_over_h') }}</h2>
+    {% set _free = lapsed | selectattr('free') | list %}
+    {% if _free %}<p>{{ t('bpage_over_b') }}</p>{% endif %}
+    <ul class="basket-list">
+      {% for r in _free + (lapsed | rejectattr('free') | list) %}
+      <li class="basket-line">
+        {{ thumb_of(r.item) }}
+        <div class="basket-line-body">
+          {{ gift_name(r) }}
+          {% if not r.free %}<p class="hint">{{ t('bpage_over_gone') }}</p>{% endif %}
+          <div class="basket-line-tools">{{ cancel_form(r) }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if _free %}
+    <form method="post" action="{{ url_for('basket_again', token=token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-primary" type="submit">{{ t('bpage_again_btn') }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
 
   {% if stores %}
   <section class="bpage-part">
@@ -117,15 +141,16 @@
   </section>
   {% endif %}
 
-  {% if todo %}
+  {% set _tell = todo + lapsed %}
+  {% if _tell %}
   <section class="bpage-part">
     <h2>{{ t('bpage_report_h') }}</h2>
     <form class="report-form" method="post" action="{{ url_for('basket_report', token=token) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <fieldset class="bpage-picks">
         <legend>{{ t('bpage_report_pick') }}</legend>
-        {% for r in todo %}
-        <label class="check-label"><input type="checkbox" name="claim" value="{{ r.claim['id'] }}"{% if todo | length == 1 %} checked{% endif %}> <span><bdi>{{ pick(r.item, 'name') }}</bdi>{% if r.claim['qty'] > 1 %} ×{{ r.claim['qty'] }}{% endif %}</span></label>
+        {% for r in _tell %}
+        <label class="check-label"><input type="checkbox" name="claim" value="{{ r.claim['id'] }}"{% if _tell | length == 1 %} checked{% endif %}> <span><bdi>{{ pick(r.item, 'name') }}</bdi>{% if r.claim['qty'] > 1 %} ×{{ r.claim['qty'] }}{% endif %}</span></label>
         {% endfor %}
       </fieldset>
       <label>{{ t('guest_report_note_label') }}

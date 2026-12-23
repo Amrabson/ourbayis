@@ -3666,6 +3666,7 @@ body.has-basket .flash-toast { bottom: 96px; }
 .bpage-picks legend { padding: 0; margin-bottom: 6px; }
 .report-form .bpage-picks .check-label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; margin: 0; font-weight: 600; }
 .bpage-picks input { flex: none; }
+.bpage-part > .basket-list + form { margin-top: 16px; }
 .bpage-settled { list-style: none; margin: 0; padding: 0; }
 .bpage-settled li { padding: 10px 0; border-top: 1px solid var(--line); font-weight: 600; }
 .bpage-settled .hint { display: block; font-weight: 400; margin: 0; }

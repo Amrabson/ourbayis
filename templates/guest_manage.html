@@ -12,7 +12,7 @@
        it (or it was cancelled), or a returning guest could send it a second time. Money for a listed gift: also
        not once they said they sent it ("I haven't bought or sent it yet" brings the buttons back). A general cash
        gift is recorded as sent from the start, so it keeps them. #}
-    {% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and (claim['status'] == 'reserved' or (claim['status'] == 'reported' and not (claim['item_id'] and can_undo))) %}
+    {% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and (status == 'reserved' or (status == 'reported' and not (claim['item_id'] and can_undo))) %}
     <div class="pay-block">
       {% if claim['kind'] == 'chip' and item %}
       <p class="pay-amount">{{ tf('guest_chip_amount', amount=fmt_money(claim['amount_minor'], claim['currency']), item=pick(item, 'name')) }}
@@ -24,7 +24,7 @@
         {% if claim['currency'] == 'ILS' %}{% set _e = estimate_label(claim['amount_minor'] // 100) %}{% if _e %}<span class="usd bdi">{{ _e }}</span>{% endif %}{% endif %}</p>
       {% elif claim['amount'] %}
       <p class="pay-amount">{{ t('guest_send_amount') }} <strong class="bdi">{{ claim['amount'] }}</strong></p>
-      {% elif _open_amount and claim['status'] == 'reserved' %}
+      {% elif _open_amount and status == 'reserved' %}
       <p class="pay-amount">{{ t('claim_cash_open') }}</p>
       {% endif %}
       {% if pay_links %}
@@ -41,7 +41,7 @@
       {% if us %}{% from "_abroad.html" import us_block with context %}{{ us_block(reg, us, open=not pay_links) }}{% endif %}
       {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not (pay_links or us)) }}{% endif %}
     </div>
-    {% elif _own_amount and claim['amount_minor'] is not none and claim['status'] == 'reported' %}
+    {% elif _own_amount and claim['amount_minor'] is not none and status == 'reported' %}
     <p>{{ t('guest_sent_line') }} <strong class="bdi">{{ fmt_money(claim['amount_minor'], claim['currency']) }}</strong></p>
     {% elif claim['amount_minor'] is not none %}
     <p class="gift-meta bdi"><strong>{{ fmt_money(claim['amount_minor'], claim['currency']) }}</strong></p>
@@ -57,13 +57,12 @@
 
     {# a store gift still to buy gets three numbered steps (order it, send it here, tell the couple)
        instead of the same "not bought yet" said three ways #}
-    {% set _to_buy = claim['kind'] not in ('cash', 'chip') and claim['status'] in ('reserved', 'expired') %}
+    {% set _to_buy = claim['kind'] not in ('cash', 'chip') and status == 'reserved' %}
     {% set _steps_mode = _to_buy and item and item['url'] %}
 
     {% set _steps = ['reserved', 'reported', 'received'] %}
-    {% set _status_for_stepper = 'reserved' if claim['status'] == 'expired' else claim['status'] %}
-    {% if _status_for_stepper in _steps %}
-    {% set _current_idx = _steps.index(_status_for_stepper) %}
+    {% if status in _steps %}
+    {% set _current_idx = _steps.index(status) %}
     <ul class="stepper" aria-label="{{ t('guest_manage_title') }}">
       {% for s in _steps %}
       <li class="{% if loop.index0 < _current_idx %}done{% elif loop.index0 == _current_idx %}current{% endif %}"{% if loop.index0 == _current_idx %} aria-current="step"{% endif %}>
@@ -71,29 +70,35 @@
       </li>
       {% endfor %}
     </ul>
-    {% elif claim['status'] == 'cancelled' %}
+    {% elif status == 'cancelled' %}
     <ul class="stepper"><li class="cancelled-step">{{ t('claim_status_cancelled') }}</li></ul>
     {% endif %}
 
     <div class="notice-panel notice-stack">
-      {% if _steps_mode and claim['status'] == 'reserved' %}
+      {% if _steps_mode and status == 'reserved' %}
         <strong>{{ tf('guest_held_h', date=fmt_date(claim['expires_at'])) if claim['expires_at'] else t('claim_status_reserved') }}</strong>
         <p>{{ t('guest_reserved_note_steps') }}</p>
       {% else %}
-      <strong>{{ t('guest_status_reported') if claim['status'] == 'reported' else t('claim_status_' ~ claim['status']) }}</strong>
+      <strong>{{ t('guest_status_reported') if status == 'reported' else t('claim_status_' ~ status) }}</strong>
       {% endif %}
-      {% if claim['status'] == 'reserved' and _steps_mode %}
-      {% elif claim['status'] == 'reserved' %}
+      {% if status == 'reserved' and _steps_mode %}
+      {% elif status == 'reserved' %}
         <p>{% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) %}{{ t('guest_reserved_note_cash_open' if _open_amount else 'guest_reserved_note_cash') }}{% elif item and item['url'] and claim['kind'] not in ('cash', 'chip') %}{{ t('guest_reserved_note_buy') }}{% else %}{{ t('guest_reserved_note') }}{% endif %}</p>
-      {% elif claim['status'] == 'reported' %}
+      {% elif status == 'reported' %}
         <p>{{ t('guest_reported_note') }}</p>
         {% if claim['report_note'] %}<p>{{ t('guest_report_note_yours') }} <span dir="auto">“{{ claim['report_note'] }}”</span></p>{% endif %}
-      {% elif claim['status'] == 'received' %}
+      {% elif status == 'received' %}
         <p>{{ t('guest_received_note') }}</p>
-      {% elif claim['status'] == 'cancelled' %}
+      {% elif status == 'cancelled' %}
         <p>{{ t('guest_released_note') if claim['cancelled_by'] == 'owner' else t('guest_cancelled_note' if claim['item_id'] else 'guest_not_sent_note') }}</p>
-      {% elif claim['status'] == 'expired' %}
-        <p>{{ t('guest_expired_note') }}</p>
+      {% elif status == 'expired' %}
+        <p>{{ t('guest_expired_free' if can_again else 'guest_expired_gone') }}</p>
+        {% if can_again %}
+        <form method="post" action="{{ url_for('guest_again', token=token) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-primary" type="submit">{{ t('guest_again_btn') }}</button>
+        </form>
+        {% endif %}
       {% endif %}
     </div>
 
@@ -106,7 +111,7 @@
     {% endif %}
 
     {{ cash_pay_block() }}
-    {% if claim['status'] == 'reserved' and claim['kind'] in ('cash', 'chip') %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
+    {% if status == 'reserved' and claim['kind'] in ('cash', 'chip') %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
 
     {% if _to_buy and days_to_simcha is not none and 0 <= days_to_simcha < 10 %}
     <p class="hint gift-rush">{{ tf('guest_rush', n=days_to_simcha) if days_to_simcha >= 2 else t('guest_rush_now') }}</p>
@@ -156,7 +161,7 @@
         </div>
       </li>
     </ol>
-    {% elif item['url'] %}
+    {% elif item['url'] and status != 'expired' %}
     <a class="store-link bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
       <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
     {% endif %}
@@ -171,13 +176,13 @@
       {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
     </div>
     {% endif %}
-    {% if item['url'] %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
+    {% if item['url'] and status != 'expired' %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
     {% endif %}
-    {% if claim['status'] == 'reserved' and claim['kind'] not in ('cash', 'chip') %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
+    {% if status == 'reserved' and claim['kind'] not in ('cash', 'chip') %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
 
-    {% set _n = estimate_note() if _to_buy or (claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and claim['status'] in ('reserved', 'reported') and claim['amount_minor'] is not none and claim['currency'] == 'ILS' and not _own_amount) else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
+    {% set _n = estimate_note() if _to_buy or (claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and status in ('reserved', 'reported') and claim['amount_minor'] is not none and claim['currency'] == 'ILS' and not _own_amount) else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
 
-    {% if claim['expires_at'] and claim['status'] == 'reserved' and not _steps_mode %}
+    {% if claim['expires_at'] and status == 'reserved' and not _steps_mode %}
     <p class="hint">{{ tf('guest_expires_on', date=fmt_date(claim['expires_at'])) }}</p>
     {% endif %}
 
@@ -185,7 +190,7 @@
     <p class="gift-msg-yours">{{ t('guest_msg_yours') }} <span dir="auto">“{{ claim['message'] }}”</span></p>
     {% endif %}
 
-    {% if claim['status'] in ('reserved', 'expired') %}
+    {% if status in ('reserved', 'expired') %}
     <div class="dash-actions">
       {% if not _steps_mode %}
       <form class="report-form" method="post" action="{{ url_for('guest_report', token=token) }}">
@@ -210,9 +215,9 @@
     </div>
     {% endif %}
 
-    <p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('guest_choose_another') if claim['status'] in ('cancelled', 'expired') else t('guest_back_to_registry') }}</a></p>
+    <p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('guest_choose_another') if status in ('cancelled', 'expired') else t('guest_back_to_registry') }}</a></p>
 
-    {% if claim['status'] != 'reserved' %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
+    {% if status != 'reserved' %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
   </div>
 </div>
 {% endblock %}

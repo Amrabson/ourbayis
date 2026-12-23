@@ -383,7 +383,7 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
             words["item"] = item_label
         if items is not None:
             words["items"] = items(lang)
-        dash = ext_url("dashboard")
+        dash = mail_url("dashboard", lang)
         footer = _t("mail_owner_footer", lang).format(link=dash)
         body = _t(key + "_body", lang).format(**words) + "\n\n" + footer
         html = mail_html(lang, body, button=(_t("mail_btn_dashboard", lang), dash), footer=footer,
@@ -416,7 +416,7 @@ def notify_guest(db, claim, key):
         kw = dict(couple=(reg["couple_names_he"] if he and reg["couple_names_he"] else reg["couple_names"]) or _t("the_couple", lang),
                   title=reg["title_he"] if he and reg["title_he"] else reg["title"],
                   item=((item["name_he"] if he and item["name_he"] else item["name"]) if item else _t("gift_cash", lang)),
-                  link=ext_url("registry", slug=reg["slug"]) + ("?lang=he" if he else ""))
+                  link=mail_url("registry", lang, slug=reg["slug"]))
         if claim["kind"] == "chip" and item:
             kw["item"] = chip_label(claim["amount_minor"], item["name"], item["name_he"], lang)
         text = _t(key + "_body", lang).format(**kw)
@@ -449,10 +449,12 @@ def send_guest_link(db, claim_id, token, to, lang):
         item_label = f"{name} ×{c['qty']}" if (c["qty"] or 1) > 1 else name
     else:
         item_label = _t("gift_cash", lang)
-    kw = dict(couple=couple, item=item_label, link=ext_url("guest_manage", token=token))
+    kw = dict(couple=couple, item=item_label, link=mail_url("guest_manage", lang, token=token))
     store_btn = None
-    if c["status"] != "reserved":  # a general cash gift is recorded as already reported
+    if item is None:  # a general cash gift is recorded as already reported
         body = _t("mail_guest_cash_body", lang).format(**kw)
+    elif c["status"] != "reserved" or hold_over(c):  # "email me this link" later on: nothing is held any more
+        body = _t("mail_guest_again_body", lang).format(**kw)
     else:
         if c["kind"] in ("cash", "chip"):
             nxt = (_t("mail_guest_next_cash_open", lang) if c["amount_minor"] is None else
@@ -625,6 +627,14 @@ def ext_url(endpoint, **kw):
     return url_for(endpoint, _external=True, **kw)
 
 
+def mail_url(endpoint, lang, **kw):
+    """ext_url for a link inside an email written in `lang`: a Hebrew email opens Hebrew pages, also in a mail app's
+    own browser, which has never seen the site and may be set to English."""
+    if lang == "he":
+        kw["lang"] = "he"
+    return ext_url(endpoint, **kw)
+
+
 def _mail_host_trusted():
     """True when emailed account links (password reset) get their address from settings, not from the
     request's Host header: OB_BASE_URL, or OB_ALLOWED_HOSTS rejecting any other Host. Always true off the
@@ -653,6 +663,7 @@ def login_required(f):
     @wraps(f)
     def wrapper(*a, **kw):
         if not current_user():
+            current_lang()  # keeps a ?lang= from an email link: `next` carries only the path
             return redirect(url_for("login", next=request.path))
         return f(*a, **kw)
     return wrapper
@@ -2621,7 +2632,7 @@ def _concierge_mails(db, row_id, item, reg):
               total=am["total"], approx=am["approx"],
               extra=am["extra"] + ("\n\n" + _t("conc_link_mail_note", lang) if is_link else ""),
               promise=_t("conc_promise", lang), nocard=_t("conc_nocard", lang))
-    track_url = concierge_track_url(row_id)
+    track_url = concierge_track_url(row_id, lang)
     body += "\n\n" + tf("conc_track_line", lang, link=track_url)
     send_mail(row["guest_email"], tf("conc_mail_guest_subj", lang, item=pick(item, "name", lang)), body,
               html=mail_html(lang, body, item=item, button=(_t("conc_track_btn", lang), track_url)))
@@ -2853,8 +2864,8 @@ def concierge_track_token(req_id):
     return _track_signer().dumps(int(req_id))
 
 
-def concierge_track_url(req_id):
-    return ext_url("concierge_track", token=concierge_track_token(req_id))
+def concierge_track_url(req_id, lang):
+    return mail_url("concierge_track", lang, token=concierge_track_token(req_id))
 
 
 # ---- a guest's private page again, for someone who lost the link (2026-12-23)
@@ -2869,8 +2880,8 @@ def gift_page_token(claim_id, group_id=None):
     return _gift_signer("basket").dumps(int(group_id)) if group_id else _gift_signer("gift").dumps(int(claim_id))
 
 
-def gift_page_url(claim_id, group_id=None, **args):
-    return ext_url("guest_basket" if group_id else "guest_manage", token=gift_page_token(claim_id, group_id), **args)
+def gift_page_url(claim_id, group_id, lang):
+    return mail_url("guest_basket" if group_id else "guest_manage", lang, token=gift_page_token(claim_id, group_id))
 
 
 def _row_by_token(db, table, kind, token):
@@ -3098,7 +3109,7 @@ def concierge_find():
             " ORDER BY r.id DESC LIMIT 20", (email,)).fetchall()
         if rows:
             lines = ["%s (%s)\n%s" % ((r["name_he"] if lang == "he" and r["name_he"] else r["name"]) or "?",
-                                       r["created_at"][:10], concierge_track_url(r["id"])) for r in rows]
+                                       r["created_at"][:10], concierge_track_url(r["id"], lang)) for r in rows]
             body = tf("conc_find_mail_body", lang, list="\n\n".join(lines))
             send_mail(email, _t("conc_find_mail_subj", lang), body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
                       html=mail_html(lang, body))
@@ -3714,7 +3725,7 @@ def _concierge_log(db, req_id, kind, text):
 def _concierge_send(db, row, subject, body, kind, note, button=None):
     """Email the guest from the admin page through the normal outbox, replies going to the operator, and log it."""
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
-    track_url = concierge_track_url(row["id"])
+    track_url = concierge_track_url(row["id"], lang)
     body += "\n\n" + tf("conc_track_line", lang, link=track_url)
     buttons = [button] if button else []
     buttons.append((_t("conc_track_btn", lang), track_url))
@@ -3761,7 +3772,7 @@ def admin_concierge_send_quote(req_id):
 def concierge_wa_text(row, subject, body):
     """The message as sent on WhatsApp: subject, body and the tracking link (WhatsApp shows links as they are)."""
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
-    return "%s\n\n%s\n\n%s" % (subject, body, tf("conc_track_line", lang, link=concierge_track_url(row["id"])))
+    return "%s\n\n%s\n\n%s" % (subject, body, tf("conc_track_line", lang, link=concierge_track_url(row["id"], lang)))
 
 
 @app.route("/admin/concierge/<int:req_id>/whatsapp/<key>", methods=["POST"])
@@ -4773,8 +4784,11 @@ def _guest_email():
     return email if ob_security.valid_email(email) else ""
 
 
+HOLD_DAYS = 14  # how long a reservation is kept (the texts and the terms say 14 days)
+
+
 def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_minor, currency, price_minor,
-                  form_key, lang, days=14, group_id=None):
+                  form_key, lang, days=HOLD_DAYS, group_id=None):
     """The one place a guest reservation row is written (claim_item and the concierge form both use it): a
     'reserved' claim held for `days`, a fresh recovery token (only its hash is stored) and the audit event.
     Runs inside the caller's write transaction. Returns (claim_id, raw token); a repeated `form_key` raises
@@ -4793,7 +4807,7 @@ def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_m
     return cur.lastrowid, token
 
 
-def _reserve_store_item(db, reg_id, item_id, name, email, message, lang, days=14):
+def _reserve_store_item(db, reg_id, item_id, name, email, message, lang, days=HOLD_DAYS):
     """Reserve one unit of a registry item for a guest who will get it from the store, with claim_item's
     checks (registry open, a unit left, nobody chipping in) and its claim row. Call inside write_txn; on a
     refusal it flashes why and raises _Abort. Returns (claim_id, token)."""
@@ -4981,9 +4995,76 @@ def guest_manage(token):
             days_to_simcha = (date.fromisoformat(reg["event_date"][:10]) - date.today()).days
         except ValueError:
             pass
+    over = hold_over(claim)
     return render_template("guest_manage.html", claim=claim, reg=reg, item=item, days_to_simcha=days_to_simcha,
+                           status="expired" if over else claim["status"],
+                           can_again=over and can_reserve_again(db, reg, claim, item),
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
                            can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
+
+
+def hold_over(claim):
+    """Has this reservation run out? Also before `manage.py expire-claims` has flipped its status."""
+    return claim["status"] == "expired" or bool(
+        claim["status"] == "reserved" and claim["expires_at"] and claim["expires_at"] <= _utc_stamp())
+
+
+def can_reserve_again(db, reg, claim, item):
+    """Can a guest whose hold ran out have the same gift back? By claim_item's rules: the registry is open, the gift
+    is still on it and can still be given this way, and enough of it is left. Not a gift we order (concierge)."""
+    if item is None or item["archived"] or reg["closed_at"] or reg["visibility"] == "draft":
+        return False
+    if db.execute("SELECT 1 FROM concierge_requests WHERE claim_id=?", (claim["id"],)).fetchone():
+        return False
+    br = item_claim_breakdown(reg["id"]).get(item["id"]) or _blank_breakdown()
+    if claim["kind"] == "chip":
+        return bool(item["chip_in"] and reg_pay_links(reg) and item["qty_wanted"] == 1 and not br["committed"]
+                    and br["chip_minor"] + claim["amount_minor"] <= int(item["price_nis"] or 0) * 100)
+    routes = item_routes(item, reg_cash_ok(reg))
+    return bool(routes["cash" if claim["kind"] == "cash" else "store"] and not br["chip_count"]
+                and item["qty_wanted"] - br["committed"] >= claim["qty"])
+
+
+def _reserve_again(db, claim, item):
+    """The hold ran out and the gift is still free: the same claim is reserved for another 14 days, at the price the
+    couple lists now. It gets no second "gentle reminder". Inside the caller's write transaction; returns the hold's
+    new end."""
+    until = _utc_stamp(timedelta(days=HOLD_DAYS))
+    price_minor, amount_minor = claim["price_snapshot_minor"], claim["amount_minor"]
+    if claim["kind"] != "chip":
+        price_minor = int(item["price_nis"] or 0) * 100
+        amount_minor = (price_minor * claim["qty"] or None) if claim["kind"] == "cash" else None
+    db.execute("UPDATE claims SET status='reserved', expires_at=?, reminded_at=COALESCE(reminded_at, ?),"
+               " price_snapshot_minor=?, amount_minor=? WHERE id=?",
+               (until, _utc_stamp(), price_minor, amount_minor, claim["id"]))
+    _log_claim_event(db, claim["id"], "reserved", "guest", "reserved again")
+    _keep_group_message(db, claim["id"])
+    return until
+
+
+@app.route("/g/<token>/again", methods=["POST"])
+def guest_again(token):
+    """"Reserve it again" on a private page whose hold ran out."""
+    if rate_limited("claim", limit=15, per=600):
+        abort(429)
+    lang = current_lang()
+    db = get_db()
+    until = None
+    with ob_db.write_txn(db):
+        claim = _claim_by_token(db, token)
+        if not claim:
+            abort(404)
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
+        item = db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
+        over = hold_over(claim)
+        if over and can_reserve_again(db, reg, claim, item):
+            until = _reserve_again(db, claim, item)
+    if until:
+        flash(tf("guest_again_done", lang, date=format_date(until[:10], lang)), "ok")
+    elif not over:   # a second press, or an old tab
+        flash(_t("guest_action_invalid", lang), "err")
+    # else somebody took it in between: the page itself says so
+    return redirect(url_for("guest_manage", token=token))
 
 
 FIND_GIFTS_MAX = 20  # links in one "here are your gifts" email
@@ -5034,7 +5115,7 @@ def _send_gift_links(db, email, lang):
         if len(made) > 1:
             name = t_count("mail_remind_more", len(made) - 1, lang).format(item=name, n=len(made) - 1)
         couple = (r["couple_names_he"] if he and r["couple_names_he"] else r["couple_names"]) or _t("the_couple", lang)
-        lines.append(tf("gfind_mail_line", lang, item=name, couple=couple) + "\n" + gift_page_url(r["id"], r["group_id"]))
+        lines.append(tf("gfind_mail_line", lang, item=name, couple=couple) + "\n" + gift_page_url(r["id"], r["group_id"], lang))
     if lines:
         body = tf("gfind_mail_body", lang, list="\n\n".join(lines))
         send_mail(email, _t("gfind_mail_subj", lang), body, html=mail_html(lang, body))
@@ -5076,7 +5157,7 @@ def guest_report(token):
         if claim["status"] not in ("reserved", "expired"):
             flash(_t("guest_action_invalid", lang), "err")
             return redirect(url_for("guest_manage", token=token))
-        late = 1 if claim["status"] == "expired" else 0
+        late = 1 if hold_over(claim) else 0
         note = " ".join((request.form.get("report_note") or "").split())[:500]
         amount_minor, currency = claim["amount_minor"], claim["currency"]
         if claim["kind"] == "cash" and amount_minor is None:   # a gift with no price: they can say what they sent
@@ -5312,8 +5393,9 @@ def send_basket_link(db, group, token, to, lang):
     rows = [r for r in _group_rows(db, group["id"]) if r["claim"]["status"] != "cancelled"]
     he = lang == "he"
     couple = (reg["couple_names_he"] if he and reg["couple_names_he"] else reg["couple_names"]) or _t("the_couple", lang)
-    link = ext_url("guest_basket", token=token)
-    held = [r["claim"]["expires_at"] for r in rows if r["claim"]["status"] == "reserved" and r["claim"]["expires_at"]]
+    link = mail_url("guest_basket", lang, token=token)
+    held = [r["claim"]["expires_at"] for r in rows if r["claim"]["status"] == "reserved" and r["claim"]["expires_at"]
+            and not hold_over(r["claim"])]
     address = ((reg["delivery_note_he"] if he and reg["delivery_note_he"] else reg["delivery_note"]) or "").strip()
     where = ""
     if any(r["claim"]["kind"] == "item" for r in rows):
@@ -5434,19 +5516,22 @@ def guest_basket(token):
     group = _group_by_token(db, token)
     reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
     rows = _group_rows(db, group["id"])
-    todo = [r for r in rows if r["claim"]["status"] in ("reserved", "expired")]
+    # a hold that ran out is no longer something to order or pay for: those are listed apart
+    lapsed = [dict(r, free=can_reserve_again(db, reg, r["claim"], r["item"])) for r in rows if hold_over(r["claim"])]
+    todo = [r for r in rows if r["claim"]["status"] == "reserved" and not hold_over(r["claim"])]
     stores = {}
     for r in todo:
         if r["claim"]["kind"] == "item":
             stores.setdefault((r["item"]["store"] or "").strip(), []).append(r)
-    money = [r for r in rows if r["claim"]["kind"] == "cash" and r["claim"]["status"] in ("reserved", "expired")]
-    held = [r["claim"]["expires_at"] for r in todo if r["claim"]["status"] == "reserved" and r["claim"]["expires_at"]]
+    money = [r for r in todo if r["claim"]["kind"] == "cash"]
+    held = [r["claim"]["expires_at"] for r in todo if r["claim"]["expires_at"]]
     message = next((r["claim"]["message"] for r in rows if r["claim"]["message"]), "")
     email = next((r["claim"]["guest_email"] for r in rows if r["claim"]["guest_email"]), "")
     return render_template(
-        "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, stores=stores, money=money,
+        "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, lapsed=lapsed, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
-        settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows if r not in todo],
+        settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows
+                 if r["claim"]["status"] not in ("reserved", "expired")],
         message=message, email=email,
         days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
         can_email=ob_mail.configured(), just_done=request.args.get("done") == "1")
@@ -5484,7 +5569,7 @@ def basket_report(token):
         rows = [r for r in _group_rows(db, group["id"], ids) if r["claim"]["status"] in ("reserved", "expired")]
         for r in rows:
             c = r["claim"]
-            late = 1 if c["status"] == "expired" else 0
+            late = 1 if hold_over(c) else 0
             db.execute("UPDATE claims SET status='reported', reported_at=?, late=?, report_note=? WHERE id=?",
                        (now, late, note, c["id"]))
             _log_claim_event(db, c["id"], "reported", "guest", "late" if late else "")
@@ -5500,6 +5585,25 @@ def basket_report(token):
     for _ in rows:
         track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
+    return redirect(url_for("guest_basket", token=token))
+
+
+@app.route("/b/<token>/again", methods=["POST"])
+def basket_again(token):
+    """"Reserve again" on the several-gifts page: every gift whose hold ran out and that is still free."""
+    if rate_limited("claim", limit=15, per=600):
+        abort(429)
+    db = get_db()
+    lang = current_lang()
+    group = _group_by_token(db, token)
+    until = None
+    with ob_db.write_txn(db):
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
+        for r in _group_rows(db, group["id"]):
+            if hold_over(r["claim"]) and can_reserve_again(db, reg, r["claim"], r["item"]):
+                until = _reserve_again(db, r["claim"], r["item"])
+    if until:
+        flash(tf("guest_again_done", lang, date=format_date(until[:10], lang)), "ok")
     return redirect(url_for("guest_basket", token=token))
 
 
@@ -5655,7 +5759,7 @@ def forgot():
                 db.execute(
                     "INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?,?,?)",
                     (user["id"], ob_security.hash_token(token), expires_at))
-            reset_link = ext_url("reset_password", token=token)
+            reset_link = mail_url("reset_password", lang, token=token)
             reset_body = _t("mail_reset_body", lang).format(link=reset_link)
             send_mail(email, _t("mail_reset_subj", lang), reset_body,
                       html=mail_html(lang, reset_body, button=(_t("mail_btn_reset", lang), reset_link)))
@@ -6199,10 +6303,10 @@ def _save_registry(reg):
                     links += "\n" + _t("mail_zelle_line", lang).format(holder=bank["us_holder"], zelle=bank["us_zelle"])
                 if bank["us_account"]:   # an email is no place for the whole number
                     links += "\n" + _t("mail_us_line", lang).format(holder=bank["us_holder"], last4=bank["us_account"][-4:])
-                pl_body = _t("mail_paylinks_body", lang).format(links=links, contact=ext_url("contact"))
+                pl_body = _t("mail_paylinks_body", lang).format(links=links, contact=mail_url("contact", lang))
                 send_mail(owner["email"], _t("mail_paylinks_subj", lang), pl_body,
                           html=mail_html(lang, pl_body,
-                                         button=(_t("mail_btn_contact", lang), ext_url("contact"))))
+                                         button=(_t("mail_btn_contact", lang), mail_url("contact", lang))))
         flash(_t("r_saved", lang), "ok")
         _flash_date_note(event_type, event_date, reg["event_date"], lang)
         return redirect(url_for("dashboard"))
