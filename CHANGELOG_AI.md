@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-23, scheduled run 3 (auto-improve)
+- Checked: master had nothing new. Read the diff of runs 1 and 2 as a reviewer: the signed links, "Find your gift", "Reserve
+  it again", the reminder, the Hebrew links in emails.
+- Fixed (run 2): "Email me this link" on the several-gifts page still said "You reserved these" and gave the delivery address
+  for gifts whose reservation had run out or that were already reported. It now lists only what is still held, and with
+  nothing held it sends just the link and the names.
+- Fixed (run 1): a late report taken back was held again even when other guests had started chipping in toward that gift.
+  It now goes back to expired, as when another guest has the whole gift.
+- Fixed (run 1): the "save this link" box still said the link is the only way back. It can be emailed again now.
+- Improved: when a guest reports a gift after the reservation ran out and another guest is giving it too, the couple wasn't told
+  it may come twice. The email now says so and names the gift, and the dashboard shows a note on both guests' rows.
+- Improved: a couple who pressed "Confirm receipt" by mistake couldn't undo it, and the guest had been told the gift arrived.
+  A received gift now has "It hasn't arrived yet" until it's marked as thanked. The guest gets a short email.
+- Looked at the dashboard in Chromium at 320, 375 and 1280px in both languages: nothing scrolls sideways.
+- Tests: new `tests/test_may_come_twice.py` (8) and `tests/test_arrived_undo.py` (9). Full suite before: 1332 passed, 3 skipped;
+  after: 1349 passed, 3 skipped.
+
 ## 2026-12-23, scheduled run 2 (auto-improve)
 - Checked: master had nothing new. Read run 1's diff as a reviewer: the signed links, "Find your gift", taking back a
   late report, the reminder.

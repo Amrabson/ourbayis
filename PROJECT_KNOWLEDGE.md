@@ -153,6 +153,16 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
 - `mail_url(endpoint, lang, **kw)`: `ext_url` for links inside an email; a Hebrew email's links carry `?lang=he`. Use it for every
   link to a page in an email to a guest or a couple. `login_required` stores that language before it redirects to the log-in page.
 
+## A gift that may come twice, and "Confirm receipt" taken back (2026-12-23)
+- A guest may report a gift after the hold ran out although another guest has it by then. `_may_come_twice` adds a line to the
+  couple's email naming those gifts, and the dashboard shows `dash_over_note` on every reserved or reported row of a gift given
+  more often than asked for. `gift_over(item, breakdown)` is the rule: committed above `qty_wanted`, or guests chipping in
+  toward a gift that someone gives whole. `_over_taken` uses it too (a report taken back). Chip-ins never get the note.
+- `POST /claim/<id>/not-arrived` (`claim_unconfirm`): received goes back to reported, or to reserved when the guest never reported.
+  `can_unconfirm`: not once thanked, and not a gift we ordered (confirming closed that order and removed its address). The guest
+  gets `mail_guest_unconfirmed`. The event is logged as 'unconfirmed', so `can_take_back` still reads the guest's own report.
+- `send_basket_link` lists only gifts still held; with none held it sends `mail_guest_many_again_body` (names and link only).
+
 ## Gift lifecycle (see SPEC_V3.md "Gift lifecycle" for the full spec)
 `claims.status`: reserved → reported → received, or → cancelled/expired. Committed quantity for
 an item = `SUM(qty)` of claims in (reserved, reported, received), excluding reserved claims whose
