@@ -172,6 +172,10 @@ work from anywhere (manage.py finds the database and `instance/ob.env` next to i
 # email and haven't reported; never sends twice (claims.reminded_at). Needs SMTP to actually go out.
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-claims
 
+# daily, part of `daily` (migration 59): emails guests whose reservation runs out within two days, once per end date
+# (claims.ending_mailed), so they can extend it. Needs OB_BASE_URL and SMTP. No new task.
+/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-ending
+
 # daily, part of `daily` (migration 46): the one email each guest asked for on a registry page ("Remind me before
 # the simcha"), sent on its day, then the row is deleted; rows for closed/draft/past registries are deleted unsent.
 # Needs OB_BASE_URL (refuses without it) and SMTP. No new task: the existing `daily` task runs it after remind-claims.

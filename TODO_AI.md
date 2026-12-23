@@ -22,11 +22,14 @@
 - [ ] Owner, 2026-12-23 run: no migration, just Reload. If OB_SECRET_KEY is set only in the WSGI file, put the same value
       in instance/ob.env too: the reminder emails now carry links signed with it.
 - [ ] Owner, 2026-12-23 runs 2 to 5: no migration, just Reload.
+- [ ] Owner, 2026-12-24 run 1: Reload (migration 59 runs on start). The existing `daily` task sends the new "your reservation is
+      about to run out" email by itself.
 - [ ] Native Hebrew read of the `gfind_*` strings (the "Find your gift" page and its email), `guest_expired_*`,
       `guest_again_*`, `bpage_over_*` and `mail_guest_again_body`; from run 3 `dash_unconfirm*`, `claim_unconfirmed_*`,
       `mail_guest_unconfirmed_*`, `dash_over_note`, `mail_reported_twice` and `mail_guest_many_again_body`;
       from run 4 the `csv_*` strings (headers of the gifts file), `contact_empty`, `contact_email_bad` and `contact_done_noemail`;
-      from run 5 `address_*`, `mail_address_*` and `mail_guest_unconfirmed_*`.
+      from run 5 `address_*`, `mail_address_*` and `mail_guest_unconfirmed_*`;
+      from 2026-12-24 `guest_longer_*`, `bpage_longer_*`, `mail_remind_longer` and `mail_hold_ending_*`.
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-24, scheduled run 1 (auto-improve)
+- Checked: master had nothing new. Read the diff of the earlier runs as a reviewer, mostly the newest change (guests can
+  extend a reservation), which no run had reviewed yet.
+- Fixed (last change): a sentence in the English guests' guide was broken ("cancel there link so someone else can give it").
+- Fixed (last change): the reminder email told every guest they can extend the reservation, also when the registry was closed
+  or the gift was taken off it, and the page then offers nothing. It says so now only when the page does.
+- Fixed (last change): on the several-gifts page a second press on "Hold them for 14 days from today" answered with nothing,
+  and the question above it said "it" about several gifts.
+- Improved: a reservation used to run out without a word to the guest, who could go on and buy a gift someone else had taken. Two
+  days before the end they now get one email with their private page, where they can extend it, say they bought it, or
+  cancel. An extended reservation gets one before its new end. Gifts reserved together share one email. Migration 59.
+- Looked at the dashboard, items, thank-you, registry and the guest's gift pages in Chromium at 320, 375 and 1280px in both
+  languages: nothing scrolls sideways.
+- Tests: new `tests/test_hold_ending.py` (16). Full suite before: 1388 passed, 3 skipped; after: 1404 passed, 3 skipped.
+
 ## 2026-12-23, guests can extend a reservation (owner left the choice to us)
 - In the last 9 days of a reservation the guest's private page and the several-gifts page offer "Hold it for 14 days from
   today". The reminder email, which goes out when those days start, says so. It stays the guest's own choice each time: holding every gift until the

@@ -153,7 +153,12 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
 - Extending (owner's decision): the same two routes extend a hold that hasn't run out, to `HOLD_DAYS` from today, once it has
   `HOLD_LONGER_WITHIN` (9) days or less left, which is when `remind-claims` writes to the guest (the email mentions it). No limit on
   how often; the couple can release it. `can_hold_longer`, `_hold_longer`; the basket form sends `do=longer`. The price and
-  amount don't change, and no reminder follows. Keep 9 = 14 minus `REMIND_AFTER_DAYS`.
+  amount don't change, and the "gentle reminder" isn't sent again. Keep 9 = 14 minus `REMIND_AFTER_DAYS`.
+- Before a hold ends (2026-12-24): `manage.py remind-ending` (in `daily`, after `remind-claims`) runs `send_hold_endings`: one
+  email per gift or basket in its last `HOLD_ENDING_DAYS` (2), with the private page where it can be extended. Only when
+  `can_hold_longer`, and not within 3 days of the reminder. `claims.ending_mailed` [m59] is the `expires_at` it was sent for, so an
+  extended hold gets one before its new end. `hold_is_theirs` (open registry, gift still on it, not a gift we order) also decides whether
+  the reminder mentions extending (`mail_remind_longer`).
 - `mail_url(endpoint, lang, **kw)`: `ext_url` for links inside an email; a Hebrew email's links carry `?lang=he`. Use it for every
   link to a page in an email to a guest or a couple. `login_required` stores that language before it redirects to the log-in page.
 
