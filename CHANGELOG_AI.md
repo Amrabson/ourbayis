@@ -13,7 +13,7 @@
   the drawing; the share messages open one at a time; back links point back; the dashboard no longer repeats the share page's QR code.
 - Speed: 27KB of rules no page uses removed from the stylesheet, and our notes are left out of what visitors download (55KB to 40KB
   compressed). The browser bar colour is white like the header.
-- Tests: new `tests/test_v8.py` (11).
+- Tests: new `tests/test_v8.py` (11). Full suite: 1415 passed, 3 skipped.
 
 ## 2026-12-24, scheduled run 1 (auto-improve)
 - Checked: master had nothing new. Read the diff of the earlier runs as a reviewer, mostly the newest change (guests can
