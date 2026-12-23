@@ -21,13 +21,19 @@
       `tools/export_static.py` so docs/ picks up the smaller stylesheet and the Hebrew notes. (Run 5 adds no migration.)
 - [ ] Owner, 2026-12-23 run: no migration, just Reload. If OB_SECRET_KEY is set only in the WSGI file, put the same value
       in instance/ob.env too: the reminder emails now carry links signed with it.
-- [ ] Native Hebrew read of the `gfind_*` strings (the "Find your gift" page and its email).
+- [ ] Owner, 2026-12-23 run 2: no migration, just Reload.
+- [ ] Native Hebrew read of the `gfind_*` strings (the "Find your gift" page and its email), `guest_expired_*`,
+      `guest_again_*`, `bpage_over_*` and `mail_guest_again_body`.
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-23): let a guest extend a reservation before it runs out. A guest who picks a gift two months
+      before the wedding loses it after 14 days unless they come back; now they can reserve it again afterwards, if it's still
+      free. A "hold it longer" button in the last days, or a hold until the simcha, would change what the terms and the
+      registry page say ("held for 14 days"), so it wasn't built.
 - [ ] Owner decision (2026-12-22): let couples with only a bank account or Zelle use chip-in and funds. Today both need a
       payment link (SPEC_TRANSFERS.md). The guest's private page already shows bank and Zelle details for a chip-in, so it's
       a small change (`_chip_amount_minor`, `items_fund`, `_chip_edit_state`, `_chip_in_for_save`, the card and window).

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-23, scheduled run 2 (auto-improve)
+- Checked: master had nothing new. Read run 1's diff as a reviewer: the signed links, "Find your gift", taking back a
+  late report, the reminder.
+- Fixed (run 1): when a report was taken back and another guest already had the gift, the couple's email said so and then
+  "We'll email you when they tell us it's on its way". That sentence now comes only while the gift is still held.
+- Fixed (run 1): the links in the Hebrew "Find your gift" email opened in English on a phone set to English. The same was
+  true of the older emails (guest's confirmation, the couple's dashboard, order tracking, password reset). Links in Hebrew
+  emails now open Hebrew pages, also when the couple has to log in first.
+- Fixed (old): after a reservation ran out, the guest's private page still said "Order it from the store", and until the
+  daily job ran also "Nobody else can choose it", when another guest could already have taken it. The several-gifts page
+  did the same and still showed the payment buttons.
+- Fixed (old): "Email me this link" for a store gift already reported, received or run out sent the text for a cash gift
+  ("have been told about your cash gift").
+- Improved: a guest whose reservation ran out can press "Reserve it again" while the gift is still free, on the private
+  page and on the several-gifts page. If it isn't free, the page says not to buy it. Either way they can still tell the
+  couple they already bought it.
+- Looked at the changed pages in Chromium at 320, 375 and 1280px in both languages: nothing scrolls sideways.
+- Tests: new `tests/test_hold_ran_out.py` (21). Full suite before: 1311 passed, 3 skipped; after: 1332 passed,
+  3 skipped.
+
 ## 2026-12-23, scheduled run 1 (auto-improve)
 - Checked: the last PR was merged, so `auto-improve` restarted from master. Read run 5's "I haven't bought or sent it
   yet", its confirm-once change and master's privacy / terms texts as a reviewer.

@@ -143,6 +143,16 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
 - Taking back a report (`_take_back`) returns (status, until): reserved, or expired when the hold had run out and the
   gift is given in full without it (`_over_taken`), or cancelled for a general cash gift.
 
+## When a hold runs out (2026-12-23)
+- `hold_over(claim)`: status 'expired', or 'reserved' past `expires_at` (before the daily job flips it). The private pages go by
+  it, not by the stored status: no store link, no payment buttons and no "nobody else can choose it" once it's true.
+  guest_manage.html reads the route's `status`, never `claim['status']`.
+- "Reserve it again": `POST /g/<token>/again`, `/b/<token>/again` (all the free ones at once). `can_reserve_again` follows
+  `claim_item`'s rules (open registry, gift still on it, enough left, a chip-in's share still open) and refuses gifts we order.
+  `_reserve_again` keeps the same claim, for `HOLD_DAYS` (14) at today's listed price. Reporting stays possible either way (`late`=1).
+- `mail_url(endpoint, lang, **kw)`: `ext_url` for links inside an email; a Hebrew email's links carry `?lang=he`. Use it for every
+  link to a page in an email to a guest or a couple. `login_required` stores that language before it redirects to the log-in page.
+
 ## Gift lifecycle (see SPEC_V3.md "Gift lifecycle" for the full spec)
 `claims.status`: reserved → reported → received, or → cancelled/expired. Committed quantity for
 an item = `SUM(qty)` of claims in (reserved, reported, received), excluding reserved claims whose
