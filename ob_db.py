@@ -1114,6 +1114,12 @@ def _m058_cash_without_a_price(db):
     db.execute("UPDATE claims SET amount_minor=NULL WHERE kind='cash' AND amount_minor=0")
 
 
+def _m059_hold_ending_mail(db):
+    """The email shortly before a reservation runs out (`manage.py remind-ending`): the `expires_at` it was sent for,
+    so a hold the guest extends gets its own one."""
+    _add_column(db, "claims", "ending_mailed TEXT DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1173,6 +1179,7 @@ MIGRATIONS = [
     _m056_registry_look_and_order,
     _m057_us_details,
     _m058_cash_without_a_price,
+    _m059_hold_ending_mail,
 ]
 
 

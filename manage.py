@@ -4,7 +4,7 @@
 setup-server   -- first run on the server: asks for the domain + Gmail details and writes
                   instance/ob.env (random secret key included); safe to run again
 daily          -- every daily job in one go (one scheduled task): expire-claims, remind-claims,
-                  remind-guests, weekly-summary, send-mail, fetch-rates, backup; keeps going past a failure
+                  remind-ending, remind-guests, weekly-summary, send-mail, fetch-rates, backup; keeps going past a failure
 create-admin   -- interactively (or via OB_ADMIN_PASSWORD) create an admin user
 backup         -- online backup of the live DB with an integrity check
 send-mail      -- flush the mail outbox (run this on a schedule if SMTP is set)
@@ -202,6 +202,7 @@ def cmd_daily(args):
     Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it."""
     jobs = [("expire-claims", cmd_expire_claims, {}),
             ("remind-claims", cmd_remind_claims, {"dry_run": False}),
+            ("remind-ending", cmd_remind_ending, {}),
             ("remind-guests", cmd_remind_guests, {}),
             ("weekly-summary", cmd_weekly_summary, {}),
             ("concierge-digest", cmd_concierge_digest, {}),
@@ -282,7 +283,7 @@ def cmd_remind_claims(args):
         print("OB_BASE_URL is not set (instance/ob.env) — not queuing reminders with broken links.")
         return 1
     rows = db.execute(
-        "SELECT c.id, c.group_id, c.guest_email, c.token_hash, c.expires_at, c.kind, c.lang, c.amount_minor,"
+        "SELECT c.id, c.registry_id, c.item_id, c.group_id, c.guest_email, c.token_hash, c.expires_at, c.kind, c.lang, c.amount_minor,"
         " ri.image AS item_image, ri.name AS item_name, ri.name_he AS item_name_he, r.title AS reg_title,"
         " r.title_he AS reg_title_he, r.slug FROM claims c"
         " JOIN registries r ON r.id = c.registry_id"
@@ -310,6 +311,10 @@ def cmd_remind_claims(args):
         link = f"{base}/r/{r['slug']}"
         with A.app.test_request_context("/", base_url=base):
             pages = {lg: A.gift_page_url(r["id"], r["group_id"], lg) for lg in ("en", "he")}
+        # the page offers more time only while the registry is open and the gift is still on it
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (r["registry_id"],)).fetchone()
+        gift = db.execute("SELECT * FROM registry_items WHERE id=?", (r["item_id"],)).fetchone()
+        longer = A.hold_is_theirs(db, reg, r, gift)
         item = r["item_name"] or i18n.t("gift_cash", "en")
         item_he = r["item_name_he"] or r["item_name"] or i18n.t("gift_cash", "he")
         title_he = r["reg_title_he"] or r["reg_title"]
@@ -325,7 +330,9 @@ def cmd_remind_claims(args):
         words = {"en": dict(item=item, title=r["reg_title"], link=link, page=pages["en"]),
                  "he": dict(item=item_he, title=title_he, link=link + "?lang=he", page=pages["he"])}
         subject = i18n.t("mail_remind_subj", langs[0]).format(item=words[langs[0]]["item"])
-        texts = {lg: i18n.t("mail_remind_body", lg).format(until=i18n.format_date(r["expires_at"], lg), **words[lg])
+        texts = {lg: i18n.t("mail_remind_body", lg).format(
+                     until=i18n.format_date(r["expires_at"], lg),
+                     longer=i18n.t("mail_remind_longer", lg) if longer else "", **words[lg])
                  for lg in langs}
         body = "\n\n— — —\n\n".join(texts[lg] for lg in langs)
         secs = []
@@ -348,6 +355,22 @@ def cmd_remind_claims(args):
             ob_mail.enqueue(db, r["guest_email"], subject, body, html=html)
         sent += 1
     print(f"Queued {sent} reminder(s).")
+    return 0
+
+
+def cmd_remind_ending(args):
+    """Queue an email to each guest whose reservation runs out in the next two days (app.send_hold_endings), with the
+    page where they can extend it. Once per end date; safe to run daily."""
+    base = os.environ.get("OB_BASE_URL", "").rstrip("/")
+    if not base:
+        print("OB_BASE_URL is not set (instance/ob.env) — not queuing reminders with broken links.")
+        return 1
+    import app as A
+    with A.app.test_request_context("/", base_url=base):
+        db = _open()
+        A.g.db = db
+        sent = A.send_hold_endings(db)
+    print(f"Queued {sent} email(s) about reservations that are about to run out.")
     return 0
 
 
@@ -765,6 +788,9 @@ def main():
 
     sp = sub.add_parser("concierge-digest", help="email the operator today's concierge to-do list")
     sp.set_defaults(fn=cmd_concierge_digest)
+
+    sp = sub.add_parser("remind-ending", help="email guests whose reservation runs out within two days (schedule daily)")
+    sp.set_defaults(fn=cmd_remind_ending)
 
     sp = sub.add_parser("remind-guests",
                         help="queue the one 'remind me before the simcha' email per due guest request (schedule daily)")

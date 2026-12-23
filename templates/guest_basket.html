@@ -35,7 +35,7 @@
   {% if can_longer %}
   <form class="not-yet" method="post" action="{{ url_for('basket_again', token=token) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="do" value="longer">
-    <span class="hint">{{ tf('guest_longer_q', date=fmt_date(held)) }}</span>
+    <span class="hint">{{ tf('bpage_longer_q', date=fmt_date(held)) }}</span>
     <button class="link-btn" type="submit">{{ t('bpage_longer_btn') }}</button>
   </form>
   {% endif %}

@@ -399,10 +399,11 @@ def chip_label(amount_minor, item_name, item_name_he, lang):
     return tf("chip_toward", lang, amount=ob_money.fmt_minor(amount_minor or 0, "ILS", lang), item=name or "")
 
 
-def notify_guest(db, claim, key, note=None):
+def notify_guest(db, claim, key, note=None, more=0):
     """`<key>_subj` / `<key>_body` to the guest who made `claim`, if they left an email — in the
     language they reserved in (both languages for claims from before that was recorded).
     `note`: a function (lang, page) -> text for the body's {note}; `page` is the guest's private page.
+    `more`: how many other gifts from the same basket the email is about ("Kettle and 2 more").
     Returns True when a message was queued."""
     if not claim["guest_email"]:
         return False
@@ -420,6 +421,8 @@ def notify_guest(db, claim, key, note=None):
                   link=mail_url("registry", lang, slug=reg["slug"]))
         if claim["kind"] == "chip" and item:
             kw["item"] = chip_label(claim["amount_minor"], item["name"], item["name_he"], lang)
+        if more:
+            kw["item"] = tf("mail_remind_more", lang, item=kw["item"], n=more)
         page = gift_page_url(claim["id"], claim["group_id"], lang)
         kw["note"] = note(lang, page) if note else ""
         text = _t(key + "_body", lang).format(**kw)
@@ -5070,11 +5073,15 @@ HOLD_LONGER_WITHIN = 9  # days before the end: from when the "gentle reminder" (
 
 
 def can_hold_longer(db, reg, claim, item):
-    """Can a guest keep a gift reserved for another 14 days? In the last days of the hold, while the registry is open
-    and the gift is still on it. Not a gift we order (concierge): that hold isn't theirs to change."""
-    if (claim["status"] != "reserved" or not claim["expires_at"] or hold_over(claim)
-            or claim["expires_at"] > _utc_stamp(timedelta(days=HOLD_LONGER_WITHIN))):
-        return False
+    """Can a guest keep a gift reserved for another 14 days? Only in the last days of the hold."""
+    return bool(claim["status"] == "reserved" and claim["expires_at"] and not hold_over(claim)
+                and claim["expires_at"] <= _utc_stamp(timedelta(days=HOLD_LONGER_WITHIN))
+                and hold_is_theirs(db, reg, claim, item))
+
+
+def hold_is_theirs(db, reg, claim, item):
+    """Is this a reservation the guest may extend, now or in its last days? The registry is open and the gift is still
+    on it. Not a gift we order (concierge): that hold isn't theirs to change."""
     if item is None or item["archived"] or reg["closed_at"] or reg["visibility"] == "draft":
         return False
     return not db.execute("SELECT 1 FROM concierge_requests WHERE claim_id=?", (claim["id"],)).fetchone()
@@ -5088,6 +5095,37 @@ def _hold_longer(db, claim):
                (until, _utc_stamp(), claim["id"]))
     _log_claim_event(db, claim["id"], "reserved", "guest", "held longer")
     return until
+
+
+HOLD_ENDING_DAYS = 2      # the daily job writes this long before a hold ends
+HOLD_ENDING_QUIET = 3     # days since the "gentle reminder": never two emails about one gift close together
+HOLD_ENDING_LIMIT = 200   # per run
+
+
+def send_hold_endings(db):
+    """Queue one email for each reservation that runs out in the next two days, while the guest can still extend it.
+    Extended, it gets another one before its new end (`claims.ending_mailed` holds the end it was sent for). Gifts
+    reserved together share one. Needs a request context (mail_url). Returns how many were queued."""
+    rows = db.execute(
+        "SELECT * FROM claims WHERE status='reserved' AND guest_email != '' AND expires_at > ? AND expires_at <= ?"
+        " AND ending_mailed != expires_at AND reminded_at <= ? ORDER BY expires_at, id",
+        (_utc_stamp(), _utc_stamp(timedelta(days=HOLD_ENDING_DAYS)),
+         _utc_stamp(-timedelta(days=HOLD_ENDING_QUIET)))).fetchall()
+    mails = {}   # one per basket, or per gift
+    for c in rows:
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (c["registry_id"],)).fetchone()
+        item = db.execute("SELECT * FROM registry_items WHERE id=?", (c["item_id"],)).fetchone()
+        if can_hold_longer(db, reg, c, item):
+            mails.setdefault(("b", c["group_id"]) if c["group_id"] else ("g", c["id"]), []).append(c)
+    sent = 0
+    for claims in list(mails.values())[:HOLD_ENDING_LIMIT]:
+        first = claims[0]
+        with ob_db.write_txn(db):   # marked and queued together, so it never goes out twice
+            for c in claims:
+                db.execute("UPDATE claims SET ending_mailed=expires_at WHERE id=?", (c["id"],))
+            sent += notify_guest(db, first, "mail_hold_ending", more=len(claims) - 1, note=lambda lg, page: _t(
+                "mail_hold_ending_note", lg).format(until=format_date(first["expires_at"][:10], lg), page=page))
+    return sent
 
 
 @app.route("/g/<token>/again", methods=["POST"])
@@ -5687,6 +5725,8 @@ def basket_again(token):
                 until = _reserve_again(db, r["claim"], r["item"])
     if until:
         flash(tf("guest_again_done", lang, date=format_date(until[:10], lang)), "ok")
+    elif longer:   # a second press, or an old tab
+        flash(_t("guest_action_invalid", lang), "err")
     return redirect(url_for("guest_basket", token=token))
 
 
@@ -9415,7 +9455,8 @@ MAIL_PREVIEW_KINDS = [
     ("member_joined", "Owner: a helper joined"), ("owner_moved", "New owner: ownership moved to you"),
     ("guest_manage", "Guest: reservation with a store link"), ("guest_cash", "Guest: cash gift thank-you"),
     ("guest_received", "Guest: your gift arrived"), ("guest_released", "Guest: reservation released"),
-    ("remind", "Guest: gentle reminder"), ("reset", "Password reset"), ("paylinks", "Payment links changed"),
+    ("remind", "Guest: gentle reminder"), ("hold_ending", "Guest: the reservation is about to run out"),
+    ("reset", "Password reset"), ("paylinks", "Payment links changed"),
     ("digest", "Weekly summary"), ("contact", "Site owner: contact message"),
 ]
 
@@ -9464,8 +9505,14 @@ def _mail_preview_html(db, kind, lang):
     if kind == "remind":
         gl = ext_url("guest_manage", token="sample")
         body = _t("mail_remind_body", lang).format(item=iname, title=title, link=reg_link, page=gl,
-                                                    until=format_date("2026-12-25", lang))
+                                                    until=format_date("2026-12-25", lang), longer=_t("mail_remind_longer", lang))
         return mail_html(lang, body, button=(_t("mail_btn_gift_page", lang), gl), item=row, typed=(iname, title))
+    if kind == "hold_ending":
+        gl = ext_url("guest_manage", token="sample")
+        body = _t("mail_hold_ending_body", lang).format(
+            couple=couple, item=iname,
+            note=_t("mail_hold_ending_note", lang).format(until=format_date("2026-12-25", lang), page=gl))
+        return mail_html(lang, body, button=(_t("mail_btn_gift_page", lang), gl), item=row, typed=(iname, couple))
     if kind == "reset":
         rl = ext_url("reset_password", token="sample")
         return mail_html(lang, _t("mail_reset_body", lang).format(link=rl), button=(_t("mail_btn_reset", lang), rl))
