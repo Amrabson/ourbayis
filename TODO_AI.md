@@ -5,7 +5,7 @@
 - [ ] Owner: after a deploy, Reload (migrations 61 to 63 run on start).
 - [ ] Fluent Hebrew read: `ask_*`, `asks_*`, `thanks_put*`, `thanks_got_h`, `fit_*`, `mail_ask*`, `mail_answered*`, `mail_thanked*`, `digest_asked*`, `claim_order_*`.
 - [x] "Have OurBayis order it" in the basket too (2026-12-24, migration 63).
-- [ ] Re-run `tools/export_static.py` when the basket orders are pushed.
+- [x] Re-run `tools/export_static.py` for the basket orders (done 2026-12-24).
 - [ ] Fluent Hebrew read: `border_*`, `conc_many_*`, `conc_rest_*`, `conc_track_with`, `conc_track_total_all`, `claim_order_note`, `claim_order_next`.
 
 ## v12: own link, giving together, picks, receipts (2026-12-24)
