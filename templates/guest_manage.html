@@ -2,6 +2,7 @@
 {% from "_cards.html" import price_line, gift_facts with context %}
 {% from "_date.html" import simcha_date with context %}
 {% from "_save_link.html" import save_link_panel with context %}
+{% from "_gift_from.html" import gift_from with context %}
 {% block title %}{{ t('guest_manage_title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {# money for a gift the couple put no price on: the guest decides how much, and can say it when they report #}
@@ -183,22 +184,7 @@
     {% endif %}
     {% if item['url'] and status != 'expired' %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
     {% endif %}
-    <section class="gift-from" aria-labelledby="gift-from-h">
-      <h3 id="gift-from-h">{{ t('names_h') }}</h3>
-      <p><strong><bdi>{{ claim['guest_name'] }}</bdi></strong></p>
-      {% if claim['message'] %}<p class="gift-msg-yours" dir="auto">“{{ claim['message'] }}”</p>{% endif %}
-      {% if can_sign %}
-      <details>
-        <summary>{{ t('names_edit') }}</summary>
-        <form method="post" action="{{ url_for('guest_names', token=token) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <label>{{ t('names_label') }}<input name="names" value="{{ claim['guest_name'] }}" required maxlength="200" autocomplete="off" dir="auto" aria-describedby="names-hint"></label>
-          <p class="hint" id="names-hint">{{ t('names_hint') }}</p>
-          <label>{{ t('names_msg') }}<textarea name="message" rows="3" maxlength="1000" dir="auto">{{ claim['message'] }}</textarea></label>
-          <button class="btn btn-primary btn-sm" type="submit">{{ t('names_save') }}</button>
-        </form>
-      </details>
-      {% endif %}
+    {% call gift_from(claim['guest_name'], claim['message'], can_sign, url_for('guest_names', token=token)) %}
       {% if split %}
       <details class="gift-split" data-split hidden>
         <summary>{{ t('split_h') }}</summary>
@@ -214,7 +200,7 @@
         </p>
       </details>
       {% endif %}
-    </section>
+    {% endcall %}
     {% if status == 'reserved' and claim['kind'] not in ('cash', 'chip') %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
 
     {% set _n = estimate_note() if _to_buy or (claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and status in ('reserved', 'reported') and claim['amount_minor'] is not none and claim['currency'] == 'ILS' and not _own_amount) else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}

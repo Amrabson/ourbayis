@@ -5564,27 +5564,35 @@ def split_offer(claim, reg, item):
     return rows
 
 
+def _save_names(db, claims):
+    """Put the names and the message from the form on these gifts (one, or all of a basket that weren't cancelled), and
+    say how it went. Several gifts carry the message once. Inside the caller's write transaction."""
+    lang = current_lang()
+    names = " ".join((request.form.get("names") or "").split())[:NAMES_MAX]
+    message = (request.form.get("message") or "").strip()[:1000]
+    if not claims or not all(can_sign(c) for c in claims):
+        return flash(_t("guest_action_invalid", lang), "err")
+    if not names:
+        return flash(_t("form_error", lang), "err")
+    holder = next((c for c in claims if c["message"]), claims[0])["id"]
+    for c in claims:
+        db.execute("UPDATE claims SET guest_name=?, message=? WHERE id=?", (names, message if c["id"] == holder else "", c["id"]))
+    _keep_group_message(db, holder)
+    flash(_t("names_saved", lang), "ok")
+
+
 @app.route("/g/<token>/names", methods=["POST"])
 def guest_names(token):
     """Who the gift is from, and the message with it: friends who joined in, a name spelled wrong. The couple sees it on
     their page, in the thank-you note and in the keepsake."""
     if rate_limited("guest_names", limit=30, per=3600):
         abort(429)
-    lang = current_lang()
-    names = " ".join((request.form.get("names") or "").split())[:NAMES_MAX]
-    message = (request.form.get("message") or "").strip()[:1000]
     db = get_db()
     with ob_db.write_txn(db):
         claim = _claim_by_token(db, token)
         if not claim:
             abort(404)
-        ok = can_sign(claim)
-        if ok and names:
-            db.execute("UPDATE claims SET guest_name=?, message=? WHERE id=?", (names, message, claim["id"]))
-    if not ok:
-        flash(_t("guest_action_invalid", lang), "err")
-    else:
-        flash(_t("names_saved" if names else "form_error", lang), "ok" if names else "err")
+        _save_names(db, [claim])
     return redirect(url_for("guest_manage", token=token))
 
 
@@ -5942,15 +5950,29 @@ def guest_basket(token):
     held = [r["claim"]["expires_at"] for r in todo if r["claim"]["expires_at"]]
     message = next((r["claim"]["message"] for r in rows if r["claim"]["message"]), "")
     email = next((r["claim"]["guest_email"] for r in rows if r["claim"]["guest_email"]), "")
+    live = [r["claim"] for r in rows if r["claim"]["status"] != "cancelled"]
     return render_template(
         "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, lapsed=lapsed, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
         can_longer=any(can_hold_longer(db, reg, r["claim"], r["item"]) for r in todo),
         settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows
                  if r["claim"]["status"] not in ("reserved", "expired")],
-        message=message, email=email,
+        message=message, email=email, names=live[0]["guest_name"] if live else "",
+        can_sign=bool(live) and all(can_sign(c) for c in live),
         days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
         can_email=ob_mail.configured(), just_done=request.args.get("done") == "1")
+
+
+@app.route("/b/<token>/names", methods=["POST"])
+def basket_names(token):
+    """The names and the message of gifts given together, changed on all of them at once."""
+    if rate_limited("guest_names", limit=30, per=3600):
+        abort(429)
+    db = get_db()
+    with ob_db.write_txn(db):
+        group = _group_by_token(db, token)
+        _save_names(db, [r["claim"] for r in _group_rows(db, group["id"]) if r["claim"]["status"] != "cancelled"])
+    return redirect(url_for("guest_basket", token=token))
 
 
 @app.route("/b/<token>/email", methods=["POST"])

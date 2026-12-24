@@ -3993,7 +3993,8 @@ img[style*="none"] + .pic-alt { display: block; }
 .share-link-field input:focus, .share-link-field input:focus-visible { outline: 0; box-shadow: none; }
 
 .gift-from { margin: 26px 0; padding-top: 20px; border-top: 1px solid var(--line); }
-.gift-from h3 { margin: 0 0 4px; }
+.gift-from h2, .gift-from h3 { margin: 0 0 4px; }
+.bpage .gift-from { margin-top: 40px; }
 .gift-from > p { margin: 0 0 6px; }
 .gift-from form { display: grid; gap: 12px; padding: 6px 0 12px; }
 .gift-from form .hint { margin: -6px 0 0; }

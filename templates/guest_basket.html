@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_cards.html" import price_line, basket_thumb with context %}
+{% from "_gift_from.html" import gift_from with context %}
 {% from "_date.html" import simcha_date with context %}
 {% from "_save_link.html" import save_link_panel with context %}
 {% block title %}{{ t('bpage_title') }} — {{ brand }}{% endblock %}
@@ -181,8 +182,8 @@
   </section>
   {% endif %}
 
+  {% if names %}{{ gift_from(names, message, can_sign, url_for('basket_names', token=token), 'h2') }}{% endif %}
   {% if todo or settled %}<p class="card-line"><a class="link-arrow" href="{{ url_for('basket_card_page', token=token) }}">{{ t('card_link') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>{% endif %}
-  {% if message %}<p class="gift-msg-yours">{{ t('guest_msg_yours') }} <span dir="auto">“{{ message }}”</span></p>{% endif %}
   {% if not held %}{{ save }}{% endif %}
   {% set _n = estimate_note() if todo else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
   <p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('guest_back_to_registry') }}</a></p>
