@@ -151,6 +151,18 @@ def test_settings_warn_about_unsaved_changes(client):
     assert "data-guard" in html and "data-unsaved hidden" in html
 
 
+def test_a_refused_save_still_counts_as_unsaved(client):
+    """The page came back with the couple's changes in it and an error, and could then be left without a word."""
+    signup(client, email="couple@example.com")
+    create_registry(client, couple="Dina & Yossi")
+    html = client.get("/registry/edit").get_data(as_text=True)
+    back = client.post("/registry/edit?lang=en", data=dict(csrf_token=get_csrf(html), title="Changed", couple_names="Dina",
+                                                           paypal_url="https://evil.example/x"))
+    html = back.get_data(as_text=True)
+    assert back.status_code == 200 and 'value="Changed"' in html
+    assert 'data-guard="unsaved"' in html and "data-unsaved hidden" not in html and "changes that aren" in html
+
+
 def test_about_says_what_the_site_earns_from(client, app_module, monkeypatch):
     en, he = (client.get(f"/about?lang={x}").get_data(as_text=True) for x in ("en", "he"))
     assert "setup service" not in en and "שירות הקמה" not in he

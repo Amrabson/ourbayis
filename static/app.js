@@ -1652,5 +1652,6 @@
   form.addEventListener("input", mark);
   form.addEventListener("change", mark);
   form.addEventListener("submit", function () { dirty = false; });
+  if (form.getAttribute("data-guard") === "unsaved") mark();   // the server sent it back with something to correct
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 })();
