@@ -29,21 +29,28 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 ## Own link, giving together, picks, receipts (v12, 2026-12-24)
 - **A registry's slug can change.** Look one up through `current_slug(db, slug)`; `follow_old_link` (before_request) does it for every `/r/<slug>...`
   route: GET redirects, POST is served under the present slug. Never key stored data by slug: the guest's browser keeps gifts and
-  baskets by registry id (`data-reg`, `data-basket`).
+  baskets by registry id (`data-reg`, `data-basket`, and `data-basket-sync` on the pages that empty or rewrite the basket).
 - `link_taken` checks registries, `registry_links` (earlier addresses) and `retired_links` (SHA-256 of a deleted account's addresses).
   Guests send money on these pages, so an address must never pass to someone else. `account_delete` fills `retired_links`; any new way of deleting
   a registry must do the same. Only the owner changes the link.
-- `guest_names` edits `claims.guest_name` itself (up to 200 characters), so the list, thank-you note, card and keepsake need nothing extra.
-  `split_offer` = the ready messages; they carry the registry's link, never the private `/g/` one.
+- `guest_names` (`/g/`) and `basket_names` (`/b/`, every gift that wasn't cancelled) edit `claims.guest_name` itself through `_save_names` (up to 200
+  characters), so the list, thank-you note, card and keepsake need nothing extra. Not once any of the gifts was thanked for. A basket carries its message on
+  one claim. Both pages draw it with `_gift_from.html`. `split_offer` = the ready messages, only while the hold lasts; they carry the
+  registry's link, never the private `/g/` one.
 - `picks_page`: `session["pending_add"]`; `?g=12-45` shows someone else's shortlist (catalog ids only).
-- `home_rows` = received claims (not cash or chip-in) left-joined to `home_records`, plus records of their own. `item_bought` adds one, restore
-  removes it when nothing was written on it. `warranties_ending` feeds the dashboard and `digest_lines`.
+- Ids out of a form or a link go through `_row_id(raw)` (0 for junk). `isdigit()` accepts "²", which `int()` doesn't.
+- `home_rows` = received claims (not cash or chip-in) left-joined to `home_records`, plus records of their own. `item_bought` adds one
+  with how many they bought (`qty`, m61), putting the gift back removes it when nothing was written on it. `warranties_ending` feeds the dashboard and `digest_lines`.
 
 ## Swap, what's left, sold out (v11, 2026-12-24)
 - `item_swap`: archives the old row and adds a new one with the couple's settings copied over; it never rewrites the old row, because a cancelled claim still names
   it. `swap_options` = same `option_group`, buyable now. Checked again inside `write_txn`.
 - `gifts_left(db, reg)`: open gifts by store (funds excluded; a chip-in gift costs only the rest). `item_bought` archives with `archived=1` (kept
-  for "Put it back"; 2 would be deleted after an hour), or lowers `qty_wanted` to what guests already gave.
+  for "Put it back"; 2 would be deleted after an hour), or lowers `qty_wanted` to what guests already gave. `is_fund(item)` tells a fund from a gift
+  with no link: same `kind`, but only a fund has an empty `price_status`.
+- "You bought these" on that page = `bought_rows(db, reg)`; `POST /registry/left/<record>/back` (`bought_back`) puts the gift, or the quantity, back. Not
+  offered once a warranty or a receipt is written on it, nor when the gift was removed later for another reason (`created_at` before
+  `removed_at`). `_put_back` is shared with `items_restore`.
 - `sold_out_gifts(db, reg)`: catalog's stock flag, not the copy's; skips a gift whose link the couple changed (`url` in `overrides`). In the
   weekly summary it is only added to an email that goes out anyway.
 - `starter_order(reg)`: the starter lists offered to this registry (baby only for a baby registry). Anchors: `#pack-<group>`.
@@ -87,7 +94,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   menu is off registry pages (`{% block cat_bar %}` in base.html is overridden empty). Filters fold behind a button on
   a phone. Taken gifts go to the end (`registry()`), otherwise the couple's order (`item_order(reg)`).
 - **Gift basket** [m55 `claim_groups`, `claims.group_id`]: "+" on a card puts its id in localStorage
-  (`ob_basket_<slug>`, this browser only). `/r/<slug>/basket` works out prices, stock and routes on the server and
+  (`ob_basket_<registry id>`, this browser only; emptied by the page `_basket_done` leads to, `?done=1`). `/r/<slug>/basket` works out prices, stock and routes on the server and
   saves all or nothing; each gift is still its own claim, so holds, cancelling and the dashboard work as before. The
   guest gets one private page `/b/<token>` grouped by store (token hashed, like `/g/`; both are in `PRIVATE_PATHS`:
   no-store, noindex), the couple one email, `remind-claims` sends one reminder. A basket of one uses the `/g/` page.
