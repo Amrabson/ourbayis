@@ -71,7 +71,7 @@
 
   {% set _rooms = (room_fills or {}).items() | selectattr('1.total') | list %}
   {% set show_plan = items | length > 3 and _rooms | length > 1 %}
-  {% if not is_sample %}{% from "_your_gifts.html" import your_gifts with context %}{{ your_gifts(reg['slug']) }}{% endif %}
+  {% if not is_sample %}{% from "_your_gifts.html" import your_gifts with context %}{{ your_gifts(reg['id']) }}{% endif %}
   <div class="reg-list-head" id="reg-list-head">
   <div class="reg-list-copy">
       <div class="reg-title-row">
@@ -332,7 +332,7 @@
 
 {% if not is_sample and not reg['closed_at'] %}
 {# the guest's basket (app.js): what's in it lives in this browser until they send it #}
-<div class="basket-bar" id="basket-bar" hidden data-basket="{{ reg['slug'] }}" data-max="{{ basket_max }}"
+<div class="basket-bar" id="basket-bar" hidden data-basket="{{ reg['id'] }}" data-max="{{ basket_max }}"
      data-one="{{ t('basket_n_one') }}" data-two="{{ t('basket_n_two') if rtl else '' }}" data-many="{{ t('basket_n') }}" data-full="{{ tf('basket_full', n=basket_max) }}">
   <div class="basket-bar-inner">
     <p class="basket-sum" role="status"><strong data-basket-n></strong> <span class="bdi" data-basket-total></span></p>

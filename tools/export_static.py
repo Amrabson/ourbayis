@@ -92,6 +92,8 @@ def rewrite(html, out_dir, lang, go_map):
             return "send/" + path.rsplit("/", 1)[1] + "/"
         if path == "/compare" or (path.startswith("/compare/") and path.count("/") == 2):
             return "compare/" + (path.rsplit("/", 1)[1] + "/" if path != "/compare" else "")
+        if path == "/picks":    # kept in the visitor's session
+            return "demo-only/"
         if path == "/search":   # needs the server: the preview's magnifier opens the catalog
             return "catalog/"
         if path == "/catalog":

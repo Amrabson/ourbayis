@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media with context %}
+{% block title %}{{ t('picks_shared_h' if shared else 'picks_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+{# gifts picked before opening a registry (app.py picks_page). Shared: the same page opened from someone's link. #}
+<div class="wrap section left-page picks-page">
+  <h1 class="section-title">{{ t('picks_shared_h' if shared else 'picks_h') }}</h1>
+  {% if not items %}
+  <p class="empty-note">{{ t('picks_empty') }} <a href="{{ url_for('catalog_page') }}">{{ t('picks_browse') }}</a></p>
+  {% else %}
+  <p class="page-sub">{{ t('picks_shared_sub' if shared else 'picks_sub') }}</p>
+  <div class="left-sum">
+    <p><strong class="bdi">{{ tf('left_total', total='{:,}'.format(total)) }}</strong>
+      <span>{{ tf('picks_n', n=items | length) }}</span></p>
+    <div class="left-do">
+      {% if shared %}
+      <form method="post" action="{{ url_for('picks_page') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="g" value="{{ g_ids }}">
+        <button class="btn btn-primary" type="submit">{{ t('picks_take_reg' if has_reg else 'picks_take') }}</button>
+      </form>
+      {% else %}
+      <a class="btn btn-primary" href="{{ url_for('registry_new') if user else url_for('signup') }}">{{ t('pick_save') }}</a>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text={{ (t('picks_msg') ~ '\n' ~ link) | urlencode }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('picks_ask') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+      <button class="btn btn-ghost" type="button" data-copy="{{ link }}" data-copied-label="{{ t('copied') }}">{{ t('copy_link') }}</button>
+      {% endif %}
+    </div>
+  </div>
+  <ul class="left-list">
+    {% for m in items %}
+    <li>
+      <div class="opt-pic">{{ gift_media(m, small=True) }}</div>
+      <div class="left-text">
+        <p class="opt-name" dir="auto"><a class="gift-name-link" href="{{ item_url(m) or url_for('catalog_page', cat=m['category']) }}">{{ pick(m, 'name') }}</a></p>
+        {% if m['store'] %}<p class="hint"><bdi>{{ m['store'] }}</bdi></p>{% endif %}
+      </div>
+      <p class="left-cost bdi">{% if m['price_nis'] %}₪{{ '{:,}'.format(m['price_nis']) }}{% endif %}</p>
+      <div class="left-row-do">
+        {% if not shared %}
+        <form method="post" action="{{ url_for('picks_page') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="off" value="{{ m['id'] }}">
+          <button class="link-btn" type="submit" aria-label="{{ t('picks_off') }} — {{ pick(m, 'name') }}">{{ t('picks_off') }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if not shared %}<p class="picks-more"><a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('picks_more') }}</a></p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

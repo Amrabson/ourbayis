@@ -133,6 +133,7 @@
             <li><a href="{{ url_for('registry_edit', _anchor='rf-cover') }}">{{ t('dash_cover') }}</a></li>
             <li><a href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a></li>
             <li><a href="{{ url_for('registry_left') }}">{{ t('left_h') }}</a></li>
+            <li><a href="{{ url_for('home_receipts') }}">{{ t('papers_h') }}</a></li>
             <li><a href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a></li>
             <li><a href="{{ url_for('dashboard_print') }}">{{ t('dash_print_insert') }}</a></li>
             <li><a href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a></li>
@@ -189,6 +190,17 @@
     </div>
     {% endif %}
     {% if packs %}{% include "_packs.html" %}{% endif %}
+    {% if warranties %}
+    <section class="dash-soldout" aria-labelledby="warranty-h">
+      <h2 id="warranty-h">{{ t('papers_soon_h') }}</h2>
+      <p>{{ t('papers_soon_b') }}</p>
+      <ul>
+        {% for r in warranties[:5] %}
+        <li><span><bdi>{{ r.name }}</bdi></span> <a href="{{ url_for('home_receipts', _anchor=('c%d' % r.claim_id) if r.claim_id else ('r%d' % r.id)) }}">{{ fmt_date(r.warranty_until) }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
     {% if sold_out %}
     <section class="dash-soldout" aria-labelledby="soldout-h">
       <h2 id="soldout-h">{{ t('soldout_h') }}</h2>

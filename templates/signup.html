@@ -10,7 +10,7 @@
       <p class="page-sub">{{ t('signup_sub') }}</p>
       {% if picked %}
       <div class="picked">
-        <p>{{ tf('pick_wait', n=picked_n) }}</p>
+        <p>{{ tf('pick_wait', n=picked_n) }} <a href="{{ url_for('picks_page') }}">{{ t('picks_see') }}</a></p>
         <ul>{% for p in picked %}<li>{{ gift_media(p, small=True) }}</li>{% endfor %}{% if picked_n > picked | length %}<li class="picked-more bdi">+{{ picked_n - picked | length }}</li>{% endif %}</ul>
       </div>
       {% endif %}

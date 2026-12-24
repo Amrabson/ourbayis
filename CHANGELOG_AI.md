@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-24, v12: your own link, giving together, picks before sign-up, receipts (owner: "another round of major improvements")
+- **Your own link**: on "Send your registry" the couple picks the end of their address (`/r/dina-yossi`), with a free one suggested from
+  their names. Every address they had keeps opening the registry, also typed in capitals, and a form sent from an old page still lands. An address
+  that was ever used is never given to anyone else, not even after the account is deleted.
+- **Friends giving one gift together**: on their private page a guest can now change the names and the message (before, a typo stayed),
+  and see what each person's share is for 2 to 10 people, with a WhatsApp message to ask them. The couple sees, and thanks, everyone. No money
+  passes through the site.
+- **What you've picked** (`/picks`): a visitor with no account sees the gifts they pressed "+" on, with the total, takes some off, and can send the
+  shortlist to someone, who can add the same gifts to their own. Linked from the bar at the bottom, sign-up and log-in.
+- **Receipts and warranties** (`/registry/receipts`): gifts marked as arrived, and what the couple bought themselves, with the giver, store, date and
+  the guest's own note; the couple adds the warranty's end and where the receipt is. A month before a warranty ends the dashboard says so, and the
+  weekly summary says it once.
+- Fixed: the guest's page spoke of "steps 2 and 3" though the steps have no numbers.
+- Migration 60 (`registry_links`, `retired_links`, `home_records`). The privacy page and the data download cover the new records.
+- Tests: new `tests/test_v12.py` (32). Full suite: 1507 passed, 3 skipped.
+
 ## 2026-12-24, v11: swap a gift, what's left to buy, a clearer product page (owner: "keep doing major improvements")
 - Built on `auto-improve` (scheduled run 2 of 2026-12-24), so that run's fixes are part of this round.
 - **Swap a gift for another model** (`/registry/items/<id>/swap`): the other models of the same thing, each with how much more or less it

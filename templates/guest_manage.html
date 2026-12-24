@@ -48,7 +48,7 @@
     {% endif %}
 {% endmacro %}
 {% block content %}
-<div class="wrap section narrow gift-sheet" data-my-gift="{{ url_for('guest_manage', token=token) }}" data-slug="{{ reg['slug'] }}" data-name="{{ item['name'] if item else t_en('gift_cash') }}" data-name-he="{{ (item['name_he'] or item['name']) if item else t_he('gift_cash') }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if status == 'cancelled' %} data-gone{% endif %}>
+<div class="wrap section narrow gift-sheet" data-my-gift="{{ url_for('guest_manage', token=token) }}" data-reg="{{ reg['id'] }}" data-name="{{ item['name'] if item else t_en('gift_cash') }}" data-name-he="{{ (item['name_he'] or item['name']) if item else t_he('gift_cash') }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if status == 'cancelled' %} data-gone{% endif %}>
   <div class="glass glass-panel">
     <h1 class="section-title">{{ t('guest_manage_title') }}</h1>
     {% set _names = pick(reg, 'couple_names') %}
@@ -183,6 +183,38 @@
     {% endif %}
     {% if item['url'] and status != 'expired' %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
     {% endif %}
+    <section class="gift-from" aria-labelledby="gift-from-h">
+      <h3 id="gift-from-h">{{ t('names_h') }}</h3>
+      <p><strong><bdi>{{ claim['guest_name'] }}</bdi></strong></p>
+      {% if claim['message'] %}<p class="gift-msg-yours" dir="auto">“{{ claim['message'] }}”</p>{% endif %}
+      {% if can_sign %}
+      <details>
+        <summary>{{ t('names_edit') }}</summary>
+        <form method="post" action="{{ url_for('guest_names', token=token) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>{{ t('names_label') }}<input name="names" value="{{ claim['guest_name'] }}" required maxlength="200" autocomplete="off" dir="auto" aria-describedby="names-hint"></label>
+          <p class="hint" id="names-hint">{{ t('names_hint') }}</p>
+          <label>{{ t('names_msg') }}<textarea name="message" rows="3" maxlength="1000" dir="auto">{{ claim['message'] }}</textarea></label>
+          <button class="btn btn-primary btn-sm" type="submit">{{ t('names_save') }}</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if split %}
+      <details class="gift-split" data-split hidden>
+        <summary>{{ t('split_h') }}</summary>
+        <p class="hint">{{ t('split_b') }}</p>
+        <div class="gift-split-row">
+          <label for="split-n">{{ t('split_n') }}</label>
+          <select id="split-n">{% for r in split %}<option value="{{ r.n }}" data-each="₪{{ r.each }}" data-text="{{ r.text }}">{{ r.n }}</option>{% endfor %}</select>
+          <output for="split-n">{{ t('split_each') }} <strong class="bdi" data-split-each>₪{{ split[0].each }}</strong></output>
+        </div>
+        <p class="share-msg-actions">
+          <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-split-wa href="https://wa.me/?text={{ split[0].text | urlencode }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('split_ask') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ split[0].text }}" data-copied-label="{{ t('copied') }}">{{ t('share_copy_text') }}</button>
+        </p>
+      </details>
+      {% endif %}
+    </section>
     {% if status == 'reserved' and claim['kind'] not in ('cash', 'chip') %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}
 
     {% set _n = estimate_note() if _to_buy or (claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and status in ('reserved', 'reported') and claim['amount_minor'] is not none and claim['currency'] == 'ILS' and not _own_amount) else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
@@ -191,9 +223,6 @@
     <p class="hint">{{ tf('guest_expires_on', date=fmt_date(claim['expires_at'])) }}</p>
     {% endif %}
 
-    {% if claim['message'] %}
-    <p class="gift-msg-yours">{{ t('guest_msg_yours') }} <span dir="auto">“{{ claim['message'] }}”</span></p>
-    {% endif %}
 
     {% if status in ('reserved', 'expired') %}
     <div class="dash-actions">

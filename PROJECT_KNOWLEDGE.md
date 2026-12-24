@@ -26,6 +26,19 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
+## Own link, giving together, picks, receipts (v12, 2026-12-24)
+- **A registry's slug can change.** Look one up through `current_slug(db, slug)`; `follow_old_link` (before_request) does it for every `/r/<slug>...`
+  route: GET redirects, POST is served under the present slug. Never key stored data by slug: the guest's browser keeps gifts and
+  baskets by registry id (`data-reg`, `data-basket`).
+- `link_taken` checks registries, `registry_links` (earlier addresses) and `retired_links` (SHA-256 of a deleted account's addresses).
+  Guests send money on these pages, so an address must never pass to someone else. `account_delete` fills `retired_links`; any new way of deleting
+  a registry must do the same. Only the owner changes the link.
+- `guest_names` edits `claims.guest_name` itself (up to 200 characters), so the list, thank-you note, card and keepsake need nothing extra.
+  `split_offer` = the ready messages; they carry the registry's link, never the private `/g/` one.
+- `picks_page`: `session["pending_add"]`; `?g=12-45` shows someone else's shortlist (catalog ids only).
+- `home_rows` = received claims (not cash or chip-in) left-joined to `home_records`, plus records of their own. `item_bought` adds one, restore
+  removes it when nothing was written on it. `warranties_ending` feeds the dashboard and `digest_lines`.
+
 ## Swap, what's left, sold out (v11, 2026-12-24)
 - `item_swap`: archives the old row and adds a new one with the couple's settings copied over; it never rewrites the old row, because a cancelled claim still names
   it. `swap_options` = same `option_group`, buyable now. Checked again inside `write_txn`.

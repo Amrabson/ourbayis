@@ -45,7 +45,7 @@ def test_store_gift_is_three_steps_with_the_address_to_copy(client, app_module):
     assert "Reserved for you until" in html and "Held until" not in html  # said once, at the top
     assert "Not bought yet" not in html
     assert html.count(f'action="/g/{token}/report"') == 1  # the report form lives in step 3 only
-    assert "Mazel tov from all of us!" in html and "Your message with the gift:" in html
+    assert "Mazel tov from all of us!" in html and 'class="gift-msg-yours"' in html
     assert 'class="gift-when"' in html and "Wedding" in html
 
 

@@ -1582,7 +1582,7 @@
   if (here) {
     var url = here.getAttribute("data-my-gift").split("?")[0], gone = here.hasAttribute("data-gone");
     var rest = load().filter(function (g) { return g.u !== url; });
-    if (!gone) rest.unshift({ u: url, s: here.getAttribute("data-slug"), n: here.getAttribute("data-name").slice(0, 160),
+    if (!gone) rest.unshift({ u: url, s: here.getAttribute("data-reg"), n: here.getAttribute("data-name").slice(0, 160),
                               h: here.getAttribute("data-name-he").slice(0, 160),
                               c: here.getAttribute("data-couple").slice(0, 160) });
     if (save(rest) && !gone) here.querySelectorAll("[data-kept]").forEach(function (p) { p.hidden = false; });
@@ -1677,3 +1677,33 @@
   if (form.getAttribute("data-guard") === "unsaved") mark();   // the server sent it back with something to correct
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 })();
+
+// 2026-12-24 (v12): sharing the cost of a gift with friends, on the guest's own page: how many, how much each, a
+// message to send them. The amounts and messages come with the page; nothing is sent from here.
+(function () {
+  var box = document.querySelector("[data-split]");
+  if (!box) return;
+  var n = box.querySelector("select"), each = box.querySelector("[data-split-each]");
+  var wa = box.querySelector("[data-split-wa]"), copy = box.querySelector("[data-copy]");
+  function show() {
+    var o = n.options[n.selectedIndex], text = o.getAttribute("data-text");
+    each.textContent = o.getAttribute("data-each");
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
+    copy.setAttribute("data-copy", text);
+  }
+  n.addEventListener("change", show);
+  show();
+  box.hidden = false;
+})();
+
+// 2026-12-24 (v12): "One year" on the receipts page: the warranty's end, counted from the day it arrived
+document.querySelectorAll("[data-year-from]").forEach(function (b) {
+  var from = document.getElementById(b.getAttribute("data-year-from")), to = document.getElementById(b.getAttribute("data-year-to"));
+  b.hidden = false;
+  b.addEventListener("click", function () {
+    var p = (from.value || new Date().toISOString().slice(0, 10)).split("-");
+    // 29 February has no anniversary most years
+    to.value = (+p[0] + 1) + "-" + p[1] + "-" + (p[1] === "02" && p[2] === "29" ? "28" : p[2]);
+    to.focus();
+  });
+});

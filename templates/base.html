@@ -253,7 +253,7 @@
 {# gifts picked with "+" before opening a registry (app.js shows and hides it as they change) #}
 <div class="basket-bar pick-bar" id="pick-bar"{% if not picks %} hidden{% endif %}>
   <div class="basket-bar-inner">
-    <p class="basket-sum"><strong data-pick-n>{% if picks %}{{ tf('pick_n', n=picks | length) }}{% endif %}</strong></p>
+    <p class="basket-sum"><a href="{{ url_for('picks_page') }}"><strong data-pick-n>{% if picks %}{{ tf('pick_n', n=picks | length) }}{% else %}{{ t('picks_h') }}{% endif %}</strong></a></p>
     <a class="btn btn-gold" href="{{ url_for('registry_new') if user else url_for('signup') }}">{{ t('pick_save') }}</a>
   </div>
 </div>

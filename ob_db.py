@@ -1120,6 +1120,37 @@ def _m059_hold_ending_mail(db):
     _add_column(db, "claims", "ending_mailed TEXT DEFAULT ''")
 
 
+def _m060_own_link_and_home_records(db):
+    """2026-12-24 (v12). registry_links: addresses a registry had before the couple chose another; they keep opening it.
+    retired_links: SHA-256 of the addresses of deleted registries, so nobody can take an address that old invitations
+    still carry (guests send money there). home_records: what arrived, its receipt and the end of its warranty."""
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS registry_links (
+          slug TEXT PRIMARY KEY,
+          registry_id INTEGER NOT NULL REFERENCES registries(id) ON DELETE CASCADE,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    db.execute("CREATE INDEX IF NOT EXISTS ix_registry_links_reg ON registry_links(registry_id)")
+    db.execute("CREATE TABLE IF NOT EXISTS retired_links (slug_hash TEXT PRIMARY KEY)")
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS home_records (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          registry_id INTEGER NOT NULL REFERENCES registries(id) ON DELETE CASCADE,
+          claim_id INTEGER UNIQUE REFERENCES claims(id) ON DELETE SET NULL,
+          item_id INTEGER REFERENCES registry_items(id) ON DELETE SET NULL,
+          name TEXT NOT NULL DEFAULT '',
+          giver TEXT NOT NULL DEFAULT '',
+          store TEXT NOT NULL DEFAULT '',
+          got_on TEXT NOT NULL DEFAULT '',
+          warranty_until TEXT NOT NULL DEFAULT '',
+          note TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    db.execute("CREATE INDEX IF NOT EXISTS ix_home_records_reg ON home_records(registry_id)")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1180,6 +1211,7 @@ MIGRATIONS = [
     _m057_us_details,
     _m058_cash_without_a_price,
     _m059_hold_ending_mail,
+    _m060_own_link_and_home_records,
 ]
 
 

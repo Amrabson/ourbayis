@@ -270,6 +270,34 @@ def remember_owner_lang():
         get_db().execute("UPDATE users SET lang=? WHERE id=? AND lang IS NOT ?", (lang, session["uid"], lang))
 
 
+def current_slug(db, slug):
+    """The address a registry has now, for the one in a link: itself, typed in capitals, or one it had before the couple
+    chose another. An address nobody has comes back as it was."""
+    if db.execute("SELECT 1 FROM registries WHERE slug=?", (slug,)).fetchone():
+        return slug
+    low = slug.lower()
+    row = (db.execute("SELECT slug FROM registries WHERE slug=?", (low,)).fetchone()
+           or db.execute("SELECT r.slug FROM registry_links l JOIN registries r ON r.id = l.registry_id"
+                         " WHERE l.slug=?", (low,)).fetchone())
+    return row["slug"] if row else slug
+
+
+@app.before_request
+def follow_old_link():
+    """Invitations, messages and open pages carry the registry's earlier address: a page moves to the present one, and a
+    form sent from an old page still lands."""
+    if not (request.url_rule and request.url_rule.rule.startswith("/r/<slug>")):
+        return None
+    now = current_slug(get_db(), request.view_args["slug"])
+    if now == request.view_args["slug"]:
+        return None
+    if request.method in ("GET", "HEAD"):
+        query = request.query_string.decode("ascii", "ignore")
+        return redirect(url_for(request.endpoint, slug=now) + ("?" + query if query else ""))
+    request.view_args["slug"] = now
+    return None
+
+
 @app.before_request
 def check_host():
     if ALLOWED_HOSTS and request.host.split(":")[0] not in ALLOWED_HOSTS:
@@ -2484,7 +2512,7 @@ def _concierge_reg_lookup(db, src):
         return None, None
     if not slug or ri <= 0:
         return None, None
-    reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
+    reg = db.execute("SELECT * FROM registries WHERE slug=?", (current_slug(db, slug),)).fetchone()
     if not reg or reg["visibility"] == "draft" or reg["closed_at"]:
         return None, None
     ritem = db.execute(
@@ -5151,6 +5179,7 @@ def guest_manage(token):
                            status="expired" if over else claim["status"],
                            can_again=over and can_reserve_again(db, reg, claim, item),
                            can_longer=can_hold_longer(db, reg, claim, item),
+                           can_sign=can_sign(claim), split=split_offer(claim, reg, item),
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
                            can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
 
@@ -5178,7 +5207,8 @@ def card_page():
     """A card to print or send: anyone, for any simcha."""
     slug, reg = (request.args.get("r") or "").strip(), None
     if slug:
-        reg = get_db().execute("SELECT * FROM registries WHERE slug=? AND visibility!='draft'", (slug,)).fetchone()
+        reg = get_db().execute("SELECT * FROM registries WHERE slug=? AND visibility!='draft'",
+                               (current_slug(get_db(), slug),)).fetchone()
     if not reg:
         return _card_page()
     return _card_page(to=pick(reg, "couple_names", current_lang()), kind=reg["event_type"],
@@ -5502,6 +5532,58 @@ def guest_report(token):
                  **mail_item)
     track("guest_report", owner_uid=reg["user_id"])
     flash(_t("guest_report_done", lang), "ok")
+    return redirect(url_for("guest_manage", token=token))
+
+
+NAMES_MAX = 200   # everyone a gift is from
+
+
+def can_sign(claim):
+    """Can the guest still change the names and the message on their gift? Until the couple has thanked them."""
+    return claim["status"] in ("reserved", "reported", "received") and not claim["thanked"]
+
+
+SPLIT_MAX = 10
+
+
+def split_offer(claim, reg, item):
+    """For a store gift still being given: {total, texts} to share its cost with friends. `texts` holds a ready message
+    for 2 to SPLIT_MAX people. They settle it between them; the site takes no part in the money."""
+    if (not item or not item["price_nis"] or claim["kind"] in ("cash", "chip")
+            or claim["status"] not in ("reserved", "reported") or reg["closed_at"]):
+        return None
+    lang, total = current_lang(), item["price_nis"] * (claim["qty"] or 1)
+    name = pick(item, "name", lang) + (f" ×{claim['qty']}" if (claim["qty"] or 1) > 1 else "")
+    rows = []
+    for n in range(2, SPLIT_MAX + 1):
+        each = "{:,}".format(-(-total // n))
+        rows.append(dict(n=n, each=each, text=tf(
+            "split_msg", lang, n=n, each=each, total="{:,}".format(total), item=name,
+            couple=pick(reg, "couple_names", lang) or pick(reg, "title", lang), link=registry_share_url(reg["slug"]))))
+    return rows
+
+
+@app.route("/g/<token>/names", methods=["POST"])
+def guest_names(token):
+    """Who the gift is from, and the message with it: friends who joined in, a name spelled wrong. The couple sees it on
+    their page, in the thank-you note and in the keepsake."""
+    if rate_limited("guest_names", limit=30, per=3600):
+        abort(429)
+    lang = current_lang()
+    names = " ".join((request.form.get("names") or "").split())[:NAMES_MAX]
+    message = (request.form.get("message") or "").strip()[:1000]
+    db = get_db()
+    with ob_db.write_txn(db):
+        claim = _claim_by_token(db, token)
+        if not claim:
+            abort(404)
+        ok = can_sign(claim)
+        if ok and names:
+            db.execute("UPDATE claims SET guest_name=?, message=? WHERE id=?", (names, message, claim["id"]))
+    if not ok:
+        flash(_t("guest_action_invalid", lang), "err")
+    else:
+        flash(_t("names_saved" if names else "form_error", lang), "ok" if names else "err")
     return redirect(url_for("guest_manage", token=token))
 
 
@@ -6252,6 +6334,7 @@ def dashboard():
                                     (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
                            after_days=after_days, to_thank=to_thank, remind_count=remind_count,
+                           warranties=warranties_ending(get_db(), reg, current_lang()) if reg else [],
                            packs=ready_lists(get_db(), reg) if reg and not stats["items"] else [],
                            sold_out=sold_out_gifts(get_db(), reg) if reg and not reg["closed_at"] else [],
                            checklist=checklist, queues=queues, room_fills=room_fills, can_email=ob_mail.configured(),
@@ -6463,7 +6546,72 @@ def registry_share():
         return redirect(url_for("registry_new"))
     lang = current_lang()
     groups = [(code, share_messages(reg, code)) for code in (lang, "he" if lang == "en" else "en")]
-    return render_template("share.html", reg=reg, groups=groups)
+    typed = session.pop("link_typed", "")
+    return render_template("share.html", reg=reg, groups=groups, link_base=ext_url("registry", slug="x")[:-1],
+                           link_typed=typed, can_rename=is_reg_owner(reg),
+                           link_idea=typed or suggested_link(get_db(), reg))
+
+
+LINK_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+LINK_MIN, LINK_MAX, LINK_CHANGES = 4, 40, 10
+LINK_KEPT = {"admin", "ourbayis", "official", "sample", "help", "support", "registry", "login", "signup", "contact"}
+
+
+def link_taken(db, slug, reg_id=None):
+    """Does another registry have this address, or did one ever have it? (Not counting registry `reg_id`.)"""
+    return bool(
+        db.execute("SELECT 1 FROM registries WHERE slug=? AND id IS NOT ?", (slug, reg_id)).fetchone()
+        or db.execute("SELECT 1 FROM registry_links WHERE slug=? AND registry_id IS NOT ?", (slug, reg_id)).fetchone()
+        or db.execute("SELECT 1 FROM retired_links WHERE slug_hash=?", (ob_security.hash_token(slug),)).fetchone())
+
+
+def suggested_link(db, reg):
+    """A short free address from the couple's names ("dina-yossi"), or "" when their names give none."""
+    base = slugify(re.sub(r"\s+(?:and|&)\s+", " ", reg["couple_names"] or "", flags=re.I))[:LINK_MAX - 5].strip("-")
+    if base in LINK_KEPT or len(base) < LINK_MIN:
+        return ""
+    year = (reg["event_date"] or "")[:4]
+    for idea in (base, f"{base}-{year}" if year.isdigit() else ""):
+        if idea and idea != reg["slug"] and not link_taken(db, idea, reg["id"]):
+            return idea
+    return ""
+
+
+@app.route("/registry/link", methods=["POST"])
+@login_required
+def registry_link():
+    """The couple's own address for their registry. The one they had keeps opening it, so nothing already sent or printed
+    breaks, and nobody else can ever take it."""
+    reg = _owned_registry_or_403()
+    lang = current_lang()
+    here = redirect(url_for("registry_share", _anchor="your-link"))
+    if rate_limited("own_link", limit=30, per=3600):
+        abort(429)
+    typed = (request.form.get("link") or "").strip().lower()
+    typed = re.sub(r"[\s_]+", "-", typed.rsplit("/", 1)[-1])[:80]      # a pasted whole link: its last part
+    if typed == reg["slug"]:
+        return here
+    problem = None
+    db = get_db()
+    if not LINK_RE.fullmatch(typed) or not LINK_MIN <= len(typed) <= LINK_MAX or typed in LINK_KEPT:
+        problem = "link_bad"
+    else:
+        with ob_db.write_txn(db):
+            if link_taken(db, typed, reg["id"]):
+                problem = "link_taken"
+            elif (db.execute("SELECT COUNT(*) FROM registry_links WHERE registry_id=?", (reg["id"],)).fetchone()[0]
+                    >= LINK_CHANGES and not db.execute("SELECT 1 FROM registry_links WHERE slug=?", (typed,)).fetchone()):
+                problem = "link_enough"
+            else:
+                db.execute("DELETE FROM registry_links WHERE slug=?", (typed,))      # back to one they had before
+                db.execute("INSERT OR IGNORE INTO registry_links (slug, registry_id) VALUES (?,?)", (reg["slug"], reg["id"]))
+                db.execute("UPDATE registries SET slug=? WHERE id=?", (typed, reg["id"]))
+    if problem:
+        session["link_typed"] = typed[:LINK_MAX]
+        flash(_t(problem, lang), "err")
+    else:
+        flash(_t("link_saved", lang), "ok")
+    return here
 
 
 @app.route("/registry/switch/<int:rid>", methods=["POST"])
@@ -6734,7 +6882,7 @@ def _save_registry(reg):
         _flash_date_note(event_type, event_date, reg["event_date"], lang)
         return redirect(url_for("dashboard"))
     slug = slugify(couple)[:40] + "-" + secrets.token_hex(2)
-    while db.execute("SELECT 1 FROM registries WHERE slug=?", (slug,)).fetchone():
+    while link_taken(db, slug):
         slug = slugify(couple)[:40] + "-" + secrets.token_hex(2)
     with ob_db.write_txn(db):
         if request.args.get("another") == "1":
@@ -7129,6 +7277,52 @@ def picked_rows(limit=6):
         "SELECT * FROM catalog_items WHERE active=1 AND id IN (%s)" % ",".join("?" * len(ids)), ids)}
     found = [rows[i] for i in reversed(ids) if i in rows]
     return found[:limit], len(found)
+
+
+def _shared_picks(raw):
+    """Catalog ids from a shared "?g=12-45-78" link, in its order."""
+    return list(dict.fromkeys(int(x) for x in (raw or "")[:600].split("-") if x.isdigit() and len(x) < 9))[:PICK_MAX]
+
+
+@app.route("/picks", methods=["GET", "POST"])
+def picks_page():
+    """What a visitor has picked with "+" before opening a registry: see it, total it, take gifts off, show it to someone
+    (?g=12-45-78 opens the same gifts for them, to add to their own). Adding and removing are the POST."""
+    db = get_db()
+    lang = current_lang()
+    mine = pick_ids()           # None: they have a registry, so gifts go straight onto it
+    if request.method == "POST":
+        ids = _shared_picks(request.form.get("g"))
+        if request.form.get("off"):
+            gone = _shared_picks(request.form.get("off"))
+            if mine is not None:
+                session["pending_add"] = [i for i in mine if i not in gone]
+            return redirect(url_for("picks_page"))
+        if mine is None:
+            reg = user_registry()
+            with ob_db.write_txn(db):
+                added = _apply_pending_add(db, reg["id"], ids)
+                if added:
+                    _maybe_track_first_gifts(db, reg["id"], added)
+            flash(tf("picks_added", lang, n=added) if added else _t("picks_had", lang), "ok")
+            return redirect(url_for("items_manage", _anchor="mine"))
+        known = {r["id"] for r in db.execute("SELECT id FROM catalog_items WHERE active=1")}
+        both = list(dict.fromkeys(mine + [i for i in ids if i in known]))
+        if len(both) > PICK_MAX:
+            flash(tf("pick_full", lang, n=PICK_MAX), "err")
+        session["pending_add"] = both[:PICK_MAX]
+        return redirect(url_for("picks_page"))
+    shared = _shared_picks(request.args.get("g"))
+    if mine is None and not shared:
+        return redirect(url_for("items_manage"))
+    ids = shared or list(reversed(mine))
+    rows = {r["id"]: r for r in db.execute(
+        "SELECT * FROM catalog_items WHERE active=1 AND id IN (%s)" % ",".join("?" * len(ids)), ids)} if ids else {}
+    items = [rows[i] for i in ids if i in rows]
+    g_ids = "-".join(str(i["id"]) for i in items)
+    return render_template("picks.html", items=items, shared=bool(shared), g_ids=g_ids, has_reg=mine is None,
+                           total=sum(i["price_nis"] or 0 for i in items),
+                           link=ext_url("picks_page", g=g_ids, **({"lang": "he"} if lang == "he" else {})))
 
 
 def _pick_json(db, cat_id, off=False):
@@ -8059,6 +8253,9 @@ def item_bought(item_id):
         else:
             db.execute("UPDATE registry_items SET archived=1, removed_at=datetime('now') WHERE id=?", (item_id,))
             flash(tf("left_done", lang, item=pick(item, "name", lang)), "ok")
+        if given < item["qty_wanted"]:      # it's theirs now: a line on "Receipts and warranties"
+            db.execute("INSERT INTO home_records (registry_id, item_id, name, store, got_on) VALUES (?,?,?,?,?)",
+                       (reg["id"], item_id, item["name"], item["store"] or "", date.today().isoformat()))
     return redirect(url_for("registry_left"))
 
 
@@ -8084,6 +8281,8 @@ def items_restore(item_id):
             item = twin
         else:
             db.execute("UPDATE registry_items SET archived=0, removed_at=NULL WHERE id=?", (item_id,))
+            # "We bought it" taken back: its receipt line goes too, unless they wrote something on it
+            db.execute("DELETE FROM home_records WHERE item_id=? AND note='' AND warranty_until=''", (item_id,))
             item = db.execute("SELECT * FROM registry_items WHERE id=?", (item_id,)).fetchone()
     if wants_json():
         return _row_json(db, reg, item, tf("restored_note", lang, item=pick(item, "name", lang)))
@@ -8551,6 +8750,100 @@ def dashboard_keepsake():
     return render_template("keepsake.html", reg=reg, notes=notes)
 
 
+# ---------------------------------------------------------------- receipts and warranties (2026-12-24)
+HOME_RECORDS_MAX = 400
+WARRANTY_SOON_DAYS = 30
+
+
+def _iso_day(text):
+    """An ISO date from a form, or "" when empty or not a date in a sensible year."""
+    try:
+        day = date.fromisoformat((text or "").strip()[:10])
+    except ValueError:
+        return ""
+    return day.isoformat() if 2000 <= day.year <= 2100 else ""
+
+
+def home_rows(db, reg, lang):
+    """What has come into the home, newest first: gifts the couple marked as arrived (from the registry), what they
+    bought themselves and what they wrote down. {claim_id, id, name, giver, store, got_on, warranty_until, note, said}."""
+    rows = []
+    for r in db.execute(
+            "SELECT c.id AS claim_id, c.guest_name AS giver, c.qty, c.report_note AS said, i.name, i.name_he, i.store,"
+            " substr(COALESCE(c.confirmed_at, c.reported_at, c.created_at), 1, 10) AS arrived,"
+            " h.id, h.got_on, h.warranty_until, h.note"
+            " FROM claims c JOIN registry_items i ON i.id = c.item_id LEFT JOIN home_records h ON h.claim_id = c.id"
+            " WHERE c.registry_id=? AND c.status='received' AND c.kind NOT IN ('cash', 'chip')", (reg["id"],)):
+        rows.append(dict(r, name=pick(r, "name", lang) + (f" ×{r['qty']}" if (r["qty"] or 1) > 1 else ""),
+                         got_on=r["got_on"] or r["arrived"], warranty_until=r["warranty_until"] or "", note=r["note"] or ""))
+    for r in db.execute("SELECT h.*, i.name_he FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
+                        " WHERE h.registry_id=? AND h.claim_id IS NULL", (reg["id"],)):
+        rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"]), said=""))
+    rows.sort(key=lambda r: (r["got_on"] or "", r["id"] or 0), reverse=True)
+    return rows
+
+
+def warranties_ending(db, reg, lang):
+    """The rows whose warranty ends within WARRANTY_SOON_DAYS, soonest first."""
+    today = date.today()
+    last = (today + timedelta(days=WARRANTY_SOON_DAYS)).isoformat()
+    return sorted((r for r in home_rows(db, reg, lang)
+                   if today.isoformat() <= (r["warranty_until"] or "") <= last), key=lambda r: r["warranty_until"])
+
+
+@app.route("/registry/receipts", methods=["GET", "POST"])
+@login_required
+def home_receipts():
+    """Receipts and warranties: what arrived, from whom and where, when its warranty ends, and where the receipt is."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    lang = current_lang()
+    if request.method == "POST":
+        f = request.form
+        note = " ".join((f.get("note") or "").split())[:300]
+        got, until = _iso_day(f.get("got_on")), _iso_day(f.get("warranty_until"))
+        num = lambda k: int(f[k]) if (f.get(k) or "").isdigit() and len(f[k]) < 12 else 0  # noqa: E731
+        claim_id, rec_id, anchor = num("claim_id"), num("id"), "add"
+        with ob_db.write_txn(db):
+            if claim_id:
+                if not db.execute("SELECT 1 FROM claims WHERE id=? AND registry_id=? AND status='received' AND item_id IS NOT NULL",
+                                  (claim_id, reg["id"])).fetchone():
+                    abort(404)
+                db.execute("INSERT INTO home_records (registry_id, claim_id, got_on, warranty_until, note) VALUES (?,?,?,?,?)"
+                           " ON CONFLICT(claim_id) DO UPDATE SET got_on=excluded.got_on,"
+                           " warranty_until=excluded.warranty_until, note=excluded.note",
+                           (reg["id"], claim_id, got, until, note))
+                anchor = f"c{claim_id}"
+            elif rec_id:
+                if not db.execute("SELECT 1 FROM home_records WHERE id=? AND registry_id=? AND claim_id IS NULL",
+                                  (rec_id, reg["id"])).fetchone():
+                    abort(404)
+                if f.get("remove"):
+                    db.execute("DELETE FROM home_records WHERE id=?", (rec_id,))
+                else:
+                    db.execute("UPDATE home_records SET got_on=?, warranty_until=?, note=? WHERE id=?",
+                               (got, until, note, rec_id))
+                    anchor = f"r{rec_id}"
+            else:
+                name = " ".join((f.get("name") or "").split())[:160]
+                full = db.execute("SELECT COUNT(*) FROM home_records WHERE registry_id=?",
+                                  (reg["id"],)).fetchone()[0] >= HOME_RECORDS_MAX
+                if not name or full:
+                    flash(_t("form_error" if not name else "papers_full", lang), "err")
+                    return redirect(url_for("home_receipts", _anchor="add"))
+                db.execute("INSERT INTO home_records (registry_id, name, giver, store, got_on, warranty_until, note)"
+                           " VALUES (?,?,?,?,?,?,?)",
+                           (reg["id"], name, " ".join((f.get("giver") or "").split())[:NAMES_MAX],
+                            " ".join((f.get("store") or "").split())[:80], got, until, note))
+        flash(_t("papers_removed" if f.get("remove") else "papers_saved", lang), "ok")
+        return redirect(url_for("home_receipts", _anchor=anchor))
+    today = date.today()
+    return render_template("receipts.html", reg=reg, rows=home_rows(db, reg, lang), today=today.isoformat(),
+                           soon=(today + timedelta(days=WARRANTY_SOON_DAYS)).isoformat())
+
+
 # ---------------------------------------------------------------- managing it together
 MAX_HELPERS = 4      # people besides the owner: helpers plus invites still open
 INVITE_DAYS = 7
@@ -8864,6 +9157,12 @@ def digest_lines(db, reg, lang, since):
             bands = empty[0] if len(empty) == 1 else ", ".join(empty[:-1]) + _t("digest_or", lang) + empty[-1]
             lines.append(tf("digest_gap", lang, bands=bands,
                             link=ext_url("registry_check") + ("?lang=he" if lang == "he" else "")))
+    # a warranty with a month left: said once, in the summary after the day it came within a month
+    seen = (date.fromisoformat(since[:10]) + timedelta(days=WARRANTY_SOON_DAYS)).isoformat()
+    for r in warranties_ending(db, reg, lang):
+        if r["warranty_until"] > seen:
+            lines.append(tf("digest_warranty", lang, item=r["name"], date=format_date(r["warranty_until"], lang),
+                            link=ext_url("home_receipts") + ("?lang=he" if lang == "he" else "")))
     if lines:      # never a reason to write by itself: it would come back every week
         n = len(sold_out_gifts(db, reg))
         if n:
@@ -9003,6 +9302,9 @@ def account_export():
                 outside_gifts=[
                     {k: v for k, v in dict(r).items() if k not in ("id", "registry_id", "created_by")}
                     for r in db.execute("SELECT * FROM outside_gifts WHERE registry_id=?", (reg["id"],))],
+                receipts=[
+                    {k: v for k, v in dict(r).items() if k not in ("id", "registry_id", "claim_id", "item_id")}
+                    for r in db.execute("SELECT * FROM home_records WHERE registry_id=?", (reg["id"],))],
                 brachos=[{k: r[k] for k in ("guest_name", "message", "lang", "created_at")}
                          for r in db.execute("SELECT * FROM brachos WHERE registry_id=?", (reg["id"],))])
         data.update(one_registry(reg))   # the active (or first owned) registry, as before
@@ -9034,6 +9336,10 @@ def account_delete():
     db = get_db()
     with ob_db.write_txn(db):
         db.execute("DELETE FROM mail_outbox WHERE to_addr=?", (user["email"],))
+        for row in db.execute("SELECT slug FROM registries WHERE user_id=? UNION SELECT l.slug FROM registry_links l"
+                              " JOIN registries r ON r.id = l.registry_id WHERE r.user_id=?",
+                              (user["id"], user["id"])).fetchall():
+            db.execute("INSERT OR IGNORE INTO retired_links (slug_hash) VALUES (?)", (ob_security.hash_token(row["slug"]),))
         db.execute("DELETE FROM users WHERE id=?", (user["id"],))
     _fresh_session()
     flash(_t("account_deleted", lang), "ok")

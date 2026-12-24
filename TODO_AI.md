@@ -1,5 +1,10 @@
 # TODO
 
+## v12: own link, giving together, picks, receipts (2026-12-24)
+- [ ] Re-run `tools/export_static.py` when v12 is pushed.
+- [ ] Owner: after a deploy, Reload (migration 60 runs on start).
+- [ ] Fluent Hebrew read: `link_*`, `names_*`, `split_*`, `picks_*`, `papers_*`, `digest_warranty`.
+
 ## v11: swap a gift, what's left to buy (2026-12-24)
 - [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v11.
 - [ ] Fluent Hebrew read: `swap_*`, `left_*`, `soldout_*`, `packs_*`, `item_facts_*`, `digest_soldout*`.

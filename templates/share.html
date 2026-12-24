@@ -23,6 +23,27 @@
       <p class="kicker">{{ t('dash_share') }}</p>
       <h1 class="sheet-title">{{ t('share_title') }}</h1>
       <p class="page-sub">{{ t('share_sub') }}</p><p class="hint"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
+      <section class="share-link" id="your-link">
+        <h2 class="rform-h">{{ t('link_h') }}</h2>
+        <p class="share-link-now"><bdi dir="ltr">{{ link_base }}<strong>{{ reg['slug'] }}</strong></bdi>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ registry_share_url(reg['slug']) }}" data-copied-label="{{ t('copied') }}"
+                  data-share-beacon="{{ url_for('dashboard_shared') }}">{{ t('copy_link') }}</button></p>
+        {% if can_rename %}
+        <details class="share-link-own"{% if link_typed %} open{% endif %}>
+          <summary>{{ t('link_change') }}</summary>
+          <form method="post" action="{{ url_for('registry_link') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="own-link">{{ t('link_label') }}</label>
+            <div class="share-link-row">
+              <span class="share-link-field" dir="ltr"><span aria-hidden="true">/r/</span><input id="own-link" name="link" dir="ltr" value="{{ link_idea }}" required minlength="4" maxlength="80"
+                autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="own-link-hint"{% if not link_idea %} placeholder="dina-yossi"{% endif %}></span>
+              <button class="btn btn-primary" type="submit">{{ t('link_save') }}</button>
+            </div>
+            <p class="hint" id="own-link-hint">{{ t('link_hint') }}{% if reg['visibility'] != 'public' %} {{ t('link_hint_unlisted') }}{% endif %}</p>
+          </form>
+        </details>
+        {% endif %}
+      </section>
       {% if reg['visibility'] == 'draft' %}
       <p class="share-draft">{{ t('share_draft') }} <a href="{{ url_for('registry_edit', _anchor='rf-visibility') }}">{{ t('share_draft_cta') }}</a></p>
       {% endif %}

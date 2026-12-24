@@ -97,7 +97,7 @@ def test_private_pages_say_what_the_device_should_remember(client, app_module):
     g, where = _give(app_module, slug, item, give="buy")
     html = g.get(where).get_data(as_text=True)
     path = where.split("?")[0].replace("http://localhost", "")
-    assert f'data-my-gift="{path}"' in html and f'data-slug="{slug}"' in html
+    assert f'data-my-gift="{path}"' in html and re.search(r'data-reg="\d+"', html)
     assert 'data-name="Kettle"' in html and 'data-name-he="קומקום"' in html
     assert "data-gone" not in html and "data-kept hidden" in html
     g.post(path + "/cancel", data=dict(csrf_token=get_csrf(html)))
@@ -110,7 +110,8 @@ def test_private_pages_say_what_the_device_should_remember(client, app_module):
 def test_registry_find_and_lost_pages_have_a_place_for_them(client, app_module):
     slug, _ = _couple(client)
     g = app_module.app.test_client()
-    assert f'data-your-gifts="{slug}" hidden' in g.get(f"/r/{slug}?lang=en").get_data(as_text=True)
+    # by the registry's number, not its address, which the couple can change (v12)
+    assert re.search(r'data-your-gifts="\d+" hidden', g.get(f"/r/{slug}?lang=en").get_data(as_text=True))
     assert 'data-your-gifts="" hidden' in g.get("/find?lang=en").get_data(as_text=True)
     lost = g.get("/g/" + "x" * 43 + "?lang=en")
     assert lost.status_code == 404

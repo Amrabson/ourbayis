@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ t('papers_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% macro fields(r, key) %}
+          <label for="got-{{ key }}">{{ t('papers_got') }}<input id="got-{{ key }}" type="date" name="got_on" value="{{ r.got_on or '' }}"></label>
+          <label for="until-{{ key }}">{{ t('papers_until') }}<input id="until-{{ key }}" type="date" name="warranty_until" value="{{ r.warranty_until or '' }}"></label>
+          <button class="link-btn papers-year" type="button" data-year-from="got-{{ key }}" data-year-to="until-{{ key }}" hidden>{{ t('papers_year') }}</button>
+          <label class="papers-wide" for="note-{{ key }}">{{ t('papers_note') }}<input id="note-{{ key }}" name="note" maxlength="300" dir="auto" value="{{ r.note or '' }}" placeholder="{{ t('papers_note_ph') }}"></label>
+{% endmacro %}
+{% block content %}
+<div class="wrap section left-page papers-page">
+  <p class="hint items-back no-print"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
+  <h1 class="section-title">{{ t('papers_h') }}</h1>
+  <p class="page-sub no-print">{{ t('papers_sub') }}</p>
+  {% if rows %}
+  <p class="no-print"><button class="btn btn-ghost btn-sm" type="button" data-print>{{ t('print_insert_button') }}</button></p>
+  <ul class="left-list papers-list">
+    {% for r in rows %}
+    {% set key = 'c%d' % r.claim_id if r.claim_id else 'r%d' % r.id %}
+    <li id="{{ key }}">
+      <div class="left-text">
+        <p class="opt-name"><bdi>{{ r.name }}</bdi></p>
+        <p class="hint">{% if r.giver %}<bdi>{{ r.giver }}</bdi>{% elif r.item_id %}{{ t('papers_self') }}{% endif %}{% if r.store %}{% if r.giver or r.item_id %} · {% endif %}<bdi>{{ r.store }}</bdi>{% endif %}{% if r.got_on %}{% if r.giver or r.item_id or r.store %} · {% endif %}{{ fmt_date(r.got_on) }}{% endif %}</p>
+        {% if r.note %}<p><bdi>{{ r.note }}</bdi></p>{% endif %}
+        {% if r.said %}<p class="hint">{{ t('papers_said') }} <bdi>{{ r.said }}</bdi></p>{% endif %}
+      </div>
+      <p class="papers-when{% if today <= r.warranty_until <= soon %} is-soon{% endif %}">{% if r.warranty_until %}{{ tf('papers_ended' if r.warranty_until < today else 'papers_ends', date=fmt_date(r.warranty_until)) }}{% endif %}</p>
+      <details class="no-print">
+        <summary aria-label="{{ t('papers_edit' if r.warranty_until or r.note else 'papers_add_info') }} — {{ r.name }}">{{ t('papers_edit' if r.warranty_until or r.note else 'papers_add_info') }}</summary>
+        <form method="post" action="{{ url_for('home_receipts') }}" class="papers-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="{{ 'claim_id' if r.claim_id else 'id' }}" value="{{ r.claim_id or r.id }}">
+{{ fields(r, key) }}
+          <div class="papers-wide papers-do"><button class="btn btn-primary btn-sm" type="submit">{{ t('papers_save') }}</button>
+          {% if not r.claim_id %}<button class="link-btn" type="submit" name="remove" value="1">{{ t('papers_remove') }}</button>{% endif %}</div>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-note">{{ t('papers_none') }}</p>
+  {% endif %}
+  <section class="no-print papers-add" id="add" aria-labelledby="papers-add-h">
+    <h2 id="papers-add-h">{{ t('papers_add_h') }}</h2>
+    <p class="hint">{{ t('papers_add_b') }}</p>
+    <form method="post" action="{{ url_for('home_receipts') }}" class="papers-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="new-name">{{ t('papers_name') }}<input id="new-name" name="name" required maxlength="160" dir="auto"></label>
+      <label for="new-giver">{{ t('papers_giver') }}<input id="new-giver" name="giver" maxlength="200" dir="auto"></label>
+      <label for="new-store">{{ t('papers_store') }}<input id="new-store" name="store" maxlength="80" dir="auto"></label>
+{{ fields({}, 'new') }}
+      <div class="papers-wide papers-do"><button class="btn btn-primary" type="submit">{{ t('papers_add') }}</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}
