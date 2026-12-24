@@ -858,11 +858,15 @@ def paypal_base(url):
     return "https://paypal.me/" + m.group(1) if m else ""
 
 
+# currencies the site can show and PayPal can send. Not the rand: paypal.me/<name>/500ZAR doesn't open
+PAYPAL_CURRENCIES = ("ILS", "USD", "EUR", "GBP", "CAD", "AUD", "CHF")
+
+
 def pay_url(url, minor=None, currency="ILS"):
     """The couple's own payment link, opening with the amount already filled in where the provider allows it (PayPal).
     The money still goes from the guest straight to the couple."""
     base = paypal_base(url)
-    if not base or not minor or currency not in ob_money.CURRENCIES:
+    if not base or not minor or currency not in PAYPAL_CURRENCIES:
         return url
     whole, rest = divmod(int(minor), 100)
     return "%s/%d%s%s" % (base, whole, ".%02d" % rest if rest else "", currency)
@@ -1445,7 +1449,7 @@ def inject_globals():
         il_banks=ob_security.IL_BANKS,
         form_key=secrets.token_urlsafe(16),
         gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)), reg_cash_ok=reg_cash_ok,
-        paypal_base=paypal_base, pay_url=pay_url, concierge_on=CONCIERGE_ON, t_en=lambda k: _t(k, "en"), t_he=lambda k: _t(k, "he"),
+        paypal_base=paypal_base, pay_url=pay_url, paypal_currencies=PAYPAL_CURRENCIES, concierge_on=CONCIERGE_ON, t_en=lambda k: _t(k, "en"), t_he=lambda k: _t(k, "he"),
         item_url=item_url,
         gift_category_url=gift_category_url,
         deliver_from_line=deliver_from_line,

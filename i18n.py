@@ -2517,11 +2517,11 @@ T_EN = {
     "reg_sort_own": "The couple's order",
     # 2026-12-24 (v10): gifts a guest gave, kept on their own device; cash amounts
     "cash_picks": "Choose an amount",
+    "cash_paypal_cur": "PayPal doesn't work in {cur}, so it opens without an amount. Type it there in dollars or shekels.",
     "yours_h": "Your gifts",
     "yours_b": "Kept on this device only, so you can get back to them.",
     "yours_forget": "Forget them",
     "yours_kept": "This device remembers it too: you'll find it on the couple's registry page.",
-    "yours_for": "for {couple}",
     # 2026-12-24 (v10): the couple's pages
     "dash_queue_done": "Arrived and thanked",
     "dash_queue_closed": "Cancelled or run out",
@@ -5055,11 +5055,11 @@ T_HE = {
     "reg_sort_own": "הסדר של הזוג",
     # 2026-12-24 (v10): gifts a guest gave, kept on their own device; cash amounts
     "cash_picks": "בחירת סכום",
+    "cash_paypal_cur": "ב-PayPal אי אפשר לשלוח ב-{cur}, ולכן הוא נפתח בלי סכום. כתבו אותו שם בדולרים או בשקלים.",
     "yours_h": "המתנות שלכם",
     "yours_b": "נשמר רק במכשיר הזה, כדי שתוכלו לחזור אליהן.",
     "yours_forget": "מחיקה מהמכשיר",
     "yours_kept": "גם המכשיר הזה זוכר: תמצאו את זה בעמוד הרשימה של הזוג.",
-    "yours_for": "ל{couple}",
     # 2026-12-24 (v10): the couple's pages
     "dash_queue_done": "הגיעו ונשלחה תודה",
     "dash_queue_closed": "בוטלו או שפג השריון",

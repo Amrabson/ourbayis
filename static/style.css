@@ -3775,12 +3775,14 @@ img[style*="none"] + .pic-alt { display: block; }
 .cash-part:last-child { padding-bottom: 0; }
 .cash-part h4 { margin: 0 0 10px; font-size: 1.08rem; font-weight: 700; }
 .cash-part .hint { margin: 6px 0 0; }
-.cash-picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
+.cash-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .cash-picks[hidden] { display: none; }
-.cash-pick { min-height: 46px; padding: 8px 2px; border: 1.5px solid rgba(0, 0, 0, .16); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.cash-pick { flex: 1 0 auto; min-width: 48px; min-height: 46px; padding: 8px 5px; white-space: nowrap; border: 1.5px solid rgba(0, 0, 0, .16); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .cash-pick:hover { border-color: var(--ink); }
 .cash-pick[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .cash-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 400px) { .cash-picks { gap: 5px; } .cash-pick { min-width: 0; padding-inline: 2px; font-size: .95rem; } }
+@media (max-width: 350px) { .cash-picks { gap: 3px; } .cash-pick { padding-inline: 0; font-size: .82rem; } }
 .cash-flow .cash-sum { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 
 /* gifts this guest already gave, kept on their own device */

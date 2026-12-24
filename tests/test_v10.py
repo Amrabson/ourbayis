@@ -50,6 +50,8 @@ def _give(app_module, slug, item, give="cash", name="Aunt Rivky"):
     ("https://buy.stripe.com/abc", 18000, "USD", "https://buy.stripe.com/abc"),
     ("https://paypal.me.evil.com/dina", 18000, "USD", "https://paypal.me.evil.com/dina"),
     ("https://paypal.me/dina", 18000, "XXX", "https://paypal.me/dina"),
+    ("https://paypal.me/dina", 18000, "GBP", "https://paypal.me/dina/180GBP"),
+    ("https://paypal.me/dina", 18000, "ZAR", "https://paypal.me/dina"),         # PayPal has no rand
 ])
 def test_pay_url_only_fills_in_a_plain_paypal_link(app_module, url, minor, cur, want):
     assert app_module.pay_url(url, minor, cur) == want
@@ -75,6 +77,19 @@ def test_cash_window_keeps_zelle_outside_the_gift_form(client, app_module):
         assert depth in (0, 1)
     assert modal.count('form="cash-form"') == 2 and 'id="cash-form"' in modal
     assert 'data-pay-base="https://paypal.me/dinayossi"' in modal
+
+
+def test_cash_window_knows_which_currencies_paypal_takes(client, app_module):
+    """A guest browsing in rand got paypal.me/<name>/36ZAR, which PayPal can't open."""
+    app_module.ob_money._apply({"USD": 3.7, "GBP": 4.7, "ZAR": 0.2}, "2026-12-20", "test")
+    slug, _ = _couple(client)
+    g = app_module.app.test_client()
+    for lang, words in (("en", "PayPal doesn&#39;t work in {cur}"), ("he", "ב-PayPal אי אפשר לשלוח ב-{cur}")):
+        html = g.get(f"/r/{slug}?lang={lang}").get_data(as_text=True)
+        takes = re.search(r'data-pay-cur="([^"]+)"', html).group(1).split()
+        assert {"ILS", "USD", "GBP"} <= set(takes) and "ZAR" not in takes
+        assert '<option value="ZAR"' in html        # they can still tell the couple the amount in rand
+        assert words in html and 'data-zar="' in html
 
 
 def test_private_pages_say_what_the_device_should_remember(client, app_module):

@@ -349,10 +349,10 @@
     <p>{{ t('reg_cash_body') }}</p>
     {# how much, send it, say it's from you: the money goes through the couple's own link, never this site. The amount
        belongs to the form at the end (form="cash-form"; "Show Zelle details" is a form of its own), so what the guest picks is also what the couple is told #}
-    <div class="cash-flow" data-cash-flow>
+    <div class="cash-flow" data-cash-flow data-pay-cur="{{ paypal_currencies | join(' ') }}">
       <div class="cash-part">
         <div class="cash-picks" data-cash-picks hidden role="group" aria-label="{{ t('cash_picks') }}"
-             data-ils="100 180 360 500 1000" data-other="36 54 100 180 360"></div>
+             data-ils="100 180 360 500 1000" data-zar="500 1000 1800 3600" data-other="36 54 100 180 360"></div>
         <div class="form-2col cash-sum">
           <label>{{ t('cash_amount') }}<input name="amount" form="cash-form" type="number" min="0" step="0.01" inputmode="decimal"></label>
           <label>{{ t('cash_currency') }}
@@ -372,6 +372,7 @@
           <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         {% endfor %}
         </div>
+        <p class="hint" data-pay-nocur="{{ t('cash_paypal_cur') }}" role="status" hidden></p>
         {% if pay_links %}<p class="hint">{{ t('cash_s1_hint') }}</p>{% endif %}
         {% if us %}{% from "_abroad.html" import us_block with context %}{{ us_block(reg, us, open=not pay_links) }}{% endif %}
         {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not (pay_links or us)) }}{% endif %}
