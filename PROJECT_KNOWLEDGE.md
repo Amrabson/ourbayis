@@ -850,7 +850,7 @@ string never put a price or number right after a Latin `{store}` ("מ-KSP: ₪35
   KSP pattern `https://ksp.co.il/shop/items/512/<item id>.jpg`) and `image_credit`; both are `_ADOPT_FIELDS`, so a
   live DB picks them up on start while still empty. `gift_media` shows the photo whole on white (`.gift-img`,
   absolutely positioned `contain`) and falls back to the drawing on error. Registry items copied before that date
-  get pictures from `manage.py refresh-registry-links --apply`.
+  get pictures from `manage.py refresh-registry-links --apply`. IKEA product pictures end in `_s5.jpg`; `_s.jpg` is a designer's portrait.
 - Catalog: `CATALOG_PRICE_BANDS`, `CATALOG_SORTS`, `CATALOG_PAGE_SIZE=24`; filters live in the URL.
 - The couple's add-gifts grid on `/registry/items` (2026-12-21) is paged too: `ITEMS_ADD_PAGE_SIZE=36`, `?page=`
   with `cat`/`q`; each card is `#c-<id>` and `items_add` sends the couple back to the same page at that card.

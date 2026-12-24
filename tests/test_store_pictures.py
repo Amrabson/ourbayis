@@ -49,3 +49,24 @@ def test_product_cards_keep_a_drawing_behind_the_store_picture(client, app_modul
     css = open(os.path.join(ROOT, "static", "style.css"), encoding="utf-8").read()
     assert ".hx-pcard-img .ill-fallback { display: none; }" in css
     assert ".hx-pcard-img.ill-box .ill-fallback { display: block; }" in css
+
+
+def test_ikea_pictures_show_the_product():
+    """IKEA's product pictures end in _s5.jpg; its designer portraits end in _s.jpg (a man stood in for a cutting board)."""
+    with open(os.path.join(ROOT, "seed_catalog.json"), encoding="utf-8") as f:
+        urls = re.findall(r'"image": "(https://www\.ikea\.com[^"]+)"', f.read())
+    assert len(urls) > 100
+    assert [u for u in urls if not u.split("?")[0].endswith("_s5.jpg")] == []
+
+
+def test_a_running_site_gets_the_right_cutting_board_picture(app_module):
+    key = "cutting-board-ikea-norrsjoen-oak-44x42"
+    base = "https://www.ikea.com/il/he/images/products/norrsjoen-chopping-board-oak__"
+    with app_module.app.app_context():
+        db = app_module.get_db()
+        db.execute("UPDATE catalog_items SET image=? WHERE seed_key=?", (base + "1442093_pe986660_s.jpg", key))
+        others = db.execute("SELECT id, image FROM catalog_items WHERE seed_key != ? ORDER BY id", (key,)).fetchall()
+        app_module.ob_db._m065_cutting_board_picture(db)
+        assert db.execute("SELECT image FROM catalog_items WHERE seed_key=?", (key,)).fetchone()[0] == base + "0754774_pe748087_s5.jpg"
+        after = db.execute("SELECT id, image FROM catalog_items WHERE seed_key != ? ORDER BY id", (key,)).fetchall()
+        assert [tuple(r) for r in after] == [tuple(r) for r in others]

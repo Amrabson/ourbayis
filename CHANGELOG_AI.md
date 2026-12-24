@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24, the right picture for a cutting board (owner's screenshot)
+- The IKEA NORRSJÖN board showed a portrait of its designer, taken from IKEA's page. It shows the board now. All 614 catalog pictures were looked at
+  by eye; no other was wrong.
+- Migration 65 corrects a site that's already running (the catalog and any registry with the board). A test catches IKEA's portrait pictures.
+  Full suite: 1579 passed, 3 skipped.
+
 ## 2026-12-24, the public preview shows the whole site (owner: "build the demo")
 - A made-up couple, Chana and Moshe, in English and Hebrew. **As the couple:** dashboard, manage page, what's left to buy and having us order it,
   questions, thank-you notes, receipts, sharing. **As a guest:** every way to give a gift, the basket, asking the couple, ordering through us and

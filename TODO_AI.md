@@ -6,7 +6,7 @@
 
 ## v13: questions, thank-you notes, budget helper (2026-12-24)
 - [x] Re-run `tools/export_static.py` when v13 is pushed (done 2026-12-24, with the third way to give).
-- [ ] Owner: after a deploy, Reload (migrations 61 to 64 run on start).
+- [ ] Owner: after a deploy, Reload (migrations 61 to 65 run on start).
 - [ ] Fluent Hebrew read: `ask_*`, `asks_*`, `thanks_put*`, `thanks_got_h`, `fit_*`, `mail_ask*`, `mail_answered*`, `mail_thanked*`, `digest_asked*`, `claim_order_*`.
 - [x] "Have OurBayis order it" in the basket too (2026-12-24, migration 63).
 - [x] Re-run `tools/export_static.py` for the basket orders (done 2026-12-24).

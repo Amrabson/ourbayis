@@ -1200,6 +1200,13 @@ def _m064_order_quantity(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_record ON concierge_requests(record_id) WHERE record_id > 0")
 
 
+def _m065_cutting_board_picture(db):
+    """2026-12-24: the IKEA NORRSJÖN board showed the designer's portrait from IKEA's page instead of the board."""
+    base = "https://www.ikea.com/il/he/images/products/norrsjoen-chopping-board-oak__"
+    for table in ("catalog_items", "registry_items"):
+        db.execute(f"UPDATE {table} SET image=? WHERE image=?", (base + "0754774_pe748087_s5.jpg", base + "1442093_pe986660_s.jpg"))
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1265,6 +1272,7 @@ MIGRATIONS = [
     _m062_how_many_they_bought,
     _m063_ordered_together,
     _m064_order_quantity,
+    _m065_cutting_board_picture,
 ]
 
 
