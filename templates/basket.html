@@ -35,6 +35,16 @@
     <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">{{ t('basket_submit') }}</button>
 
     <div class="basket-lines">
+      {# asked once for everything; "each" shows the question on every gift (CSS). The server reads give_all first #}
+      {% if for_all %}
+      <fieldset class="give-choice give-pick basket-all">
+        <legend>{{ t('basket_how') }}</legend>
+        <label class="radio"><input type="radio" name="give_all" value="buy"{% if for_all == 'buy' %} checked{% endif %}> <span><strong>{{ t('basket_all_buy') }}</strong></span></label>
+        {% if lines | selectattr('cash') | list %}<label class="radio"><input type="radio" name="give_all" value="cash"{% if for_all == 'cash' %} checked{% endif %}> <span><strong>{{ t('basket_cash') }}</strong></span></label>{% endif %}
+        {% if lines | selectattr('order') | list %}<label class="radio give-order"><input type="radio" name="give_all" value="order"{% if for_all == 'order' %} checked{% endif %}> <span><strong>{{ t('basket_all_order') }}</strong> <em class="give-tag">{{ t('claim_order_tag') }}</em><small>{{ t('basket_all_order_note') }}</small></span></label>{% endif %}
+        <label class="radio give-each"><input type="radio" name="give_all" value="each"{% if for_all == 'each' %} checked{% endif %}> <span><strong>{{ t('basket_all_each') }}</strong></span></label>
+      </fieldset>
+      {% endif %}
       <ul class="basket-list">
         {% for ln in lines %}
         {% set item = ln.item %}
@@ -51,6 +61,7 @@
               {% if ln.cash %}<label class="check-label"><input type="radio" name="give_{{ item['id'] }}" value="cash"{% if ln.give == 'cash' %} checked{% endif %}> <span>{{ t('basket_cash') }}</span></label>{% endif %}
               {% if ln.order %}<label class="check-label give-order"><input type="radio" name="give_{{ item['id'] }}" value="order"{% if ln.give == 'order' %} checked{% endif %}> <span><strong>{{ t('claim_order_opt') }}</strong> <em class="give-tag">{{ t('claim_order_tag') }}</em><small>{{ t('claim_order_note') }}</small></span></label>{% endif %}
             </fieldset>
+            {% if for_all and not ln.order %}<p class="hint only-if-order">{{ tf('basket_not_ours', store=ln.item['store'] or t('the_store')) }}</p>{% endif %}
             {% elif ln.store %}
             <p class="hint">{{ tf('basket_buy', store=item['store']) if item['store'] else t('basket_buy_nostore') }}</p>
             {% else %}

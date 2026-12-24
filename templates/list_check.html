@@ -35,13 +35,7 @@
       <p class="kicker"><a href="{{ url_for('dashboard') }}">{{ t('dash_title') }}</a> · {{ t('check_kicker') }}</p>
       <h1 class="sheet-title">{{ t('check_title') }}</h1>
       <p class="page-sub">{{ t('check_sub') }}</p>
-      {% if check['items'] %}
-      <ul class="check-score">
-        <li><strong>{{ check['budgets_ok'] }}<small>/{{ check['budgets_n'] }}</small></strong><span>{{ t('check_score_budgets') }}</span></li>
-        <li><strong>{{ check['rooms_ok'] }}<small>/{{ check['rooms_n'] }}</small></strong><span>{{ t('check_score_rooms') }}</span></li>
-        <li><strong>{{ check['open'] }}</strong><span>{{ t('check_score_open') }}</span></li>
-      </ul>
-      {% endif %}
+      {% if check['open'] %}<p class="check-now"><strong>{{ tf('check_now', n=check['open']) if check['open'] != 1 else t('check_now_one') }}</strong></p>{% endif %}
     </div>
   </section>
 
@@ -51,44 +45,32 @@
       <p><a class="btn btn-gold" href="{{ url_for('items_starter') }}">{{ t('starter_btn') }}</a></p>
     {% else %}
 
-    {# ---- 01 every budget ---- #}
-    {% set bmax = [1] + check['bands'].values() | map(attribute='open') | list %}
-    {% set bmax = bmax | max %}
+    {# only what would help is spelled out; what's fine already gets one line #}
+    {% set plenty = [] %}{% for key, b in check['bands'].items() if b['status'] == 'good' %}{% set _ = plenty.append(t('price_band_' ~ key)) %}{% endfor %}
     <section class="check-sec" id="budgets">
       <h2 class="rform-h">{{ t('check_budgets_h') }}</h2>
-      <p class="hint">{{ t('check_budgets_hint') }}</p>
-      {% for key, b in check['bands'].items() %}
+      {% if plenty %}<p class="check-ok">{{ tf('check_plenty', bands=plenty | join(', ')) }}</p>{% endif %}
+      {% for key, b in check['bands'].items() if b['status'] in ('few', 'none') %}
       <div class="check-row check-{{ b['status'] }}">
-        <div class="check-line">
-          <span class="check-label bdi">{{ t('price_band_' ~ key) }}</span>
-          <span class="check-bar" aria-hidden="true"><span style="width: {{ (100 * b['open'] / bmax) | round(1) }}%"></span></span>
-          <span class="check-n">{{ tf('check_open_n', n=b['open']) }}</span>
-          <span class="check-tag">{{ t('check_tag_' ~ b['status']) }}</span>
-        </div>
-        {% if b['names'] %}<p class="check-names">{{ t('check_band_names') }}
-          {% for r in b['names'] %}<bdi>{{ pick(r, 'name') }}</bdi>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+        <p class="check-line"><span class="check-label bdi">{{ t('price_band_' ~ key) }}</span> <span class="check-tag">{{ t('check_tag_' ~ b['status']) }}</span></p>
         {{ suggestions(b['suggest'], t('check_suggest_band'), 'budgets') }}
       </div>
       {% endfor %}
     </section>
 
-    {# ---- 02 every room ---- #}
+    {% set empty_rooms = check['rooms'].values() | selectattr('status', 'equalto', 'empty') | list %}
     <section class="check-sec" id="rooms">
       <h2 class="rform-h">{{ t('check_rooms_h') }}</h2>
-      <p class="hint">{{ t('check_rooms_hint') }}</p>
-      {% for key, rm in check['rooms'].items() %}
-      <div class="check-row check-{{ rm['status'] }}">
-        <div class="check-line">
-          <span class="check-label">{{ t('plan_room_' ~ key) }}</span>
-          <span class="check-n">{% if rm['total'] %}{{ tf('check_room_n', n=rm['total'], open=rm['open']) }}{% endif %}</span>
-          <span class="check-tag">{{ t('check_tag_' ~ rm['status']) }}</span>
-        </div>
+      {% if not empty_rooms %}<p class="check-ok">{{ t('check_rooms_ok') }}</p>{% endif %}
+      {% for key, rm in check['rooms'].items() if rm['status'] == 'empty' %}
+      <div class="check-row check-empty">
+        <p class="check-line"><span class="check-label">{{ t('plan_room_' ~ key) }}</span> <span class="check-tag">{{ t('check_tag_empty') }}</span></p>
         {{ suggestions(rm['suggest'], t('check_suggest_room'), 'rooms') }}
       </div>
       {% endfor %}
     </section>
 
-    {# ---- 03 every gift can be given ---- #}
+    {# every gift can be given #}
     <section class="check-sec" id="giving">
       <h2 class="rform-h">{{ t('check_giving_h') }}</h2>
       {% if check['cant_give'] %}

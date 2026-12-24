@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t('else_title') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+{% block content %}
+<div class="wrap section else-page">
+  <p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug'], _anchor='gifts') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('basket_back') }}</a></p>
+  <h1 class="section-title">{{ t('else_title') }}</h1>
+  <p class="page-sub">{{ tf('else_sub', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>
+  <form class="find-form" method="get" action="{{ url_for('gift_else', slug=reg['slug']) }}" role="search">
+    <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{{ t('else_find_ph') }}" aria-label="{{ t('else_find') }}">
+    <button class="btn btn-primary" type="submit">{{ t('find_btn') }}</button>
+  </form>
+  {% if q %}<p class="else-all"><a href="{{ url_for('gift_else', slug=reg['slug']) }}">{{ t('else_all') }}</a></p>{% endif %}
+  {% if items %}
+  <ul class="send-grid">
+    {% for c in items %}
+    <li class="hx-pcard send-card">
+      <div class="hx-pcard-img">
+        {% if c['image'] %}<img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
+        {% else %}<svg class="send-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>{% endif %}
+      </div>
+      <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
+      <a class="hx-pcard-name" href="{{ url_for('concierge_form', slug=c['seed_key'] or ('item-%d' % c['id']), to=reg['slug']) }}"><span class="bdi">{{ pick(c, 'name') }}</span></a>
+      <p class="hx-pcard-price">₪{{ '{:,}'.format(c['price_nis'] or 0) }}{% set _e = estimate_label(c['price_nis'] or 0) %}{% if _e %} <span class="bdi">{{ _e }}</span>{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-note">{{ t('else_none') }}</p>
+  {% endif %}
+  {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note rates-note-foot">{{ _n }}</p>{% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

@@ -10,6 +10,21 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+## Easier for guests (2026-12-25, migration 67)
+- **Registry page**: open gifts in the first `.gift-grid`, given ones in `<details id="reg-taken">` (`taken_n`; open when nothing else is left). A card
+  carries `state-reserved/reported/received`. app.js `regCards()` reads both grids; a search opens the fold when the match is in it.
+- **Basket**: with 2+ gifts that have a choice, `give_all` (buy/cash/order/each) is read before each `give_<id>` (`_basket_lines`, `BASKET_WAYS`).
+  `_basket_all(lines)` decides which one is checked. A gift we can't order keeps its own way (`.only-if-order` note).
+- **Ask the couple for their link**: `/find/ask` (`find_ask`) -> `link_asks` [m67], matched by `_couples_by_name` (needs two names; public or
+  unlisted, never drafts or closed ones; at most `LOOKING_MAX`). The answer to the guest is the same whether or not there is such a couple: never
+  show a name, a count or a different message there. The couple answers on the dashboard (`/registry/looking`, `link_answer`). Kept `LOOKING_DAYS`.
+  The guest's email has only our words and the link.
+- **Something else**: `/r/<slug>/something-else` (`gift_else`) -> `/concierge/<item>?to=<slug>` -> a claim on a registry_items row with
+  **`archived=3`** ("never on the registry, chosen by a guest"). "On the registry" is still `archived=0`; "removed by the couple" is `archived IN
+  (1,2)`. Off with the preference `no_else` or when `else_ok(reg)` says no. A cancelled order frees the gift.
+- **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per gift inside an `<article>`, the first open.
+- **List check** spells out only the budgets and rooms with a gap.
+
 ## Picks and product cards (v7, 2026-12-21)
 - `plus_btn` (round "+") and `add_btn` (with words) in `_cards.html` are the only add buttons for catalog products.
   `data-plus="add"`: has a registry, goes straight on. `data-plus="pick"`: no registry yet, kept in
@@ -843,7 +858,7 @@ or an Israeli account, plus the Zelle / US-account sentence when there are US de
 
 ## List check (2026-10-31)
 `/registry/check` → `list_check(db, reg)`: open units per `CATALOG_PRICE_BANDS` band (status good ≥ `CHECK_FEW`,
-few, none; the 1500plus band is "quiet" when empty), per room (`CHECK_ROOMS`, via `room_of`), plus `cant_give`
+few, none; the 1500plus band is "quiet" when empty and isn't shown), per room (`CHECK_ROOMS`, via `room_of`), plus `cant_give`
 (no url and no `reg_pay_links`) and `no_price`. Suggestions: `_check_suggestions(db, have, band=|room=)`.
 Add buttons post to `items_add` with `back=check&sec=`.
 

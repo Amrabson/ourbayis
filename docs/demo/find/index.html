@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2aa336466">
+<link rel="stylesheet" href="../../static/style.css?v=1a2aa5aa90f">
 
 
 
@@ -186,7 +186,23 @@
     
     
       
-      <p class="empty-note">No registries found for that name. Ask the couple for their link — or check the spelling.</p>
+      <p class="empty-note">No registry found for that name. Many couples keep theirs for people who have the link.</p>
+      
+      
+      
+      <details class="find-ask" open>
+        <summary>Ask the couple for their link</summary>
+        <form method="post" class="stack-form" action="#" data-demo-next="{&quot;&quot;: &quot;../../demo/find/asked/&quot;}">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label>The couple&#39;s names<input name="q" required maxlength="120" dir="auto" value="Chana" placeholder="Chana &amp; Moshe Levi"></label>
+          <div class="form-2col">
+            <label>Your name<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value=""></label>
+            <label>Your email<input name="guest_email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value=""></label>
+          </div>
+          <button class="btn btn-primary" type="submit">Ask them</button>
+          <p class="hint">If they have a registry here, we&#39;ll tell them you&#39;re looking and they can send you the link.</p>
+        </form>
+      </details>
       
     
     <p class="hint viral-note"><a href="#" data-demo-off>Already reserved a gift and lost the link? Get it by email</a></p>
@@ -242,7 +258,7 @@
 
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa257ad6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa557985"></script>
 
 </body>
 </html>

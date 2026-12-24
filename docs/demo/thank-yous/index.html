@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2aa336466">
+<link rel="stylesheet" href="../../static/style.css?v=1a2aa5aa90f">
 
 
 
@@ -153,7 +153,7 @@
   </div>
   <nav class="cat-bar couple-bar" aria-label="My registry">
     <div class="wrap cat-bar-inner">
-      <a href="../../demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span> <span class="couple-n">4<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>Gifts</span></a><a href="../../demo/thank-yous/" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Thank-yous</span> <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Share</span></a><a href="../../demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
+      <a href="../../demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span> <span class="couple-n">5<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>Gifts</span></a><a href="../../demo/thank-yous/" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Thank-yous</span> <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Share</span></a><a href="../../demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
     </div>
     
   </nav>
@@ -172,7 +172,7 @@
     <div class="sec-inner">
       <p class="kicker"><a href="../../demo/dashboard/">My registry</a></p>
       <h1 class="sheet-title">Thank-you notes</h1>
-      <p class="page-sub">Everyone who gave, with a note already started in the language they used. Make it yours, send it however you like, then tick it off.</p>
+      <p class="page-sub">Everyone who gave, with a note already started. Make it yours, send it, and tick it off.</p>
       <p class="thanks-meta">
         <span class="thanks-count">7 to thank · 2 thanked</span>
         <a class="link-arrow" href="#brachos">1 bracha</a>
@@ -184,56 +184,20 @@
 
   <div class="sec-inner thanks-body">
     
-    <details class="outside-add sheet" id="outside-add">
-      <summary><span class="outside-plus" aria-hidden="true">+</span> Add a gift from outside the registry</summary>
-      <p class="hint">Envelopes at the wedding, a gift handed over at the door, a parcel in the mail: note them here so every thank-you is in one place. Guests never see this.</p>
-      
-      <form method="post" class="outside-form" action="#">
-        <div class="outside-grid">
-          <div class="field"><label for="og-name">From</label>
-            <input id="og-name" name="giver_name" maxlength="80" required dir="auto" placeholder="e.g. the Cohen family"></div>
-          <div class="field"><label for="og-gift">What they gave (optional)</label>
-            <input id="og-gift" name="gift" maxlength="120" dir="auto" placeholder="e.g. a salad bowl, a check"></div>
-          <div class="field outside-wide"><label for="og-msg">What their card said (optional)</label>
-            <textarea id="og-msg" name="message" rows="2" maxlength="1000" dir="auto"></textarea>
-            <p class="hint">It goes into your keepsake with the other messages.</p></div>
-          <div class="field"><label for="og-email">Their email (optional)</label>
-            <input id="og-email" name="email" type="email" maxlength="200" dir="ltr" autocomplete="off"></div>
-          <div class="field"><label for="og-lang">Start the note in</label>
-            <select id="og-lang" name="lang">
-              <option value="en" selected>English</option>
-              <option value="he">עברית</option>
-            </select></div>
-        </div>
-        <button class="btn btn-gold btn-sm" type="submit">Add</button>
-      </form>
-      <details class="outside-paste">
-        <summary>Or paste a whole list</summary>
-        <form method="post" action="#">
-          <label for="og-lines">Who gave what</label>
-          <p class="hint" id="og-lines-hint">One gift per line: the name, then a dash or a comma, then the gift. Just a name is fine too.</p>
-          <textarea id="og-lines" name="lines" rows="6" dir="auto" aria-describedby="og-lines-hint"
-                    placeholder="Cohen family - salad bowl
-Savta Rachel, a check
-Dov and Shira"></textarea>
-          <button class="btn btn-ghost btn-sm" type="submit">Add them all</button>
-        </form>
-      </details>
-      
-    </details>
-
-    
 
     
     
-    <article class="thanks-card" id="thanks-o1">
-      <div class="thanks-from">
-        <p class="lot-no">24 December 2026</p>
-        <h2 class="thanks-name"><bdi>Cohen family</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-o1" open>
+      <summary><span><strong class="thanks-name"><bdi>Cohen family</bdi></strong>
+        <span class="thanks-gift">
           <bdi>Salad bowl</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">24 December 2026</p>
         
         <span class="stamp stamp-inline stamp-outside">Outside the registry</span>
         
@@ -292,17 +256,22 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
         </div>
         <p class="hint thanks-privacy">Sent from your own phone or mail. OurBayis doesn&#39;t send it or keep a copy.</p>
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-9">
-      <div class="thanks-from">
-        <p class="lot-no">24 December 2026</p>
-        <h2 class="thanks-name"><bdi>Yossi from yeshiva</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-9">
+      <summary><span><strong class="thanks-name"><bdi>Yossi from yeshiva</bdi></strong>
+        <span class="thanks-gift">
           Cash gift · <bdi>₪180</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">24 December 2026</p>
         
         <span class="stamp stamp-inline stamp-reported">On its way</span>
         
@@ -369,16 +338,21 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-6">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-6">
+      <summary><span><strong class="thanks-name"><bdi>Devorah K.</bdi></strong>
+        <span class="thanks-gift">
+          Challah board &amp; knife
+        </span></span></summary>
+      <div class="thanks-card">
       <div class="thanks-from">
         <p class="lot-no">21 December 2026</p>
-        <h2 class="thanks-name"><bdi>Devorah K.</bdi></h2>
-        <p class="thanks-gift">
-          Challah board &amp; knife
-        </p>
         
         <span class="stamp stamp-inline stamp-reported">On its way</span>
         
@@ -445,17 +419,22 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-5">
-      <div class="thanks-from">
-        <p class="lot-no">20 December 2026</p>
-        <h2 class="thanks-name"><bdi>Rivky &amp; Duvi</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-5">
+      <summary><span><strong class="thanks-name"><bdi>Rivky &amp; Duvi</bdi></strong>
+        <span class="thanks-gift">
           <bdi>₪200 toward Stand mixer — 5 L</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">20 December 2026</p>
         
         <span class="stamp stamp-inline stamp-reported">On its way</span>
         
@@ -517,16 +496,21 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-3">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-3">
+      <summary><span><strong class="thanks-name"><bdi>Tante Chaya</bdi></strong>
+        <span class="thanks-gift">
+          Towel set — 4 pieces, Homestyle Barcelona
+        </span></span></summary>
+      <div class="thanks-card">
       <div class="thanks-from">
         <p class="lot-no">15 December 2026</p>
-        <h2 class="thanks-name"><bdi>Tante Chaya</bdi></h2>
-        <p class="thanks-gift">
-          Towel set — 4 pieces, Homestyle Barcelona
-        </p>
         
         <span class="stamp stamp-inline stamp-received">Received</span>
         
@@ -593,17 +577,22 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-4">
-      <div class="thanks-from">
-        <p class="lot-no">12 December 2026</p>
-        <h2 class="thanks-name"><bdi>Uncle Shmuel</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-4">
+      <summary><span><strong class="thanks-name"><bdi>Uncle Shmuel</bdi></strong>
+        <span class="thanks-gift">
           <bdi>₪350 toward Stand mixer — 5 L</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">12 December 2026</p>
         
         <span class="stamp stamp-inline stamp-received">Received</span>
         
@@ -670,17 +659,22 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-8">
-      <div class="thanks-from">
-        <p class="lot-no">11 December 2026</p>
-        <h2 class="thanks-name"><bdi>Zaidy &amp; Bubby Klein</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-8">
+      <summary><span><strong class="thanks-name"><bdi>Zaidy &amp; Bubby Klein</bdi></strong>
+        <span class="thanks-gift">
           Cash gift · <bdi>$500</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">11 December 2026</p>
         
         <span class="stamp stamp-inline stamp-received">Received</span>
         
@@ -747,8 +741,49 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
+
+    
+    <details class="outside-add sheet" id="outside-add">
+      <summary><span class="outside-plus" aria-hidden="true">+</span> Add a gift from outside the registry</summary>
+      <p class="hint">Envelopes at the wedding, a gift handed over at the door, a parcel in the mail: note them here so every thank-you is in one place. Guests never see this.</p>
+      
+      <form method="post" class="outside-form" action="#">
+        <div class="outside-grid">
+          <div class="field"><label for="og-name">From</label>
+            <input id="og-name" name="giver_name" maxlength="80" required dir="auto" placeholder="e.g. the Cohen family"></div>
+          <div class="field"><label for="og-gift">What they gave (optional)</label>
+            <input id="og-gift" name="gift" maxlength="120" dir="auto" placeholder="e.g. a salad bowl, a check"></div>
+          <div class="field outside-wide"><label for="og-msg">What their card said (optional)</label>
+            <textarea id="og-msg" name="message" rows="2" maxlength="1000" dir="auto"></textarea>
+            <p class="hint">It goes into your keepsake with the other messages.</p></div>
+          <div class="field"><label for="og-email">Their email (optional)</label>
+            <input id="og-email" name="email" type="email" maxlength="200" dir="ltr" autocomplete="off"></div>
+          <div class="field"><label for="og-lang">Start the note in</label>
+            <select id="og-lang" name="lang">
+              <option value="en" selected>English</option>
+              <option value="he">עברית</option>
+            </select></div>
+        </div>
+        <button class="btn btn-gold btn-sm" type="submit">Add</button>
+      </form>
+      <details class="outside-paste">
+        <summary>Or paste a whole list</summary>
+        <form method="post" action="#">
+          <label for="og-lines">Who gave what</label>
+          <p class="hint" id="og-lines-hint">One gift per line: the name, then a dash or a comma, then the gift. Just a name is fine too.</p>
+          <textarea id="og-lines" name="lines" rows="6" dir="auto" aria-describedby="og-lines-hint"
+                    placeholder="Cohen family - salad bowl
+Savta Rachel, a check
+Dov and Shira"></textarea>
+          <button class="btn btn-ghost btn-sm" type="submit">Add them all</button>
+        </form>
+      </details>
+      
+    </details>
 
     
     <section class="thanks-done">
@@ -843,7 +878,7 @@ Chana &amp; Moshe" data-copied-label="Copied!" data-note-copy>Copy note</button>
 
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa257ad6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa557985"></script>
 
 </body>
 </html>

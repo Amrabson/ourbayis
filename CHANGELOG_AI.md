@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-25, easier for guests, and a gift that isn't on the registry (owner: "another round of major improvements")
+- **"Have something else in mind?"** at the end of a registry: a guest picks any gift from our catalog and we order it to the couple. It follows the same
+  road as any order (price, email, tracking); the couple sees it as "Not from your registry" and thanks for it like the rest. Nobody gives the same
+  thing twice. A couple can turn it off in Settings.
+- **The basket asks once** how to give everything: from the stores, as money, or have us order it. "Choose for each gift" is the fourth answer.
+  Before, five gifts meant five questions.
+- **Lost the link?** Most registries are open only to people with the link, so "Find a registry" usually found nothing. A guest can now ask: the couple
+  gets a note and sends the link with one press. The guest is told the same thing whether or not that couple has a registry.
+- **Gifts already given are folded away** under the open ones, so a guest sees only what they can still give. The "only available" box is gone.
+- **Thank-you notes are a line each**, with one open at a time.
+- **The list check says only what would help**, in place of three scores and a bar for each budget.
+- The preview has the new pages, and a guest looking for the couple.
+- Migration 67 (`link_asks`). Tests: new `test_easier_for_guests.py`. Full suite: 1679 passed, 3 skipped.
+
 ## 2026-12-25, easier to use (owner: "major improvements and also, make sure its very easy to use")
 Tried the site as a brand-new couple and as a guest, and took out what made people stop and think.
 - **One box to add a gift.** Type a name and matches appear with an Add button; paste a link and it goes to the link reader; paste a whole list and

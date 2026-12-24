@@ -82,24 +82,18 @@
 {# Status label for a registry item (public registry + sample). `st` is gift_status(item, breakdown). #}
 {% macro status_label(st) -%}
   {%- if st.state == 'received' -%}
-    <span class="gifted-tag state-received"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('status_received') }}</span>
+    <span class="gifted-tag state-received"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('status_received_short') }}</span>
   {%- elif st.state == 'reported' -%}
-    <span class="gifted-tag state-reported"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('status_reported') }}</span>
+    <span class="gifted-tag state-reported"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('status_reported_short') }}</span>
   {%- elif st.state == 'reserved' -%}
-    <span class="gifted-tag state-reserved"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('status_reserved') }}</span>
+    <span class="gifted-tag state-reserved"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('status_reserved_short') }}</span>
   {%- endif -%}
 {%- endmacro %}
 
-{# Quantity breakdown for multi-quantity items: "1 of 2 still available · 1 reserved" #}
+{# for a gift wanted more than once: "1 of 2 still available" #}
 {% macro qty_line(st) -%}
-  {%- if st.qty > 1 -%}
-  <p class="gift-qty bdi">{{ tf('qty_available', left=st.left, qty=st.qty, n=st.left) }}
-    {%- set _parts = [] -%}
-    {%- if st.reserved %}{% set _ = _parts.append(tf('qty_reserved', n=st.reserved)) %}{% endif -%}
-    {%- if st.reported %}{% set _ = _parts.append(tf('qty_reported', n=st.reported)) %}{% endif -%}
-    {%- if st.received %}{% set _ = _parts.append(tf('qty_received', n=st.received)) %}{% endif -%}
-    {%- if _parts %} · {{ _parts | join(' · ') }}{% endif -%}
-  </p>
+  {%- if st.qty > 1 and st.left > 0 -%}
+  <p class="gift-qty bdi">{{ tf('qty_available', left=st.left, qty=st.qty, n=st.left) }}</p>
   {%- endif -%}
 {%- endmacro %}
 
@@ -173,9 +167,6 @@
     {{ gift_media(item) }}
     {%- if mode == 'catalog' %}
     {{ plus_btn(item, url_for('items_add', back=back, **back_args), have, has_reg) }}
-    {%- endif %}
-    {%- if st and st.left <= 0 and st.state in ('received', 'reported', 'reserved') %}
-    <span class="stamp stamp-{{ st.state }}" aria-hidden="true">{{ t('status_' ~ st.state ~ '_short') }}</span>
     {%- endif %}
     <div class="gift-body">
       {%- if mode in ('registry', 'sample') and item['priority'] -%}

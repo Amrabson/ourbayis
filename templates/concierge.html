@@ -3,6 +3,8 @@
 {% block title %}{{ tf('conc_title', name=pick(item, 'name')) }}{% endblock %}
 {% block meta_desc %}{{ meta_desc }}{% endblock %}
 {% block head_extra %}{{ preconnect_links(item) }}{% endblock %}
+{# someone giving to a couple stays with that couple: no shop menu #}
+{% block cat_bar %}{% if not reg %}{{ super() }}{% endif %}{% endblock %}
 {% block content %}
 {% set arrow = '←' if rtl else '→' %}
 {% set store = item['store'] or t('the_store') %}
@@ -10,7 +12,9 @@
   <header class="sec-inner item-head">
     <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
       <ol>
-        <li><a href="{{ item_url(item) }}" dir="auto">{{ pick(item, 'name') }}</a></li>
+        {% if other %}<li><a href="{{ url_for('gift_else', slug=reg['slug']) }}">{{ t('else_title') }}</a></li>
+        {% elif reg %}<li><a href="{{ url_for('registry', slug=reg['slug'], _anchor='item-%d' % ritem['id']) }}">{{ t('basket_back') }}</a></li>
+        {% else %}<li><a href="{{ item_url(item) }}" dir="auto">{{ pick(item, 'name') }}</a></li>{% endif %}
         <li aria-current="page">{{ t('conc_kicker') }}</li>
       </ol>
     </nav>
@@ -20,16 +24,15 @@
         <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}{% if qty > 1 %} <span class="left-x bdi">×{{ qty }}</span>{% endif %}</h1>
         {{ price_line(item, 'item-price') }}
         {{ gift_facts(item) }}
-        <p><a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+        {% if not reg %}<p><a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
         {% set many, sum_store = false, store %}{% include "_concierge_sum.html" %}
       </div>
       <div class="item-main">
-        <p class="kicker">{{ t('conc_kicker') }}</p>
         <form id="conc-form" class="send-form stack-form" method="post" action="{{ url_for('concierge_form', slug=slug) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="occasion" value="{{ occ }}">
-          {% if reg %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}"><input type="hidden" name="qty" value="{{ qty }}">{% endif %}
+          {% if reg %}{% if other %}<input type="hidden" name="to" value="{{ reg['slug'] }}">{% else %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}"><input type="hidden" name="qty" value="{{ qty }}">{% endif %}{% endif %}
 
           {% include "_concierge_fields.html" %}
 
@@ -37,7 +40,7 @@
           <p class="hint">{{ t('conc_nocard') }}</p>
           <button class="btn btn-primary btn-lg" type="submit">{{ t('conc_submit') }}</button>
           <p class="hint"><a href="{{ url_for('concierge_find') }}">{{ t('conc_find_link') }}</a></p>
-          <p class="hint"><a href="{{ concierge_link_url() }}">{{ t('conc_link_cta') }}</a></p>
+          {% if not reg %}<p class="hint"><a href="{{ concierge_link_url() }}">{{ t('conc_link_cta') }}</a></p>{% endif %}
         </form>
       </div>
     </div>

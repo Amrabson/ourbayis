@@ -92,9 +92,9 @@ def test_public_registry_distinguishes_reserved_reported_received(client, app_mo
     client.post(f"/claim/{cid}/confirm", data=dict(csrf_token=get_csrf(html)))
 
     page = client.get(f"/r/{reg['slug']}").get_data(as_text=True)
-    assert "Reserved by a guest" in page
-    assert "On its way" in page
-    assert "Received — confirmed by the couple" in page
+    for state in ("reserved", "reported", "received"):
+        assert f"state-{state}" in page
+    assert "On its way" in page and "Already given (3)" in page
     assert page.count("Gift this") == 0  # nothing left to reserve
     assert "3 of 3 gifts reserved, on the way or received" in page
     # the old blanket label is gone from the public page
@@ -108,7 +108,7 @@ def test_partial_quantity_breakdown(client, app_module):
         app_module.get_db().execute("UPDATE registry_items SET qty_wanted=3 WHERE id=?", (item["id"],))
     _claim(app_module, reg["slug"], item["id"], qty="1")
     page = client.get(f"/r/{reg['slug']}").get_data(as_text=True)
-    assert "2 of 3 still available" in page and "1 reserved" in page
+    assert "2 of 3 still available" in page
     assert f'data-basket-add="{item["id"]}"' in page and "Gift this" in page  # still reservable (store-only route)
     # the dialog only offers the remaining units
     assert re.search(r'<select name="qty"><option>1</option><option>2</option></select>', page)
@@ -290,7 +290,7 @@ def test_sample_registry_is_consistent_and_inert(client, app_module):
     assert "<dialog" not in sample and "<form" not in sample.split("<footer")[0].split("</header>")[1]
     assert "sample-btn-disabled" in sample
     # every state is on show, no real people, and nothing can be posted against it
-    assert "Received — confirmed by the couple" in sample and "1 of 2 still available" in sample
+    assert "state-received" in sample and "1 of 2 still available" in sample
     assert client.post("/r/sample/claim/-1", data={}).status_code in (400, 404)
     he = client.get("/sample?lang=he").get_data(as_text=True)
     assert "רשימה לדוגמה" in he
@@ -497,7 +497,7 @@ def test_registry_browse_controls_expose_availability(client, app_module):
     ids = list(items)
     _claim(app_module, reg["slug"], items[ids[0]]["id"])
     page = client.get(f"/r/{reg['slug']}").get_data(as_text=True)
-    assert 'id="only-available"' in page and 'id="reg-sort"' in page
+    assert 'id="reg-sort"' in page
     assert page.count('data-available="0"') == 1 and page.count('data-available="1"') == 3
     assert 'data-price="2290"' in page
     assert "affiliate links" in page

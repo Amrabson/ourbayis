@@ -200,7 +200,7 @@
     // registry browsing: category chips + "available only" + price sort, all client-side
     // (the whole list is already on the page; nothing here changes server state)
     var chips = document.getElementById("cat-chips");
-    var onlyAvail = document.getElementById("only-available");
+    var taken = document.getElementById("reg-taken");   // what others already gave, folded under the open gifts
     var regSort = document.getElementById("reg-sort");
     var regCount = document.getElementById("reg-count");
     var regPrice = document.getElementById("reg-price");
@@ -219,11 +219,15 @@
     var regFindSyn = regFind ? findSynFrom(regFind) : {};
     if (regFind) regFind.hidden = false;
     // remember the couple's own order so "Suggested order" can put it back after a price sort
-    if (grid) grid.querySelectorAll(".gift-card[data-cat]").forEach(function (card, i) { card.setAttribute("data-order", i); });
+    function regCards() {
+      return Array.prototype.slice.call(grid.querySelectorAll(".gift-card[data-cat]"))
+        .concat(taken ? Array.prototype.slice.call(taken.querySelectorAll(".gift-card[data-cat]")) : []);
+    }
+    if (grid) regCards().forEach(function (card, i) { card.setAttribute("data-order", i); });
     function applyRegistryView() {
       if (!grid) return;
-      var cards = Array.prototype.slice.call(grid.querySelectorAll(".gift-card[data-cat]"));
-      var shown = 0;
+      var cards = regCards();
+      var shown = 0, shownTaken = 0;
       var band = regPrice && regPrice.value ? regPrice.options[regPrice.selectedIndex] : null;
       var lo = band ? +band.getAttribute("data-lo") || 0 : 0;
       var hi = band && band.getAttribute("data-hi") ? +band.getAttribute("data-hi") : Infinity;
@@ -234,11 +238,14 @@
         var ok = findMatch(findNorm(card.getAttribute("data-find")), parts) &&
                  (catFilter === "all" || card.getAttribute("data-cat") === catFilter) &&
                  (roomFilter === "all" || card.getAttribute("data-room") === roomFilter) &&
-                 (!band || (price >= lo && price < hi)) &&
-                 (!onlyAvail || !onlyAvail.checked || card.getAttribute("data-available") === "1");
+                 (!band || (price >= lo && price < hi));
         card.style.display = ok ? "" : "none";
-        if (ok) shown++;
+        if (ok) { if (taken && taken.contains(card)) shownTaken++; else shown++; }
       });
+      if (taken) {
+        taken.hidden = !shownTaken;
+        if (findQ && !shown && shownTaken) taken.open = true;   // what they looked for was already given
+      }
       if (regSort) {
         var dir = regSort.value === "price_desc" ? -1 : 1;
         var key = regSort.value ? "data-price" : "data-order";
@@ -251,14 +258,15 @@
                  (+a.getAttribute("data-order") - +b.getAttribute("data-order"));
         }).forEach(function (card) {
           var dlg = card.nextElementSibling && card.nextElementSibling.tagName === "DIALOG" ? card.nextElementSibling : null;
-          grid.appendChild(card);
-          if (dlg) grid.appendChild(dlg);
+          var home = card.parentNode;
+          home.appendChild(card);
+          if (dlg) home.appendChild(dlg);
         });
       }
       if (regCount) {
         var label = (shown === 1 && regCount.getAttribute("data-label-one")) || regCount.getAttribute("data-label") || "";
         regCount.textContent = label.replace("{n}", shown) || (shown + " / " + cards.length);
-        if (findQ && !shown) regCount.textContent = regCount.getAttribute("data-none") || regCount.textContent;
+        if (findQ && !shown && !shownTaken) regCount.textContent = regCount.getAttribute("data-none") || regCount.textContent;
       }
     }
     if (regFindInput) regFindInput.addEventListener("input", function () {
@@ -278,7 +286,6 @@
       setRoom("all");
       applyRegistryView();
     });
-    if (onlyAvail) onlyAvail.addEventListener("change", applyRegistryView);
     if (regSort) regSort.addEventListener("change", applyRegistryView);
     if (regPrice) regPrice.addEventListener("change", applyRegistryView);
 
@@ -323,7 +330,7 @@
     // browsers restore the checkbox/select after Back or reload; make the list match them
     // (they're restored after DOMContentLoaded, so check again on pageshow)
     window.addEventListener("pageshow", function () {
-      if (grid && ((onlyAvail && onlyAvail.checked) || (regSort && regSort.value) || (regPrice && regPrice.value) ||
+      if (grid && ((regSort && regSort.value) || (regPrice && regPrice.value) ||
                    (regFindInput && regFindInput.value))) {
         applyRegistryView();
         var openFilters = document.querySelector(".reg-list-head:not(.is-open) .reg-filter");

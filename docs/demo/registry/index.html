@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2aa336466">
+<link rel="stylesheet" href="../../static/style.css?v=1a2aa5aa90f">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://www.hakolabait.co.il">
 <link rel="preconnect" href="https://www.vardinon.co.il">
@@ -165,6 +165,7 @@
 
 
 
+
 <section class="reg-hero">
   
   <div class="hx-wrap reg-hero-grid">
@@ -210,7 +211,7 @@
   <div class="reg-list-head" id="reg-list-head">
   <div class="reg-list-copy">
       <div class="reg-title-row">
-        <h2 class="section-title list-title" id="gifts">Gift registry <span class="list-count">17</span></h2>
+        <h2 class="section-title list-title" id="gifts">Gift registry <span class="list-count">14</span></h2>
         
         <button type="button" class="btn btn-ghost btn-sm reg-filter-toggle" hidden aria-expanded="false" aria-controls="reg-filter">Filter</button>
       </div>
@@ -260,7 +261,6 @@
         </div>
         
         <div class="reg-controls-row">
-          <label class="check-label reg-available"><input type="checkbox" id="only-available"> Show only gifts still available</label>
           <label class="reg-sort reg-price"><span class="sr-only">Price</span>
             <select id="reg-price">
               <option value="">Any price</option>
@@ -298,7 +298,7 @@
   </div>
     <div class="gift-body"><span class="badge badge-gold"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg> Most wanted</span><h3 dir="auto">Sheet set — 160×200, cotton percale</h3>
       <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p>
-      <p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-qty bdi">1 of 2 still available · 1 reserved</p><div class="gift-cta"><button class="btn btn-primary btn-block" type="button" data-modal="claim-5" aria-label="Gift this — Sheet set — 160×200, cotton percale">Gift this</button>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span></p><p class="gift-qty bdi">1 of 2 still available</p><div class="gift-cta"><button class="btn btn-primary btn-block" type="button" data-modal="claim-5" aria-label="Gift this — Sheet set — 160×200, cotton percale">Gift this</button>
           <button class="basket-add" type="button" hidden data-basket-add="5" aria-pressed="false" title="Add to your basket" aria-label="Add to your basket — Sheet set — 160×200, cotton percale"><svg class="ic basket-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic basket-check" aria-hidden="true"><use href="#i-check"/></svg></button>
           </div></div>
   </article>
@@ -635,7 +635,7 @@
   </div>
     <div class="gift-body"><h3 dir="auto">Towel set — 4 pieces, Homestyle Barcelona</h3>
       <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p>
-      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p><p class="gift-qty bdi">2 of 3 still available · 1 received</p><div class="gift-cta"><button class="btn btn-primary btn-block" type="button" data-modal="claim-4" aria-label="Gift this — Towel set — 4 pieces, Homestyle Barcelona">Gift this</button>
+      <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p><p class="gift-qty bdi">2 of 3 still available</p><div class="gift-cta"><button class="btn btn-primary btn-block" type="button" data-modal="claim-4" aria-label="Gift this — Towel set — 4 pieces, Homestyle Barcelona">Gift this</button>
           <button class="basket-add" type="button" hidden data-basket-add="4" aria-pressed="false" title="Add to your basket" aria-label="Add to your basket — Towel set — 4 pieces, Homestyle Barcelona"><svg class="ic basket-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic basket-check" aria-hidden="true"><use href="#i-check"/></svg></button>
           </div></div>
   </article>
@@ -1418,8 +1418,14 @@
     </dialog>
     
     
-    
-    <article class="gift-card is-gifted "
+  </div>
+  
+  
+  <details class="reg-taken" id="reg-taken">
+    <summary>Already given (3)</summary>
+    <div class="gift-grid">
+      
+      <article class="gift-card is-gifted "
     
     id="item-2" data-cat="appliances" data-room="kitchen" data-price="462" data-drop="0" data-available="0" data-find="shabbos urn (meicham) מיחם מים לשבת hidurit hidurit 60-cup (10 l) shabbos urn ksp"
     >
@@ -1427,16 +1433,12 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/117602.jpg" data-full="https://ksp.co.il/shop/items/512/117602.jpg" alt="Shabbos urn (meicham)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-urn"/></svg>
   </div>
-    <span class="stamp stamp-received" aria-hidden="true">Received</span>
     <div class="gift-body"><h3 dir="auto">Shabbos urn (meicham)</h3>
       <p class="gift-price bdi"><strong>₪462</strong> <span class="usd bdi">≈ $149</span></p>
-      <p class="gift-sub"><span class="item-brand">Hidurit</span> · <span class="bdi">KSP</span></p><span class="gifted-tag state-received"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Received — confirmed by the couple</span></div>
+      <p class="gift-sub"><span class="item-brand">Hidurit</span> · <span class="bdi">KSP</span></p><span class="gifted-tag state-received"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Received</span></div>
   </article>
-
-    
-    
-    
-    <article class="gift-card is-gifted "
+      
+      <article class="gift-card is-gifted "
     
     id="item-11" data-cat="judaica" data-room="salon" data-price="300" data-drop="0" data-available="0" data-find="shabbos candlesticks פמוטי שבת pair, 36 cm, antique style, silver/gold lacquer plating (not sterling) heichal menachem"
     >
@@ -1444,16 +1446,12 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" alt="Shabbos candlesticks" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
   </div>
-    <span class="stamp stamp-received" aria-hidden="true">Received</span>
     <div class="gift-body"><h3 dir="auto">Shabbos candlesticks</h3>
       <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p>
-      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><span class="gifted-tag state-received"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Received — confirmed by the couple</span></div>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><span class="gifted-tag state-received"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Received</span></div>
   </article>
-
-    
-    
-    
-    <article class="gift-card is-gifted "
+      
+      <article class="gift-card is-gifted "
     
     id="item-12" data-cat="judaica" data-room="salon" data-price="179" data-drop="0" data-available="0" data-find="challah board &amp; knife קרש וסכין לחלה bamboo challah board with knife, 41×28 cm heichal menachem"
     >
@@ -1461,15 +1459,21 @@
     <img class="gift-img-img" src="https://www.heichal.co.il/th/420x420/pics/770889/1995671679_1991926144.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/770889/1995671679_1991926144.jpg" alt="Challah board &amp; knife" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-challah"/></svg>
   </div>
-    <span class="stamp stamp-reported" aria-hidden="true">On its way</span>
     <div class="gift-body"><h3 dir="auto">Challah board &amp; knife</h3>
       <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p>
-      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><span class="gifted-tag state-reported"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> On its way — reported by a guest</span></div>
+      <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p><span class="gifted-tag state-reported"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> On its way</span></div>
   </article>
-
-    
-    
-  </div>
+      
+    </div>
+  </details>
+  
+  
+  <section class="reg-else" aria-labelledby="reg-else-h">
+    <div><h2 id="reg-else-h">Have something else in mind?</h2>
+    <p>Choose any gift from our catalog. We&#39;ll order it and have it delivered to the couple.</p></div>
+    <a class="btn btn-ghost" href="../../demo/something-else/">Choose a gift</a>
+  </section>
+  
   
   <figure class="plan reg-plan" aria-labelledby="reg-home-title">
     <p class="reg-plan-kicker" id="reg-home-title">Their home, filling up</p>
@@ -1744,7 +1748,7 @@
 
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa257ad6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa557985"></script>
 
 </body>
 </html>

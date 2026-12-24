@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2aa336466">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2aa5aa90f">
 
 
 
@@ -186,7 +186,23 @@
     
     
       
-      <p class="empty-note">לא נמצאו רשימות בשם הזה. בקשו מהזוג את הקישור — או בדקו את האיות.</p>
+      <p class="empty-note">לא נמצאה רשימה בשם הזה. הרבה זוגות משאירים את הרשימה רק למי שיש לו את הקישור.</p>
+      
+      
+      
+      <details class="find-ask" open>
+        <summary>לבקש מהזוג את הקישור</summary>
+        <form method="post" class="stack-form" action="#" data-demo-next="{&quot;&quot;: &quot;../../../he/demo/find/asked/&quot;}">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label>שמות בני הזוג<input name="q" required maxlength="120" dir="auto" value="Chana" placeholder="חנה ומשה לוי"></label>
+          <div class="form-2col">
+            <label>השם שלכם<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value=""></label>
+            <label>המייל שלכם<input name="guest_email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value=""></label>
+          </div>
+          <button class="btn btn-primary" type="submit">לבקש מהם</button>
+          <p class="hint">אם יש להם רשימה אצלנו, נודיע להם שאתם מחפשים אותה, והם יוכלו לשלוח לכם את הקישור.</p>
+        </form>
+      </details>
       
     
     <p class="hint viral-note"><a href="#" data-demo-off>כבר שריינתם מתנה והקישור אבד? נשלח לכם אותו במייל</a></p>
@@ -242,7 +258,7 @@
 
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2aa257ad6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2aa557985"></script>
 
 </body>
 </html>

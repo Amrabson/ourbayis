@@ -180,6 +180,22 @@
       </form>
     </div>
     {% endif %}
+    {% if looking %}
+    <section class="dash-soldout dash-asked dash-looking" aria-labelledby="looking-h">
+      <h2 id="looking-h">{{ t('looking_h') }}</h2>
+      <p>{{ t('looking_b') }}</p>
+      <ul>
+        {% for a in looking[:5] %}
+        <li><span><strong><bdi>{{ a['guest_name'] }}</bdi></strong> <bdi class="hint">{{ a['guest_email'] }}</bdi></span>
+          <form method="post" action="{{ url_for('link_answer') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ a['id'] }}">
+            <button class="btn btn-primary btn-sm" name="do" value="send" aria-label="{{ t('looking_send') }} — {{ a['guest_name'] }}">{{ t('looking_send') }}</button>
+            <button class="link-btn" name="do" value="no" aria-label="{{ t('looking_no') }} — {{ a['guest_name'] }}">{{ t('looking_no') }}</button>
+          </form></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
     {% if asked %}
     <section class="dash-soldout dash-asked" aria-labelledby="asked-h">
       <h2 id="asked-h">{{ tf('asks_wait_h', n=asked | length) if asked | length > 1 else t('asks_wait_h_one') }}</h2>

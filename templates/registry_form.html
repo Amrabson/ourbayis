@@ -208,6 +208,7 @@
 
         {% set cur_vis = (form.get('visibility') if form and form.get('visibility') else (reg['visibility'] if reg else 'unlisted')) %}
         {{ part('rf-visibility', 'rform_step_visibility', t('vis_now_' ~ cur_vis)) }}
+          {% if concierge_on %}<label class="check-label"><input type="checkbox" name="no_else" value="1"{% if prefs.get('no_else') %} checked{% endif %}> <span>{{ t('pref_no_else') }}<small class="hint">{{ t('pref_no_else_hint') }}</small></span></label>{% endif %}
           <div class="visibility-radios">
             {% for v in ['draft', 'unlisted', 'public'] %}
             <label class="check-label vis-opt vis-{{ v }}"><input type="radio" name="visibility" value="{{ v }}" {% if cur_vis == v %}checked{% endif %}>

@@ -13,6 +13,7 @@
 {# a guest here is choosing a gift from this couple's registry: no store menu to wander off into #}
 {% block cat_bar %}{% endblock %}
 {% block content %}
+{% set ns = namespace(taken=0) %}{% for i in items if gift_status(i, breakdown).left <= 0 %}{% set ns.taken = ns.taken + 1 %}{% endfor %}{% set taken_n = ns.taken %}
 
 {% set _cover = cover_of(reg) %}
 <section class="reg-hero{% if has_cover_band(_cover) %} has-cover cover-{{ _cover }}{% endif %}">
@@ -75,7 +76,7 @@
   <div class="reg-list-head" id="reg-list-head">
   <div class="reg-list-copy">
       <div class="reg-title-row">
-        <h2 class="section-title list-title" id="gifts">{{ t('reg_gifts') }}{% if items %} <span class="list-count">{{ items | length }}</span>{% endif %}</h2>
+        <h2 class="section-title list-title" id="gifts">{{ t('reg_gifts') }}{% if items | length > taken_n %} <span class="list-count">{{ items | length - taken_n }}</span>{% endif %}</h2>
         {# phones: the find box, price, sort and the room drawing wait behind this button (app.js; CSS shows it there only) #}
         {% if items | length > 3 %}<button type="button" class="btn btn-ghost btn-sm reg-filter-toggle" hidden aria-expanded="false" aria-controls="reg-filter">{{ t('reg_filter_btn') }}</button>{% endif %}
       </div>
@@ -84,7 +85,7 @@
         <p class="empty-note">{{ t('reg_empty') }}</p>
       {% elif total and done >= total %}
         {# every gift is spoken for: say so up front instead of letting guests scroll a list of "reserved" #}
-        <p class="empty-note all-taken">{{ t('reg_all_taken') }}{% if cash_ok %} <a href="#" data-modal="cash-modal">{{ t('reg_all_taken_cash') }}</a>{% endif %}</p>
+        <p class="empty-note all-taken">{{ t('reg_all_taken') }}{% if cash_ok %} <a href="#" data-modal="cash-modal">{{ t('reg_all_taken_cash') }}</a>{% endif %}{% if not is_sample and not is_owner and else_ok(reg) %} <a href="{{ url_for('gift_else', slug=reg['slug']) }}">{{ t('reg_all_taken_else') }}</a>{% endif %}</p>
       {% endif %}
 
       {# what comes to about this much: worked out on the page from the gifts still open (app.js) #}
@@ -120,7 +121,6 @@
         </div>
         {% endif %}
         <div class="reg-controls-row">
-          <label class="check-label reg-available"><input type="checkbox" id="only-available"> {{ t('reg_only_available') }}</label>
           <label class="reg-sort reg-price"><span class="sr-only">{{ t('filter_price') }}</span>
             <select id="reg-price">
               <option value="">{{ t('filter_price_any') }}</option>
@@ -146,7 +146,7 @@
   </div>
 
   <div class="gift-grid">
-    {% for item in items %}
+    {% for item in items if gift_status(item, breakdown).left > 0 %}
     {% set st = gift_status(item, breakdown) %}
     {{ gift_card(item, mode=('sample' if is_sample else 'registry'), st=st, pay_links=pay_links, cash_ok=cash_ok, basket=basket_ok(item, st, pay_links, cash_ok)) }}
 
@@ -249,6 +249,24 @@
     {% endif %}
     {% endfor %}
   </div>
+  {# what others already gave: out of the way of someone choosing, one tap from anyone curious #}
+  {% if taken_n %}
+  <details class="reg-taken" id="reg-taken"{% if taken_n == items | length %} open{% endif %}>
+    <summary>{{ tf('reg_taken_h', n=taken_n) }}</summary>
+    <div class="gift-grid">
+      {% for item in items if gift_status(item, breakdown).left <= 0 %}
+      {{ gift_card(item, mode=('sample' if is_sample else 'registry'), st=gift_status(item, breakdown), pay_links=pay_links, cash_ok=cash_ok) }}
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
+  {% if items and not is_sample and not is_owner and else_ok(reg) %}
+  <section class="reg-else" aria-labelledby="reg-else-h">
+    <div><h2 id="reg-else-h">{{ t('else_h') }}</h2>
+    <p>{{ t('else_b') }}</p></div>
+    <a class="btn btn-ghost" href="{{ url_for('gift_else', slug=reg['slug']) }}">{{ t('else_go') }}</a>
+  </section>
+  {% endif %}
   {% if show_plan %}
   <figure class="plan reg-plan" aria-labelledby="reg-home-title">
     <p class="reg-plan-kicker" id="reg-home-title">{{ t('reg_home_title') }}</p>

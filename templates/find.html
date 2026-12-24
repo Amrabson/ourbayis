@@ -33,7 +33,24 @@
         {% endfor %}
       </div>
       {% else %}
-      <p class="empty-note">{{ t('find_none') }}</p>
+      <p class="empty-note">{{ t('find_none_ask' if can_email else 'find_none') }}</p>
+      {% endif %}
+      {# most registries are open only to people with the link, so "not found" is the usual answer: ask for it here #}
+      {% if can_email %}
+      <details class="find-ask"{% if not results %} open{% endif %}>
+        <summary>{{ t('look_h') }}</summary>
+        <form method="post" action="{{ url_for('find_ask') }}" class="stack-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label>{{ t('look_couple') }}<input name="q" required maxlength="120" dir="auto" value="{{ q }}" placeholder="{{ t('look_couple_ph') }}"></label>
+          <div class="form-2col">
+            <label>{{ t('claim_name') }}<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value="{{ typed.get('guest_name', '') }}"></label>
+            <label>{{ t('look_email') }}<input name="guest_email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ typed.get('guest_email', '') }}"></label>
+          </div>
+          <button class="btn btn-primary" type="submit">{{ t('look_go') }}</button>
+          <p class="hint">{{ t('look_hint') }}</p>
+        </form>
+      </details>
       {% endif %}
     {% endif %}
     {% if can_email %}<p class="hint viral-note"><a href="{{ url_for('guest_find') }}">{{ t('gfind_link') }}</a></p>{% endif %}

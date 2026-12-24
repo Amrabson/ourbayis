@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2aa336466">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2aa5aa90f">
 
 
 
@@ -153,7 +153,7 @@
   </div>
   <nav class="cat-bar couple-bar" aria-label="הרשימה שלי">
     <div class="wrap cat-bar-inner">
-      <a href="../../../he/demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>ראשי</span> <span class="couple-n">4<span class="sr-only"> מחכים לכם</span></span></a><a href="../../../he/demo/manage/"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>מתנות</span></a><a href="../../../he/demo/thank-yous/" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>תודות</span> <span class="couple-n">7<span class="sr-only"> מחכים לכם</span></span></a><a href="../../../he/demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>שיתוף</span></a><a href="../../../he/demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>הגדרות</span></a>
+      <a href="../../../he/demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>ראשי</span> <span class="couple-n">5<span class="sr-only"> מחכים לכם</span></span></a><a href="../../../he/demo/manage/"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>מתנות</span></a><a href="../../../he/demo/thank-yous/" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>תודות</span> <span class="couple-n">7<span class="sr-only"> מחכים לכם</span></span></a><a href="../../../he/demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>שיתוף</span></a><a href="../../../he/demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>הגדרות</span></a>
     </div>
     
   </nav>
@@ -172,7 +172,7 @@
     <div class="sec-inner">
       <p class="kicker"><a href="../../../he/demo/dashboard/">הרשימה שלי</a></p>
       <h1 class="sheet-title">מכתבי תודה</h1>
-      <p class="page-sub">כל מי שנתן, עם מכתב שכבר התחלנו בשפה שבה השתמש. הפכו אותו לשלכם, שלחו איך שנוח לכם, וסמנו שסיימתם.</p>
+      <p class="page-sub">כל מי שנתן לכם מתנה, עם מכתב שכבר התחלנו. התאימו אותו, שלחו וסמנו.</p>
       <p class="thanks-meta">
         <span class="thanks-count">7 מחכים לתודה · 2 קיבלו תודה</span>
         <a class="link-arrow" href="#brachos">ברכה אחת</a>
@@ -184,56 +184,20 @@
 
   <div class="sec-inner thanks-body">
     
-    <details class="outside-add sheet" id="outside-add">
-      <summary><span class="outside-plus" aria-hidden="true">+</span> הוספת מתנה שהגיעה מחוץ לרשימה</summary>
-      <p class="hint">מעטפות בחתונה, מתנה שהביאו עד הדלת, חבילה בדואר: רשמו אותן כאן כדי שכל מכתבי התודה יהיו במקום אחד. אורחים לא רואים את זה.</p>
-      
-      <form method="post" class="outside-form" action="#">
-        <div class="outside-grid">
-          <div class="field"><label for="og-name">ממי</label>
-            <input id="og-name" name="giver_name" maxlength="80" required dir="auto" placeholder="למשל משפחת כהן"></div>
-          <div class="field"><label for="og-gift">מה נתנו (לא חובה)</label>
-            <input id="og-gift" name="gift" maxlength="120" dir="auto" placeholder="למשל קערת סלט, צ׳ק"></div>
-          <div class="field outside-wide"><label for="og-msg">מה היה כתוב בכרטיס (לא חובה)</label>
-            <textarea id="og-msg" name="message" rows="2" maxlength="1000" dir="auto"></textarea>
-            <p class="hint">זה נכנס למזכרת יחד עם שאר ההודעות.</p></div>
-          <div class="field"><label for="og-email">האימייל שלהם (לא חובה)</label>
-            <input id="og-email" name="email" type="email" maxlength="200" dir="ltr" autocomplete="off"></div>
-          <div class="field"><label for="og-lang">שפת המכתב</label>
-            <select id="og-lang" name="lang">
-              <option value="en">English</option>
-              <option value="he" selected>עברית</option>
-            </select></div>
-        </div>
-        <button class="btn btn-gold btn-sm" type="submit">הוספה</button>
-      </form>
-      <details class="outside-paste">
-        <summary>או הדבקת רשימה שלמה</summary>
-        <form method="post" action="#">
-          <label for="og-lines">הרשימה שלכם</label>
-          <p class="hint" id="og-lines-hint">מתנה אחת בכל שורה: השם, אחריו מקף או פסיק, ואז המתנה. אפשר גם רק שם.</p>
-          <textarea id="og-lines" name="lines" rows="6" dir="auto" aria-describedby="og-lines-hint"
-                    placeholder="משפחת כהן - קערת סלט
-סבתא רחל, צ׳ק
-דב ושירה"></textarea>
-          <button class="btn btn-ghost btn-sm" type="submit">הוספת כולם</button>
-        </form>
-      </details>
-      
-    </details>
-
-    
 
     
     
-    <article class="thanks-card" id="thanks-o1">
-      <div class="thanks-from">
-        <p class="lot-no">24 בדצמבר 2026</p>
-        <h2 class="thanks-name"><bdi>Cohen family</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-o1" open>
+      <summary><span><strong class="thanks-name"><bdi>Cohen family</bdi></strong>
+        <span class="thanks-gift">
           <bdi>Salad bowl</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">24 בדצמבר 2026</p>
         
         <span class="stamp stamp-inline stamp-outside">מחוץ לרשימה</span>
         
@@ -292,17 +256,22 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
         </div>
         <p class="hint thanks-privacy">נשלח מהטלפון או מהמייל שלכם. OurBayis לא שולח אותו ולא שומר עותק.</p>
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-9">
-      <div class="thanks-from">
-        <p class="lot-no">24 בדצמבר 2026</p>
-        <h2 class="thanks-name"><bdi>Yossi from yeshiva</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-9">
+      <summary><span><strong class="thanks-name"><bdi>Yossi from yeshiva</bdi></strong>
+        <span class="thanks-gift">
           מתנה כספית · <bdi>₪180</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">24 בדצמבר 2026</p>
         
         <span class="stamp stamp-inline stamp-reported">בדרך</span>
         
@@ -369,16 +338,21 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-6">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-6">
+      <summary><span><strong class="thanks-name"><bdi>Devorah K.</bdi></strong>
+        <span class="thanks-gift">
+          קרש וסכין לחלה
+        </span></span></summary>
+      <div class="thanks-card">
       <div class="thanks-from">
         <p class="lot-no">21 בדצמבר 2026</p>
-        <h2 class="thanks-name"><bdi>Devorah K.</bdi></h2>
-        <p class="thanks-gift">
-          קרש וסכין לחלה
-        </p>
         
         <span class="stamp stamp-inline stamp-reported">בדרך</span>
         
@@ -445,17 +419,22 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-5">
-      <div class="thanks-from">
-        <p class="lot-no">20 בדצמבר 2026</p>
-        <h2 class="thanks-name"><bdi>Rivky &amp; Duvi</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-5">
+      <summary><span><strong class="thanks-name"><bdi>Rivky &amp; Duvi</bdi></strong>
+        <span class="thanks-gift">
           <bdi>₪200 עבור מיקסר עומד — 5 ל׳</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">20 בדצמבר 2026</p>
         
         <span class="stamp stamp-inline stamp-reported">בדרך</span>
         
@@ -517,16 +496,21 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-3">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-3">
+      <summary><span><strong class="thanks-name"><bdi>Tante Chaya</bdi></strong>
+        <span class="thanks-gift">
+          סט מגבות — 4 חלקים, Homestyle ברצלונה
+        </span></span></summary>
+      <div class="thanks-card">
       <div class="thanks-from">
         <p class="lot-no">15 בדצמבר 2026</p>
-        <h2 class="thanks-name"><bdi>Tante Chaya</bdi></h2>
-        <p class="thanks-gift">
-          סט מגבות — 4 חלקים, Homestyle ברצלונה
-        </p>
         
         <span class="stamp stamp-inline stamp-received">התקבל</span>
         
@@ -593,17 +577,22 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-4">
-      <div class="thanks-from">
-        <p class="lot-no">12 בדצמבר 2026</p>
-        <h2 class="thanks-name"><bdi>Uncle Shmuel</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-4">
+      <summary><span><strong class="thanks-name"><bdi>Uncle Shmuel</bdi></strong>
+        <span class="thanks-gift">
           <bdi>₪350 עבור מיקסר עומד — 5 ל׳</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">12 בדצמבר 2026</p>
         
         <span class="stamp stamp-inline stamp-received">התקבל</span>
         
@@ -670,17 +659,22 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
     
-    <article class="thanks-card" id="thanks-8">
-      <div class="thanks-from">
-        <p class="lot-no">11 בדצמבר 2026</p>
-        <h2 class="thanks-name"><bdi>Zaidy &amp; Bubby Klein</bdi></h2>
-        <p class="thanks-gift">
+    
+    <article class="thanks-item">
+    <details class="thanks-fold" id="thanks-8">
+      <summary><span><strong class="thanks-name"><bdi>Zaidy &amp; Bubby Klein</bdi></strong>
+        <span class="thanks-gift">
           מתנה כספית · <bdi>$500</bdi>
           
-        </p>
+        </span></span></summary>
+      <div class="thanks-card">
+      <div class="thanks-from">
+        <p class="lot-no">11 בדצמבר 2026</p>
         
         <span class="stamp stamp-inline stamp-received">התקבל</span>
         
@@ -747,8 +741,49 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
         </div>
         
       </div>
+      </div>
+    </details>
     </article>
     
+
+    
+    <details class="outside-add sheet" id="outside-add">
+      <summary><span class="outside-plus" aria-hidden="true">+</span> הוספת מתנה שהגיעה מחוץ לרשימה</summary>
+      <p class="hint">מעטפות בחתונה, מתנה שהביאו עד הדלת, חבילה בדואר: רשמו אותן כאן כדי שכל מכתבי התודה יהיו במקום אחד. אורחים לא רואים את זה.</p>
+      
+      <form method="post" class="outside-form" action="#">
+        <div class="outside-grid">
+          <div class="field"><label for="og-name">ממי</label>
+            <input id="og-name" name="giver_name" maxlength="80" required dir="auto" placeholder="למשל משפחת כהן"></div>
+          <div class="field"><label for="og-gift">מה נתנו (לא חובה)</label>
+            <input id="og-gift" name="gift" maxlength="120" dir="auto" placeholder="למשל קערת סלט, צ׳ק"></div>
+          <div class="field outside-wide"><label for="og-msg">מה היה כתוב בכרטיס (לא חובה)</label>
+            <textarea id="og-msg" name="message" rows="2" maxlength="1000" dir="auto"></textarea>
+            <p class="hint">זה נכנס למזכרת יחד עם שאר ההודעות.</p></div>
+          <div class="field"><label for="og-email">האימייל שלהם (לא חובה)</label>
+            <input id="og-email" name="email" type="email" maxlength="200" dir="ltr" autocomplete="off"></div>
+          <div class="field"><label for="og-lang">שפת המכתב</label>
+            <select id="og-lang" name="lang">
+              <option value="en">English</option>
+              <option value="he" selected>עברית</option>
+            </select></div>
+        </div>
+        <button class="btn btn-gold btn-sm" type="submit">הוספה</button>
+      </form>
+      <details class="outside-paste">
+        <summary>או הדבקת רשימה שלמה</summary>
+        <form method="post" action="#">
+          <label for="og-lines">הרשימה שלכם</label>
+          <p class="hint" id="og-lines-hint">מתנה אחת בכל שורה: השם, אחריו מקף או פסיק, ואז המתנה. אפשר גם רק שם.</p>
+          <textarea id="og-lines" name="lines" rows="6" dir="auto" aria-describedby="og-lines-hint"
+                    placeholder="משפחת כהן - קערת סלט
+סבתא רחל, צ׳ק
+דב ושירה"></textarea>
+          <button class="btn btn-ghost btn-sm" type="submit">הוספת כולם</button>
+        </form>
+      </details>
+      
+    </details>
 
     
     <section class="thanks-done">
@@ -843,7 +878,7 @@ Chana &amp; Moshe" data-copied-label="הועתק!" data-note-copy>העתקת ה�
 
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2aa257ad6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2aa557985"></script>
 
 </body>
 </html>

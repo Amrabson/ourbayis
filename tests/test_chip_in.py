@@ -146,7 +146,7 @@ def test_two_chips_fill_the_goal_then_a_third_is_refused(client, app_module):
     g, r = _chip(app_module, slug, item_id, amount=250, name="B")
     assert "/g/" in r.headers["Location"]
     page = app_module.app.test_client().get(f"/r/{slug}").get_data(as_text=True)
-    assert "stamp stamp-reserved" in page and 'data-available="0"' in page
+    assert "state-reserved" in page and 'data-available="0"' in page
     assert "Chip in" not in page.split('id="gifts"')[1].split("</article>")[0]
     _, r = _chip(app_module, slug, item_id, amount=20, name="C")
     assert "/g/" not in r.headers["Location"] and len(_chips()) == 2

@@ -35,12 +35,19 @@ def test_both_sides_in_both_languages(site):
     for root, dash in (("demo", "Thank-yous"), ("he/demo", "תודות")):
         assert dash in _read(site, root + "/dashboard")
         for folder in ("", "/manage", "/left-to-buy", "/questions", "/thank-yous", "/receipts", "/share", "/registry", "/basket",
-                       "/basket/order", "/basket/order-sent", "/order-whats-left/price", "/order-whats-left/sent", "/order/sent"):
+                       "/basket/order", "/basket/order-sent", "/order-whats-left/price", "/order-whats-left/sent", "/order/sent", "/something-else", "/something-else/sent",
+                       "/find/asked"):
             html = _read(site, root + folder)
             assert "demo-bar" in html and 'content="noindex' in html, folder
     left = _read(site, "demo/left-to-buy")
     assert "We&#39;re ordering these for you" in left and "Floor lamp" in left
     assert "Someone got there first" not in _read(site, "demo/basket")
+    assert "Looking for your registry" in _read(site, "demo/dashboard") and "Ask the couple" in _read(site, "demo/find")
+    picks = re.findall(r'href="([^"]*demo/something-else/[^"]+)"', _read(site, "demo/something-else"))
+    assert len(set(picks)) > 6
+    for u in picks:   # an order to the couple, not to an address
+        html = (site / "demo/something-else" / u / "index.html").resolve().read_text(encoding="utf-8")
+        assert 'name="street"' not in html and "something-else/sent" in " ".join(_nexts(html)[0].values() if _nexts(html) else [])
 
 
 def test_every_link_and_every_next_page_exists(site):

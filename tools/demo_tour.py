@@ -176,6 +176,8 @@ def seed(A):
                item=ids["towel-set"])
     asker.post(f"/r/{SLUG}/bracha", f"/r/{SLUG}", guest_name="Malky, Lakewood", message="Mazel tov! Wishing you a home full of simcha.")
     couple.post(f"/registry/items/{ids['sponja-set-squeegee-bucket-broom']}/bought", "/registry/left")
+    lost = Person(A)   # she knows their names and not their link
+    lost.post("/find/ask", "/find?q=Chana+Moshe", q="Chana & Moshe", guest_name="Faigy", guest_email="faigy@example.com")
 
     # the couple's own order with us, on its way
     own = [ids["floor-lamp"], ids["iron-ironing-board"]]
@@ -285,6 +287,11 @@ def tour(A, st, lang):
     answers[f"{home}/us"] = json.dumps(r.get_json(), ensure_ascii=False)
     show(guest, "/find?q=Chana", "demo/find")
     nexts["/find"] = "demo/find"
+    g = Person(A)
+    g.post("/find/ask", f"/find?q=Chana+Moshe&lang={lang}", q="Chana & Moshe", guest_name="Rivka", guest_email="rivka@example.com")
+    show(guest, "/find#asked", "demo/find/asked", g.get("/find", lang))
+    nexts["/find/ask"] = "demo/find/asked"
+    undo()
     shop = guest.get(home, lang)
     open_ids = [r["id"] for r in live if f'action="{home}/claim/{r["id"]}"' in shop]
     for i in open_ids:
@@ -364,6 +371,20 @@ def tour(A, st, lang):
         lines = g.get(f"{home}/basket?items=" + ",".join(map(str, three)), lang)
     nexts[f"{home}/basket"] = {"buy": "demo/basket/reserved", "cash": "demo/basket/reserved", "order": "demo/basket/order",
                                "send": "demo/basket/order-sent"}
+    # a gift that isn't on the registry: a few to choose from, each with its order form
+    A.ELSE_MAX = 12
+    others = show(guest, f"{home}/something-else", "demo/something-else")
+    nexts[f"{home}/something-else"] = "demo/something-else"
+    one = ""
+    for url in dict.fromkeys(re.findall(r'href="(/concierge/[^"]+)"', others)):
+        one = url.split("?")[0]
+        show(guest, url, "demo/something-else/" + one.rsplit("/", 1)[1])
+        out[-1]["nexts"][one] = "demo/something-else/sent"
+    g = Person(A)
+    g.post(one, f"{one}?to={SLUG}&lang={lang}", to=SLUG, guest_name="Rivka", guest_email="rivka@example.com", currency="USD",
+           consent="1")
+    sent(g, guest, "/concierge/thanks#other", "demo/something-else/sent")
+    undo()
     # an order from the catalog, with no registry
     g = Person(A)
     form = g.get("/concierge/shabbos-candlesticks", lang)

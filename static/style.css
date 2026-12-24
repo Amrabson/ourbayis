@@ -882,8 +882,6 @@ select.cur-toggle { width: auto; min-height: 0; margin: 0; padding: 5px 28px 5px
   .gift-card > .gift-body { padding: 14px; gap: 4px; }
   .gift-body .btn, .gift-body .gifted-tag, .gift-body .sample-btn-disabled, .gift-body form { margin-top: 8px; }
   /* the stamp sits under the thumbnail instead of over the title it would cover */
-  .gift-card > .stamp { top: 114px; inset-inline-end: auto; inset-inline-start: 10px; padding: 4px 8px 3px; font-size: .6rem; letter-spacing: .1em; }
-  html[dir="rtl"] .gift-card > .stamp { font-size: .72rem; letter-spacing: .02em; }
 }
 @media (max-width: 430px) {
   .header-inner { gap: 8px; }
@@ -1629,11 +1627,8 @@ html[dir="rtl"] .thanks-count { letter-spacing: 0; font-size: .9rem; }
 .home .thanks-body { padding-block: clamp(36px, 6vw, 72px); }
 .thanks-card {
   display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px clamp(24px, 4vw, 56px);
-  padding: clamp(28px, 4vw, 44px) 0; border-top: 1px solid var(--navy); scroll-margin-top: 90px;
+  padding: 6px 0 32px;
 }
-.thanks-card:first-of-type { border-top: 0; padding-top: 0; }
-.home .thanks-name { font-size: clamp(1.8rem, 3.2vw, 2.4rem); color: var(--navy); margin: 6px 0 4px; line-height: 1.05; }
-.thanks-gift { margin: 0 0 12px; color: var(--ink); font-weight: 600; }
 .thanks-from .stamp-inline { margin-bottom: 16px; }
 .thanks-quote { margin: 8px 0 0; }
 .thanks-quote figcaption { font: 700 .7rem/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
@@ -1717,30 +1712,18 @@ html[dir="rtl"] .keepsake-head h1 { font-style: normal; }
 /* ---------- list check: how the list looks to guests (budgets, rooms, giveable) ---------- */
 .check-head { border-bottom: 1px solid var(--line); }
 .check-head .kicker a { color: inherit; text-decoration: none; }
-.check-score { list-style: none; display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 22px 0 0; padding: 0; }
-.check-score li { display: grid; gap: 4px; }
-.check-score strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1; color: var(--navy); }
-.check-score small { font-size: .45em; color: var(--ink-soft); }
-.check-score span { font-size: .9rem; color: var(--ink-soft); max-width: 16ch; }
 .home .check-body { padding-block: clamp(32px, 5vw, 64px); max-width: 920px; }
 .home .check-head .sec-inner { max-width: 920px; }
 .check-sec { margin-bottom: clamp(36px, 5vw, 56px); scroll-margin-top: 90px; }
 .check-row { padding: 16px 0; border-top: 1px solid var(--line); }
 .check-sec .check-row:last-of-type { border-bottom: 1px solid var(--line); }
-.check-line { display: grid; grid-template-columns: minmax(110px, 11rem) minmax(0, 1fr) auto auto; align-items: center; gap: 10px 16px; }
-#rooms .check-line { grid-template-columns: minmax(110px, 1fr) auto auto; }
+.check-line { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; }
+
 .check-label { font-weight: 700; color: var(--navy); }
-.check-bar { height: 10px; background: var(--paper-deep); border-radius: 999px; overflow: hidden; }
-.check-bar span { display: block; height: 100%; min-width: 2px; background: var(--gold); border-radius: inherit; }
-.check-good .check-bar span { background: var(--green); }
-.check-n { color: var(--ink-soft); font-size: .92rem; white-space: nowrap; }
 .check-tag { font: 700 .72rem/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
 html[dir="rtl"] .check-tag { letter-spacing: 0; font-size: .82rem; }
-.check-good .check-tag, .check-listed .check-tag { color: var(--green); }
 .check-few .check-tag { color: var(--gold); }
 .check-none .check-tag, .check-empty .check-tag { color: #a3412f; }
-.check-quiet .check-tag { color: var(--ink-soft); border-style: dashed; }
-.check-names { margin: 8px 0 0; font-size: .92rem; color: var(--ink-soft); }
 .check-suggest { margin-top: 12px; padding: 12px 14px; background: var(--paper); border: 1px dashed var(--gold-bright); }
 .check-suggest-h { margin: 0 0 8px; font-weight: 700; font-size: .9rem; color: var(--navy); }
 .check-suggest ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -1757,13 +1740,6 @@ html[dir="rtl"] .check-tag { letter-spacing: 0; font-size: .82rem; }
 .check-ok { margin: 0 0 10px; padding: 12px 14px; border-inline-start: 3px solid var(--green); background: var(--paper); font-weight: 600; color: var(--navy); }
 .check-pay { margin-top: 12px; }
 .check-foot { display: flex; flex-wrap: wrap; gap: 12px 28px; }
-@media (max-width: 620px) {
-  .check-line { grid-template-columns: minmax(0, 1fr) auto; }
-  .check-line .check-bar { grid-column: 1 / -1; grid-row: 2; }
-  .check-line .check-n { grid-row: 3; }
-  #rooms .check-line { grid-template-columns: minmax(0, 1fr) auto; }
-  #rooms .check-line .check-n { grid-row: 2; }
-}
 
 /* ---------- thank-you page: gifts from outside the list ---------- */
 .outside-add.sheet { --pad: clamp(16px, 3vw, 24px); margin-bottom: clamp(32px, 5vw, 48px); }
@@ -2651,7 +2627,6 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .gift-body .btn { margin-top: 10px; }
 .gift-card.is-gifted .gift-ph, .gift-card.is-gifted .gift-img { filter: saturate(.4) opacity(.7); }
 .ph-kitchen, .ph-appliances, .ph-dining, .ph-bedding, .ph-judaica, .ph-home { background: var(--paper-deep); }
-.gift-card .stamp { top: 12px; inset-inline-end: 12px; }
 
 /* ---------- v5.1: page heads as soft colour bands, like a store's department banners ---------- */
 .catalog-head { background: var(--peach); }
@@ -3208,7 +3183,6 @@ body.has-basket .flash-toast { bottom: 96px; }
   .reg-body .gift-body h3 { font-size: .95rem; line-height: 1.3; }
   .reg-body .gift-body .gift-price strong { font-size: 1rem; }
   .reg-body .gift-body .usd { font-size: .8rem; }
-  .reg-body .gift-card > .stamp { top: 10px; inset-inline-end: 10px; inset-inline-start: auto; }
   .reg-body .gift-cta { margin-top: auto; padding-top: 8px; gap: 6px; }
   .reg-body .gift-cta .btn { padding: 10px 8px; font-size: .92rem; white-space: normal; line-height: 1.2; }
   .basket-add { width: 44px; }
@@ -4072,9 +4046,9 @@ img[style*="none"] + .pic-alt { display: block; }
 .basket-give .give-order input { margin-top: 3px; }
 .basket-give .give-order small { display: block; margin-top: 2px; line-height: 1.45; color: var(--ink-soft); }
 @supports selector(:has(a)) { .basket-give .give-order:not(:has(input:checked)) small { display: none; } }
-.basket-form:has(input[value="order"]:checked) .go-std { display: none; }
-.basket-form:has(input[value="order"]:checked) span.go-order { display: inline; }
-.basket-form:has(input[value="order"]:checked) p.go-order { display: block; }
+.basket-form:is(:has(.basket-all input[value="order"]:checked), :has(.basket-all input[value="each"]:checked):has(.basket-give input[value="order"]:checked), :not(:has(.basket-all)):has(.basket-give input[value="order"]:checked)) .go-std { display: none; }
+.basket-form:is(:has(.basket-all input[value="order"]:checked), :has(.basket-all input[value="each"]:checked):has(.basket-give input[value="order"]:checked), :not(:has(.basket-all)):has(.basket-give input[value="order"]:checked)) span.go-order { display: inline; }
+.basket-form:is(:has(.basket-all input[value="order"]:checked), :has(.basket-all input[value="each"]:checked):has(.basket-give input[value="order"]:checked), :not(:has(.basket-all)):has(.basket-give input[value="order"]:checked)) p.go-order { display: block; }
 .order-details { position: static; }
 .order-details .item-h:first-child { margin-top: 0; }
 .order-back { padding-inline: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
@@ -4276,3 +4250,48 @@ img[style*="none"] + .pic-alt { display: block; }
 .rform-page details.rform-close { margin-top: 26px; }
 /* a pasted list: a picture and a name, no tick box */
 .starter-page .starter-card-top.paste-best { grid-template-columns: 52px minmax(0, 1fr); }
+
+/* ---------- 2026-12-25 (2): easier for guests ---------- */
+/* what was already given: folded under the gifts that are still open */
+.reg-taken { margin-top: 28px; border-block: 1px solid var(--line); }
+.reg-taken > summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-weight: 600; cursor: pointer; list-style: none; }
+.reg-taken > summary::-webkit-details-marker { display: none; }
+.reg-taken > summary::after { content: ""; width: 9px; height: 9px; margin-inline-end: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.reg-taken[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.reg-taken > .gift-grid { padding: 6px 0 24px; }
+.gift-body .gifted-tag { justify-self: start; align-self: flex-start; width: auto; padding: 5px 12px; border-radius: 99px; font-size: .84rem; }
+
+/* the basket asks once; "choose for each gift" brings the question to every line */
+.basket-all { margin: 0 0 8px; }
+.basket-all legend { font-size: 1.1rem; font-weight: 700; }
+.basket-all .give-order small { display: block; margin-top: 2px; line-height: 1.45; color: var(--ink-soft); }
+.only-if-order { display: none; }
+.basket-form:has(.basket-all input[value="order"]:checked) .only-if-order { display: block; }
+.basket-form:has(.basket-all):not(:has(.basket-all input[value="each"]:checked)) .basket-give { display: none; }
+
+/* asking the couple for their link; the couple's answer */
+.find-ask { margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; }
+.find-ask > summary { min-height: 28px; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+.find-ask form { margin-top: 14px; }
+.dash-looking form { display: flex; align-items: center; gap: 12px; flex: none; }
+.dash-looking li { align-items: center; flex-wrap: wrap; }
+
+/* a gift that isn't on the registry */
+.reg-else { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; margin-top: 28px; padding: 22px 24px; border: 1px solid var(--accent); border-radius: 16px; background: var(--blush); }
+.reg-else h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.reg-else p { margin: 0; max-width: 46ch; }
+.reg-else .btn { background: #fff; }
+.else-page .find-form { max-width: 560px; margin: 0 0 24px; }
+.else-all { margin: -10px 0 20px; }
+
+/* thank-you notes: a line per guest, one note open */
+.thanks-item { border-top: 1px solid var(--line); }
+.thanks-fold { scroll-margin-top: 20px; }
+.thanks-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; padding: 10px 0; cursor: pointer; list-style: none; }
+.thanks-fold > summary::-webkit-details-marker { display: none; }
+.thanks-fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-inline-end: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.thanks-fold[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.thanks-name { display: block; font-size: 1.15rem; }
+.thanks-gift { display: block; color: var(--ink-soft); overflow-wrap: anywhere; }
+.thanks-body > .outside-add { margin-top: 32px; }
+.check-now { margin: 14px 0 0; font-size: 1.1rem; }

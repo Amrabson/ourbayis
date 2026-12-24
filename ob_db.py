@@ -1214,6 +1214,22 @@ def _m066_new_email(db):
     _add_column(db, "users", "new_email_until TEXT NOT NULL DEFAULT ''")
 
 
+def _m067_looking_for_a_couple(db):
+    """2026-12-25: a guest who can't find a registry asks for its link. One row per couple it may be; it goes when they
+    answer, or after LOOKING_DAYS. `registry_items.archived` = 3 from now on means a gift that was never on the registry:
+    a guest picked it from the catalog and we order it."""
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS link_asks (
+          id INTEGER PRIMARY KEY,
+          registry_id INTEGER NOT NULL REFERENCES registries(id) ON DELETE CASCADE,
+          guest_name TEXT NOT NULL,
+          guest_email TEXT NOT NULL,
+          lang TEXT NOT NULL DEFAULT 'en',
+          created_at TEXT DEFAULT (datetime('now')),
+          UNIQUE (registry_id, guest_email)
+        )""")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1281,6 +1297,7 @@ MIGRATIONS = [
     _m064_order_quantity,
     _m065_cutting_board_picture,
     _m066_new_email,
+    _m067_looking_for_a_couple,
 ]
 
 

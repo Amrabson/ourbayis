@@ -32,14 +32,13 @@ def test_list_check_finds_the_gaps_and_suggestions_fill_them(client):
     # budgets: two open gifts under 200 = only a few; nothing at 200-500 or 500-1500
     budgets = html.split('id="budgets"')[1].split('id="rooms"')[0]
     rows = re.findall(r'<div class="check-row check-(\w+)">', budgets)
-    assert rows == ["few", "none", "none", "quiet"]
-    assert "Hand towels" in budgets and "Mystery gift" not in budgets
+    assert rows == ["few", "none", "none"]   # an empty top band is fine, and goes unsaid
+    assert "Mystery gift" not in budgets
     # every gap below the top band offers catalog gifts at that price, each with an Add button
     assert budgets.count('name="catalog_id"') >= 6
     # rooms: everything so far is "home" -> only the entrance has gifts
     rooms = html.split('id="rooms"')[1].split('id="giving"')[0]
-    assert re.findall(r'<div class="check-row check-(\w+)">', rooms) == ["empty", "empty", "empty", "listed"]
-    assert "1/4" in html.replace("<small>", "").replace("</small>", "")
+    assert re.findall(r'<div class="check-row check-(\w+)">', rooms) == ["empty"] * 3   # the room with a gift goes unsaid
     # giving: the unlinked gift can't be given, the unpriced one is invisible to budget filters
     giving = html.split('id="giving"')[1]
     assert "Bath mat" in giving and "Mystery gift" in giving and "Add a payment link" in giving
@@ -63,10 +62,10 @@ def test_list_check_counts_open_gifts_not_given_ones_and_is_bilingual(client):
     db.execute("UPDATE registries SET paypal_url='https://paypal.me/x'")
     db.commit()
     html = client.get("/registry/check").get_data(as_text=True)
-    assert re.findall(r'<div class="check-row check-(\w+)">', html.split('id="budgets"')[1])[0] == "good"
+    assert "4 gifts are open to guests now" in html and "Enough to choose from at" in html
     assert "send money any time" in html
     he = client.get("/registry/check?lang=he").get_data(as_text=True)
-    assert "איך הרשימה נראית לאורחים" in he and "מבחר טוב" in he
+    assert "איך הרשימה נראית לאורחים" in he and "יש מבחר טוב בטווחים" in he and "4 מתנות פתוחות" in he
     # linked from the dashboard and the gifts page
     assert "/registry/check" in client.get("/dashboard").get_data(as_text=True)
     assert "/registry/check" in client.get("/registry/items").get_data(as_text=True)

@@ -1,5 +1,10 @@
 # TODO
 
+## Easier for guests, something else (2026-12-25)
+- [ ] Owner: after a deploy, Reload (migration 67 runs on start).
+- [ ] Fluent Hebrew read: `look_*`, `looking_*`, `mail_looking*`, `mail_here*`, `else_*`, `mail_other_order*`, `dash_other`, `pref_no_else*`,
+      `basket_all_*`, `basket_how`, `basket_not_ours`, `reg_taken_h`, `check_now*`, `check_plenty`, `check_rooms_ok`, `thanks_sub`.
+
 ## Easier to use (2026-12-25)
 - [ ] Fluent Hebrew read: `add_*`, `cmenu_settings/mine/send/paper/insert`, `start_h`, `reg_bar*`, `rform_now_*`, `rform_words`, `pay_way_*`, `vis_now_*`,
       `gift_about`, `next_gifts_*`.

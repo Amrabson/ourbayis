@@ -59,6 +59,8 @@
       else sum += +li.getAttribute("data-price") || 0;
     });
     bag.setAttribute("data-basket-ids", ids.join(","));
+    var forAll = bag.querySelector(".basket-all");   // one gift left: its own question is enough
+    if (forAll && ids.length < 2) forAll.remove();
     var total = bag.querySelector("[data-basket-sum]");
     if (total) total.textContent = "₪" + sum.toLocaleString("en-US");
   }
@@ -67,6 +69,8 @@
   function way(form, by) {
     var f = new FormData(form), order = false, cash = false;
     if (f.get("step") === "order") return "send";
+    var all = f.get("give_all");
+    if (all && all !== "each") return all;
     f.forEach(function (v, k) {
       if (k === "give" || k.indexOf("give_") === 0) { order = order || v === "order"; cash = cash || v === "cash"; }
     });
