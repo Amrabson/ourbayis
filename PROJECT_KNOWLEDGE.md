@@ -29,22 +29,30 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 ## Giving and running a registry (v10, 2026-12-24)
 - `pay_url(url, minor, currency)` / `paypal_base(url)` (app.py, Jinja globals): the couple's own paypal.me link with the amount filled
   in. Only a bare `paypal.me/<name>` gets one; every other link is returned as written. The site still never handles money.
+  Only for `PAYPAL_CURRENCIES`: PayPal has no rand, so a guest in ZAR gets the plain link and a line saying why (`data-pay-cur`,
+  `data-pay-nocur` in the cash window). A currency can have its own amounts to pick from: `data-<code>` on `[data-cash-picks]`.
 - Cash window (`registry.html`, `[data-cash-flow]`): the amount fields sit above the pay buttons and belong to `#cash-form` through
   `form="cash-form"`. Don't wrap the whole window in one form: "Show Zelle details" (`us_block`) is a form of its own.
 - "Your gifts": `/g/<token>` and `/b/<token>` carry `data-my-gift`; app.js keeps `{u, s, n, h, c}` in localStorage `ob_mine` (at most 40)
   and fills `_your_gifts.html` on `/r/<slug>`, `/find` and 404. `data-gone` (cancelled) and a dead private link remove an entry.
 - Dashboard: `queues` has five groups (awaiting_confirm, unthanked, waiting, done, closed) that cover every claim exactly once;
   `gift_row` draws one gift.
-- `form[data-guard]` (registry settings) shows `[data-unsaved]` and asks before leaving with unsaved changes.
+- `form[data-guard]` (registry settings) shows `[data-unsaved]` and asks before leaving with unsaved changes. When the server sends the
+  form back with something to correct it's `data-guard="unsaved"`: nothing in it was saved.
 
 ## Search, cards, browsing pages (v8, 2026-12-24)
 - `site_search(q)` is the one search: `_gift_matches` (the catalog's own clause and order, then `ob_match.ranked`), `find_registries`
   (public only; a match by sound is dropped when gifts match), comparisons and guides by word start. `/search` is the page
   (noindex), `/search/suggest` the JSON the header box draws (app.js). `/find` stays for couples only.
+- Nothing found: `/search` says a couple may open their registry only by link, and has the "Can't find it?" band. `_request.html` takes
+  `req_text` (the words searched, typed in already; also on `/catalog`) and `req_next` (where to come back to).
+- Header on a phone (up to 520px): logo, magnifier, language, menu button, one row. The currency is in the menu (`.nav-cur`). Two
+  rows put the open menu over its own button. Measure at 320 and 375px in Hebrew before adding anything to `.header-side`.
 - `/card`, `/g/<token>/card`, `/b/<token>/card` → `card.html`. The canvas is the card: preview, saved picture and print are the same
   image. Keep it free of any request with what the guest wrote (a test checks). Colours: `CARD_COLOURS`, art: `static/covers/`.
 - The card has three `mode`s in `_card_page`: gift, thanks (`thanks_card_page`, words from `_thanks_note`) and share (`share_picture`,
   with `/dashboard/qr.svg` drawn on the canvas). A new use should be a mode, not another canvas.
+  `CARD_KINDS` needs every key of `EVENT_TYPES`: an unknown one opens as "other", which says "Mazal tov!" (wrong for a chessed registry).
 - Tick lists: `_starter_card.html` (`starter_card`, and `linked_row` where the name opens the gift's page). Quantity shows once ticked (CSS `:has`).
 - `.pic-alt` right after a store picture is the drawing shown when that picture fails to load.
 - `guides.TOPICS` files each guide under a topic; an unfiled one lands under the first. `_band_picks` chooses the four gifts per budget.
@@ -79,7 +87,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 Gift registry site for couples building a home in Israel (main crowd: Americans and American-Israelis, chassanim/kallahs, olim). Fully bilingual EN/HE with RTL. **Removed 2026-12-13 at the owner's request: the Shana Rishonah setup service** (the /shana-rishonah page, lead form, admin leads, setup packages/bundles, the /setup-cost "have it done for you" hand-off, the dashboard arrival card, its Terms/Privacy text). `/shana-rishonah` is now a 301 to `/` (`shana_gone`). The `shana_requests` and `bundles` tables (and their migrations) are kept in the database untouched; nothing reads or writes them.
 
 ## Money model (owner is South African — NO Stripe **for the site itself**)
-- **The site never touches guest money.** Store gifts: guests buy directly at the store via (affiliate) links. Cash gifts: go to the couple's **own** payment links — `paypal_url`, `stripe_url` (their Stripe Payment Link — allowed, it's the couple's account not ours), `bit_url` (Bit/PayBox for Israeli guests). `reg_pay_links()` builds the button list. The registry's "send a cash gift" dialog (`#cash-modal`, POST `/r/<slug>/cash`) is two numbered steps: the pay buttons (each showing the account it opens), then a report form carrying `form_key` so a double tap records one gift; the couple's `mail_cash` email quotes the guest's message.
+- **The site never touches guest money.** Store gifts: guests buy directly at the store via (affiliate) links. Cash gifts: go to the couple's **own** payment links — `paypal_url`, `stripe_url` (their Stripe Payment Link — allowed, it's the couple's account not ours), `bit_url` (Bit/PayBox for Israeli guests). `reg_pay_links()` builds the button list. The registry's "send a cash gift" dialog (`#cash-modal`, POST `/r/<slug>/cash`) is one window: the amount, the pay buttons (each showing the account it opens), then a report form carrying `form_key` so a double tap records one gift; the couple's `mail_cash` email quotes the guest's message.
 - **Cash-for-item flow:** in the gift modal guests choose "buy myself at the store" or "send the couple the money for it" (radio `give=cash`). The cash path creates a claim (kind='cash', item_id set, amount=price×qty) and shows a pay banner (`?pc=<claim_id>`) with the couple's payment buttons — so guests never have to face an Israeli store checkout.
 - Revenue: (1) affiliate links on catalog items (Amazon Associates etc. — admin pastes URLs), (2) ad slots (`ads` table, one random active ad in a band above the footer, sold manually).
 
@@ -187,7 +195,7 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
 - `mail_url(endpoint, lang, **kw)`: `ext_url` for links inside an email; a Hebrew email's links carry `?lang=he`. Use it for every
   link to a page in an email to a guest or a couple. `login_required` stores that language before it redirects to the log-in page.
 
-## A gift that may come twice, and "Confirm receipt" taken back (2026-12-23)
+## A gift that may come twice, and "It arrived" ("Confirm receipt" before v10) taken back (2026-12-23)
 - A guest may report a gift after the hold ran out although another guest has it by then. `_may_come_twice` adds a line to the
   couple's email naming those gifts, and the dashboard shows `dash_over_note` on every reserved or reported row of a gift given
   more often than asked for. `gift_over(item, breakdown)` is the rule: committed above `qty_wanted`, or guests chipping in

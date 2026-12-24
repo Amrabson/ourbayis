@@ -8122,7 +8122,7 @@ def claim_confirm(claim_id):
 
 
 def can_unconfirm(claim, ordered_by_us):
-    """Can the couple take "Confirm receipt" back? Until they mark the guest as thanked. Not a gift we ordered:
+    """Can the couple take "It arrived" back? Until they mark the guest as thanked. Not a gift we ordered:
     confirming it closed that order and removed its address."""
     return claim["status"] == "received" and not claim["thanked"] and not ordered_by_us
 
@@ -8140,7 +8140,7 @@ def _unconfirmed_note(status, until, page, lang):
 @app.route("/claim/<int:claim_id>/not-arrived", methods=["POST"])
 @login_required
 def claim_unconfirm(claim_id):
-    """The couple pressed "Confirm receipt" by mistake: the gift goes back to what it was, on its way or reserved. The
+    """The couple pressed "It arrived" by mistake: the gift goes back to what it was, on its way or reserved. The
     guest was told it arrived, so they hear that it hasn't."""
     if rate_limited("claim_unconfirm", limit=10, per=3600):
         abort(429)

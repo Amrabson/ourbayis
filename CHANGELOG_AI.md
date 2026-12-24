@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-24, scheduled run 2 (auto-improve)
+- Checked: the last PR was merged, so `auto-improve` restarted from master. Read the diff of v8, v9 and v10 as a reviewer: the site
+  search, the card maker, the PayPal links with an amount, "Your gifts", the dashboard groups, the settings page.
+- Fixed (v8): with the magnifier the header no longer fit a phone once all currencies are loaded. It took two rows, with the logo
+  against the top edge, and the open menu covered half of its own button. It's one row again up to the smallest phone. On a
+  phone the currency is now in the menu.
+- Fixed (v10): a guest browsing in rand got a PayPal link that PayPal can't open (`.../36ZAR`), and was offered R36 (about ₪7) as a
+  gift. The link now opens without an amount and a line says why; the amounts to pick are R500 to R3,600. They can still tell
+  the couple the amount in rand.
+- Fixed (v10): when the settings page refused to save (a payment link it doesn't know, a missing password), nothing said that the other changes
+  weren't saved either, and leaving the page lost them without a word. It now says so and asks before leaving.
+- Fixed (v8): a card for a chessed / hachnasas kallah registry opened with "Mazal tov!" and "wishing you many more". It has its own
+  occasion and words now. Searching for only commas or slashes listed the whole catalog. On a small phone ₪1,000 ran out of its button in
+  the cash window.
+- Improved: a search that finds nothing was a dead end; it only offered the same search on another page. It now has the
+  "Can't find it?" form with the searched words already in it, and tells someone looking for a couple that some registries open only
+  with the couple's link. The catalog fills the form in too. One letter asks for at least two.
+- Looked at 34 public, guest's and couple's pages in Chromium at 320, 375 and 1280px in both languages: nothing scrolls sideways, no
+  doubled ids, unlabelled boxes or script errors.
+- Tests: new `tests/test_search_nothing.py` (12), and 8 more in `test_v10.py`, `test_v8.py` and `test_small_phone.py`. Full suite before: 1441 passed,
+  3 skipped; after: 1461 passed, 3 skipped.
+
 ## 2026-12-24, v10: giving a gift and running a registry in fewer steps (owner: "another round of major improvements")
 - **Cash gift window**: the guest picks an amount and the couple's own PayPal link opens with it filled in (also on the guest's gift
   page and the basket page). The amount picked is the one the couple is told. No step numbers. Showing the Zelle details switches the
