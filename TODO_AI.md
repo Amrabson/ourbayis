@@ -1,5 +1,9 @@
 # TODO
 
+## The preview's example couple (2026-12-24)
+- [ ] Fluent Hebrew read: the texts in `tools/demo_index.html`, `tools/demo.js` and `BAR` in `tools/export_static.py`.
+- [ ] Re-run `tools/export_static.py` before a push that changes pages: the wedding date and the order dates are counted from the day of export.
+
 ## v13: questions, thank-you notes, budget helper (2026-12-24)
 - [x] Re-run `tools/export_static.py` when v13 is pushed (done 2026-12-24, with the third way to give).
 - [ ] Owner: after a deploy, Reload (migrations 61 to 64 run on start).

@@ -1,0 +1,128 @@
+/* The static preview only (tools/export_static.py copies it to docs/): there is no server, so a form opens an example of
+   the page that follows it, a small change on the page stays until it's reloaded, and nothing is saved or sent. */
+(function () {
+  "use strict";
+  var he = document.documentElement.lang === "he";
+  var SAY = he ? {
+    next: "זו דוגמה לעמוד הבא. שום דבר לא נשמר ולא נשלח.",
+    kept: "כאן זו רק דוגמה: השינוי לא נשמר.",
+    off: "החלק הזה לא כלול בתצוגה המקדימה.",
+    find: "החיפוש והסינון עובדים רק באתר עצמו.",
+    pay: "ברשימה אמיתית זה פותח את קישור התשלום של הזוג.",
+    pick: "קודם בוחרים לפחות מתנה אחת."
+  } : {
+    next: "This is an example of the next page. Nothing was saved or sent.",
+    kept: "This is only an example, so the change isn't saved.",
+    off: "This part isn't in the preview.",
+    find: "Search and filters only work on the real site.",
+    pay: "On a real registry this opens the couple's own payment link.",
+    pick: "Choose at least one gift first."
+  };
+  var box, timer;
+  function say(text) {
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "demo-say";
+      box.setAttribute("role", "status");
+      document.body.appendChild(box);
+    }
+    box.textContent = "";
+    // a dialog covers everything outside it: speak from inside the open one
+    (document.querySelector("dialog[open]") || document.body).appendChild(box);
+    setTimeout(function () { box.textContent = text; box.classList.add("is-on"); }, 30);
+    clearTimeout(timer);
+    timer = setTimeout(function () { box.classList.remove("is-on"); }, 6000);
+  }
+  function flag(set) {
+    try {
+      if (set) sessionStorage.setItem("ob_demo_next", "1");
+      else {
+        var was = sessionStorage.getItem("ob_demo_next");
+        sessionStorage.removeItem("ob_demo_next");
+        return was;
+      }
+    } catch (e) { return ""; }
+  }
+  if (flag()) say(SAY.next);
+
+  // ---- the basket page holds every gift that's open: keep the ones this visitor chose, before app.js reads the page
+  var bag = document.querySelector("[data-basket-sync][data-basket-ids]"), list = bag && bag.querySelector(".basket-list");
+  function basketKey() { return "ob_basket_" + bag.getAttribute("data-basket-sync"); }
+  if (list) {
+    var want = /[?&]items=([0-9,]*)/.exec(location.search), ids;
+    try { ids = want ? want[1].split(",") : JSON.parse(localStorage.getItem(basketKey()) || "[]"); } catch (e) { ids = []; }
+    var lines = [].slice.call(list.querySelectorAll(".basket-line")), sum = 0;
+    var idOf = function (li) { return li.querySelector("input[name=item]").value; };
+    if (!lines.some(function (li) { return ids.indexOf(idOf(li)) !== -1; })) ids = lines.slice(0, 3).map(idOf);
+    lines.forEach(function (li) {
+      if (ids.indexOf(idOf(li)) === -1) li.remove();
+      else sum += +li.getAttribute("data-price") || 0;
+    });
+    bag.setAttribute("data-basket-ids", ids.join(","));
+    var total = bag.querySelector("[data-basket-sum]");
+    if (total) total.textContent = "₪" + sum.toLocaleString("en-US");
+  }
+
+  // ---- forms
+  function way(form, by) {
+    var f = new FormData(form), order = false, cash = false;
+    if (f.get("step") === "order") return "send";
+    f.forEach(function (v, k) {
+      if (k === "give" || k.indexOf("give_") === 0) { order = order || v === "order"; cash = cash || v === "cash"; }
+    });
+    if (order) return "order";
+    if (f.get("give") === "chip" && f.get("chip_preset") !== "store") return "chip";
+    return cash ? "cash" : "buy";
+  }
+  function go(form, by) {
+    var next = form.getAttribute("data-demo-next");
+    if (by && by.name === "back") { history.back(); return; }
+    if (by && by.name === "remove" && list) {
+      var left = [].map.call(list.querySelectorAll("input[name=item]"), function (i) { return i.value; })
+        .filter(function (id) { return id !== by.value; });
+      try { localStorage.setItem(basketKey(), JSON.stringify(left)); } catch (e) { /* the address says it too */ }
+      if (left.length) location.replace(location.pathname + "?items=" + left.join(","));
+      else history.back();
+      return;
+    }
+    if (!next) { say((form.getAttribute("method") || "get").toLowerCase() === "get" ? SAY.find : SAY.kept); return; }
+    next = JSON.parse(next);
+    if (next.choose && way(form, by) !== "send" && !form.querySelector("input[name=item]:checked, input[name=item][type=hidden]")) {
+      say(SAY.pick);
+      return;
+    }
+    var how = way(form, by);
+    flag(true);
+    location.href = next[how] || next[how === "send" ? "send" : "choose"] || next[""] || next[Object.keys(next)[0]];
+  }
+  // these are answered on the page itself, by app.js, through the fetch below
+  var LIVE = ".mine-row, [data-add-inline], [data-plus], [data-us-reveal], [data-send-form]";
+  document.querySelectorAll("form[data-demo-next]").forEach(function (f) { f.noValidate = true; });
+  document.addEventListener("submit", function (e) {
+    if (e.target.matches(LIVE)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    go(e.target, e.submitter);
+  }, true);
+  HTMLFormElement.prototype.submit = function () { go(this); };
+
+  var real = window.fetch, rows = {};
+  if (real) window.fetch = function (url, opt) {
+    if (!opt || (opt.method || "GET").toUpperCase() !== "POST") return real.apply(this, arguments);
+    if (/\.json$/.test(url)) return real(url);     // an answer the export recorded
+    var out = { ok: true, message: SAY.kept, n: 0, bar: "" }, body = String(opt.body || "");
+    var row = [].filter.call(document.querySelectorAll(".mine-row"), function (r) { return r.action === url; })[0];
+    if (/(^|&)delete=1/.test(body) && row) rows[row.getAttribute("data-restore")] = { id: row.id.slice(5), row: row.outerHTML };
+    if (rows[url]) { out.id = rows[url].id; out.row = rows[url].row; }
+    if (/(^|&)catalog_id=/.test(body) && !document.querySelector("form[data-plus]")) out.ok = false;
+    return Promise.resolve(new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json" } }));
+  };
+
+  // ---- links that need the server, or a real couple
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-demo-off], [data-demo-pay]");
+    if (!a) return;
+    e.preventDefault();
+    say(a.hasAttribute("data-demo-pay") ? SAY.pay : SAY.off);
+  }, true);
+})();

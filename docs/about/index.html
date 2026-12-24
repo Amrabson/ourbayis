@@ -31,7 +31,7 @@
 
 
 </head>
-<body><div class="demo-banner" dir="auto">Static preview — read-only demo of OurBayis. Forms, sign-up and gifting are disabled here; the sample registry is synthetic.</div>
+<body><div class="demo-bar"><p>Preview: nothing here is saved or sent.</p><p><a href="../demo/dashboard/">Couple's side</a> <a href="../demo/registry/">Guest's side</a> <a href="../demo/">All examples</a></p></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
@@ -124,7 +124,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -174,11 +174,11 @@
   <p>OurBayis is a registry for an Israeli apartment: a meicham, a platta, milchig and fleishig sets, 160×200 linen, appliances with Israeli plugs. Gifts have shekel prices and, wherever we&#39;ve found one, a store that delivers here; a price we&#39;ve checked at the store shows the date. The couple shares one link. Family and friends open it in English or Hebrew, reserve a gift so nobody buys it twice, and either order it from the store or send the couple the money.</p>
   <h2>Where the money goes</h2>
   <p>A gift from a store is paid to the store. A cash gift goes straight to the couple, through their own PayPal, Bit or bank account. It never passes through us, and a registry costs the couple nothing.</p>
-  <p>We earn from some of the store and transfer links, when someone buys or sends through them, and from a few ads.</p>
+  <p>We earn from some of the store and transfer links, when someone buys or sends through them, from a few ads, and from the service fee when a guest asks us to order a gift for them.</p>
   <h2>Talk to us</h2>
   <p>A question, a wrong price, a store we should add? We read everything.</p>
   <p class="about-ctas"><a class="btn btn-primary" href="../contact/">Contact</a>
-    <a class="btn btn-ghost" href="../sample/">See a sample registry</a></p>
+    <a class="btn btn-ghost" href="../demo/registry/">See a sample registry</a></p>
 </article>
 
 </main>
@@ -228,7 +228,7 @@
 
 
 
-<script src="../static/app.js?v=1a2a71a6e67"></script>
+<script src="../demo.js"></script><script src="../static/app.js?v=1a2a71a6e67"></script>
 
-<script src="../demo.js"></script></body>
+</body>
 </html>

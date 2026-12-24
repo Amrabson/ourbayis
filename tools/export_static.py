@@ -1,40 +1,56 @@
 # -*- coding: utf-8 -*-
-"""Export a static, read-only preview of the public site into docs/ (for GitHub Pages).
+"""Export a static preview of the site into docs/ (for GitHub Pages): the public pages, and a made-up couple's registry
+that a visitor can look around as the couple or as a guest (tools/demo_tour.py).
 
     python tools/export_static.py            # writes ./docs
     python tools/export_static.py --out /tmp/site
 
 What it does:
-- boots the app against a throwaway temp database; the "registry" preview is the
-  app's own canonical /sample fixture (no real people, no real payment links);
-- renders every public page in English and Hebrew through the Flask test client;
+- boots the app against a throwaway temp database and fills it with the example couple (no real people, no
+  real payment links);
+- renders every page in English and Hebrew through the Flask test client, in several processes at once;
 - rewrites internal links to relative paths so the export works from a sub-path
   (GitHub project pages live at /<repo>/);
-- drops server-only bits (canonical/hreflang/og:image absolute URLs, the currency toggle)
-  and injects a banner + a tiny script that turns every form into a "demo only" notice.
+- drops server-only bits (canonical/hreflang/og:image absolute URLs, the currency toggle) and adds a bar and
+  tools/demo.js: a form opens an example of the page that follows it, or says that nothing is saved.
 
 Nothing here touches the real ourbayis.db.
 """
 import argparse
+import html as html_mod
+import json
 import os
 import re
 import shutil
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from urllib.parse import quote
 
 BASE = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(BASE))
+sys.path[:0] = [str(BASE), str(BASE / "tools")]
 
 # --- env must be set before importing app (it opens the DB at import time) ---
-TMP = Path(tempfile.mkdtemp(prefix="ourbayis-static-"))
+_from = os.environ.get("OB_EXPORT_FROM", "")   # set in a worker: the finished database, whose folder is deleted at the end
+TMP = Path(tempfile.mkdtemp(prefix="ourbayis-static-", dir=Path(_from).parent if _from else None))
 os.environ["OB_DB_PATH"] = str(TMP / "demo.db")
+if _from:
+    shutil.copyfile(_from, TMP / "demo.db")
+os.environ["OB_ENV_FILE"] = str(TMP / "no-such.env")   # never this computer's own settings
 os.environ["OB_SECRET_KEY"] = "static-export-only"
 os.environ["OB_RATES_DATE"] = os.environ.get("OB_RATES_DATE", "2026-09-01")
 os.environ.pop("OB_SMTP_HOST", None)
-os.environ["OB_CONCIERGE"] = "0"  # the request form needs the server: no buttons in the static demo
+os.environ["OB_CONCIERGE"] = "1"
 
 import app as A  # noqa: E402
+import demo_tour  # noqa: E402
+
+os.environ["OB_BASE_URL"] = A.BASE_URL = demo_tour.SITE
+A.app.config["TESTING"] = True
+A.app.add_url_rule("/demo", "demo_index", lambda: A.app.jinja_env.from_string(
+    (BASE / "tools" / "demo_index.html").read_text(encoding="utf-8")).render(
+        **{k: v for f in A.app.template_context_processors[None] for k, v in f().items()}))
 
 PAGES = {  # url -> output dir (relative)
     "/": "",
@@ -46,7 +62,6 @@ PAGES = {  # url -> output dir (relative)
     "/terms": "terms",
     "/accessibility": "accessibility",
     "/contact": "contact",
-    "/sample": "sample",
     "/advertise": "advertise",
     "/guides": "guides",
     "/gift-ideas": "gift-ideas",
@@ -59,6 +74,8 @@ PAGES = {  # url -> output dir (relative)
     "/send": "send",
     "/card": "card",
     "/build-my-list": "build-my-list",
+    "/concierge/link": "order/link",
+    "/concierge/find": "order/find",
 }
 # /catalog/<slug> item pages -> item/<slug>/ and /gifts/<slug> category pages -> gifts/<slug>/ are
 # added to the page list in main() (from the demo DB and A.GIFT_CATS) and mapped in page_path().
@@ -70,16 +87,35 @@ def rel_prefix(out_dir):
     return "../" * depth
 
 
-def rewrite(html, out_dir, lang, go_map):
-    """Turn absolute internal links into relative ones for this page's depth."""
+BAR = {"en": ("Preview: nothing here is saved or sent.", "Couple's side", "Guest's side", "All examples"),
+       "he": ("תצוגה מקדימה: שום דבר לא נשמר ולא נשלח.", "הצד של הזוג", "הצד של האורחים", "כל הדוגמאות")}
+LOST = set()   # links of the example pages that lead nowhere (printed at the end)
+
+
+def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answers=None):
+    """Turn absolute internal links into relative ones for this page's depth. `folders`, `nexts`, `answers`: see
+    demo_tour.tour; `side` is whose page it is, "couple" or "guest" ("" for the ordinary public pages)."""
+    folders, nexts, answers = folders or {}, nexts or {}, answers or {}
     pre = rel_prefix(out_dir)
     lang_root = "" if lang == "en" else "he/"
     pre_root = pre  # to the docs root
     pre_lang = pre + lang_root
 
     def page_path(path, query):
+        full = path + ("?" + query if query else "")
+        hit = folders.get(full) or folders.get(path)
+        if hit:
+            return hit + "/"
         if path == "/":
             return ""
+        if re.fullmatch(r"/[gb]/[^/]+/card", path):   # the card maker, without the names filled in
+            return "card/"
+        if path == "/dashboard":
+            return "demo/dashboard/"
+        if path.startswith("/r/") or path == "/sample":
+            return "demo/registry/"
+        if path.startswith("/concierge/") and path.count("/") == 2:
+            return "order/" + path.rsplit("/", 1)[1] + "/"
         if path.startswith("/catalog/") and path.count("/") == 2:
             return "item/" + path.rsplit("/", 1)[1] + "/"
         if path.startswith("/gifts/") and path.count("/") == 2:
@@ -111,25 +147,24 @@ def rewrite(html, out_dir, lang, go_map):
             return "demo-only/"
         if path.startswith("/collections/") and path.count("/") == 2:
             return "collections/" + path.rsplit("/", 1)[1] + "/"
-        if path.startswith("/q/"):
-            return "demo-only/"
-        if path.startswith("/r/") or path == "/sample":
-            return "sample/"
         stripped = path.strip("/")
         if stripped in PAGES.values():
             return stripped + "/"
-        if stripped.startswith(AUTH_STUBS) or stripped.startswith("registry/") or stripped.startswith("g/"):
+        if side and not stripped.startswith(("signup", "login")):
+            return None
+        if stripped.startswith(AUTH_STUBS):
             return "demo-only/"
         return None
 
     def sub(m):
-        attr, url = m.group(1), m.group(2)
+        attr, url = m.group(1), re.sub(r"[?&]lang=(en|he)\b", "", html_mod.unescape(m.group(2)))
         if url.startswith("/static/"):
             return f'{attr}="{pre_root}{url[1:]}"'
         if url == "/favicon.ico":
             return f'{attr}="{pre_root}static/favicon.ico"'
         if url.startswith("/go/"):
-            return f'{attr}="{go_map.get(url, url)}"'
+            url = go_map.get(url.split("?")[0], "")
+            return f'{attr}="{html_mod.escape(url)}"' if url else f'{attr}="#" data-demo-off'
         if url.startswith("/lang/"):
             code = url.rsplit("/", 1)[1]
             here = out_dir.split("/", 1)[1] if out_dir.startswith("he/") else out_dir
@@ -137,42 +172,127 @@ def rewrite(html, out_dir, lang, go_map):
             return f'{attr}="{pre_root}{"he/" if code == "he" else ""}{here}"'
         if url.startswith("/currency/"):
             return f'{attr}="#"'
+        if url.split("?")[0] == "/dashboard/qr.svg":
+            return f'{attr}="{pre_root}demo/qr.svg"'
+        if url.startswith("/#"):
+            return f'{attr}="{pre_lang}{url[1:]}"'
         path, _, query = url.partition("?")
-        path = path.split("#")[0]
+        path, query = path.split("#")[0], query.split("#")[0]
         frag = ("#" + url.split("#", 1)[1]) if "#" in url else ""
         target = page_path(path, query)
         if target is None:
-            return m.group(0)
+            LOST.add(re.sub(r"\d+|[A-Za-z0-9_.-]{25,}", "N", path))
+            return f'{attr}="#" data-demo-off'
+        if attr == "data-my-gift":   # kept in the browser and read from other pages
+            return f'{attr}="{demo_tour.SITE[len("https://amrabson.github.io"):]}/{lang_root}{target}"'
         return f'{attr}="{pre_lang}{target}{frag}"'
 
-    html = re.sub(r'(href|action|src|data-art)="(/[^"]*)"', sub, html)
+    def form(m):
+        """A form leads to an example of its next page (data-demo-next), a recorded answer, or nowhere."""
+        tag = m.group(0)
+        url = re.search(r'action="([^"]*)"', tag)
+        path = html_mod.unescape(url.group(1)).split("?")[0].split("#")[0] if url else ""
+        tag = re.sub(r' ?action="[^"]*"', "", tag)
+        if path in answers:
+            return tag[:-1] + f' action="{pre_lang}{answers[path]}">'
+        to = nexts.get(path) or (nexts.get("/concierge/") if path.startswith("/concierge/") else None)
+        if not to:
+            return tag[:-1] + ' action="#">'
+        ways = {k: f"{pre_lang}{v}/" for k, v in (to.items() if isinstance(to, dict) else [("", to)])}
+        return tag[:-1] + f' action="#" data-demo-next="{html_mod.escape(json.dumps(ways))}">'
+
+    html = re.sub(r"<form\b[^>]*>", form, html)
+    html = re.sub(r'(?<![\w-])(href|src|data-art|data-qr|data-conc-base|data-my-gift)="(/[^"]*)"', sub, html)
+    # the couple's address in messages, copy buttons and share links; and never a payment link
+    reg_url = f"{demo_tour.SITE}/r/{demo_tour.SLUG}"
+    for made in (lambda u: u, lambda u: quote(u, safe=""), lambda u: quote(u)):
+        for query, root in (("?lang=he", "/he"), ("?lang=en", ""), ("", "" if lang == "en" else "/he")):
+            html = html.replace(made(reg_url + query), made(f"{demo_tour.SITE}{root}/demo/registry/"))
+    html = re.sub(re.escape(demo_tour.SITE) + r"(/[gqob]/[^\s\"'<&?]+)",
+                  lambda m: demo_tour.SITE + "/" + lang_root + (page_path(m.group(1), "") or "demo/"), html)
+    html = re.sub(r'href="' + re.escape(demo_tour.PAYPAL) + '[^"]*"', 'href="#" data-demo-pay', html)
     # server-only head tags that carry localhost URLs
     html = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', "", html)
-    # "Turn this into my registry" needs the server: render it disabled, as the sample's buttons are
-    html = html.replace("data-ck-start>", 'data-ck-start disabled aria-disabled="true">')
     html = re.sub(r'<meta property="og:image"[^>]*>\n?', "", html)
     html = html.replace(" data-search-open>", ">")
     html = re.sub(r' data-suggest="[^"]*"', "", html)
     html = html.replace("http://localhost", "")
     # a static copy can't submit anything, and a fresh token per run rewrote every page on each export
     html = re.sub(r'<meta name="csrf-token"[^>]*>\n?', "", html)
-    html = re.sub(r'\s*<input type="hidden" name="csrf_token"[^>]*>', "", html)
+    html = re.sub(r'\s*<input type="hidden" name="(?:csrf_token|form_key)"[^>]*>', "", html)
     # currency toggle is meaningless without a server
     html = re.sub(r'<a class="lang-toggle cur-toggle"[^>]*>.*?</a>\s*', "", html, flags=re.S)
     html = re.sub(r'<form class="(?:cur-form|nav-cur)".*?</form>\s*', "", html, flags=re.S)
-    banner = ('<div class="demo-banner" dir="auto">Static preview — read-only demo of OurBayis. '
-              'Forms, sign-up and gifting are disabled here; the sample registry is synthetic.</div>'
-              if lang == "en" else
-              '<div class="demo-banner" dir="auto">תצוגה סטטית — הדגמה לקריאה בלבד של OurBayis. '
-              'טפסים, הרשמה ומתנות אינם פעילים כאן; הרשימה לדוגמה סינתטית.</div>')
-    html = html.replace("<body>", "<body>" + banner, 1)
-    html = html.replace("</body>", f'<script src="{pre_root}demo.js"></script></body>', 1)
+    said, couple, guest, every = BAR[lang]
+    here = lambda who: ' aria-current="true"' if side == who else ""   # noqa: E731
+    bar = (f'<div class="demo-bar"><p>{said}</p><p><a href="{pre_lang}demo/dashboard/"{here("couple")}>{couple}</a> '
+           f'<a href="{pre_lang}demo/registry/"{here("guest")}>{guest}</a> <a href="{pre_lang}demo/"{here("list")}>{every}</a></p></div>')
+    html = html.replace("<body>", "<body>" + bar, 1)
+    if side and 'name="robots"' not in html:
+        html = html.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1)
+    # before app.js: the example basket has to be ready when that starts
+    html = re.sub(r'(<script src="[^"]*static/app\.js[^"]*"></script>)', rf'<script src="{pre_root}demo.js"></script>\1', html, count=1)
     return html
+
+
+def go_links():
+    import sqlite3
+    db = sqlite3.connect(os.environ["OB_DB_PATH"])
+    out = {f"/go/c/{i}": url for i, url in db.execute("SELECT id, url FROM catalog_items WHERE url != ''")}
+    out.update({f"/go/i/{i}": url for i, url in db.execute("SELECT id, url FROM registry_items WHERE url != ''")})
+    db.close()
+    return out
+
+
+def write(out, folder, lang, html):
+    target = Path(out) / ("" if lang == "en" else "he") / folder / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(html, encoding="utf-8")
+
+
+def export_public(out, lang, pages):
+    """One worker's share of the public pages. Returns (how many, links that lead nowhere)."""
+    c, go_map, written = A.app.test_client(), go_links(), 0
+    demo_tour.quiet(A)
+    nexts = {"/signup": "demo/dashboard", "/login": "demo/dashboard", "/find": "demo/find", "/concierge/": "demo/order/sent",
+             "/setup-cost/start": "demo/manage", "/checklist/start": "demo/manage", "/build-my-list/start": "demo/manage"}
+    for url, folder in pages:
+        r = c.get(f"{url}{'&' if '?' in url else '?'}lang={lang}")
+        if r.status_code != 200:
+            print(f"skip {url} ({lang}): {r.status_code}")
+            continue
+        out_dir = folder if lang == "en" else ("he/" + folder if folder else "he")
+        write(out, folder, lang, rewrite(r.get_data(as_text=True), out_dir, lang, go_map, nexts=nexts))
+        written += 1
+    return written, LOST
+
+
+def export_tour(out, lang, state):
+    """The example couple's pages in one language."""
+    demo_tour.quiet(A)
+    go_map = go_links()
+    pages, folders, nexts, answers = demo_tour.tour(A, state, lang)
+    files = {}
+    for n, (action, text) in enumerate(answers.items()):
+        files[action] = f"demo/answer-{n}.json"
+        target = Path(out) / ("" if lang == "en" else "he") / files[action]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    for p in pages:
+        out_dir = p["folder"] if lang == "en" else "he/" + p["folder"]
+        write(out, p["folder"], lang, rewrite(p["html"], out_dir, lang, go_map, p["side"], {**folders, **p["folders"]},
+                                              {**nexts, **p["nexts"]}, files))
+    if lang == "en":
+        qr = demo_tour.Person(A, state["uid"]).c.get("/dashboard/qr.svg").get_data()
+        (Path(out) / "demo" / "qr.svg").write_bytes(qr)
+    return len(pages), LOST
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(BASE / "docs"))
+    ap.add_argument("--only-demo", action="store_true", help="only the example couple's pages (quick, for a look or a test)")
+    ap.add_argument("--jobs", type=int, default=min(6, max(1, (os.cpu_count() or 2) - 2)))
     args = ap.parse_args()
     out = Path(args.out)
     if out.exists():
@@ -180,20 +300,12 @@ def main():
     out.mkdir(parents=True)
     shutil.copytree(BASE / "static", out / "static", ignore=shutil.ignore_patterns("_preview_tmp"))
     (out / ".nojekyll").write_text("")
-    (out / "demo.js").write_text(
-        "document.addEventListener('submit',function(e){if(e.target.hasAttribute&&e.target.hasAttribute('data-send-form'))return;e.preventDefault();"
-        "alert(document.documentElement.lang==='he'?'זו תצוגה סטטית — הטופס אינו פעיל.':"
-        "'This is a static preview — forms are disabled.');},true);\n", encoding="utf-8")
+    shutil.copyfile(BASE / "tools" / "demo.js", out / "demo.js")
     (out / "static" / "style.css").open("a", encoding="utf-8", newline="\n").write(
-        "\n.demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;"
-        "padding:8px 16px;letter-spacing:.2px}\n")
-
-    A.app.config["TESTING"] = True
+        "\n" + (BASE / "tools" / "demo.css").read_text(encoding="utf-8"))
+    state = demo_tour.seed(A)
     import sqlite3
     db = sqlite3.connect(os.environ["OB_DB_PATH"])
-    go_map = {}
-    for cid, url in db.execute("SELECT id, url FROM catalog_items WHERE url != ''"):
-        go_map[f"/go/c/{cid}"] = url
     item_slugs = [seed_key or f"item-{cid}" for cid, seed_key in db.execute(
         "SELECT id, seed_key FROM catalog_items WHERE active=1 ORDER BY category, sort, id")]
     send_slugs = [seed_key or f"item-{cid}" for cid, seed_key in db.execute(
@@ -227,33 +339,30 @@ def main():
         pages[f"/send/for/{_occ}"] = f"send/for/{_occ}"
     for _slug in send_slugs:
         pages[f"/send/{_slug}"] = f"send/{_slug}"
-    with A.app.app_context():
+    with A.app.test_request_context("/"):
+        for _slug in send_slugs:
+            if A.concierge_ok(A._catalog_by_slug(A.get_db(), _slug)):
+                pages[f"/concierge/{_slug}"] = f"order/{_slug}"
         _cmp = A.compare_groups(A.get_db())
     pages["/compare"] = "compare"
     for _slug in _cmp:
         pages[f"/compare/{_slug}"] = f"compare/{_slug}"
     pages["/signup"] = "demo-only"
 
-    written = 0
-    for lang in ("en", "he"):
-        c = A.app.test_client()
-        for url, sub_dir in pages.items():
-            sep = "&" if "?" in url else "?"
-            r = c.get(f"{url}{sep}lang={lang}")
-            if r.status_code != 200:
-                print(f"skip {url} ({lang}): {r.status_code}")
-                continue
-            html = r.get_data(as_text=True)
-            out_dir = sub_dir if lang == "en" else ("he/" + sub_dir if sub_dir else "he")
-            if sub_dir == "demo-only":
-                html = html  # signup page itself becomes the "demo only" stub (forms disabled)
-            html = rewrite(html, out_dir, lang, go_map)
-            target = out / out_dir / "index.html"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(html, encoding="utf-8")
-            written += 1
-    # the previous export published the sample at /registry/ — keep that URL alive
-    for old_dir, new_rel in (("registry", "../sample/"), ("he/registry", "../sample/")):
+    os.environ["OB_EXPORT_FROM"] = os.environ["OB_DB_PATH"]
+    with A.app.app_context():
+        A.get_db().execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    jobs, every = max(1, args.jobs), [] if args.only_demo else list(pages.items())
+    written, lost = 0, set()
+    with ProcessPoolExecutor(jobs) as pool:   # each worker has its own copy of the database
+        tasks = [pool.submit(export_tour, str(out), lang, state) for lang in ("en", "he")]
+        tasks += [pool.submit(export_public, str(out), lang, every[n::jobs]) for lang in ("en", "he") for n in range(jobs)
+                  if every]
+        for task in tasks:
+            n, nowhere = task.result()
+            written, lost = written + n, lost | nowhere
+    # earlier previews had the sample registry at /registry/ and /sample/: keep those addresses alive
+    for old_dir, new_rel in ((lang + old, "../demo/registry/") for lang in ("", "he/") for old in ("registry", "sample")):
         target = out / old_dir / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" '
@@ -261,6 +370,8 @@ def main():
                           encoding="utf-8")
     shutil.rmtree(TMP, ignore_errors=True)
     print(f"wrote {written} pages to {out}")
+    if lost:
+        print("not in the preview:", ", ".join(sorted(lost)))
 
 
 if __name__ == "__main__":

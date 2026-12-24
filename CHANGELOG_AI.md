@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24, the public preview shows the whole site (owner: "build the demo")
+- A made-up couple, Chana and Moshe, in English and Hebrew. **As the couple:** dashboard, manage page, what's left to buy and having us order it,
+  questions, thank-you notes, receipts, sharing. **As a guest:** every way to give a gift, the basket, asking the couple, ordering through us and
+  following the order.
+- Buttons lead on: sending a form opens an example of the next page. Before, forms only said they were off. Nothing is saved or sent, and a bar on
+  every page says so.
+- The list of examples is at `/demo/`. Old links to the sample registry still work.
+- Nothing changed on the site itself. Tests: new `tests/test_demo_tour.py` (5). Full suite: 1577 passed, 3 skipped.
+
 ## 2026-12-24, OurBayis can order more: several of a gift, and what's left for the couple (owner: "keep improving")
 - **Couples can have us order what nobody gave.** On "What's left to buy": pick the gifts, see the full price, say where they go. The gifts leave the
   registry when the request is sent, so no guest gives them too, and go back if it's cancelled. The page shows where each order stands. Once

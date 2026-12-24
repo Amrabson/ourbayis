@@ -1,0 +1,17 @@
+/* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }
+.demo-bar p { margin: 0; }
+.demo-bar a { display: inline-block; padding: 6px 4px; margin-inline-end: 10px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.demo-bar a[aria-current] { padding-inline: 10px; border-radius: 99px; background: #3d2f00; color: #fff; text-decoration: none; }
+.demo-say { position: fixed; z-index: 999; inset-inline: 16px; bottom: 20px; width: fit-content; max-width: min(460px, calc(100vw - 32px)); margin-inline: auto; padding: 14px 18px; border-radius: 12px; background: #1d1d1f; color: #fff; font-size: .96rem; line-height: 1.45; opacity: 0; visibility: hidden; transition: opacity .2s; }
+.demo-say.is-on { opacity: 1; visibility: visible; }
+.demo-pages { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 34px 56px; margin-top: 30px; }
+.demo-pages h2 { margin: 0 0 4px; font-size: 1.4rem; }
+.demo-pages ul { margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.demo-pages li { border-bottom: 1px solid var(--line); }
+.demo-pages li a { display: block; padding: 13px 0; color: inherit; text-decoration: none; }
+.demo-pages li strong { display: block; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
+.demo-pages li span { color: var(--ink-soft); font-size: .94rem; }
+@media (prefers-reduced-motion: reduce) { .demo-say { transition: none; } }
+@media print { .demo-bar, .demo-say { display: none; } }
+@media (max-width: 640px) { .demo-bar { justify-content: flex-start; padding: 6px 16px; font-size: .84rem; } .demo-bar a { margin-inline-end: 4px; } }

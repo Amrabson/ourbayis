@@ -8,8 +8,8 @@ Flask 3 + SQLite + Jinja2, no build step. See `PROJECT_KNOWLEDGE.md` for the arc
 `SPEC_V3.md` for the design decisions.
 
 ## Static preview (GitHub Pages)
-`docs/` is a read-only export of the public pages, including the app's own `/sample` registry
-(synthetic, built from featured catalog items) — forms and gifting are disabled there. Enable Pages on this repo (Settings → Pages → Deploy from branch →
+`docs/` is an export of the public pages, plus a tour at `/demo/`: a made-up couple's registry, seen as the couple and as a
+guest. Buttons open an example of the page that follows; nothing is saved or sent. Enable Pages on this repo (Settings → Pages → Deploy from branch →
 `/docs`) to share it. Regenerate after changes:
 
 ```bash

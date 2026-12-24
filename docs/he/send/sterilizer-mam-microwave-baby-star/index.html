@@ -32,7 +32,7 @@
 
 
 </head>
-<body><div class="demo-banner" dir="auto">תצוגה סטטית — הדגמה לקריאה בלבד של OurBayis. טפסים, הרשמה ומתנות אינם פעילים כאן; הרשימה לדוגמה סינתטית.</div>
+<body><div class="demo-bar"><p>תצוגה מקדימה: שום דבר לא נשמר ולא נשלח.</p><p><a href="../../../he/demo/dashboard/">הצד של הזוג</a> <a href="../../../he/demo/registry/">הצד של האורחים</a> <a href="../../../he/demo/">כל הדוגמאות</a></p></div>
 <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
@@ -125,7 +125,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" action="../../../he/catalog/" role="search">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
@@ -192,9 +192,16 @@
       <div class="item-main">
         <p class="kicker">שליחת מתנה לשמחה</p>
         
+        <a class="order-card" id="conc-send-link" href="../../../he/order/sterilizer-mam-microwave-baby-star/" data-conc-base="../../../he/order/sterilizer-mam-microwave-baby-star/">
+          <span><strong>אני רוצה שתזמינו בשבילי</strong> <em class="give-tag">נוח למי שבחו״ל</em></span>
+          <small>נזמין את המתנה ונדאג למשלוח, תמורת עמלת שירות קטנה. נשלח לכם במייל את הסכום הכולל עם קישור לתשלום.</small>
+          <span class="order-card-go">המשך להזמנה <span aria-hidden="true">←</span></span>
+        </a>
+        <p class="order-or">או להזמין לבד מהחנות:</p>
+        
         <h2 class="item-h">לאן לשלוח?</h2>
-        <form id="send-form" class="send-form stack-form" method="post" action="../../../he/send/sterilizer-mam-microwave-baby-star/"
-              data-send-form data-shown-url="/send/sterilizer-mam-microwave-baby-star/shown">
+        <form id="send-form" class="send-form stack-form" method="post"
+              data-send-form data-shown-url="/send/sterilizer-mam-microwave-baby-star/shown" action="#">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label>האירוע
             <select name="occasion" id="send-occasion">
@@ -267,7 +274,7 @@
       <h2 id="req-h" class="item-h">לא מצאתם?</h2>
       <p>ספרו לנו מה אתם מחפשים, ואנחנו ננסה להוסיף את זה.</p>
     </div>
-    <form class="req-form" method="post" action="/request-product">
+    <form class="req-form" method="post" action="#">
       <input type="hidden" name="next" value="/send/sterilizer-mam-microwave-baby-star#ask">
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label>מה אתם מחפשים?<textarea name="text" rows="2" required maxlength="500" placeholder="למשל: עגלה כפולה, או מיחם שבת מסוים"></textarea></label>
@@ -328,7 +335,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a2a71a6e67"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2a71a6e67"></script>
 
-<script src="../../../demo.js"></script></body>
+</body>
 </html>

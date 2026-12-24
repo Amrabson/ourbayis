@@ -36,10 +36,10 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Gift catalog",
-      "item": "/catalog" },
+      "item": "https://amrabson.github.io/ourbayis/catalog" },
     { "@type": "ListItem", "position": 2, "name": "Kitchen",
-      "item": "/gifts/kitchen" },
-    { "@type": "ListItem", "position": 3, "name": "Mixing bowls set", "item": "/catalog/mixing-bowls-set" }
+      "item": "https://amrabson.github.io/ourbayis/gifts/kitchen" },
+    { "@type": "ListItem", "position": 3, "name": "Mixing bowls set", "item": "https://amrabson.github.io/ourbayis/catalog/mixing-bowls-set" }
   ]
 }
 </script>
@@ -56,16 +56,16 @@
     "@type": "Offer",
     "price": 49,
     "priceCurrency": "ILS",
-    "url": "/catalog/mixing-bowls-set",
+    "url": "https://amrabson.github.io/ourbayis/catalog/mixing-bowls-set",
     "seller": { "@type": "Organization", "name": "KSP" }
   },
-  "url": "/catalog/mixing-bowls-set"
+  "url": "https://amrabson.github.io/ourbayis/catalog/mixing-bowls-set"
 }
 </script>
 
 
 </head>
-<body><div class="demo-banner" dir="auto">Static preview — read-only demo of OurBayis. Forms, sign-up and gifting are disabled here; the sample registry is synthetic.</div>
+<body><div class="demo-bar"><p>Preview: nothing here is saved or sent.</p><p><a href="../../demo/dashboard/">Couple's side</a> <a href="../../demo/registry/">Guest's side</a> <a href="../../demo/">All examples</a></p></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
@@ -158,7 +158,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -223,7 +223,7 @@
         <p class="item-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p>
         
         <div class="item-actions" id="item-actions">
-          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+          <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="6">
     <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -239,6 +239,12 @@
           <div><dt>Price checked</dt><dd>13 December 2026</dd></div>
           
         </dl>
+        
+        <aside class="conc-box" id="conc-box" aria-labelledby="conc-box-h">
+          <h2 id="conc-box-h">Buying from abroad? We&#39;ll order it for you</h2>
+          <p>We&#39;ll order it and have it delivered, for a small service fee. We&#39;ll email you the total with a payment link.</p>
+          <a class="btn btn-ghost" href="../../order/mixing-bowls-set/">Have us order it</a>
+        </aside>
         
         
         <p class="item-send"><a class="link-arrow" href="../../send/mixing-bowls-set/">Send it as a gift <span aria-hidden="true">→</span></a>
@@ -283,7 +289,7 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/442441.jpg" data-full="https://ksp.co.il/shop/items/512/442441.jpg" alt="Colander &amp; strainers" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bowls"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="8">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Colander &amp; strainers"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -298,7 +304,7 @@
     <img class="gift-img-img" src="https://ksp.co.il/shop/items/512/461847.jpg" data-full="https://ksp.co.il/shop/items/512/461847.jpg" alt="Measuring cups &amp; spoons" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-measure"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="9">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Measuring cups &amp; spoons"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -313,7 +319,7 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/roedspaetta-tea-towel-white__1446800_pe988920_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/roedspaetta-tea-towel-white__1446800_pe988920_s5.jpg" alt="Kitchen towels — 10-pack, IKEA RÖDSPÄTTA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="11">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kitchen towels — 10-pack, IKEA RÖDSPÄTTA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -328,7 +334,7 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/ikea-365-food-container-with-lid-square-glass__1503449_pe1007869_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ikea-365-food-container-with-lid-square-glass__1503449_pe1007869_s5.jpg" alt="Food storage containers — 3 square glass containers with lids, 600 ml (IKEA 365+)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-boxes"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="429">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food storage containers — 3 square glass containers with lids, 600 ml (IKEA 365+)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -345,7 +351,7 @@
       <p class="item-bar-name" dir="auto">Mixing bowls set</p>
       <p class="item-bar-price bdi">₪49</p>
     </div>
-    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="6">
     <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -418,7 +424,7 @@
 </div>
 
 
-<script src="../../static/app.js?v=1a2a71a6e67"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2a71a6e67"></script>
 
-<script src="../../demo.js"></script></body>
+</body>
 </html>

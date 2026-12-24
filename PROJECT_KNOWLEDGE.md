@@ -871,7 +871,7 @@ string never put a price or number right after a Latin `{store}` ("מ-KSP: ₪35
   plata -> platta, פלטה -> פלטת). Add a spelling to `SYNONYMS` and the catalog search and both boxes pick it up.
 - `fmt_date(iso)` Jinja global for human dates (EN/HE); stored dates stay ISO.
 - Tooling: `tools/screenshots.py` (headless Chrome; needs ≥520px windows, phone checks in the Browser
-  pane), `tools/render_private.py` (logged-in pages on a temp DB), `tools/export_static.py` (docs/).
+  pane), `tools/render_private.py` (logged-in pages on a temp DB), `tools/export_static.py` (docs/; see "The preview's example couple").
 
 ## Guides (2026-09-22)
 - `guides.py` — `GUIDES` list, `BY_SLUG`, `pick(obj, field, lang)`. Each guide: slug, icon (a symbol
@@ -921,3 +921,16 @@ shows only counts.
 ## Security headers (2026-12-11)
 Every response gets, from `set_security_headers` in app.py: a CSP (`default-src 'self'`; `script-src 'self'` with no inline scripts; styles `'self' 'unsafe-inline'` + Google Fonts; `img-src 'self' https: data:` because product pictures hot-link many store CDNs; `connect-src 'self'`; `frame-ancestors 'none'`; `object-src 'none'`; `form-action 'self'`; `base-uri 'self'`), nosniff, X-Frame-Options DENY, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, and HSTS only when `OB_SECURE_COOKIES` is on. Never add an inline `<script>` or `on*=` handler (use `data-*` in static/app.js). Private pages are listed in `NO_STORE_ENDPOINTS`. Password-reset mail is only sent when `OB_BASE_URL` or `OB_ALLOWED_HOSTS` is set on the live (https) setup. Full audit table: CHANGELOG_AI.md 2026-12-11.
 - **Link and picture check (2026-12-11, migration 45 `link_checks`):** `manage.py check-links [--limit N] [--host H] [--apply]` via `ob_linkcheck.py` (injectable fetch/validate/clock; real fetcher reuses `ob_linkinfo`'s pinned connections and `check_url` on every redirect hop). Never requests `ob_pricecheck.NO_FETCH_HOSTS` (url or image). Statuses ok/moved/broken/refused/error; 403/429 = refused, never retried. `--apply` clears only broken `image` values; store URLs are never rewritten. One row per (item, kind). Results at `/admin/links` (read-only, English) + broken count on `/admin`. Weekly task in DEPLOY_AI.md; `daily` unchanged.
+
+## The preview's example couple (2026-12-24)
+The public preview on GitHub Pages has no server, so `tools/export_static.py` writes every page as a file, including a tour of a made-up couple.
+- `tools/demo_tour.py`: `seed(A)` makes Chana & Moshe with gifts, guests, questions and an order, through the app's own forms on a temporary
+  database (never a real one, and mail is switched off). `tour(A, st, lang)` opens each page as the couple or a guest, presses the buttons, keeps the
+  page that follows, and puts the database back. Each page says its folder, its side, which folder a link means and what its forms open next.
+- `export_static.py` rewrites links and forms for a plain folder: `data-demo-next` (where a form leads, by way of giving), `data-demo-off` (no page for
+  it), `data-demo-pay` (would be the couple's PayPal). It removes form tokens and prints "not in the preview" for links with no page. Several processes
+  share the work, each with its own copy of the database. `--only-demo` writes just the tour (the test uses it).
+- `tools/demo.js` runs before app.js and answers forms and fetches on the page; `tools/demo.css` is the bar and the notice; `tools/demo_index.html` is
+  the list of examples at `/demo/`. These three are in the preview only. Their texts are in English and Hebrew in the files themselves, not in i18n.py.
+- A new page for couples or guests: add it to `tour()`, and to the list in `demo_index.html` if it's worth a look. The dates come from the day of export.
+- The old `/sample/` and `/registry/` addresses lead to `/demo/registry/`. On the real site `/sample` is unchanged.

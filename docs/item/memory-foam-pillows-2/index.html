@@ -37,10 +37,10 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Gift catalog",
-      "item": "/catalog" },
+      "item": "https://amrabson.github.io/ourbayis/catalog" },
     { "@type": "ListItem", "position": 2, "name": "Bedding \u0026 Bath",
-      "item": "/gifts/bedding-and-bath" },
-    { "@type": "ListItem", "position": 3, "name": "Pillows (\u00d72) \u2014 firm (memory foam)", "item": "/catalog/memory-foam-pillows-2" }
+      "item": "https://amrabson.github.io/ourbayis/gifts/bedding-and-bath" },
+    { "@type": "ListItem", "position": 3, "name": "Pillows (\u00d72) \u2014 firm (memory foam)", "item": "https://amrabson.github.io/ourbayis/catalog/memory-foam-pillows-2" }
   ]
 }
 </script>
@@ -57,16 +57,16 @@
     "@type": "Offer",
     "price": 758,
     "priceCurrency": "ILS",
-    "url": "/catalog/memory-foam-pillows-2",
+    "url": "https://amrabson.github.io/ourbayis/catalog/memory-foam-pillows-2",
     "seller": { "@type": "Organization", "name": "KSP" }
   },
-  "url": "/catalog/memory-foam-pillows-2"
+  "url": "https://amrabson.github.io/ourbayis/catalog/memory-foam-pillows-2"
 }
 </script>
 
 
 </head>
-<body><div class="demo-banner" dir="auto">Static preview — read-only demo of OurBayis. Forms, sign-up and gifting are disabled here; the sample registry is synthetic.</div>
+<body><div class="demo-bar"><p>Preview: nothing here is saved or sent.</p><p><a href="../../demo/dashboard/">Couple's side</a> <a href="../../demo/registry/">Guest's side</a> <a href="../../demo/">All examples</a></p></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
@@ -159,7 +159,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" action="../../catalog/" role="search">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -224,7 +224,7 @@
         <p class="item-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p>
         
         <div class="item-actions" id="item-actions">
-          <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+          <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="112">
     <button class="btn btn-primary plus-text btn-lg" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -240,6 +240,12 @@
           <div><dt>Price checked</dt><dd>28 November 2026</dd></div>
           
         </dl>
+        
+        <aside class="conc-box" id="conc-box" aria-labelledby="conc-box-h">
+          <h2 id="conc-box-h">Buying from abroad? We&#39;ll order it for you</h2>
+          <p>We&#39;ll order it and have it delivered, for a small service fee. We&#39;ll email you the total with a payment link.</p>
+          <a class="btn btn-ghost" href="../../order/memory-foam-pillows-2/">Have us order it</a>
+        </aside>
         
         
         <p class="item-send"><a class="link-arrow" href="../../send/memory-foam-pillows-2/">Send it as a gift <span aria-hidden="true">→</span></a>
@@ -274,7 +280,7 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p>
-            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+            <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="36">
     <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -293,7 +299,7 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p>
-            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+            <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="143">
     <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -312,7 +318,7 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p>
-            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+            <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="145">
     <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -331,7 +337,7 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p>
-            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+            <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="144">
     <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -350,7 +356,7 @@
           </div>
           <div class="opt-buy">
             <p class="opt-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p>
-            <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+            <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="112">
     <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -388,7 +394,7 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vevelstad-bed-frame-white__1035358_pe840534_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vevelstad-bed-frame-white__1035358_pe840534_s5.jpg" alt="Bed frame — 160×200, IKEA VEVELSTAD" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bed"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="207">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bed frame — 160×200, IKEA VEVELSTAD"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -403,7 +409,7 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-white__1420913_pe977540_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vihals-day-bed-frame-white__1420913_pe977540_s5.jpg" alt="Guest bed — single bed frame, white, 80×200 cm (IKEA VIHALS)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bed"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="435">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Guest bed — single bed frame, white, 80×200 cm (IKEA VIHALS)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -418,7 +424,7 @@
     <img class="gift-img-img" src="https://www.ikea.com/il/he/images/products/vestmarka-sprung-mattress-firm-light-blue__1578570_pe1034202_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/vestmarka-sprung-mattress-firm-light-blue__1578570_pe1034202_s5.jpg" alt="Mattress — single 90×200, IKEA VESTMARKA" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-bedding"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="221">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress — single 90×200, IKEA VESTMARKA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -433,7 +439,7 @@
     <img class="gift-img-img" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3187260-1772024982151903.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/3/1/3187260-1772024982151903.jpg" alt="Towel set — 4 pieces, Vardinon Cecile (550 g/m²)" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="240" height="180">
     <svg class="ic ic-lg ill-fallback" aria-hidden="true"><use href="#ill-towel"/></svg>
   </div>
-    <form class="plus-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="110">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Towel set — 4 pieces, Vardinon Cecile (550 g/m²)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -450,7 +456,7 @@
       <p class="item-bar-name" dir="auto">Pillows (×2) — firm (memory foam)</p>
       <p class="item-bar-price bdi">₪758</p>
     </div>
-    <form class="plus-text-form" method="post" action="../../demo-only/" data-plus="pick">
+    <form class="plus-text-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="112">
     <button class="btn btn-primary plus-text btn-sm" type="submit" aria-pressed="false"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to your registry</span><span class="plus-on">Added ✓</span></button>
   </form>
@@ -523,7 +529,7 @@
 </div>
 
 
-<script src="../../static/app.js?v=1a2a71a6e67"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2a71a6e67"></script>
 
-<script src="../../demo.js"></script></body>
+</body>
 </html>

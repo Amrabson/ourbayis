@@ -1,0 +1,87 @@
+# -*- coding: utf-8 -*-
+"""The public preview's example couple (tools/demo_tour.py, 2026-12-24): exported once here, then looked over as files."""
+import json
+import os
+import re
+import subprocess
+import sys
+from html import unescape
+from pathlib import Path
+
+import pytest
+
+BASE = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("preview") / "docs"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("OB_")}
+    r = subprocess.run([sys.executable, str(BASE / "tools" / "export_static.py"), "--out", str(out), "--only-demo", "--jobs", "2"],
+                       cwd=str(BASE), env=dict(env, PYTHONIOENCODING="utf-8"), capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr[-2000:]
+    return out
+
+
+def _read(site, folder):
+    return (site / folder / "index.html").read_text(encoding="utf-8")
+
+
+def _nexts(html):
+    return [json.loads(unescape(m)) for m in re.findall(r'data-demo-next="([^"]*)"', html)]
+
+
+def test_both_sides_in_both_languages(site):
+    for root, dash in (("demo", "Thank-yous"), ("he/demo", "תודות")):
+        assert dash in _read(site, root + "/dashboard")
+        for folder in ("", "/manage", "/left-to-buy", "/questions", "/thank-yous", "/receipts", "/share", "/registry", "/basket",
+                       "/basket/order", "/basket/order-sent", "/order-whats-left/price", "/order-whats-left/sent", "/order/sent"):
+            html = _read(site, root + folder)
+            assert "demo-bar" in html and 'content="noindex' in html, folder
+    left = _read(site, "demo/left-to-buy")
+    assert "We&#39;re ordering these for you" in left and "Floor lamp" in left
+    assert "Someone got there first" not in _read(site, "demo/basket")
+
+
+def test_every_link_and_every_next_page_exists(site):
+    """Links into the example, and what its forms open. (The public pages aren't exported here.)"""
+    missing = set()
+    for page in list(site.glob("demo/**/index.html")) + list(site.glob("he/demo/**/index.html")):
+        html = page.read_text(encoding="utf-8")
+        assert not re.search(r'(?:href|src|action)="/', html), page
+        to = [unescape(u) for u in re.findall(r'(?:href|src|action|data-qr)="([^"#]+)"', html)]
+        to += [u for ways in _nexts(html) for u in ways.values()]
+        for u in to:
+            if "demo/" in u and not u.startswith(("http", "mailto")):
+                t = page.parent / u.split("?")[0].split("#")[0]
+                if not (t.is_file() or (t / "index.html").is_file()):
+                    missing.add((page.parent.relative_to(site).as_posix(), u))
+    assert not missing
+
+
+def test_a_gift_opens_its_own_next_page(site):
+    html = _read(site, "demo/registry")
+    ways = [w for w in _nexts(html) if "order" in w]
+    assert len(ways) >= 10
+    for w in ways:
+        n = re.search(r"/order/(\d+)/", w["order"]).group(1)
+        assert w["buy"].endswith(f"demo/gift/{n}-buy/") and w["cash"].endswith(f"demo/gift/{n}-cash/")
+        name = re.search(r'<h1[^>]*>\s*([^<]+?)\s*<', _read(site, f"demo/order/{n}")).group(1)
+        assert name in _read(site, f"demo/order/{n}/sent"), n
+
+
+def test_nothing_real_and_nothing_private(site):
+    for page in site.glob("**/index.html"):
+        html = page.read_text(encoding="utf-8")
+        assert not re.search(r'href="[^"]*paypal\.me', html), page
+        for word in ("csrf_token", "form_key", "localhost", "Traceback", "ourbayis/r/chana-moshe", "%2Fr%2Fchana-moshe",
+                     '"/r/chana-moshe'):
+            assert word not in html, (page, word)
+    assert "https://amrabson.github.io/ourbayis/demo/registry/" in _read(site, "demo/share")
+    assert "https://amrabson.github.io/ourbayis/he/demo/registry/" in unescape(_read(site, "he/demo/share"))
+    assert (site / "demo" / "qr.svg").read_bytes().startswith(b"<?xml")
+
+
+def test_old_addresses_still_open(site):
+    for old in ("sample", "registry", "he/sample", "he/registry"):
+        assert "../demo/registry/" in _read(site, old)

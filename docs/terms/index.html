@@ -31,7 +31,7 @@
 
 
 </head>
-<body><div class="demo-banner" dir="auto">Static preview — read-only demo of OurBayis. Forms, sign-up and gifting are disabled here; the sample registry is synthetic.</div>
+<body><div class="demo-bar"><p>Preview: nothing here is saved or sent.</p><p><a href="../demo/dashboard/">Couple's side</a> <a href="../demo/registry/">Guest's side</a> <a href="../demo/">All examples</a></p></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
@@ -124,7 +124,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" action="../catalog/" role="search">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -198,6 +198,8 @@
         
         <li><a href="#t-links" data-rail-link>Affiliate links and ads</a></li>
         
+        <li><a href="#t-conc" data-rail-link>Orders we place for you</a></li>
+        
         <li><a href="#t-site" data-rail-link>The site itself</a></li>
         
       </ol>
@@ -242,6 +244,11 @@
       <section class="legal-sec" id="t-links" data-rail-sec>
         <h2 class="rform-h">Affiliate links and ads</h2>
         <p>Some store links are affiliate links: OurBayis may earn a small commission, at no cost to you or the couple. Ads are marked “Sponsored”; an ad is not a recommendation. Links to money-transfer services in the cash-gift window may earn a referral fee too.</p>
+      </section>
+      
+      <section class="legal-sec" id="t-conc" data-rail-sec>
+        <h2 class="rform-h">Orders we place for you</h2>
+        <p>If you ask us to order a gift for you, sending the request does not commit you to anything. We email you the total (the item price, the store&#39;s delivery charge and the service fee) and a payment link from the business that handles the order; we order the gift only after you pay. If the store&#39;s price or stock has changed, we tell you before ordering. Delivery, returns and warranty follow the store&#39;s terms. A registry gift you asked us to order is held for you for 30 days.</p>
       </section>
       
       <section class="legal-sec" id="t-site" data-rail-sec>
@@ -301,7 +308,7 @@
 
 
 
-<script src="../static/app.js?v=1a2a71a6e67"></script>
+<script src="../demo.js"></script><script src="../static/app.js?v=1a2a71a6e67"></script>
 
-<script src="../demo.js"></script></body>
+</body>
 </html>

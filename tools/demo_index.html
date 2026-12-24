@@ -1,0 +1,42 @@
+{# The preview's list of example pages (tools/export_static.py renders it at /demo/). Not a page of the site itself. #}
+{% extends "base.html" %}
+{% set he = rtl %}
+{% block title %}{{ 'סיור באתר' if he else 'Look around' }} — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <h1 class="section-title">{{ 'סיור ב-OurBayis' if he else 'Look around OurBayis' }}</h1>
+  <p class="page-sub">{{ 'חנה ומשה הם זוג לדוגמה, וגם האורחים שלהם. אפשר ללחוץ על הכול: שום דבר לא נשמר ולא נשלח.' if he else 'Chana and Moshe are a made-up couple, and so are their guests. Press anything you like: nothing is saved or sent.' }}</p>
+  {% set sides = [
+    (('בתור הזוג', 'מה שזוג רואה ועושה אחרי שפתח רשימה.') if he else ('As the couple', 'What a couple sees and does once they have a registry.'), [
+      ('/dashboard', 'לוח הבקרה', 'מי נתן מה, ומה צריך מכם עכשיו', 'Dashboard', 'Who gave what, and what needs you now'),
+      ('/registry/items', 'ניהול הרשימה', 'סדר, כמות ומה הכי רוצים', 'Manage the registry', 'Order, quantity and what you want most'),
+      ('/registry/left', 'מה נשאר לקנות', 'לפי חנות, או שאנחנו נזמין', "What's left to buy", 'By store, or have us order it'),
+      ('/registry/questions', 'שאלות של אורחים', 'עונים פעם אחת, לאורח או לכולם', "Guests' questions", 'Answer once, for one guest or for everyone'),
+      ('/dashboard/thanks', 'מכתבי תודה', 'כל מכתב כבר מתחיל בשמות ובמתנה', 'Thank-you notes', 'Each note starts with the names and the gift'),
+      ('/registry/receipts', 'קבלות ואחריות', 'מתי נגמרת האחריות ואיפה הקבלה', 'Receipts and warranties', 'When a warranty ends and where the receipt is'),
+      ('/registry/share', 'שיתוף הרשימה', 'הודעות מוכנות, תמונה וקוד QR', 'Share the registry', 'Ready messages, a picture and a QR code'),
+      ('/registry/edit', 'פרטי הרשימה', 'שמות, תאריך, כתובת ודרכים לקבל כסף', 'Registry details', 'Names, date, address and ways to receive money'),
+    ]),
+    (('בתור אורחים', 'נותנים מתנה בלי לפתוח חשבון.') if he else ('As a guest', 'Giving a gift, with no account.'), [
+      ('/r/chana-moshe', 'הרשימה של חנה ומשה', 'פותחים מתנה ובוחרים איך לתת אותה', "Chana and Moshe's registry", 'Open a gift and choose how to give it'),
+      ('/r/chana-moshe/basket', 'כמה מתנות ביחד', 'סל אחד, גם מחנויות שונות', 'Several gifts at once', 'One basket, even from different stores'),
+      ('/r/chana-moshe/ask', 'לשאול את הזוג', 'צבע, חלבי או בשרי, עדיין צריך?', 'Ask the couple', 'A colour, milchig or fleishig, still needed?'),
+      ('/concierge/thanks', 'הזמנה דרכנו', 'מה רואים אחרי ששולחים בקשה', 'An order through us', 'What you see after you send the request'),
+      ('/find?q=Chana', 'חיפוש רשימה', 'לפי השמות של הזוג', 'Find a registry', "By the couple's names"),
+      ('/send', 'לשלוח מתנה לשמחה', 'גם בלי רשימה', 'Send a gift to a simcha', 'No registry needed'),
+    ])] %}
+  <div class="demo-pages">
+    {% for head, links in sides %}
+    <section>
+      <h2>{{ head[0] }}</h2>
+      <p class="hint">{{ head[1] }}</p>
+      <ul>
+        {% for url, he_t, he_b, en_t, en_b in links %}
+        <li><a href="{{ url }}"><strong>{{ he_t if he else en_t }}</strong><span>{{ he_b if he else en_b }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

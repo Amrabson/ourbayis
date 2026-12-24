@@ -38,8 +38,8 @@
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "OurBayis",
-  "url": "/",
-  "logo": "/static/og.png?v=1a29a301d17"
+  "url": "https://amrabson.github.io/ourbayis/",
+  "logo": "https://amrabson.github.io/ourbayis/static/og.png?v=1a29a301d17"
 }
 </script>
 <script type="application/ld+json">
@@ -47,13 +47,13 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "OurBayis",
-  "url": "/"
+  "url": "https://amrabson.github.io/ourbayis/"
 }
 </script>
 
 
 </head>
-<body><div class="demo-banner" dir="auto">Static preview — read-only demo of OurBayis. Forms, sign-up and gifting are disabled here; the sample registry is synthetic.</div>
+<body><div class="demo-bar"><p>Preview: nothing here is saved or sent.</p><p><a href="demo/dashboard/">Couple's side</a> <a href="demo/registry/">Guest's side</a> <a href="demo/">All examples</a></p></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
@@ -146,7 +146,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" action="catalog/" role="search">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -201,7 +201,7 @@
         
         <a class="btn btn-accent btn-lg" href="#hx-start">Create your registry</a>
         
-        <a class="btn btn-ghost btn-lg" href="sample/">See a sample registry</a>
+        <a class="btn btn-ghost btn-lg" href="demo/registry/">See a sample registry</a>
       </div>
     </div>
     
@@ -238,7 +238,7 @@
     <article class="hx-door hx-door-create">
       <h2>Create your registry</h2>
       
-      <form method="post" action="demo-only/" class="hx-form">
+      <form method="post" class="hx-form" action="#" data-demo-next="{&quot;&quot;: &quot;demo/dashboard/&quot;}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="hx-field"><span>Your name</span><input name="name" required maxlength="120" autocomplete="name"></label>
         <label class="hx-field"><span>Email</span><input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"></label>
@@ -254,11 +254,11 @@
     <article class="hx-door hx-door-find">
       <h2>Find a registry</h2>
       <p>Buying a gift? Search by the couple&#39;s names.</p>
-      <form method="get" action="find/" class="hx-form hx-find" role="search">
+      <form method="get" class="hx-form hx-find" role="search" action="#" data-demo-next="{&quot;&quot;: &quot;demo/find/&quot;}">
         <label class="hx-field"><span>The couple&#39;s names</span><input name="q" type="search" required maxlength="120" placeholder="e.g. Cohen, Sarah &amp; Dovid…"></label>
         <button class="btn btn-primary btn-block" type="submit">Search</button>
       </form>
-      <p class="hx-door-foot"><span class="sample-flag">Sample registry</span> <a href="sample/">Open the full sample registry</a></p>
+      <p class="hx-door-foot"><span class="sample-flag">Sample registry</span> <a href="demo/registry/">Open the full sample registry</a></p>
     </article>
   </div>
 </section>
@@ -285,7 +285,7 @@
           <img src="https://ksp.co.il/shop/items/512/117602.jpg" data-full="https://ksp.co.il/shop/items/512/117602.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-urn"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="15">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos urn (meicham)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -299,7 +299,7 @@
           <img src="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" data-full="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="27">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dinnerware set — fleishig"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -313,7 +313,7 @@
           <img src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg?width=600" data-full="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-towel"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="39">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Towel set — 4 pieces, Homestyle Barcelona"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -327,7 +327,7 @@
           <img src="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="46">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos candlesticks"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -341,7 +341,7 @@
           <img src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-table"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="57">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Folding table for Shabbos guests (180 cm)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -355,7 +355,7 @@
           <img src="https://ksp.co.il/shop/items/512/124966.jpg" data-full="https://ksp.co.il/shop/items/512/124966.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="20">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -369,7 +369,7 @@
           <img src="https://ksp.co.il/shop/items/512/408114.jpg" data-full="https://ksp.co.il/shop/items/512/408114.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-cutlery"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="2">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife set with block — 5 knives in a stand, Fresco"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -383,7 +383,7 @@
           <img src="https://ksp.co.il/shop/items/512/101001.jpg" data-full="https://ksp.co.il/shop/items/512/101001.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-board"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="4">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutting board — fleishig (red)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -397,7 +397,7 @@
           <img src="https://ksp.co.il/shop/items/512/103039.jpg" data-full="https://ksp.co.il/shop/items/512/103039.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-board"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="5">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cutting board — milchig (blue)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -411,7 +411,7 @@
           <img src="https://ksp.co.il/shop/items/512/399180.jpg" data-full="https://ksp.co.il/shop/items/512/399180.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-bowls"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="6">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mixing bowls set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -425,7 +425,7 @@
           <img src="https://ksp.co.il/shop/items/512/150305.jpg" data-full="https://ksp.co.il/shop/items/512/150305.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-boxes"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="10">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food storage container set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -439,7 +439,7 @@
           <img src="https://ksp.co.il/shop/items/512/156363.jpg" data-full="https://ksp.co.il/shop/items/512/156363.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
           <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-kettle"/></svg>
         </div>
-        <form class="plus-form" method="post" action="demo-only/" data-plus="pick">
+        <form class="plus-form" method="post" data-plus="pick" action="#">
     <input type="hidden" name="catalog_id" value="13">
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Electric kettle"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
@@ -563,7 +563,7 @@
     <div class="hx-feature-copy">
       <h2 class="hx-h2">Share the big gifts</h2>
       <p>Big gifts can be shared: guests chip in any amount toward a fridge or washing machine.</p>
-      <a class="btn btn-primary" href="sample/">See a sample registry</a>
+      <a class="btn btn-primary" href="demo/registry/">See a sample registry</a>
     </div>
   </div>
 </section>
@@ -685,7 +685,7 @@
     <p>The meicham, the platta, two sets of dishes, a sponja stick. Keep what you need, delete the rest. Free for couples.</p>
     <div class="hx-ctas hx-ctas-center">
       <a class="btn btn-accent btn-lg" href="demo-only/">Create your registry</a>
-      <a class="btn btn-ghost btn-lg" href="sample/">See a sample registry</a>
+      <a class="btn btn-ghost btn-lg" href="demo/registry/">See a sample registry</a>
     </div>
     <p class="hx-send-line"><a href="send/">Send one gift to a bris or simcha <span aria-hidden="true">→</span></a></p>
   </div>
@@ -745,7 +745,7 @@
 </div>
 
 
-<script src="static/app.js?v=1a2a71a6e67"></script>
+<script src="demo.js"></script><script src="static/app.js?v=1a2a71a6e67"></script>
 
-<script src="demo.js"></script></body>
+</body>
 </html>
