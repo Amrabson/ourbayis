@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import price_line with context %}
+{% from "_cards.html" import price_line, basket_thumb with context %}
 {% block title %}{{ t('basket_title') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {% block content %}
@@ -39,8 +39,7 @@
         {% set item = ln.item %}
         <li class="basket-line" data-price="{{ item['price_nis'] or 0 }}">
           <input type="hidden" name="item" value="{{ item['id'] }}">
-          {% if item['image'] %}<img class="basket-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="88" height="88">
-          {% else %}<span class="basket-thumb basket-thumb-ill" aria-hidden="true"><svg><use href="#ill-{{ illustration_for(item) }}"/></svg></span>{% endif %}
+          {{ basket_thumb(item) }}
           <div class="basket-line-body">
             <h2 class="basket-name"><bdi>{{ pick(item, 'name') }}</bdi></h2>
             {{ price_line(item) }}

@@ -256,3 +256,36 @@ def test_basket_page_opened_bare_asks_the_browser_for_its_list(shop):
     assert "data-basket-bare" not in html
     r = guest.post(f"/r/{slug}/basket", data=dict(csrf_token=get_csrf(html), item=ids["Kettle"], remove=ids["Kettle"]))
     assert "data-basket-bare" not in r.get_data(as_text=True)
+
+
+# ------------------------------------------------------------------ after sending (scheduled run 3 of 2026-12-24)
+@pytest.mark.parametrize("names", [["Kettle", "Towels"], ["Towels"]])
+def test_a_sent_basket_is_emptied_under_the_name_the_registry_uses(shop, names):
+    """The registry keeps the basket by registry id; the page after sending must empty that same one, for one gift too,
+    or the guest is told the gifts they just gave are still waiting to be sent."""
+    guest, slug, ids = shop
+    key = re.search(r'data-basket="([^"]+)"', guest.get(f"/r/{slug}").get_data(as_text=True)).group(1)
+    r = _send(guest, slug, [ids[n] for n in names])
+    page = guest.get(r.headers["Location"]).get_data(as_text=True)
+    assert f'data-basket-sync="{key}" data-basket-ids=""' in page
+    # opened again later it leaves a new basket alone
+    assert "data-basket-sync" not in guest.get(r.headers["Location"].split("?")[0]).get_data(as_text=True)
+
+
+def test_a_gift_given_on_its_own_leaves_the_basket_alone(shop):
+    guest, slug, ids = shop
+    page = guest.get(f"/r/{slug}").get_data(as_text=True)
+    r = guest.post(f"/r/{slug}/claim/{ids['Kettle']}", data=dict(csrf_token=get_csrf(page), guest_name="Rivka", kind="buy", qty=1))
+    assert "data-basket-sync" not in guest.get(r.headers["Location"]).get_data(as_text=True)
+
+
+def test_a_store_picture_that_fails_leaves_its_drawing(shop):
+    """app.js hides a picture that doesn't load; the drawing after it holds the column, or the text falls into it."""
+    guest, slug, ids = shop
+    db = _db()
+    db.execute("UPDATE registry_items SET image='https://ksp.co.il/shop/items/512/1.jpg'")
+    db.commit()
+    basket = _open(guest, slug, [ids["Kettle"], ids["Towels"]])
+    sent = guest.get(_send(guest, slug, [ids["Kettle"], ids["Towels"]]).headers["Location"]).get_data(as_text=True)
+    for page in (basket, sent):
+        assert len(re.findall(r'<img class="basket-thumb"[^>]*><span class="basket-thumb basket-thumb-ill pic-alt"', page)) == 2

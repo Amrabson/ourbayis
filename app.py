@@ -5181,7 +5181,8 @@ def guest_manage(token):
                            can_longer=can_hold_longer(db, reg, claim, item),
                            can_sign=can_sign(claim), split=split_offer(claim, reg, item),
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
-                           can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
+                           can_email=ob_mail.configured(), can_undo=can_take_back(db, claim),
+                           just_done=request.args.get("done") == "1")
 
 
 # ---------------------------------------------------------------- a card from the guest (2026-12-24)
@@ -5540,7 +5541,7 @@ NAMES_MAX = 200   # everyone a gift is from
 
 def can_sign(claim):
     """Can the guest still change the names and the message on their gift? Until the couple has thanked them."""
-    return claim["status"] in ("reserved", "reported", "received") and not claim["thanked"]
+    return claim["status"] != "cancelled" and not claim["thanked"]
 
 
 SPLIT_MAX = 10
@@ -5550,7 +5551,7 @@ def split_offer(claim, reg, item):
     """For a store gift still being given: {total, texts} to share its cost with friends. `texts` holds a ready message
     for 2 to SPLIT_MAX people. They settle it between them; the site takes no part in the money."""
     if (not item or not item["price_nis"] or claim["kind"] in ("cash", "chip")
-            or claim["status"] not in ("reserved", "reported") or reg["closed_at"]):
+            or claim["status"] not in ("reserved", "reported") or hold_over(claim) or reg["closed_at"]):
         return None
     lang, total = current_lang(), item["price_nis"] * (claim["qty"] or 1)
     name = pick(item, "name", lang) + (f" ×{claim['qty']}" if (claim["qty"] or 1) > 1 else "")
@@ -5886,8 +5887,8 @@ def basket_page(slug):
 
     if group is None:   # a basket of one is an ordinary gift, with the ordinary page and emails
         ln = lines[0]
-        return _claim_made(db, reg, ln["item"], made[0][0], made[0][1], ln["qty"], ln["give"] == "cash", None,
-                           form_key, lang)
+        _claim_made(db, reg, ln["item"], made[0][0], made[0][1], ln["qty"], ln["give"] == "cash", None, form_key, lang)
+        return _basket_done(made[0][1])
     _remember_claim_token(form_key, "b:" + token)
     rows = _group_rows(db, group["id"])
     notify_owner(db, reg, "mail_reserved_many", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg),
@@ -5907,7 +5908,7 @@ def _basket_done(remembered):
     empty the basket in this browser; the link the guest keeps doesn't carry it."""
     if remembered.startswith("b:"):
         return redirect(url_for("guest_basket", token=remembered[2:], done=1))
-    return redirect(url_for("guest_manage", token=remembered))
+    return redirect(url_for("guest_manage", token=remembered, done=1))
 
 
 def _basket_render(reg, lines, gone, sent=False, no_name=False):
@@ -6298,10 +6299,11 @@ def dashboard():
         n_claimed = len({gft["item_id"] for gft in live if gft["item_id"] is not None
                          and (gft["kind"] != "chip" or committed.get(gft["item_id"], 0) > 0)})
         n_cash = sum(1 for gft in live if gft["kind"] in ("cash", "chip"))
-        n_open = sum(1 for r in db.execute("SELECT id, qty_wanted FROM registry_items WHERE registry_id=? AND archived=0",
-                                           (reg["id"],)) if committed.get(r["id"], 0) < r["qty_wanted"])
-        all_taken = n_items > 0 and not n_open
-        stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken, open=n_open,
+        still = [r for r in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],))
+                 if committed.get(r["id"], 0) < r["qty_wanted"]]
+        all_taken = n_items > 0 and not still
+        stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken,
+                     open=sum(1 for r in still if r["kind"] != "cash_need" and not is_fund(r)),
                      brachos=db.execute("SELECT COUNT(*) FROM brachos WHERE registry_id=?", (reg["id"],)).fetchone()[0],
                      given=any(gft["status"] in ("reported", "received") for gft in gifts),
                      views=reg["views"] if "views" in reg.keys() else 0)
@@ -7279,9 +7281,16 @@ def picked_rows(limit=6):
     return found[:limit], len(found)
 
 
+def _row_id(raw):
+    """A row id typed into a form or a link, 0 for anything else. Not isdigit(): it takes "²", which int() refuses, and
+    numbers too long for SQLite."""
+    raw = (raw or "").strip()
+    return int(raw) if re.fullmatch(r"[0-9]{1,12}", raw) else 0
+
+
 def _shared_picks(raw):
     """Catalog ids from a shared "?g=12-45-78" link, in its order."""
-    return list(dict.fromkeys(int(x) for x in (raw or "")[:600].split("-") if x.isdigit() and len(x) < 9))[:PICK_MAX]
+    return list(dict.fromkeys(filter(None, map(_row_id, (raw or "")[:600].split("-")))))[:PICK_MAX]
 
 
 @app.route("/picks", methods=["GET", "POST"])
@@ -7357,24 +7366,19 @@ def items_add():
     if wants_json() and pick_ids() is not None:
         return _pick_json(get_db(), cat_id, off=f.get("off") == "1")
     if not user:
-        if cat_id:
-            try:
-                cat_id_int = int(cat_id)
-            except ValueError:
-                cat_id_int = None
-            if cat_id_int:
-                pending = session.get("pending_add") or []
-                if cat_id_int not in pending:
-                    pending.append(cat_id_int)
-                session["pending_add"] = pending[-50:]
+        if _row_id(cat_id):
+            pending = session.get("pending_add") or []
+            if _row_id(cat_id) not in pending:
+                pending.append(_row_id(cat_id))
+            session["pending_add"] = pending[-PICK_MAX:]
         flash(_t("pending_add_signup", current_lang()), "ok")
         return redirect(url_for("signup"))
     reg = user_registry()
     if not reg:
-        if not cat_id or not cat_id.isdigit():
+        if not _row_id(cat_id):
             abort(400)
         # an account with no registry yet: keep the gift for the one they're about to open
-        session["pending_add"] = ([i for i in pick_ids() if i != int(cat_id)] + [int(cat_id)])[-PICK_MAX:]
+        session["pending_add"] = ([i for i in pick_ids() if i != _row_id(cat_id)] + [_row_id(cat_id)])[-PICK_MAX:]
         return redirect(url_for("registry_new"))
     db = get_db()
     if cat_id:
@@ -8194,6 +8198,12 @@ def sold_out_gifts(db, reg):
     return out
 
 
+def is_fund(item):
+    """Money toward something, made with "Ask for a fund" (`items_fund`), not a gift anyone buys at a store. A gift of
+    the couple's own with no link and chip-in turned on is not one: `price_status` is empty only on a fund."""
+    return bool(item["chip_in"] and not item["url"] and not item["catalog_id"] and not item["price_status"])
+
+
 def gifts_left(db, reg):
     """What nobody has given yet, by store: [dict(store, rows=[dict(item, left, cost)], total, free_from)], the store with
     most to buy first and gifts with no store last. `cost` is None without a price; of a gift guests chipped in on,
@@ -8203,7 +8213,7 @@ def gifts_left(db, reg):
     for m in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND kind != 'cash_need'"
                         + item_order(reg), (reg["id"],)):
         st = gift_status(m, breakdown)
-        if st["left"] <= 0:
+        if st["left"] <= 0 or is_fund(m):
             continue
         cost = (m["price_nis"] or 0) * st["left"]
         if st["chip"] and cost:
@@ -8225,7 +8235,8 @@ def registry_left():
         return redirect(url_for("registry_new"))
     db = get_db()
     groups = gifts_left(db, reg)
-    n_all = db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)).fetchone()[0]
+    n_all = sum(1 for m in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND kind != 'cash_need'",
+                                      (reg["id"],)) if not is_fund(m))
     rows = [r for grp in groups for r in grp["rows"]]
     return render_template("left.html", reg=reg, groups=groups, n_left=len(rows), n_all=n_all,
                            total=sum(grp["total"] for grp in groups), unpriced=sum(1 for r in rows if not r["cost"]))
@@ -8804,8 +8815,7 @@ def home_receipts():
         f = request.form
         note = " ".join((f.get("note") or "").split())[:300]
         got, until = _iso_day(f.get("got_on")), _iso_day(f.get("warranty_until"))
-        num = lambda k: int(f[k]) if (f.get(k) or "").isdigit() and len(f[k]) < 12 else 0  # noqa: E731
-        claim_id, rec_id, anchor = num("claim_id"), num("id"), "add"
+        claim_id, rec_id, anchor = _row_id(f.get("claim_id")), _row_id(f.get("id")), "add"
         with ob_db.write_txn(db):
             if claim_id:
                 if not db.execute("SELECT 1 FROM claims WHERE id=? AND registry_id=? AND status='received' AND item_id IS NOT NULL",

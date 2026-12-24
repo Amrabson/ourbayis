@@ -3135,6 +3135,7 @@ body.has-basket .flash-toast { bottom: 96px; }
 .basket-thumb { width: 88px; height: 88px; border-radius: 14px; background: #fff; border: 1px solid var(--line); object-fit: contain; padding: 6px; }
 .basket-thumb-ill { display: grid; place-items: center; color: var(--ink-soft); }
 .basket-thumb-ill svg { width: 56px; height: 56px; }
+.basket-line img[style*="none"] + .pic-alt { display: grid; }
 .basket-name { margin: 0 0 2px; font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; line-height: 1.35; letter-spacing: 0; }
 .basket-line .gift-price { margin: 0 0 6px; }
 .basket-line .hint { margin: 0; }

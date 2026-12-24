@@ -200,3 +200,19 @@ def test_product_page_facts(client):
         page = client.get(f"{link}?lang={lang}").get_data(as_text=True)
         assert f"<dt>{brand}</dt>" in page and page.count("item-know-h\"") >= 1
         assert "item_facts" not in page and "Delivery: " not in page.split('class="item-facts"')[1].split("</dl>")[0]
+
+
+def test_a_fund_is_not_something_to_buy(app, client):
+    """"Sefarim fund" is money toward something: on a shopping list with "We bought it" beside it, it made no sense. A gift
+    of their own with no link stays on the list, also when guests can chip in on it."""
+    signup(client)
+    create_registry(client)
+    _run("UPDATE registries SET paypal_url='https://paypal.me/dinayossi'")
+    _post(client, "/registry/items/fund", page="/registry/items", name="Sefarim fund", goal="3000")
+    assert "Sefarim fund" not in client.get("/registry/left?lang=en").get_data(as_text=True)
+    _post(client, "/registry/items/add", page="/registry/items", name="Couch from the carpenter", price_nis="4000")
+    _run("UPDATE registry_items SET chip_in=1")
+    page = client.get("/registry/left?lang=en").get_data(as_text=True)
+    assert "Couch from the carpenter" in page and "Sefarim fund" not in page and "1 of 1 gifts still open" in page
+    _run("UPDATE registries SET event_date=date('now', '-3 days')")
+    assert "1 gift is still open." in client.get("/dashboard?lang=en").get_data(as_text=True)

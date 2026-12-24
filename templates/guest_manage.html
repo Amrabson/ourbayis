@@ -48,7 +48,7 @@
     {% endif %}
 {% endmacro %}
 {% block content %}
-<div class="wrap section narrow gift-sheet" data-my-gift="{{ url_for('guest_manage', token=token) }}" data-reg="{{ reg['id'] }}" data-name="{{ item['name'] if item else t_en('gift_cash') }}" data-name-he="{{ (item['name_he'] or item['name']) if item else t_he('gift_cash') }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if status == 'cancelled' %} data-gone{% endif %}>
+<div class="wrap section narrow gift-sheet" data-my-gift="{{ url_for('guest_manage', token=token) }}" data-reg="{{ reg['id'] }}" data-name="{{ item['name'] if item else t_en('gift_cash') }}" data-name-he="{{ (item['name_he'] or item['name']) if item else t_he('gift_cash') }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if status == 'cancelled' %} data-gone{% endif %}{% if just_done %} data-basket-sync="{{ reg['id'] }}" data-basket-ids=""{% endif %}>
   <div class="glass glass-panel">
     <h1 class="section-title">{{ t('guest_manage_title') }}</h1>
     {% set _names = pick(reg, 'couple_names') %}

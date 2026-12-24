@@ -140,6 +140,18 @@ def test_names_need_a_name_and_stop_once_thanked(app, couple):
     assert g.post("/g/nope/names", data=dict(csrf_token=tok, names="X")).status_code == 404
 
 
+def test_no_split_once_the_reservation_ran_out(app, couple):
+    """Asking friends to share a gift somebody else may have by now. The names can still be changed: the guest may say
+    they bought it after all."""
+    _client, iid = couple
+    path = _guest_path(app, iid)
+    _run("UPDATE claims SET expires_at='2020-01-01 00:00:00'")
+    page = app.test_client().get(path + "?lang=en").get_data(as_text=True)
+    assert "Split the cost" not in page and path + "/names" in page
+    _run("UPDATE claims SET status='expired'")       # what the daily job does later
+    assert path + "/names" in app.test_client().get(path).get_data(as_text=True)
+
+
 def test_split_counts_every_piece(app, app_module, couple):
     _client, iid = couple
     _run("UPDATE registry_items SET qty_wanted=3, price_nis=100")
@@ -186,8 +198,17 @@ def test_a_shared_shortlist_joins_theirs(app, client):
 
 
 def test_a_bad_shortlist_link_is_harmless(client):
-    for g in ("", "-", "abc", "1'--", "9" * 700, "-".join(["1"] * 300)):
+    for g in ("", "-", "abc", "1'--", "9" * 700, "-".join(["1"] * 300), "²", "1-³", "٣"):     # "²".isdigit() is true
         assert client.get("/picks", query_string={"g": g}).status_code == 200
+
+
+@pytest.mark.parametrize("cid", ["²", "9" * 25, "-4", " "])
+def test_an_odd_gift_number_never_breaks_the_visit(client, cid):
+    """It used to be kept in the visitor's session, and every page that lists their picks answered with an error."""
+    _post(client, "/registry/items/add", page="/catalog", catalog_id=cid)
+    assert client.get("/signup").status_code == 200 and client.get("/picks").status_code == 200
+    signup(client)
+    assert _post(client, "/registry/items/add", page="/catalog", catalog_id=cid).status_code == 400
 
 
 # ------------------------------------------------------------------ receipts and warranties
@@ -231,6 +252,16 @@ def test_own_lines_can_be_added_changed_removed(couple):
     assert _one("SELECT COUNT(*) FROM home_records")[0] == 0
     _post(client, "/registry/receipts", name="  ")
     assert _one("SELECT COUNT(*) FROM home_records")[0] == 0
+    assert _post(client, "/registry/receipts", claim_id="²", id="²").status_code == 302      # no such line: nothing saved
+    assert _one("SELECT COUNT(*) FROM home_records")[0] == 0
+
+
+def test_taking_a_line_off_asks_first(couple):
+    """The warranty and the receipt number written on it go with it, and there is no undo."""
+    client, _iid = couple
+    _post(client, "/registry/receipts", name="Fridge", warranty_until="2027-01-01")
+    page = client.get("/registry/receipts?lang=en").get_data(as_text=True)
+    assert re.search(r'<button[^>]*name="remove"[^>]*data-confirm="[^"]+"', page)
 
 
 def test_receipts_are_private_to_the_couple(app, couple):
