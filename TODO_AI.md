@@ -1,7 +1,7 @@
 # TODO
 
 ## v11: swap a gift, what's left to buy (2026-12-24)
-- [ ] Re-run `tools/export_static.py` when v11 is pushed, so the public preview shows the new product pages.
+- [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v11.
 - [ ] Fluent Hebrew read: `swap_*`, `left_*`, `soldout_*`, `packs_*`, `item_facts_*`, `digest_soldout*`.
 
 ## v10: giving a gift, running a registry (2026-12-24)

@@ -397,6 +397,13 @@
     true
   );
 
+  // this script is deferred: a picture that failed before it ran never reached the handler above, so send it there now
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img[referrerpolicy='no-referrer']").forEach(function (img) {
+      if (img.complete && !img.naturalWidth && img.getAttribute("src") && img.style.display !== "none") img.dispatchEvent(new Event("error"));
+    });
+  });
+
   // one shared modal opener/closer: any [data-modal] button opens the dialog with that id
   var lastOpener = null;
   document.addEventListener("click", function (e) {
@@ -520,6 +527,21 @@
     } else {
       window.prompt("Copy:", text);
     }
+  });
+
+  // "Share this gift": the phone's own share sheet where there is one, else the link is copied
+  document.querySelectorAll("[data-share-page]").forEach(function (b) {
+    if (!navigator.share && !(navigator.clipboard && navigator.clipboard.writeText)) return;
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      var link = document.querySelector("link[rel=canonical]"), url = link ? link.href : location.href;
+      if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+      navigator.clipboard.writeText(url).then(function () {
+        var old = b.textContent;
+        b.textContent = b.getAttribute("data-copied-label");
+        setTimeout(function () { b.textContent = old; }, 1600);
+      }, function () {});
+    });
   });
 
   // data-autosubmit: change on a select/input submits its form
@@ -1602,6 +1624,7 @@
   if (!box) return;
   var picks = box.querySelector("[data-cash-picks]");
   var amount = box.querySelector("[name=amount]"), cur = box.querySelector("[name=currency]");
+  var takes = box.getAttribute("data-pay-cur").split(" "), noCur = box.querySelector("[data-pay-nocur]");
   function money(n) {
     try {
       return new Intl.NumberFormat("en-US", { style: "currency", currency: cur.value, currencyDisplay: "narrowSymbol",
@@ -1611,18 +1634,21 @@
   function sync() {
     var n = Math.round(parseFloat(amount.value) * 100) / 100;
     if (!(n > 0 && n < 1000000)) n = 0;
-    box.querySelectorAll("[data-pay-base]").forEach(function (a) {
+    var can = takes.indexOf(cur.value) > -1, links = box.querySelectorAll("[data-pay-base]");   // PayPal has no rand
+    links.forEach(function (a) {
       if (!a.hasAttribute("data-plain")) a.setAttribute("data-plain", a.getAttribute("href"));
-      a.href = n ? a.getAttribute("data-pay-base") + "/" + (n % 1 ? n.toFixed(2) : n) + cur.value : a.getAttribute("data-plain");
-      a.querySelector("[data-pay-sum]").textContent = n ? "· " + money(n) : "";
+      a.href = n && can ? a.getAttribute("data-pay-base") + "/" + (n % 1 ? n.toFixed(2) : n) + cur.value : a.getAttribute("data-plain");
+      a.querySelector("[data-pay-sum]").textContent = n && can ? "· " + money(n) : "";
     });
+    noCur.hidden = can || !links.length;
+    noCur.textContent = noCur.hidden ? "" : noCur.getAttribute("data-pay-nocur").replace("{cur}", cur.value);
     picks.querySelectorAll("button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(parseFloat(b.value) === n));
     });
   }
   function draw() {
     picks.textContent = "";
-    picks.getAttribute(cur.value === "ILS" ? "data-ils" : "data-other").split(" ").forEach(function (v) {
+    (picks.getAttribute("data-" + cur.value.toLowerCase()) || picks.getAttribute("data-other")).split(" ").forEach(function (v) {
       var b = document.createElement("button");
       b.type = "button";
       b.value = v;
@@ -1648,5 +1674,6 @@
   form.addEventListener("input", mark);
   form.addEventListener("change", mark);
   form.addEventListener("submit", function () { dirty = false; });
+  if (form.getAttribute("data-guard") === "unsaved") mark();   // the server sent it back with something to correct
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 })();
