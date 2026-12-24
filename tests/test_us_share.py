@@ -62,7 +62,7 @@ def test_pay_links_for_an_item_without_its_registry(app_module):
 def test_revealing_us_details_switches_the_cash_form_to_dollars():
     js = (BASE / "static" / "app.js").read_text(encoding="utf-8")
     block = js[js.index("data-us-reveal"):js.index('"Add" on a catalog card')]
-    assert 'closest(".cash-steps")' in block and 'cur.value = "USD"' in block
+    assert 'closest("[data-cash-flow]")' in block and 'cur.value = "USD"' in block
 
 
 def test_insights_count_guests_opening_us_details(app_module, client):

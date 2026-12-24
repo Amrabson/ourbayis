@@ -29,7 +29,7 @@
             <span><strong><bdi>{{ owner['name'] }}</bdi></strong>{% if owner['id'] == session.get('uid') %} <span class="hint">{{ t('people_you') }}</span>{% endif %}</span>
             <span class="person-mail"><bdi>{{ owner['email'] }}</bdi></span>
           </div>
-          <span class="stamp stamp-inline stamp-received">{{ t('people_owner') }}</span>
+          <span class="badge badge-plain">{{ t('people_owner') }}</span>
         </li>
         {% for h in helpers %}
         <li class="person" id="person-{{ h['id'] }}">

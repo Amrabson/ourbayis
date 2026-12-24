@@ -23,7 +23,7 @@
 
 {% block content %}
 {% set save = save_link_panel(ext_url('guest_basket', token=token), url_for('basket_email_link', token=token), email, hint='bpage_save_hint') %}
-<div class="wrap section bpage"{% if just_done %} data-basket-sync="{{ reg['slug'] }}" data-basket-ids=""{% endif %}>
+<div class="wrap section bpage" data-my-gift="{{ url_for('guest_basket', token=token) }}" data-slug="{{ reg['slug'] }}" {% set _more = ' +%d' % (rows | length - 1) if rows | length > 1 else '' %} data-name="{{ rows[0].item['name'] ~ _more if rows }}" data-name-he="{{ (rows[0].item['name_he'] or rows[0].item['name']) ~ _more if rows }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if not (todo or lapsed or settled | rejectattr('claim.status', 'equalto', 'cancelled') | list) %} data-gone{% endif %}{% if just_done %} data-basket-sync="{{ reg['slug'] }}" data-basket-ids=""{% endif %}>
   <h1 class="section-title">{{ t('bpage_done') if just_done and held else t('bpage_title') }}</h1>
   <p class="page-sub"><bdi>{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</bdi>{% if reg['event_date'] %} · {{ t('event_' ~ reg['event_type']) }} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
 
@@ -127,6 +127,7 @@
       </li>
       {% endfor %}
     </ul>
+    {# the amount is filled in only when it is the whole sum: a gift with no price is up to the guest #}
     {% set _open = money | selectattr('claim.amount_minor', 'none') | list %}
     {% if money_minor %}
     <p class="basket-total"><span>{{ t('bpage_money_total') }}</span> <strong class="bdi">{{ fmt_money(money_minor, 'ILS') }}</strong>
@@ -136,7 +137,7 @@
     {% if pay_links %}
     <div class="pay-btn-row">
       {% for key, url in pay_links %}
-      <a class="btn btn-gold pay-btn" href="{{ url }}" target="_blank" rel="noopener">
+      <a class="btn btn-gold pay-btn" href="{{ pay_url(url, None if _open else money_minor) }}" target="_blank" rel="noopener">
         <span>{{ t('guest_open_provider') }} {{ t(key) }} {{ '←' if rtl else '→' }}</span>
         <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
       {% endfor %}

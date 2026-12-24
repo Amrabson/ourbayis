@@ -1710,11 +1710,12 @@ def test_registry_form_is_numbered_sections_with_a_rail(client, app_module):
     assert re.search(r'value="unlisted" checked', html)  # new registries default to unlisted
 
 
-def test_error_pages_draw_the_room_that_was_never_built(client):
+def test_not_found_page_searches_gifts_and_couples(client):
     html = client.get("/no-such-page?lang=en").get_data(as_text=True)
-    assert "Not on the plan" in html and 'class="plan lost-plan"' in html and "Room not found" in html
+    assert "Page not found" in html and 'action="/search"' in html and "/search?q=" in html
+    assert "lost-plan" not in html
     he = client.get("/no-such-page?lang=he").get_data(as_text=True)
-    assert "לא בתוכנית" in he and "החדר לא נמצא" in he
+    assert "העמוד לא נמצא" in he and 'action="/search"' in he
 
 
 def test_privacy_and_terms_contents_point_at_real_sections(client):

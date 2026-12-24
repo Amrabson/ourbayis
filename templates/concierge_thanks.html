@@ -21,7 +21,7 @@
     <h2 class="item-h">{{ t('conc_next_h') }}</h2>
     <ol class="gift-steps">
       {% for n in (1, 2, 3) %}
-      <li><span class="gift-step-n" aria-hidden="true">{{ n }}</span><div class="gift-step-body"><p>{{ t('conc_next_' ~ n) }}</p></div></li>
+      <li><div class="gift-step-body"><p>{{ t('conc_next_' ~ n) }}</p></div></li>
       {% endfor %}
     </ol>
     <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The "send a cash gift" dialog (2026-11-10): two numbered steps, pay buttons that show whose account they
+"""The "send a cash gift" dialog (2026-11-10): how much, send it, say it's from you; pay buttons that show whose account they
 open, the guest's own currency preselected, one report per tap, and the couple's email quotes the message."""
 import os
 import re
@@ -27,10 +27,10 @@ def _cash_form(html):
     return re.search(r'<dialog class="modal" id="cash-modal".*?</dialog>', html, re.S).group(0)
 
 
-def test_dialog_is_two_steps_and_shows_whose_account(client, app_module):
+def test_dialog_parts_and_whose_account(client, app_module):
     slug = _registry(client)
     form = _cash_form(app_module.app.test_client().get(f"/r/{slug}?lang=en").get_data(as_text=True))
-    assert 'class="gift-steps cash-steps"' in form
+    assert "gift-step-n" not in form and "<ol" not in form          # no numbered steps
     assert "Send it straight to the couple" in form and "Tell them it&#39;s from you" in form
     assert "paypal.me/dinayossi</small>" in form
     assert 'name="form_key"' in form and 'name="message"' in form and 'dir="auto"' in form

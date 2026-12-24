@@ -26,6 +26,17 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
+## Giving and running a registry (v10, 2026-12-24)
+- `pay_url(url, minor, currency)` / `paypal_base(url)` (app.py, Jinja globals): the couple's own paypal.me link with the amount filled
+  in. Only a bare `paypal.me/<name>` gets one; every other link is returned as written. The site still never handles money.
+- Cash window (`registry.html`, `[data-cash-flow]`): the amount fields sit above the pay buttons and belong to `#cash-form` through
+  `form="cash-form"`. Don't wrap the whole window in one form: "Show Zelle details" (`us_block`) is a form of its own.
+- "Your gifts": `/g/<token>` and `/b/<token>` carry `data-my-gift`; app.js keeps `{u, s, n, h, c}` in localStorage `ob_mine` (at most 40)
+  and fills `_your_gifts.html` on `/r/<slug>`, `/find` and 404. `data-gone` (cancelled) and a dead private link remove an entry.
+- Dashboard: `queues` has five groups (awaiting_confirm, unthanked, waiting, done, closed) that cover every claim exactly once;
+  `gift_row` draws one gift.
+- `form[data-guard]` (registry settings) shows `[data-unsaved]` and asks before leaving with unsaved changes.
+
 ## Search, cards, browsing pages (v8, 2026-12-24)
 - `site_search(q)` is the one search: `_gift_matches` (the catalog's own clause and order, then `ob_match.ranked`), `find_registries`
   (public only; a match by sound is dropped when gifts match), comparisons and guides by word start. `/search` is the page
@@ -388,9 +399,9 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
 - Forms ("paperwork"): `.home.sheet-page` > `.sheet-grid` (`.sheet-solo`, `.sheet-wide`) > `.sheet`
   (kicker, `.sheet-title`, `.sheet-stub`). Used by login/signup/forgot/reset/contact/account/item_edit;
   registry_form adds `.form-rail` + `.rform-sec`; items_starter = one `.sheet` per group; error.html
-  includes `_lost_room.html`. Fields inside `.sheet` are filled underlines (scoped, so admin forms are
+  (v10: `error.html` is a search page now). Fields inside `.sheet` are filled underlines (scoped, so admin forms are
   untouched).
-- Reading pages: about (`.about-grid`, letter on `.about-letter`), guides (`.guide-toc`, scoped so the
+- Reading pages: about (`.about-page`, one plain column), guides (`.guide-toc`, scoped so the
   guide article's own guide list is untouched), advertise (`.adv-*`), privacy/terms (`.legal-*`, reuse
   `.form-rail` + `.rform-h`; any page can use the rail by marking links `data-rail-link` and sections
   `data-rail-sec`).

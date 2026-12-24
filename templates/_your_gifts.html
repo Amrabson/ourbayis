@@ -1,0 +1,10 @@
+{# Gifts a guest gave from this device, listed by app.js from localStorage ("ob_mine"): the private links were on their
+   own page when they reserved, and are never sent anywhere. Without the script, or with nothing kept, it stays hidden.
+   slug: only that couple's gifts; "" lists every couple's. #}
+{% macro your_gifts(slug='') -%}
+<section class="your-gifts" data-your-gifts="{{ slug }}" hidden aria-label="{{ t('yours_h') }}">
+  <h2>{{ t('yours_h') }}</h2>
+  <ul></ul>
+  <p class="hint">{{ t('yours_b') }} <button class="link-btn" type="button" data-forget>{{ t('yours_forget') }}</button></p>
+</section>
+{%- endmacro %}

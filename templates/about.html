@@ -1,28 +1,18 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav_about') }} — {{ brand }}{% endblock %}
 {% block content %}
-<div class="home sheet-page about-page">
-<div class="sec-inner about-grid">
-  <header class="about-head">
-    <p class="kicker">{{ t('nav_about') }}</p>
-    <h1 class="about-title">{{ t('about_title_a') }} <em>{{ t('about_title_em') }}</em></h1>
-    <ul class="about-facts">
-      <li>{{ t('trust1') }}</li><li>{{ t('trust2') }}</li><li>{{ t('trust3') }}</li><li>{{ t('about_fact4') }}</li>
-    </ul>
-  </header>
-  <div class="prose about-letter">
-  {% if rtl %}
-  <p>רוב רשימות המתנות נבנו למדינה אחת. זוג שמקים בית בירושלים מקבל רשימה ששולחת קומקום של 110 וולט מניו ג׳רזי, מצעים למיטת קווין אמריקאית במקום 160×200, ודף תשלום שסבתא ביוהנסבורג לא מסתדרת איתו בעברית ובן דוד בבני ברק לא מסתדר איתו באנגלית.</p>
-  <p><strong>OurBayis</strong> היא רשימה לדירה הזו. הקטלוג ישראלי: מיחם, פלטה, כלים חלביים ובשריים, מצעים 160×200, מכשירי חשמל עם תקע ישראלי. לכל פריט יש מחיר בשקלים, ובכל מקום שמצאנו גם חנות שמשלחת בארץ; מחיר שבדקנו בחנות מופיע עם התאריך. הזוג משתף קישור אחד; המשפחה והחברים פותחים אותו בעברית או באנגלית, משריינים מתנה כדי שלא תיקנה פעמיים, וקונים אותה בחנות או שולחים כסף לקישור ה-PayPal, ביט או פייבוקס של הזוג עצמו.</p>
-  <p>אנחנו לא רואים את הכסף. מתנות מחנות משולמות לחנות, ומתנות כספיות עוברות ישירות לקישור התשלום של הזוג. האתר מתקיים מקישורי שותפים, מקצת פרסומות ומשירות הקמה נפרד לזוגות שמגיעים מחו״ל. שאלות, או חנות שכדאי להוסיף? <a href="{{ url_for('contact') }}">{{ t('nav_contact') }}</a>.</p>
-  <p class="about-signoff"><span class="invite-rule" aria-hidden="true"></span>בהצלחה בבניית הבית, ומזל טוב!</p>
-  {% else %}
-  <p>Most gift registries were built for one country. A couple setting up in Yerushalayim ends up with a registry that ships a 110-volt kettle from New Jersey, sheets cut for an American queen bed instead of an Israeli 160×200, and a checkout that a grandmother in Johannesburg can't follow in Hebrew and a cousin in Bnei Brak can't follow in English.</p>
-  <p><strong>OurBayis</strong> is a registry for that apartment. The catalog is Israeli: a meicham, a platta, milchig and fleishig sets, 160×200 linen, appliances with Israeli plugs. Each item has a shekel price and, wherever we've found one, a store that delivers here; a price we've checked at the store shows the date. The couple shares one link; family and friends open it in English or Hebrew, reserve a gift so it isn't bought twice, and buy it from the store or send money to the couple's own PayPal, Bit or PayBox.</p>
-  <p>We never see the money. Store gifts are paid to the store, and cash gifts go straight to the couple's own payment link. The site pays for itself with affiliate links, a few ads, and a separate setup service for couples arriving from abroad. Questions, or a store we should add? <a href="{{ url_for('contact') }}">{{ t('nav_contact') }}</a>.</p>
-  <p class="about-signoff"><span class="invite-rule" aria-hidden="true"></span>Hatzlacha building your bayis, and mazel tov.</p>
-  {% endif %}
-  </div>
-</div>
-</div>
+{# plain words about what this is and who pays for it; the income line has to stay true to what the site really earns from #}
+<article class="wrap about-page">
+  <h1>{{ t('about_title_a') }} {{ t('about_title_em') }}</h1>
+  <p class="about-lede">{{ t('about_why') }}</p>
+  <h2>{{ t('about_what_h') }}</h2>
+  <p>{{ t('about_what_b') }}</p>
+  <h2>{{ t('about_money_h') }}</h2>
+  <p>{{ t('about_money_b') }}</p>
+  <p>{{ t('about_earn_b_order') if concierge_on else t('about_earn_b') }}</p>
+  <h2>{{ t('about_talk_h') }}</h2>
+  <p>{{ t('about_talk_b') }}</p>
+  <p class="about-ctas"><a class="btn btn-primary" href="{{ url_for('contact') }}">{{ t('nav_contact') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('sample') }}">{{ t('about_sample') }}</a></p>
+</article>
 {% endblock %}

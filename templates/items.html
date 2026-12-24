@@ -6,12 +6,13 @@
   <h1 class="section-title">{{ t('items_title') }}</h1>
   <p class="page-sub">{{ t('items_sub') }}</p><p class="hint items-back"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
 
-  <div class="notice-panel starter-panel">
-    <a class="btn btn-gold" href="{{ url_for('items_starter') }}"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg> {{ t('starter_btn') }}</a>
-    <a class="link-arrow" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>
-    <a class="link-arrow" href="#custom">{{ t('paste_jump') }} <span aria-hidden="true">↓</span></a>
-    <p>{{ t('starter_hint') }}</p>
-  </div>
+  <nav class="items-tools" aria-label="{{ t('items_tools') }}">
+    <a class="btn btn-primary" href="#add-more">{{ t('tool_browse') }}</a>
+    <a class="btn btn-ghost" href="#custom">{{ t('paste_jump') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('items_starter') }}">{{ t('starter_btn') }}</a>
+    {% if mine %}<a class="btn btn-ghost" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a>{% endif %}
+  </nav>
+  {% if not mine %}<p class="hint">{{ t('starter_hint') }}</p>{% endif %}
 
   <details class="add-anywhere paste-form" id="paste-list" {% if request.args.get('paste') %}open{% endif %}>
     <summary>{{ t('paste_summary') }}</summary>
@@ -31,7 +32,7 @@
   </p>
   {% endif %}
 
-  <h2 class="sub-title mine-title" id="mine">{{ t('your_items') }} (<span data-mine-count>{{ mine | length }}</span>) <a class="jump-link" href="#add-more">{{ t('items_add_more') }} ↓</a></h2>
+  <h2 class="sub-title mine-title" id="mine">{{ t('your_items') }} (<span data-mine-count>{{ mine | length }}</span>)</h2>
   {% if not mine %}<p class="empty-note" id="mine-empty">{{ t('no_items') }}</p>{% endif %}
   {% if mine | length >= mine_find_min %}
   <div class="mine-find" data-mine-find hidden data-syn='{{ find_synonyms | tojson }}'>

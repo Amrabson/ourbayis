@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The guest's private gift page (2026-11-10): a store gift still to buy is three numbered steps (order it,
+"""The guest's private gift page (2026-11-10): a store gift still to buy is three steps (order it,
 where to send it with a copy button, tell the couple), with the simcha date, the guest's own message, and a
 heads-up when the simcha is close."""
 import os

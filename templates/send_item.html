@@ -35,13 +35,16 @@
               {% for o in occasions %}<option value="{{ o }}" data-note="{{ t('send_note_' ~ o) }}" {% if o == occ %}selected{% endif %}>{{ t('send_occ_' ~ o) }}</option>{% endfor %}
             </select>
           </label>
-          <label>{{ t('send_f_recipient') }} *<input name="recipient" required maxlength="160" autocomplete="off" dir="auto" value="{{ form.get('recipient', '') }}"></label>
+          <div class="form-2col">
+            <label>{{ t('send_f_recipient') }} *<input name="recipient" required maxlength="160" autocomplete="off" dir="auto" value="{{ form.get('recipient', '') }}"></label>
+            <label>{{ t('send_f_phone') }}<input name="phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value="{{ form.get('phone', '') }}"></label>
+          </div>
           <label>{{ t('send_f_street') }} *<input name="street" required maxlength="160" autocomplete="off" dir="auto" value="{{ form.get('street', '') }}"></label>
           <div class="form-2col">
             <label>{{ t('send_f_city') }} *<input name="city" required maxlength="80" autocomplete="off" dir="auto" value="{{ form.get('city', '') }}"></label>
             <label>{{ t('send_f_apt') }}<input name="apt" maxlength="80" autocomplete="off" dir="auto" value="{{ form.get('apt', '') }}"></label>
           </div>
-          <label>{{ t('send_f_phone') }}<input name="phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value="{{ form.get('phone', '') }}"></label>
+          <h2 class="item-h send-part">{{ t('send_from_h') }}</h2>
           <label>{{ t('send_f_from') }} *<input name="from_name" required maxlength="120" autocomplete="name" dir="auto" value="{{ form.get('from_name', '') }}"></label>
           <label>{{ t('send_f_note') }}<textarea name="note" id="send-note-field" rows="3" maxlength="600" dir="auto">{{ _note0 }}</textarea></label>
           <p class="hint">{{ t('send_f_note_hint') }}</p>
@@ -55,7 +58,6 @@
       <h2 class="item-h" id="send-steps-h">{{ t('send_steps_h') }}</h2>
       <ol class="gift-steps">
         <li>
-          <span class="gift-step-n" aria-hidden="true">1</span>
           <div class="gift-step-body">
             <h3>{{ tf('send_s1_h', store=item['store']) if item['store'] else t('send_s1_h_nostore') }}</h3>
             <a class="btn btn-primary store-cta bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
@@ -64,7 +66,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">2</span>
           <div class="gift-step-body delivery-box">
             <h3>{{ t('send_s2_h') }}</h3>
             <p id="send-address" dir="auto">{{ steps.address if steps else '' }}</p>
@@ -72,7 +73,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">3</span>
           <div class="gift-step-body delivery-box">
             <h3>{{ t('send_s3_h') }}</h3>
             <p id="send-note" dir="auto">{{ steps.note if steps else '' }}</p>
@@ -81,7 +81,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">4</span>
           <div class="gift-step-body delivery-box">
             <h3>{{ t('send_s4_h') }}</h3>
             <p id="send-msg" dir="auto">{{ steps.msg if steps else '' }}</p>

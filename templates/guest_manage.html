@@ -30,7 +30,7 @@
       {% if pay_links %}
       <div class="pay-btn-row">
         {% for key, url in pay_links %}
-        <a class="btn btn-gold pay-btn" href="{{ url }}" target="_blank" rel="noopener">
+        <a class="btn btn-gold pay-btn" href="{{ pay_url(url, claim['amount_minor'], claim['currency']) }}" target="_blank" rel="noopener">
           <span>{{ t('guest_open_provider') }} {{ t(key) }} {{ '←' if rtl else '→' }}</span>
           <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         {% endfor %}
@@ -48,7 +48,7 @@
     {% endif %}
 {% endmacro %}
 {% block content %}
-<div class="wrap section narrow gift-sheet">
+<div class="wrap section narrow gift-sheet" data-my-gift="{{ url_for('guest_manage', token=token) }}" data-slug="{{ reg['slug'] }}" data-name="{{ item['name'] if item else t_en('gift_cash') }}" data-name-he="{{ (item['name_he'] or item['name']) if item else t_he('gift_cash') }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if status == 'cancelled' %} data-gone{% endif %}>
   <div class="glass glass-panel">
     <h1 class="section-title">{{ t('guest_manage_title') }}</h1>
     {% set _names = pick(reg, 'couple_names') %}
@@ -134,7 +134,6 @@
     {% if _steps_mode %}
     <ol class="gift-steps">
       <li>
-        <span class="gift-step-n" aria-hidden="true">1</span>
         <div class="gift-step-body">
           <h3>{{ tf('guest_s1_h', store=item['store']) if item['store'] else t('guest_s1_h_nostore') }}</h3>
           <a class="btn btn-primary store-cta bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
@@ -143,7 +142,6 @@
         </div>
       </li>
       <li>
-        <span class="gift-step-n" aria-hidden="true">2</span>
         <div class="gift-step-body delivery-box">
           <h3>{{ t('guest_delivery_h') }}</h3>
           {% if _addr %}
@@ -156,7 +154,6 @@
         </div>
       </li>
       <li>
-        <span class="gift-step-n" aria-hidden="true">3</span>
         <div class="gift-step-body">
           <h3>{{ t('guest_s3_h') }}</h3>
           <form class="report-form" method="post" action="{{ url_for('guest_report', token=token) }}">

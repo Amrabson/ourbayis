@@ -8,6 +8,7 @@
         <code class="share-url bdi">{{ link }}</code>
         <button class="btn btn-ghost" data-copy="{{ link }}" data-copied-label="{{ t('copied') }}">{{ t('copy_link') }}</button>
       </div>
+      <p class="hint" data-kept hidden>{{ t('yours_kept') }}</p>
       {% if can_email %}
       <form class="email-link-form" method="post" action="{{ email_action }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

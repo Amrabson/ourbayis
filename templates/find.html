@@ -12,6 +12,8 @@
       <button class="btn btn-primary btn-lg" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> {{ t('find_btn') }}</button>
     </form>
 
+    {% from "_your_gifts.html" import your_gifts with context %}{{ your_gifts() }}
+
     {% if too_short %}
       <p class="empty-note">{{ t('find_too_short') }}</p>
     {% endif %}

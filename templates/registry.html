@@ -71,6 +71,7 @@
 
   {% set _rooms = (room_fills or {}).items() | selectattr('1.total') | list %}
   {% set show_plan = items | length > 3 and _rooms | length > 1 %}
+  {% if not is_sample %}{% from "_your_gifts.html" import your_gifts with context %}{{ your_gifts(reg['slug']) }}{% endif %}
   <div class="reg-list-head" id="reg-list-head">
   <div class="reg-list-copy">
       <div class="reg-title-row">
@@ -143,20 +144,23 @@
         <input type="hidden" name="form_key" value="{{ form_key }}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
-        {% if item['image'] %}<img class="modal-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96">{% endif %}
-        <p class="modal-eyebrow">{{ t('claim_title') }}</p>
-        <h3 id="claim-{{ item['id'] }}-title">{{ pick(item, 'name') }}</h3>
-        {{ price_line(item, cls='gift-price modal-price') }}
-        {% if item['url'] %}{{ delivery_note(item) }}{% endif %}
+        <div class="modal-head">
+          {% if item['image'] %}<img class="modal-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96">{% endif %}
+          <div>
+            <p class="modal-eyebrow">{{ t('claim_title') }}</p>
+            <h3 id="claim-{{ item['id'] }}-title">{{ pick(item, 'name') }}</h3>
+            {{ price_line(item, cls='gift-price modal-price') }}
+          </div>
+        </div>
+        <div class="modal-facts">
         {{ gift_facts(item) }}
-        {% if item['url'] %}
+        {% if item['url'] %}{{ delivery_note(item) }}
+        {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
         <a class="store-link" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
-          <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>
           {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         <p class="hint aff-line">{{ t('affiliate_note') }}</p>
-        {% set _conc = concierge_reg_url(reg, item) %}{% if _conc %}<p class="conc-reg-link"><a class="link-arrow" href="{{ _conc }}">{{ t('conc_reg_link') }}</a></p>{% endif %}
-        {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
         {% endif %}
+        </div>
 
         {% if _chip %}
         {# several guests fund one big gift: any whole-shekel amount, through the couple's own payment links #}
@@ -180,34 +184,38 @@
           <small class="hint">{{ tf('chip_min_hint', min=fmt_money([_rem, 20] | min * 100, 'ILS'), max=fmt_money(st.chip.remaining_minor, 'ILS')) }}</small>
         </fieldset>
         {% elif item['url'] and cash_ok %}
-        <fieldset class="give-choice">
+        <fieldset class="give-choice give-pick">
           <legend>{{ t('claim_how') }}</legend>
           <label class="radio"><input type="radio" name="give" value="buy" checked>
             <span><strong>{{ t('claim_buy_opt') }}</strong><small>{{ tf('claim_buy_opt_note', store=item['store'] or t('the_store')) }}</small></span></label>
           <label class="radio"><input type="radio" name="give" value="cash">
             <span><strong>{{ t('claim_cash_opt') }}</strong><small>{{ t('claim_cash_opt_note') }}{% if not item['price_nis'] %} {{ t('claim_cash_open') }}{% endif %}</small></span></label>
+          {% set _conc = concierge_reg_url(reg, item) %}{% if _conc %}<p class="conc-reg-link"><a class="link-arrow" href="{{ _conc }}">{{ t('conc_reg_link') }}</a></p>{% endif %}
         </fieldset>
         {% elif item['url'] %}
         <p class="route-note"><strong>{{ t('claim_buy_opt') }}</strong> — {{ tf('claim_buy_opt_note', store=item['store'] or t('the_store')) }}</p>
+        {% set _conc = concierge_reg_url(reg, item) %}{% if _conc %}<p class="conc-reg-link"><a class="link-arrow" href="{{ _conc }}">{{ t('conc_reg_link') }}</a></p>{% endif %}
         {% else %}
         <input type="hidden" name="give" value="cash">
         <p class="route-note"><strong>{{ t('claim_cash_opt') }}</strong> — {{ t('claim_cash_only_note') }}{% if not item['price_nis'] %} {{ t('claim_cash_open') }}{% endif %}</p>
         {% endif %}
 
-        <label>{{ t('claim_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name"></label>
-        <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
+        <div class="form-2col">
+          <label>{{ t('claim_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto"></label>
+          <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
+        </div>
         {% if st.left > 1 %}
         <label>{{ t('claim_qty') }}
           <select name="qty">{% for n in range(1, st.left + 1) %}<option>{{ n }}</option>{% endfor %}</select>
         </label>
         {% endif %}
-        <label>{{ t('claim_msg') }}<textarea name="message" rows="2" maxlength="1000"></textarea></label>
+        <label>{{ t('claim_msg') }}<textarea name="message" rows="2" maxlength="1000" dir="auto"></textarea></label>
         {% if _chip %}
+        <div class="modal-go"><button class="btn btn-gold btn-block" type="submit">{{ t('chip_submit') }}</button></div>
         <p class="hint">{{ t('chip_next_hint') }} {{ t('claim_expiry_hint') }}</p>
-        <button class="btn btn-gold btn-block" type="submit">{{ t('chip_submit') }}</button>
         {% else %}
+        <div class="modal-go"><button class="btn btn-primary btn-block" type="submit">{{ t('claim_submit') }}</button></div>
         <p class="hint">{{ t('claim_next_hint') }} {{ t('claim_expiry_hint') }}</p>
-        <button class="btn btn-primary btn-block" type="submit">{{ t('claim_submit') }}</button>
         {% endif %}
       </form>
     </dialog>
@@ -339,51 +347,50 @@
     <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
     <h3 id="cash-modal-title">{{ t('reg_cash_title') }}</h3>
     <p>{{ t('reg_cash_body') }}</p>
-    {# send it, then say it's from you: the money goes through the couple's own link, never this site #}
-    <ol class="gift-steps cash-steps">
-      <li>
-        <span class="gift-step-n" aria-hidden="true">1</span>
-        <div class="gift-step-body">
-          <h4>{{ t('cash_s1_h') }}</h4>
-          <div class="cash-pay-links">
-          {% for key, url in pay_links %}
-          <a class="btn btn-primary btn-block pay-btn" href="{{ url }}" target="_blank" rel="noopener">
-            <span>{{ t('guest_open_provider') }} {{ t(key) }} <span aria-hidden="true">↗</span></span>
-            <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
-          {% endfor %}
-          </div>
-          {% if pay_links %}<p class="hint">{{ t('cash_s1_hint') }}</p>{% endif %}
-          {% if us %}{% from "_abroad.html" import us_block with context %}{{ us_block(reg, us, open=not pay_links) }}{% endif %}
-          {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not (pay_links or us)) }}{% endif %}
+    {# how much, send it, say it's from you: the money goes through the couple's own link, never this site. The amount
+       belongs to the form at the end (form="cash-form"; "Show Zelle details" is a form of its own), so what the guest picks is also what the couple is told #}
+    <div class="cash-flow" data-cash-flow>
+      <div class="cash-part">
+        <div class="cash-picks" data-cash-picks hidden role="group" aria-label="{{ t('cash_picks') }}"
+             data-ils="100 180 360 500 1000" data-other="36 54 100 180 360"></div>
+        <div class="form-2col cash-sum">
+          <label>{{ t('cash_amount') }}<input name="amount" form="cash-form" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label>{{ t('cash_currency') }}
+            <select name="currency" form="cash-form">
+              {# the currency the guest is browsing in: someone abroad sends dollars, not shekels #}
+              {% for c in currencies %}<option value="{{ c }}" {% if c == display_currency %}selected{% endif %}>{{ c }}</option>{% endfor %}
+            </select>
+          </label>
         </div>
-      </li>
-      <li>
-        <span class="gift-step-n" aria-hidden="true">2</span>
-        <div class="gift-step-body">
-          <h4>{{ t('cash_s2_h') }}</h4>
-          <form method="post" action="{{ url_for('cash_gift', slug=reg['slug']) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="hidden" name="form_key" value="{{ form_key }}">
-            <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <label>{{ t('cash_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto"
-                   placeholder="{{ t('cash_name_ph') }}"></label>
-            <div class="form-2col">
-              <label>{{ t('cash_amount') }}<input name="amount" type="number" min="0" step="0.01" inputmode="decimal"></label>
-              <label>{{ t('cash_currency') }}
-                <select name="currency">
-                  {# the currency the guest is browsing in: someone abroad sends dollars, not shekels #}
-                  {% for c in currencies %}<option value="{{ c }}" {% if c == display_currency %}selected{% endif %}>{{ c }}</option>{% endfor %}
-                </select>
-              </label>
-            </div>
-            <label>{{ t('cash_msg') }}<textarea name="message" rows="2" maxlength="1000" dir="auto"
-                   placeholder="{{ t('cash_msg_ph') }}"></textarea></label>
-            <label>{{ t('cash_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
-            <button class="btn btn-gold btn-block" type="submit">{{ t('cash_record') }}</button>
-          </form>
+      </div>
+      <div class="cash-part">
+        <h4>{{ t('cash_s1_h') }}</h4>
+        <div class="cash-pay-links">
+        {% for key, url in pay_links %}
+        <a class="btn btn-primary btn-block pay-btn" href="{{ url }}" target="_blank" rel="noopener"{% if paypal_base(url) %} data-pay-base="{{ paypal_base(url) }}"{% endif %}>
+          <span>{{ t('guest_open_provider') }} {{ t(key) }} <span class="bdi" data-pay-sum></span> <span aria-hidden="true">↗</span></span>
+          <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+        {% endfor %}
         </div>
-      </li>
-    </ol>
+        {% if pay_links %}<p class="hint">{{ t('cash_s1_hint') }}</p>{% endif %}
+        {% if us %}{% from "_abroad.html" import us_block with context %}{{ us_block(reg, us, open=not pay_links) }}{% endif %}
+        {% if bank %}{% from "_abroad.html" import abroad_block with context %}{{ abroad_block(reg, bank, open=not (pay_links or us)) }}{% endif %}
+      </div>
+      <form class="cash-part" id="cash-form" method="post" action="{{ url_for('cash_gift', slug=reg['slug']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="form_key" value="{{ form_key }}">
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <h4>{{ t('cash_s2_h') }}</h4>
+        <div class="form-2col">
+          <label>{{ t('cash_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto"
+                 placeholder="{{ t('cash_name_ph') }}"></label>
+          <label>{{ t('cash_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
+        </div>
+        <label>{{ t('cash_msg') }}<textarea name="message" rows="2" maxlength="1000" dir="auto"
+               placeholder="{{ t('cash_msg_ph') }}"></textarea></label>
+        <button class="btn btn-gold btn-block" type="submit">{{ t('cash_record') }}</button>
+      </form>
+    </div>
   </div>
 </dialog>
 {% endif %}

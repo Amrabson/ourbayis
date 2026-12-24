@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ t('redit_title' if reg else 'rnew_title') }} — {{ brand }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{# settings: no store menu, so the sections and Save have the room #}
+{% block cat_bar %}{% endblock %}
 {% macro val(field, default='') %}{{ (form.get(field, default) if form else (reg[field] if reg and field in reg.keys() else default)) }}{% endmacro %}
 {% block content %}
 {% set sections = [('rf-details', 'rform_step_details'), ('rf-cover', 'rform_step_cover'), ('rf-prefs', 'rform_step_prefs'), ('rf-payment', 'rform_step_payment'), ('rf-visibility', 'rform_step_visibility')] %}
@@ -21,7 +23,7 @@
     <div class="sheet rform-sheet">
       <p class="kicker">{{ t('rform_kicker') }}</p>
       <h1 class="sheet-title">{{ t('redit_title' if reg else 'rnew_title') }}</h1>
-      <form method="post" class="stack-form">
+      <form method="post" class="stack-form"{% if reg %} data-guard{% endif %}>
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
         <section class="rform-sec" id="rf-details" data-rail-sec>
@@ -211,7 +213,8 @@
 
         <div class="rform-save">
           <button class="btn btn-primary btn-lg" type="submit">{{ t('save') if reg else t('rnew_btn') }}</button>
-          {% if reg %}<a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a>{% endif %}
+          {% if reg %}<a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a>
+          <span class="rform-unsaved" role="status" data-unsaved hidden>{{ t('rform_unsaved') }}</span>{% endif %}
         </div>
       </form>
 

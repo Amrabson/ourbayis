@@ -1,5 +1,10 @@
 # TODO
 
+## v10: giving a gift, running a registry (2026-12-24)
+- [ ] Re-run `tools/export_static.py` when v10 is pushed, so the public preview shows it.
+- [ ] Owner: open one real paypal.me link with an amount (shekels and dollars) and check PayPal shows that amount.
+- [ ] Fluent Hebrew read: `about_*`, `how_status_*`, `yours_*`, `dash_queue_*`, `privacy_cookies_b`.
+
 ## v9: planning tools, a couple's cards (2026-12-24)
 - [ ] Native Hebrew read of `card_*_thanks`, `card_*_share`, `share_pic_*`, `ck_later`.
 - [ ] After a deploy: scan the QR code on a printed registry picture once with a phone.

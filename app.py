@@ -851,6 +851,23 @@ def reg_pay_links(reg):
     return links
 
 
+def paypal_base(url):
+    """The couple's paypal.me link without anything after their name, or "" when it is some other kind of link. Only
+    a bare paypal.me/<name> can carry an amount; a link the couple already gave an amount stays as they wrote it."""
+    m = re.match(r"^https?://(?:www\.)?(?:paypal\.me|paypal\.com/paypalme)/([A-Za-z0-9]{1,40})/?$", url or "", re.I)
+    return "https://paypal.me/" + m.group(1) if m else ""
+
+
+def pay_url(url, minor=None, currency="ILS"):
+    """The couple's own payment link, opening with the amount already filled in where the provider allows it (PayPal).
+    The money still goes from the guest straight to the couple."""
+    base = paypal_base(url)
+    if not base or not minor or currency not in ob_money.CURRENCIES:
+        return url
+    whole, rest = divmod(int(minor), 100)
+    return "%s/%d%s%s" % (base, whole, ".%02d" % rest if rest else "", currency)
+
+
 TRANSFER_SERVICES = {"wise": "https://wise.com/", "remitly": "https://www.remitly.com/"}
 
 
@@ -1428,6 +1445,7 @@ def inject_globals():
         il_banks=ob_security.IL_BANKS,
         form_key=secrets.token_urlsafe(16),
         gift_routes=lambda item: item_routes(item, reg_pay_links_for_item(item)), reg_cash_ok=reg_cash_ok,
+        paypal_base=paypal_base, pay_url=pay_url, concierge_on=CONCIERGE_ON, t_en=lambda k: _t(k, "en"), t_he=lambda k: _t(k, "he"),
         item_url=item_url,
         gift_category_url=gift_category_url,
         deliver_from_line=deliver_from_line,
@@ -6212,6 +6230,8 @@ def dashboard():
             awaiting_confirm=[g for g in gifts if g["status"] == "reported"],
             waiting=[g for g in gifts if g["status"] == "reserved"],
             unthanked=[g for g in gifts if g["status"] == "received" and not g["thanked"]],
+            done=[g for g in gifts if g["status"] == "received" and g["thanked"]],
+            closed=[g for g in gifts if g["status"] in ("cancelled", "expired")],
         )
     after_days = to_thank = None
     if reg:
@@ -9834,7 +9854,9 @@ def _error_page(code):
     try:
         # a gift's private link that lost a letter on the way: offer to email it again
         lost_gift = request.path.startswith(PRIVATE_PATHS) and ob_mail.configured()
-        return app.make_response(render_template("error.html", code=code, lost_gift=lost_gift)), code
+        return app.make_response(render_template("error.html", code=code, lost_gift=lost_gift,
+                                                 dead_link=request.path.startswith(PRIVATE_PATHS),
+                                                 popular=ob_search.POPULAR[current_lang()])), code
     except Exception:  # noqa: BLE001 — the layout needs the DB; if that's what broke, don't 500 again
         app.logger.exception("error page itself failed to render (code %s)", code)
         return app.make_response(_BARE_ERROR_HTML), code

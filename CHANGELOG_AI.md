@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-24, v10: giving a gift and running a registry in fewer steps (owner: "another round of major improvements")
+- **Cash gift window**: the guest picks an amount and the couple's own PayPal link opens with it filled in (also on the guest's gift
+  page and the basket page). The amount picked is the one the couple is told. No step numbers. Showing the Zelle details switches the
+  amounts to dollars.
+- **Guests find their gifts again**: a gift's private link is remembered on the guest's own device and listed as "Your gifts" on
+  the couple's registry, on "Find a registry" and on the "page not found" page, with "Forget them". Before, a guest without email who
+  closed the page had lost it. Nothing is sent to us; the privacy page says so.
+- **Gift window**: picture beside the name, only the chosen way of giving is explained, name and email side by side, and the button stays
+  in reach on a phone.
+- **Dashboard**: every gift is listed once, under what it waits for ("did it arrive?", "still to thank", "not sent yet", done, cancelled),
+  with one button and quiet links. Before, "Needs you" and the list below repeated the same gifts with up to four buttons each.
+- **Manage your registry**: the ways to add gifts are one row of buttons instead of a black panel.
+- **Settings**: Save stays on screen, the sections are one tap away on a phone, and the page says when something isn't saved.
+- **About** is rewritten and corrected: it still named the setup service that was removed on 2026-12-13. "How it works" explains the three
+  gift states in plain words. "Page not found" searches gifts and couples. "Send a gift" groups its fields.
+- Tests: new `tests/test_v10.py` (18). Full suite: 1441 passed, 3 skipped.
+
 ## 2026-12-24, v9: planning tools, a couple's own cards (owner: "another round of major improvements")
 - **Thank-you cards**: every gift on the thank-you page has "Make a card", with the giver's name, the gift and a few words already
   filled in, in the language the guest used. Gifts from outside the registry too. "Thank you" is also an occasion on `/card`.

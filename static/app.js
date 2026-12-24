@@ -831,6 +831,12 @@
         links.forEach(function (a) { a.classList.remove("is-active"); a.removeAttribute("aria-current"); });
         byId[en.target.id].classList.add("is-active");
         byId[en.target.id].setAttribute("aria-current", "location");
+        // on a phone the sections are one row that scrolls sideways: bring the current one into view
+        var nav = byId[en.target.id].closest("nav");
+        if (nav && nav.scrollWidth > nav.clientWidth) {
+          var a = byId[en.target.id].getBoundingClientRect(), n = nav.getBoundingClientRect();
+          nav.scrollBy({ left: document.documentElement.dir === "rtl" ? a.right - n.right + 20 : a.left - n.left - 20 });
+        }
       });
     }, { rootMargin: "-25% 0px -65% 0px" });
     document.querySelectorAll("[data-rail-sec]").forEach(function (sec) { io.observe(sec); });
@@ -1135,9 +1141,12 @@
       box.focus({ preventScroll: true });
       // what they send this way is dollars: the "say it's from you" form below should say so too
       // (the cash window, or the private page of a gift with no price)
-      var steps = box.closest(".cash-steps") || box.closest(".gift-sheet");
+      var steps = box.closest("[data-cash-flow]") || box.closest(".gift-sheet");
       var cur = steps && steps.querySelector('select[name="currency"]');
-      if (cur && cur.querySelector('option[value="USD"]')) cur.value = "USD";
+      if (cur && cur.querySelector('option[value="USD"]')) {
+        cur.value = "USD";
+        cur.dispatchEvent(new Event("change", { bubbles: true }));   // the amounts to pick from follow the currency
+      }
     });
   });
 
@@ -1528,4 +1537,116 @@
   if (document.fonts && document.fonts.load) {
     Promise.all([400, 700, 800].map(function (w) { return document.fonts.load(w + " 40px Heebo", "Mazal tov מזל טוב"); })).then(draw, function () {});
   }
+})();
+
+// 2026-12-24 (v10): a guest's own gifts, remembered on their device. The private page (/g/..., /b/...) saves its own
+// link in localStorage; the couple's registry, /find and the "page not found" page list what was kept. Nothing is sent.
+(function () {
+  var KEY = "ob_mine", MAX = 40;
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/[gb]\/[\w-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
+    } catch (e) { return []; }
+  }
+  function save(list) {
+    try {
+      if (list.length) localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX)));
+      else localStorage.removeItem(KEY);
+      return true;
+    } catch (e) { return false; }   // private mode: nothing is kept, and the page says nothing about it
+  }
+  var here = document.querySelector("[data-my-gift]");
+  if (here) {
+    var url = here.getAttribute("data-my-gift").split("?")[0], gone = here.hasAttribute("data-gone");
+    var rest = load().filter(function (g) { return g.u !== url; });
+    if (!gone) rest.unshift({ u: url, s: here.getAttribute("data-slug"), n: here.getAttribute("data-name").slice(0, 160),
+                              h: here.getAttribute("data-name-he").slice(0, 160),
+                              c: here.getAttribute("data-couple").slice(0, 160) });
+    if (save(rest) && !gone) here.querySelectorAll("[data-kept]").forEach(function (p) { p.hidden = false; });
+  }
+  // a link that no longer opens is not worth keeping
+  var lost = document.querySelector("[data-lost-gift]");
+  if (lost) save(load().filter(function (g) { return g.u !== location.pathname; }));
+
+  document.querySelectorAll("[data-your-gifts]").forEach(function (box) {
+    var slug = box.getAttribute("data-your-gifts"), ul = box.querySelector("ul");
+    var mine = load().filter(function (g) { return !slug || g.s === slug; });
+    if (!mine.length) return;
+    mine.forEach(function (g) {
+      var li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("bdi");
+      a.href = g.u;
+      b.textContent = document.documentElement.lang === "he" && g.h ? g.h : g.n;
+      a.appendChild(b);
+      li.appendChild(a);
+      if (!slug && g.c) {
+        var who = document.createElement("span"), c = document.createElement("bdi");
+        c.textContent = g.c;
+        who.appendChild(c);
+        li.appendChild(who);
+      }
+      ul.appendChild(li);
+    });
+    box.hidden = false;
+    box.querySelector("[data-forget]").addEventListener("click", function () {
+      save(load().filter(function (g) { return slug && g.s !== slug; }));
+      box.hidden = true;
+    });
+  });
+})();
+
+// 2026-12-24 (v10): the cash-gift window. Picking an amount fills in the form and, for the couple's own paypal.me link,
+// opens PayPal with that amount already there. Without this script the links and the form work as before.
+(function () {
+  var box = document.querySelector("[data-cash-flow]");
+  if (!box) return;
+  var picks = box.querySelector("[data-cash-picks]");
+  var amount = box.querySelector("[name=amount]"), cur = box.querySelector("[name=currency]");
+  function money(n) {
+    try {
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: cur.value, currencyDisplay: "narrowSymbol",
+                                           minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n);
+    } catch (e) { return n + " " + cur.value; }
+  }
+  function sync() {
+    var n = Math.round(parseFloat(amount.value) * 100) / 100;
+    if (!(n > 0 && n < 1000000)) n = 0;
+    box.querySelectorAll("[data-pay-base]").forEach(function (a) {
+      if (!a.hasAttribute("data-plain")) a.setAttribute("data-plain", a.getAttribute("href"));
+      a.href = n ? a.getAttribute("data-pay-base") + "/" + (n % 1 ? n.toFixed(2) : n) + cur.value : a.getAttribute("data-plain");
+      a.querySelector("[data-pay-sum]").textContent = n ? "· " + money(n) : "";
+    });
+    picks.querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseFloat(b.value) === n));
+    });
+  }
+  function draw() {
+    picks.textContent = "";
+    picks.getAttribute(cur.value === "ILS" ? "data-ils" : "data-other").split(" ").forEach(function (v) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.value = v;
+      b.className = "cash-pick bdi";
+      b.textContent = money(parseInt(v, 10));
+      b.addEventListener("click", function () { amount.value = amount.value === v ? "" : v; sync(); });
+      picks.appendChild(b);
+    });
+    picks.hidden = false;
+    sync();
+  }
+  amount.addEventListener("input", sync);
+  cur.addEventListener("change", draw);
+  draw();
+})();
+
+// 2026-12-24 (v10): the registry's settings are one long form. Say so while something isn't saved, and ask before leaving.
+(function () {
+  var form = document.querySelector("form[data-guard]");
+  if (!form) return;
+  var note = form.querySelector("[data-unsaved]"), dirty = false;
+  function mark() { if (!dirty) { dirty = true; note.hidden = false; } }
+  form.addEventListener("input", mark);
+  form.addEventListener("change", mark);
+  form.addEventListener("submit", function () { dirty = false; });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 })();

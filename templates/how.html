@@ -39,11 +39,11 @@
     </dl>
 
     <h2 class="how-sub">{{ t('how_status_t') }}</h2>
-    <ol class="stamp-legend">
-      <li><span class="stamp stamp-inline stamp-reserved">{{ t('status_reserved_short') }}</span> {{ t('claim_status_reserved') }}</li>
-      <li><span class="stamp stamp-inline stamp-reported">{{ t('status_reported_short') }}</span> {{ t('claim_status_reported') }}</li>
-      <li><span class="stamp stamp-inline stamp-received">{{ t('status_received_short') }}</span> {{ t('claim_status_received') }}</li>
-    </ol>
+    <dl class="how-rows">
+      {% for k in ['reserved', 'reported', 'received'] %}
+      <div><dt>{{ t('status_' ~ k ~ '_short') }}</dt><dd>{{ t('how_status_' ~ k) }}</dd></div>
+      {% endfor %}
+    </dl>
     <p class="hint">{{ t('claim_expiry_hint') }} {{ t('how_status_note') }}</p>
   </div>
 </section>
