@@ -152,6 +152,7 @@
 
     {% if not is_sample and st.left > 0 and (item['url'] or cash_ok) %}
     {% set _chip = st.chip and item['chip_in'] and cash_ok and st.chip.remaining_minor > 0 %}
+    {% set _conc = concierge_reg_url(reg, item) %}
     <dialog class="modal" id="claim-{{ item['id'] }}" aria-labelledby="claim-{{ item['id'] }}-title">
       <form method="post" action="{{ url_for('claim_item', slug=reg['slug'], item_id=item['id']) }}" class="modal-body">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -199,18 +200,22 @@
           </label>
           <small class="hint">{{ tf('chip_min_hint', min=fmt_money([_rem, 20] | min * 100, 'ILS'), max=fmt_money(st.chip.remaining_minor, 'ILS')) }}</small>
         </fieldset>
-        {% elif item['url'] and cash_ok %}
+        {% elif item['url'] and (cash_ok or _conc) %}
         <fieldset class="give-choice give-pick">
           <legend>{{ t('claim_how') }}</legend>
           <label class="radio"><input type="radio" name="give" value="buy" checked>
             <span><strong>{{ t('claim_buy_opt') }}</strong><small>{{ tf('claim_buy_opt_note', store=item['store'] or t('the_store')) }}</small></span></label>
+          {% if cash_ok %}
           <label class="radio"><input type="radio" name="give" value="cash">
             <span><strong>{{ t('claim_cash_opt') }}</strong><small>{{ t('claim_cash_opt_note') }}{% if not item['price_nis'] %} {{ t('claim_cash_open') }}{% endif %}</small></span></label>
-          {% set _conc = concierge_reg_url(reg, item) %}{% if _conc %}<p class="conc-reg-link"><a class="link-arrow" href="{{ _conc }}">{{ t('conc_reg_link') }}</a></p>{% endif %}
+          {% endif %}
+          {% if _conc %}
+          <label class="radio give-order"><input type="radio" name="give" value="order">
+            <span><strong>{{ t('claim_order_opt') }}</strong> <em class="give-tag">{{ t('claim_order_tag') }}</em><small>{{ tf('claim_order_note', store=item['store'] or t('the_store'), fee='{:,}'.format(concierge_fee(item['price_nis']))) }}</small></span></label>
+          {% endif %}
         </fieldset>
         {% elif item['url'] %}
         <p class="route-note"><strong>{{ t('claim_buy_opt') }}</strong> — {{ tf('claim_buy_opt_note', store=item['store'] or t('the_store')) }}</p>
-        {% set _conc = concierge_reg_url(reg, item) %}{% if _conc %}<p class="conc-reg-link"><a class="link-arrow" href="{{ _conc }}">{{ t('conc_reg_link') }}</a></p>{% endif %}
         {% else %}
         <input type="hidden" name="give" value="cash">
         <p class="route-note"><strong>{{ t('claim_cash_opt') }}</strong> — {{ t('claim_cash_only_note') }}{% if not item['price_nis'] %} {{ t('claim_cash_open') }}{% endif %}</p>
@@ -221,7 +226,7 @@
           <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr"></label>
         </div>
         {% if st.left > 1 %}
-        <label>{{ t('claim_qty') }}
+        <label class="give-qty">{{ t('claim_qty') }}
           <select name="qty">{% for n in range(1, st.left + 1) %}<option>{{ n }}</option>{% endfor %}</select>
         </label>
         {% endif %}
@@ -230,8 +235,9 @@
         <div class="modal-go"><button class="btn btn-gold btn-block" type="submit">{{ t('chip_submit') }}</button></div>
         <p class="hint">{{ t('chip_next_hint') }} {{ t('claim_expiry_hint') }}</p>
         {% else %}
-        <div class="modal-go"><button class="btn btn-primary btn-block" type="submit">{{ t('claim_submit') }}</button></div>
-        <p class="hint">{{ t('claim_next_hint') }} {{ t('claim_expiry_hint') }}</p>
+        <div class="modal-go"><button class="btn btn-primary btn-block" type="submit"><span class="go-std">{{ t('claim_submit') }}</span>{% if _conc %}<span class="go-order">{{ t('claim_order_go') }}</span>{% endif %}</button></div>
+        <p class="hint go-std">{{ t('claim_next_hint') }} {{ t('claim_expiry_hint') }}</p>
+        {% if _conc %}<p class="hint go-order">{{ t('claim_order_next') }}</p>{% endif %}
         {% endif %}
       </form>
     </dialog>

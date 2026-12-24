@@ -32,6 +32,8 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - **Emails to guests never carry text the couple typed** (answers, thank-you notes): only "it's there" and the link. Anyone can open a registry and
   type any address on it, so an email with free text could be used to send anything to anyone. Keep it that way.
 - `claims.thanks_note` is set by `claim_thanked` only with `send=1`; the guest's pages show it while `thanked` is on.
+- Ways to give in a gift's window: `give=buy|cash|order`. `order` reserves nothing: `claim_item` answers 307 to `concierge_reg_url`, and
+  `_concierge_typed` fills the order form. The words that change with the choice are CSS (`.go-std`/`.go-order`), no script.
 - Budget helper: `[data-fit]` in app.js, from the cards' `data-price`, `data-wanted`, `data-chip-left`; it presses the basket's own "+" buttons.
 - Chip-in and funds are gated on `reg_cash_ok` (payment link, Israeli account or Zelle/US account), no longer on `reg_pay_links`.
 - `ob_security.rate_limited` forgets events after an hour: a longer window than 3600 doesn't work.

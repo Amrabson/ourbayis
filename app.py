@@ -2494,6 +2494,15 @@ def concierge_reg_url(reg, ritem):
     return url_for("concierge_form", slug=catalog_slug(cat), reg=reg["slug"], ri=ritem["id"])
 
 
+def _concierge_typed():
+    """The name, email and message a guest already typed in a gift's window before picking "have OurBayis order it"
+    (claim_item forwards that POST here with a 307, so none of it lands in an address), else None."""
+    if request.method != "POST" or request.form.get("give") != "order":
+        return None
+    return {k: (request.form.get(src) or "").strip()[:n] for k, src, n in (
+        ("guest_name", "guest_name", 120), ("guest_email", "guest_email", 200), ("note", "message", 600))}
+
+
 def _concierge_registry(db, item, src):
     """(registry, registry item) named by reg=/ri= when they really are this catalog item on a registry that can
     still take a reservation; otherwise (None, None) and the form simply asks for an address."""
@@ -2750,7 +2759,8 @@ def concierge_form(slug):
     item = _catalog_by_slug(db, slug)
     if not item or not concierge_ok(item):
         abort(404)
-    posting = request.method == "POST"
+    typed = _concierge_typed()   # sent on from the gift's window, not a finished request
+    posting = request.method == "POST" and typed is None
     src = request.form if posting else request.args
     reg, ritem = _concierge_registry(db, item, src)
     occ = _send_occ(src.get("occasion") if posting else src.get("for"))
@@ -2758,7 +2768,7 @@ def concierge_form(slug):
     fee = concierge_fee(price)
     deliv, deliv_exact = ob_delivery.delivery_quote(item["store"], price, item)  # never from the form
     currencies = _concierge_currencies()
-    form = {}
+    form = typed or {}
     if posting:
         if rate_limited("concierge", limit=5, per=600):
             abort(429)
@@ -2811,7 +2821,7 @@ def concierge_form(slug):
     else:
         track("view:concierge_page")
     total = price + deliv + fee
-    note0 = form.get("note") if posting else (_t("send_note_" + occ, lang) if occ != "any" else "")
+    note0 = form.get("note") if posting or form.get("note") else (_t("send_note_" + occ, lang) if occ != "any" else "")
     cur0 = form.get("currency") or _concierge_default_currency()
     ests = {c: _concierge_estimate(total, c, lang) for c in currencies}
     return render_template("concierge.html", item=item, slug=catalog_slug(item), occ=occ, reg=reg, ritem=ritem,
@@ -2830,7 +2840,8 @@ def concierge_link():
         abort(404)
     db = get_db()
     lang = current_lang()
-    posting = request.method == "POST"
+    typed = _concierge_typed()   # sent on from the gift's window, not a finished request
+    posting = request.method == "POST" and typed is None
     src = request.form if posting else request.args
     reg, ritem = _concierge_reg_lookup(db, src)
     if ritem is not None and (ritem["catalog_id"] or not _ritem_link_ok(db, ritem)):
@@ -2838,7 +2849,7 @@ def concierge_link():
     occ = _send_occ(src.get("occasion") if posting else src.get("for"))
     currencies = _concierge_currencies()
     link_store = concierge_link_store(db, ritem["url"])[0] if ritem is not None else ""
-    form = {}
+    form = typed or {}
     if posting:
         if rate_limited("concierge", limit=5, per=600):
             abort(429)
@@ -2908,7 +2919,7 @@ def concierge_link():
             return redirect(url_for("concierge_thanks"))
     else:
         track("view:concierge_link")
-    note0 = form.get("note") if posting else (_t("send_note_" + occ, lang) if occ != "any" else "")
+    note0 = form.get("note") if posting or form.get("note") else (_t("send_note_" + occ, lang) if occ != "any" else "")
     return render_template("concierge_link.html", reg=reg, ritem=ritem, occ=occ, link_store=link_store,
                            currencies=currencies, cur0=form.get("currency") or _concierge_default_currency(),
                            ests={c: "" for c in currencies}, form=form, note0=note0, fee_pct=CONCIERGE_FEE_PCT,
@@ -4960,6 +4971,19 @@ def claim_item(slug, item_id):
     if not name:
         flash(_t("claim_name_required", lang), "err")
         return redirect(url_for("registry", slug=slug) + f"#item-{item_id}")
+    if request.form.get("give") == "order":
+        # "Have OurBayis order it": nothing is reserved yet, the order form does that when the request is sent
+        reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
+        item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0",
+                          (item_id, reg["id"] if reg else -1)).fetchone()
+        if not item or (reg["visibility"] == "draft" and not can_manage(reg)):
+            abort(404)
+        br = item_claim_breakdown(reg["id"]).get(item_id) or _blank_breakdown()
+        taken, to = br["committed"] >= item["qty_wanted"], concierge_reg_url(reg, item)
+        if reg["closed_at"] or taken or not to:
+            flash(_t("reg_closed_flash" if reg["closed_at"] else "gifted" if taken else "claim_order_no", lang), "err")
+            return redirect(url_for("registry", slug=slug) + f"#item-{item_id}")
+        return redirect(to, code=307)
 
     result = {}
     try:

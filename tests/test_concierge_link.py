@@ -82,7 +82,7 @@ def test_couple_own_item_gets_order_link_and_reserves(client, app_module):
     slug, rid = _own_item_registry(client)
     guest = client.application.test_client()
     page = guest.get("/r/" + slug).get_data(as_text=True)
-    assert f"/concierge/link?reg={slug}&amp;ri={rid}" in page
+    assert 'name="give" value="order"' in page
     form = guest.get(f"/concierge/link?reg={slug}&ri={rid}").get_data(as_text=True)
     assert "Linen tablecloth" in form and 'name="link_url"' not in form and "recipient_name" not in form
     # posted link fields are ignored: the registry's own item is ordered

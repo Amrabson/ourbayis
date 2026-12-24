@@ -2177,7 +2177,6 @@ T_EN = {
     "conc_box_nopay": "You don't pay on this site: after you ask, we email you a payment link.",
     "conc_box_btn": "Have us order it",
     "conc_send_line": "Rather not order it yourself? We'll do it for you",
-    "conc_reg_link": "Ordering from abroad? Have us order it",
     "conc_title": "Have us order {name} — OurBayis",
     "conc_meta": "Ask us to order {name} for you from {store}. This site never takes payment: we email you the total and a payment link.",
     "conc_kicker": "We'll order it for you",
@@ -2740,6 +2739,13 @@ T_EN = {
     "fit_see": "See this gift",
     "fit_chip": "₪{n} toward:",
     "fit_none": "Nothing on the registry comes close to that. Try another amount.",
+    # having OurBayis order it, the third way to give (2026-12-24)
+    "claim_order_opt": "Have OurBayis order it for me",
+    "claim_order_tag": "Handy from abroad",
+    "claim_order_note": "We order it from {store} and have it delivered to the couple. Our service fee is ₪{fee}. You pay nothing now: we email you the total and a payment link.",
+    "claim_order_go": "Continue to the order",
+    "claim_order_next": "Next you'll see the full price, with delivery, before you send the request.",
+    "claim_order_no": "We can't order this gift for you any more. Please pick another way to give it.",
 }
 
 T_HE = {
@@ -4900,7 +4906,6 @@ T_HE = {
     "conc_box_nopay": "לא משלמים באתר: אחרי הבקשה נשלח לכם קישור לתשלום במייל.",
     "conc_box_btn": "שנזמין בשבילכם",
     "conc_send_line": "לא רוצים להזמין בעצמכם? נעשה את זה בשבילכם",
-    "conc_reg_link": "מזמינים מחו״ל? נזמין בשבילכם",
     "conc_title": "נזמין עבורכם: {name} — OurBayis",
     "conc_meta": "בקשו שנזמין בשבילכם את {name} מ{store}. האתר לא גובה תשלום: נשלח לכם במייל את הסכום וקישור לתשלום.",
     "conc_kicker": "נזמין בשבילכם",
@@ -5473,6 +5478,13 @@ T_HE = {
     "fit_see": "למתנה הזו",
     "fit_chip": "₪{n} עבור:",
     "fit_none": "אין ברשימה מתנות שמתקרבות לסכום הזה. נסו סכום אחר.",
+    # having OurBayis order it, the third way to give (2026-12-24)
+    "claim_order_opt": "אני רוצה שתזמינו בשבילי",
+    "claim_order_tag": "נוח למי שבחו״ל",
+    "claim_order_note": "אנחנו מזמינים מ{store}, עם משלוח לזוג. דמי השירות שלנו: ₪{fee}. עכשיו לא משלמים כלום: נשלח לכם במייל את הסכום הכולל וקישור לתשלום.",
+    "claim_order_go": "המשך להזמנה",
+    "claim_order_next": "בעמוד הבא רואים את המחיר המלא, כולל משלוח, לפני ששולחים את הבקשה.",
+    "claim_order_no": "כבר אי אפשר להזמין את המתנה הזו דרכנו. אפשר לבחור דרך אחרת לתת אותה.",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

@@ -1,13 +1,14 @@
 # TODO
 
 ## v13: questions, thank-you notes, budget helper (2026-12-24)
-- [ ] Re-run `tools/export_static.py` when v13 is pushed.
-- [ ] Owner: after a deploy, Reload (migration 61 runs on start).
-- [ ] Fluent Hebrew read: `ask_*`, `asks_*`, `thanks_put*`, `thanks_got_h`, `fit_*`, `mail_ask*`, `mail_answered*`, `mail_thanked*`, `digest_asked*`.
+- [x] Re-run `tools/export_static.py` when v13 is pushed (done 2026-12-24, with the third way to give).
+- [ ] Owner: after a deploy, Reload (migrations 61 and 62 run on start).
+- [ ] Fluent Hebrew read: `ask_*`, `asks_*`, `thanks_put*`, `thanks_got_h`, `fit_*`, `mail_ask*`, `mail_answered*`, `mail_thanked*`, `digest_asked*`, `claim_order_*`.
+- [ ] Idea: offer "Have OurBayis order it" in the basket too. The order form takes one gift at a time today.
 
 ## v12: own link, giving together, picks, receipts (2026-12-24)
 - [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v12.
-- [ ] Owner: after a deploy, Reload (migrations 60 and 61 run on start).
+- [ ] Owner: after a deploy, Reload (migration 60 runs on start).
 - [ ] Fluent Hebrew read: `link_*`, `names_*`, `split_*`, `picks_*`, `papers_*`, `digest_warranty`.
 
 ## v11: swap a gift, what's left to buy (2026-12-24)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24, "Have OurBayis order it for me" is a way to give (owner: "noticeable to make money")
+- In a gift's window it was a small link under the choices. It's now a choice like the other two, in the accent colour, with "Handy from abroad" and the
+  service fee said right there. Also when the couple has no way to receive money (two choices then).
+- Picking it changes the button to "Continue to the order" and takes the guest's name, email and message along to the order form. They travel in
+  the form (a 307), never in the address. Nothing is reserved until the order form is sent.
+- Merged scheduled run 3 (PR 7). Its migration became number 62, because v13 has 61.
+- Tests: three new ones in `test_concierge.py`. Full suite: 1547 passed, 3 skipped.
+
 ## 2026-12-24, v13: guests and couples can talk, what fits a budget, shared gifts with only a bank account (owner: "another round of major improvements")
 - **Ask the couple**: from any gift's window, or about the registry in general, a guest asks before giving (colour, milchig or fleishig, still
   needed?). The couple gets an email and a notice on the dashboard, answers on `/registry/questions`, and can show the answer to everyone without the

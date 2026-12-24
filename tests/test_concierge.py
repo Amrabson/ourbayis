@@ -120,24 +120,75 @@ def test_buttons_only_for_buyable_items_and_not_when_off(client, app_module, mon
     assert client.get("/concierge/thanks").status_code == 404
 
 
-def test_registry_dialog_link_only_for_catalog_store_items(client):
+def _give(client, slug, rid, **over):
+    """What the gift's window sends when a guest picks "Have OurBayis order it"."""
+    page = _html(client, f"/r/{slug}")
+    return client.post(f"/r/{slug}/claim/{rid}", data=dict(dict(
+        csrf_token=get_csrf(page), form_key="k1", give="order", guest_name="Aunt Rivka",
+        guest_email="rivka@example.com", message="Mazal tov!"), **over))
+
+
+ORDER = 'name="give" value="order"'
+
+
+def test_registry_dialog_offers_ordering_only_for_store_items(client):
     cid = _catalog()
     slug, rid = _registry(client, cid)
-    link = f"/concierge/test-kettle?reg={slug}&amp;ri={rid}"
     guest = client.application.test_client()
-    assert link in _html(guest, f"/r/{slug}")
+    page = _html(guest, f"/r/{slug}")
+    # a choice like the others, with the fee said before it's picked
+    assert ORDER in page and "Have OurBayis order it for me" in page and "Our service fee is ₪35." in page
     db = _db()
     db.execute("UPDATE registry_items SET chip_in=1")
     db.commit()
-    assert "/concierge/" not in _html(guest, f"/r/{slug}")
+    assert ORDER not in _html(guest, f"/r/{slug}")
     # a couple's own item (no catalog row) from a store we know: ordered by its link (round 11)
     db.execute("UPDATE registry_items SET chip_in=0, catalog_id=NULL")
     db.commit()
-    assert f"/concierge/link?reg={slug}&amp;ri={rid}" in _html(guest, f"/r/{slug}")
+    assert ORDER in _html(guest, f"/r/{slug}")
+    assert f"/concierge/link?reg={slug}&ri={rid}" in _give(guest, slug, rid).headers["Location"]
     # ...but not from a store abroad that the catalog doesn't use
     db.execute("UPDATE registry_items SET url='https://www.amazon.com/dp/B0'")
     db.commit()
-    assert "/concierge/" not in _html(guest, f"/r/{slug}")
+    assert ORDER not in _html(guest, f"/r/{slug}")
+    r = _give(guest, slug, rid)  # a window left open since before
+    assert r.status_code == 302 and r.headers["Location"].endswith(f"/r/{slug}#item-{rid}")
+
+
+def test_picking_order_brings_the_typed_details_and_reserves_nothing_yet(client):
+    cid = _catalog()
+    slug, rid = _registry(client, cid)
+    guest = client.application.test_client()
+    r = _give(guest, slug, rid)
+    assert r.status_code == 307 and f"/concierge/test-kettle?reg={slug}&ri={rid}" in r.headers["Location"]
+    assert "Rivka" not in r.headers["Location"] and "rivka" not in r.headers["Location"]
+    # a browser sends the same form on after a 307; Flask's test client doesn't
+    page = guest.post(r.headers["Location"], data=dict(
+        csrf_token=get_csrf(_html(guest, f"/r/{slug}")), form_key="k2", give="order", guest_name="Aunt Rivka",
+        guest_email="rivka@example.com", message="Mazal tov!")).get_data(as_text=True)
+    assert 'value="Aunt Rivka"' in page and 'value="rivka@example.com"' in page and ">Mazal tov!</textarea>" in page
+    assert "Dina &amp; Yossi" in page and 'name="street"' not in page   # still this couple's gift, no address asked
+    assert 'class="flash err"' not in page and not _rows()
+    assert _db().execute("SELECT COUNT(*) FROM claims").fetchone()[0] == 0
+    # sending the form is what reserves it
+    assert _post(guest, "test-kettle", f"?reg={slug}&ri={rid}", reg=slug, ri=rid).status_code == 302
+    assert _db().execute("SELECT COUNT(*) FROM claims").fetchone()[0] == 1
+    # and someone who picks it a moment later is told it's taken
+    r = _give(client.application.test_client(), slug, rid) if ORDER in _html(client, f"/r/{slug}") else None
+    late = guest.post(f"/r/{slug}/claim/{rid}", data=dict(csrf_token=get_csrf(_html(guest, "/contact")), give="order",
+                                                         form_key="k3", guest_name="Late"))
+    assert r is None and late.status_code == 302 and "/concierge/" not in late.headers["Location"]
+
+
+def test_order_is_offered_when_the_couple_has_no_way_to_get_money(client):
+    cid = _catalog()
+    slug, _rid = _registry(client, cid)
+    db = _db()
+    db.execute("UPDATE registries SET paypal_url=''")
+    db.commit()
+    page = _html(client.application.test_client(), f"/r/{slug}?lang=he")
+    assert ORDER in page and 'name="give" value="buy"' in page and 'name="give" value="cash"' not in page
+    assert "אני רוצה שתזמינו בשבילי" in page
 
 
 # ------------------------------------------------------------------ the form
