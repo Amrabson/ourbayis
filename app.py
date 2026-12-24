@@ -4934,8 +4934,11 @@ def ask_couple(slug):
     db = get_db()
     lang = current_lang()
     reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
-    if not reg or reg["visibility"] == "draft" or reg["closed_at"]:
+    if not reg or reg["visibility"] == "draft":
         abort(404)
+    if reg["closed_at"]:
+        flash(_t("ask_closed", lang), "err")
+        return redirect(url_for("registry", slug=slug))
     f = request.form if request.method == "POST" else request.args
     item = _question_item(db, reg, f.get("item"))
     if request.method == "POST":
@@ -6431,7 +6434,7 @@ def guest_basket(token):
     email = next((r["claim"]["guest_email"] for r in rows if r["claim"]["guest_email"]), "")
     live = [r["claim"] for r in rows if r["claim"]["status"] != "cancelled"]
     return render_template(
-        "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, lapsed=lapsed, stores=stores, money=money,
+        "guest_basket.html", reg=reg, token=token, group_id=group["id"], rows=rows, todo=todo, lapsed=lapsed, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
         can_longer=any(can_hold_longer(db, reg, r["claim"], r["item"]) for r in todo),
         settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows
@@ -7468,10 +7471,12 @@ def items_manage():
                           [cat] if cat in CATEGORIES else []).fetchall()
         by_id, seen = {r["id"]: r for r in pool}, {c["id"] for c in catalog}
         catalog = list(catalog) + [by_id[i] for i in ob_match.ranked(q, pool, limit=24) if i not in seen]
-    # gifts removed over an hour ago that no guest ever reserved: "Undo" has lapsed, so they go
+    # gifts removed over an hour ago that no guest ever reserved: "Undo" has lapsed, so they go. One a guest asked about
+    # stays: its question would lose its gift, and an answer shown to everyone would be read as about the whole registry
     db.execute("DELETE FROM registry_items WHERE registry_id=? AND archived=2"
                " AND COALESCE(removed_at, '') < datetime('now', '-1 hour')"
-               " AND NOT EXISTS (SELECT 1 FROM claims WHERE item_id=registry_items.id)", (reg["id"],))
+               " AND NOT EXISTS (SELECT 1 FROM claims WHERE item_id=registry_items.id)"
+               " AND NOT EXISTS (SELECT 1 FROM questions WHERE item_id=registry_items.id)", (reg["id"],))
     mine = db.execute(
         "SELECT * FROM registry_items WHERE registry_id=? AND archived=0" + item_order(reg), (reg["id"],)).fetchall()
     archived = db.execute(
@@ -9098,10 +9103,15 @@ def claim_thanked(claim_id):
     if not c:
         abort(404)
     if c["thanked"] or c["status"] in ("reported", "received"):
-        # "undo" also takes the note off the guest's page
-        note = "" if c["thanked"] or not request.form.get("send") else (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
-        db.execute("UPDATE claims SET thanked=?, thanks_note=? WHERE id=?", (0 if c["thanked"] else 1, note, claim_id))
-        if note:
+        # "undo" also takes the note off the guest's page (it's only shown while `thanked` is on), but keeps what they
+        # wrote: the studio starts from it again
+        undo = bool(c["thanked"])
+        note = (c["thanks_note"] if undo else (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
+                if request.form.get("send") else "")
+        db.execute("UPDATE claims SET thanked=?, thanks_note=? WHERE id=?", (0 if undo else 1, note, claim_id))
+        if undo and note:
+            flash(tf("thanks_note_off", current_lang(), name=c["guest_name"]), "ok")
+        elif note:
             mailed = (ob_mail.configured() and c["guest_email"]
                       and not ob_security.rate_limited(db, "thanks_mail", str(claim_id), 3, 3600)
                       and notify_guest(db, c, "mail_thanked", note=lambda lang, page: page))
@@ -9109,6 +9119,23 @@ def claim_thanked(claim_id):
     if request.form.get("back") == "thanks":
         return redirect(url_for("dashboard_thanks", _anchor=f"thanks-{claim_id}"))
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
+
+
+@app.route("/claim/<int:claim_id>/note", methods=["POST"])
+@login_required
+def claim_note(claim_id):
+    """Correct a thank-you note that's already on the guest's page. No second email: they have the link."""
+    db = get_db()
+    lang = current_lang()
+    with ob_db.write_txn(db):
+        c = _owned_claim(claim_id)
+        if not c or not c["thanked"] or not c["thanks_note"]:
+            abort(404)
+        note = (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
+        if note:
+            db.execute("UPDATE claims SET thanks_note=? WHERE id=?", (note, claim_id))
+    flash(tf("thanks_note_saved", lang, name=c["guest_name"]) if note else _t("form_error", lang), "ok" if note else "err")
+    return redirect(url_for("dashboard_thanks", _anchor=f"thanks-{claim_id}"))
 
 
 THANKS_NOTE_MAX = 2000
@@ -9178,6 +9205,9 @@ def dashboard_thanks():
     for gft in gifts:
         gft["note_lang"] = gft["lang"] if gft["lang"] in ("en", "he") else ui
         gft["notes"] = {lang: _thanks_note(reg, gft, lang) for lang in ("en", "he")}
+        if gft.get("thanks_note") and not gft["thanked"]:   # taken back with "Undo": go on from what they wrote
+            gft["note_lang"] = "he" if _HEBREW.search(gft["thanks_note"]) else "en"
+            gft["notes"][gft["note_lang"]]["body"] = gft["thanks_note"]
     gifts.sort(key=lambda gft: (gft["created_at"] or "", gft["anchor"]), reverse=True)
     brachos = db.execute("SELECT * FROM brachos WHERE registry_id=? ORDER BY created_at DESC, id DESC",
                          (reg["id"],)).fetchall()

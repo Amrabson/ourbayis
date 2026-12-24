@@ -19,7 +19,7 @@
 
 {% block content %}
 {% set save = save_link_panel(ext_url('guest_basket', token=token), url_for('basket_email_link', token=token), email, hint='bpage_save_hint') %}
-<div class="wrap section bpage" data-my-gift="{{ url_for('guest_basket', token=token) }}" data-reg="{{ reg['id'] }}" {% set _more = ' +%d' % (rows | length - 1) if rows | length > 1 else '' %} data-name="{{ rows[0].item['name'] ~ _more if rows }}" data-name-he="{{ (rows[0].item['name_he'] or rows[0].item['name']) ~ _more if rows }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if not (todo or lapsed or settled | rejectattr('claim.status', 'equalto', 'cancelled') | list) %} data-gone{% endif %}{% if just_done %} data-basket-sync="{{ reg['id'] }}" data-basket-ids=""{% endif %}>
+<div class="wrap section bpage" data-my-gift="{{ url_for('guest_basket', token=token) }}" data-key="b{{ group_id }}" data-reg="{{ reg['id'] }}" {% set _more = ' +%d' % (rows | length - 1) if rows | length > 1 else '' %} data-name="{{ rows[0].item['name'] ~ _more if rows }}" data-name-he="{{ (rows[0].item['name_he'] or rows[0].item['name']) ~ _more if rows }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if not (todo or lapsed or settled | rejectattr('claim.status', 'equalto', 'cancelled') | list) %} data-gone{% endif %}{% if just_done %} data-basket-sync="{{ reg['id'] }}" data-basket-ids=""{% endif %}>
   <h1 class="section-title">{{ t('bpage_done') if just_done and held else t('bpage_title') }}</h1>
   <p class="page-sub"><bdi>{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</bdi>{% if reg['event_date'] %} · {{ t('event_' ~ reg['event_type']) }} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
 

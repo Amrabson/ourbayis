@@ -6,7 +6,8 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="id" value="{{ q['id'] }}">
         <label>{{ t('asks_answer') }}<textarea name="answer" rows="3" maxlength="1000" required dir="auto">{{ q['answer'] }}</textarea></label>
-        <label class="check-label"><input type="checkbox" name="shown" value="1"{% if q['shown'] %} checked{% endif %}> {{ t('asks_show' if q['item_name'] and not q['item_gone'] else 'asks_show_general') }}</label>
+        {% if q['item_gone'] %}{% if q['shown'] %}<input type="hidden" name="shown" value="1">{% endif %}
+        {% else %}<label class="check-label"><input type="checkbox" name="shown" value="1"{% if q['shown'] %} checked{% endif %}> {{ t('asks_show' if q['item_name'] else 'asks_show_general') }}</label>{% endif %}
         <p class="ask-do"><button class="btn btn-primary btn-sm" type="submit">{{ t('asks_save' if q['answer'] else 'asks_send') }}</button></p>
       </form>
 {% endmacro %}
@@ -22,7 +23,7 @@
     <p class="ask-q" dir="auto">{{ q['body'] }}</p>
     {% if q['answer'] %}
     <div class="ask-a"><p dir="auto">{{ q['answer'] }}</p></div>
-    <p class="hint">{{ t('asks_shown' if q['shown'] else 'asks_private') }}</p>
+    <p class="hint">{{ t('asks_gone' if q['item_gone'] else 'asks_shown' if q['shown'] else 'asks_private') }}</p>
     <details><summary>{{ t('asks_change') }}</summary>{{ answer_form(q) }}</details>
     {% else %}
     {{ answer_form(q) }}

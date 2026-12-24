@@ -103,8 +103,8 @@ def test_private_pages_say_what_the_device_should_remember(client, app_module):
     g.post(path + "/cancel", data=dict(csrf_token=get_csrf(html)))
     assert "data-gone" in g.get(path).get_data(as_text=True)
     js = (BASE / "static" / "app.js").read_text(encoding="utf-8")
-    pattern = re.search(r'/\^\\/\[gb\]\\/\[\\w-\]\{20,\}\$/', js)
-    assert pattern and re.match(r"^/[gb]/[\w-]{20,}$", path)     # the script only keeps links of this shape
+    assert r"/^\/[gbqo]\/[\w.-]{20,}$/.test(g.u)" in js
+    assert re.match(r"^/[gbqo]/[\w.-]{20,}$", path)     # the script only keeps links of this shape
 
 
 def test_registry_find_and_lost_pages_have_a_place_for_them(client, app_module):
@@ -177,5 +177,5 @@ def test_no_step_numbers_left_on_guest_pages():
 
 
 def test_privacy_mentions_what_stays_on_the_device(client):
-    assert "links to gifts you&#39;ve given" in client.get("/privacy?lang=en").get_data(as_text=True)
+    assert "links to your gifts, orders and questions" in client.get("/privacy?lang=en").get_data(as_text=True)
     assert "במכשיר שלכם" in client.get("/privacy?lang=he").get_data(as_text=True)

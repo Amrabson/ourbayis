@@ -83,8 +83,10 @@ def test_ask_needs_a_name_a_question_and_a_real_email(reg):
 def test_ask_is_closed_for_drafts_and_closed_registries_and_other_couples_gifts(reg):
     _, guest, slug, iid = reg
     assert 'name="item"' not in guest.get(f"/r/{slug}/ask?item=99999").get_data(as_text=True)
-    _run("UPDATE registries SET closed_at=datetime('now')")
-    assert guest.get(f"/r/{slug}/ask").status_code == 404
+    _run("UPDATE registries SET closed_at=datetime('now')")      # from a page that was still open: back, with a word why
+    r = guest.get(f"/r/{slug}/ask")
+    assert r.status_code == 302 and r.headers["Location"].endswith(f"/r/{slug}")
+    assert "This registry is closed, so you can&#39;t ask" in guest.get(f"/r/{slug}?lang=en").get_data(as_text=True)
     _run("UPDATE registries SET closed_at=NULL, visibility='draft'")
     assert guest.get(f"/r/{slug}/ask").status_code == 404
     assert guest.get("/q/nothing").status_code == 404
@@ -131,7 +133,67 @@ def test_thank_you_note_reaches_the_guests_page(reg):
     assert len(sent) == 1 and "We love it" not in str(sent)
     _post(client, "/claim/1/thanked", page="/dashboard/thanks", back="thanks")     # undo takes it off again
     assert "We love it" not in guest.get(mine).get_data(as_text=True)
-    assert tuple(_one("SELECT thanked, thanks_note FROM claims")) == (0, "")
+    # what they wrote is kept for them, and the studio starts from it again
+    assert tuple(_one("SELECT thanked, thanks_note FROM claims")) == (0, "We love it! <i>")
+    page = client.get("/dashboard/thanks?lang=en").get_data(as_text=True)
+    assert ">We love it! &lt;i&gt;</textarea>" in page and "What you wrote is still here." in page
+    _post(client, "/claim/1/thanked", page="/dashboard/thanks", back="thanks")     # ticked off without a note
+    assert tuple(_one("SELECT thanked, thanks_note FROM claims")) == (1, "")
+    assert "We love it" not in guest.get(mine).get_data(as_text=True)
+
+
+def test_a_note_can_be_read_and_corrected_after_it_was_sent(reg):
+    client, guest, slug, iid = reg
+    mine = _given(guest, slug, iid, "rivka@example.test")
+    _post(client, "/claim/1/thanked", page="/dashboard/thanks", send="1", back="thanks", note="Thank you Rivkah")
+    page = client.get("/dashboard/thanks?lang=en").get_data(as_text=True)
+    assert "Read or change your note" in page and ">Thank you Rivkah</textarea>" in page
+    n = len(_mails())
+    r = _post(client, "/claim/1/note", page="/dashboard/thanks", note="Thank you Rivka")
+    assert r.status_code == 302 and r.headers["Location"].endswith("#thanks-1")
+    html = guest.get(mine).get_data(as_text=True)
+    assert "Thank you Rivka<" in html and "Rivkah" not in html and len(_mails()) == n    # they have the link already
+    _post(client, "/claim/1/note", page="/dashboard/thanks", note="  ")
+    assert _one("SELECT thanks_note FROM claims")[0] == "Thank you Rivka"
+    # only the couple, and only a note that's up
+    assert _post(guest, "/claim/1/note", page=f"/r/{slug}/ask", note="mine now").headers["Location"].startswith("/login")
+    _run("UPDATE claims SET thanked=0")
+    assert _post(client, "/claim/1/note", page="/dashboard/thanks", note="x").status_code == 404
+
+
+def test_a_question_keeps_its_gift_after_the_gift_is_removed(reg):
+    client, guest, slug, iid = reg
+    r, _ = _ask(guest, slug, iid, body="Is it milchig?")
+    _post(client, "/registry/questions", page="/registry/questions", id=1, answer="No, fleishig", shown="1")
+    _run("UPDATE registry_items SET archived=2, removed_at=datetime('now', '-2 hours')")
+    client.get("/registry/items")      # clears out gifts removed over an hour ago
+    assert _one("SELECT item_id FROM questions")[0] == iid
+    # without its gift it would read as something about the whole registry
+    assert "No, fleishig" not in guest.get(f"/r/{slug}").get_data(as_text=True)
+    page = client.get("/registry/questions?lang=en").get_data(as_text=True)
+    assert "This gift is off your registry, so only the guest sees this." in page and 'type="checkbox"' not in page
+    assert "Everyone who opens your registry" not in page
+    _post(client, "/registry/questions", page="/registry/questions", id=1, answer="Fleishig", **{
+        k: "1" for k in re.findall(r'type="hidden" name="(shown)"', page)})
+    _run("UPDATE registry_items SET archived=0, removed_at=NULL")      # put back: shown again, as they had it
+    assert "Fleishig" in guest.get(f"/r/{slug}").get_data(as_text=True)
+    assert "Fleishig" in guest.get(r.headers["Location"]).get_data(as_text=True)
+
+
+def test_the_device_keeps_every_kind_of_private_link(reg, app_module):
+    """app.js drops whatever doesn't look like a private link: questions were saved and thrown away on the next page."""
+    _, guest, slug, iid = reg
+    js = open(app_module.app.static_folder + "/app.js", encoding="utf-8").read()
+    looks = re.compile(re.search(r"g && /(\^.+?\$)/\.test\(g\.u\)", js).group(1).replace("\\/", "/"))
+    mine = _ask(guest, slug, iid)[0].headers["Location"]
+    with app_module.app.test_request_context():
+        signed = app_module.gift_page_token(1)
+        order = app_module.concierge_track_token(1)
+    for path in (mine, "/g/" + signed, "/b/" + signed, "/o/" + order, _given(guest, slug, iid, "")):
+        assert looks.search(path), path
+    assert not looks.search("/logout") and not looks.search("//evil.example/g/aaaaaaaaaaaaaaaaaaaaaaaa")
+    page = guest.get(mine).get_data(as_text=True)
+    assert f'data-my-gift="{mine}" data-key="q1"' in page
 
 
 def test_marking_thanked_alone_keeps_no_note_and_sends_nothing(reg):

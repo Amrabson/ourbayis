@@ -568,7 +568,7 @@ T_EN = {
     "final_cta_body": "The meicham, the platta, two sets of dishes, a sponja stick. Keep what you need, delete the rest. Free for couples.",
     "privacy_intro": "What OurBayis stores, and what it never sees.",
     "privacy_cookies_t": "Cookies",
-    "privacy_cookies_b": "One session cookie, used for login and your language/currency preference. No analytics cookies and no tracking pixels. To save you typing, your browser also keeps a few things on your own device: the name and email you gave a gift with, your basket, your ticked lists, and the links to gifts you've given (\"Forget them\" on the registry page clears those links). We don't receive them unless you send a form or open a link.",
+    "privacy_cookies_b": "One session cookie, used for login and your language/currency preference. No analytics cookies and no tracking pixels. To save you typing, your browser also keeps a few things on your own device: the name and email you gave a gift with, your basket, your ticked lists, and the links to your gifts, orders and questions (\"Forget them\" on the registry page clears those links). We don't receive them unless you send a form or open a link.",
     "privacy_counters_t": "Aggregate counters",
     "privacy_counters_b": "We keep daily counts of things like signups and reservations to understand how the site is used. These counters carry no personal data — no names, no emails, no IP addresses.",
     "privacy_mail_t": "Outgoing email",
@@ -2766,6 +2766,15 @@ T_EN = {
     "conc_rest_btn": "Go to your gifts",
     "conc_track_with": "Ordered together with",
     "conc_track_total_all": "Total for all {n} gifts: ₪{total}",
+    # 2026-12-24, scheduled run 4: orders among "Your gifts", a new total needs a new link, correcting a thank-you note
+    "yours_order_tag": "Order",
+    "conc_track_price_yes_link": "Thank you. The total has changed, so we'll email you a new payment link.",
+    "conc_track_asking": "Its price has changed. Please answer there first.",
+    "ask_closed": "This registry is closed, so you can't ask the couple here any more.",
+    "asks_gone": "This gift is off your registry, so only the guest sees this.",
+    "thanks_note_see": "Read or change your note",
+    "thanks_note_saved": "Saved. {name} sees the new wording on their page.",
+    "thanks_note_off": "The note is off {name}'s page. What you wrote is still here.",
 }
 
 T_HE = {
@@ -3316,7 +3325,7 @@ T_HE = {
     "final_cta_body": "המיחם, הפלטה, שני סטים של כלים, מקל לספונג׳ה. משאירים מה שצריך ומוחקים את השאר. חינם לזוגות.",
     "privacy_intro": "מה OurBayis שומר, ומה הוא אף פעם לא רואה.",
     "privacy_cookies_t": "עוגיות",
-    "privacy_cookies_b": "עוגיית session אחת, לכניסה ולהעדפת שפה/מטבע. בלי עוגיות אנליטיקס ובלי פיקסלי מעקב. כדי לחסוך לכם הקלדה, הדפדפן שומר כמה דברים גם במכשיר שלכם: השם והאימייל שאיתם נתתם מתנה, הסל, הרשימות שסימנתם והקישורים למתנות שנתתם (״מחיקה מהמכשיר״ בעמוד הרשימה מוחקת את הקישורים). הם לא מגיעים אלינו, אלא אם שולחים טופס או פותחים קישור.",
+    "privacy_cookies_b": "עוגיית session אחת, לכניסה ולהעדפת שפה/מטבע. בלי עוגיות אנליטיקס ובלי פיקסלי מעקב. כדי לחסוך לכם הקלדה, הדפדפן שומר כמה דברים גם במכשיר שלכם: השם והאימייל שאיתם נתתם מתנה, הסל, הרשימות שסימנתם והקישורים למתנות, להזמנות ולשאלות שלכם (״מחיקה מהמכשיר״ בעמוד הרשימה מוחקת את הקישורים). הם לא מגיעים אלינו, אלא אם שולחים טופס או פותחים קישור.",
     "privacy_counters_t": "מונים מצטברים",
     "privacy_counters_b": "אנחנו שומרים ספירות יומיות של דברים כמו הרשמות ושריונים כדי להבין איך האתר בשימוש. למונים האלה אין מידע אישי — בלי שמות, בלי אימיילים, בלי כתובות IP.",
     "privacy_mail_t": "אימיילים יוצאים",
@@ -5525,6 +5534,15 @@ T_HE = {
     "conc_rest_btn": "למתנות שלכם",
     "conc_track_with": "הוזמנו יחד עם",
     "conc_track_total_all": "סך הכול לכל {n} המתנות: ₪{total}",
+    # 2026-12-24, scheduled run 4: orders among "Your gifts", a new total needs a new link, correcting a thank-you note
+    "yours_order_tag": "הזמנה",
+    "conc_track_price_yes_link": "תודה. הסכום השתנה, ולכן נשלח לכם במייל קישור חדש לתשלום.",
+    "conc_track_asking": "המחיר השתנה. ענו שם קודם.",
+    "ask_closed": "הרשימה סגורה, ואי אפשר יותר לשאול כאן את הזוג.",
+    "asks_gone": "המתנה הזו כבר לא ברשימה, ולכן רק מי ששאל רואה את זה.",
+    "thanks_note_see": "לקריאה או לתיקון המכתב",
+    "thanks_note_saved": "נשמר. הנוסח החדש מופיע בעמוד של: {name}.",
+    "thanks_note_off": "המכתב הוסר מהעמוד של: {name}. מה שכתבתם נשאר כאן.",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

@@ -3,7 +3,7 @@
 {% block cat_bar %}{% endblock %}
 {% block content %}
 {% set _names = pick(reg, 'couple_names') or pick(reg, 'title') %}
-<div class="wrap section ask-page" data-my-gift="{{ url_for('question_page', token=token) }}" data-reg="{{ reg['id'] }}" data-name="{{ t_en('ask_mine_tag') }}: {{ item['name'] if item else q['body'][:60] }}" data-name-he="{{ t_he('ask_mine_tag') }}: {{ (item['name_he'] or item['name']) if item else q['body'][:60] }}" data-couple="{{ _names }}">
+<div class="wrap section ask-page" data-my-gift="{{ url_for('question_page', token=token) }}" data-key="q{{ q['id'] }}" data-reg="{{ reg['id'] }}" data-name="{{ t_en('ask_mine_tag') }}: {{ item['name'] if item else q['body'][:60] }}" data-name-he="{{ t_he('ask_mine_tag') }}: {{ (item['name_he'] or item['name']) if item else q['body'][:60] }}" data-couple="{{ _names }}">
   <h1 class="section-title">{{ t('ask_mine_h') }}</h1>
   <p class="page-sub"><bdi>{{ _names }}</bdi>{% if item %} · <bdi>{{ pick(item, 'name') }}</bdi>{% endif %}</p>
   <div class="ask-thread">
