@@ -8260,8 +8260,37 @@ def registry_left():
     n_all = sum(1 for m in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND kind != 'cash_need'",
                                       (reg["id"],)) if not is_fund(m))
     rows = [r for grp in groups for r in grp["rows"]]
-    return render_template("left.html", reg=reg, groups=groups, n_left=len(rows), n_all=n_all,
+    return render_template("left.html", reg=reg, groups=groups, n_left=len(rows), n_all=n_all, bought=bought_rows(db, reg),
                            total=sum(grp["total"] for grp in groups), unpriced=sum(1 for r in rows if not r["cost"]))
+
+
+def bought_rows(db, reg):
+    """What "We bought it" took off the registry and can still be put back, newest first: registry rows with `rec_id` and
+    `bought` (how many). Not once a warranty or receipt is written on it, nor a gift they removed later for another reason."""
+    return db.execute(
+        "SELECT i.*, h.id AS rec_id, h.qty AS bought FROM home_records h JOIN registry_items i ON i.id = h.item_id"
+        " WHERE h.registry_id=? AND h.claim_id IS NULL AND h.note='' AND h.warranty_until=''"
+        " AND (i.archived=0 OR h.created_at >= i.removed_at) ORDER BY h.id DESC", (reg["id"],)).fetchall()
+
+
+@app.route("/registry/left/<int:rec_id>/back", methods=["POST"])
+@login_required
+def bought_back(rec_id):
+    """"We bought it" pressed by mistake, or sent back to the store: guests are asked for as many as before."""
+    reg = user_registry()
+    db = get_db()
+    lang = current_lang()
+    with ob_db.write_txn(db):
+        item = next((r for r in bought_rows(db, reg) if r["rec_id"] == rec_id), None) if reg else None
+        if not item:
+            abort(404)
+        if item["archived"]:
+            _put_back(db, reg, item)
+        else:      # guests had given some of it: only the rest was bought
+            db.execute("UPDATE registry_items SET qty_wanted=MIN(99, qty_wanted + ?) WHERE id=?", (item["bought"], item["id"]))
+        db.execute("DELETE FROM home_records WHERE id=?", (rec_id,))
+    flash(tf("restored_note", lang, item=pick(item, "name", lang)), "ok")
+    return redirect(url_for("registry_left"))
 
 
 @app.route("/registry/items/<int:item_id>/bought", methods=["POST"])
@@ -8287,9 +8316,27 @@ def item_bought(item_id):
             db.execute("UPDATE registry_items SET archived=1, removed_at=datetime('now') WHERE id=?", (item_id,))
             flash(tf("left_done", lang, item=pick(item, "name", lang)), "ok")
         if given < item["qty_wanted"]:      # it's theirs now: a line on "Receipts and warranties"
-            db.execute("INSERT INTO home_records (registry_id, item_id, name, store, got_on) VALUES (?,?,?,?,?)",
-                       (reg["id"], item_id, item["name"], item["store"] or "", date.today().isoformat()))
+            db.execute("INSERT INTO home_records (registry_id, item_id, name, store, got_on, qty) VALUES (?,?,?,?,?,?)",
+                       (reg["id"], item_id, item["name"], item["store"] or "", date.today().isoformat(),
+                        item["qty_wanted"] - given))
     return redirect(url_for("registry_left"))
+
+
+def _put_back(db, reg, item):
+    """A removed gift back on the registry; its row there now. Inside the caller's write transaction."""
+    if not item["archived"]:      # an old tab's "Undo"
+        return item
+    twin = item["catalog_id"] and db.execute(
+        "SELECT * FROM registry_items WHERE registry_id=? AND catalog_id=? AND archived=0 AND id != ?",
+        (reg["id"], item["catalog_id"], item["id"])).fetchone()
+    if twin:       # added again meanwhile: that one is it
+        return twin
+    # "We bought it" taken back: its receipt line goes too, unless they wrote something on it. A line from before the
+    # gift was removed stays: those they did buy.
+    db.execute("DELETE FROM home_records WHERE item_id=? AND note='' AND warranty_until='' AND created_at >= ?",
+               (item["id"], item["removed_at"] or ""))
+    db.execute("UPDATE registry_items SET archived=0, removed_at=NULL WHERE id=?", (item["id"],))
+    return db.execute("SELECT * FROM registry_items WHERE id=?", (item["id"],)).fetchone()
 
 
 @app.route("/registry/items/<int:item_id>/restore", methods=["POST"])
@@ -8307,16 +8354,7 @@ def items_restore(item_id):
                 return jsonify(ok=False, message=_t("restore_gone", lang)), 404
             flash(_t("restore_gone", lang), "err")
             return redirect(url_for("items_manage", _anchor="mine"))
-        twin = item["catalog_id"] and db.execute(
-            "SELECT * FROM registry_items WHERE registry_id=? AND catalog_id=? AND archived=0 AND id != ?",
-            (reg["id"], item["catalog_id"], item_id)).fetchone()
-        if twin:       # added again meanwhile: that one is it
-            item = twin
-        else:
-            db.execute("UPDATE registry_items SET archived=0, removed_at=NULL WHERE id=?", (item_id,))
-            # "We bought it" taken back: its receipt line goes too, unless they wrote something on it
-            db.execute("DELETE FROM home_records WHERE item_id=? AND note='' AND warranty_until=''", (item_id,))
-            item = db.execute("SELECT * FROM registry_items WHERE id=?", (item_id,)).fetchone()
+        item = _put_back(db, reg, item)
     if wants_json():
         return _row_json(db, reg, item, tf("restored_note", lang, item=pick(item, "name", lang)))
     flash(tf("restored_note", lang, item=pick(item, "name", lang)), "ok")
@@ -8811,7 +8849,8 @@ def home_rows(db, reg, lang):
                          got_on=r["got_on"] or r["arrived"], warranty_until=r["warranty_until"] or "", note=r["note"] or ""))
     for r in db.execute("SELECT h.*, i.name_he FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
                         " WHERE h.registry_id=? AND h.claim_id IS NULL", (reg["id"],)):
-        rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"]), said=""))
+        rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"])
+                         + (f" ×{r['qty']}" if r["qty"] > 1 else ""), said=""))
     rows.sort(key=lambda r: (r["got_on"] or "", r["id"] or 0), reverse=True)
     return rows
 

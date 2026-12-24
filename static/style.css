@@ -3939,6 +3939,10 @@ img[style*="none"] + .pic-alt { display: block; }
 .left-list .gift-ph-sm { width: 60px; height: 60px; aspect-ratio: 1; }
 .left-text p { margin: 0; }
 .left-x { white-space: nowrap; color: var(--accent-deep); }
+.left-bought { margin-top: 44px; }
+.left-bought h2 { margin: 0; font-size: 1.4rem; }
+.left-page .left-bought li { grid-template-columns: 60px minmax(0, 1fr) auto; }
+.left-page .left-bought .left-row-do { grid-column: auto; }
 .left-cost { margin: 0; font-weight: 700; white-space: nowrap; }
 .left-row-do { display: flex; align-items: center; gap: 14px; }
 .left-row-do form { margin: 0; }
