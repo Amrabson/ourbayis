@@ -12,18 +12,20 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="occasion" value="{{ occ }}">
-      {% if reg %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}">{% endif %}
+      {% if reg %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}"><input type="hidden" name="qty" value="{{ qty }}">{% endif %}
 
       <h2 class="item-h">{{ t('conc_link_item_h') }}</h2>
       {% if ritem %}
       <div class="track-item conc-link-fixed">
         {% if ritem['image'] %}<img src="{{ ritem['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
         <div>
-          <p class="track-name" dir="auto">{{ pick(ritem, 'name') }}</p>
+          <p class="track-name" dir="auto">{{ pick(ritem, 'name') }}{% if qty > 1 %} <span class="left-x bdi">×{{ qty }}</span>{% endif %}</p>
           <p class="track-meta"><span class="bdi">₪{{ '{:,}'.format(ritem['price_nis'] or 0) }}</span>{% if link_store %} · {{ link_store }}{% endif %}</p>
           <p class="track-meta"><a href="{{ ritem['url'] }}" target="_blank" rel="noopener noreferrer nofollow">{{ t('conc_link_see') }}</a></p>
         </div>
       </div>
+      {% set many, sum_store = false, link_store %}{% include "_concierge_sum.html" %}
+      <p class="hint">{{ t('conc_link_how_check') }}</p>
       {% else %}
       <label>{{ t('conc_link_f_url') }} *<input name="link_url" type="text" inputmode="url" required maxlength="1000" placeholder="https://" dir="ltr" autocomplete="off" spellcheck="false" value="{{ form.get('link_url', '') }}"></label>
       <p class="hint">{{ t('conc_link_f_url_hint') }}</p>
@@ -34,6 +36,7 @@
 
       {% include "_concierge_fields.html" %}
 
+      {% if not ritem %}
       <section class="conc-sum" aria-labelledby="conc-sum-h">
         <h2 class="item-h" id="conc-sum-h">{{ t('conc_link_sum_h') }}</h2>
         <ul class="conc-link-how">
@@ -44,6 +47,7 @@
         <p class="conc-promise">{{ t('conc_promise') }}</p>
         <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
       </section>
+      {% endif %}
       <p class="hint"><a href="{{ url_for('concierge_find') }}">{{ t('conc_find_link') }}</a></p>
 
       <label class="check"><input type="checkbox" name="consent" value="1" required {% if form.get('consent') %}checked{% endif %}> <span>{{ t('conc_consent') }} *</span></label>

@@ -3,14 +3,18 @@
 {% set _many = orders | length > 1 %}
 {% block title %}{{ t('border_h') if _many else t('border_single') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
 {% block content %}
 <div class="wrap section basket-page conc-page">
   <h1 class="section-title">{{ t('border_h') if _many else t('border_single') }}</h1>
-  <form id="conc-form" method="post" action="{{ url_for('basket_page', slug=reg['slug']) }}" class="basket-form send-form">
+  <form id="conc-form" method="post" action="{{ url_for('left_order') if own else url_for('basket_page', slug=reg['slug']) }}" class="basket-form send-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="form_key" value="{{ form_key }}">
     <input type="hidden" name="step" value="order">
     <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    {% for ln in orders if own %}
+    <input type="hidden" name="item" value="{{ ln.item['id'] }}">
+    {% endfor %}
     {% for ln in lines %}
     <input type="hidden" name="item" value="{{ ln.item['id'] }}"><input type="hidden" name="give_{{ ln.item['id'] }}" value="{{ ln.give }}"><input type="hidden" name="qty_{{ ln.item['id'] }}" value="{{ ln.qty }}">
     {% endfor %}
@@ -22,33 +26,21 @@
         <li class="basket-line">
           {{ basket_thumb(ln.item) }}
           <div class="basket-line-body">
-            <h2 class="basket-name"><bdi>{{ pick(ln.item, 'name') }}</bdi></h2>
+            <h2 class="basket-name"><bdi>{{ pick(ln.item, 'name') }}</bdi>{% if ln.qty > 1 %} <span class="left-x bdi">×{{ ln.qty }}</span>{% endif %}</h2>
             <p class="gift-price"><strong class="bdi">₪{{ '{:,}'.format(ln.price) }}</strong></p>
-            {% if ln.only_one %}<p class="hint">{{ t('border_one') }}</p>{% endif %}
           </div>
         </li>
         {% endfor %}
       </ul>
-      <section class="conc-sum" aria-labelledby="conc-sum-h">
-        <h2 class="item-h" id="conc-sum-h">{{ t('conc_sum_h') }}</h2>
-        <dl>
-          <div><dt>{{ t('border_sum_gifts') if _many else t('conc_sum_item') }}</dt><dd class="bdi">₪{{ '{:,}'.format(price) }}</dd></div>
-          <div><dt>{{ t('border_sum_deliv') if deliv_exact else t('conc_sum_deliv_est') }}</dt><dd class="bdi">{% if deliv_exact and not deliv %}{{ t('conc_deliv_free') }}{% elif deliv_exact %}₪{{ '{:,}'.format(deliv) }}{% else %}{{ tf('conc_sum_about', n='{:,}'.format(deliv)) }}{% endif %}</dd></div>
-          <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ '{:,}'.format(fee) }}</dd></div>
-          <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ '{:,}'.format(total) }}</dd></div>
-        </dl>
-        {% if not deliv_exact %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_hint') }}</p>{% endif %}
-        {% if foreign %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_foreign') }}</p>{% endif %}
-        <p class="hint conc-est" id="conc-est" data-tpl="{{ t('conc_sum_est') }}"{% if not ests[cur0] %} hidden{% endif %}>{{ tf('conc_sum_est', amount=ests[cur0]) if ests[cur0] else '' }}</p>
-        <p class="conc-promise">{{ t('conc_many_promise') if _many else t('conc_promise') }}</p>
-      </section>
+      {% set many, qty, sum_store = _many, orders[0].qty, "" %}{% include "_concierge_sum.html" %}
+      {% if own %}<p class="hint">{{ t('left_order_off') }}</p>{% endif %}
       {% if rest_names %}
       <div class="track-with">
         <p>{{ t('border_rest') }}</p>
         <ul>{% for n in rest_names %}<li><bdi>{{ n }}</bdi></li>{% endfor %}</ul>
       </div>
       {% endif %}
-      <p class="back-to-list"><button class="link-btn order-back" type="submit" name="back" value="1" formnovalidate>{{ '→' if rtl else '←' }} {{ t('border_back') }}</button></p>
+      <p class="back-to-list"><button class="link-btn order-back" type="submit" name="back" value="1" formnovalidate>{{ '→' if rtl else '←' }} {{ t('left_order_back') if own else t('border_back') }}</button></p>
     </div>
 
     <div class="basket-details order-details">

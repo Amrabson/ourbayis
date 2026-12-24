@@ -38,7 +38,7 @@
       <tr{% if r['flag'] %} class="conc-row-{{ r['flag'][0] }}"{% endif %}>
         <td>{{ r['created_at'][:16] }}</td>
         <td>{% if not r['catalog_id'] and r['link_url'] %}<a href="{{ r['link_url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ r['item_name'] }}</a> <span class="badge badge-plain">link</span>{% elif r['item_name'] %}<a href="{{ url_for('catalog_item', slug=catalog_slug_of(r)) }}" dir="auto">{{ r['item_name'] }}</a>{% else %}(deleted){% endif %}</td>
-        <td>₪{{ '{:,}'.format(r['item_price_nis']) }}</td>
+        <td>₪{{ '{:,}'.format(r['item_price_nis']) }}{% if r['qty'] > 1 %}<br><span class="hint">for {{ r['qty'] }}</span>{% endif %}</td>
         <td>₪{{ '{:,}'.format(r['fee_nis']) }}</td>
         <td dir="auto">{{ r['guest_name'] }}<br>{{ r['guest_email'] }}{% if r['together'] and r['together'] != r['id'] %}<br><span class="hint">together with #{{ r['together'] }}</span>{% endif %}{% if r['guest_country'] %}<br>{{ r['guest_country'] }}{% endif %}</td>
         <td>{{ r['currency'] }}</td>

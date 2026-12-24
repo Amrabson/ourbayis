@@ -25,6 +25,14 @@
       </div>
       <div class="item-main">
         <p class="kicker">{{ t('send_h1') }}</p>
+        {% if concierge_ok(item) %}
+        <a class="order-card" id="conc-send-link" href="{{ concierge_url(item, occ) }}" data-conc-base="{{ concierge_url(item) }}">
+          <span><strong>{{ t('claim_order_opt') }}</strong> <em class="give-tag">{{ t('claim_order_tag') }}</em></span>
+          <small>{{ t('conc_box_b') }}</small>
+          <span class="order-card-go">{{ t('claim_order_go') }} <span aria-hidden="true">{{ arrow }}</span></span>
+        </a>
+        <p class="order-or">{{ t('send_or_self') }}</p>
+        {% endif %}
         <h2 class="item-h">{{ t('send_where_h') }}</h2>
         <form id="send-form" class="send-form stack-form" method="post" action="{{ url_for('send_item', slug=slug) }}"
               data-send-form data-shown-url="{{ url_for('send_shown', slug=slug) }}">
@@ -62,7 +70,6 @@
             <h3>{{ tf('send_s1_h', store=item['store']) if item['store'] else t('send_s1_h_nostore') }}</h3>
             <a class="btn btn-primary store-cta bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
               <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> {{ tf('buy_at', store=item['store']) if item['store'] else t('buy_link') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
-            {% if concierge_ok(item) %}<p class="conc-send-line"><a class="link-arrow" id="conc-send-link" href="{{ concierge_url(item, occ) }}" data-conc-base="{{ concierge_url(item) }}">{{ t('conc_send_line') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
           </div>
         </li>
         <li>

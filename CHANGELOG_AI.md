@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-24, OurBayis can order more: several of a gift, and what's left for the couple (owner: "keep improving")
+- **Couples can have us order what nobody gave.** On "What's left to buy": pick the gifts, see the full price, say where they go. The gifts leave the
+  registry when the request is sent, so no guest gives them too, and go back if it's cancelled. The page shows where each order stands. Once
+  delivered they are on "Receipts and warranties".
+- **More than one of a gift** can be ordered, from the gift's window or the basket. It was one at a time, and the window hid the number.
+- **The price comes before the form** on every order page. On a phone it was under a dozen fields.
+- Fixed: a gift the couple added by link promised "the full price on the next page", but that page only explained how prices work. It shows the sum now.
+- The offer is at the top of "Send a gift", on "How it works", and in the same short words on a product's page.
+- "Do you handle the money?", "Who pays whom?" and a line on "How it works" now say that a gift we order is paid to us. They said nothing ever is.
+- "Most wanted" on the manage page is a star that fills when it's on. On a phone it was an unlabelled checkbox.
+- Migration 64 (`concierge_requests.qty`, `record_id`). Tests: new `tests/test_own_order.py`. Full suite: 1571 passed, 3 skipped.
+
 ## 2026-12-24, "Have OurBayis order it for me" in the basket, and shorter words for it (owner's request)
 - The basket offers it on every gift we can order, next to "I'll buy it" and "I'll send the money"; a basket can mix all three. Continuing shows the
   full price of what we order (gifts, delivery, service fee) before anything is sent or reserved.

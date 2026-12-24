@@ -114,7 +114,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   A line can also be `give_<id>=order` (we order it; `concierge_ritem` says whether we can). Then the POST first answers with
   `basket_order.html` (full price, phone, currency, the tick; nothing kept yet) and that page posts the whole basket again with
   `step=order`. Everything is reserved in the one transaction; the ordered gifts stay out of the `/b/` page, which would tell
-  the guest to buy them. One of a gift at a time. See "Round 12" under the concierge.
+  the guest to buy them. As many of a gift as the guest picked. See "Round 12" and "Round 13" under the concierge.
 - **Covers** [m56 `registries.cover`]: keys in `ob_covers.py`, drawings `static/covers/<key>.svg` made by
   `tools/make_covers.py` (edit the script and re-run it, a test compares them), colours in the v6 part of style.css,
   names `cover_<key>` in i18n. `blush` = plain. No people in them. Also on `/dashboard/print`.
@@ -695,6 +695,17 @@ link, reminder, price question and thanks page. Send-quote from any of them send
 (`ob_delivery.quotes_together`: the charge sits on the first row of that store, the others are 0). Cancelling an unpaid one
 (`_concierge_one_left`) works the delivery out again and, when a link had gone out, puts the rest back to `new` without it.
 The choice's own text never says an amount (owner, 2026-12-24: "don't add so many details"); the next page does.
+
+Round 13 (2026-12-24, m64 `qty`, `record_id`): **more than one of a gift**, and **the couple's own order**.
+- `concierge_requests.qty`; **`item_price_nis` is the price of ALL of them** (as are the quote, the price question and `link-price`'s result; the
+  owner types a link's price for one). `_concierge_figures([(item, n)])` is the one place that works out price, delivery and fee,
+  `_concierge_insert()` the one INSERT, `_concierge_sum_page()` + `templates/_concierge_sum.html` the one box with the sum. It stands before the form on
+  every order page. A couple's own-link gift shows its real sum too; "How the price works" is only for a guest's own link.
+- `/registry/left/order` (`left_order`): the couple picks what nobody gave (`_left_orders`: always the whole open quantity, no chip-in gifts), sees the
+  price (`basket_order.html` with `own`), sends. Written with `registry_id` NULL, the typed address and `record_id` = a `home_records` line.
+  `_take_off()` takes the gifts off the registry (shared with "We bought it"). Cancelled by either side: `_own_order_back()` puts them back and deletes
+  the line. Delivered: the line gets its date; until then it's not on "Receipts and warranties" (`home_rows`). `_being_ordered()` keeps such gifts out
+  of "Removed" and out of `items_restore`. Status on `/registry/left` via `_own_orders()`.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,

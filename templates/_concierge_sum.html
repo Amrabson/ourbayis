@@ -1,0 +1,15 @@
+{# What an order comes to: the same box on the order form, the basket's order and the couple's own. Needs price, deliv,
+   deliv_exact, fee, total, foreign, ests, cur0, qty (of a single gift), sum_store (its store, or "") and many. #}
+<section class="conc-sum" aria-labelledby="conc-sum-h">
+  <h2 class="item-h" id="conc-sum-h">{{ t('conc_sum_h') }}</h2>
+  <dl>
+    <div><dt>{% if many %}{{ t('border_sum_gifts') }}{% else %}{{ t('conc_sum_item') }}{% if qty > 1 %} <span class="bdi">({{ qty }} × ₪{{ '{:,}'.format(price // qty) }})</span>{% endif %}{% endif %}</dt><dd class="bdi">₪{{ '{:,}'.format(price) }}</dd></div>
+    <div><dt>{% if not deliv_exact %}{{ t('conc_sum_deliv_est') }}{% elif sum_store %}{{ tf('conc_sum_deliv', store=sum_store) }}{% else %}{{ t('border_sum_deliv') }}{% endif %}</dt><dd class="bdi">{% if deliv_exact and not deliv %}{{ t('conc_deliv_free') }}{% elif deliv_exact %}₪{{ '{:,}'.format(deliv) }}{% else %}{{ tf('conc_sum_about', n='{:,}'.format(deliv)) }}{% endif %}</dd></div>
+    <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ '{:,}'.format(fee) }}</dd></div>
+    <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ '{:,}'.format(total) }}</dd></div>
+  </dl>
+  {% if not deliv_exact %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_hint') }}</p>{% endif %}
+  {% if foreign %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_foreign') }}</p>{% endif %}
+  <p class="hint conc-est" id="conc-est" data-tpl="{{ t('conc_sum_est') }}"{% if not ests[cur0] %} hidden{% endif %}>{{ tf('conc_sum_est', amount=ests[cur0]) if ests[cur0] else '' }}</p>
+  <p class="conc-promise">{{ t('conc_many_promise') if many else t('conc_promise') }}</p>
+</section>

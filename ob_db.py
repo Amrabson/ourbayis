@@ -1192,6 +1192,14 @@ def _m063_ordered_together(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_together ON concierge_requests(together) WHERE together > 0")
 
 
+def _m064_order_quantity(db):
+    """2026-12-24: concierge_requests.qty = how many of the gift we order; item_price_nis is the price of them all.
+    record_id = the home_records line of a gift the couple had us order for themselves (0 = a guest's order)."""
+    _add_column(db, "concierge_requests", "qty INTEGER NOT NULL DEFAULT 1")
+    _add_column(db, "concierge_requests", "record_id INTEGER NOT NULL DEFAULT 0")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_record ON concierge_requests(record_id) WHERE record_id > 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1256,6 +1264,7 @@ MIGRATIONS = [
     _m061_questions_and_thanks_notes,
     _m062_how_many_they_bought,
     _m063_ordered_together,
+    _m064_order_quantity,
 ]
 
 

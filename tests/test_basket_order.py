@@ -151,12 +151,34 @@ def test_it_needs_an_email_and_the_tick(shop):
     assert not _reqs() and not _claims()
 
 
-def test_one_of_a_gift_at_a_time_and_it_says_so(shop):
+def test_several_of_one_gift(shop, app_module):
     guest, slug, ids = shop
     qty = {"qty_%d" % ids["Towels"]: "3"}
-    assert "We order one of this gift." in _post(guest, slug, [ids["Towels"]], ["order"], **qty).get_data(as_text=True)
+    page = _post(guest, slug, [ids["Towels"]], ["order"], **qty).get_data(as_text=True)
+    assert "×3</span>" in page and "(3 × ₪150)" in page and "₪450" in page
     _send(guest, slug, [ids["Towels"]], ["order"], **qty)
-    assert [c["qty"] for c in _claims()] == [1] and _reqs()[0]["item_price_nis"] == 150
+    q = _reqs()[0]
+    assert [c["qty"] for c in _claims()] == [3] and (q["qty"], q["item_price_nis"], q["fee_nis"]) == (3, 450, 36)
+    mails = [m for m in _mails() if m["to_addr"] == "aunt@example.com"]
+    assert mails[0]["subject"] == "We received your request: Towels ×3" and "Item price ₪450" in mails[0]["body"]
+    admin = _admin(app_module)
+    page = admin.get(f"/admin/concierge/{q['id']}").get_data(as_text=True)
+    assert "× 3</strong>" in page and "₪450</strong> for all 3 (₪150 each)" in page and "price changed" not in page.lower()
+    # the store raises the price of one: the guest is asked about all three
+    db = _db()
+    db.execute("UPDATE catalog_items SET price_nis=200 WHERE name='Towels'")
+    db.commit()
+    url = "/o/" + app_module.concierge_track_token(q["id"])
+    track = guest.get(url).get_data(as_text=True)
+    assert "3 of them now come to ₪600" in track and 'name="price" value="600"' in track
+    guest.post(url + "/answer", data=dict(csrf_token=get_csrf(track), price="600", answer="yes"))
+    assert (_reqs()[0]["item_price_nis"], _reqs()[0]["fee_nis"]) == (600, 48)
+
+
+def test_no_more_than_are_still_wanted(shop):
+    guest, slug, ids = shop
+    r = _send(guest, slug, [ids["Towels"]], ["order"], **{"qty_%d" % ids["Towels"]: "9"})
+    assert r.status_code == 409 and not _reqs() and not _claims()
 
 
 def test_taken_or_no_longer_orderable_comes_back_to_the_basket(shop):

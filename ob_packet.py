@@ -214,7 +214,11 @@ def packet_text(row, item, store_url, delivery_note=""):
         lines.append("Store: %s" % (item["store"] or "-"))
     if store_url:
         lines.append("Link: %s" % store_url)
-    lines.append("Expected price: ₪%s" % "{:,}".format(row["item_price_nis"] or 0))
+    n = max(1, (row["qty"] if "qty" in row.keys() else 1) or 1)
+    price = row["item_price_nis"] or 0
+    if n > 1:
+        lines.append("Quantity: %d" % n)
+    lines.append("Expected price: ₪%s" % "{:,}".format(price) + (" (%d x ₪%s)" % (n, "{:,}".format(price // n)) if n > 1 else ""))
     if row["registry_id"]:
         lines.append("Deliver to the couple: %s" % (delivery_note or "(no delivery note: ask the couple)"))
     else:

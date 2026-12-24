@@ -22,6 +22,14 @@
     </div>
   </div>
 
+  {% if can_order %}
+  <section class="order-offer no-print" aria-labelledby="left-order-h">
+    <div><h2 id="left-order-h">{{ t('left_order_h') }}</h2>
+    <p>{{ t('left_order_b') }}</p></div>
+    <a class="btn btn-primary" href="{{ url_for('left_order') }}">{{ t('left_order_btn') }}</a>
+  </section>
+  {% endif %}
+
   {% for grp in groups %}
   <section class="left-store" aria-labelledby="left-{{ loop.index }}">
     <div class="left-store-head">
@@ -53,6 +61,17 @@
   </section>
   {% endfor %}
   <p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+  {% endif %}
+
+  {% if ordering %}
+  <section class="left-store left-bought no-print" id="left-ordering" aria-labelledby="left-ordering-h">
+    <h2 id="left-ordering-h">{{ t('left_ordering_h') }}</h2>
+    <ul class="left-list left-ordering">
+      {% for o in ordering %}
+      <li><p class="opt-name left-text" dir="auto">{{ o.name }}</p><p class="hint">{{ o.step }}</p><a href="{{ o.url }}">{{ t('conc_track_btn') }}<span class="sr-only"> — {{ o.name }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
   {% endif %}
 
   {% if bought %}

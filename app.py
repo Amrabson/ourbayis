@@ -2660,7 +2660,8 @@ def _concierge_item_row(db, row):
     if not url:
         return None
     return ConciergeLinkItem(id=0, name=row["link_name"] or url, name_he=row["link_name_he"], store=row["link_store"],
-                             url=url, image=row["link_image"], price_nis=row["item_price_nis"], active=1, is_link=1)
+                             url=url, image=row["link_image"], price_nis=(row["item_price_nis"] or 0) // _concierge_qty(row),
+                             active=1, is_link=1)
 
 
 def concierge_is_link(row):
@@ -2668,6 +2669,21 @@ def concierge_is_link(row):
         return not row["catalog_id"] and bool(row["link_url"])
     except (KeyError, IndexError):
         return False
+
+
+def _concierge_qty(row):
+    return max(1, row["qty"] or 1)
+
+
+def _concierge_now(row, item):
+    """What the gifts of a request cost at the store now (all of them, like `item_price_nis`); 0 when we can't tell."""
+    return ((item["price_nis"] or 0) if item is not None else 0) * _concierge_qty(row)
+
+
+def _concierge_item_name(row, item, lang):
+    """"Kettle", or "Towels ×3" when more than one is ordered."""
+    name = (pick(item, "name", lang) if item is not None else "") or "?"
+    return name + (" ×%d" % _concierge_qty(row) if _concierge_qty(row) > 1 else "")
 
 
 def _concierge_total(row):
@@ -2702,8 +2718,7 @@ def _concierge_sum(rows):
 
 def _concierge_name(db, rows, lang):
     """"Kettle", or "Kettle and 2 more" for several."""
-    item = _concierge_item_row(db, rows[0])
-    name = (pick(item, "name", lang) if item is not None else "") or "?"
+    name = _concierge_item_name(rows[0], _concierge_item_row(db, rows[0]), lang)
     return tf("mail_remind_more", lang, item=name, n=len(rows) - 1) if len(rows) > 1 else name
 
 
@@ -2726,7 +2741,7 @@ def _concierge_share_delivery(db, rows):
     stores = [((i["store"] if i is not None else "") or "").strip() for i in items]
     typed = {s for s, r in zip(stores, rows) if db.execute(
         "SELECT 1 FROM concierge_log WHERE request_id=? AND kind='delivery' LIMIT 1", (r["id"],)).fetchone()}
-    quotes = ob_delivery.quotes_together([(s, r["item_price_nis"], i) for s, r, i in zip(stores, rows, items)])
+    quotes = ob_delivery.quotes_together([(s, r["item_price_nis"], i, _concierge_qty(r)) for s, r, i in zip(stores, rows, items)])
     for s, r, (nis, exact) in zip(stores, rows, quotes):
         if s not in typed and (nis, int(exact)) != (r["delivery_nis"], r["delivery_exact"]):
             db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=? WHERE id=?",
@@ -2779,9 +2794,12 @@ def _concierge_where(db, row, lang):
         reg = db.execute("SELECT * FROM registries WHERE id=?", (row["registry_id"],)).fetchone()
         couple = (pick(reg, "couple_names", lang) if reg else "") or _t("the_couple", lang)
         return tf("conc_mail_where_reg", lang, couple=couple)
-    address = ", ".join(x for x in (row["recipient_name"], row["street"] + (" " + row["apt"] if row["apt"] else ""),
-                                    row["city"]) if x)
-    return tf("conc_mail_where_addr", lang, address=address)
+    return tf("conc_mail_where_addr", lang, address=_concierge_address(row))
+
+
+def _concierge_address(row):
+    return ", ".join(x for x in (row["recipient_name"], row["street"] + (" " + row["apt"] if row["apt"] else ""),
+                                 row["city"]) if x)
 
 
 def _concierge_quote(db, row, pay_link="[PAYMENT LINK]"):
@@ -2796,7 +2814,7 @@ def _concierge_quote(db, row, pay_link="[PAYMENT LINK]"):
         return dict(subject=tf("conc_quote_subj", lang, item=_concierge_name(db, due, lang)),
                     body=tf("conc_many_quote_body", lang, items=_concierge_lines(db, due, lang), **kw))
     cat = _concierge_item_row(db, row)
-    item = (pick(cat, "name", lang) if cat else "") or "?"
+    item = _concierge_item_name(row, cat, lang)
     am = _concierge_amounts_text(row, lang, (cat["store"] if cat else "") or "")
     kw = dict(name=row["guest_name"], item=item, price=am["price"], delivery=am["delivery"], fee=am["fee"],
               total=am["total"], approx=am["approx"], extra=am["extra"], pay_link=pay_link)
@@ -2810,36 +2828,46 @@ def _concierge_mails(db, row_id, item, reg):
     am = _concierge_amounts_text(row, lang, item["store"])
     store = (item["store"] or "").strip() or _t("the_store", lang)
     is_link = concierge_is_link(row)
-    body = tf("conc_mail_guest_body", lang, name=row["guest_name"], item=pick(item, "name", lang), store=store,
+    name = _concierge_item_name(row, item, lang)
+    body = tf("conc_mail_guest_body", lang, name=row["guest_name"], item=name, store=store,
               where=_concierge_where(db, row, lang), price=am["price"], delivery=am["delivery"], fee=am["fee"],
               total=am["total"], approx=am["approx"],
               extra=am["extra"] + ("\n\n" + _t("conc_link_mail_note", lang) if is_link else ""),
               promise=_t("conc_promise", lang), nocard=_t("conc_nocard", lang))
     track_url = concierge_track_url(row_id, lang)
     body += "\n\n" + tf("conc_track_line", lang, link=track_url)
-    send_mail(row["guest_email"], tf("conc_mail_guest_subj", lang, item=pick(item, "name", lang)), body,
+    send_mail(row["guest_email"], tf("conc_mail_guest_subj", lang, item=name), body,
               html=mail_html(lang, body, item=item, button=(_t("conc_track_btn", lang), track_url)))
     # the owner reads English
     en = _concierge_amounts_text(row, "en", item["store"])
     admin_url = ext_url("admin_concierge_detail", req_id=row_id)
-    where = ("Registry: %s (delivery note on the admin page)" % (reg["couple_names"] or reg["slug"]) if reg else
-             "Deliver to: %s, %s %s, %s, phone %s" % (row["recipient_name"], row["street"], row["apt"], row["city"],
-                                                       row["recipient_phone"] or "-"))
+    where = _concierge_where_owner(row, reg)
+    n = _concierge_qty(row)
     page = row["link_url"] if is_link else ext_url("catalog_item", slug=catalog_slug(item))
     text = ((f"FROM A LINK (not in the catalog): check the price, the exact product and the delivery charge at the"
              f" store before you quote.\n" if is_link else "") +
             f"Item: {item['name']} ({item['store'] or 'store'}), {page}\n"
+            + (f"How many: {n}\n" if n > 1 else "") +
             f"Item price ₪{en['price']} + delivery {en['delivery']} + fee ₪{en['fee']} = ₪{en['total']}{en['approx']}"
             f"{en['extra']}\n"
             f"Guest: {row['guest_name']} <{row['guest_email']}>, phone {row['guest_phone'] or '-'},"
             f" country {row['guest_country'] or '-'}, pays in {row['currency']}, language {row['lang']}\n"
             f"{where}\nNote: {row['note'] or '-'}\n\nAdmin: {admin_url}")
-    send_mail(CONCIERGE_TO or NOTIFY_EMAIL, f"Concierge request: {item['name']} ({row['guest_name']})", text,
+    send_mail(CONCIERGE_TO or NOTIFY_EMAIL, f"Concierge request: {item['name']}{' x%d' % n if n > 1 else ''} ({row['guest_name']})", text,
               reply_to=row["guest_email"],
               html=ob_mailhtml.safe_html(
                   "en", [text.replace(f"\n\nAdmin: {admin_url}", "")], button=("Open the request", admin_url),
                   typed=(row["guest_name"], row["guest_email"], row["note"], row["recipient_name"], row["street"],
                          row["city"])))
+
+
+def _concierge_where_owner(row, reg):
+    """Where it goes, for the owner's email (English)."""
+    if reg:
+        return "Registry: %s (delivery note on the admin page)" % (reg["couple_names"] or reg["slug"])
+    return ("The couple is ordering this for their own home; it is off their registry.\n" if row["record_id"] else "") + (
+        "Deliver to: %s, %s %s, %s, phone %s" % (row["recipient_name"], row["street"], row["apt"], row["city"],
+                                                 row["recipient_phone"] or "-"))
 
 
 def _concierge_mails_many(db, first_id, reg):
@@ -2851,7 +2879,8 @@ def _concierge_mails_many(db, first_id, reg):
     am = _concierge_amounts_text(total, lang, foreign)
     links = any(concierge_is_link(r) for r in rows)
     body = tf("conc_many_guest_body", lang, name=row["guest_name"], items=_concierge_lines(db, rows, lang),
-              where=tf("conc_many_where", lang, couple=pick(reg, "couple_names", lang) or _t("the_couple", lang)),
+              where=tf("conc_many_where", lang, couple=pick(reg, "couple_names", lang) or _t("the_couple", lang)) if reg
+              else tf("conc_many_where_addr", lang, address=_concierge_address(row)),
               price=am["price"], delivery=am["delivery"], fee=am["fee"], total=am["total"], approx=am["approx"],
               extra=am["extra"], promise=_t("conc_many_promise", lang), nocard=_t("conc_nocard", lang))
     track_url = concierge_track_url(first_id, lang)
@@ -2864,7 +2893,7 @@ def _concierge_mails_many(db, first_id, reg):
     lines = []
     for r in rows:
         it = _concierge_item_row(db, r)
-        lines.append("• #%d %s (%s), ₪%s%s" % (r["id"], it["name"] if it is not None else "?",
+        lines.append("• #%d %s (%s), ₪%s%s" % (r["id"], _concierge_item_name(r, it, "en"),
                                                (it["store"] if it is not None else "") or "store",
                                                _concierge_money(r["item_price_nis"]),
                                                ", " + r["link_url"] if concierge_is_link(r) else ""))
@@ -2875,12 +2904,50 @@ def _concierge_mails_many(db, first_id, reg):
             f"{en['extra']}\n"
             f"Guest: {row['guest_name']} <{row['guest_email']}>, phone {row['guest_phone'] or '-'},"
             f" country {row['guest_country'] or '-'}, pays in {row['currency']}, language {row['lang']}\n"
-            f"Registry: {reg['couple_names'] or reg['slug']} (delivery note on the admin page)\n"
+            f"{_concierge_where_owner(row, reg)}\n"
             f"Note: {row['note'] or '-'}")
     send_mail(CONCIERGE_TO or NOTIFY_EMAIL, f"Concierge request: {len(rows)} gifts ({row['guest_name']})",
               text + f"\n\nAdmin: {admin_url}", reply_to=row["guest_email"],
               html=ob_mailhtml.safe_html("en", text.split("\n\n"), button=("Open the request", admin_url),
                                          typed=(row["guest_name"], row["guest_email"], row["note"])))
+
+
+def _concierge_asked(reg, ritem):
+    """How many of a registry gift the guest wants us to order: what they picked in its window, at most what's open."""
+    if ritem is None:
+        return 1
+    try:
+        n = int(request.values.get("qty") or 1)
+    except ValueError:
+        n = 1
+    taken = (item_claim_breakdown(reg["id"]).get(ritem["id"]) or _blank_breakdown())["committed"]
+    return max(1, min(n, ritem["qty_wanted"] - taken))
+
+
+def _concierge_figures(goods):
+    """[(price, delivery, exact, fee)] of [(item, how many)] ordered together: the price of all of them, one delivery per
+    store, one fee per gift however many of it."""
+    prices = [int(item["price_nis"]) * n for item, n in goods]
+    deliv = ob_delivery.quotes_together([(item["store"], p, item, n) for (item, n), p in zip(goods, prices)])
+    return [(p, nis, exact, concierge_fee(p)) for p, (nis, exact) in zip(prices, deliv)]
+
+
+def _concierge_insert(db, item, figures, qty, form, lang, reg=None, **extra):
+    """The one place a request row is written, inside the caller's transaction. `item` is a catalog row or a
+    ConciergeLinkItem; `form` holds the guest's details. With `reg` it goes to the couple's own address. Returns its id."""
+    price, deliv, exact, fee = figures
+    link = isinstance(item, ConciergeLinkItem)
+    row = dict(status="new", catalog_id=None if link else item["id"], registry_id=reg["id"] if reg else None, claim_id=None,
+               occasion="any", qty=qty, item_price_nis=price, fee_nis=fee, delivery_nis=deliv, delivery_exact=1 if exact else 0,
+               currency=form["currency"], lang=lang)
+    row.update({k: form.get(k) or "" for k in ("guest_name", "guest_email", "guest_phone", "guest_country", "note")})
+    row.update({k: "" if reg else form.get(k) or "" for k in ("recipient_name", "street", "apt", "city", "recipient_phone")})
+    if link:
+        row.update(link_url=item["url"], link_name=item["name"], link_name_he=item["name_he"], link_store=item["store"],
+                   link_image=item["image"])
+    row.update(extra)
+    return db.execute("INSERT INTO concierge_requests (%s) VALUES (%s)" % (", ".join(row), ", ".join("?" * len(row))),
+                      list(row.values())).lastrowid
 
 
 @app.route("/concierge/<slug>", methods=["GET", "POST"])
@@ -2897,9 +2964,8 @@ def concierge_form(slug):
     src = request.form if posting else request.args
     reg, ritem = _concierge_registry(db, item, src)
     occ = _send_occ(src.get("occasion") if posting else src.get("for"))
-    price = int(item["price_nis"])
-    fee = concierge_fee(price)
-    deliv, deliv_exact = ob_delivery.delivery_quote(item["store"], price, item)  # never from the form
+    qty = _concierge_asked(reg, ritem)
+    price, deliv, deliv_exact, fee = _concierge_figures([(item, qty)])[0]  # never from the form
     currencies = _concierge_currencies()
     form = typed or {}
     if posting:
@@ -2928,24 +2994,14 @@ def concierge_form(slug):
                         # the very reservation the registry's gift dialog makes, so other guests see it taken
                         claim_id, _tok = _reserve_store_item(db, reg["id"], ritem["id"], form["guest_name"],
                                                              form["guest_email"], "", lang,
-                                                             days=CONCIERGE_HOLD_DAYS)
-                    ins = db.execute(
-                        "INSERT INTO concierge_requests (status, catalog_id, registry_id, claim_id, occasion,"
-                        " item_price_nis, fee_nis, delivery_nis, delivery_exact, guest_name, guest_email, guest_phone,"
-                        " guest_country, recipient_name, street, apt, city, recipient_phone, note, currency, lang)"
-                        " VALUES ('new',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (item["id"], reg["id"] if reg else None, claim_id, occ, price, fee, deliv,
-                         1 if deliv_exact else 0,
-                         form["guest_name"], form["guest_email"], form["guest_phone"], form["guest_country"],
-                         "" if reg else form["recipient_name"], "" if reg else form["street"],
-                         "" if reg else form["apt"], "" if reg else form["city"],
-                         "" if reg else form["recipient_phone"], form["note"], form["currency"], lang))
-                    row_id = ins.lastrowid
+                                                             days=CONCIERGE_HOLD_DAYS, qty=qty)
+                    row_id = _concierge_insert(db, item, (price, deliv, deliv_exact, fee), qty, form, lang, reg=reg,
+                                               claim_id=claim_id, occasion=occ)
             except _Abort:
                 row_id = None  # the gift was taken meanwhile: the reservation code flashed why
             if row_id:
                 if reg:
-                    notify_owner(db, reg, "mail_reserved_item", lang, to_helpers=True, item=dict(ritem), qty=1,
+                    notify_owner(db, reg, "mail_reserved_item", lang, to_helpers=True, item=dict(ritem), qty=qty,
                                  name=form["guest_name"], guest_message="")
                 _concierge_mails(db, row_id, item, reg)
                 track("concierge_request")
@@ -2958,7 +3014,7 @@ def concierge_form(slug):
     cur0 = form.get("currency") or _concierge_default_currency()
     ests = {c: _concierge_estimate(total, c, lang) for c in currencies}
     return render_template("concierge.html", item=item, slug=catalog_slug(item), occ=occ, reg=reg, ritem=ritem,
-                           price=price, fee=fee, total=total, deliv=deliv, deliv_exact=deliv_exact,
+                           price=price, fee=fee, total=total, deliv=deliv, deliv_exact=deliv_exact, qty=qty,
                            foreign=ob_delivery.is_foreign(item["store"]), currencies=currencies, cur0=cur0, ests=ests,
                            form=form, note0=note0, meta_desc=tf("conc_meta", lang, name=pick(item, "name", lang),
                                                                   store=(item["store"] or "").strip() or _t("the_store", lang))[:200])
@@ -2982,7 +3038,7 @@ def concierge_link():
     occ = _send_occ(src.get("occasion") if posting else src.get("for"))
     currencies = _concierge_currencies()
     link_store = concierge_link_store(db, ritem["url"])[0] if ritem is not None else ""
-    form = typed or {}
+    qty, form = _concierge_asked(reg, ritem), typed or {}
     if posting:
         if rate_limited("concierge", limit=5, per=600):
             abort(429)
@@ -2998,6 +3054,7 @@ def concierge_link():
         if ritem is not None:
             url, name, name_he = ritem["url"].strip(), ritem["name"], ritem["name_he"] or ""
             price, store, url_ok, image = int(ritem["price_nis"]), link_store, True, ritem["image"] or ""
+            form["link_url"], form["link_name"] = url, name
         else:
             form["link_url"] = concierge_link_clean(form["link_url"])  # over 500 is refused below
             url, name, name_he, image = form["link_url"], form["link_name"], "", ""
@@ -3017,34 +3074,24 @@ def concierge_link():
         elif not form["consent"]:
             flash(_t("conc_err_consent", lang), "err")
         else:
-            fee = concierge_fee(price)
-            deliv, deliv_exact = ob_delivery.delivery_quote(store, price, None)  # estimate unless a known store
+            thing = ConciergeLinkItem(id=0, name=name, name_he=name_he, store=store, url=url, price_nis=price, is_link=1,
+                                      image=image if image.startswith("https://") else "")
             try:
                 with ob_db.write_txn(db):
                     claim_id = None
                     if reg:
                         claim_id, _tok = _reserve_store_item(db, reg["id"], ritem["id"], form["guest_name"],
                                                              form["guest_email"], "", lang,
-                                                             days=CONCIERGE_HOLD_DAYS)
-                    ins = db.execute(
-                        "INSERT INTO concierge_requests (status, catalog_id, registry_id, claim_id, occasion,"
-                        " item_price_nis, fee_nis, delivery_nis, delivery_exact, guest_name, guest_email, guest_phone,"
-                        " guest_country, recipient_name, street, apt, city, recipient_phone, note, currency, lang,"
-                        " link_url, link_name, link_name_he, link_store, link_image)"
-                        " VALUES ('new',NULL,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (reg["id"] if reg else None, claim_id, occ, price, fee, deliv, 1 if deliv_exact else 0,
-                         form["guest_name"], form["guest_email"], form["guest_phone"], form["guest_country"],
-                         "" if reg else form["recipient_name"], "" if reg else form["street"],
-                         "" if reg else form["apt"], "" if reg else form["city"],
-                         "" if reg else form["recipient_phone"], form["note"], form["currency"], lang,
-                         url, name, name_he, store, image if image.startswith("https://") else ""))
-                    row_id = ins.lastrowid
+                                                             days=CONCIERGE_HOLD_DAYS, qty=qty)
+                    # the delivery is an estimate unless we know the store
+                    row_id = _concierge_insert(db, thing, _concierge_figures([(thing, qty)])[0], qty, form, lang, reg=reg,
+                                               claim_id=claim_id, occasion=occ)
             except _Abort:
                 row_id = None
         if row_id:
             row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (row_id,)).fetchone()
             if reg:
-                notify_owner(db, reg, "mail_reserved_item", lang, to_helpers=True, item=dict(ritem), qty=1,
+                notify_owner(db, reg, "mail_reserved_item", lang, to_helpers=True, item=dict(ritem), qty=qty,
                              name=form["guest_name"], guest_message="")
             _concierge_mails(db, row_id, _concierge_item_row(db, row), reg)
             track("concierge_link_request")
@@ -3053,9 +3100,17 @@ def concierge_link():
     else:
         track("view:concierge_link")
     note0 = form.get("note") if posting or form.get("note") else (_t("send_note_" + occ, lang) if occ != "any" else "")
+    if ritem is not None:   # the couple's own gift: its price is known, so the sum is too
+        thing = ConciergeLinkItem(price_nis=int(ritem["price_nis"]), store=link_store)
+        price, deliv, exact, fee = _concierge_figures([(thing, qty)])[0]
+        money = dict(price=price, deliv=deliv, deliv_exact=exact, fee=fee, total=price + deliv + fee, qty=qty,
+                     foreign=ob_delivery.is_foreign(link_store),
+                     ests={c: _concierge_estimate(price + deliv + fee, c, lang) for c in currencies})
+    else:
+        money = dict(ests={c: "" for c in currencies})
     return render_template("concierge_link.html", reg=reg, ritem=ritem, occ=occ, link_store=link_store,
                            currencies=currencies, cur0=form.get("currency") or _concierge_default_currency(),
-                           ests={c: "" for c in currencies}, form=form, note0=note0, fee_pct=CONCIERGE_FEE_PCT,
+                           **money, form=form, note0=note0, fee_pct=CONCIERGE_FEE_PCT,
                            fee_min=CONCIERGE_FEE_MIN, max_price=CONCIERGE_LINK_MAX_NIS)
 
 
@@ -3075,7 +3130,7 @@ def concierge_thanks():
     rest = session.get("conc_rest") or {}   # the gifts of the same basket they give themselves
     return render_template("concierge_thanks.html", row=row, item=item, rows=rows,
                            names=[_concierge_name(db, [r], current_lang()) for r in rows],
-                           foreign=ob_delivery.is_foreign(store),
+                           foreign=ob_delivery.is_foreign(store), own=bool(row["record_id"]),
                            am=_concierge_amounts_text(_concierge_sum(rows), current_lang(), store),
                            rest_url=rest["url"] if rest.get("id") == row["id"] else "",
                            reg=(db.execute("SELECT id, slug FROM registries WHERE id=?", (row["registry_id"],)).fetchone()
@@ -3142,6 +3197,7 @@ def _concierge_cancel_unpaid(db, row, why):
         c = db.execute("SELECT status FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
         if c and c["status"] in ("reserved", "reported"):
             _cancel_claim_row(db, row["claim_id"], "owner")
+    _own_order_back(db, row)
     return _concierge_one_left(db, row)
 
 
@@ -3187,15 +3243,15 @@ def _concierge_price_question(row, item, lang):
     agree to on the tracking page (new item price and new total), else None."""
     if item is None or row["status"] not in ("new", "quoted", "paid"):
         return None
-    now = item["price_nis"] or 0
+    now, n = _concierge_now(row, item), _concierge_qty(row)
     if not now or now == (row["item_price_nis"] or 0):
         return None
     others = _concierge_others(row)
     total = now + (row["delivery_nis"] or 0) + concierge_fee(now) + others
     store = (item["store"] or "").strip() or _t("the_store", lang)
     return dict(new_price=now, total=total, old_total=_concierge_total(row) + others, store=store,
-                text=tf("conc_track_price_q", lang, store=store, new_price=_concierge_money(now),
-                        total=_concierge_money(total)),
+                text=tf("conc_track_price_q_many" if n > 1 else "conc_track_price_q", lang, store=store, n=n,
+                        new_price=_concierge_money(now), total=_concierge_money(total)),
                 yes=tf("conc_track_price_yes", lang, total=_concierge_money(total)))
 
 
@@ -3460,7 +3516,7 @@ def admin_concierge():
     db = get_db()
     status = request.args.get("status", "")
     sql = ("SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.seed_key AS item_seed,"
-           " c.price_nis AS price_now,"
+           " c.price_nis * r.qty AS price_now,"
            " g.slug AS reg_slug, g.couple_names AS couple,"
            " julianday('now') - julianday(r.created_at) AS age_days,"
            " julianday('now') - julianday(r.updated_at) AS stage_days"
@@ -3732,7 +3788,7 @@ def concierge_flag(r):
 def concierge_todo_rows(db):
     """Open requests that need something now, most urgent first, each with its `flag`."""
     rows = db.execute(
-        "SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.price_nis AS price_now,"
+        "SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.price_nis * r.qty AS price_now,"
         " julianday('now') - julianday(r.created_at) AS age_days,"
         " julianday('now') - julianday(r.updated_at) AS stage_days"
         " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
@@ -3752,7 +3808,8 @@ def send_concierge_digest(db):
     to = CONCIERGE_TO or NOTIFY_EMAIL
     if not rows or not to:
         return 0
-    lines = ["%s: #%d %s (%s)\n%s" % (r["flag"][1].capitalize(), r["id"], r["item_name"] or "(deleted item)",
+    lines = ["%s: #%d %s (%s)\n%s" % (r["flag"][1].capitalize(), r["id"], (r["item_name"] or "(deleted item)")
+                                      + (" x%d" % r["qty"] if r["qty"] > 1 else ""),
                                       r["guest_name"], ext_url("admin_concierge_detail", req_id=r["id"]))
              for r in rows]
     body = ("%d concierge request%s need%s you today:\n\n" % (len(rows), "" if len(rows) == 1 else "s",
@@ -3768,7 +3825,7 @@ def send_concierge_digest(db):
 def concierge_todo_count(db):
     """How many open requests need something now (the admin home and the list's "To do" chip)."""
     rows = db.execute(
-        "SELECT r.status, r.item_price_nis, r.owed_nis, c.price_nis AS price_now,"
+        "SELECT r.status, r.item_price_nis, r.owed_nis, c.price_nis * r.qty AS price_now,"
         " julianday('now') - julianday(r.created_at) AS age_days,"
         " julianday('now') - julianday(r.updated_at) AS stage_days"
         " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
@@ -3784,7 +3841,7 @@ def admin_concierge_csv():
     w = csv.writer(buf)
     w.writerow(["id", "created_at", "status", "item", "store", "guest_name", "guest_email", "guest_country",
                 "quote_currency", "item_nis", "delivery_nis", "fee_nis", "total_nis", "guest_paid", "paid_currency",
-                "store_charged_nis", "kept_nis_approx", "store_order_ref", "registry"])
+                "store_charged_nis", "kept_nis_approx", "store_order_ref", "registry", "quantity"])
     for r in get_db().execute(
             "SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name,"
             " COALESCE(c.store, NULLIF(r.link_store, '')) AS store, g.slug AS reg_slug FROM concierge_requests r"
@@ -3796,7 +3853,7 @@ def admin_concierge_csv():
             r["guest_email"], r["guest_country"], r["currency"], r["item_price_nis"], r["delivery_nis"], r["fee_nis"],
             _concierge_total(r), "%.2f" % (r["paid_minor"] / 100) if r["paid_minor"] else "", r["paid_currency"],
             r["store_paid_nis"] or "", "" if m["kept"] is None else m["kept"], r["store_order_ref"],
-            r["reg_slug"] or "")])
+            r["reg_slug"] or "", r["qty"])])
     resp = app.response_class(buf.getvalue(), mimetype="text/csv")
     resp.headers["Content-Disposition"] = "attachment; filename=concierge-orders.csv"
     resp.headers["Cache-Control"] = "no-store"
@@ -3869,7 +3926,8 @@ def admin_concierge_link_price(req_id):
         if by_hand:
             deliv, exact = row["delivery_nis"], row["delivery_exact"]
         else:
-            deliv, exact = ob_delivery.delivery_quote(row["link_store"], price, None)
+            deliv, exact = ob_delivery.delivery_quote(row["link_store"], price * _concierge_qty(row), None)
+        price *= _concierge_qty(row)   # typed for one, as the store shows it
         db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, delivery_nis=?, delivery_exact=?,"
                    " updated_at=datetime('now') WHERE id=?",
                    (price, concierge_fee(price), deliv, 1 if exact else 0, req_id))
@@ -4064,8 +4122,7 @@ def admin_concierge_whatsapp(req_id, key):
         subject, body, title = q["subject"], q["body"], "quote"
     else:
         item = _concierge_item_row(db, row)
-        now_price = (item["price_nis"] or 0) if item is not None else 0
-        upd = next((u for u in _concierge_updates(row, item, now_price) if u["key"] == key), None)
+        upd = next((u for u in _concierge_updates(row, item, _concierge_now(row, item)) if u["key"] == key), None)
         if upd is None:
             abort(400)
         subject, body, title = upd["subject"], upd["body"], upd["title"]
@@ -4085,8 +4142,7 @@ def admin_concierge_send_update(req_id, key):
         if not row:
             abort(404)
         item = _concierge_item_row(db, row)
-        now_price = (item["price_nis"] or 0) if item is not None else 0
-        upd = next((u for u in _concierge_updates(row, item, now_price) if u["key"] == key), None)
+        upd = next((u for u in _concierge_updates(row, item, _concierge_now(row, item)) if u["key"] == key), None)
         if upd is None:
             flash("That email doesn't apply to this request any more.", "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
@@ -4121,7 +4177,7 @@ def _concierge_packet(db, row, item, reg):
         owner = db.execute("SELECT email FROM users WHERE id=?", (reg["user_id"],)).fetchone()
         contact = dict(couple=reg["couple_names"] or reg["slug"], email=(owner["email"] if owner else "") or "",
                        city=(reg["city"] or "").strip(), city_he=ob_packet.city_he(reg["city"] or ""))
-    now_price = (item["price_nis"] or 0) if item is not None else 0
+    now_price = _concierge_now(row, item)
     was = row["item_price_nis"] or 0
     closed = row["status"] in CONCIERGE_CLOSED
     return dict(
@@ -4160,7 +4216,7 @@ def _concierge_updates(row, item, now_price):
     """Copy-ready emails to the guest for this stage, in their language (the quote promises a note when the price
     changes, when the gift is ordered and when it is delivered): a list of {key, title, subject, body}."""
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
-    name = (pick(item, "name", lang) if item is not None else "") or "?"
+    name = _concierge_item_name(row, item, lang)
     store = ((item["store"] if item is not None else "") or "").strip() or _t("the_store", lang)
     kw = dict(name=row["guest_name"], item=name, store=store)
     out = []
@@ -4187,7 +4243,7 @@ def _concierge_updates(row, item, now_price):
                         body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
     if row["status"] == "delivered":
         out.append(dict(key="delivered", title="It's delivered", subject=tf("conc_upd_delivered_subj", lang, **kw),
-                        body=tf("conc_upd_delivered_body", lang, **kw)))
+                        body=tf("conc_upd_delivered_own_body" if row["record_id"] else "conc_upd_delivered_body", lang, **kw)))
     return out
 
 
@@ -4202,7 +4258,7 @@ def admin_concierge_reprice(req_id):
         if not row:
             abort(404)
         item = _concierge_item_row(db, row)
-        price = (item["price_nis"] or 0) if item is not None else 0
+        price = _concierge_now(row, item)
         if not price or row["status"] not in ("new", "quoted", "paid"):
             flash("Nothing to update.", "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
@@ -4268,6 +4324,10 @@ def admin_concierge_status(req_id):
             c = db.execute("SELECT status FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
             if c and c["status"] in ("reserved", "reported"):
                 _cancel_claim_row(db, row["claim_id"], "owner")  # frees the registry item for other guests
+        if status == "cancelled":
+            _own_order_back(db, row)
+        elif status == "delivered" and row["record_id"]:   # on their "Receipts and warranties" from today
+            db.execute("UPDATE home_records SET got_on=? WHERE id=?", (il_now().date().isoformat(), row["record_id"]))
         left = _concierge_one_left(db, row) if status == "cancelled" else []
     flash("Status: %s.%s%s" % (
         status, " Also %s, paid for together." % ", ".join("#%d" % r["id"] for r in with_it) if with_it else "",
@@ -5333,9 +5393,9 @@ def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_m
     return cur.lastrowid, token
 
 
-def _reserve_store_item(db, reg_id, item_id, name, email, message, lang, days=HOLD_DAYS):
-    """Reserve one unit of a registry item for a guest who will get it from the store, with claim_item's
-    checks (registry open, a unit left, nobody chipping in) and its claim row. Call inside write_txn; on a
+def _reserve_store_item(db, reg_id, item_id, name, email, message, lang, days=HOLD_DAYS, qty=1):
+    """Reserve `qty` of a registry item for a guest who will get it from the store, with claim_item's
+    checks (registry open, enough of them left, nobody chipping in) and its claim row. Call inside write_txn; on a
     refusal it flashes why and raises _Abort. Returns (claim_id, token)."""
     reg = db.execute("SELECT * FROM registries WHERE id=?", (reg_id,)).fetchone()
     item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0",
@@ -5346,13 +5406,13 @@ def _reserve_store_item(db, reg_id, item_id, name, email, message, lang, days=HO
         flash(_t("reg_closed_flash", lang), "err")
         raise _Abort()
     br = item_claim_breakdown(reg_id).get(item_id) or _blank_breakdown()
-    if item["qty_wanted"] - br["committed"] <= 0:
+    if item["qty_wanted"] - br["committed"] < max(1, qty):
         flash(_t("gifted", lang), "err")
         raise _Abort()
     if br["chip_count"]:
         flash(_t("chip_only", lang), "err")
         raise _Abort()
-    return _insert_claim(db, reg_id, item_id, name, email, message, 1, "item", None, None,
+    return _insert_claim(db, reg_id, item_id, name, email, message, qty, "item", None, None,
                          int(item["price_nis"]) * 100, None, lang, days)
 
 
@@ -6103,12 +6163,8 @@ def _basket_lines(db, reg, ids):
         store, cash, said = bool(item["url"]), cash_ok, request.form.get("give_%d" % i)
         order = concierge_ritem(db, item) if reg["visibility"] != "draft" else None   # what we'd order for them
         give = "order" if order is not None and said == "order" else "cash" if (cash and said == "cash") or not store else "buy"
-        several = asked > 1
-        if give == "order":   # we order one of a gift at a time
-            asked = 1
         lines.append(dict(item=item, st=st, left=st["left"], asked=asked, qty=min(asked, st["left"]),
-                          store=store, cash=cash, give=give, order=order, only_one=give == "order" and several,
-                          no_order=said == "order" and order is None))
+                          store=store, cash=cash, give=give, order=order, no_order=said == "order" and order is None))
     return lines, gone
 
 
@@ -6291,58 +6347,52 @@ def _basket_fine(lines, gone):
     return bool(lines) and not gone and not any(ln["asked"] > ln["left"] or ln["no_order"] for ln in lines)
 
 
-def _basket_order_sum(orders):
-    """[(price, delivery, exact, fee)] for the gifts we order from one basket: one delivery per store, a fee per gift."""
-    prices = [int(ln["order"]["price_nis"]) for ln in orders]
-    deliv = ob_delivery.quotes_together([(ln["order"]["store"], p, ln["order"]) for ln, p in zip(orders, prices)])
-    return [(p, nis, exact, concierge_fee(p)) for p, (nis, exact) in zip(prices, deliv)]
-
-
 def _basket_order_render(reg, lines, status=200):
     """The step before sending when the basket has gifts for us to order: their full price, and what the order needs."""
     lang = current_lang()
     orders = [ln for ln in lines if ln["give"] == "order"]
-    money = _basket_order_sum(orders)
-    price, deliv, fee = sum(m[0] for m in money), sum(m[1] for m in money), sum(m[3] for m in money)
-    currencies = _concierge_currencies()
     form = {k: (request.form.get(k) or "").strip()[:200] for k in ("guest_name", "guest_email", "guest_phone", "guest_country")}
-    cur = (request.form.get("currency") or "").upper()
-    ests = {c: _concierge_estimate(price + deliv + fee, c, lang) for c in currencies}
     track("view:basket_order")
     resp = app.make_response(render_template(
-        "basket_order.html", reg=reg, lines=lines, orders=[dict(ln, price=m[0]) for ln, m in zip(orders, money)],
+        "basket_order.html", reg=reg, lines=lines, **_concierge_sum_page(orders),
         rest_names=[pick(ln["item"], "name", lang) + (" ×%d" % ln["qty"] if ln["qty"] > 1 else "")
                     for ln in lines if ln["give"] != "order"],
-        price=price, deliv=deliv, deliv_exact=all(m[2] for m in money), fee=fee, total=price + deliv + fee,
-        foreign=any(ob_delivery.is_foreign(ln["order"]["store"]) for ln in orders), currencies=currencies, ests=ests,
-        cur0=cur if cur in currencies else _concierge_default_currency(), form=form, note0=_basket_message(),
+        form=form, note0=_basket_message(),
         consent=bool(request.form.get("consent")), noindex=True))
     resp.status_code = status
     return resp
+
+
+def _concierge_sum_page(orders):
+    """The template values of an order's page: its gifts with their price, the sum, and the guest's currency. `orders` are
+    dicts with `order` (what we'd order) and `qty`."""
+    lang, currencies = current_lang(), _concierge_currencies()
+    money = _concierge_figures([(ln["order"], ln["qty"]) for ln in orders])
+    price, deliv, fee = sum(m[0] for m in money), sum(m[1] for m in money), sum(m[3] for m in money)
+    return dict(orders=[dict(ln, price=m[0]) for ln, m in zip(orders, money)], price=price, deliv=deliv, fee=fee,
+                deliv_exact=all(m[2] for m in money), total=price + deliv + fee, currencies=currencies,
+                foreign=any(ob_delivery.is_foreign(ln["order"]["store"]) for ln in orders), cur0=_concierge_currency(),
+                ests={c: _concierge_estimate(price + deliv + fee, c, lang) for c in currencies})
+
+
+def _concierge_currency():
+    """The currency picked on an order's page, or the one the visitor reads prices in."""
+    cur = (request.form.get("currency") or "").upper()
+    return cur if cur in _concierge_currencies() else _concierge_default_currency()
 
 
 def _basket_order_rows(db, reg, orders, name, message, form_key, lang):
     """Reserve and request the gifts we order from one basket, inside its transaction. Returns [(request id, claim id)].
     They stay out of the basket's own private page: that one tells the guest to buy and pay for things themselves."""
     out = []
-    cur = (request.form.get("currency") or "").upper()
-    cur = cur if cur in _concierge_currencies() else _concierge_default_currency()
-    for ln, (price, deliv, exact, fee) in zip(orders, _basket_order_sum(orders)):
-        item, link = ln["order"], isinstance(ln["order"], ConciergeLinkItem)
-        claim_id, _tok = _insert_claim(db, reg["id"], ln["item"]["id"], name, _guest_email(), "", 1, "item", None, None,
+    form = dict(guest_name=name, guest_email=_guest_email(), guest_phone=(request.form.get("guest_phone") or "").strip()[:40],
+                guest_country=(request.form.get("guest_country") or "").strip()[:80], currency=_concierge_currency())
+    for ln, figures in zip(orders, _concierge_figures([(ln["order"], ln["qty"]) for ln in orders])):
+        claim_id, _tok = _insert_claim(db, reg["id"], ln["item"]["id"], name, _guest_email(), "", ln["qty"], "item", None, None,
                                        int(ln["item"]["price_nis"] or 0) * 100, "" if out else form_key, lang,
                                        days=CONCIERGE_HOLD_DAYS)
-        row = dict(status="new", catalog_id=None if link else item["id"], registry_id=reg["id"], claim_id=claim_id,
-                   occasion="any", item_price_nis=price, fee_nis=fee, delivery_nis=deliv, delivery_exact=1 if exact else 0,
-                   guest_name=name, guest_email=_guest_email(), guest_phone=(request.form.get("guest_phone") or "").strip()[:40],
-                   guest_country=(request.form.get("guest_country") or "").strip()[:80], recipient_name="", street="",
-                   apt="", city="", recipient_phone="", note="" if out else message, currency=cur, lang=lang,
-                   together=out[0][0] if out else 0)
-        if link:
-            row.update(link_url=item["url"], link_name=item["name"], link_name_he=item["name_he"],
-                       link_store=item["store"], link_image=item["image"])
-        req_id = db.execute("INSERT INTO concierge_requests (%s) VALUES (%s)" % (
-            ", ".join(row), ", ".join("?" * len(row))), list(row.values())).lastrowid
+        req_id = _concierge_insert(db, ln["order"], figures, ln["qty"], dict(form, note="" if out else message), lang, reg=reg,
+                                   claim_id=claim_id, together=out[0][0] if out else 0)
         out.append((req_id, claim_id))
     if len(out) > 1:
         db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (out[0][0], out[0][0]))
@@ -6358,7 +6408,8 @@ def _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, f
             for c in (db.execute("SELECT * FROM claims WHERE id=?", (i,)).fetchone() for i in ids)]
     msg = message if rest else ""   # with an order alone, the message comes with "it's on its way", as for one gift
     if len(rows) == 1:
-        notify_owner(db, reg, "mail_reserved_item", lang, to_helpers=True, item=rows[0]["item"], qty=1, name=name,
+        notify_owner(db, reg, "mail_reserved_item", lang, to_helpers=True, item=rows[0]["item"],
+                     qty=rows[0]["claim"]["qty"] or 1, name=name,
                      guest_message=msg)
     else:
         notify_owner(db, reg, "mail_reserved_many", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg),
@@ -7477,6 +7528,8 @@ def items_manage():
     archived = db.execute(
         "SELECT * FROM registry_items WHERE registry_id=? AND archived != 0"
         " ORDER BY archived DESC, category, id", (reg["id"],)).fetchall()
+    ours = _being_ordered(db, reg["id"])   # on "What's left to buy" instead, with where the order stands
+    archived = [a for a in archived if a["id"] not in ours]
     archived_claim_counts = {a["id"]: db.execute(
         "SELECT COUNT(*) FROM claims WHERE item_id=?", (a["id"],)).fetchone()[0] for a in archived}
     have_catalog_ids = {m["catalog_id"] for m in mine if m["catalog_id"]}
@@ -8742,7 +8795,160 @@ def registry_left():
                                       (reg["id"],)) if not is_fund(m))
     rows = [r for grp in groups for r in grp["rows"]]
     return render_template("left.html", reg=reg, groups=groups, n_left=len(rows), n_all=n_all, bought=bought_rows(db, reg),
+                           can_order=bool(_left_orders(db, reg)), ordering=_own_orders(db, reg),
                            total=sum(grp["total"] for grp in groups), unpriced=sum(1 for r in rows if not r["cost"]))
+
+
+# ---- the couple has us order what's left (2026-12-24, m64)
+def _left_orders(db, reg):
+    """What's left on the registry that we can order for the couple: gifts_left rows with `order` (what we'd order) and
+    `qty` (all that is still open of it), in the same order. Not a gift guests are chipping in on."""
+    out = []
+    for grp in gifts_left(db, reg) if CONCIERGE_ON else []:
+        for r in grp["rows"]:
+            what = concierge_ritem(db, r["item"])
+            if what is not None:
+                out.append(dict(r, order=what, qty=r["left"]))
+    return out
+
+
+def _own_orders(db, reg):
+    """The couple's own orders with us that haven't arrived: [dict(name, step, url)], newest first."""
+    lang = current_lang()
+    out = []
+    for r in db.execute("SELECT q.* FROM concierge_requests q JOIN home_records h ON h.id=q.record_id WHERE h.registry_id=?"
+                        " AND q.status NOT IN ('delivered', 'cancelled') ORDER BY q.id DESC", (reg["id"],)).fetchall():
+        item = _concierge_item_row(db, r)
+        store = ((item["store"] if item is not None else "") or "").strip() or _t("the_store", lang)
+        out.append(dict(name=_concierge_item_name(r, item, lang), step=tf("conc_track_step_" + r["status"], lang, store=store),
+                        url=url_for("concierge_track", token=concierge_track_token(r["id"]))))
+    return out
+
+
+def _being_ordered(db, reg_id):
+    """Ids of the registry's gifts we are ordering, or have ordered, for the couple: not to be put back by hand."""
+    return {r[0] for r in db.execute("SELECT h.item_id FROM home_records h JOIN concierge_requests q ON q.record_id=h.id"
+                                     " WHERE h.registry_id=? AND h.item_id IS NOT NULL", (reg_id,))}
+
+
+def _own_order_back(db, row):
+    """The couple's own order was cancelled: the gift goes back on their registry, unless they took it off themselves
+    since. Inside the caller's write transaction."""
+    rec = row["record_id"] and db.execute("SELECT * FROM home_records WHERE id=?", (row["record_id"],)).fetchone()
+    if not rec:
+        return
+    db.execute("DELETE FROM home_records WHERE id=?", (rec["id"],))
+    item = rec["item_id"] and db.execute("SELECT * FROM registry_items WHERE id=?", (rec["item_id"],)).fetchone()
+    if not item:
+        return
+    if not item["archived"]:   # guests give some of it (or the couple asked for it again): only ours comes back
+        db.execute("UPDATE registry_items SET qty_wanted=MIN(99, qty_wanted + ?) WHERE id=?", (rec["qty"], item["id"]))
+    elif rec["created_at"] >= (item["removed_at"] or ""):
+        _put_back(db, {"id": rec["registry_id"]}, item)
+
+
+@app.route("/registry/left/order", methods=["GET", "POST"])
+@login_required
+def left_order():
+    """The couple has us order what nobody gave: first which gifts, then the full price and where it goes, as for a guest's
+    basket. Sending it takes the gifts off the registry, so no guest gives them too; cancelling puts them back."""
+    if not CONCIERGE_ON:
+        abort(404)
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    lang = current_lang()
+    ids = {int(v) for v in request.form.getlist("item") if re.fullmatch(r"[0-9]{1,12}", v)}
+    rows = _left_orders(db, reg)
+    chosen = [r for r in rows if r["item"]["id"] in ids]
+
+    def choose(status=200, picked=ids):
+        return render_template("left_order.html", reg=reg, rows=rows, picked=picked), status
+
+    if request.method == "GET":
+        if not rows:
+            return redirect(url_for("registry_left"))
+        return choose(picked={r["item"]["id"] for r in rows} if request.args.get("all") else set())
+    if request.form.get("back"):
+        return choose()
+    form_key = (request.form.get("form_key") or "").strip()[:80]
+    if form_key and (session.get("claim_tokens") or {}).get(form_key):
+        return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
+    gone = len(chosen) < len(ids)   # a guest was quicker, or it can't be ordered any more
+    if gone:
+        flash(_t("left_order_gone", lang), "err")
+    if not chosen:
+        if not gone:
+            flash(_t("left_order_pick", lang), "err")
+        return choose(400) if rows else redirect(url_for("registry_left"))
+    caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160, street=160, apt=80,
+                city=80, recipient_phone=40, note=600)
+    sending = request.form.get("step") == "order"
+    if sending:
+        form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
+    else:
+        me = current_user()
+        form = dict(guest_name=me["name"] or "", guest_email=me["email"], city=reg["city"] or "",
+                    recipient_name=pick(reg, "couple_names", lang) or "")
+
+    def order_page(status=200):
+        return render_template("basket_order.html", reg=reg, own=True, lines=[], rest_names=[], form=form,
+                               note0=form.get("note", ""), consent=bool(request.form.get("consent")), noindex=True,
+                               **_concierge_sum_page(chosen)), status
+
+    if not sending or gone:
+        return order_page(409 if gone else 200)
+    if is_spam():
+        return redirect(url_for("registry_left"))
+    if rate_limited("concierge", limit=5, per=600):
+        abort(429)
+    bad = ("form_error" if not all(form[k] for k in ("guest_name", "recipient_name", "street", "city")) else
+           "conc_err_email" if not ob_security.valid_email(form["guest_email"]) else
+           "conc_err_consent" if not request.form.get("consent") else None)
+    if bad:
+        flash(_t(bad, lang), "err")
+        return order_page(400)
+    form["currency"] = _concierge_currency()
+    made = []
+    with ob_db.write_txn(db):
+        rows = _left_orders(db, reg)   # read again inside the transaction
+        still = [r for r in rows if r["item"]["id"] in ids]
+        if [(r["item"]["id"], r["qty"]) for r in still] == [(r["item"]["id"], r["qty"]) for r in chosen]:
+            for r, figures in zip(still, _concierge_figures([(r["order"], r["qty"]) for r in still])):
+                rec = _take_off(db, reg, r["item"], r["qty"], got_on="")
+                made.append(_concierge_insert(db, r["order"], figures, r["qty"], dict(form, note="" if made else form["note"]),
+                                              lang, record_id=rec, together=made[0] if made else 0))
+            if len(made) > 1:
+                db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
+    if not made:
+        flash(_t("left_order_gone", lang), "err")
+        chosen = still
+        return order_page(409) if chosen else redirect(url_for("registry_left"))
+    if len(made) > 1:
+        _concierge_mails_many(db, made[0], None)
+    else:
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (made[0],)).fetchone()
+        _concierge_mails(db, made[0], _concierge_item_row(db, row), None)
+    for _ in made:
+        track("concierge_request")
+    track("concierge_own_order")
+    session["conc_done"] = made[0]
+    session.pop("conc_rest", None)
+    _remember_claim_token(form_key, "o:%d" % made[0])
+    return redirect(url_for("concierge_thanks"))
+
+
+def _take_off(db, reg, item, n, got_on):
+    """`n` of a gift, all that is still open of it, leave the registry because the couple gets them: it stays with what
+    guests give, or goes off whole. Adds its line for "Receipts and warranties" and returns that line's id."""
+    given = item_claim_counts(reg["id"]).get(item["id"], 0)
+    if given:
+        db.execute("UPDATE registry_items SET qty_wanted=? WHERE id=?", (given, item["id"]))
+    else:
+        db.execute("UPDATE registry_items SET archived=1, removed_at=datetime('now') WHERE id=?", (item["id"],))
+    return db.execute("INSERT INTO home_records (registry_id, item_id, name, store, got_on, qty) VALUES (?,?,?,?,?,?)",
+                      (reg["id"], item["id"], item["name"], item["store"] or "", got_on, n)).lastrowid
 
 
 def bought_rows(db, reg):
@@ -8751,6 +8957,7 @@ def bought_rows(db, reg):
     return db.execute(
         "SELECT i.*, h.id AS rec_id, h.qty AS bought FROM home_records h JOIN registry_items i ON i.id = h.item_id"
         " WHERE h.registry_id=? AND h.claim_id IS NULL AND h.note='' AND h.warranty_until=''"
+        " AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.record_id=h.id)"
         " AND (i.archived=0 OR h.created_at >= i.removed_at) ORDER BY h.id DESC", (reg["id"],)).fetchall()
 
 
@@ -8790,16 +8997,9 @@ def item_bought(item_id):
         given = item_claim_counts(reg["id"]).get(item_id, 0)
         if given >= item["qty_wanted"]:     # a guest was quicker
             flash(tf("left_taken", lang, item=pick(item, "name", lang)), "err")
-        elif given:
-            db.execute("UPDATE registry_items SET qty_wanted=? WHERE id=?", (given, item_id))
-            flash(tf("left_done_some", lang, item=pick(item, "name", lang), n=given), "ok")
         else:
-            db.execute("UPDATE registry_items SET archived=1, removed_at=datetime('now') WHERE id=?", (item_id,))
-            flash(tf("left_done", lang, item=pick(item, "name", lang)), "ok")
-        if given < item["qty_wanted"]:      # it's theirs now: a line on "Receipts and warranties"
-            db.execute("INSERT INTO home_records (registry_id, item_id, name, store, got_on, qty) VALUES (?,?,?,?,?,?)",
-                       (reg["id"], item_id, item["name"], item["store"] or "", date.today().isoformat(),
-                        item["qty_wanted"] - given))
+            _take_off(db, reg, item, item["qty_wanted"] - given, date.today().isoformat())
+            flash(tf("left_done_some" if given else "left_done", lang, item=pick(item, "name", lang), n=given), "ok")
     return redirect(url_for("registry_left"))
 
 
@@ -8830,7 +9030,8 @@ def items_restore(item_id):
     with ob_db.write_txn(db):
         item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=?",
                           (item_id, reg["id"] if reg else -1)).fetchone()
-        if not item:   # another registry's, or the hour is up
+        if not item or (item["archived"] and item_id in _being_ordered(db, reg["id"])):   # another registry's, the
+            # hour is up, or we're ordering it for them (cancelling the order puts it back)
             if wants_json():
                 return jsonify(ok=False, message=_t("restore_gone", lang)), 404
             flash(_t("restore_gone", lang), "err")
@@ -9338,7 +9539,8 @@ def home_rows(db, reg, lang):
         rows.append(dict(r, name=pick(r, "name", lang) + (f" ×{r['qty']}" if (r["qty"] or 1) > 1 else ""),
                          got_on=r["got_on"] or r["arrived"], warranty_until=r["warranty_until"] or "", note=r["note"] or ""))
     for r in db.execute("SELECT h.*, i.name_he FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
-                        " WHERE h.registry_id=? AND h.claim_id IS NULL", (reg["id"],)):
+                        " WHERE h.registry_id=? AND h.claim_id IS NULL AND NOT EXISTS (SELECT 1 FROM concierge_requests q"
+                        " WHERE q.record_id=h.id AND q.status != 'delivered')", (reg["id"],)):
         rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"])
                          + (f" ×{r['qty']}" if r["qty"] > 1 else ""), said=""))
     rows.sort(key=lambda r: (r["got_on"] or "", r["id"] or 0), reverse=True)

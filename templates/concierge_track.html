@@ -9,7 +9,7 @@
     <div class="track-item">
       {% if item and item['image'] %}<img src="{{ item['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
       <div>
-        <p class="track-name" dir="auto">{{ pick(item, 'name') if item else '' }}</p>
+        <p class="track-name" dir="auto">{{ pick(item, 'name') if item else '' }}{% if row['qty'] > 1 %} <span class="left-x bdi">×{{ row['qty'] }}</span>{% endif %}</p>
         <p class="track-meta" dir="auto">{{ to }}</p>
         <p class="track-meta"><span class="bdi">{{ tf('conc_track_total', total=am['total']) }}</span></p>
       </div>

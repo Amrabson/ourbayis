@@ -14,6 +14,7 @@
     <p class="hint">One quote, one payment link and one payment cover all of them; marking one as paid marks them all. Delivery is quoted once per store, so put things from the same store in one checkout. Under Money, enter each gift's own share.</p>
   </div>
   {% endif %}
+  {% if row['record_id'] %}<p class="packet-warn">The couple is ordering this for their own home. It is off their registry; cancelling the request puts it back.</p>{% endif %}
   {% if row['guest_msg_unread'] and guest_msg %}
   <div class="packet-warn conc-guest-msg" role="region" aria-label="Message from the guest">
     <p><strong>The guest wrote</strong> ({{ guest_msg['created_at'][:16] }}):</p>
@@ -28,7 +29,7 @@
   </div>
   {% endif %}
   {% if eta_late %}<div class="packet-warn"><p><strong>Late:</strong> the store said it would arrive by {{ eta }}. Check the store's tracking and let the guest know.</p></div>{% endif %}
-  {% set pk = packet %}
+  {% set pk = packet %}{% set unit = row['item_price_nis'] // row['qty'] %}
   <section class="packet{% if pk['ready'] %} packet-ready{% endif %}" id="packet" aria-labelledby="packet-h" data-packet="{{ row['id'] }}">
     <div class="packet-head">
       <h2 class="item-h" id="packet-h">Order packet</h2>
@@ -41,9 +42,9 @@
 
     {% if is_link and row['status'] in ('new', 'quoted') %}
     <div class="packet-warn conc-link-check">
-      <p><strong>Not from the catalog:</strong> {{ 'the couple put this on their registry' if row['registry_id'] else 'the guest pasted this link' }} and the price ₪{{ '{:,}'.format(row['item_price_nis']) }} is {{ 'theirs' if row['registry_id'] else 'what the guest typed' }}. Open it, check it's the right product (size, colour) and in stock, then set the store's real price and correct the delivery charge below before you quote.</p>
+      <p><strong>Not from the catalog:</strong> {{ 'the couple put this on their registry' if row['registry_id'] else 'the guest pasted this link' }} and the price ₪{{ '{:,}'.format(unit) }} is {{ 'theirs' if row['registry_id'] else 'what the guest typed' }}. Open it, check it's the right product (size, colour) and in stock, then set the store's real price and correct the delivery charge below before you quote.</p>
       {% if reading %}
-      <p class="conc-read">The store's page shows: <span dir="auto">{{ reading['name'] }}</span>{% if reading['price'] %}, ₪{{ '{:,}'.format(reading['price']) }}{% if reading['converted'] %} ({{ reading['converted'] }}){% endif %}{% else %}, no price on it{% endif %}{% if reading['stock'] == 'in_stock' %}, in stock{% elif reading['stock'] == 'out_of_stock' %}, <strong>out of stock</strong>{% endif %}.{% if reading['price'] and reading['price'] != row['item_price_nis'] %} Not the same as the request: the guest typed ₪{{ '{:,}'.format(row['item_price_nis']) }}.{% endif %}</p>
+      <p class="conc-read">The store's page shows: <span dir="auto">{{ reading['name'] }}</span>{% if reading['price'] %}, ₪{{ '{:,}'.format(reading['price']) }}{% if reading['converted'] %} ({{ reading['converted'] }}){% endif %}{% else %}, no price on it{% endif %}{% if reading['stock'] == 'in_stock' %}, in stock{% elif reading['stock'] == 'out_of_stock' %}, <strong>out of stock</strong>{% endif %}.{% if reading['price'] and reading['price'] != unit %} Not the same as the request: the guest typed ₪{{ '{:,}'.format(unit) }}.{% endif %}</p>
       {% endif %}
       <form method="post" action="{{ url_for('admin_concierge_read_link', req_id=row['id']) }}" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -52,7 +53,7 @@
       </form>
       <form method="post" action="{{ url_for('admin_concierge_link_price', req_id=row['id']) }}" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <label>Store's price (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ reading['price'] if reading and reading['price'] and reading['price'] <= link_max else row['item_price_nis'] }}"></label>
+        <label>Store's price{{ ' for one' if row['qty'] > 1 else '' }} (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ reading['price'] if reading and reading['price'] and reading['price'] <= link_max else unit }}"></label>
         <button class="btn btn-ghost btn-sm" type="submit">Use this price</button>
       </form>
     </div>
@@ -70,7 +71,7 @@
     <div class="packet-item">
       {% if pk['image'] %}<img src="{{ pk['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
       <div>
-        <p class="packet-name" dir="auto">{{ item['name'] }}</p>
+        <p class="packet-name" dir="auto">{{ item['name'] }}{% if row['qty'] > 1 %} <strong class="packet-qty">× {{ row['qty'] }}</strong>{% endif %}</p>
         {% if item['name_he'] %}<p class="packet-name-he" dir="rtl" lang="he">{{ item['name_he'] }}</p>{% endif %}
         <p class="packet-meta">{{ item['store'] or 'Store' }}{% if item['brand'] %} · {{ item['brand'] }}{% endif %}</p>
       </div>
@@ -97,7 +98,7 @@
       <li class="packet-step">
         <label class="packet-tick"><input type="checkbox" data-packet-step="price"> <span>Check the price before paying</span></label>
         <div class="packet-body">
-          <p>Quoted to the guest: <strong>₪{{ '{:,}'.format(pk['price_was']) }}</strong> for the item{% if pk['price_changed'] %}; our catalog now says <strong>₪{{ '{:,}'.format(pk['price_now']) }}</strong>{% endif %}.</p>
+          <p>Quoted to the guest: <strong>₪{{ '{:,}'.format(pk['price_was']) }}</strong> for {{ 'all %d (₪%s each)' % (row['qty'], '{:,}'.format(pk['price_was'] // row['qty'])) if row['qty'] > 1 else 'the item' }}{% if pk['price_changed'] %}; our catalog now says <strong>₪{{ '{:,}'.format(pk['price_now']) }}</strong>{% endif %}.</p>
           {% if pk['price_changed'] %}<p class="packet-warn">The price has changed since the request. The guest was promised they'd be told first: send them the "price changed" email below and wait for their answer.</p>
           {% if row['status'] in ('new', 'quoted', 'paid') %}
           <form method="post" action="{{ url_for('admin_concierge_reprice', req_id=row['id']) }}" data-confirm="Move this request to ₪{{ '{:,}'.format(pk['price_now']) }}? Do this once the guest has agreed.">
@@ -206,7 +207,7 @@
 
   <table class="admin-table">
     <tbody>
-      <tr><th>Item</th><td>{% if is_link %}<a href="{{ item['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}) <span class="badge badge-plain">from a link</span>{% elif item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}</td></tr>
+      <tr><th>Item</th><td>{% if is_link %}<a href="{{ item['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}) <span class="badge badge-plain">from a link</span>{% elif item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}{% if row['qty'] > 1 %} × {{ row['qty'] }}{% endif %}</td></tr>
       <tr><th>Price at request</th><td>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = ₪{{ am['total'] }}</td></tr>
       <tr><th>Guest</th><td dir="auto">{{ row['guest_name'] }} &lt;{{ row['guest_email'] }}&gt;</td></tr>
       <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}</td></tr>

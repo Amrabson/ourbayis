@@ -36,6 +36,7 @@
       {% for n in [1, 2, 3] %}
       <div><dt>{{ t('how_g' ~ n ~ '_t') }}</dt><dd>{{ t('how_g' ~ n ~ '_b') }}</dd></div>
       {% endfor %}
+      {% if concierge_link_url() %}<div><dt>{{ t('how_order_t') }}</dt><dd>{{ t('how_order_b') }}</dd></div>{% endif %}
     </dl>
 
     <h2 class="how-sub">{{ t('how_status_t') }}</h2>

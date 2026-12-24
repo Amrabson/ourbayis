@@ -272,15 +272,12 @@ def test_old_row_renders_unchanged_total(client, app_module):
 
 
 # ------------------------------------------------------------------ catalog box
-def test_catalog_box_text_in_both_languages(client):
+def test_catalog_box_is_short_and_the_next_page_has_the_price(client):
+    """Owner, 2026-12-24: no amounts in the offer itself; the order page says them first, before the form."""
     _catalog(key="k", store="KSP", price=400)
-    _catalog(key="b", store="Bug", price=500)
-    _catalog(key="u", store="Some Shop", price=400)
     en = _html(client, "/catalog/k")
-    assert "delivery from KSP (about ₪35)" in en and "service fee of about ₪35" in en
-    he = _html(client, "/catalog/k?lang=he")
-    assert "משלוח מ-KSP (בערך ₪35)" in he
-    assert "delivery is free from this store at this price" in _html(client, "/catalog/b?lang=en")
-    assert "המשלוח מהחנות הזאת חינם במחיר הזה" in _html(client, "/catalog/b?lang=he")
-    assert "an estimate of about ₪40" in _html(client, "/catalog/u?lang=en")
-    assert "הערכה של כ-₪40" in _html(client, "/catalog/u?lang=he")
+    box = en[en.index('id="conc-box"'):en.index("</aside>")]
+    assert "for a small service fee. We&#39;ll email you the total with a payment link." in box and "₪" not in box
+    assert "תמורת עמלת שירות קטנה" in _html(client, "/catalog/k?lang=he")
+    page = _html(client, "/concierge/k?lang=en")
+    assert "₪470" in page and page.index("₪470") < page.index('name="guest_name"')

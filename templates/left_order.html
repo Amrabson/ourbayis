@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media with context %}
+{% block title %}{{ t('left_order_title') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+<div class="wrap section left-page left-order-page">
+  <p class="hint items-back"><a class="link-arrow" href="{{ url_for('registry_left') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('left_h') }}</a></p>
+  <h1 class="section-title">{{ t('left_order_title') }}</h1>
+  <p class="page-sub">{{ t('left_order_sub') }}</p>
+  <form method="post" action="{{ url_for('left_order') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if rows | length > 1 and picked | length < rows | length %}<p class="left-order-all"><a href="{{ url_for('left_order', all=1) }}">{{ tf('left_order_all', n=rows | length) }}</a></p>{% endif %}
+    <ul class="left-list left-pick">
+      {% for r in rows %}{% set m = r.item %}
+      <li>
+        <label>
+          <input type="checkbox" name="item" value="{{ m['id'] }}"{% if m['id'] in picked %} checked{% endif %}>
+          <span class="opt-pic">{{ gift_media(m, small=True) }}</span>
+          <span class="left-text"><strong class="opt-name" dir="auto">{{ pick(m, 'name') }}{% if r.qty > 1 %} <span class="left-x bdi">×{{ r.qty }}</span>{% endif %}</strong>{% if m['store'] %}<small><bdi>{{ m['store'] }}</bdi></small>{% endif %}</span>
+          <span class="left-cost bdi">₪{{ '{:,}'.format(r.order['price_nis'] * r.qty) }}</span>
+        </label>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="left-order-go"><button class="btn btn-primary btn-lg" type="submit">{{ t('claim_order_go') }}</button></p>
+  </form>
+</div>
+{% endblock %}

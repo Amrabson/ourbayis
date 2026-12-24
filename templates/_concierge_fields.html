@@ -13,7 +13,7 @@
           </label>
 
           <h2 class="item-h">{{ t('conc_where_h') }}</h2>
-          {% if reg %}
+          {% if reg and not own %}
           <p class="conc-dest">{{ tf('conc_reg_dest', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>
           <p class="hint">{{ t('conc_reg_dest_hint') }}</p>
           {% else %}
@@ -25,4 +25,4 @@
           </div>
           <label>{{ t('send_f_phone') }}<input name="recipient_phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value="{{ form.get('recipient_phone', '') }}"></label>
           {% endif %}
-          <label>{{ t('send_f_note') }}<textarea name="note" rows="3" maxlength="600" dir="auto">{{ note0 }}</textarea></label>
+          <label>{{ t('left_order_note') if own else t('send_f_note') }}<textarea name="note" rows="3" maxlength="600" dir="auto">{{ note0 }}</textarea></label>

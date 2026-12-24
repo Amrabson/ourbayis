@@ -34,7 +34,7 @@
       <p><a class="btn btn-primary" href="{{ rest_url }}">{{ t('conc_rest_btn') }}</a></p>
     </section>
     {% endif %}
-    <p>{% if reg and just_done %}<a class="link-arrow" href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('basket_back') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% elif item and item_url(item) %}<a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% else %}<a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>{% endif %}</p>
+    <p>{% if own %}<a class="link-arrow" href="{{ url_for('registry_left') }}">{{ t('left_h') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% elif reg and just_done %}<a class="link-arrow" href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('basket_back') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% elif item and item_url(item) %}<a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% else %}<a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>{% endif %}</p>
   </section>
 </article>
 {% endblock %}

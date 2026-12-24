@@ -17,10 +17,11 @@
 
     <div class="item-hero send-hero">
       <div class="item-media">{{ gift_media(item, hero=True) }}
-        <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}</h1>
+        <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}{% if qty > 1 %} <span class="left-x bdi">×{{ qty }}</span>{% endif %}</h1>
         {{ price_line(item, 'item-price') }}
         {{ gift_facts(item) }}
         <p><a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+        {% set many, sum_store = false, store %}{% include "_concierge_sum.html" %}
       </div>
       <div class="item-main">
         <p class="kicker">{{ t('conc_kicker') }}</p>
@@ -28,29 +29,15 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="occasion" value="{{ occ }}">
-          {% if reg %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}">{% endif %}
+          {% if reg %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}"><input type="hidden" name="qty" value="{{ qty }}">{% endif %}
 
           {% include "_concierge_fields.html" %}
 
-          <section class="conc-sum" aria-labelledby="conc-sum-h">
-            <h2 class="item-h" id="conc-sum-h">{{ t('conc_sum_h') }}</h2>
-            <dl>
-              <div><dt>{{ t('conc_sum_item') }}</dt><dd class="bdi">₪{{ '{:,}'.format(price) }}</dd></div>
-              <div><dt>{% if deliv_exact %}{{ tf('conc_sum_deliv', store=store) }}{% else %}{{ t('conc_sum_deliv_est') }}{% endif %}</dt><dd class="bdi">{% if deliv_exact and not deliv %}{{ t('conc_deliv_free') }}{% elif deliv_exact %}₪{{ '{:,}'.format(deliv) }}{% else %}{{ tf('conc_sum_about', n='{:,}'.format(deliv)) }}{% endif %}</dd></div>
-              <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ '{:,}'.format(fee) }}</dd></div>
-              <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ '{:,}'.format(total) }}</dd></div>
-            </dl>
-            {% if not deliv_exact %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_hint') }}</p>{% endif %}
-            {% if foreign %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_foreign') }}</p>{% endif %}
-            <p class="hint conc-est" id="conc-est" data-tpl="{{ t('conc_sum_est') }}"{% if not ests[cur0] %} hidden{% endif %}>{{ tf('conc_sum_est', amount=ests[cur0]) if ests[cur0] else '' }}</p>
-            <p class="conc-promise">{{ t('conc_promise') }}</p>
-            <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
-          </section>
+          <label class="check"><input type="checkbox" name="consent" value="1" required {% if form.get('consent') %}checked{% endif %}> <span>{{ t('conc_consent') }} *</span></label>
+          <p class="hint">{{ t('conc_nocard') }}</p>
+          <button class="btn btn-primary btn-lg" type="submit">{{ t('conc_submit') }}</button>
           <p class="hint"><a href="{{ url_for('concierge_find') }}">{{ t('conc_find_link') }}</a></p>
           <p class="hint"><a href="{{ concierge_link_url() }}">{{ t('conc_link_cta') }}</a></p>
-
-          <label class="check"><input type="checkbox" name="consent" value="1" required {% if form.get('consent') %}checked{% endif %}> <span>{{ t('conc_consent') }} *</span></label>
-          <button class="btn btn-primary btn-lg" type="submit">{{ t('conc_submit') }}</button>
         </form>
       </div>
     </div>
