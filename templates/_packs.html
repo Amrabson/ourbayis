@@ -1,0 +1,13 @@
+{# the ready lists, on an empty registry (manage page, dashboard). Needs packs = [(group, catalog rows)] #}
+{% from "_cards.html" import gift_media with context %}
+<section class="packs" aria-labelledby="packs-h">
+  <h2 class="sub-title" id="packs-h">{{ t('packs_h') }}</h2>
+  <ul>
+    {% for key, rows in packs %}
+    <li><a href="{{ url_for('items_starter', _anchor='pack-' ~ key) }}">
+      <span class="packs-pics" aria-hidden="true">{% for c in rows[:3] %}<span>{{ gift_media(c, small=True) }}</span>{% endfor %}</span>
+      <strong>{{ t('starter_group_' ~ key) }}</strong>
+      <small>{{ tf('packs_n', n=rows | length, total='{:,}'.format(rows | sum(attribute='price_nis'))) }}</small></a></li>
+    {% endfor %}
+  </ul>
+</section>

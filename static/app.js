@@ -397,6 +397,13 @@
     true
   );
 
+  // this script is deferred: a picture that failed before it ran never reached the handler above, so send it there now
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("img[referrerpolicy='no-referrer']").forEach(function (img) {
+      if (img.complete && !img.naturalWidth && img.getAttribute("src") && img.style.display !== "none") img.dispatchEvent(new Event("error"));
+    });
+  });
+
   // one shared modal opener/closer: any [data-modal] button opens the dialog with that id
   var lastOpener = null;
   document.addEventListener("click", function (e) {
@@ -520,6 +527,21 @@
     } else {
       window.prompt("Copy:", text);
     }
+  });
+
+  // "Share this gift": the phone's own share sheet where there is one, else the link is copied
+  document.querySelectorAll("[data-share-page]").forEach(function (b) {
+    if (!navigator.share && !(navigator.clipboard && navigator.clipboard.writeText)) return;
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      var link = document.querySelector("link[rel=canonical]"), url = link ? link.href : location.href;
+      if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
+      navigator.clipboard.writeText(url).then(function () {
+        var old = b.textContent;
+        b.textContent = b.getAttribute("data-copied-label");
+        setTimeout(function () { b.textContent = old; }, 1600);
+      }, function () {});
+    });
   });
 
   // data-autosubmit: change on a select/input submits its form

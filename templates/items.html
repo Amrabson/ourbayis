@@ -9,10 +9,11 @@
   <nav class="items-tools" aria-label="{{ t('items_tools') }}">
     <a class="btn btn-primary" href="#add-more">{{ t('tool_browse') }}</a>
     <a class="btn btn-ghost" href="#custom">{{ t('paste_jump') }}</a>
-    <a class="btn btn-ghost" href="{{ url_for('items_starter') }}">{{ t('starter_btn') }}</a>
-    {% if mine %}<a class="btn btn-ghost" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a>{% endif %}
+    {% if not packs %}<a class="btn btn-ghost" href="{{ url_for('items_starter') }}">{{ t('starter_btn') }}</a>{% endif %}
+    {% if mine %}<a class="btn btn-ghost" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('registry_left') }}">{{ t('left_h') }}</a>{% endif %}
   </nav>
-  {% if not mine %}<p class="hint">{{ t('starter_hint') }}</p>{% endif %}
+  {% if packs %}{% include "_packs.html" %}{% endif %}
 
   <details class="add-anywhere paste-form" id="paste-list" {% if request.args.get('paste') %}open{% endif %}>
     <summary>{{ t('paste_summary') }}</summary>

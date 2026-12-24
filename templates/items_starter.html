@@ -17,7 +17,7 @@
       <div class="starter-lists">
       {% for grp in group_order %}
         {% if groups.get(grp) %}
-        <div class="starter-group sheet">
+        <div class="starter-group sheet" id="pack-{{ grp }}">
           <div class="starter-group-head">
             <h2 class="sub-title">{{ t('starter_group_' ~ grp) }}</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-starter-all hidden

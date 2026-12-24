@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import add_btn, gift_card, gift_media, price_line, gift_facts, delivery_note with context %}
+{% from "_cards.html" import add_btn, gift_card, gift_media, price_line, delivery_note with context %}
 {# the main "add to registry" action; drawn twice: beside the picture and in the phone bar at the bottom #}
 {% macro add_cta(size) -%}
   {{ add_btn(item, url_for('items_add', back='item', slug=slug), t('item_add_registry'), size, have, has_reg) }}
@@ -53,7 +53,7 @@
 </script>
 {% endblock %}
 {% block content %}
-{% set arrow = '←' if rtl else '→' %}
+{% set arrow = '←' if rtl else '→' %}{% set _model = pick(item, 'model') if 'model' in item.keys() else '' %}
 <article class="home item-page">
   <header class="sec-inner item-head">
     <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
@@ -69,18 +69,23 @@
         {% if item['image'] and item['image_credit'] %}<p class="item-photo-credit">{{ tf('photo_credit', store=item['image_credit']) }}</p>{% endif %}
       </div>
       <div class="item-main">
-        <p class="kicker">{{ cat_label(cat) }}</p>
         <h1 class="item-title" dir="auto">{{ pick(item, 'name') }}</h1>
         {{ price_line(item, 'item-price') }}
-        {{ delivery_note(item) }}
-        {{ gift_facts(item) }}
-
+        {% if item['availability'] == 'unavailable' %}<p class="gift-tags"><span class="badge badge-plain badge-warn">{{ t('availability_unavailable_tag') }}</span></p>{% endif %}
         <div class="item-actions" id="item-actions">
           {{ add_cta('btn-lg') }}
           {% if item['url'] %}
           <a class="btn btn-ghost btn-lg bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">{{ tf('item_view_at', store=item['store']) if item['store'] else t('view_store_page') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
           {% endif %}
         </div>
+        <dl class="item-facts">
+          {% if item['brand'] %}<div><dt>{{ t('item_facts_brand') }}</dt><dd><bdi>{{ item['brand'] }}</bdi></dd></div>{% endif %}
+          {% if item['store'] %}<div><dt>{{ t('item_facts_store') }}</dt><dd><bdi>{{ item['store'] }}</bdi></dd></div>{% endif %}
+          {% if _model %}<div><dt>{{ t('item_facts_details') }}</dt><dd class="bdi">{{ _model }}</dd></div>{% endif %}
+          {% if delivery_info(item) %}<div><dt>{{ t('item_facts_delivery') }}</dt><dd>{{ delivery_note(item) | replace(t('item_facts_delivery') ~ ': ', '') }}</dd></div>{% endif %}
+          {% if item['price_status'] == 'verified' and item['price_checked_at'] %}<div><dt>{{ t('item_facts_checked') }}</dt><dd>{{ fmt_date(item['price_checked_at']) }}</dd></div>
+          {% elif item['price_nis'] %}<div><dt>{{ t('filter_price') }}</dt><dd>{{ t('price_estimate_tag') }}</dd></div>{% endif %}
+        </dl>
         {% if concierge_ok(item) %}
         <aside class="conc-box" id="conc-box" aria-labelledby="conc-box-h">
           <h2 id="conc-box-h">{{ t('conc_box_h') }}</h2>
@@ -91,10 +96,17 @@
         </aside>
         {% endif %}
         {% if part_of %}<p class="item-coll">{{ t('coll_part_of') }} <a class="link-arrow" href="{{ url_for('collection_page', slug=part_of['slug']) }}">{{ gpick(part_of, 'title') }}</a></p>{% endif %}
-        {% if item['url'] %}<p class="item-send"><a class="link-arrow" href="{{ url_for('send_item', slug=slug) }}">{{ t('send_it_link') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
+        {% if item['url'] %}<p class="item-send"><a class="link-arrow" href="{{ url_for('send_item', slug=slug) }}">{{ t('send_it_link') }} <span aria-hidden="true">{{ arrow }}</span></a>
+          <button class="link-btn" type="button" data-share-page data-copied-label="{{ t('copied') }}" hidden>{{ t('item_share') }}</button></p>{% endif %}
         <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
         {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
       </div>
+      <section class="item-know" aria-labelledby="item-know-h">
+        <h2 id="item-know-h">{{ t('item_know_h') }}</h2>
+        <ul>
+          {% for n in (1, 2, 3) %}<li>{{ t('item_know_' ~ cat ~ '_' ~ n) }}</li>{% endfor %}
+        </ul>
+      </section>
     </div>
 
     {% if options %}
@@ -121,13 +133,6 @@
     </section>
     {% endif %}
   </header>
-
-  <section class="sec-inner item-know" aria-labelledby="item-know-h">
-    <h2 id="item-know-h" class="item-h">{{ t('item_know_h') }}</h2>
-    <ul class="item-know-list">
-      {% for n in (1, 2, 3) %}<li>{{ t('item_know_' ~ cat ~ '_' ~ n) }}</li>{% endfor %}
-    </ul>
-  </section>
 
   {% if band_slug or guide_obj %}
   <section class="sec-inner item-next" aria-labelledby="item-next-h">

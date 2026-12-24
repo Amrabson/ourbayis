@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media with context %}
+{% block title %}{{ t('left_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+{% set back = '→' if rtl else '←' %}
+{# what nobody has given yet, by store. The store links are the same /go/ links guests use, so clicks count and earn. #}
+<div class="wrap section left-page">
+  <p class="hint items-back no-print"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ back }}</span> {{ t('back_to_dashboard') }}</a></p>
+  <h1 class="section-title">{{ t('left_h') }}</h1>
+  {% if not groups %}
+  <p class="empty-note">{{ t('left_none') if n_all else t('left_empty') }} <a href="{{ url_for('items_manage') }}">{{ t('items_title') }}</a></p>
+  {% else %}
+  <p class="page-sub no-print">{{ t('left_sub') }}</p>
+  <div class="left-sum">
+    <p>{% if total %}<strong class="bdi">{{ tf('left_total', total='{:,}'.format(total)) }}</strong>{% endif %}
+      <span>{{ tf('left_count', n=n_left, all=n_all) }}{% if unpriced %} · {{ tf('left_unpriced', n=unpriced) }}{% endif %}</span></p>
+    {% set _text %}{% for grp in groups %}{{ grp.store or t('left_no_store') }}{% for r in grp.rows %}{{ '\n' }}- {{ pick(r.item, 'name') }}{% if r.left > 1 %} ×{{ r.left }}{% endif %}{% if r.cost %}, ₪{{ '{:,}'.format(r.cost) }}{% endif %}{% endfor %}{% if not loop.last %}{{ '\n\n' }}{% endif %}{% endfor %}{% endset %}
+    <div class="left-do no-print">
+      <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ _text | trim }}" data-copied-label="{{ t('copied') }}">{{ t('left_copy') }}</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-print>{{ t('print_insert_button') }}</button>
+    </div>
+  </div>
+
+  {% for grp in groups %}
+  <section class="left-store" aria-labelledby="left-{{ loop.index }}">
+    <div class="left-store-head">
+      <h2 id="left-{{ loop.index }}"><bdi>{{ grp.store or t('left_no_store') }}</bdi></h2>
+      {% if grp.total %}<span class="bdi">{{ tf('left_store_total', total='{:,}'.format(grp.total)) }}</span>{% endif %}
+    </div>
+    {% if grp.free_from %}<p class="hint">{{ tf('left_free_from', store=grp.store, amount='{:,}'.format(grp.free_from)) }}</p>{% endif %}
+    <ul class="left-list">
+      {% for r in grp.rows %}{% set m = r.item %}
+      <li id="left-item-{{ m['id'] }}">
+        <div class="opt-pic">{{ gift_media(m, small=True) }}</div>
+        <div class="left-text">
+          <p class="opt-name" dir="auto">{% if m['url'] %}<a class="gift-name-link" href="{{ go_url(m) }}"{{ go_attrs(m) }} target="_blank" rel="nofollow sponsored noopener">{{ pick(m, 'name') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a>{% else %}{{ pick(m, 'name') }}{% endif %}{% if r.left > 1 %} <span class="left-x bdi">×{{ r.left }}</span>{% endif %}</p>
+          {% if m['variant'] %}<p class="hint"><bdi>{{ m['variant'] }}</bdi></p>{% endif %}
+          {% if r.chip and r.chip.funded_minor %}<p class="hint">{{ tf('left_chip', given='{:,}'.format(r.chip.funded_minor // 100)) }}</p>{% endif %}
+          {% if m['availability'] == 'unavailable' %}<p class="warn-note">{{ t('availability_unavailable_tag') }} · <a href="{{ url_for('item_swap', item_id=m['id']) }}">{{ t('swap_link') }}</a></p>{% endif %}
+        </div>
+        <p class="left-cost bdi">{% if r.cost %}₪{{ '{:,}'.format(r.cost) }}{% endif %}</p>
+        <div class="left-row-do no-print">
+          {% if m['url'] %}<a class="btn btn-ghost btn-sm" href="{{ go_url(m) }}"{{ go_attrs(m) }} target="_blank" rel="nofollow sponsored noopener" aria-label="{{ tf('item_view_at', store=grp.store) if grp.store else t('view_store_page') }} — {{ pick(m, 'name') }} {{ t('new_tab_sr') }}">{{ t('left_open') }}</a>{% endif %}
+          <form method="post" action="{{ url_for('item_bought', item_id=m['id']) }}"{% if r.chip and r.chip.count %} data-confirm="{{ t('remove_claimed_confirm') }}"{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="link-btn" type="submit" aria-label="{{ t('left_btn') }} — {{ pick(m, 'name') }}">{{ t('left_btn') }}</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+  <p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+  {% endif %}
+</div>
+{% endblock %}

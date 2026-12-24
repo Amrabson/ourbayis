@@ -6216,10 +6216,10 @@ def dashboard():
         n_claimed = len({gft["item_id"] for gft in live if gft["item_id"] is not None
                          and (gft["kind"] != "chip" or committed.get(gft["item_id"], 0) > 0)})
         n_cash = sum(1 for gft in live if gft["kind"] in ("cash", "chip"))
-        all_taken = n_items > 0 and all(
-            committed.get(r["id"], 0) >= r["qty_wanted"] for r in db.execute(
-                "SELECT id, qty_wanted FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)))
-        stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken,
+        n_open = sum(1 for r in db.execute("SELECT id, qty_wanted FROM registry_items WHERE registry_id=? AND archived=0",
+                                           (reg["id"],)) if committed.get(r["id"], 0) < r["qty_wanted"])
+        all_taken = n_items > 0 and not n_open
+        stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken, open=n_open,
                      brachos=db.execute("SELECT COUNT(*) FROM brachos WHERE registry_id=?", (reg["id"],)).fetchone()[0],
                      given=any(gft["status"] in ("reported", "received") for gft in gifts),
                      views=reg["views"] if "views" in reg.keys() else 0)
@@ -6252,6 +6252,8 @@ def dashboard():
                                     (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
                            after_days=after_days, to_thank=to_thank, remind_count=remind_count,
+                           packs=ready_lists(get_db(), reg) if reg and not stats["items"] else [],
+                           sold_out=sold_out_gifts(get_db(), reg) if reg and not reg["closed_at"] else [],
                            checklist=checklist, queues=queues, room_fills=room_fills, can_email=ob_mail.configured(),
                            old_address=[rows[-1] for rows in old_address_guests(get_db(), reg)] if reg else [],
                            has_bank=bool(reg_bank(reg)) if reg else False, has_us=bool(reg_us(reg)) if reg else False,
@@ -6827,10 +6829,11 @@ def items_manage():
     breakdown = item_claim_breakdown(reg["id"])
     claimed = {k: v["committed"] for k, v in breakdown.items()}
     n_committed = sum(1 for m in mine if claimed.get(m["id"]))
+    packs = [] if mine else ready_lists(db, reg)
     n_needs_link = 0 if reg_cash_ok(reg) else sum(1 for m in mine if not m["url"])
     price_news = _catalog_price_news(db, mine)
     stock_news = _catalog_stock_news(db, mine, have_catalog_ids)
-    return render_template("items.html", reg=reg, catalog=catalog, mine=mine, archived=archived,
+    return render_template("items.html", reg=reg, packs=packs, catalog=catalog, mine=mine, archived=archived,
                            archived_claim_counts=archived_claim_counts,
                            have=have_catalog_ids, claimed=claimed, breakdown=breakdown, cat=cat, q=q,
                            page=page, pages=pages, mine_find_min=MINE_FIND_MIN,
@@ -7383,6 +7386,12 @@ STARTER_GROUPS_ORDER = ["first_week", "kitchen", "shabbos", "bedbath", "furnitur
 NON_SETUP_GROUPS = ("baby",)
 
 
+def starter_order(reg):
+    """The starter lists offered to this registry, first to last."""
+    order = [g_ for g_ in STARTER_GROUPS_ORDER if g_ != "baby"]
+    return ["baby"] + order if reg["event_type"] == "baby" else order
+
+
 @app.route("/registry/items/starter", methods=["GET", "POST"])
 @login_required
 def items_starter():
@@ -7426,11 +7435,8 @@ def items_starter():
         flash(tf("starter_added", current_lang(), n=added), "ok")
         return redirect(url_for("items_manage") + "#mine")
     groups = starter_groups(db)
-    order = [g_ for g_ in STARTER_GROUPS_ORDER if g_ != "baby"]
-    if reg["event_type"] == "baby":
-        order.insert(0, "baby")
     return render_template("items_starter.html", reg=reg, groups=groups,
-                           group_order=order, have=have_catalog_ids)
+                           group_order=starter_order(reg), have=have_catalog_ids)
 
 
 PASTE_LIMIT, PASTE_PER = 20, 600     # pasted lists per account per PASTE_PER seconds
@@ -7535,6 +7541,12 @@ def items_paste_confirm():
         msg += " " + tf("paste_dupes", lang, n=dupes)
     flash(msg, "ok" if added else "err")
     return redirect(url_for("items_manage") + "#mine")
+
+
+def ready_lists(db, reg):
+    """[(group, catalog rows)]: the starter lists an empty registry begins with, in this registry's order."""
+    ready = starter_groups(db)
+    return [(k, ready[k]) for k in starter_order(reg) if ready.get(k)]
 
 
 def starter_groups(db):
@@ -7912,6 +7924,144 @@ def _row_json(db, reg, item, message):
     return jsonify(ok=True, message=message, id=item["id"], count=count, row=row)
 
 
+def swap_options(db, reg, item):
+    """[(catalog row, price difference in shekels, already on the registry)] : the other models of a registry gift that
+    came from the catalog, basic to premium. Models no store can sell now are left out."""
+    if not item["catalog_id"]:
+        return []
+    now = db.execute("SELECT * FROM catalog_items WHERE id=?", (item["catalog_id"],)).fetchone()
+    if not now or not now["option_group"]:
+        return []
+    rows = db.execute("SELECT * FROM catalog_items WHERE active=1 AND option_group=? AND id != ? AND url != ''"
+                      " AND COALESCE(availability, '') != 'unavailable'", (now["option_group"], now["id"])).fetchall()
+    rows.sort(key=lambda r: (_TIER_RANK.get(r["tier"], 1), r["price_nis"] or 0, r["id"]))
+    have = {r[0] for r in db.execute("SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],))}
+    return [(r, (r["price_nis"] or 0) - (item["price_nis"] or 0) if r["price_nis"] and item["price_nis"] else None,
+             r["id"] in have) for r in rows]
+
+
+@app.route("/registry/items/<int:item_id>/swap", methods=["GET", "POST"])
+@login_required
+def item_swap(item_id):
+    """Another model in place of this one: the quantity, "most wanted", the couple's note and its place in the order
+    stay. Not once a guest has reserved it or chipped in: their gift is this model."""
+    reg = user_registry()
+    db = get_db()
+    lang = current_lang()
+
+    def _item():
+        row = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0",
+                         (item_id, reg["id"] if reg else -1)).fetchone()
+        if not row:
+            abort(404)
+        b = item_claim_breakdown(reg["id"]).get(item_id) or _blank_breakdown()
+        return row, bool(b["committed"] or b["chip_count"])
+
+    item, taken = _item()
+    if request.method == "POST":
+        with ob_db.write_txn(db):
+            item, taken = _item()     # again, under the lock: a guest may be reserving it right now
+            pick_id = request.form.get("catalog_id") or ""
+            new = next((r for r, _d, on in swap_options(db, reg, item) if str(r["id"]) == pick_id and not on), None)
+            if new and not taken:
+                # a new row, never the old one rewritten: a guest's cancelled reservation keeps naming what it was for
+                had = db.execute("SELECT 1 FROM claims WHERE item_id=? LIMIT 1", (item_id,)).fetchone()
+                db.execute("UPDATE registry_items SET archived=?, removed_at=datetime('now') WHERE id=?",
+                           (1 if had else 2, item_id))
+                new_id = _insert_registry_item_from_catalog(db, reg["id"], new)
+                chip = 1 if item["chip_in"] and new["price_nis"] and reg_pay_links(reg) else 0
+                db.execute("UPDATE registry_items SET qty_wanted=?, priority=?, position=?, note=?, note_he=?, variant=?,"
+                           " chip_in=? WHERE id=?", (item["qty_wanted"], item["priority"], item["position"], item["note"],
+                                                     item["note_he"], item["variant"], chip, new_id))
+        if new and not taken:
+            flash(tf("swap_done", lang, item=pick(new, "name", lang)), "ok")
+            if item["variant"]:
+                flash(tf("swap_check_variant", lang, want=item["variant"]), "ok")
+            return redirect(url_for("items_manage", _anchor=f"item-{new_id}"))
+        flash(_t("swap_taken" if taken else "swap_gone", lang), "err")
+        return redirect(url_for("item_swap", item_id=item_id))
+    return render_template("item_swap.html", reg=reg, item=item, taken=taken, options=swap_options(db, reg, item))
+
+
+def sold_out_gifts(db, reg):
+    """Registry gifts a guest could still pick but the store can't sell now, by our last check: [(row, can it be swapped)].
+    A store link the couple put in themselves isn't one we check."""
+    breakdown = item_claim_breakdown(reg["id"])
+    out = []
+    for m in db.execute("SELECT ri.*, c.availability AS now_av FROM registry_items ri LEFT JOIN catalog_items c"
+                        " ON c.id = ri.catalog_id AND c.active=1 WHERE ri.registry_id=? AND ri.archived=0 AND ri.catalog_id"
+                        " IS NOT NULL ORDER BY ri.priority DESC, ri.id", (reg["id"],)).fetchall():
+        if (m["now_av"] or m["availability"]) != "unavailable" or "url" in (m["overrides"] or "").split(","):
+            continue
+        b = breakdown.get(m["id"]) or _blank_breakdown()
+        if gift_status(m, breakdown)["left"] > 0:
+            free = not (b["committed"] or b["chip_count"])
+            out.append((m, free and any(not on for _r, _d, on in swap_options(db, reg, m))))
+    return out
+
+
+def gifts_left(db, reg):
+    """What nobody has given yet, by store: [dict(store, rows=[dict(item, left, cost)], total, free_from)], the store with
+    most to buy first and gifts with no store last. `cost` is None without a price; of a gift guests chipped in on,
+    only the rest counts. Funds aren't bought, so they are left out."""
+    breakdown = item_claim_breakdown(reg["id"])
+    stores = {}
+    for m in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND kind != 'cash_need'"
+                        + item_order(reg), (reg["id"],)):
+        st = gift_status(m, breakdown)
+        if st["left"] <= 0:
+            continue
+        cost = (m["price_nis"] or 0) * st["left"]
+        if st["chip"] and cost:
+            cost = -(-st["chip"]["remaining_minor"] // 100)
+        stores.setdefault((m["store"] or "").strip() if m["url"] else "", []).append(
+            dict(item=m, left=st["left"], cost=cost or None, chip=st["chip"]))
+    out = [dict(store=s, rows=rows, total=sum(r["cost"] or 0 for r in rows), free_from=ob_delivery.free_from(s) if s else None)
+           for s, rows in stores.items()]
+    out.sort(key=lambda g_: (not g_["store"], -g_["total"], g_["store"]))
+    return out
+
+
+@app.route("/registry/left")
+@login_required
+def registry_left():
+    """The couple's own shopping list: every gift still open, by store, with what it comes to."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    groups = gifts_left(db, reg)
+    n_all = db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)).fetchone()[0]
+    rows = [r for grp in groups for r in grp["rows"]]
+    return render_template("left.html", reg=reg, groups=groups, n_left=len(rows), n_all=n_all,
+                           total=sum(grp["total"] for grp in groups), unpriced=sum(1 for r in rows if not r["cost"]))
+
+
+@app.route("/registry/items/<int:item_id>/bought", methods=["POST"])
+@login_required
+def item_bought(item_id):
+    """"We bought it ourselves": what's still open of this gift leaves the registry, so no guest gives it too. What guests
+    already gave stays. Kept with the removed gifts, to put back."""
+    reg = user_registry()
+    db = get_db()
+    lang = current_lang()
+    with ob_db.write_txn(db):
+        item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0",
+                          (item_id, reg["id"] if reg else -1)).fetchone()
+        if not item:
+            abort(404)
+        given = item_claim_counts(reg["id"]).get(item_id, 0)
+        if given >= item["qty_wanted"]:     # a guest was quicker
+            flash(tf("left_taken", lang, item=pick(item, "name", lang)), "err")
+        elif given:
+            db.execute("UPDATE registry_items SET qty_wanted=? WHERE id=?", (given, item_id))
+            flash(tf("left_done_some", lang, item=pick(item, "name", lang), n=given), "ok")
+        else:
+            db.execute("UPDATE registry_items SET archived=1, removed_at=datetime('now') WHERE id=?", (item_id,))
+            flash(tf("left_done", lang, item=pick(item, "name", lang)), "ok")
+    return redirect(url_for("registry_left"))
+
+
 @app.route("/registry/items/<int:item_id>/restore", methods=["POST"])
 @login_required
 def items_restore(item_id):
@@ -7990,6 +8140,7 @@ def item_edit(item_id):
         abort(404)
     lang = current_lang()
     committed = item_claim_counts(reg["id"]).get(item_id, 0)
+    has_swap = bool(swap_options(db, reg, item))
 
     def _again():
         # re-show the form with what the couple typed, not the stored values
@@ -7998,7 +8149,7 @@ def item_edit(item_id):
         typed["priority"] = 1 if request.form.get("priority") else 0
         typed["chip_in"] = 1 if request.form.get("chip_in") or item["chip_in"] else 0
         return render_template("item_edit.html", reg=reg, item=typed, committed=committed,
-                               chip=_chip_edit_state(reg, item))
+                               chip=_chip_edit_state(reg, item), has_swap=has_swap)
 
     if request.method == "POST":
         f = request.form
@@ -8051,7 +8202,7 @@ def item_edit(item_id):
         flash(_t("item_updated", lang), "ok")
         return redirect(url_for("items_manage", _anchor=f"item-{item_id}"))
     return render_template("item_edit.html", reg=reg, item=item, committed=committed,
-                           chip=_chip_edit_state(reg, item))
+                           chip=_chip_edit_state(reg, item), has_swap=has_swap)
 
 
 def _chip_edit_state(reg, item):
@@ -8713,8 +8864,11 @@ def digest_lines(db, reg, lang, since):
             bands = empty[0] if len(empty) == 1 else ", ".join(empty[:-1]) + _t("digest_or", lang) + empty[-1]
             lines.append(tf("digest_gap", lang, bands=bands,
                             link=ext_url("registry_check") + ("?lang=he" if lang == "he" else "")))
-    if not lines:
-        return [], days
+    if lines:      # never a reason to write by itself: it would come back every week
+        n = len(sold_out_gifts(db, reg))
+        if n:
+            lines.append(tf("digest_soldout" if n > 1 else "digest_soldout_one", lang, n=n,
+                            link=ext_url("dashboard") + ("?lang=he" if lang == "he" else "")))
     return lines, days
 
 

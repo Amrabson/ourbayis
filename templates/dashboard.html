@@ -132,6 +132,7 @@
             <li><a href="{{ url_for('registry_edit') }}">{{ t('dash_edit') }}</a></li>
             <li><a href="{{ url_for('registry_edit', _anchor='rf-cover') }}">{{ t('dash_cover') }}</a></li>
             <li><a href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a></li>
+            <li><a href="{{ url_for('registry_left') }}">{{ t('left_h') }}</a></li>
             <li><a href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a></li>
             <li><a href="{{ url_for('dashboard_print') }}">{{ t('dash_print_insert') }}</a></li>
             <li><a href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a></li>
@@ -163,9 +164,10 @@
       <h2>{{ tf('dash_after_title', n=after_days) }}</h2>
       {% if to_thank %}
       <p>{{ tf('dash_after_thanks', n=to_thank) }} <a href="{{ url_for('dashboard_thanks') }}">{{ t('dash_after_thanks_cta') }} {{ arrow }}</a></p>
-      {% else %}
+      {% elif stats['given'] %}
       <p>{{ t('dash_after_all_thanked') }}</p>
       {% endif %}
+      {% if stats['open'] %}<p>{{ tf('left_dash', n=stats['open']) if stats['open'] > 1 else t('left_dash_one') }} <a href="{{ url_for('registry_left') }}">{{ t('left_h') }} {{ arrow }}</a></p>{% endif %}
       <p class="hint">{{ t('close_list_b') }}</p>
       <form method="post" action="{{ url_for('registry_close') }}" data-confirm="{{ t('close_list_confirm') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -185,6 +187,20 @@
         <button class="btn btn-ghost btn-sm" name="do" value="known">{{ t('address_changed_known') }}</button>
       </form>
     </div>
+    {% endif %}
+    {% if packs %}{% include "_packs.html" %}{% endif %}
+    {% if sold_out %}
+    <section class="dash-soldout" aria-labelledby="soldout-h">
+      <h2 id="soldout-h">{{ t('soldout_h') }}</h2>
+      <p>{{ t('soldout_b') }}</p>
+      <ul>
+        {% for m, can_swap in sold_out[:5] %}
+        <li><span dir="auto">{{ pick(m, 'name') }}</span>
+          <a href="{{ url_for('item_swap', item_id=m['id']) if can_swap else url_for('item_edit', item_id=m['id']) }}" aria-label="{{ t('soldout_swap') if can_swap else t('soldout_see') }} — {{ pick(m, 'name') }}">{{ t('soldout_swap') if can_swap else t('soldout_see') }}</a></li>
+        {% endfor %}
+      </ul>
+      {% if sold_out | length > 5 %}<p><a href="{{ url_for('items_manage', _anchor='mine') }}">{{ t('items_title') }} {{ arrow }}</a></p>{% endif %}
+    </section>
     {% endif %}
     {% if remind_count %}
     <p class="notice-panel">{{ tf('dash_remind', n=remind_count) }}</p>
@@ -208,7 +224,7 @@
     </section>
     {% endif %}
 
-    {% if not gifts or queues['waiting'] or queues['done'] or queues['closed'] %}
+    {% if (not gifts and stats['items']) or queues['waiting'] or queues['done'] or queues['closed'] %}
     <section class="dash-gifts">
     <h2 class="dash-h2" id="dash-gifts">{{ t('dash_gifts') }}</h2>
     {% if not gifts %}<p class="empty-note">{{ t('dash_no_gifts') }}</p>{% endif %}
@@ -279,10 +295,12 @@
     </details>
     {% endif %}
 
+    {% if stats['items'] %}{# nothing to draw while the registry is empty #}
     <figure class="plan dash-plan">
       <div class="plan-sheet">{{ plan_svg(t('dash_plan_caption'), fills=room_fills) }}</div>
       <figcaption class="plan-caption">{{ t('dash_plan_caption') }}</figcaption>
     </figure>
+    {% endif %}
   </aside>
 </div>
 </div>

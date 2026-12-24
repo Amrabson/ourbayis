@@ -9,6 +9,7 @@
       <h1 class="sheet-title" dir="auto">{{ pick(item, 'name') }}</h1>
       {% if item['catalog_id'] %}
       <p class="hint">{{ t('item_edit_catalog_note') }}</p>
+      {% if has_swap %}<p><a class="btn btn-ghost btn-sm" href="{{ url_for('item_swap', item_id=item['id']) }}">{{ t('swap_h') }}</a></p>{% endif %}
       {% endif %}
       <form method="post" class="stack-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

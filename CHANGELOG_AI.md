@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-24, v11: swap a gift, what's left to buy, a clearer product page (owner: "keep doing major improvements")
+- Built on `auto-improve` (scheduled run 2 of 2026-12-24), so that run's fixes are part of this round.
+- **Swap a gift for another model** (`/registry/items/<id>/swap`): the other models of the same thing, each with how much more or less it
+  costs. Quantity, note, "most wanted" and place in the order stay. Not once a guest reserved it or chipped in. Reached from the gift's edit page and
+  from anything out of stock.
+- **Out of stock is said on the dashboard**, with "Swap" beside each gift, and in the weekly summary when it goes out anyway. Before, only the manage
+  page said it, and the only answer was to add a second gift.
+- **What's left to buy** (`/registry/left`): everything nobody gave, by store, with what it comes to, the store's free delivery amount, the same
+  store links guests use, copy as text and print. "We bought it" takes a gift off the registry so it isn't given twice, and it can be put back. Linked from the
+  manage page, the dashboard's "More" and the box after the simcha.
+- **An empty registry** starts with the ready lists as pictures, with the number of items and the total. The empty dashboard shows them too,
+  instead of a floor plan with nothing in it.
+- **Product page**: brand, store, details, delivery and price date are one small table; "Good to know" sits under the picture; the other
+  options are lines with the price over the button; "Share this gift" opens the phone's share sheet or copies the link. "Added" had two ticks.
+- Fixed: a store picture that failed before the page's script had loaded stayed a broken-picture icon. It now gives way to the drawing.
+- Fixed: after the simcha the dashboard said "Every gift has had its thank-you" when no gift had arrived yet.
+- Fixed: links in the dashboard's "Next step" box were pink on pink.
+- Tests: new `tests/test_v11.py` (14). Full suite: 1475 passed, 3 skipped.
+
 ## 2026-12-24, scheduled run 2 (auto-improve)
 - Checked: the last PR was merged, so `auto-improve` restarted from master. Read the diff of v8, v9 and v10 as a reviewer: the site
   search, the card maker, the PayPal links with an amount, "Your gifts", the dashboard groups, the settings page.

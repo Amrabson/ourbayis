@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media, price_line with context %}
+{% block title %}{{ t('swap_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+{% set back = '→' if rtl else '←' %}
+{# another model in place of a gift on the couple's registry; the form carries only the chosen catalog id #}
+<div class="wrap section swap-page">
+  <p class="hint items-back"><a class="link-arrow" href="{{ url_for('items_manage', _anchor='item-' ~ item['id']) }}"><span aria-hidden="true">{{ back }}</span> {{ t('items_title') }}</a></p>
+  <h1 class="section-title">{{ t('swap_h') }}</h1>
+  <div class="swap-now">
+    <div class="opt-pic">{{ gift_media(item, small=True) }}</div>
+    <div class="opt-text">
+      <p class="hint">{{ t('swap_now') }}</p>
+      <p class="opt-name" dir="auto">{{ pick(item, 'name') }}</p>
+      {% if item['availability'] == 'unavailable' %}<span class="warn-note">{{ t('availability_unavailable_tag') }}</span>{% endif %}
+    </div>
+    {{ price_line(item, 'opt-price') }}
+  </div>
+
+  {% if not options %}
+  <p class="empty-note">{{ t('swap_none') }} <a href="{{ url_for('item_edit', item_id=item['id']) }}">{{ t('edit') }}</a></p>
+  {% else %}
+  <p class="page-sub">{{ t('swap_locked') if taken else t('swap_sub') }}</p>
+  <ul class="opt-list">
+    {% for o, diff, on in options %}
+    <li class="opt-row">
+      <div class="opt-pic">{{ gift_media(o, small=True) }}</div>
+      <div class="opt-text">
+        <p class="opt-name" dir="auto"><a class="gift-name-link" href="{{ item_url(o) }}">{{ pick(o, 'name') }}</a></p>
+        {% if o['model'] %}<p class="gift-model bdi">{{ pick(o, 'model') }}</p>{% endif %}
+        <p class="swap-diff">{{ t('tier_' ~ (o['tier'] if o['tier'] in ('basic', 'premium') else 'standard')) }}{% if diff is not none %} · {{ tf('swap_more', n='{:,}'.format(diff)) if diff > 0 else tf('swap_less', n='{:,}'.format(-diff)) if diff < 0 else t('swap_same') }}{% endif %}</p>
+      </div>
+      <div class="opt-buy">
+        {{ price_line(o, 'opt-price') }}
+        {% if on %}<span class="hint">{{ t('swap_have') }}</span>
+        {% else %}
+        <form method="post" action="{{ url_for('items_add') if taken else url_for('item_swap', item_id=item['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="catalog_id" value="{{ o['id'] }}">
+          <button class="btn btn-primary btn-sm" type="submit" aria-label="{{ t('add_btn') if taken else t('swap_btn') }} — {{ pick(o, 'name') }}">{{ t('add_btn') if taken else t('swap_btn') }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

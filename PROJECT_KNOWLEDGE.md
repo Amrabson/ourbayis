@@ -26,6 +26,15 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
+## Swap, what's left, sold out (v11, 2026-12-24)
+- `item_swap`: archives the old row and adds a new one with the couple's settings copied over; it never rewrites the old row, because a cancelled claim still names
+  it. `swap_options` = same `option_group`, buyable now. Checked again inside `write_txn`.
+- `gifts_left(db, reg)`: open gifts by store (funds excluded; a chip-in gift costs only the rest). `item_bought` archives with `archived=1` (kept
+  for "Put it back"; 2 would be deleted after an hour), or lowers `qty_wanted` to what guests already gave.
+- `sold_out_gifts(db, reg)`: catalog's stock flag, not the copy's; skips a gift whose link the couple changed (`url` in `overrides`). In the
+  weekly summary it is only added to an email that goes out anyway.
+- `starter_order(reg)`: the starter lists offered to this registry (baby only for a baby registry). Anchors: `#pack-<group>`.
+
 ## Giving and running a registry (v10, 2026-12-24)
 - `pay_url(url, minor, currency)` / `paypal_base(url)` (app.py, Jinja globals): the couple's own paypal.me link with the amount filled
   in. Only a bare `paypal.me/<name>` gets one; every other link is returned as written. The site still never handles money.

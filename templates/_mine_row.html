@@ -15,7 +15,7 @@
       {%- if st.received %}{% set _ = _parts.append(tf('qty_received', n=st.received)) %}{% endif -%}
       {{ ' · ' }}<em class="claimed-note">{{ _parts | join(', ') }}</em>{% endif %}
     {% if st.chip %}{{ ' · ' }}<em class="claimed-note">{{ tf('chip_items_line', given=fmt_money(st.chip.funded_minor, 'ILS'), goal=fmt_money(st.chip.goal_minor, 'ILS')) }}</em>{% endif %}
-    {% if m['availability'] == 'unavailable' %} · <em class="warn-note">{{ t('availability_unavailable_tag') }}</em>{% endif %}
+    {% if m['availability'] == 'unavailable' %} · <em class="warn-note">{{ t('availability_unavailable_tag') }}</em>{% if m['catalog_id'] and not st.committed %} · <a href="{{ url_for('item_swap', item_id=m['id']) }}">{{ t('swap_link') }}</a>{% endif %}{% endif %}
     {% if not m['url'] and not reg_cash_ok(reg) %}
       · <em class="warn-note">{{ t('needs_link_note') }}</em>
     {% endif %}
@@ -31,7 +31,8 @@
     {% set sn = stock_news.get(m['id']) %}
     {% if sn and (st.received or 0) < m['qty_wanted'] %}
     <span class="price-news stock-news"><span class="warn-note">{{ tf('stock_news', store=m['store'] or (t('the_store') | capitalize)) }}</span>
-      {% if sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
+      {% if sn.alt and not st.committed and not st.chip %}<a class="btn btn-ghost btn-sm" href="{{ url_for('item_swap', item_id=m['id']) }}">{{ t('swap_h') }}</a>
+      {% elif sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
     {% endif %}
   </div>
   <div class="mine-qty"><span class="mine-word" aria-hidden="true">{{ t('qty') }}</span>

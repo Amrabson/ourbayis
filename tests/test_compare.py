@@ -320,6 +320,14 @@ def test_items_page_flags_out_of_stock_catalog_items_and_offers_the_alternative(
                                                   a["price_nis"] or 0, a["id"]))
         html = client.get("/registry/items").get_data(as_text=True)
         assert "out of stock right now" in html
+        iid = db.execute("SELECT id FROM registry_items WHERE catalog_id=? AND archived=0", (item["id"],)).fetchone()[0]
+        assert 'href="/registry/items/%d/swap"' % iid in html        # nobody reserved it yet: swap it (v11)
+        # once a guest did, it stays, and another model can be added beside it
+        db.execute("UPDATE registry_items SET qty_wanted=2 WHERE id=?", (iid,))
+        db.execute("INSERT INTO claims (registry_id, item_id, guest_name, qty, kind, status)"
+                   " SELECT registry_id, id, 'Bubby', 1, 'buy', 'reported' FROM registry_items WHERE id=?", (iid,))
+        db.commit()
+        html = client.get("/registry/items").get_data(as_text=True)
         assert 'formaction="/registry/items/add"' in html and 'value="%d"' % alt_expected["id"] in html
         # the button adds it
         client.post("/registry/items/add", data={"csrf_token": get_csrf(html), "catalog_id": alt_expected["id"]})

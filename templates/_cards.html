@@ -147,7 +147,7 @@
 {# the same with words, for a product's own page and the comparison tables #}
 {% macro add_btn(item, action, label, cls='', have=[], has_reg=False) -%}
   {%- if has_reg and item['id'] in have -%}
-  <span class="gifted-tag state-added"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('added_btn') }}</span>
+  <span class="gifted-tag state-added">{{ t('added_btn') }}</span>
   {%- else -%}
   {% call(on) _add_form(item, action, have, has_reg, 'plus-text-form') %}<button class="btn btn-primary plus-text {{ cls }}" type="submit" aria-pressed="{{ 'true' if on else 'false' }}"><span class="plus-off"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ label }}</span><span class="plus-on">{{ t('added_btn') }}</span></button>{% endcall %}
   {%- endif -%}

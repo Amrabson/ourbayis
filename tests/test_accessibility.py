@@ -317,6 +317,7 @@ def test_hints_are_tied_to_their_fields_and_row_buttons_name_the_gift(client, ap
 
 def test_focus_ring_and_stamp_contrast_rules_exist():
     css = open(os.path.join(BASE, "static", "style.css"), encoding="utf-8").read()
-    assert ".dash-next .kicker, .home .dash-next .kicker" in css
+    assert ".home .dash-next .link-arrow { color: var(--ink); }" in css      # dark on the pale box, not pink on pink
+    assert ".home .dash-next .kicker { color: var(--accent-deep); }" in css
     assert ".vis-stamp { opacity: 1; }" in css
     assert ".dash-page .share-ticket .share-more a" in css

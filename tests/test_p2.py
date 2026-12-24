@@ -916,10 +916,9 @@ def test_public_dates_are_localised(client):
     page = "/catalog/shabbos-urn-universe-nr713-13l"   # the date is on the product's own page, not on every card
     assert not re.search(r"Price checked \d", client.get("/catalog?lang=en").get_data(as_text=True))
     he = client.get(page + "?lang=he").get_data(as_text=True)
-    assert "המחיר נבדק ב-" in he
-    assert not re.search(r"נבדק ב-\d{4}-\d\d-\d\d", he)
+    assert re.search(r"<dt>המחיר נבדק</dt><dd>\d{1,2} ב[א-ת]+ \d{4}</dd>", he)
     en = client.get(page + "?lang=en").get_data(as_text=True)
-    assert re.search(r"Price checked \d{1,2} [A-Z][a-z]+ \d{4}", en)
+    assert re.search(r"<dt>Price checked</dt><dd>\d{1,2} [A-Z][a-z]+ \d{4}</dd>", en)
 
 
 @pytest.mark.parametrize("store,expect", [
