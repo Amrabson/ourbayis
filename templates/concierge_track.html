@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ t('conc_track_title') }}{% endblock %}
 {% block content %}
+{% from "_your_gifts.html" import keep_order with context %}
 <article class="home conc-page">
-  <section class="sec-inner conc-track" aria-labelledby="track-h">
+  <section class="sec-inner conc-track" {{ keep_order(keep) }} aria-labelledby="track-h">
     <p class="kicker">{{ t('conc_kicker') }}</p>
     <h1 class="section-title" id="track-h">{{ t('conc_track_h') }}</h1>
 
@@ -17,8 +18,15 @@
     {% if others %}
     <div class="track-with">
       <p><strong>{{ t('conc_track_with') }}</strong></p>
-      <ul>{% for o in others %}<li><a href="{{ o['url'] }}" dir="auto">{{ o['name'] }}</a></li>{% endfor %}</ul>
+      <ul>{% for o in others %}<li><a href="{{ o['url'] }}" dir="auto">{{ o['name'] }}</a>{% if o['asking'] %}<br><strong>{{ t('conc_track_asking') }}</strong>{% endif %}</li>{% endfor %}</ul>
     </div>
+    {% endif %}
+
+    {% if thanks_note %}
+    <section class="thanks-got" id="thanks" aria-labelledby="thanks-got-h">
+      <h2 id="thanks-got-h">{{ tf('thanks_got_h', couple=keep.couple or t('the_couple')) }}</h2>
+      <p dir="auto">{{ thanks_note }}</p>
+    </section>
     {% endif %}
 
     {% if price_q %}
@@ -114,6 +122,7 @@
 
     <p>{{ t('conc_track_help') }}</p>
     <p class="hint">{{ t('conc_track_private') }}</p>
+    {% if keep.reg %}<p class="hint" data-kept hidden>{{ t('yours_kept') }}</p>{% endif %}
   </section>
 </article>
 {% endblock %}

@@ -25,4 +25,4 @@
           </div>
           <label>{{ t('send_f_phone') }}<input name="recipient_phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value="{{ form.get('recipient_phone', '') }}"></label>
           {% endif %}
-          <label>{{ t('send_f_note') }}<textarea name="note" rows="3" maxlength="600" dir="auto">{{ note0 }}</textarea></label>
+          <label>{{ t('send_f_note') }}<textarea name="note" rows="3" maxlength="1000" dir="auto">{{ note0 }}</textarea></label>

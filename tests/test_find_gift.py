@@ -164,8 +164,9 @@ def test_the_reminder_opens_the_gift_itself(app_module, shop, monkeypatch):
     assert "Bowl" in app_module.app.test_client().get(path).get_data(as_text=True)
 
 
-def test_a_gift_we_order_gets_no_buy_it_reminder_and_no_link(app_module, shop, monkeypatch):
-    """Wrong before: five days after asking us to order a gift, the guest was told to say they had bought it."""
+def test_a_gift_we_order_gets_no_buy_it_reminder_and_its_own_link(app_module, shop, monkeypatch):
+    """Wrong before: five days after asking us to order a gift, the guest was told to say they had bought it. And "Find
+    your gift" said it had emailed the link when it had sent nothing."""
     slug, ids = shop
     _give(app_module, slug, ids["Bowl"])
     db = _db()
@@ -173,7 +174,8 @@ def test_a_gift_we_order_gets_no_buy_it_reminder_and_no_link(app_module, shop, m
                " recipient_name) SELECT 'quoted', id, 120, 35, 'Rivka', guest_email, 'x' FROM claims")
     assert _remind(monkeypatch) == []
     _ask(app_module, "rivka@example.com")
-    assert not _mails(i18n.T_EN["gfind_mail_subj"])
+    mail, = _mails(i18n.T_EN["gfind_mail_subj"])
+    assert "/o/" + app_module.concierge_track_token(1) in mail["body"] and "/g/" not in mail["body"]
 
 
 # ------------------------------------------------------------------ taking back a late report

@@ -14,6 +14,7 @@
         <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('gfind_btn') }}</button>
       </form>
       <p class="hint">{{ t('gfind_noemail') }}</p>
+      {% from "_your_gifts.html" import your_gifts with context %}{{ your_gifts() }}
       {% if concierge_on %}<p class="auth-alt sheet-stub"><a href="{{ url_for('concierge_find') }}">{{ t('conc_find_link') }}</a></p>{% endif %}
     </div>
   </div>

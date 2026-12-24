@@ -1,6 +1,10 @@
 {# Gifts a guest gave from this device, listed by app.js from localStorage ("ob_mine"): the private links were on their
    own page when they reserved, and are never sent anywhere. Without the script, or with nothing kept, it stays hidden.
    reg: the registry's id (its address can change); "" lists every couple's. #}
+{# the attributes that make a device remember an order (k = _concierge_keep) #}
+{% macro keep_order(k) -%}
+data-my-gift="{{ k.url }}" data-key="{{ k.key }}" data-reg="{{ k.reg }}" data-name="{{ t_en('yours_order_tag') }}: {{ k.name }}" data-name-he="{{ t_he('yours_order_tag') }}: {{ k.name_he }}" data-couple="{{ k.couple }}"{% if k.gone %} data-gone{% endif %}
+{%- endmacro %}
 {% macro your_gifts(reg='') -%}
 <section class="your-gifts" data-your-gifts="{{ reg }}" hidden aria-label="{{ t('yours_h') }}">
   <h2>{{ t('yours_h') }}</h2>

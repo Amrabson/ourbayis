@@ -150,7 +150,7 @@ CONTENT_SECURITY_POLICY = (
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 )
 
-PRIVATE_PATHS = ("/g/", "/b/", "/q/")  # a guest's own pages, reached only by their private link
+PRIVATE_PATHS = ("/g/", "/b/", "/q/", "/o/")  # a guest's own pages, reached only by their private link
 
 NO_STORE_ENDPOINTS = {
     "basket_page", "registry_questions",
@@ -434,7 +434,8 @@ def chip_label(amount_minor, item_name, item_name_he, lang):
 def notify_guest(db, claim, key, note=None, more=0):
     """`<key>_subj` / `<key>_body` to the guest who made `claim`, if they left an email — in the
     language they reserved in (both languages for claims from before that was recorded).
-    `note`: a function (lang, page) -> text for the body's {note}; `page` is the guest's private page.
+    `note`: a function (lang, page) -> text for the body's {note}; `page` is the guest's private page: the order's
+    own page for a gift we order, where /g/ would tell them to buy it themselves.
     `more`: how many other gifts from the same basket the email is about ("Kettle and 2 more").
     Returns True when a message was queued."""
     if not claim["guest_email"]:
@@ -443,6 +444,7 @@ def notify_guest(db, claim, key, note=None, more=0):
     item = (db.execute("SELECT name, name_he, image FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
             if claim["item_id"] else None)
     langs = [claim["lang"]] if claim["lang"] in ("en", "he") else ["en", "he"]
+    order = concierge_of_claim(db, claim["id"])
     parts = []
     htmls = []
     for lang in langs:
@@ -455,12 +457,14 @@ def notify_guest(db, claim, key, note=None, more=0):
             kw["item"] = chip_label(claim["amount_minor"], item["name"], item["name_he"], lang)
         if more:
             kw["item"] = tf("mail_remind_more", lang, item=kw["item"], n=more)
-        page = gift_page_url(claim["id"], claim["group_id"], lang)
+        page = (concierge_track_url(order["id"], lang) if order is not None
+                else gift_page_url(claim["id"], claim["group_id"], lang))
         kw["note"] = note(lang, page) if note else ""
         text = _t(key + "_body", lang).format(**kw)
         parts.append((_t(key + "_subj", lang).format(**kw), text))
         # a button only when the text itself carries the link
-        btn = ((_t("mail_btn_gifts_page" if claim["group_id"] else "mail_btn_gift_page", lang), page) if page in text
+        btn = ((_t("conc_track_btn" if order is not None else "mail_btn_gifts_page" if claim["group_id"]
+                   else "mail_btn_gift_page", lang), page) if page in text
                else (_t("mail_btn_registry", lang), kw["link"]) if kw["link"] in text else None)
         paras, _foot = ob_mailhtml.split_body(text)
         htmls.append(dict(lang=lang, paragraphs=paras, button=btn, item=mail_item_pic(item, lang),
@@ -2506,13 +2510,16 @@ def concierge_ritem(db, ritem):
     return cat if concierge_ok(cat) else None
 
 
+CONCIERGE_NOTE_MAX = 1000   # as long as the message in a gift's window, which the order form carries on
+
+
 def _concierge_typed():
     """The name, email and message a guest already typed in a gift's window before picking "have OurBayis order it"
     (claim_item forwards that POST here with a 307, so none of it lands in an address), else None."""
     if request.method != "POST" or request.form.get("give") != "order":
         return None
     return {k: (request.form.get(src) or "").strip()[:n] for k, src, n in (
-        ("guest_name", "guest_name", 120), ("guest_email", "guest_email", 200), ("note", "message", 600))}
+        ("guest_name", "guest_name", 120), ("guest_email", "guest_email", 200), ("note", "message", CONCIERGE_NOTE_MAX))}
 
 
 def _concierge_registry(db, item, src):
@@ -2733,6 +2740,30 @@ def _concierge_share_delivery(db, rows):
                        (nis, 1 if exact else 0, r["id"]))
 
 
+def concierge_of_claim(db, claim_id):
+    """The order behind a registry gift that a guest asked us to place, or None."""
+    return db.execute("SELECT * FROM concierge_requests WHERE claim_id=? ORDER BY id DESC LIMIT 1", (claim_id,)).fetchone()
+
+
+def _concierge_requote(db, rows, why):
+    """What a payment link was for isn't the total any more: the unpaid requests among `rows` that had one wait for a new
+    quote, and the old link leaves the guest's page. Returns their ids. Inside the caller's write transaction."""
+    old = [r["id"] for r in rows if r["status"] == "quoted"]
+    for i in old:
+        db.execute("UPDATE concierge_requests SET status='new', pay_link='', updated_at=datetime('now') WHERE id=?", (i,))
+        _concierge_log(db, i, "requote", why + ": send a new quote")
+    return old
+
+
+def _concierge_new_total(db, req_id, was):
+    """After a request's price or delivery changed: its payment link goes when the total it was for (`was`, of
+    everything it pays for) is no longer right. Returns the ids that need a new quote."""
+    due = _concierge_due(db, db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone())
+    now = _concierge_total(_concierge_sum(due))
+    return _concierge_requote(db, due, "The total is now ₪%s (the payment link was for ₪%s)" % (
+        _concierge_money(now), _concierge_money(was))) if now != was else []
+
+
 def _concierge_one_left(db, row):
     """`row` was just cancelled before it was paid for: the gifts asked for with it get their delivery worked out
     again, and, if a payment link had gone out for all of them, they wait for a new quote. Returns their ids."""
@@ -2741,11 +2772,7 @@ def _concierge_one_left(db, row):
     rows = db.execute("SELECT * FROM concierge_requests WHERE together=? AND status IN ('new', 'quoted') ORDER BY id",
                       (row["together"],)).fetchall()
     _concierge_share_delivery(db, rows)
-    old = [r["id"] for r in rows if r["status"] == "quoted"]
-    for i in old:
-        db.execute("UPDATE concierge_requests SET status='new', pay_link='', updated_at=datetime('now') WHERE id=?", (i,))
-        _concierge_log(db, i, "requote", "#%d was cancelled, so the total has changed: send a new quote" % row["id"])
-    return old
+    return _concierge_requote(db, rows, "#%d was cancelled, so the total has changed" % row["id"])
 
 
 def _concierge_amounts_text(row, lang, store="", key_approx="conc_mail_approx"):
@@ -2908,7 +2935,7 @@ def concierge_form(slug):
         if is_spam():
             return redirect(url_for("concierge_form", slug=slug))
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
-                    street=160, apt=80, city=80, recipient_phone=40, note=600)
+                    street=160, apt=80, city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX)
         form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
         cur = (request.form.get("currency") or "").upper()
         form["currency"] = cur if cur in currencies else _concierge_default_currency()
@@ -2989,7 +3016,7 @@ def concierge_link():
         if is_spam():
             return redirect(url_for("concierge_link"))
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
-                    street=160, apt=80, city=80, recipient_phone=40, note=600, link_url=1000, link_name=160,
+                    street=160, apt=80, city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX, link_url=1000, link_name=160,
                     link_price=12)
         form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
         cur = (request.form.get("currency") or "").upper()
@@ -3080,7 +3107,7 @@ def concierge_thanks():
                            rest_url=rest["url"] if rest.get("id") == row["id"] else "",
                            reg=(db.execute("SELECT id, slug FROM registries WHERE id=?", (row["registry_id"],)).fetchone()
                                 if row["registry_id"] else None),
-                           just_done=request.args.get("done") == "1",
+                           just_done=request.args.get("done") == "1", keep=_concierge_keep(db, row),
                            track_url=url_for("concierge_track", token=concierge_track_token(row["id"])))
 
 
@@ -3233,16 +3260,19 @@ def concierge_track_answer(token):
                        " WHERE id=?", (q["new_price"], concierge_fee(q["new_price"]), req_id))
             _concierge_log(db, req_id, "guest:price_yes", "Guest agreed to the new price: item ₪%s, total ₪%s" % (
                 _concierge_money(q["new_price"]), _concierge_money(q["total"])))
+            left = _concierge_new_total(db, req_id, q["old_total"])
             owed = q["total"] - q["old_total"] if row["status"] == "paid" and q["total"] > q["old_total"] else 0
             if owed:
                 db.execute("UPDATE concierge_requests SET owed_nis=owed_nis+? WHERE id=?", (owed, req_id))
                 _concierge_log(db, req_id, "owed", "₪%s more to collect (they had paid for ₪%s)" % (
                     _concierge_money(owed), _concierge_money(q["old_total"])))
             extra = ("\n\nThey had already paid for ₪%s: collect the difference of ₪%s before ordering." % (
-                _concierge_money(q["old_total"]), _concierge_money(owed)) if owed else "")
+                _concierge_money(q["old_total"]), _concierge_money(owed)) if owed else
+                     "\n\nThe payment link you sent was for ₪%s and is off their page: send a new quote." % (
+                         _concierge_money(q["old_total"])) if left else "")
             note = ("%s agreed to the new price for #%d: total ₪%s.%s\n\n%s" % (
                 row["guest_name"], req_id, _concierge_money(q["total"]), extra, admin))
-            flash(_t("conc_track_price_yes_done", lang), "ok")
+            flash(_t("conc_track_price_yes_link" if left else "conc_track_price_yes_done", lang), "ok")
         else:
             if row["status"] == "paid":
                 _concierge_log(db, req_id, "guest:price_no", "Guest declined the new price: refund and cancel")
@@ -3400,6 +3430,23 @@ def concierge_track_feedback(token):
     return back
 
 
+def _concierge_keep(db, row):
+    """What the guest's device remembers of an order (`data-my-gift`): one line for gifts ordered together, for as
+    long as one of them is still on."""
+    rows, lang = concierge_together(db, row), current_lang()
+    if row["status"] == "cancelled" and row["together"]:
+        left = db.execute("SELECT * FROM concierge_requests WHERE together=? AND status != 'cancelled' ORDER BY id",
+                          (row["together"],)).fetchall()
+        row, rows = (left[0], left) if left else (row, rows)
+    reg = (db.execute("SELECT * FROM registries WHERE id=?", (row["registry_id"],)).fetchone()
+           if row["registry_id"] else None)
+    return dict(url=url_for("concierge_track", token=concierge_track_token(row["id"])), reg=row["registry_id"] or "",
+                key="o%d" % (row["together"] or row["id"]), gone=row["status"] == "cancelled",
+                name=_concierge_name(db, rows, "en"), name_he=_concierge_name(db, rows, "he"),
+                couple=((pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg is not None
+                        else row["recipient_name"] or ""))
+
+
 @app.route("/o/<token>")
 def concierge_track(token):
     """Where the guest's gift order stands, in their language. Shows no street address or phone number."""
@@ -3438,15 +3485,20 @@ def concierge_track(token):
             "conc_track_to_reg", lang, couple=first)
     together = concierge_together(db, row) if not cancelled else [row]
     due = _concierge_due(db, row)
+    # gifts of this order whose price changed: the payment link is for the old total until the guest has answered
+    asking = {r["id"] for r in due if _concierge_price_question(r, _concierge_item_row(db, r), lang)}
+    claim = db.execute("SELECT thanked, thanks_note FROM claims WHERE id=?", (row["claim_id"] or 0,)).fetchone()
     track("view:concierge_track")
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
-                           to=to, next_key="conc_track_next_" + row["status"] if not cancelled else "",
+                           to=to, next_key="conc_track_next_" + row["status"] if not cancelled and not asking else "",
                            token=token, price_q=_concierge_price_question(row, item, lang),
                            eta=eta_text(row["eta_date"]) if row["status"] == "ordered" else "",
                            conv=concierge_conversation(db, req_id),
                            eta_late=row["status"] == "ordered" and _eta_passed(row),
-                           pay_link=row["pay_link"] if row["status"] == "quoted" and not cancelled else "",
-                           others=[dict(name=_concierge_name(db, [r], lang), status=r["status"],
+                           pay_link=row["pay_link"] if row["status"] == "quoted" and not asking else "",
+                           thanks_note=claim["thanks_note"] if claim is not None and claim["thanked"] else "",
+                           keep=_concierge_keep(db, row),
+                           others=[dict(name=_concierge_name(db, [r], lang), status=r["status"], asking=r["id"] in asking,
                                         url=url_for("concierge_track", token=concierge_track_token(r["id"])))
                                    for r in together if r["id"] != row["id"]],
                            due_n=len(due), due_total=_concierge_money(_concierge_total(_concierge_sum(due))),
@@ -3870,6 +3922,7 @@ def admin_concierge_link_price(req_id):
             deliv, exact = row["delivery_nis"], row["delivery_exact"]
         else:
             deliv, exact = ob_delivery.delivery_quote(row["link_store"], price, None)
+        was = _concierge_total(_concierge_sum(_concierge_due(db, row)))
         db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, delivery_nis=?, delivery_exact=?,"
                    " updated_at=datetime('now') WHERE id=?",
                    (price, concierge_fee(price), deliv, 1 if exact else 0, req_id))
@@ -3882,10 +3935,11 @@ def admin_concierge_link_price(req_id):
         _concierge_log(db, req_id, "price", "Store price set to ₪%s (was ₪%s)%s" % (
             _concierge_money(price), _concierge_money(row["item_price_nis"]),
             ", delivery ₪%s (was ₪%s)" % (_concierge_money(deliv), _concierge_money(row["delivery_nis"])) if moved else ""))
+        left = _concierge_new_total(db, req_id, was)
     flash("Price set to ₪%s%s; the fee and quote below follow it.%s" % (
         _concierge_money(price), (", delivery now ₪%s%s" % (_concierge_money(deliv), "" if exact else " (an estimate)")
                                   if moved else ""),
-        " Send the quote again so the guest has the new total." if row["status"] == "quoted" else ""), "ok")
+        REQUOTE_NOTE if left else ""), "ok")
     return back
 
 
@@ -4156,6 +4210,9 @@ def _days_since(stamp):
         return 0
 
 
+REQUOTE_NOTE = " Send a new quote: the payment link the guest had was for the old total, so it's off their page."
+
+
 def _concierge_updates(row, item, now_price):
     """Copy-ready emails to the guest for this stage, in their language (the quote promises a note when the price
     changes, when the gift is ordered and when it is delivered): a list of {key, title, subject, body}."""
@@ -4173,8 +4230,8 @@ def _concierge_updates(row, item, now_price):
                  total=_concierge_money(total), approx=approx)
         out.append(dict(key="price", title="The price changed",
                         subject=tf("conc_upd_price_subj", lang, **k), body=tf("conc_upd_price_body", lang, **k)))
-    if row["status"] == "quoted" and row["pay_link"] and _days_since(row["updated_at"]) >= 2:
-        due = _concierge_due(get_db(), row)
+    if row["status"] == "quoted" and row["pay_link"] and _days_since(row["updated_at"]) >= 2 and not out:
+        due = _concierge_due(get_db(), row)   # (not while its price has changed: the link is for the old total)
         k = dict(kw, item=_concierge_name(get_db(), due, lang), pay_link=row["pay_link"],
                  total=_concierge_money(_concierge_total(_concierge_sum(due))))
         out.append(dict(key="remind", title="Payment reminder", subject=tf("conc_upd_remind_subj", lang, **k),
@@ -4206,11 +4263,14 @@ def admin_concierge_reprice(req_id):
         if not price or row["status"] not in ("new", "quoted", "paid"):
             flash("Nothing to update.", "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+        was = _concierge_total(_concierge_sum(_concierge_due(db, row)))
         db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
                    (price, concierge_fee(price), req_id))
         _concierge_log(db, req_id, "price", "Price moved from ₪%s to ₪%s" % (_concierge_money(row["item_price_nis"]),
                                                                           _concierge_money(price)))
-    flash("The request now uses the new price (₪%s); the quote below is updated." % _concierge_money(price), "ok")
+        left = _concierge_new_total(db, req_id, was)
+    flash("The request now uses the new price (₪%s); the quote below is updated.%s" % (
+        _concierge_money(price), REQUOTE_NOTE if left else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
 
 
@@ -4304,13 +4364,15 @@ def admin_concierge_delivery(req_id):
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
     db = get_db()
     with ob_db.write_txn(db):
-        n = db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=1, updated_at=datetime('now')"
-                       " WHERE id=?", (int(raw), req_id)).rowcount
-        if n:
-            _concierge_log(db, req_id, "delivery", "Delivery charge set to ₪%s" % _concierge_money(int(raw)))
-    if not n:
-        abort(404)
-    flash("Delivery saved; the total and the quote are updated.", "ok")
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        was = _concierge_total(_concierge_sum(_concierge_due(db, row)))
+        db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=1, updated_at=datetime('now')"
+                   " WHERE id=?", (int(raw), req_id))
+        _concierge_log(db, req_id, "delivery", "Delivery charge set to ₪%s" % _concierge_money(int(raw)))
+        left = _concierge_new_total(db, req_id, was)
+    flash("Delivery saved; the total and the quote are updated.%s" % (REQUOTE_NOTE if left else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
 
@@ -5514,6 +5576,9 @@ def guest_manage(token):
     claim = _claim_by_token(db, token)
     if not claim:
         abort(404)
+    order = concierge_of_claim(db, claim["id"])
+    if order is not None:   # we order this one: its own page says where it is, this one would tell them to buy it
+        return redirect(url_for("concierge_track", token=concierge_track_token(order["id"])))
     reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
     item = None
     if claim["item_id"]:
@@ -5782,13 +5847,13 @@ def guest_find():
 
 
 def _send_gift_links(db, email, lang):
-    """One email listing every gift given with this address (gifts given together share a link), newest first.
-    Cancelled ones are left out. Nothing is sent when there are none."""
+    """One email listing every gift given with this address (gifts given together share a link), newest first. One
+    we order for them has the link to follow its order. Cancelled ones are left out. Nothing is sent when there are none."""
     rows = db.execute(
-        "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he, r.couple_names, r.couple_names_he"
+        "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he, r.couple_names, r.couple_names_he,"
+        " (SELECT MAX(q.id) FROM concierge_requests q WHERE q.claim_id=c.id) AS order_id"
         " FROM claims c JOIN registries r ON r.id=c.registry_id LEFT JOIN registry_items ri ON ri.id=c.item_id"
         " WHERE lower(c.guest_email)=lower(?) AND c.status != 'cancelled'"
-        " AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.claim_id=c.id)"
         " ORDER BY c.id DESC", (email,)).fetchall()
     he = lang == "he"
     gifts = {}   # (group or claim) -> its rows, newest first
@@ -5803,7 +5868,8 @@ def _send_gift_links(db, email, lang):
         if len(made) > 1:
             name = t_count("mail_remind_more", len(made) - 1, lang).format(item=name, n=len(made) - 1)
         couple = (r["couple_names_he"] if he and r["couple_names_he"] else r["couple_names"]) or _t("the_couple", lang)
-        lines.append(tf("gfind_mail_line", lang, item=name, couple=couple) + "\n" + gift_page_url(r["id"], r["group_id"], lang))
+        lines.append(tf("gfind_mail_line", lang, item=name, couple=couple) + "\n" + (
+            concierge_track_url(r["order_id"], lang) if r["order_id"] else gift_page_url(r["id"], r["group_id"], lang)))
     if lines:
         body = tf("gfind_mail_body", lang, list="\n\n".join(lines))
         send_mail(email, _t("gfind_mail_subj", lang), body, html=mail_html(lang, body))

@@ -4117,3 +4117,6 @@ img[style*="none"] + .pic-alt { display: block; }
 .track-with p { margin: 0 0 4px; }
 .track-with ul { margin: 0; padding-inline-start: 1.2em; }
 .track-with li { padding: 4px 0; }
+
+/* an order's own pages (request received, tracking, from a link) started right under the black bar */
+.conc-page > .sec-inner:first-child:not(.item-head) { padding-block: clamp(28px, 5vw, 56px); }
