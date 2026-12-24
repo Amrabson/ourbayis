@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ask_mine_h') }} — {{ brand }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+{% block content %}
+{% set _names = pick(reg, 'couple_names') or pick(reg, 'title') %}
+<div class="wrap section ask-page" data-my-gift="{{ url_for('question_page', token=token) }}" data-reg="{{ reg['id'] }}" data-name="{{ t_en('ask_mine_tag') }}: {{ item['name'] if item else q['body'][:60] }}" data-name-he="{{ t_he('ask_mine_tag') }}: {{ (item['name_he'] or item['name']) if item else q['body'][:60] }}" data-couple="{{ _names }}">
+  <h1 class="section-title">{{ t('ask_mine_h') }}</h1>
+  <p class="page-sub"><bdi>{{ _names }}</bdi>{% if item %} · <bdi>{{ pick(item, 'name') }}</bdi>{% endif %}</p>
+  <div class="ask-thread">
+    <p class="ask-q" dir="auto">{{ q['body'] }}</p>
+    {% if q['answer'] %}
+    <div class="ask-a"><p class="ask-who"><bdi>{{ _names }}</bdi></p><p dir="auto">{{ q['answer'] }}</p></div>
+    {% endif %}
+  </div>
+  {% if not q['answer'] %}<p>{{ t('ask_wait_mail' if q['guest_email'] and can_email else 'ask_wait') }}</p>
+  <p class="hint" data-kept hidden>{{ t('ask_kept') }}</p>
+  <p><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ ext_url('question_page', token=token) }}" data-copied-label="{{ t('copied') }}">{{ t('copy_link') }}</button></p>{% endif %}
+  <p class="back-to-list"><a class="btn {{ 'btn-primary' if q['answer'] else 'btn-ghost' }}" href="{{ url_for('registry', slug=reg['slug'], _anchor=('item-%d' % item['id']) if item and not item['archived'] else 'gifts') }}">{{ t('ask_to_gift' if item and not item['archived'] else 'guest_back_to_registry') }}</a></p>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

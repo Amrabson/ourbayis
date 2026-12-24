@@ -38,7 +38,7 @@ Jerusalem / בנק ירושלים · 46 Bank Massad / בנק מסד · 4 Bank Ya
 - Today the cash card, the cash modal and the "send money" route options are gated on `pay_links`. Introduce
   `cash_ok = bool(pay_links or bank)` where `bank` is the dict of complete bank details (or None), and gate the cash
   card / modal / "send money instead" options on `cash_ok`. Pay-link buttons render only when there are pay links.
-  Chip-in stays gated exactly as before (it needs a pay link).
+  Chip-in and funds follow `cash_ok` too since v13 (2026-12-24); before that they needed a pay link.
 - Inside the cash modal, step 1, after the pay-link buttons (or alone if there are none): a `<details class="abroad">`
   "Sending from abroad?" (open by default when there are no pay links). Content:
   1. "A transfer service can send money from your bank or card abroad straight to {couple}'s Israeli bank account.
@@ -72,6 +72,6 @@ Jerusalem / בנק ירושלים · 46 Bank Massad / בנק מסד · 4 Bank Ya
 
 ## E. Tests (tests/test_transfers.py)
 IBAN check (valid / bad checksum / wrong country / spaces), fill-from-IBAN, partial → error, the modal shows the block
-only with complete details, cash card appears with bank details and no pay links, chip-in still needs a pay link,
+only with complete details, cash card appears with bank details and no pay links, chip-in works with only a bank account (v13),
 /go/transfer/wise 302 to wise.com, unknown provider 404, affiliate wrap rule applies, export includes the fields,
 sample has no bank block, every new i18n key in both languages, banned-word check on the new strings.

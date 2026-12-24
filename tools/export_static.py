@@ -111,6 +111,8 @@ def rewrite(html, out_dir, lang, go_map):
             return "demo-only/"
         if path.startswith("/collections/") and path.count("/") == 2:
             return "collections/" + path.rsplit("/", 1)[1] + "/"
+        if path.startswith("/q/"):
+            return "demo-only/"
         if path.startswith("/r/") or path == "/sample":
             return "sample/"
         stripped = path.strip("/")

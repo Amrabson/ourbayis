@@ -1,5 +1,10 @@
 # TODO
 
+## v13: questions, thank-you notes, budget helper (2026-12-24)
+- [ ] Re-run `tools/export_static.py` when v13 is pushed.
+- [ ] Owner: after a deploy, Reload (migration 61 runs on start).
+- [ ] Fluent Hebrew read: `ask_*`, `asks_*`, `thanks_put*`, `thanks_got_h`, `fit_*`, `mail_ask*`, `mail_answered*`, `mail_thanked*`, `digest_asked*`.
+
 ## v12: own link, giving together, picks, receipts (2026-12-24)
 - [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v12.
 - [ ] Owner: after a deploy, Reload (migration 60 runs on start).
@@ -64,7 +69,7 @@
 ## Proposals from scheduled runs
 - [x] Owner decision (2026-12-23): guests can extend a reservation in its last 9 days, to 14 days from the day they press. Not a
       hold until the simcha: a guest who forgot would keep a gift from everyone else for months. The terms say so (still a draft).
-- [ ] Owner decision (2026-12-22): let couples with only a bank account or Zelle use chip-in and funds. Today both need a
+- [x] Built in v13 (2026-12-24), to be confirmed by the owner: let couples with only a bank account or Zelle use chip-in and funds. Today both need a
       payment link (SPEC_TRANSFERS.md). The guest's private page already shows bank and Zelle details for a chip-in, so it's
       a small change (`_chip_amount_minor`, `items_fund`, `_chip_edit_state`, `_chip_in_for_save`, the card and window).
 - [x] Owner decision (2026-12-22), legal text: the privacy page, the terms and the FAQ now also name Zelle and a transfer

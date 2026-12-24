@@ -138,7 +138,7 @@ def test_iban_row_shown_when_given(client, app_module):
     assert f'data-copy="{IBAN}"' in modal
 
 
-def test_bank_only_shows_cash_card_but_no_chip_in(client, app_module):
+def test_bank_only_shows_cash_card_and_chip_in(client, app_module):
     slug = _setup(client, paypal=False, **FULL)
     html = _page(app_module, slug)
     assert 'class="cash-card"' in html and 'id="cash-modal"' in html
@@ -151,7 +151,7 @@ def test_bank_only_shows_cash_card_but_no_chip_in(client, app_module):
         " ((SELECT id FROM registries), 'Fund', 1000, '', 1, 1)")
     app_module_db.commit()
     html = _page(app_module, slug)
-    assert 'name="chip_amount"' not in html
+    assert 'name="chip_amount"' in html   # since v13 a bank account is enough for a shared gift
 
 
 def test_no_details_no_cash_card(client, app_module):

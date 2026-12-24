@@ -87,6 +87,20 @@
         <p class="empty-note all-taken">{{ t('reg_all_taken') }}{% if cash_ok %} <a href="#" data-modal="cash-modal">{{ t('reg_all_taken_cash') }}</a>{% endif %}</p>
       {% endif %}
 
+      {# what comes to about this much: worked out on the page from the gifts still open (app.js) #}
+      {% if not is_sample and items | length > 3 %}
+      <details class="fit" data-fit hidden data-goes="{{ t('fit_basket') }}" data-in="{{ t('fit_in') }}" data-see="{{ t('fit_see') }}" data-chip="{{ t('fit_chip') }}" data-none="{{ t('fit_none') }}">
+        <summary>{{ t('fit_h') }}</summary>
+        <div class="fit-ask">
+          <label for="fit-sum">{{ t('fit_label') }}</label>
+          <input id="fit-sum" type="text" inputmode="numeric" maxlength="6" autocomplete="off" dir="ltr">
+          {% if fit_rate %}<select id="fit-cur" aria-label="{{ t('cash_currency') }}"><option value="1">₪</option><option value="{{ fit_rate[1] }}">{{ fit_rate[0] }}</option></select>{% endif %}
+          <button class="btn btn-ghost btn-sm" type="button" data-fit-go>{{ t('fit_go') }}</button>
+        </div>
+        <ul class="fit-out" aria-live="polite"></ul>
+      </details>
+      {% endif %}
+
       {% set cats_present = items | map(attribute='category') | unique | list %}
       {% if items | length > 3 %}
       <div class="reg-controls" id="reg-controls">
@@ -137,7 +151,7 @@
     {{ gift_card(item, mode=('sample' if is_sample else 'registry'), st=st, pay_links=pay_links, cash_ok=cash_ok, basket=basket_ok(item, st, pay_links, cash_ok)) }}
 
     {% if not is_sample and st.left > 0 and (item['url'] or cash_ok) %}
-    {% set _chip = st.chip and item['chip_in'] and pay_links and st.chip.remaining_minor > 0 %}
+    {% set _chip = st.chip and item['chip_in'] and cash_ok and st.chip.remaining_minor > 0 %}
     <dialog class="modal" id="claim-{{ item['id'] }}" aria-labelledby="claim-{{ item['id'] }}-title">
       <form method="post" action="{{ url_for('claim_item', slug=reg['slug'], item_id=item['id']) }}" class="modal-body">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -160,6 +174,8 @@
           {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         <p class="hint aff-line">{{ t('affiliate_note') }}</p>
         {% endif %}
+        {% for a in (asked or {}).get(item['id'], []) %}<p class="ask-known"><strong dir="auto">{{ a['body'] }}</strong> <span dir="auto">{{ a['answer'] }}</span></p>{% endfor %}
+        {% if not is_owner %}<p class="ask-line"><a href="{{ url_for('ask_couple', slug=reg['slug'], item=item['id']) }}">{{ t('ask_about') }}</a></p>{% endif %}
         </div>
 
         {% if _chip %}
@@ -244,6 +260,15 @@
   {% endif %}
   {% if items %}<p class="hint reg-how-note">{{ t('reg_how_note') }} {{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
   {% set _n = estimate_note() %}{% if _n and items %}<p class="hint rates-note rates-note-foot">{{ _n }}</p>{% endif %}
+
+  {% if not is_sample %}
+  <section class="reg-asked" id="asked" aria-labelledby="reg-asked-h">
+    <h2 id="reg-asked-h">{{ t('ask_any_h') }}</h2>
+    {% for a in (asked or {}).get(none, []) %}<p class="ask-known"><strong dir="auto">{{ a['body'] }}</strong> <span dir="auto">{{ a['answer'] }}</span></p>{% endfor %}
+    {% if not is_owner %}<p><a class="link-arrow" href="{{ url_for('ask_couple', slug=reg['slug']) }}">{{ t('ask_h') }}</a></p>
+    {% else %}<p><a class="link-arrow" href="{{ url_for('registry_questions') }}">{{ t('asks_h') }}</a></p>{% endif %}
+  </section>
+  {% endif %}
 
   {% if cash_ok %}
   <div class="cash-card">

@@ -134,6 +134,7 @@
             <li><a href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a></li>
             <li><a href="{{ url_for('registry_left') }}">{{ t('left_h') }}</a></li>
             <li><a href="{{ url_for('home_receipts') }}">{{ t('papers_h') }}</a></li>
+            <li><a href="{{ url_for('registry_questions') }}">{{ t('asks_h') }}</a></li>
             <li><a href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a></li>
             <li><a href="{{ url_for('dashboard_print') }}">{{ t('dash_print_insert') }}</a></li>
             <li><a href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a></li>
@@ -188,6 +189,17 @@
         <button class="btn btn-ghost btn-sm" name="do" value="known">{{ t('address_changed_known') }}</button>
       </form>
     </div>
+    {% endif %}
+    {% if asked %}
+    <section class="dash-soldout dash-asked" aria-labelledby="asked-h">
+      <h2 id="asked-h">{{ tf('asks_wait_h', n=asked | length) if asked | length > 1 else t('asks_wait_h_one') }}</h2>
+      <ul>
+        {% for q in asked[:3] %}
+        <li><span><strong><bdi>{{ q['guest_name'] }}</bdi></strong>: <span dir="auto">{{ q['body'] | truncate(110) }}</span></span>
+          <a href="{{ url_for('registry_questions', _anchor='q%d' % q['id']) }}" aria-label="{{ t('asks_go') }} — {{ q['guest_name'] }}">{{ t('asks_go') }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
     {% endif %}
     {% if packs %}{% include "_packs.html" %}{% endif %}
     {% if warranties %}

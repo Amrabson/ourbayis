@@ -51,7 +51,7 @@ def test_list_check_knows_guests_can_send_money(client, app_module, bank_only):
         reg = _db().execute("SELECT * FROM registries").fetchone()
         check = app_module.list_check(app_module.get_db(), reg)
     assert check["pay"] and not check["cant_give"]
-    assert check["chip_suggest"] is None and not check["fund_suggest"]   # those need a payment link
+    assert check["chip_suggest"]["name"] == "Fridge" and check["fund_suggest"]   # a bank account or Zelle is enough (v13)
 
 
 def test_guest_is_not_sent_to_a_payment_link(client, app_module, bank_only):

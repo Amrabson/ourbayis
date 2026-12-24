@@ -27,6 +27,13 @@
   <h1 class="section-title">{{ t('bpage_done') if just_done and held else t('bpage_title') }}</h1>
   <p class="page-sub"><bdi>{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</bdi>{% if reg['event_date'] %} · {{ t('event_' ~ reg['event_type']) }} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
 
+  {% for r in rows if r.claim['thanked'] and r.claim['thanks_note'] %}
+  <section class="thanks-got">
+    <h2>{{ tf('thanks_got_h', couple=pick(reg, 'couple_names') or t('the_couple')) }}</h2>
+    <p class="hint"><bdi>{{ pick(r.item, 'name') }}</bdi></p>
+    <p dir="auto">{{ r.claim['thanks_note'] }}</p>
+  </section>
+  {% endfor %}
   {% if held %}
   <div class="notice-panel notice-stack">
     <strong>{{ tf('bpage_held', date=fmt_date(held)) }}</strong>

@@ -55,6 +55,13 @@
     <p class="page-sub"><bdi>{{ pick(reg, 'title') }}</bdi>{% if _names and (_names | lower) not in (pick(reg, 'title') | lower) %} — <bdi>{{ _names }}</bdi>{% endif %}</p>
     {% if reg['event_date'] %}<p class="gift-when">{{ t('event_' ~ reg['event_type']) }} · {{ simcha_date(reg['event_date']) }}</p>{% endif %}
 
+    {% if claim['thanked'] and claim['thanks_note'] %}
+    <section class="thanks-got" id="thanks" aria-labelledby="thanks-got-h">
+      <h2 id="thanks-got-h">{{ tf('thanks_got_h', couple=_names or t('the_couple')) }}</h2>
+      <p dir="auto">{{ claim['thanks_note'] }}</p>
+    </section>
+    {% endif %}
+
     {# a store gift still to buy gets three numbered steps (order it, send it here, tell the couple)
        instead of the same "not bought yet" said three ways #}
     {% set _to_buy = claim['kind'] not in ('cash', 'chip') and status == 'reserved' %}

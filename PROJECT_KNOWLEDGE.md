@@ -26,6 +26,16 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
+## Questions, thank-you notes, budget helper (v13, 2026-12-24)
+- `questions`: `ask_couple` (guest) -> `registry_questions` (couple) -> `question_page` (`/q/<token>`, the token hashed or a signed id, like
+  `/g/`). `shown=1` puts question and answer on the gift, never the name.
+- **Emails to guests never carry text the couple typed** (answers, thank-you notes): only "it's there" and the link. Anyone can open a registry and
+  type any address on it, so an email with free text could be used to send anything to anyone. Keep it that way.
+- `claims.thanks_note` is set by `claim_thanked` only with `send=1`; the guest's pages show it while `thanked` is on.
+- Budget helper: `[data-fit]` in app.js, from the cards' `data-price`, `data-wanted`, `data-chip-left`; it presses the basket's own "+" buttons.
+- Chip-in and funds are gated on `reg_cash_ok` (payment link, Israeli account or Zelle/US account), no longer on `reg_pay_links`.
+- `ob_security.rate_limited` forgets events after an hour: a longer window than 3600 doesn't work.
+
 ## Own link, giving together, picks, receipts (v12, 2026-12-24)
 - **A registry's slug can change.** Look one up through `current_slug(db, slug)`; `follow_old_link` (before_request) does it for every `/r/<slug>...`
   route: GET redirects, POST is served under the present slug. Never key stored data by slug: the guest's browser keeps gifts and

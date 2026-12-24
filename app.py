@@ -150,10 +150,10 @@ CONTENT_SECURITY_POLICY = (
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 )
 
-PRIVATE_PATHS = ("/g/", "/b/")  # a guest's own pages, reached only by their private link
+PRIVATE_PATHS = ("/g/", "/b/", "/q/")  # a guest's own pages, reached only by their private link
 
 NO_STORE_ENDPOINTS = {
-    "basket_page",
+    "basket_page", "registry_questions",
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
@@ -163,6 +163,7 @@ NO_STORE_ENDPOINTS = {
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
 # `registry` overrides this per-request based on `visibility` (see the route).
 NOINDEX_ENDPOINTS = {
+    "ask_couple", "question_page", "registry_questions",
     "dashboard", "dashboard_qr", "dashboard_print", "dashboard_shared",
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
@@ -4694,7 +4695,139 @@ def registry(slug):
                            is_owner=is_owner, is_preview=is_preview,
                            bracha_sent=request.args.get("bracha") == "sent",
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
+                           asked=shown_questions(db, reg), fit_rate=display_rate(),
                            reg_find_min=REG_FIND_MIN, noindex=(reg["visibility"] != "public"))
+
+
+# ---------------------------------------------------------------- a guest asks the couple (2026-12-24)
+ASK_MAX = 600
+
+
+def display_rate():
+    """(currency, shekels in one of it) for the currency this visitor reads prices in; None in shekels or with no rate."""
+    cur = session.get("cur") or getattr(g, "display_currency", None) or "USD"
+    rate = ob_money.RATES.get(cur) if cur != "ILS" else None
+    return (cur, float(rate)) if rate else None
+
+
+def shown_questions(db, reg):
+    """{item id or None: [rows]}: the questions the couple chose to answer for everyone."""
+    out = {}
+    for q in db.execute("SELECT item_id, body, answer FROM questions WHERE registry_id=? AND shown=1 AND answer != ''"
+                        " ORDER BY id", (reg["id"],)):
+        out.setdefault(q["item_id"], []).append(q)
+    return out
+
+
+def _question_item(db, reg, raw):
+    if not re.fullmatch(r"[0-9]{1,12}", raw or ""):
+        return None
+    return db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0",
+                      (int(raw), reg["id"])).fetchone()
+
+
+@app.route("/r/<slug>/ask", methods=["GET", "POST"])
+def ask_couple(slug):
+    """A question before giving: a colour, milchig or fleishig, is it still needed. The answer comes to the guest's own
+    page (/q/<token>), and by email when they left one."""
+    db = get_db()
+    lang = current_lang()
+    reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
+    if not reg or reg["visibility"] == "draft" or reg["closed_at"]:
+        abort(404)
+    f = request.form if request.method == "POST" else request.args
+    item = _question_item(db, reg, f.get("item"))
+    if request.method == "POST":
+        if is_spam():
+            return redirect(url_for("registry", slug=slug))
+        if rate_limited("ask", limit=6, per=600) or ob_security.rate_limited(db, "ask_reg", str(reg["id"]), 30, 3600):
+            abort(429)
+        name = " ".join((f.get("guest_name") or "").split())[:120]
+        email = (f.get("guest_email") or "").strip()[:200]
+        body = (f.get("body") or "").strip()[:ASK_MAX]
+        bad = "form_error" if not name or not body else "remind_bad_email" if email and not ob_security.valid_email(email) else ""
+        if bad:   # the page comes back with what they typed
+            flash(_t(bad, lang), "err")
+        else:
+            token = ob_security.new_token()
+            try:
+                qid = db.execute(
+                    "INSERT INTO questions (registry_id, item_id, guest_name, guest_email, body, lang, token_hash, form_key)"
+                    " VALUES (?,?,?,?,?,?,?,?)",
+                    (reg["id"], item["id"] if item else None, name, email, body, lang, ob_security.hash_token(token),
+                     (f.get("form_key") or "").strip()[:80] or None)).lastrowid
+            except sqlite3.IntegrityError:   # the same form sent twice: their question is already there
+                qid = db.execute("SELECT id FROM questions WHERE form_key=?", (f.get("form_key").strip()[:80],)).fetchone()["id"]
+                return redirect(url_for("question_page", token=_gift_signer("question").dumps(qid)))
+            notify_owner(db, reg, "mail_ask_item" if item else "mail_ask", lang, item=item, to_helpers=True, name=name,
+                         message=body, note={x: mail_url("registry_questions", x) for x in ("en", "he")})
+            track("question", owner_uid=reg["user_id"])
+            return redirect(url_for("question_page", token=token))
+    return render_template("ask.html", reg=reg, item=item, typed=f, ask_max=ASK_MAX, can_email=ob_mail.configured())
+
+
+@app.route("/q/<token>")
+def question_page(token):
+    """The guest's own page for a question: the answer appears here."""
+    db = get_db()
+    q = _row_by_token(db, "questions", "question", token)
+    if not q:
+        abort(404)
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (q["registry_id"],)).fetchone()
+    item = db.execute("SELECT * FROM registry_items WHERE id=?", (q["item_id"],)).fetchone() if q["item_id"] else None
+    return render_template("question.html", q=q, reg=reg, item=item, token=token, can_email=ob_mail.configured())
+
+
+@app.route("/registry/questions", methods=["GET", "POST"])
+@login_required
+def registry_questions():
+    """The couple's side: answer, change an answer, show it to everyone, or delete the question."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    lang = current_lang()
+    if request.method == "POST":
+        f = request.form
+        qid = int(f["id"]) if re.fullmatch(r"[0-9]{1,12}", f.get("id") or "") else 0
+        answer = (f.get("answer") or "").strip()[:1000]
+        with ob_db.write_txn(db):
+            q = db.execute("SELECT * FROM questions WHERE id=? AND registry_id=?", (qid, reg["id"])).fetchone()
+            if not q:
+                abort(404)
+            if f.get("remove"):
+                db.execute("DELETE FROM questions WHERE id=?", (qid,))
+            elif answer:
+                db.execute("UPDATE questions SET answer=?, shown=?, answered_at=datetime('now') WHERE id=?",
+                           (answer, 1 if f.get("shown") else 0, qid))
+        if f.get("remove"):
+            flash(_t("ask_removed", lang), "ok")
+            return redirect(url_for("registry_questions"))
+        if not answer:
+            flash(_t("form_error", lang), "err")
+        else:
+            mailed = answer != q["answer"] and _mail_answered(db, reg, q)
+            flash(tf("ask_answered_mailed" if mailed else "ask_answered", lang, name=q["guest_name"]), "ok")
+        return redirect(url_for("registry_questions", _anchor=f"q{qid}"))
+    rows = db.execute("SELECT q.*, ri.name AS item_name, ri.name_he AS item_name_he, ri.archived AS item_gone FROM questions q"
+                      " LEFT JOIN registry_items ri ON ri.id = q.item_id WHERE q.registry_id=?"
+                      " ORDER BY q.answer != '', q.id DESC", (reg["id"],)).fetchall()
+    return render_template("questions.html", reg=reg, rows=rows, can_email=ob_mail.configured())
+
+
+def _mail_answered(db, reg, q):
+    """"They answered your question", with the link. The answer itself is only on the page: an email that carried text
+    the couple typed could be used to send anything to anyone. At most 3 an hour for one question."""
+    if (not q["guest_email"] or not ob_mail.configured()
+            or ob_security.rate_limited(db, "ask_mail", str(q["id"]), 3, 3600)):
+        return False
+    lang = q["lang"] if q["lang"] in ("en", "he") else "en"
+    couple = pick(reg, "couple_names", lang) or _t("the_couple", lang)
+    link = mail_url("question_page", lang, token=_gift_signer("question").dumps(q["id"]))
+    body = tf("mail_answered_body", lang, couple=couple, link=link)
+    send_mail(q["guest_email"], tf("mail_answered_subj", lang, couple=couple), body,
+              html=mail_html(lang, body, button=(_t("mail_btn_answer", lang), link), typed=(couple,)))
+    return True
 
 
 @app.route("/r/<slug>/remind", methods=["POST"])
@@ -4854,7 +4987,7 @@ def claim_item(slug, item_id):
             whole_instead = (request.form.get("chip_preset") == "store"
                              and not (request.form.get("chip_amount") or "").strip())
             if request.form.get("give") == "chip" and not whole_instead:
-                chip_minor = _chip_amount_minor(item, br, pay_links, lang)  # flashes + raises _Abort when refused
+                chip_minor = _chip_amount_minor(item, br, reg_cash_ok(reg), lang)  # flashes + raises _Abort when refused
             elif br["chip_count"]:
                 # guests are already chipping in: the only way forward is to chip in too
                 flash(_t("chip_only", lang), "err")
@@ -4927,12 +5060,12 @@ CHIP_SUGGEST_FROM = 1500  # shekels: the list check suggests chip-in for an open
 CHIP_MIN = 20  # shekels: the smallest chip-in (or whatever is left, when less)
 
 
-def _chip_amount_minor(item, br, pay_links, lang):
+def _chip_amount_minor(item, br, cash_ok, lang):
     """Validate a guest's chip-in against the item and what's already given (`br` is the item's
     item_claim_breakdown row, read inside the caller's write transaction so two guests can't
     over-fund). Returns the amount in agorot; otherwise flashes why and raises _Abort."""
     price = int(item["price_nis"] or 0)
-    if (not item["chip_in"] or not pay_links or item["qty_wanted"] != 1 or price <= 0
+    if (not item["chip_in"] or not cash_ok or item["qty_wanted"] != 1 or price <= 0
             or (br["committed"] and not br.get("chip_full"))):
         flash(_t("chip_closed", lang), "err")
         raise _Abort()
@@ -5294,7 +5427,7 @@ def can_reserve_again(db, reg, claim, item):
         return False
     br = item_claim_breakdown(reg["id"]).get(item["id"]) or _blank_breakdown()
     if claim["kind"] == "chip":
-        return bool(item["chip_in"] and reg_pay_links(reg) and item["qty_wanted"] == 1 and not br["committed"]
+        return bool(item["chip_in"] and reg_cash_ok(reg) and item["qty_wanted"] == 1 and not br["committed"]
                     and br["chip_minor"] + claim["amount_minor"] <= int(item["price_nis"] or 0) * 100)
     routes = item_routes(item, reg_cash_ok(reg))
     return bool(routes["cash" if claim["kind"] == "cash" else "store"] and not br["chip_count"]
@@ -6335,6 +6468,9 @@ def dashboard():
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
                            after_days=after_days, to_thank=to_thank, remind_count=remind_count,
                            warranties=warranties_ending(get_db(), reg, current_lang()) if reg else [],
+                           asked=get_db().execute(
+                               "SELECT * FROM questions WHERE registry_id=? AND answer='' ORDER BY id", (reg["id"],)).fetchall()
+                           if reg else [],
                            packs=ready_lists(get_db(), reg) if reg and not stats["items"] else [],
                            sold_out=sold_out_gifts(get_db(), reg) if reg and not reg["closed_at"] else [],
                            checklist=checklist, queues=queues, room_fills=room_fills, can_email=ob_mail.configured(),
@@ -6986,7 +7122,7 @@ def items_manage():
                            have=have_catalog_ids, claimed=claimed, breakdown=breakdown, cat=cat, q=q,
                            page=page, pages=pages, mine_find_min=MINE_FIND_MIN,
                            n_committed=n_committed, n_needs_link=n_needs_link, price_news=price_news, stock_news=stock_news,
-                           prefill=prefill, lookup_note=lookup_note, has_pay=bool(reg_pay_links(reg)))
+                           prefill=prefill, lookup_note=lookup_note, has_pay=reg_cash_ok(reg))
 
 
 # ------------------------------------------------- paste a link from any store
@@ -7452,13 +7588,13 @@ FUND_MIN, FUND_MAX = 100, 99999  # shekels: the goal of a cash fund
 @login_required
 def items_fund():
     """A cash fund ("Sefarim fund"): a custom registry item with no store link that guests chip in
-    toward (chip_in=1, qty 1, price = the goal). It needs a working payment link, as every chip-in does.
+    toward (chip_in=1, qty 1, price = the goal). It needs a way to send money, as every chip-in does.
     The note is stored in `variant`, the field guests see as the couple's request."""
     lang = current_lang()
     reg = user_registry()
     if not reg:
         return redirect(url_for("registry_new"))
-    if not reg_pay_links(reg):
+    if not reg_cash_ok(reg):
         flash(_t("fund_need_pay", lang), "err")
         return redirect(url_for("registry_edit", _anchor="rf-payment"))
     f = request.form
@@ -7525,14 +7661,13 @@ def list_check(db, reg):
                        " ORDER BY priority DESC, price_nis, id", (reg["id"],)).fetchall()
     committed = {k: v["committed"] for k, v in item_claim_breakdown(reg["id"]).items()}
     have = {r["catalog_id"] for r in items if r["catalog_id"]}
-    pay = reg_cash_ok(reg)
-    share = bool(reg_pay_links(reg))   # chip-in and funds go through a payment link only
+    pay = reg_cash_ok(reg)   # chip-in and funds need a way to send money too
     bands = {k: {"open": 0, "total": 0, "names": []} for k in CATALOG_PRICE_BANDS}
     rooms = {k: {"open": 0, "total": 0} for k in CHECK_ROOMS}
     no_price, cant_give, chip_suggest = [], [], None
     for r in items:
         left = max(r["qty_wanted"] - committed.get(r["id"], 0), 0)
-        if (chip_suggest is None and share and left and r["qty_wanted"] == 1 and not r["chip_in"]
+        if (chip_suggest is None and pay and left and r["qty_wanted"] == 1 and not r["chip_in"]
                 and (r["price_nis"] or 0) >= CHIP_SUGGEST_FROM):
             chip_suggest = r  # a big open gift guests could share
         room = rooms[room_of(r["category"])]
@@ -7560,7 +7695,7 @@ def list_check(db, reg):
     return dict(
         items=len(items), open=sum(b["open"] for b in bands.values()),
         bands=bands, rooms=rooms, no_price=no_price, cant_give=cant_give, pay=pay, chip_suggest=chip_suggest,
-        fund_suggest=share and not any(r["chip_in"] for r in items),
+        fund_suggest=pay and not any(r["chip_in"] for r in items),
         budgets_ok=sum(1 for k in budget_keys if bands[k]["status"] == "good"), budgets_n=len(budget_keys),
         rooms_ok=sum(1 for rm in rooms.values() if rm["status"] == "listed"), rooms_n=len(rooms),
     )
@@ -8163,7 +8298,7 @@ def item_swap(item_id):
                 db.execute("UPDATE registry_items SET archived=?, removed_at=datetime('now') WHERE id=?",
                            (1 if had else 2, item_id))
                 new_id = _insert_registry_item_from_catalog(db, reg["id"], new)
-                chip = 1 if item["chip_in"] and new["price_nis"] and reg_pay_links(reg) else 0
+                chip = 1 if item["chip_in"] and new["price_nis"] and reg_cash_ok(reg) else 0
                 db.execute("UPDATE registry_items SET qty_wanted=?, priority=?, position=?, note=?, note_he=?, variant=?,"
                            " chip_in=? WHERE id=?", (item["qty_wanted"], item["priority"], item["position"], item["note"],
                                                      item["note_he"], item["variant"], chip, new_id))
@@ -8411,7 +8546,7 @@ def _chip_edit_state(reg, item):
     reason = ""
     if br["chip_count"]:
         reason = "locked"
-    elif not reg_pay_links(reg):
+    elif not reg_cash_ok(reg):
         reason = "paylink"
     elif not int(item["price_nis"] or 0) > 0:
         reason = "price"
@@ -8423,7 +8558,7 @@ def _chip_edit_state(reg, item):
 def _chip_in_for_save(reg, item, price, qty, want, lang):
     """The chip_in value to store when the couple saves the item form (inside the write txn, so a
     contribution landing now is counted), or None after flashing why the save is refused: chip-in
-    needs a payment link, a price and a quantity of 1; it can't be switched off, nor the price
+    needs a way to send money, a price and a quantity of 1; it can't be switched off, nor the price
     dropped below what's given, nor the quantity raised, while guests have chipped in."""
     br = item_claim_breakdown(reg["id"]).get(item["id"]) or _blank_breakdown()
     if br["chip_count"]:
@@ -8436,7 +8571,7 @@ def _chip_in_for_save(reg, item, price, qty, want, lang):
         return 1
     if not want:
         return 0
-    if not reg_pay_links(reg) or price <= 0 or qty != 1:
+    if not reg_cash_ok(reg) or price <= 0 or qty != 1:
         flash(_t("chip_cant", lang), "err")
         return None
     return 1
@@ -8546,12 +8681,20 @@ def claim_thanked(claim_id):
     if not c:
         abort(404)
     if c["thanked"] or c["status"] in ("reported", "received"):
-        db.execute("UPDATE claims SET thanked=? WHERE id=?", (0 if c["thanked"] else 1, claim_id))
+        # "undo" also takes the note off the guest's page
+        note = "" if c["thanked"] or not request.form.get("send") else (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
+        db.execute("UPDATE claims SET thanked=?, thanks_note=? WHERE id=?", (0 if c["thanked"] else 1, note, claim_id))
+        if note:
+            mailed = (ob_mail.configured() and c["guest_email"]
+                      and not ob_security.rate_limited(db, "thanks_mail", str(claim_id), 3, 3600)
+                      and notify_guest(db, c, "mail_thanked", note=lambda lang, page: page))
+            flash(tf("thanks_put_mailed" if mailed else "thanks_put_done", current_lang(), name=c["guest_name"]), "ok")
     if request.form.get("back") == "thanks":
         return redirect(url_for("dashboard_thanks", _anchor=f"thanks-{claim_id}"))
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 
 
+THANKS_NOTE_MAX = 2000
 # words that stay capitalised mid-sentence in an English note
 _KEEP_CAPS = ("Shabbos", "Kiddush", "Havdalah", "Pesach", "Chanukah", "Sukkos", "Shavuos", "Yom Tov", "Seder",
               "Netilas", "Challah")
@@ -8568,7 +8711,7 @@ def _thank_item(gift, lang):
 
 def _thanks_note(reg, gift, lang):
     """A thank-you note already started for one gift, in `lang`: {subject, body}. The couple edits
-    it and sends it themselves (copy / WhatsApp / their own mail app) — the site never sends it."""
+    it, then puts it on the guest's own gift page or sends it themselves (copy / WhatsApp / their own mail app)."""
     name = (gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"]) or ""
     if gift["kind"] == "cash" or not name:
         item = _t("dash_thank_item_cash", lang)
@@ -8621,7 +8764,8 @@ def dashboard_thanks():
     gifts.sort(key=lambda gft: (gft["created_at"] or "", gft["anchor"]), reverse=True)
     brachos = db.execute("SELECT * FROM brachos WHERE registry_id=? ORDER BY created_at DESC, id DESC",
                          (reg["id"],)).fetchall()
-    return render_template("thanks.html", reg=reg, outside_max=OUTSIDE_MAX, brachos=brachos,
+    return render_template("thanks.html", reg=reg, outside_max=OUTSIDE_MAX, brachos=brachos, can_email=ob_mail.configured(),
+                           note_max=THANKS_NOTE_MAX,
                            to_thank=[g for g in gifts if not g["thanked"]],
                            thanked=[g for g in gifts if g["thanked"]])
 
@@ -9141,8 +9285,9 @@ def digest_lines(db, reg, lang, since):
     confirm = one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
     thank = (one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status IN ('reported', 'received')"
                  " AND thanked=0") + one("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0"))
+    asked = one("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''")
     lines = []
-    for key, n in (("digest_new_gifts", new_gifts), ("digest_brachos", new_brachos),
+    for key, n in (("digest_new_gifts", new_gifts), ("digest_brachos", new_brachos), ("digest_asked", asked),
                    ("digest_confirm", confirm), ("digest_thank", thank)):
         if n:
             lines.append(_t(key + "_one", lang) if n == 1 else tf(key, lang, n=n))
@@ -9305,6 +9450,8 @@ def account_export():
                 receipts=[
                     {k: v for k, v in dict(r).items() if k not in ("id", "registry_id", "claim_id", "item_id")}
                     for r in db.execute("SELECT * FROM home_records WHERE registry_id=?", (reg["id"],))],
+                questions=[{k: r[k] for k in ("guest_name", "guest_email", "body", "answer", "shown", "created_at")}
+                           for r in db.execute("SELECT * FROM questions WHERE registry_id=?", (reg["id"],))],
                 brachos=[{k: r[k] for k in ("guest_name", "message", "lang", "created_at")}
                          for r in db.execute("SELECT * FROM brachos WHERE registry_id=?", (reg["id"],))])
         data.update(one_registry(reg))   # the active (or first owned) registry, as before
@@ -10279,7 +10426,7 @@ def favicon():
 @app.route("/robots.txt")
 def robots():
     return app.response_class(
-        "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /g/\nDisallow: /b/\nDisallow: /go/\nDisallow: /o/\n"
+        "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /g/\nDisallow: /b/\nDisallow: /q/\nDisallow: /go/\nDisallow: /o/\n"
         f"Sitemap: {ext_url('sitemap')}\n", mimetype="text/plain")
 
 

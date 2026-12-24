@@ -56,20 +56,20 @@ def test_cannot_enable_without_a_pay_link_or_with_qty_two(client):
     slug, item_id = _setup(client, chip=False, pay=False)
     page = client.get(f"/registry/items/{item_id}/edit").get_data(as_text=True)
     box = re.search(r'<input type="checkbox" name="chip_in"[^>]*>', page).group(0)
-    assert "disabled" in box and "Add a payment link" in page
+    assert "disabled" in box and "First add a payment link, bank account or Zelle" in page
     r = _edit(client, item_id, chip_in="1")
-    assert "needs a working payment link" in r.get_data(as_text=True)
+    assert "needs a way to send you money" in r.get_data(as_text=True)
     assert _db().execute("SELECT chip_in FROM registry_items").fetchone()[0] == 0
     # with a link, a quantity of 2 is still refused
     db = _db()
     db.execute("UPDATE registries SET paypal_url='https://paypal.me/dinayossi'")
     db.commit()
-    assert "needs a working payment link" in _edit(client, item_id, chip_in="1", qty_wanted="2").get_data(as_text=True)
+    assert "needs a way to send you money" in _edit(client, item_id, chip_in="1", qty_wanted="2").get_data(as_text=True)
     assert _db().execute("SELECT chip_in FROM registry_items").fetchone()[0] == 0
     page = client.get(f"/registry/items/{item_id}/edit").get_data(as_text=True)
     assert "disabled" not in re.search(r'<input type="checkbox" name="chip_in"[^>]*>', page).group(0)
     r = _edit(client, item_id, chip_in="1")
-    assert "needs a working payment link" not in r.get_data(as_text=True)
+    assert "needs a way to send you money" not in r.get_data(as_text=True)
     assert _db().execute("SELECT chip_in FROM registry_items").fetchone()[0] == 1
 
 

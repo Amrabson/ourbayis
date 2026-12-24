@@ -112,8 +112,17 @@
             <button type="button" data-note-lang="he" aria-pressed="{{ 'true' if nl == 'he' else 'false' }}" lang="he">עברית</button>
           </div>
         </div>
-        <textarea id="note-{{ g['anchor'] }}" rows="8" dir="{{ 'rtl' if nl == 'he' else 'ltr' }}" lang="{{ nl }}"
+        <textarea id="note-{{ g['anchor'] }}" rows="8" dir="{{ 'rtl' if nl == 'he' else 'ltr' }}" lang="{{ nl }}"{% if g['kind'] != 'outside' %} name="note" form="put-{{ g['anchor'] }}" maxlength="{{ note_max }}"{% endif %}
                   data-note-en="{{ g['notes']['en']['body'] }}" data-note-he="{{ g['notes']['he']['body'] }}">{{ g['notes'][nl]['body'] }}</textarea>
+        {% if g['kind'] != 'outside' %}
+        <form method="post" action="{{ g['toggle_url'] }}" id="put-{{ g['anchor'] }}" class="thanks-put">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="back" value="thanks"><input type="hidden" name="send" value="1">
+          <button class="btn btn-primary" type="submit">{{ t('thanks_put') }}</button>
+          <p class="hint">{{ t('thanks_put_mail' if g['guest_email'] and can_email else 'thanks_put_nomail') }}</p>
+        </form>
+        <p class="thanks-or">{{ t('thanks_or') }}</p>
+        {% endif %}
         <div class="thanks-actions">
           <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ g['notes'][nl]['body'] }}" data-copied-label="{{ t('copied') }}" data-note-copy>{{ t('thanks_copy') }}</button>
           <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-note-wa
@@ -126,10 +135,10 @@
           <form method="post" action="{{ g['toggle_url'] }}" class="thanks-mark">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="back" value="thanks">
-            <button class="btn btn-gold btn-sm" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_mark_thanked') }}</button>
+            <button class="btn {{ 'btn-gold' if g['kind'] == 'outside' else 'btn-ghost' }} btn-sm" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_mark_thanked') }}</button>
           </form>
         </div>
-        <p class="hint thanks-privacy">{{ t('thanks_send_note') }}</p>
+        {% if g['kind'] == 'outside' %}<p class="hint thanks-privacy">{{ t('thanks_send_note') }}</p>{% endif %}
       </div>
     </article>
     {% endfor %}

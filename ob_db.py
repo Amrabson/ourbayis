@@ -1151,6 +1151,33 @@ def _m060_own_link_and_home_records(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_home_records_reg ON home_records(registry_id)")
 
 
+def _m061_questions_and_thanks_notes(db):
+    """2026-12-24 (v13). questions: what a guest asks the couple, about one gift or in general; `token_hash` is the
+    guest's private page, `shown`=1 lets everyone read the question and answer (never the name). claims.thanks_note: the
+    couple's thank-you, read on the guest's own gift page."""
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS questions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          registry_id INTEGER NOT NULL REFERENCES registries(id) ON DELETE CASCADE,
+          item_id INTEGER REFERENCES registry_items(id) ON DELETE SET NULL,
+          guest_name TEXT NOT NULL,
+          guest_email TEXT NOT NULL DEFAULT '',
+          body TEXT NOT NULL,
+          lang TEXT NOT NULL DEFAULT 'en',
+          token_hash TEXT NOT NULL UNIQUE,
+          form_key TEXT UNIQUE,
+          answer TEXT NOT NULL DEFAULT '',
+          answered_at TEXT,
+          shown INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    db.execute("CREATE INDEX IF NOT EXISTS ix_questions_reg ON questions(registry_id)")
+    have = {r[1] for r in db.execute("PRAGMA table_info(claims)")}
+    if "thanks_note" not in have:
+        db.execute("ALTER TABLE claims ADD COLUMN thanks_note TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1212,6 +1239,7 @@ MIGRATIONS = [
     _m058_cash_without_a_price,
     _m059_hold_ending_mail,
     _m060_own_link_and_home_records,
+    _m061_questions_and_thanks_notes,
 ]
 
 

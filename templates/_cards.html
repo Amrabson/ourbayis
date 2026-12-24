@@ -161,7 +161,7 @@
   {%- set _page = item_url(item) if mode in ('catalog', 'link') else None -%}
   <{{ _tag }} class="gift-card {% if st and st.left <= 0 %}is-gifted{% endif %} {% if mode == 'link' %}gift-card-link{% elif mode == 'catalog' %}gift-card-shop{% endif %}"
     {% if mode == 'link' %}href="{{ _page or (url_for('catalog_page', cat=item['category'], q=None) ~ '#c-' ~ item['id']) }}"{% endif %}
-    {% if mode in ('registry', 'sample') %}id="item-{{ item['id'] if item['id'] > 0 else 's' ~ (-item['id']) }}" data-cat="{{ item['category'] }}" data-room="{{ room_of(item['category']) }}" data-price="{{ item['price_nis'] or 0 }}" data-drop="{{ '1' if ('was_price' in item.keys() and item['was_price']) else '0' }}" data-available="{{ '1' if (st and st.left > 0) else '0' }}" data-find="{{ [item['name'], item['name_he'], item['brand'], pick(item, 'model'), item['store'], item['variant']] | select | join(' ') | lower }}"{% endif %}
+    {% if mode in ('registry', 'sample') %}id="item-{{ item['id'] if item['id'] > 0 else 's' ~ (-item['id']) }}" data-cat="{{ item['category'] }}" data-room="{{ room_of(item['category']) }}" data-price="{{ item['price_nis'] or 0 }}"{% if st and st.chip and item['chip_in'] and cash_ok and st.chip.remaining_minor > 0 %} data-chip-left="{{ st.chip.remaining_minor // 100 }}"{% endif %}{% if item['priority'] %} data-wanted="1"{% endif %} data-drop="{{ '1' if ('was_price' in item.keys() and item['was_price']) else '0' }}" data-available="{{ '1' if (st and st.left > 0) else '0' }}" data-find="{{ [item['name'], item['name_he'], item['brand'], pick(item, 'model'), item['store'], item['variant']] | select | join(' ') | lower }}"{% endif %}
     {% if mode == 'catalog' %}id="c-{{ item['id'] }}"{% endif %}>
     {{ gift_media(item) }}
     {%- if mode == 'catalog' %}
@@ -196,7 +196,7 @@
         {%- if st.left > 0 -%}
           {%- if item['url'] or pay_links or cash_ok -%}
           <div class="gift-cta">
-          {%- if st.chip and item['chip_in'] and pay_links and st.chip.remaining_minor > 0 -%}
+          {%- if st.chip and item['chip_in'] and cash_ok and st.chip.remaining_minor > 0 -%}
           <button class="btn btn-gold btn-block" type="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('chip_in_btn') }} — {{ pick(item, 'name') }}">{{ t('chip_in_btn') }}</button>
           {%- elif item['url'] -%}
           <button class="btn btn-primary btn-block" type="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('gift_this') }} — {{ pick(item, 'name') }}">{{ t('gift_this') }}</button>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_cards.html" import price_line with context %}
+{% block title %}{{ t('ask_h') }} — {{ brand }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+{% block content %}
+{% set _names = pick(reg, 'couple_names') or pick(reg, 'title') %}
+{% set back = url_for('registry', slug=reg['slug'], _anchor=('item-%d' % item['id']) if item else 'gifts') %}
+<div class="wrap section ask-page">
+  <h1 class="section-title">{{ t('ask_h') }}</h1>
+  <p class="page-sub">{{ tf('ask_sub', couple=_names) }}</p>
+  {% if item %}
+  <div class="ask-about">
+    {% if item['image'] %}<img class="basket-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" decoding="async" referrerpolicy="no-referrer" width="88" height="88">{% endif %}
+    <div><strong><bdi>{{ pick(item, 'name') }}</bdi></strong>{{ price_line(item) }}</div>
+  </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('ask_couple', slug=reg['slug']) }}" class="ask-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="form_key" value="{{ form_key }}">
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    {% if item %}<input type="hidden" name="item" value="{{ item['id'] }}">{% endif %}
+    <label>{{ t('ask_body') }} *<textarea name="body" rows="4" required maxlength="{{ ask_max }}" dir="auto" placeholder="{{ t('ask_ph' if item else 'ask_ph_general') }}">{{ typed.get('body', '') if request.method == 'POST' }}</textarea></label>
+    <div class="form-2col">
+      <label>{{ t('claim_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value="{{ typed.get('guest_name', '') if request.method == 'POST' }}"></label>
+      <label>{{ t('claim_email') }}<input name="guest_email" type="email" maxlength="200" autocomplete="email" dir="ltr" value="{{ typed.get('guest_email', '') if request.method == 'POST' }}"></label>
+    </div>
+    <p class="hint">{{ t('ask_how' if can_email else 'ask_how_nomail') }}</p>
+    <p class="ask-do"><button class="btn btn-primary" type="submit">{{ t('ask_send') }}</button> <a href="{{ back }}">{{ t('ask_back') }}</a></p>
+  </form>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

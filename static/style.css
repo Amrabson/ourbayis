@@ -4021,3 +4021,61 @@ img[style*="none"] + .pic-alt { display: block; }
   .papers-list li { grid-template-columns: minmax(0, 1fr); }
   .papers-when { text-align: start; }
 }
+
+/* ---------- v13 (2026-12-24): questions to the couple, thank-you notes on the gift page, what fits a budget ---------- */
+.ask-page { max-width: 680px; }
+.ask-about { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; }
+.ask-about .gift-price { margin: 4px 0 0; }
+.ask-form { display: grid; gap: 14px; }
+.ask-form label { margin: 0; }
+.ask-form .hint { margin: 0; }
+.ask-form .form-2col { gap: 14px 16px; }
+.ask-item > form:last-child { margin-top: 6px; }
+.ask-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0; }
+.ask-thread { margin: 0 0 20px; }
+.ask-q, .ask-a p, .thanks-got p { white-space: pre-line; overflow-wrap: anywhere; }
+.ask-q { margin: 0 0 14px; font-size: 1.1rem; }
+.ask-a { margin: 0 0 14px; padding: 14px 18px; background: var(--paper-deep); border-radius: 16px; }
+.ask-a p { margin: 0; }
+.ask-a .ask-who { font-weight: 700; margin-bottom: 4px; }
+.ask-item { padding: 22px 0; border-top: 1px solid var(--line); max-width: 680px; }
+.ask-item > .hint { margin: 0 0 6px; }
+.ask-item summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.ask-item > form + .hint { margin: 8px 0 0; }
+.ask-item .link-btn { padding: 8px 0; }
+.ask-item:target { background: var(--blush); box-shadow: 0 0 0 10px var(--blush); border-radius: 4px; }
+.ask-known { margin: 10px 0 0; }
+.ask-known strong { display: block; }
+.ask-line { margin: 10px 0 0; }
+.ask-line a { display: inline-block; padding: 6px 0; }
+.reg-asked { margin: 30px 0; }
+.reg-asked h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.dash-asked li > span { min-width: 0; overflow-wrap: anywhere; }
+
+.thanks-got { margin: 20px 0; padding: 20px 22px; background: var(--blush); border-radius: 16px; }
+.thanks-got h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.thanks-got p { margin: 0; }
+.thanks-got .hint { margin: 0 0 6px; }
+.thanks-put { margin: 14px 0 0; }
+.thanks-put .hint { margin: 8px 0 0; }
+.thanks-or { margin: 18px 0 8px; font-weight: 600; }
+
+.fit { margin: 0 0 16px; }
+.fit summary { display: inline-block; cursor: pointer; font-weight: 700; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; }
+.fit-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 0 4px; }
+.fit-ask label { margin: 0; }
+.fit-ask input { width: 110px; margin: 0; }
+.fit-ask select { width: auto; margin: 0; }
+.fit-out { list-style: none; margin: 8px 0 0; padding: 0; max-width: 760px; }
+.fit-out li { display: grid; grid-template-columns: 156px minmax(0, 1fr) auto auto; gap: 6px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.fit-out li > .btn { grid-column: 4; }
+.fit-out li.fit-none { display: block; }
+.fit-pics { display: flex; gap: 6px; }
+.fit-pics img { width: 48px; height: 48px; object-fit: contain; background: var(--paper-deep); border-radius: 8px; mix-blend-mode: multiply; }
+.fit-names { margin: 0; }
+@media (max-width: 640px) {
+  .fit-out li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fit-pics { grid-column: 1 / -1; }
+  .fit-pics:empty { display: none; }
+  .fit-out li > .btn { grid-column: 1 / -1; justify-self: start; }
+}

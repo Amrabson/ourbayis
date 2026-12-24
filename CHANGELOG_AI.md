@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-24, v13: guests and couples can talk, what fits a budget, shared gifts with only a bank account (owner: "another round of major improvements")
+- **Ask the couple**: from any gift's window, or about the registry in general, a guest asks before giving (colour, milchig or fleishig, still
+  needed?). The couple gets an email and a notice on the dashboard, answers on `/registry/questions`, and can show the answer to everyone without the
+  guest's name. The guest reads it on a page of their own (`/q/...`), also kept on their device, and gets an email when it's answered.
+- **Thank-you notes arrive**: "Put it on their gift page" on the thank-you page shows the note on the guest's own gift (or basket) page, and emails
+  them the link when they left an address. Before, every note had to be copied out by hand. "Undo" takes it off again.
+- **What fits my budget?** on a registry: type an amount, in shekels or the currency being read, and see one gift, a pair and a three that come to about
+  that, or a share of a bigger gift. One press puts them in the basket.
+- **Shared gifts and funds with only a bank account or Zelle.** This was an open owner decision (2026-12-22); they needed a payment link before.
+- Migration 61 (`questions`, `claims.thanks_note`). The privacy page, the data download and the weekly summary cover the new records.
+- Tests: new `tests/test_v13.py` (14). Full suite: 1521 passed, 3 skipped.
+
 ## 2026-12-24, v12: your own link, giving together, picks before sign-up, receipts (owner: "another round of major improvements")
 - **Your own link**: on "Send your registry" the couple picks the end of their address (`/r/dina-yossi`), with a free one suggested from
   their names. Every address they had keeps opening the registry, also typed in capitals, and a form sent from an old page still lands. An address

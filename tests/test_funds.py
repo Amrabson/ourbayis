@@ -62,9 +62,9 @@ def test_fund_refused_without_a_pay_link(client):
     _couple(client, pay=False)
     r = _fund(client)
     assert r.status_code == 302 and r.headers["Location"].endswith("/registry/edit#rf-payment")
-    assert "needs a payment link" in client.get("/registry/edit").get_data(as_text=True)
+    assert "needs a way for guests to send you money" in client.get("/registry/edit").get_data(as_text=True)
     assert _items() == []
-    assert "needs a payment link" in client.get("/registry/items").get_data(as_text=True)
+    assert "needs a way for guests to send you money" in client.get("/registry/items").get_data(as_text=True)
 
 
 def test_fund_goal_validation(client):
