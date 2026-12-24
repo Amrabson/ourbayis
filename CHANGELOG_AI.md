@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-25, easier to use (owner: "major improvements and also, make sure its very easy to use")
+Tried the site as a brand-new couple and as a guest, and took out what made people stop and think.
+- **One box to add a gift.** Type a name and matches appear with an Add button; paste a link and it goes to the link reader; paste a whole list and
+  it goes to the review. Before, those were five separate buttons and forms over a very long page. The rarer ways (typing the details yourself, a fund,
+  adding while you browse) are under "Other ways to add a gift".
+- **The couple's menu is five places** (Overview, Gifts, Thank-yous, Share, Settings) instead of ten, all in view on a phone, with a small row
+  under it for the pages of each.
+- **Setting up asks four things**: names, simcha, date, city. The rest is folded.
+- **A new couple's overview only helps them start**: the box and the ready lists. Sharing, counts and the checklist come once something is on it. The three
+  cards on the overview are one line now.
+- **Settings fold**: a line for each part saying how it stands ("Cash gifts: PayPal, US dollars"). Payment methods open one at a time. Where to send
+  gifts has its own part.
+- **The gift window opens on the choice.** Product details, price check, delivery and the affiliate note are under "About this gift". What the couple
+  asked for (a colour, a size) stays in view.
+- **In the shop, a couple sees how many gifts are on their registry**, with a way back to them.
+- What no store can sell now comes last in the catalog.
+- The preview has the set-up form, the first-gifts page and a working add box.
+- Tests: new `test_easy_to_use.py`. No migration. Full suite: 1663 passed, 3 skipped.
+
 ## 2026-12-24, scheduled runs 4 and 5 merged (PR 8, owner's request)
 - What they fixed is in their own entries below. Where they met the work of the same day: a reserved gift handed to us opens the order's page from
   the guest's own link (`/g/...`), like any gift we order, and takes the gift's place on their device.

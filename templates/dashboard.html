@@ -77,7 +77,7 @@
 {% else %}
 <div class="home dash-page">
 
-{# ---------- the head: one next step, then the three places they go; everything else is under "More" ---------- #}
+{# ---------- the head: one next step and how the registry stands; the menu above has the places they go ---------- #}
 <section class="dash-head">
   <div class="sec-inner">
     <div class="dash-head-copy">
@@ -92,11 +92,15 @@
         {% if helping_owner %}<span class="dash-helping">{{ tf('dash_helping', owner=helping_owner['name']) }}</span>{% endif %}
       </p>
       {# the one thing to do now, under the title (the full checklist stays further down) #}
+      {% set start = not (stats['items'] or gifts or stats['brachos'] or reg['closed_at']) %}{# nothing on it yet: only what puts something there #}
       {% set _next = (checklist or []) | rejectattr('1') | map(attribute='0') | first %}
-      {% if _next and not reg['closed_at'] %}
+      {% if start %}
+      <h2 class="dash-start-h">{{ t('start_h') }}</h2>
+      {% include "_add_box.html" %}
+      {% elif _next and not reg['closed_at'] %}
       {% set _next_url = {
           'details': url_for('registry_edit'),
-          'gifts': url_for('items_starter'),
+          'gifts': url_for('items_manage', _anchor='add-more'),
           'payment': url_for('registry_edit', _anchor='rf-payment'),
           'delivery': url_for('registry_edit', _anchor='delivery'),
           'visibility': url_for('registry_edit', _anchor='rf-visibility'),
@@ -107,25 +111,13 @@
         <h2>{{ t('next_' ~ _next ~ '_t') }}</h2>
         <p>{{ t('next_' ~ _next ~ '_b') }}</p>
         <p class="dash-next-actions"><a class="btn btn-gold" href="{{ _next_url }}">{{ t('next_' ~ _next ~ '_btn') }}</a>
-          {% if _next == 'gifts' %}<a class="link-arrow" href="{{ url_for('items_manage', _anchor='add-more') }}">{{ t('next_gifts_alt') }} {{ arrow }}</a>
-          <a class="link-arrow" href="{{ url_for('list_quiz') }}">{{ t('quiz_link_dash') }} {{ arrow }}</a>
-          <a class="link-arrow" href="{{ url_for('items_manage', paste=1, _anchor='paste-list') }}">{{ t('paste_link_dash') }} {{ arrow }}</a>{% endif %}</p>
+          {% if _next == 'gifts' %}<a class="link-arrow" href="{{ url_for('items_starter') }}">{{ t('add_ready') }} {{ arrow }}</a>{% endif %}</p>
       </div>
       {% endif %}
-      <nav class="dash-actions" aria-label="{{ t('dash_title') }}">
-        <a class="dash-tile" href="{{ url_for('items_manage') }}">
-          <svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>
-          <span><strong>{{ t('tile_gifts') }}</strong>
-            <small>{% if stats['items'] %}{{ tf('tile_gifts_n', n=stats['items']) }}{% if stats['claimed'] %} · {{ tf('tile_gifts_reserved', n=stats['claimed']) }}{% endif %}{% else %}{{ t('tile_gifts_none') }}{% endif %}</small></span></a>
-        <a class="dash-tile" href="{{ url_for('dashboard_thanks') }}">
-          <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-          <span><strong>{{ t('tile_thanks') }}</strong>
-            <small>{{ tf('tile_thanks_n', n=to_thank) if to_thank else t('tile_thanks_done') if stats['given'] else t('tile_thanks_none') }}</small></span></a>
-        <a class="dash-tile" href="{{ url_for('registry_share') }}">
-          <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>
-          <span><strong>{{ t('tile_share') }}</strong>
-            <small>{{ t('tile_share_draft') if reg['visibility'] == 'draft' else tf('tile_share_views', n=stats['views']) if stats['views'] else t('tile_share_none') }}</small></span></a>
-      </nav>
+      {% if not start %}
+      <p class="dash-line"><a href="{{ url_for('items_manage', _anchor='mine') }}">{{ tf('tile_gifts_n', n=stats['items']) }}</a>
+        {%- if stats['claimed'] %} · {{ tf('tile_gifts_reserved', n=stats['claimed']) }}{% endif %}
+        {%- if stats['views'] and reg['visibility'] != 'draft' %} · {{ tf('tile_share_views', n=stats['views']) }}{% endif %}</p>
       <div class="dash-second">
         <a class="link-arrow" href="{{ url_for('registry', slug=reg['slug'], preview=1) }}">{{ t('dash_view_public') }}</a>
         {% if stats['items'] and not stats['all_taken'] %}<a class="link-arrow" href="{{ url_for('gift_told') }}">{{ t('told_link') }}</a>{% endif %}
@@ -135,18 +127,17 @@
           <ul>
             <li><a href="{{ url_for('registry_edit', _anchor='rf-cover') }}">{{ t('dash_cover') }}</a></li>
             <li><a href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a></li>
-            <li><a href="{{ url_for('paper_list') }}">{{ t('paper_h') }}</a></li>
-            <li><a href="{{ url_for('dashboard_print') }}">{{ t('dash_print_insert') }}</a></li>
             <li><a href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a></li>
             <li><a href="{{ url_for('registry_new', another=1) }}">{{ t('reg_another') }}</a><span class="hint">{{ t('reg_another_hint') }}</span></li>
           </ul>
         </details>
       </div>
+      {% endif %}
     </div>
   </div>
 </section>
 
-<div class="sec-inner dash-body">
+<div class="sec-inner dash-body{% if start %} dash-body-start{% endif %}">
   <div class="dash-main">
     {% if reg['visibility'] == 'draft' %}
     <p class="notice-panel dash-draft-note">{{ t('visibility_draft_dash_note') }}</p>
@@ -201,6 +192,7 @@
     </section>
     {% endif %}
     {% if packs %}{% include "_packs.html" %}{% endif %}
+    {% if start %}<p><a class="link-arrow" href="{{ url_for('list_quiz') }}">{{ t('quiz_link_dash') }} {{ arrow }}</a></p>{% endif %}
     {% if warranties %}
     <section class="dash-soldout" aria-labelledby="warranty-h">
       <h2 id="warranty-h">{{ t('papers_soon_h') }}</h2>
@@ -269,6 +261,7 @@
     {% endif %}
   </div>
 
+  {% if not start %}
   <aside class="dash-aside">
     {% if has_us and is_reg_owner(reg) and gifts | selectattr('kind', 'in', ['cash', 'chip']) | list %}{% from "_abroad.html" import dollars_home with context %}<div class="abroad-tip us-home"><strong>{{ t('us_home_t') }}</strong>{{ dollars_home() }}</div>{% endif %}
     {# the share panel as an invitation insert: the link on the ticket, the QR code on the stub #}
@@ -325,6 +318,7 @@
     </figure>
     {% endif %}
   </aside>
+  {% endif %}
 </div>
 </div>
 {% endif %}

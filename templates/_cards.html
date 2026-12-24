@@ -47,7 +47,7 @@
 
 {# brand · store line, model line, and the two status tags. compact: the guest registry's cards, where the model
    line and the price-check date wait in the gift window; estimate and out-of-stock tags always show #}
-{% macro gift_facts(item, show_model=True, show_tags=True, compact=False) -%}
+{% macro gift_facts(item, show_model=True, show_tags=True, compact=False, show_want=True) -%}
   {%- set _brand = item['brand'] if 'brand' in item.keys() else '' -%}
   {%- set _store = item['store'] if 'store' in item.keys() else '' -%}
   {%- if _store and _brand and _store | lower == _brand | lower %}{% set _store = '' %}{% endif -%}
@@ -59,7 +59,7 @@
   {%- endif -%}
   {#- the couple's own colour/size/model request: registry items only, never catalog rows #}
   {%- set _want = item['variant'] if 'variant' in item.keys() and 'registry_id' in item.keys() else '' -%}
-  {%- if _want -%}
+  {%- if _want and show_want -%}
   <p class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ _want }}</span></p>
   {%- endif -%}
   {%- set _ps = item['price_status'] if 'price_status' in item.keys() else '' -%}

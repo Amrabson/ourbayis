@@ -153,7 +153,7 @@ CONTENT_SECURITY_POLICY = (
 PRIVATE_PATHS = ("/g/", "/b/", "/q/", "/o/")  # a guest's own pages, reached only by their private link
 
 NO_STORE_ENDPOINTS = {
-    "basket_page", "registry_questions", "gift_told", "paper_list", "account_email_confirm", "guest_order", "basket_hand_over",
+    "basket_page", "registry_questions", "quick_add", "gift_told", "paper_list", "account_email_confirm", "guest_order", "basket_hand_over",
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
@@ -163,7 +163,7 @@ NO_STORE_ENDPOINTS = {
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
 # `registry` overrides this per-request based on `visibility` (see the route).
 NOINDEX_ENDPOINTS = {
-    "ask_couple", "question_page", "registry_questions", "gift_told", "paper_list", "guest_order", "basket_hand_over",
+    "ask_couple", "question_page", "registry_questions", "quick_add", "gift_told", "paper_list", "guest_order", "basket_hand_over",
     "dashboard", "dashboard_qr", "dashboard_print", "dashboard_shared",
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
@@ -1440,32 +1440,55 @@ def amazon_associate_active():
     return g._amazon_assoc
 
 
-COUPLE_PAGES = {   # endpoint -> which part of the couple's menu it belongs to
-    "dashboard": "home", "items_manage": "gifts", "item_edit": "gifts", "item_swap": "gifts", "items_starter": "gifts",
-    "items_paste": "gifts", "items_lookup": "gifts", "registry_check": "gifts", "gift_told": "gifts", "registry_left": "left",
-    "left_order": "left", "dashboard_thanks": "thanks", "registry_questions": "asks", "registry_share": "share",
-    "dashboard_print": "share", "paper_list": "share", "registry_edit": "details", "registry_people": "people",
-    "home_receipts": "papers", "account": "account"}
+COUPLE_MENU = {   # the couple's five places, each with its icon and its pages: (the page's name, endpoint)
+    "home": ("home", (("home", "dashboard"), ("asks", "registry_questions"))),
+    "gifts": ("gift", (("mine", "items_manage"), ("left", "registry_left"), ("papers", "home_receipts"))),
+    "thanks": ("check", (("thanks", "dashboard_thanks"),)),
+    "share": ("link", (("send", "registry_share"), ("paper", "paper_list"), ("insert", "dashboard_print"))),
+    "settings": ("gear", (("details", "registry_edit"), ("people", "registry_people"), ("account", "account")))}
+COUPLE_PAGES = {ep: (place, key) for place, (_i, pages) in COUPLE_MENU.items() for key, ep in pages}
+COUPLE_PAGES.update({ep: COUPLE_PAGES[at] for ep, at in dict(   # pages opened from one of those
+    item_edit="items_manage", item_swap="items_manage", items_starter="items_manage", items_paste="items_manage",
+    quick_add="items_manage", registry_check="items_manage", gift_told="items_manage", left_order="registry_left").items()})
 
 
 def couple_menu():
-    """The couple's own menu, in place of the shop's, on the pages where they run their registry: [dict(label, url, n, on)].
-    `n` = how many things wait for them there. Empty on every other page, or without a registry."""
+    """The couple's own menu, in place of the shop's, on the pages where they run their registry: [dict(label, icon, url, n,
+    on, pages)], `pages` being the row under the place they're in. `n` = how many things wait for them there. Empty on
+    every other page, or without a registry."""
     here = COUPLE_PAGES.get(request.endpoint or "")
     reg = user_registry() if here else None
     if not reg:
         return []
     lang, db = current_lang(), get_db()
     n = lambda sql: db.execute(sql, (reg["id"],)).fetchone()[0]  # noqa: E731
+    asked = n("SELECT COUNT(*) FROM questions WHERE registry_id=?")
     waiting = dict(
         home=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'"),
         thanks=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status IN ('reported', 'received') AND thanked=0")
         + n("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0"),
         asks=n("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''"))
-    return [dict(label=_t("cmenu_" + key, lang), url=url_for(ep), n=waiting.get(key, 0), on=key == here) for key, ep in (
-        ("home", "dashboard"), ("gifts", "items_manage"), ("left", "registry_left"), ("thanks", "dashboard_thanks"),
-        ("asks", "registry_questions"), ("share", "registry_share"), ("details", "registry_edit"), ("people", "registry_people"),
-        ("papers", "home_receipts"), ("account", "account"))]
+    out = []
+    for place, (icon, pages) in COUPLE_MENU.items():
+        on = here[0] == place
+        rows = [dict(label=_t("cmenu_" + key, lang), url=url_for(ep), n=waiting.get(key, 0) if key == "asks" else 0,
+                     on=on and key == here[1])
+                for key, ep in pages if key != "asks" or asked or here[1] == "asks"]   # until a guest asks, there's nothing there
+        out.append(dict(label=_t("cmenu_" + place, lang), icon=icon, url=url_for(pages[0][1]), on=on,
+                        n=waiting.get(place, 0) + (waiting["asks"] if place == "home" else 0),
+                        pages=rows if on and len(rows) > 1 else []))
+    return out
+
+
+def reg_bar():
+    """For a couple looking through the shop, or adding their very first gift on the dashboard: how many gifts are on
+    their registry. None = no bar."""
+    ep = request.endpoint or ""
+    reg = user_registry() if ep == "dashboard" or ep in PICK_PAGES - {"index"} else None
+    if not reg:
+        return None
+    n = get_db().execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)).fetchone()[0]
+    return None if n and ep == "dashboard" else n
 
 
 @app.context_processor
@@ -1502,6 +1525,7 @@ def inject_globals():
         my_registry=user_registry(),
         my_registries=user_registries(),
         couple_menu=couple_menu,
+        reg_bar=reg_bar,
         site_ad=get_db().execute(
             "SELECT * FROM ads WHERE active=1 ORDER BY RANDOM() LIMIT 1").fetchone(),
         whatsapp_contact=CONTACT_WHATSAPP,
@@ -4833,7 +4857,7 @@ CATALOG_PRICE_BANDS = {  # key -> (min inclusive, max exclusive) in NIS
     "1500plus": (1500, None),
 }
 CATALOG_SORTS = {
-    "": "category, sort",
+    "": "COALESCE(availability, '') = 'unavailable', category, sort",   # what no store can sell now comes last
     "price_asc": "price_nis, sort",
     "price_desc": "price_nis DESC, sort",
     "name": "name COLLATE NOCASE",
@@ -8026,11 +8050,13 @@ def items_manage():
         page = max(1, int(request.args.get("page", 1)))
     except ValueError:
         page = 1
-    total = db.execute(f"SELECT COUNT(*) FROM ({sql})", params).fetchone()[0]
+    browsing = bool(q or cat or request.args.get("page"))   # what the add box found; the whole catalog has its own page
+    total = db.execute(f"SELECT COUNT(*) FROM ({sql})", params).fetchone()[0] if browsing else 0
     pages = max(1, (total + ITEMS_ADD_PAGE_SIZE - 1) // ITEMS_ADD_PAGE_SIZE)
     page = min(page, pages)
-    catalog = db.execute(sql + " ORDER BY category, sort LIMIT ? OFFSET ?",
-                         params + [ITEMS_ADD_PAGE_SIZE, (page - 1) * ITEMS_ADD_PAGE_SIZE]).fetchall()
+    rank, rank_params = ob_search.rank_expr(q) if q else ("", [])
+    catalog = db.execute(sql + f" ORDER BY {rank + ', ' if rank else ''}{CATALOG_SORTS['']} LIMIT ? OFFSET ?",
+                         params + rank_params + [ITEMS_ADD_PAGE_SIZE, (page - 1) * ITEMS_ADD_PAGE_SIZE]).fetchall() if browsing else []
     if q and total < 3:   # same fallback as the public catalog search
         pool = db.execute("SELECT * FROM catalog_items WHERE active=1" + (" AND category=?" if cat in CATEGORIES else ""),
                           [cat] if cat in CATEGORIES else []).fetchall()
@@ -8062,7 +8088,7 @@ def items_manage():
     return render_template("items.html", reg=reg, packs=packs, catalog=catalog, mine=mine, archived=archived,
                            archived_claim_counts=archived_claim_counts,
                            have=have_catalog_ids, claimed=claimed, breakdown=breakdown, cat=cat, q=q,
-                           page=page, pages=pages, mine_find_min=MINE_FIND_MIN,
+                           page=page, pages=pages, browsing=browsing, mine_find_min=MINE_FIND_MIN,
                            n_committed=n_committed, n_needs_link=n_needs_link, price_news=price_news, stock_news=stock_news,
                            prefill=prefill, lookup_note=lookup_note, has_pay=reg_cash_ok(reg))
 
@@ -8199,10 +8225,12 @@ def link_prefill(link, info):
 def items_lookup():
     """Fetch the pasted store link once, stash the prefill in the session and redirect, so a
     refresh of the items page never fetches again. Nothing is saved until the couple presses Add."""
-    reg = user_registry()
-    if not reg:
+    if not user_registry():
         return redirect(url_for("registry_new"))
-    link = (request.form.get("link") or "").strip()[:2000]
+    return _lookup_link((request.form.get("link") or "").strip()[:2000])
+
+
+def _lookup_link(link):
     if ob_security.rate_limited(get_db(), "lookup", f"u{session.get('uid')}", LOOKUP_LIMIT, LOOKUP_PER):
         session["link_prefill"] = {"status": "limited"}
     elif not link:
@@ -8494,6 +8522,9 @@ def items_add():
                  price, (f.get("store") or "").strip()[:120], url,
                  "product" if url else "idea", clean_image_url(f.get("image"))))
             _maybe_track_first_gifts(db, reg["id"])
+            if wants_json():
+                item = db.execute("SELECT * FROM registry_items WHERE registry_id=? ORDER BY id DESC LIMIT 1", (reg["id"],)).fetchone()
+                return _row_json(db, reg, item, tf("added_note", current_lang(), item=name))
         elif not name:
             flash(_t("form_error", current_lang()), "err")
     if request.args.get("back") == "check":
@@ -8716,21 +8747,69 @@ PASTE_LIMIT, PASTE_PER = 20, 600     # pasted lists per account per PASTE_PER se
 PASTE_NAME_MAX = 200
 
 
+ADD_MATCHES = 6
+
+
+@app.route("/registry/add", methods=["GET", "POST"])
+@login_required
+def quick_add():
+    """The one box on the gifts page: a gift's name, a link from any store, or a whole list. GET ?q= gives the matches
+    under the box while typing (an HTML fragment, app.js)."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    if request.method == "GET":
+        q = (request.args.get("q") or "").strip()[:SEARCH_MAX]
+        if request.headers.get("X-Requested-With") != "fetch":   # opened as a page: the language button on a pasted list
+            return redirect(url_for("items_manage", q=q or None, _anchor="add-more"))
+        return render_template("_add_matches.html", q=q, matches=_add_matches(get_db(), q) if q else [],
+                               have={r[0] for r in get_db().execute("SELECT catalog_id FROM registry_items WHERE registry_id=?"
+                                                                    " AND archived=0", (reg["id"],))})
+    text = (request.form.get("text") or "").strip()[:4000]
+    link = _SHARE_URL_RE.search(text)
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if link:   # also when a phone's Share button put the product's name before it
+        if len(_SHARE_URL_RE.findall(text)) > 1:
+            flash(_t("add_one_link", current_lang()), "ok")
+        return _lookup_link(link.group(0))
+    if len(lines) > 1:
+        return _paste_review(text)
+    return redirect(url_for("items_manage", q=text[:SEARCH_MAX] or None, _anchor="add-more"))
+
+
+def _add_matches(db, q):
+    """The catalog's best few for what's in the add box, ones a store can't sell now last."""
+    clause, params = ob_search.search_clause(q)
+    rank, rank_params = ob_search.rank_expr(q)
+    out = db.execute("SELECT * FROM catalog_items WHERE active=1" + clause + " ORDER BY " + (rank + ", " if rank else "")
+                     + CATALOG_SORTS[""] + " LIMIT ?",
+                     params + rank_params + [ADD_MATCHES]).fetchall()
+    if len(out) < 3:
+        pool = db.execute("SELECT * FROM catalog_items WHERE active=1").fetchall()
+        by_id, seen = {r["id"]: r for r in pool}, {r["id"] for r in out}
+        out = out + [by_id[i] for i in ob_match.ranked(q, pool, limit=ADD_MATCHES) if i not in seen][:ADD_MATCHES - len(out)]
+    return out
+
+
 @app.route("/registry/items/paste", methods=["POST"])
 @login_required
 def items_paste():
     """Paste a list (notes app, WhatsApp, spreadsheet): match every line to the catalog and show the review
     page. Nothing is stored here; the review form carries the lines (SPEC_PASTE_LIST.md)."""
+    return _paste_review(request.form.get("list") or "")
+
+
+def _paste_review(text):
     reg = user_registry()
     if not reg:
         return redirect(url_for("registry_new"))
     db = get_db()
     lang = current_lang()
-    back = url_for("items_manage", paste=1, _anchor="paste-list")
+    back = url_for("items_manage", _anchor="add-more")
     if ob_security.rate_limited(db, "paste", f"u{session.get('uid')}", PASTE_LIMIT, PASTE_PER):
         flash(_t("paste_limited", lang), "err")
         return redirect(back)
-    lines = ob_match.parse_lines(request.form.get("list") or "")
+    lines = ob_match.parse_lines(text)
     if not lines:
         flash(_t("paste_empty", lang), "err")
         return redirect(back)

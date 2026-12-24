@@ -8,8 +8,10 @@
   <p class="page-sub">{{ 'חנה ומשה הם זוג לדוגמה, וגם האורחים שלהם. אפשר ללחוץ על הכול: שום דבר לא נשמר ולא נשלח.' if he else 'Chana and Moshe are a made-up couple, and so are their guests. Press anything you like: nothing is saved or sent.' }}</p>
   {% set sides = [
     (('בתור הזוג', 'מה שזוג רואה ועושה אחרי שפתח רשימה.') if he else ('As the couple', 'What a couple sees and does once they have a registry.'), [
+      ('/registry/new', 'פתיחת רשימה', 'שמות, שמחה, תאריך ועיר', 'Start a registry', 'Names, simcha, date and city'),
+      ('/dashboard#start', 'המתנות הראשונות', 'כותבים מה חסר ומוסיפים', 'The first gifts', 'Type what you need and add it'),
       ('/dashboard', 'לוח הבקרה', 'מי נתן מה, ומה צריך מכם עכשיו', 'Dashboard', 'Who gave what, and what needs you now'),
-      ('/registry/items', 'ניהול הרשימה', 'סדר, כמות ומה הכי רוצים', 'Manage the registry', 'Order, quantity and what you want most'),
+      ('/registry/items', 'המתנות שלכם', 'סדר, כמות ומה הכי רוצים', 'Your gifts', 'Order, quantity and what you want most'),
       ('/registry/left', 'מה נשאר לקנות', 'לפי חנות, או שאנחנו נזמין', "What's left to buy", 'By store, or have us order it'),
       ('/registry/told', 'סיפרו לנו מה נותנים', 'סבתא שהתקשרה: רושמים, והמתנה תפוסה', "Someone told us", 'A grandmother who called: write it down and the gift is taken'),
       ('/dashboard/list', 'רשימה על נייר', 'למשפחה בלי אינטרנט', 'A list on paper', 'For family without internet'),
@@ -17,7 +19,7 @@
       ('/dashboard/thanks', 'מכתבי תודה', 'כל מכתב כבר מתחיל בשמות ובמתנה', 'Thank-you notes', 'Each note starts with the names and the gift'),
       ('/registry/receipts', 'קבלות ואחריות', 'מתי נגמרת האחריות ואיפה הקבלה', 'Receipts and warranties', 'When a warranty ends and where the receipt is'),
       ('/registry/share', 'שיתוף הרשימה', 'הודעות מוכנות, תמונה וקוד QR', 'Share the registry', 'Ready messages, a picture and a QR code'),
-      ('/registry/edit', 'פרטי הרשימה', 'שמות, תאריך, כתובת ודרכים לקבל כסף', 'Registry details', 'Names, date, address and ways to receive money'),
+      ('/registry/edit', 'הגדרות', 'שמות, תאריך, כתובת ודרכים לקבל כסף', 'Settings', 'Names, date, address and ways to receive money'),
     ]),
     (('בתור אורחים', 'נותנים מתנה בלי לפתוח חשבון.') if he else ('As a guest', 'Giving a gift, with no account.'), [
       ('/r/chana-moshe', 'הרשימה של חנה ומשה', 'פותחים מתנה ובוחרים איך לתת אותה', "Chana and Moshe's registry", 'Open a gift and choose how to give it'),

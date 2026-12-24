@@ -312,6 +312,7 @@ def test_hints_are_tied_to_their_fields_and_row_buttons_name_the_gift(client, ap
     items = client.get("/registry/items?lang=en").get_data(as_text=True)
     assert 'aria-label="Save \u2014 Electric kettle"' in items
     assert 'aria-label="Remove \u2014 Electric kettle"' in items
+    items = client.get("/registry/items?lang=en&q=kettle").get_data(as_text=True)
     assert 'aria-label="Add \u2014 ' in items  # the catalog "Add" buttons say which gift
 
 

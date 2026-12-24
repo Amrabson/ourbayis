@@ -45,8 +45,9 @@ def _two(client):
 def test_second_registry_becomes_active_and_switching_works(client):
     a, b = _two(client)
     dash = client.get("/dashboard").get_data(as_text=True)
-    assert "Baby Registry" in dash and "Your registries" in dash and "Start another registry" in dash
+    assert "Baby Registry" in dash and "Your registries" in dash
     add_item(client, name="Crib")
+    assert "Start another registry" in client.get("/dashboard").get_data(as_text=True)
     db = _db()
     assert db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=?", (b,)).fetchone()[0] == 1
     assert _switch(client, a, next="/registry/items").headers["Location"].endswith("/registry/items")

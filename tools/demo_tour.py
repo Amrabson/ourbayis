@@ -242,7 +242,11 @@ def tour(A, st, lang):
                         ("/account", "account"), ("/registry/left/order", "order-whats-left"),
                         ("/registry/left/order?all=1", "order-whats-left/all")):
         show(couple, url, "demo/" + folder)
-    show(Person(A, st["new"]), "/registry/new", "demo/new-registry")
+    fresh = Person(A, st["new"])
+    form = show(fresh, "/registry/new", "demo/new-registry")
+    fresh.post("/registry/new", form, couple_names="Rivka & Dovid", event_type="wedding", city="Jerusalem")
+    fresh.get("/dashboard", lang)                                       # "your registry is live" is said once
+    show(fresh, "/dashboard#start", "demo/first-gifts")                 # what a couple sees before the first gift is on
     live = _sql("SELECT * FROM registry_items WHERE registry_id=? AND archived=0", st["rid"])
     for r in live:
         for what in ("edit", "swap"):
@@ -265,7 +269,7 @@ def tour(A, st, lang):
     undo()
     couple = Person(A, st["uid"])   # and forget what that browser remembered
     nexts["/registry/left/order"] = {"choose": "demo/order-whats-left/price", "send": "demo/order-whats-left/sent"}
-    nexts["/registry/new"] = nexts["/signup"] = nexts["/login"] = "demo/dashboard"
+    nexts["/signup"], nexts["/login"], nexts["/registry/new"] = "demo/new-registry", "demo/dashboard", "demo/first-gifts"
     nexts["/registry/edit"] = "demo/dashboard"
     nexts["/registry/told"], nexts["/dashboard/list"] = "demo/dashboard", "demo/paper-list"
     for start in ("/setup-cost/start", "/checklist/start", "/build-my-list/start"):

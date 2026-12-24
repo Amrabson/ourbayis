@@ -96,18 +96,54 @@
     location.href = next[how] || next[how === "send" ? "send" : "choose"] || next[""] || next[Object.keys(next)[0]];
   }
   // these are answered on the page itself, by app.js, through the fetch below
-  var LIVE = ".mine-row, [data-add-inline], [data-plus], [data-us-reveal], [data-send-form]";
+  var LIVE = ".mine-row, [data-add-inline], [data-plus], [data-us-reveal], [data-send-form], [data-add-box]";
   document.querySelectorAll("form[data-demo-next]").forEach(function (f) { f.noValidate = true; });
   document.addEventListener("submit", function (e) {
-    if (e.target.matches(LIVE)) return;
+    var lines = e.target.hasAttribute("data-add-box") && /\n|https?:|www\./i.test(e.target.elements.text.value.trim());   // a link or a list
+    if (e.target.matches(LIVE) && !lines) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     go(e.target, e.submitter);
   }, true);
   HTMLFormElement.prototype.submit = function () { go(this); };
 
+  // the "add a gift" box: matches from the catalog file the export wrote
+  var gifts;
+  function matches(url) {
+    var at = url.split("?q="), q = decodeURIComponent(at[1] || "").toLowerCase();
+    gifts = gifts || real(at[0]).then(function (r) { return r.json(); });
+    return gifts.then(function (all) {
+      var words = q.split(/\s+/).map(function (w) { return w.length > 3 ? w.replace(/(es|s)$/, "") : w; });
+      var hits = all.filter(function (g) {
+        var names = (g[0] + " " + g[1]).toLowerCase();
+        return words.every(function (w) { return names.indexOf(w) !== -1; });
+      }).sort(function (a, b) { return (b[0].toLowerCase().indexOf(words[0]) === 0) - (a[0].toLowerCase().indexOf(words[0]) === 0); }).slice(0, 6);
+      var ul = document.createElement("ul"), add = he ? "הוספה" : "Add", added = he ? "✓ נוסף" : "Added ✓";
+      ul.setAttribute("data-count", hits.length);
+      hits.concat([null]).forEach(function (g) {
+        var li = ul.appendChild(document.createElement("li"));
+        if (g) {
+          var pic = li.appendChild(document.createElement("span"));
+          if (g[4]) { pic = pic.appendChild(document.createElement("img")); pic.src = g[4]; pic.alt = ""; pic.referrerPolicy = "no-referrer"; }
+        } else li.className = "add-own";
+        var what = li.appendChild(document.createElement("span")), small = document.createElement("small");
+        what.className = "add-what";
+        what.appendChild(document.createElement("strong")).textContent = g ? g[0] : (he ? "להוסיף כמו שכתבתם: " : "Add as you wrote it: ") + q;
+        small.textContent = g ? (g[2] ? "₪" + g[2].toLocaleString("en-US") : "") + (g[3] ? " · " + g[3] : "") : (he ? "אפשר להשלים מחיר או קישור אחר כך" : "You can put in a price or a link afterwards");
+        what.appendChild(small);
+        var f = li.appendChild(document.createElement("form")), b = f.appendChild(document.createElement("button"));
+        f.setAttribute("data-add-inline", added);
+        f.setAttribute("action", "#");
+        b.className = "btn btn-sm " + (g ? "btn-primary" : "btn-ghost");
+        b.textContent = add;
+      });
+      return new Response(ul.outerHTML, { headers: { "Content-Type": "text/html" } });
+    });
+  }
+
   var real = window.fetch, rows = {};
   if (real) window.fetch = function (url, opt) {
+    if (/gifts\.json\?q=/.test(url)) return matches(url);
     if (!opt || (opt.method || "GET").toUpperCase() !== "POST") return real.apply(this, arguments);
     if (/\.json$/.test(url)) return real(url);     // an answer the export recorded
     var out = { ok: true, message: SAY.kept, n: 0, bar: "" }, body = String(opt.body || "");

@@ -48,7 +48,7 @@
       </ol>
       <div class="starter-bar">
         <button class="btn btn-gold btn-lg" type="submit">{{ t('paste_confirm') }}</button>
-        <a class="link-arrow" href="{{ url_for('items_manage') }}">{{ t('paste_back') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>
+        <a class="link-arrow" href="{{ url_for('items_manage') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('paste_back') }}</a>
       </div>
     </form>
   </div>

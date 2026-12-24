@@ -1,65 +1,13 @@
 {% extends "base.html" %}
 {% from "_cards.html" import gift_media with context %}
-{% block title %}{{ t('items_title') }} — {{ brand }}{% endblock %}
+{% block title %}{{ t('gifts_h') }} — {{ brand }}{% endblock %}
 {% block content %}
 <div class="wrap section items-page">
-  <h1 class="section-title">{{ t('items_title') }}</h1>
-  <p class="page-sub">{{ t('items_sub') }}</p>
+  <h1 class="section-title">{{ t('gifts_h') }}</h1>
+  {% include "_add_box.html" %}
 
-  <nav class="items-tools" aria-label="{{ t('items_tools') }}">
-    <a class="btn btn-primary" href="#add-more">{{ t('tool_browse') }}</a>
-    <a class="btn btn-ghost" href="#custom">{{ t('paste_jump') }}</a>
-    {% if not packs %}<a class="btn btn-ghost" href="{{ url_for('items_starter') }}">{{ t('starter_btn') }}</a>{% endif %}
-    {% if mine %}<a class="btn btn-ghost" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a>
-    <a class="btn btn-ghost" href="{{ url_for('gift_told') }}">{{ t('told_link') }}</a>{% endif %}
-  </nav>
-  {% if packs %}{% include "_packs.html" %}{% endif %}
-
-  <details class="add-anywhere paste-form" id="paste-list" {% if request.args.get('paste') %}open{% endif %}>
-    <summary>{{ t('paste_summary') }}</summary>
-    <form method="post" action="{{ url_for('items_paste') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <label for="paste-list-text">{{ t('paste_label') }}</label>
-      <textarea id="paste-list-text" name="list" rows="6" maxlength="4000" dir="auto" aria-describedby="paste-list-help" required></textarea>
-      <p class="hint" id="paste-list-help">{{ t('paste_help') }}</p>
-      <button class="btn btn-gold" type="submit">{{ t('paste_btn') }}</button>
-    </form>
-  </details>
-
-  {% if mine %}
-  <p class="hint items-status-row">
-    {{ tf('items_status_summary', total=mine|length, committed=n_committed) }}
-    {% if n_needs_link %} · <strong>{{ tf('items_needs_link', n=n_needs_link) }}</strong>{% endif %}
-  </p>
-  {% endif %}
-
-  <h2 class="sub-title mine-title" id="mine">{{ t('your_items') }} (<span data-mine-count>{{ mine | length }}</span>)</h2>
-  {% if not mine %}<p class="empty-note" id="mine-empty">{{ t('no_items') }}</p>{% endif %}
-  {% if mine | length >= mine_find_min %}
-  <div class="mine-find" data-mine-find hidden data-syn='{{ find_synonyms | tojson }}'>
-    <label for="mine-find-q">{{ t('mine_find_label') }}</label>
-    <input type="search" id="mine-find-q" autocomplete="off" aria-describedby="mine-find-status">
-    <p class="mine-show" role="group" aria-label="{{ t('mine_show') }}">
-      {% for k in ('all', 'open', 'taken', 'wanted') %}<button type="button" data-mine-show="{{ k }}" aria-pressed="{{ 'true' if k == 'all' else 'false' }}">{{ t('mine_show_' ~ k) }}</button>{% endfor %}
-    </p>
-    <p class="hint" id="mine-find-status" aria-live="polite" data-tpl="{{ t('mine_find_status') }}" data-none="{{ t('mine_find_none') }}"></p>
-  </div>
-  {% endif %}
-  <div class="mine-tools" data-mine-tools{% if not mine %} hidden{% endif %}>
-    <p class="hint" data-order-hint hidden>{{ t('order_hint') }}</p>
-    <form method="post" action="{{ url_for('items_order') }}" data-order-reset{% if not reg['own_order'] %} hidden{% endif %}>
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <button class="link-btn" type="submit" name="reset" value="1">{{ t('order_reset') }}</button>
-    </form>
-  </div>
-  <div class="mine-list" id="mine-list" data-order-url="{{ url_for('items_order') }}" data-failed="{{ t('save_failed') }}" data-undo="{{ t('undo') }}"
-       data-moved="{{ t('order_moved') }}">
-    {% for m in mine %}
-    {% include '_mine_row.html' %}
-    {% endfor %}
-  </div>
-
-  <h2 class="sub-title" id="add-more">{{ t('items_catalog') }}</h2>
+  {% if browsing %}
+  <h2 class="sub-title" id="found">{{ t('items_catalog') }}</h2>
   <form class="filter-row items-filter" method="get" action="{{ url_for('items_manage', _anchor='add-more') }}">
     <select name="cat" data-autosubmit aria-label="{{ t('all_cats') }}">
       <option value="">{{ t('all_cats') }}</option>
@@ -105,9 +53,12 @@
     {% if page < pages %}<a class="btn btn-ghost btn-sm" href="{{ url_for('items_manage', cat=cat or None, q=q or None, page=page + 1, _anchor='add-more') }}" rel="next">{{ t('pager_next') }} {{ '←' if rtl else '→' }}</a>{% endif %}
   </nav>
   {% endif %}
+  {% endif %}
 
-  <h2 class="sub-title" id="custom">{{ t('items_custom') }}</h2>
-  <div class="form-panel">
+  <details class="add-others"{% if lookup_note or (q and not catalog) %} open{% endif %}>
+  <summary>{{ t('add_others') }}</summary>
+  <details class="add-form" id="custom"{% if lookup_note or (q and not catalog) %} open{% endif %}>
+    <summary>{{ t('lookup_check_h') if lookup_note == 'ok' else t('add_own_form') }}</summary>
     {% if lookup_note %}
     <p class="lookup-note lookup-{{ lookup_note }}" role="status">
       {%- if lookup_note == 'ok' %}{{ tf('lookup_ok', host=prefill.host) }}{% if prefill.converted_from %} {{ tf('lookup_converted', price=prefill.converted_from) }}{% endif %}
@@ -116,22 +67,6 @@
       {%- else %}{{ t('lookup_bad') }}{% endif -%}
     </p>
     {% endif %}
-    <form method="post" action="{{ url_for('items_lookup') }}" class="link-lookup">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <label for="paste-link">{{ t('lookup_label') }}</label>
-      <div class="link-lookup-row">
-        <input id="paste-link" name="link" type="text" inputmode="url" maxlength="2000" placeholder="https://…" dir="ltr" aria-describedby="paste-link-help">
-        <button class="btn btn-ghost" type="submit">{{ t('lookup_btn') }}</button>
-      </div>
-      <p class="hint" id="paste-link-help">{{ t('lookup_help') }}</p>
-    </form>
-    <details class="add-anywhere">
-      <summary>{{ t('addlink_details') }}</summary>
-      <p>{{ t('addlink_bm_text') }}</p>
-      <p><a class="btn btn-ghost" href="{{ bookmarklet_href() }}" data-bookmarklet>{{ t('addlink_bm_btn') }}</a></p>
-      <p class="hint add-anywhere-hint" data-bookmarklet-hint hidden>{{ t('addlink_bm_hint') }}</p>
-      <p class="hint">{{ t('addlink_phone') }}</p>
-    </details>
     <form method="post" action="{{ url_for('items_add') }}" class="stack-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <div class="form-2col">
@@ -152,10 +87,10 @@
       </div>
       <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('add_btn') }}</button>
     </form>
-  </div>
+  </details>
 
-  <h2 class="sub-title" id="fund">{{ t('fund_h') }}</h2>
-  <div class="form-panel fund-panel">
+  <details class="add-form fund-panel" id="fund">
+    <summary>{{ t('add_fund_form') }}</summary>
     <p class="hint">{{ t('fund_sub') }}</p>
     {% if not has_pay %}<p class="warn-note">{{ t('fund_need_pay') }} <a href="{{ url_for('registry_edit') }}#rf-payment">{{ t('check_add_pay') }}</a></p>{% endif %}
     <div class="chip-row fund-chips" role="group" aria-label="{{ t('fund_ideas') }}">
@@ -173,6 +108,51 @@
       <p class="hint">{{ t('fund_note_hint') }}</p>
       <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> {{ t('fund_add_btn') }}</button>
     </form>
+  </details>
+
+  <details class="add-form add-anywhere">
+    <summary>{{ t('addlink_details') }}</summary>
+    <p>{{ t('addlink_bm_text') }}</p>
+    <p><a class="btn btn-ghost" href="{{ bookmarklet_href() }}" data-bookmarklet>{{ t('addlink_bm_btn') }}</a></p>
+    <p class="hint add-anywhere-hint" data-bookmarklet-hint hidden>{{ t('addlink_bm_hint') }}</p>
+    <p class="hint">{{ t('addlink_phone') }}</p>
+  </details>
+  </details>
+
+
+  {% if packs %}{% include "_packs.html" %}{% endif %}
+
+  <h2 class="sub-title mine-title" id="mine">{{ t('your_items') }} (<span data-mine-count>{{ mine | length }}</span>)</h2>
+  {% if mine %}
+  <p class="hint items-status-row">
+    {{ tf('items_status_summary', total=mine|length, committed=n_committed) }}
+    {% if n_needs_link %} · <strong>{{ tf('items_needs_link', n=n_needs_link) }}</strong>{% endif %}
+  </p>
+  {% endif %}
+  {% if not mine %}<p class="empty-note" id="mine-empty">{{ t('no_items') }}</p>{% endif %}
+  {% if mine | length >= mine_find_min %}
+  <div class="mine-find" data-mine-find hidden data-syn='{{ find_synonyms | tojson }}'>
+    <label for="mine-find-q">{{ t('mine_find_label') }}</label>
+    <input type="search" id="mine-find-q" autocomplete="off" aria-describedby="mine-find-status">
+    <p class="mine-show" role="group" aria-label="{{ t('mine_show') }}">
+      {% for k in ('all', 'open', 'taken', 'wanted') %}<button type="button" data-mine-show="{{ k }}" aria-pressed="{{ 'true' if k == 'all' else 'false' }}">{{ t('mine_show_' ~ k) }}</button>{% endfor %}
+    </p>
+    <p class="hint" id="mine-find-status" aria-live="polite" data-tpl="{{ t('mine_find_status') }}" data-none="{{ t('mine_find_none') }}"></p>
+  </div>
+  {% endif %}
+  <div class="mine-tools" data-mine-tools{% if not mine %} hidden{% endif %}>
+    <p class="mine-links"><a href="{{ url_for('gift_told') }}">{{ t('told_link') }}</a> <a href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a></p>
+    <p class="hint" data-order-hint hidden>{{ t('order_hint') }}</p>
+    <form method="post" action="{{ url_for('items_order') }}" data-order-reset{% if not reg['own_order'] %} hidden{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="link-btn" type="submit" name="reset" value="1">{{ t('order_reset') }}</button>
+    </form>
+  </div>
+  <div class="mine-list" id="mine-list" data-order-url="{{ url_for('items_order') }}" data-failed="{{ t('save_failed') }}" data-undo="{{ t('undo') }}"
+       data-moved="{{ t('order_moved') }}">
+    {% for m in mine %}
+    {% include '_mine_row.html' %}
+    {% endfor %}
   </div>
 
   {% if archived %}

@@ -1,0 +1,18 @@
+{# the one box for adding a gift: its name, a link from any store, or a whole list (quick_add; matches while typing: app.js) #}
+<div class="add-zone" id="add-more">
+  <form class="add-box" method="post" action="{{ url_for('quick_add') }}" data-add-box="{{ url_for('quick_add') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="add-text">{{ t('add_label') }}</label>
+    <div class="add-row">
+      <textarea id="add-text" name="text" rows="1" maxlength="4000" dir="auto" required enterkeyhint="search" autocomplete="off" aria-describedby="add-help" placeholder="{{ t('add_ph') }}">{{ q or '' }}</textarea>
+      <button class="btn btn-primary" type="submit" data-go-find="{{ t('add_find') }}" data-go-link="{{ t('add_next') }}" data-go-list="{{ t('add_next') }}">{{ t('add_find') }}</button>
+    </div>
+    <p class="hint" id="add-help">{{ t('add_help') }}</p>
+  </form>
+  <div class="add-found" data-add-found hidden></div>
+  <p class="sr-only" role="status" data-add-say data-n="{{ t('add_say') }}" data-none="{{ t('add_say_none') }}"></p>
+  <p class="add-ways">
+    <a href="{{ url_for('catalog_page') }}">{{ t('tool_browse') }}</a>
+    {% if not packs %}<a href="{{ url_for('items_starter') }}">{{ t('add_ready') }}</a>{% endif %}
+  </p>
+</div>

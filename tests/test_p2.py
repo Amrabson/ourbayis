@@ -123,7 +123,7 @@ def test_stock_warning_follows_item_to_every_surface(client, app_module):
     dialog and the sample must say the same thing instead of silently dropping it."""
     tag = "Out of stock at last check"
     _mark_slow_cooker_sold_out(app_module)
-    assert tag in client.get("/catalog?cat=appliances").get_data(as_text=True)
+    assert tag in client.get("/catalog?cat=appliances&q=slow+cooker").get_data(as_text=True)
     home = client.get("/").get_data(as_text=True)
     assert "slow-cooker-for-cholent" not in home   # the homepage only shows what a guest can buy today
     reg, items = _couple_with_catalog_items(client, app_module, ["slow-cooker-for-cholent"])
@@ -582,7 +582,7 @@ def test_guides_are_linked_and_in_the_sitemap(client):
     assert "/guides</loc>" in sitemap
 
 
-def test_hebrew_fields_are_collapsed_until_filled(client, app_module):
+def test_hebrew_fields_are_folded_and_keep_what_was_typed(client, app_module):
     signup(client)
     html = client.get("/registry/new").get_data(as_text=True)
     assert 'class="he-fields"' in html and "Add Hebrew (optional)" in html
@@ -592,7 +592,7 @@ def test_hebrew_fields_are_collapsed_until_filled(client, app_module):
                                            title_he="הבית שלנו", event_type="wedding",
                                            visibility="unlisted"), follow_redirects=True)
     html = client.get("/registry/edit").get_data(as_text=True)
-    assert 'class="he-fields" open' in html  # re-opened because a Hebrew value exists
+    assert 'class="he-fields" open' not in html and 'value="הבית שלנו"' in html   # settings stay folded (2026-12-25)
     with app_module.app.app_context():
         reg = app_module.get_db().execute("SELECT * FROM registries").fetchone()
     assert reg["title_he"] == "הבית שלנו"  # still saved by the same form post
@@ -630,7 +630,7 @@ def test_registry_page_shows_couple_names(client):
     signup(client)
     create_registry(client, couple="Rivka & Yossi")
     tok = get_csrf(client.get("/registry/edit").get_data(as_text=True))
-    html = client.get("/dashboard").get_data(as_text=True)
+    html = client.get("/registry/share").get_data(as_text=True)
     slug = re.search(r"/r/([a-z0-9-]+)", html).group(1)
     client.post("/logout", data=dict(csrf_token=tok))
     page = client.get(f"/r/{slug}").get_data(as_text=True)
@@ -673,7 +673,7 @@ def test_dashboard_treats_lapsed_reservation_as_expired(client, app_module):
     html = client.get("/dashboard").get_data(as_text=True)
     assert html.index("Active Guest") < html.rindex("Lapsed Guest")      # closed rows sort last
     assert re.search(r'class="gift-row\s+is-closed"[^>]*>\s*<div>\s*<strong><bdi>Lapsed Guest', html)
-    assert "2 on your registry · 1 reserved<" in html                    # the lapsed one no longer counts
+    assert re.search(r">2 on your registry</a> · 1 reserved\b", html)                    # the lapsed one no longer counts
     # a late arrival can still be confirmed as received
     cid = db.execute("SELECT id FROM claims WHERE guest_name='Lapsed Guest'").fetchone()[0]
     r = client.post(f"/claim/{cid}/confirm", data=dict(csrf_token=get_csrf(html)))
@@ -702,7 +702,7 @@ def test_thanked_only_for_gifts_actually_given(client, app_module):
 
 
 def test_share_links_use_base_url(client, app_module, monkeypatch):
-    reg, _ = _couple_with_catalog_items(client, app_module, [])
+    reg, _ = _couple_with_catalog_items(client, app_module, ["electric-kettle"])
     monkeypatch.setattr(app_module, "BASE_URL", "https://www.ourbayis.example")
     html = client.get("/dashboard").get_data(as_text=True)
     assert f'data-copy="https://www.ourbayis.example/r/{reg["slug"]}"' in html
@@ -1695,16 +1695,11 @@ def test_dashboard_plan_fills_each_room_by_its_gifts(client, app_module):
     assert fills["kitchen"] == {"done": 1, "total": 1, "pct": 1.0} and fills["entry"]["total"] == 0
 
 
-def test_registry_form_is_numbered_sections_with_a_rail(client, app_module):
-    """Every rail link points at a section that exists; visibility is three stamps, the current one checked."""
+def test_visibility_is_three_stamps_with_the_current_one_checked(client, app_module):
     signup(client)
-    create_registry(client)  # the sections and the rail are on the edit page (first setup is details only)
+    create_registry(client)  # the sections are on the edit page (first setup is details only)
     html = client.get("/registry/edit?lang=en").get_data(as_text=True)
-    rail = re.findall(r'<a href="#(rf-[a-z]+)" data-rail-link>', html)
-    assert rail == ["rf-details", "rf-cover", "rf-prefs", "rf-payment", "rf-visibility"]
     assert "rail-n" not in html  # 2026-12-24: no ornamental numbers beside the headings
-    for sec in rail:
-        assert f'id="{sec}" data-rail-sec' in html
     assert html.count('class="vis-stamp"') == 3
     assert re.search(r'value="unlisted" checked', html)  # new registries default to unlisted
 

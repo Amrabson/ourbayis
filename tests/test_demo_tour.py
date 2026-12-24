@@ -85,3 +85,15 @@ def test_nothing_real_and_nothing_private(site):
 def test_old_addresses_still_open(site):
     for old in ("sample", "registry", "he/sample", "he/registry"):
         assert "../demo/registry/" in _read(site, old)
+
+
+def test_the_add_box_has_a_catalog_to_look_in(site):
+    for root in ("demo", "he/demo"):
+        gifts = json.loads((site / root / "gifts.json").read_text(encoding="utf-8"))
+        assert len(gifts) > 300 and all(len(g) == 5 and g[0] for g in gifts)
+        for folder in ("/manage", "/first-gifts"):
+            to = re.search(r'data-add-box="([^"]*)"', _read(site, root + folder)).group(1)
+            assert (site / root / folder.strip("/") / to).is_file()
+    assert "Your registry is ready" in _read(site, "demo/first-gifts")
+    assert {w for ways in _nexts(_read(site, "demo/new-registry")) for w in ways.values()} == {"../../demo/first-gifts/"}
+    assert 'href="../demo/first-gifts/"' in _read(site, "demo")

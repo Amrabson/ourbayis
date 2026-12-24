@@ -63,9 +63,12 @@ def test_dashboard_names_the_one_next_step(client):
     page = client.get("/registry/new").get_data(as_text=True)
     client.post("/registry/new", data=dict(csrf_token=get_csrf(page), couple_names="Rivka & Shmuel", event_type="wedding"))
     dash = html.unescape(client.get("/dashboard?lang=en").get_data(as_text=True))
-    assert 'class="dash-next"' in dash and "Put some gifts on the registry" in dash
-    assert dash.index('class="dash-next"') < dash.index('class="dash-actions"')
-    assert 'href="/registry/items/starter"' in dash
+    assert "Your registry is ready" in dash and 'data-add-box=' in dash and 'class="dash-next"' not in dash
+    assert 'href="/registry/items/starter#pack-' in dash
     assert 'class="stat-row"' not in dash  # four zeros say nothing to a couple who just started
     he = client.get("/dashboard?lang=he").get_data(as_text=True)
-    assert "השלב הבא" in he and "שימו כמה מתנות ברשימה" in he
+    assert "הרשימה מוכנה. עכשיו מוסיפים מתנות." in he
+    client.post("/registry/items/add", data=dict(csrf_token=get_csrf(he), name="Kettle"))
+    dash = html.unescape(client.get("/dashboard?lang=en").get_data(as_text=True))
+    assert dash.count('class="dash-next"') == 1 and "Add a few more gifts" in dash
+    assert dash.index('class="dash-next"') < dash.index('class="dash-line"') and 'data-add-box=' not in dash

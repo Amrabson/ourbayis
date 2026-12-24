@@ -9,10 +9,12 @@ from conftest import create_registry, get_csrf, signup
 from test_basket_order import _post, shop  # noqa: F401  (fixture)
 from test_p2 import _db
 
-PAGES = {"/dashboard": "home", "/registry/items": "gifts", "/registry/check": "gifts", "/registry/told": "gifts",
-         "/registry/left": "left", "/dashboard/thanks": "thanks", "/registry/questions": "asks", "/registry/share": "share",
-         "/dashboard/list": "share", "/dashboard/print": "share", "/registry/edit": "details", "/registry/people": "people",
-         "/registry/receipts": "papers", "/account": "account"}
+PAGES = {"/dashboard": ("home", None), "/registry/questions": ("home", "asks"),
+         "/registry/items": ("gifts", "mine"), "/registry/check": ("gifts", "mine"), "/registry/told": ("gifts", "mine"),
+         "/registry/items/starter": ("gifts", "mine"), "/registry/left": ("gifts", "left"), "/registry/receipts": ("gifts", "papers"),
+         "/dashboard/thanks": ("thanks", None),
+         "/registry/share": ("share", "send"), "/dashboard/list": ("share", "paper"), "/dashboard/print": ("share", "insert"),
+         "/registry/edit": ("settings", "details"), "/registry/people": ("settings", "people"), "/account": ("settings", "account")}
 
 
 def _menu(html):
@@ -20,17 +22,35 @@ def _menu(html):
     return nav and nav.group(0)
 
 
+def _on(menu):
+    """(the place, the page under it) that are marked as the one you're on."""
+    place = re.search(r'aria-current="(?:page|true)"><svg.*?</svg><span>([^<]+)</span>', menu)
+    page = re.search(r'aria-current="page">([^<]+)', menu)
+    return unescape(place.group(1)), page and unescape(page.group(1)).strip()
+
+
 def test_every_couple_page_has_the_menu_and_marks_itself(client):
     signup(client)
     create_registry(client)
     for lang in ("en", "he"):
-        for path, key in PAGES.items():
+        for path, (place, key) in PAGES.items():
             r = client.get(f"{path}?lang={lang}")
             assert r.status_code == 200, path
             menu = _menu(r.get_data(as_text=True))
-            on = [unescape(x) for x in re.findall(r'aria-current="page">([^<]+)', menu)]
-            assert on == [i18n.t("cmenu_" + key, lang)], (path, on)
-            assert menu.count("<a ") == 10 and "couple-n" not in menu
+            assert _on(menu) == (i18n.t("cmenu_" + place, lang), key and i18n.t("cmenu_" + key, lang)), path
+            assert menu.split('class="wrap couple-pages"')[0].count("<a ") == 5 and "couple-n" not in menu
+
+
+def test_questions_join_the_menu_once_there_is_one(client):
+    signup(client)
+    create_registry(client)
+    assert "/registry/questions" not in _menu(client.get("/dashboard").get_data(as_text=True))
+    db = _db()
+    db.execute("INSERT INTO questions (registry_id, guest_name, body, token_hash) SELECT id, 'Shani', 'Which colour?', 'tok' FROM registries")
+    db.commit()
+    menu = _menu(client.get("/dashboard").get_data(as_text=True))
+    assert _on(menu) == ("Overview", "Overview") and menu.count('<span class="couple-n">1') == 2   # on the place and on the page
+    assert "/registry/questions" not in _menu(client.get("/registry/items").get_data(as_text=True))
 
 
 def test_the_shop_keeps_its_own_menu(client):
@@ -47,7 +67,7 @@ def test_the_menu_counts_what_waits(client, shop):
     page = _post(guest, slug, [ids["Kettle"]], ["buy"]).headers["Location"].split("?")[0]
     guest.post(page + "/report", data=dict(csrf_token=get_csrf(guest.get(page).get_data(as_text=True))))
     menu = _menu(client.get("/registry/items").get_data(as_text=True))
-    counted = re.findall(r'>([^<]+) <span class="couple-n">(\d+)<', menu)
+    counted = re.findall(r'<span>([^<]+)</span> <span class="couple-n">(\d+)<', menu)
     assert counted == [("Overview", "1"), ("Thank-yous", "1")]
 
 

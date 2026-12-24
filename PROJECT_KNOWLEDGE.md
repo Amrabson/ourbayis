@@ -132,7 +132,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   `archived=0`. `/registry/items/<id>/restore` is undo; adding a removed catalog gift brings its old row back.
 - **Own order** [m56 `registries.own_order`, `registry_items.position`]: set by dragging or the arrow keys
   (`/registry/items/order`); gifts added later go last; "Back to most wanted first" clears it.
-- **Dashboard**: one next step, three tiles (gifts, thank-yous, share), everything else under "More".
+- **Dashboard**: one next step, one line saying how the registry stands, the rest in the menu or under "More". With nothing on it (`start` in dashboard.html): only the add box and the ready lists.
 - **Tests**: conftest builds one migrated and seeded database per run and copies it for each test (`_ready_db`).
 
 ## What it is
@@ -293,8 +293,15 @@ days=None, by="owner")`, so `expires_at` is NULL (never runs out), no guest emai
 chip-in gift it takes an amount instead of a number. `/dashboard/list` (`paper_list`) is the open gifts in large print for family without internet;
 the name and phone to call are `paper_who` / `paper_phone` in the registry's preferences.
 
-The couple's menu (2026-12-24): `couple_menu()` replaces the shop's category bar on the endpoints in `COUPLE_PAGES` (base.html, block `cat_bar`).
-A new page of theirs goes into that dict; it needs no "back to dashboard" link.
+The couple's menu: `couple_menu()` replaces the shop's category bar on the endpoints in `COUPLE_PAGES` (base.html, block `cat_bar`).
+Five places in `COUPLE_MENU`, each with its pages in a row under it; a new couple page goes in there, or in the `COUPLE_PAGES.update` list when it's
+opened from one; no "back to dashboard" link needed. "Questions" joins once a guest has asked.
+Adding a gift (2026-12-25): one box, `_add_box.html`, on the gifts page and on an empty dashboard. `quick_add` (`/registry/add`): POST `text` decides
+between a link (`_lookup_link`), several lines (`_paste_review`) and a search (gifts page with `?q=`); GET `?q=` returns the matches under the box as
+HTML (`_add_matches.html`), fetched by app.js while typing. The gifts page shows catalog cards only for `?q=`, `?cat=` or `?page=`.
+`reg_bar()` = the bar with the number of gifts on a couple's registry, in the shop and with the first gift on the dashboard.
+Folded parts: a link to an id inside a closed `<details>` opens it, and so does a field in it that fails the browser's check (end of app.js).
+registry_form.html on settings: `part()` = a folded section with its state, `way()` = one payment method.
 
 ## Key flows
 - Public catalog: `/catalog` (no login) — browse/filter/search all active catalog items; logged-in couples add directly (`items_add?back=catalog`), visitors see signup CTA. Global catalog is edited ONLY in `/admin/catalog`.
@@ -470,7 +477,7 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
   `room_fills` from `_room_fills()` (`ROOM_FOR_CATEGORY`). Items page wraps in `.items-page`.
 - Forms ("paperwork"): `.home.sheet-page` > `.sheet-grid` (`.sheet-solo`, `.sheet-wide`) > `.sheet`
   (kicker, `.sheet-title`, `.sheet-stub`). Used by login/signup/forgot/reset/contact/account/item_edit;
-  registry_form adds `.form-rail` + `.rform-sec`; items_starter = one `.sheet` per group; error.html
+  registry_form has folded `.rform-sec` parts; items_starter = one `.sheet` per group; error.html
   (v10: `error.html` is a search page now). Fields inside `.sheet` are filled underlines (scoped, so admin forms are
   untouched).
 - Reading pages: about (`.about-page`, one plain column), guides (`.guide-toc`, scoped so the

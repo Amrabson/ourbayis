@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edit your registry — OurBayis</title>
+<title>Settings — OurBayis</title>
 <meta name="description" content="Write down what the apartment needs, from the meicham to 160×200 sheets, and share one link. Guests anywhere buy from the linked store or send money straight to you, in English or Hebrew.">
 <meta name="robots" content="noindex,nofollow">
 
 
-<meta property="og:title" content="Edit your registry — OurBayis">
+<meta property="og:title" content="Settings — OurBayis">
 <meta property="og:description" content="Write down what the apartment needs, from the meicham to 160×200 sheets, and share one link. Guests anywhere buy from the linked store or send money straight to you, in English or Hebrew.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2aa0c0c2d">
+<link rel="stylesheet" href="../../static/style.css?v=1a2aa336466">
 
 
 
@@ -33,6 +33,8 @@
 <body><div class="demo-bar"><p>Preview: nothing here is saved or sent.</p><p><a href="../../demo/dashboard/" aria-current="true">Couple's side</a> <a href="../../demo/registry/">Guest's side</a> <a href="../../demo/">All examples</a></p></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM2 6h20v4H2zM12 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6C9 6 7 4.9 7 3.5 7 2.4 8 2 9 2c2 0 3 2.5 3 4zm0 0c3 0 5-1.1 5-2.5C17 2.4 16 2 15 2c-2 0-3 2.5-3 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -151,7 +153,10 @@
   </div>
   <nav class="cat-bar couple-bar" aria-label="My registry">
     <div class="wrap cat-bar-inner">
-      <a href="../../demo/dashboard/">Overview <span class="couple-n">3<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/">Gifts</a><a href="../../demo/left-to-buy/">What&#39;s left</a><a href="../../demo/thank-yous/">Thank-yous <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/questions/">Questions <span class="couple-n">1<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/">Share</a><a href="../../demo/edit-registry/" aria-current="page">Details</a><a href="../../demo/people/">Helpers</a><a href="../../demo/receipts/">Receipts</a><a href="../../demo/account/">Account</a>
+      <a href="../../demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span> <span class="couple-n">4<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>Gifts</span></a><a href="../../demo/thank-yous/"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Thank-yous</span> <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Share</span></a><a href="../../demo/edit-registry/" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
+    </div>
+    <div class="wrap couple-pages">
+      <a href="../../demo/edit-registry/" aria-current="page">Details</a><a href="../../demo/people/">Helpers</a><a href="../../demo/account/">Account</a>
     </div>
   </nav>
 </header>
@@ -166,36 +171,19 @@
 
 
 
-<div class="home sheet-page rform-page">
-  <div class="sec-inner rform-grid">
-    
-    <nav class="form-rail" aria-label="On this form">
-      <p class="kicker">On this form</p>
-      <ol>
-        
-        <li><a href="#rf-details" data-rail-link>Details</a></li>
-        
-        <li><a href="#rf-cover" data-rail-link>Cover</a></li>
-        
-        <li><a href="#rf-prefs" data-rail-link>Israel preferences</a></li>
-        
-        <li><a href="#rf-payment" data-rail-link>Payment (optional)</a></li>
-        
-        <li><a href="#rf-visibility" data-rail-link>Visibility</a></li>
-        
-      </ol>
-    </nav>
-    
 
+
+<div class="home sheet-page rform-page rform-new">
+  <div class="sec-inner rform-grid">
     <div class="sheet rform-sheet">
       <p class="kicker">Your registry</p>
-      <h1 class="sheet-title">Edit your registry</h1>
-      <form method="post" class="stack-form" data-guard action="#">
+      <h1 class="sheet-title">Settings</h1>
+      <form method="post" class="stack-form" data-guard action="#" data-demo-next="{&quot;&quot;: &quot;../../demo/dashboard/&quot;}">
 
-        <section class="rform-sec" id="rf-details" data-rail-sec>
-          <h2 class="rform-h">Details</h2>
+        <details class="rform-sec" id="rf-details">
+          <summary><h2 class="rform-h">Names and date</h2> <span class="rform-now" dir="auto">Chana &amp; Moshe</span></summary>
+
           <div class="form-2col">
-            <label>Registry title (English) *<input name="title" required maxlength="160" placeholder="e.g. Sarah &amp; Dovid&#39;s Wedding Registry" value="Our new bayis in Yerushalayim"></label>
             <label>Your names (shown to guests) *<input name="couple_names" required maxlength="160" placeholder="Sarah & Dovid Cohen" value="Chana &amp; Moshe"></label>
             <label>What&#39;s the simcha?
               <select name="event_type">
@@ -248,11 +236,16 @@
               </label>
             </div>
           </details>
-          <label>A message to your guests (English)<textarea name="message" rows="3" maxlength="2000">Thank you for helping us set up our first home. Big or small, we&#39;ll think of you when we use it.</textarea></label>
 
           
           
-          <details class="he-fields" open>
+          <label>Registry title (English) *<input name="title" required maxlength="160" placeholder="e.g. Sarah &amp; Dovid&#39;s Wedding Registry" value="Our new bayis in Yerushalayim"></label>
+          <label>A message to your guests (English)<textarea name="message" rows="3" maxlength="2000">Thank you for helping us set up our first home. Big or small, we&#39;ll think of you when we use it.</textarea></label>
+          
+
+          
+          
+          <details class="he-fields">
             <summary>Add Hebrew (optional)</summary>
             <p class="hint">Guests who switch the site to Hebrew see these instead. Leave them empty and they&#39;ll see your English text.</p>
             <div class="form-2col">
@@ -261,13 +254,92 @@
             </div>
             <label dir="rtl">Message in Hebrew (optional)<textarea name="message_he" rows="3" maxlength="2000">תודה שאתם עוזרים לנו להקים את הבית הראשון שלנו. גדולה או קטנה, ניזכר בכם בכל שימוש.</textarea></label>
           </details>
-        </section>
+        </details>
 
         
-        <section class="rform-sec" id="rf-cover" data-rail-sec>
-          <h2 class="rform-h">Cover</h2>
-          <p class="hint">The look at the top of your registry, and on the insert you print for invitations.</p>
+        
+        
+        <details class="rform-sec" id="rf-delivery">
+          <summary><h2 class="rform-h">Where to send gifts</h2> <span class="rform-now" dir="auto">Filled in</span></summary>
+          <label id="delivery">Delivery note (shown to guests only after they reserve a gift)<textarea name="delivery_note" aria-describedby="delivery-hint" rows="3" maxlength="1000" placeholder="e.g. Our address in Israel (street, apartment, city) and a phone number for the courier — or where to send things you&#39;ll bring with you.">Rechov Hadugma 8, apt 3, Jerusalem. Phone: 050-000-0000</textarea></label>
+          <p class="hint" id="delivery-hint">Not shown publicly — only to a guest after they reserve something, on their private manage page.</p>
+          <label>Deliver gifts from (optional)<input name="deliver_from" aria-describedby="deliver-from-hint" type="date" value=""></label>
+          <p class="hint" id="deliver-from-hint">Only if you are not in Israel yet: guests are asked to time the delivery for this date or later.</p>
+          <details class="he-fields" open>
+            <summary>Add Hebrew (optional)</summary>
+            <label dir="rtl">Delivery note in Hebrew<textarea name="delivery_note_he" rows="3" maxlength="1000" placeholder="לדוגמה: הכתובת שלנו בארץ (רחוב, דירה, עיר) וטלפון לשליח — או לאן לשלוח דברים שתביאו איתכם.">רחוב הדוגמה 8, דירה 3, ירושלים. טלפון: 050-000-0000</textarea></label>
+          </details>
+        </details>
+
+        
+        <details class="rform-sec" id="rf-payment">
+          <summary><h2 class="rform-h">Cash gifts</h2> <span class="rform-now" dir="auto">PayPal, US dollars</span></summary>
           
+          <p class="hint" id="pay-hint">Cash gifts go straight to you — OurBayis never touches the money. Add whichever links you have (PayPal.Me, a Stripe payment link, Bit/PayBox); guests will see a button for each. Leave all blank to hide cash gifts.</p>
+          
+          <details class="pay-way">
+            <summary>PayPal <span class="pay-on"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> Added</span></summary>
+            <label>Your PayPal.Me link<input name="paypal_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="paypal.me/yourname" value="https://paypal.me/ourbayis-example-couple"></label>
+          </details>
+          <details class="pay-way">
+            <summary>Bit or PayBox</summary>
+            <label>Bit / PayBox link (optional)<input name="bit_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="bitpay.co.il/app/me/… / payboxapp.com/…" value=""></label>
+          </details>
+          <details class="pay-way" id="rf-bank">
+            <summary>For guests abroad: your Israeli bank account</summary>
+          <fieldset class="bank-fields" aria-describedby="bank-hint">
+            <legend class="sr-only">For guests abroad: your Israeli bank account</legend>
+            <p class="hint" id="bank-hint">Guests abroad can send money with a transfer service straight to this account. Anyone who opens your registry can see it in the cash-gift window.</p>
+            <div class="form-2col">
+              <label>Account holder name<input name="bank_holder" maxlength="120" dir="auto" autocomplete="off" value=""></label>
+              
+              <label>Bank<select name="bank_code">
+                <option value="">—</option>
+                <option value="10">10 · Bank Leumi</option><option value="12">12 · Bank Hapoalim</option><option value="11">11 · Israel Discount Bank</option><option value="20">20 · Mizrahi-Tefahot</option><option value="31">31 · First International Bank</option><option value="17">17 · Mercantile Discount</option><option value="14">14 · Otsar Ha-Hayal</option><option value="54">54 · Bank of Jerusalem</option><option value="46">46 · Bank Massad</option><option value="4">4 · Bank Yahav</option><option value="9">9 · Postal Bank</option><option value="18">18 · One Zero</option><option value="0">0 · Other</option>
+                
+              </select></label>
+              <label>Branch<input name="bank_branch" maxlength="3" inputmode="numeric" pattern="[0-9]{1,3}" dir="ltr" autocomplete="off" value=""></label>
+              <label>Account number<input name="bank_account" maxlength="13" inputmode="numeric" pattern="[0-9]{2,13}" dir="ltr" autocomplete="off" value=""></label>
+              <label>IBAN (optional)<input name="bank_iban" maxlength="40" dir="ltr" autocomplete="off" placeholder="IL00 0000 0000 0000 0000 000" value=""></label>
+            </div>
+          </fieldset>
+          </details>
+          <details class="pay-way" id="rf-us">
+            <summary>For guests in the US: Zelle or a US bank account <span class="pay-on"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> Added</span></summary>
+          <fieldset class="bank-fields" aria-describedby="us-hint">
+            <legend class="sr-only">For guests in the US: Zelle or a US bank account</legend>
+            <p class="hint" id="us-hint">Have a US account? Guests there can send dollars straight to it, usually free. Add Zelle, the account numbers, or both. Guests see them only after pressing a button, but anyone with your registry link can do that. If you use Zelle, leaving the account numbers out keeps them private.</p>
+            <div class="form-2col">
+              <label>Name on the US account<input name="us_holder" maxlength="120" dir="auto" autocomplete="off" value="Chana Example"></label>
+              <label>Zelle email or US mobile number (optional)<input name="us_zelle" maxlength="200" dir="ltr" autocomplete="off" value="chana@example.com"></label>
+              <label>Routing number (optional)<input name="us_routing" maxlength="11" inputmode="numeric" dir="ltr" autocomplete="off" value=""></label>
+              <label>US account number (optional)<input name="us_account" maxlength="20" inputmode="numeric" dir="ltr" autocomplete="off" value=""></label>
+              <label>Account type<select name="us_kind">
+                <option value="checking" selected>Checking</option><option value="savings">Savings</option>
+              </select></label>
+            </div>
+            
+<p class="hint">To move dollars from your US account to your Israeli one, a transfer service can cost less than a bank wire. Compare how many shekels will arrive:
+  <a href="#" data-demo-off target="_blank" rel="nofollow sponsored noopener">Wise<span class="sr-only"> (opens in a new tab)</span></a> ·
+  <a href="#" data-demo-off target="_blank" rel="nofollow sponsored noopener">Remitly<span class="sr-only"> (opens in a new tab)</span></a><br>
+  OurBayis may earn a referral fee if you open an account through these links, at no cost to you.</p>
+
+          </fieldset>
+          </details>
+          <details class="pay-way">
+            <summary>Card payment link</summary>
+            <label>Card payment link (Stripe etc., optional)<input name="stripe_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="buy.stripe.com/…" value=""></label>
+          </details>
+          
+          <label>Current password<input name="current_password" aria-describedby="pw-hint" type="password" autocomplete="current-password"></label>
+          <p class="hint" id="pw-hint">Needed only if you&#39;re changing a payment link or bank details. It protects where guest gifts go.</p>
+          
+        </details>
+
+        
+        <details class="rform-sec" id="rf-cover">
+          <summary><h2 class="rform-h">Cover</h2> <span class="rform-now" dir="auto">Plain</span></summary>
+          <p class="hint">The look at the top of your registry, and on the insert you print for invitations.</p>
           <fieldset class="cover-picks">
             <legend class="sr-only">Cover</legend>
             
@@ -308,10 +380,10 @@
             </label>
             
           </fieldset>
-        </section>
+        </details>
 
-        <section class="rform-sec" id="rf-prefs" data-rail-sec>
-          <h2 class="rform-h">Israel preferences</h2>
+        <details class="rform-sec" id="rf-prefs">
+          <summary><h2 class="rform-h">Sizes and apartment</h2></summary>
           <p class="hint">Helps guests (and us) get the size/style right — none of this is required.</p>
           <div class="form-2col">
             <label>Bed size
@@ -345,70 +417,11 @@
             <label>Arrival / needed-by date<input name="arrival_date" type="date" value=""></label>
           </div>
           <label>Anything you need before you arrive?<textarea name="items_needed" rows="2" maxlength="300" placeholder="e.g. beds set up, kitchen basics ready"></textarea></label>
-          <label id="delivery">Delivery note (shown to guests only after they reserve a gift)<textarea name="delivery_note" aria-describedby="delivery-hint" rows="3" maxlength="1000" placeholder="e.g. Our address in Israel (street, apartment, city) and a phone number for the courier — or where to send things you&#39;ll bring with you.">Rechov Hadugma 8, apt 3, Jerusalem. Phone: 050-000-0000</textarea></label>
-          <p class="hint" id="delivery-hint">Not shown publicly — only to a guest after they reserve something, on their private manage page.</p>
-          <label>Deliver gifts from (optional)<input name="deliver_from" aria-describedby="deliver-from-hint" type="date" value=""></label>
-          <p class="hint" id="deliver-from-hint">Only if you are not in Israel yet: guests are asked to time the delivery for this date or later.</p>
-          <details class="he-fields" open>
-            <summary>Add Hebrew (optional)</summary>
-            <label dir="rtl">Delivery note in Hebrew<textarea name="delivery_note_he" rows="3" maxlength="1000" placeholder="לדוגמה: הכתובת שלנו בארץ (רחוב, דירה, עיר) וטלפון לשליח — או לאן לשלוח דברים שתביאו איתכם.">רחוב הדוגמה 8, דירה 3, ירושלים. טלפון: 050-000-0000</textarea></label>
-          </details>
-        </section>
+        </details>
 
-        <section class="rform-sec" id="rf-payment" data-rail-sec>
-          <h2 class="rform-h">Payment (optional)</h2>
-          
-          <p class="hint" id="pay-hint">Cash gifts go straight to you — OurBayis never touches the money. Add whichever links you have (PayPal.Me, a Stripe payment link, Bit/PayBox); guests will see a button for each. Leave all blank to hide cash gifts.</p>
-          
-          <div class="form-2col">
-            <label>Your PayPal.Me link<input name="paypal_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="paypal.me/yourname" value="https://paypal.me/ourbayis-example-couple"></label>
-            <label>Card payment link (Stripe etc., optional)<input name="stripe_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="buy.stripe.com/…" value=""></label>
-            <label>Bit / PayBox link (optional)<input name="bit_url" aria-describedby="pay-hint" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" placeholder="bitpay.co.il/app/me/… / payboxapp.com/…" value=""></label>
-          </div>
-          <fieldset class="bank-fields" id="rf-bank" aria-describedby="bank-hint">
-            <legend class="bank-legend">For guests abroad: your Israeli bank account</legend>
-            <p class="hint" id="bank-hint">Guests abroad can send money with a transfer service straight to this account. Anyone who opens your registry can see it in the cash-gift window.</p>
-            <div class="form-2col">
-              <label>Account holder name<input name="bank_holder" maxlength="120" dir="auto" autocomplete="off" value=""></label>
-              
-              <label>Bank<select name="bank_code">
-                <option value="">—</option>
-                <option value="10">10 · Bank Leumi</option><option value="12">12 · Bank Hapoalim</option><option value="11">11 · Israel Discount Bank</option><option value="20">20 · Mizrahi-Tefahot</option><option value="31">31 · First International Bank</option><option value="17">17 · Mercantile Discount</option><option value="14">14 · Otsar Ha-Hayal</option><option value="54">54 · Bank of Jerusalem</option><option value="46">46 · Bank Massad</option><option value="4">4 · Bank Yahav</option><option value="9">9 · Postal Bank</option><option value="18">18 · One Zero</option><option value="0">0 · Other</option>
-                
-              </select></label>
-              <label>Branch<input name="bank_branch" maxlength="3" inputmode="numeric" pattern="[0-9]{1,3}" dir="ltr" autocomplete="off" value=""></label>
-              <label>Account number<input name="bank_account" maxlength="13" inputmode="numeric" pattern="[0-9]{2,13}" dir="ltr" autocomplete="off" value=""></label>
-              <label>IBAN (optional)<input name="bank_iban" maxlength="40" dir="ltr" autocomplete="off" placeholder="IL00 0000 0000 0000 0000 000" value=""></label>
-            </div>
-          </fieldset>
-          <fieldset class="bank-fields" id="rf-us" aria-describedby="us-hint">
-            <legend class="bank-legend">For guests in the US: Zelle or a US bank account</legend>
-            <p class="hint" id="us-hint">Have a US account? Guests there can send dollars straight to it, usually free. Add Zelle, the account numbers, or both. Guests see them only after pressing a button, but anyone with your registry link can do that. If you use Zelle, leaving the account numbers out keeps them private.</p>
-            <div class="form-2col">
-              <label>Name on the US account<input name="us_holder" maxlength="120" dir="auto" autocomplete="off" value="Chana Example"></label>
-              <label>Zelle email or US mobile number (optional)<input name="us_zelle" maxlength="200" dir="ltr" autocomplete="off" value="chana@example.com"></label>
-              <label>Routing number (optional)<input name="us_routing" maxlength="11" inputmode="numeric" dir="ltr" autocomplete="off" value=""></label>
-              <label>US account number (optional)<input name="us_account" maxlength="20" inputmode="numeric" dir="ltr" autocomplete="off" value=""></label>
-              <label>Account type<select name="us_kind">
-                <option value="checking" selected>Checking</option><option value="savings">Savings</option>
-              </select></label>
-            </div>
-            
-<p class="hint">To move dollars from your US account to your Israeli one, a transfer service can cost less than a bank wire. Compare how many shekels will arrive:
-  <a href="#" data-demo-off target="_blank" rel="nofollow sponsored noopener">Wise<span class="sr-only"> (opens in a new tab)</span></a> ·
-  <a href="#" data-demo-off target="_blank" rel="nofollow sponsored noopener">Remitly<span class="sr-only"> (opens in a new tab)</span></a><br>
-  OurBayis may earn a referral fee if you open an account through these links, at no cost to you.</p>
-
-          </fieldset>
-          
-          <label>Current password<input name="current_password" aria-describedby="pw-hint" type="password" autocomplete="current-password"></label>
-          <p class="hint" id="pw-hint">Needed only if you&#39;re changing a payment link or bank details. It protects where guest gifts go.</p>
-          
-        </section>
-
-        <section class="rform-sec" id="rf-visibility" data-rail-sec>
-          <h2 class="rform-h">Visibility</h2>
-          
+        
+        <details class="rform-sec" id="rf-visibility">
+          <summary><h2 class="rform-h">Who can see it</h2> <span class="rform-now" dir="auto">Anyone with the link</span></summary>
           <div class="visibility-radios">
             
             <label class="check-label vis-opt vis-draft"><input type="radio" name="visibility" value="draft" >
@@ -424,27 +437,26 @@
               <span class="vis-hint">Listed in search and &#34;Find a couple&#34;. Anyone can find it.</span></label>
             
           </div>
-        </section>
+        </details>
 
         
 
         <div class="rform-save">
           <button class="btn btn-primary btn-lg" type="submit">Save</button>
-          <a class="link-arrow" href="../../demo/dashboard/"><span aria-hidden="true">←</span> Back to dashboard</a>
           <span class="rform-unsaved" role="status" data-unsaved hidden>You have changes that aren&#39;t saved yet.</span>
         </div>
       </form>
 
       
-      <section class="rform-sec rform-close" id="rf-close">
-        <h2 class="rform-h">Close the registry</h2>
+      <details class="rform-sec rform-close" id="rf-close">
+        <summary><h2 class="rform-h">Close the registry</h2></summary>
         <p class="hint">When you&#39;re ready, close the registry: guests will see a thank-you instead of the gifts, and can still leave a bracha. Gifts already reserved stay reserved. You can reopen it any time.</p>
         <form method="post"
               data-confirm="Close the registry? Guests won&#39;t be able to reserve gifts until you reopen it." action="#">
           <input type="hidden" name="back" value="edit">
           <button class="btn btn-ghost btn-sm">Close the registry</button>
         </form>
-      </section>
+      </details>
       
     </div>
   </div>
@@ -494,7 +506,9 @@
 
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa0c0c6c"></script>
+
+
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa257ad6"></script>
 
 </body>
 </html>

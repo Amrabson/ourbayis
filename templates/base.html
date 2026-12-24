@@ -41,6 +41,8 @@
 <body>
 <a class="skip-link" href="#main">{{ t('skip_to_content') }}</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM2 6h20v4H2zM12 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6C9 6 7 4.9 7 3.5 7 2.4 8 2 9 2c2 0 3 2.5 3 4zm0 0c3 0 5-1.1 5-2.5C17 2.4 16 2 15 2c-2 0-3 2.5-3 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -178,8 +180,11 @@
   </div>
   {% block cat_bar %}{% set _menu = couple_menu() %}{% if _menu %}<nav class="cat-bar couple-bar" aria-label="{{ t('nav_dashboard') }}">
     <div class="wrap cat-bar-inner">
-      {% for m in _menu %}<a href="{{ m.url }}"{% if m.on %} aria-current="page"{% endif %}>{{ m.label }}{% if m.n %} <span class="couple-n">{{ m.n }}<span class="sr-only"> {{ t('cmenu_waiting') }}</span></span>{% endif %}</a>{% endfor %}
+      {% for m in _menu %}<a href="{{ m.url }}"{% if m.on %} aria-current="{{ 'true' if m.pages else 'page' }}"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-{{ m.icon }}"/></svg><span>{{ m.label }}</span>{% if m.n %} <span class="couple-n">{{ m.n }}<span class="sr-only"> {{ t('cmenu_waiting') }}</span></span>{% endif %}</a>{% endfor %}
     </div>
+    {% for m in _menu if m.pages %}<div class="wrap couple-pages">
+      {% for p in m.pages %}<a href="{{ p.url }}"{% if p.on %} aria-current="page"{% endif %}>{{ p.label }}{% if p.n %} <span class="couple-n">{{ p.n }}<span class="sr-only"> {{ t('cmenu_waiting') }}</span></span>{% endif %}</a>{% endfor %}
+    </div>{% endfor %}
   </nav>{% else %}<nav class="cat-bar" aria-label="{{ t('cat_bar_label') }}">
     <div class="wrap cat-bar-inner">
       {% for _c in ('kitchen', 'appliances', 'dining', 'bedding', 'judaica', 'home', 'baby') %}<a href="{{ gift_category_url(_c) }}">{{ cat_label(_c) }}</a>{% endfor %}
@@ -253,6 +258,16 @@
   <div class="wrap footer-legal">© {{ now_year }} {{ brand }} · {{ t('footer_rights') }}</div>
 </footer>
 
+{% set _mine_n = reg_bar() %}
+{% if _mine_n is not none %}
+{# a couple in the shop: what they've added so far, and the way back to it #}
+<div class="basket-bar reg-bar" id="reg-bar"{% if not _mine_n %} hidden{% endif %}>
+  <div class="basket-bar-inner">
+    <p class="basket-sum"><strong>{{ t('reg_bar') }} <span data-reg-n>{{ _mine_n }}</span></strong></p>
+    <a class="btn btn-gold" href="{{ url_for('items_manage') }}">{{ t('reg_bar_go') }}</a>
+  </div>
+</div>
+{% endif %}
 {% if pick_bar %}
 {# gifts picked with "+" before opening a registry (app.js shows and hides it as they change) #}
 <div class="basket-bar pick-bar" id="pick-bar"{% if not picks %} hidden{% endif %}>

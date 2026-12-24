@@ -50,6 +50,7 @@ def test_owner_sees_a_banner_with_a_way_back_guests_do_not(client, app_module):
 
 def test_view_as_guest_link_counts_as_the_preview_step(client):
     slug = _couple(client)
+    _add_catalog(client, 1)
     dash = client.get("/dashboard?lang=en").get_data(as_text=True)
     link = re.search(r'<a class="link-arrow" href="([^"]+)">See your registry as guests see it</a>', dash).group(1)
     assert link == f"/r/{slug}?preview=1"
@@ -64,7 +65,7 @@ def test_items_and_share_pages_lead_back_to_the_dashboard(client):
         for lang in ("en", "he"):
             page = client.get(f"{path}?lang={lang}").get_data(as_text=True)
             menu = page.split('class="cat-bar couple-bar"', 1)[1].split("</nav>", 1)[0]
-            assert f'href="/dashboard">{i18n.t("cmenu_home", lang)}' in menu, (path, lang)
+            assert re.search(r'href="/dashboard"><svg.*?</svg><span>%s<' % i18n.t("cmenu_home", lang), menu), (path, lang)
 
 
 # ------------------------------------------------------------------ removing a gift says so
@@ -114,7 +115,7 @@ def test_end_to_end_couple_and_guest(client, app_module):
     r = create_registry(client, couple="Dina & Yossi")
     assert r.status_code == 200 and "Your registry is live" in r.get_data(as_text=True)
     dash = client.get("/dashboard").get_data(as_text=True)
-    assert "Next step" in dash and "Put some gifts on the registry" in dash and "Pick from the starter lists" in dash
+    assert "Your registry is ready" in dash and "Start with a ready list" in dash and "What would you like on your registry?" in dash
 
     starter = client.get("/registry/items/starter")
     assert starter.status_code == 200

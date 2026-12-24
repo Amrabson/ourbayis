@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2aa0c0c2d">
+<link rel="stylesheet" href="../../static/style.css?v=1a2aa336466">
 
 
 
@@ -34,6 +34,8 @@
 <body><div class="demo-bar"><p>Preview: nothing here is saved or sent.</p><p><a href="../../demo/dashboard/" aria-current="true">Couple's side</a> <a href="../../demo/registry/">Guest's side</a> <a href="../../demo/">All examples</a></p></div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 18.5c-1.9-1.5-3.4-2.7-3.4-4.2 0-1 .8-1.9 1.8-1.9.7 0 1.2.3 1.6.9.4-.6.9-.9 1.6-.9 1 0 1.8.9 1.8 1.9 0 1.5-1.5 2.7-3.4 4.2z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM2 6h20v4H2zM12 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6C9 6 7 4.9 7 3.5 7 2.4 8 2 9 2c2 0 3 2.5 3 4zm0 0c3 0 5-1.1 5-2.5C17 2.4 16 2 15 2c-2 0-3 2.5-3 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -152,7 +154,10 @@
   </div>
   <nav class="cat-bar couple-bar" aria-label="My registry">
     <div class="wrap cat-bar-inner">
-      <a href="../../demo/dashboard/">Overview <span class="couple-n">3<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/">Gifts</a><a href="../../demo/left-to-buy/">What&#39;s left</a><a href="../../demo/thank-yous/">Thank-yous <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/questions/">Questions <span class="couple-n">1<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/" aria-current="page">Share</a><a href="../../demo/edit-registry/">Details</a><a href="../../demo/people/">Helpers</a><a href="../../demo/receipts/">Receipts</a><a href="../../demo/account/">Account</a>
+      <a href="../../demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span> <span class="couple-n">4<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>Gifts</span></a><a href="../../demo/thank-yous/"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Thank-yous</span> <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Share</span></a><a href="../../demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
+    </div>
+    <div class="wrap couple-pages">
+      <a href="../../demo/share/" aria-current="page">Send it</a><a href="../../demo/paper-list/">List on paper</a><a href="../../demo/print/">Invitation insert</a>
     </div>
   </nav>
 </header>
@@ -275,16 +280,16 @@ Chana &amp; Moshe" data-copied-label="Copied!"
 <details class="share-msg" data-share-msg name="share-en">
   <summary class="share-msg-h">A gentle reminder, closer to the day</summary>
   <textarea class="share-text" data-share-text rows="7" lang="en"
-            dir="ltr" aria-label="A gentle reminder, closer to the day">Just a gentle reminder: the simcha is in 52 days! Our registry is here if you&#39;d like it:
+            dir="ltr" aria-label="A gentle reminder, closer to the day">Just a gentle reminder: the simcha is in 51 days! Our registry is here if you&#39;d like it:
 https://amrabson.github.io/ourbayis/demo/registry/
 Thank you!
 Chana &amp; Moshe</textarea>
   <div class="share-msg-actions">
     <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-share-wa data-share-beacon="/dashboard/shared"
-       href="https://wa.me/?text=Just%20a%20gentle%20reminder%3A%20the%20simcha%20is%20in%2052%20days%21%20Our%20registry%20is%20here%20if%20you%27d%20like%20it%3A%0Ahttps%3A//amrabson.github.io/ourbayis/demo/registry/%0AThank%20you%21%0AChana%20%26%20Moshe"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> Share on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+       href="https://wa.me/?text=Just%20a%20gentle%20reminder%3A%20the%20simcha%20is%20in%2051%20days%21%20Our%20registry%20is%20here%20if%20you%27d%20like%20it%3A%0Ahttps%3A//amrabson.github.io/ourbayis/demo/registry/%0AThank%20you%21%0AChana%20%26%20Moshe"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> Share on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
     <a class="btn btn-ghost btn-sm" data-share-mail data-subject="Our registry" data-share-beacon="/dashboard/shared"
-       href="mailto:?subject=Our%20registry&amp;body=Just%20a%20gentle%20reminder%3A%20the%20simcha%20is%20in%2052%20days%21%20Our%20registry%20is%20here%20if%20you%27d%20like%20it%3A%0Ahttps%3A//amrabson.github.io/ourbayis/demo/registry/%0AThank%20you%21%0AChana%20%26%20Moshe">Email</a>
-    <button type="button" class="btn btn-ghost btn-sm" data-copy="Just a gentle reminder: the simcha is in 52 days! Our registry is here if you&#39;d like it:
+       href="mailto:?subject=Our%20registry&amp;body=Just%20a%20gentle%20reminder%3A%20the%20simcha%20is%20in%2051%20days%21%20Our%20registry%20is%20here%20if%20you%27d%20like%20it%3A%0Ahttps%3A//amrabson.github.io/ourbayis/demo/registry/%0AThank%20you%21%0AChana%20%26%20Moshe">Email</a>
+    <button type="button" class="btn btn-ghost btn-sm" data-copy="Just a gentle reminder: the simcha is in 51 days! Our registry is here if you&#39;d like it:
 https://amrabson.github.io/ourbayis/demo/registry/
 Thank you!
 Chana &amp; Moshe" data-copied-label="Copied!"
@@ -376,16 +381,16 @@ https://amrabson.github.io/ourbayis/he/demo/registry/
 <details class="share-msg" data-share-msg name="share-he">
   <summary class="share-msg-h">A gentle reminder, closer to the day</summary>
   <textarea class="share-text" data-share-text rows="7" lang="he"
-            dir="rtl" aria-label="A gentle reminder, closer to the day">תזכורת קטנה: השמחה בעוד 52 ימים! רשימת המתנות שלנו כאן, אם תרצו:
+            dir="rtl" aria-label="A gentle reminder, closer to the day">תזכורת קטנה: השמחה בעוד 51 ימים! רשימת המתנות שלנו כאן, אם תרצו:
 https://amrabson.github.io/ourbayis/he/demo/registry/
 תודה!
 חנה ומשה</textarea>
   <div class="share-msg-actions">
     <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" data-share-wa data-share-beacon="/dashboard/shared"
-       href="https://wa.me/?text=%D7%AA%D7%96%D7%9B%D7%95%D7%A8%D7%AA%20%D7%A7%D7%98%D7%A0%D7%94%3A%20%D7%94%D7%A9%D7%9E%D7%97%D7%94%20%D7%91%D7%A2%D7%95%D7%93%2052%20%D7%99%D7%9E%D7%99%D7%9D%21%20%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%94%D7%9E%D7%AA%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95%20%D7%9B%D7%90%D7%9F%2C%20%D7%90%D7%9D%20%D7%AA%D7%A8%D7%A6%D7%95%3A%0Ahttps%3A//amrabson.github.io/ourbayis/he/demo/registry/%0A%D7%AA%D7%95%D7%93%D7%94%21%0A%D7%97%D7%A0%D7%94%20%D7%95%D7%9E%D7%A9%D7%94"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> Share on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+       href="https://wa.me/?text=%D7%AA%D7%96%D7%9B%D7%95%D7%A8%D7%AA%20%D7%A7%D7%98%D7%A0%D7%94%3A%20%D7%94%D7%A9%D7%9E%D7%97%D7%94%20%D7%91%D7%A2%D7%95%D7%93%2051%20%D7%99%D7%9E%D7%99%D7%9D%21%20%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%94%D7%9E%D7%AA%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95%20%D7%9B%D7%90%D7%9F%2C%20%D7%90%D7%9D%20%D7%AA%D7%A8%D7%A6%D7%95%3A%0Ahttps%3A//amrabson.github.io/ourbayis/he/demo/registry/%0A%D7%AA%D7%95%D7%93%D7%94%21%0A%D7%97%D7%A0%D7%94%20%D7%95%D7%9E%D7%A9%D7%94"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> Share on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
     <a class="btn btn-ghost btn-sm" data-share-mail data-subject="רשימת המתנות שלנו" data-share-beacon="/dashboard/shared"
-       href="mailto:?subject=%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%94%D7%9E%D7%AA%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95&amp;body=%D7%AA%D7%96%D7%9B%D7%95%D7%A8%D7%AA%20%D7%A7%D7%98%D7%A0%D7%94%3A%20%D7%94%D7%A9%D7%9E%D7%97%D7%94%20%D7%91%D7%A2%D7%95%D7%93%2052%20%D7%99%D7%9E%D7%99%D7%9D%21%20%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%94%D7%9E%D7%AA%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95%20%D7%9B%D7%90%D7%9F%2C%20%D7%90%D7%9D%20%D7%AA%D7%A8%D7%A6%D7%95%3A%0Ahttps%3A//amrabson.github.io/ourbayis/he/demo/registry/%0A%D7%AA%D7%95%D7%93%D7%94%21%0A%D7%97%D7%A0%D7%94%20%D7%95%D7%9E%D7%A9%D7%94">Email</a>
-    <button type="button" class="btn btn-ghost btn-sm" data-copy="תזכורת קטנה: השמחה בעוד 52 ימים! רשימת המתנות שלנו כאן, אם תרצו:
+       href="mailto:?subject=%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%94%D7%9E%D7%AA%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95&amp;body=%D7%AA%D7%96%D7%9B%D7%95%D7%A8%D7%AA%20%D7%A7%D7%98%D7%A0%D7%94%3A%20%D7%94%D7%A9%D7%9E%D7%97%D7%94%20%D7%91%D7%A2%D7%95%D7%93%2051%20%D7%99%D7%9E%D7%99%D7%9D%21%20%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%94%D7%9E%D7%AA%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%D7%A0%D7%95%20%D7%9B%D7%90%D7%9F%2C%20%D7%90%D7%9D%20%D7%AA%D7%A8%D7%A6%D7%95%3A%0Ahttps%3A//amrabson.github.io/ourbayis/he/demo/registry/%0A%D7%AA%D7%95%D7%93%D7%94%21%0A%D7%97%D7%A0%D7%94%20%D7%95%D7%9E%D7%A9%D7%94">Email</a>
+    <button type="button" class="btn btn-ghost btn-sm" data-copy="תזכורת קטנה: השמחה בעוד 51 ימים! רשימת המתנות שלנו כאן, אם תרצו:
 https://amrabson.github.io/ourbayis/he/demo/registry/
 תודה!
 חנה ומשה" data-copied-label="Copied!"
@@ -466,7 +471,9 @@ https://amrabson.github.io/ourbayis/he/demo/registry/
 
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa0c0c6c"></script>
+
+
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2aa257ad6"></script>
 
 </body>
 </html>

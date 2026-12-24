@@ -20,7 +20,8 @@ def test_add_gifts_page_shows_one_page_of_the_catalog(client, app_module):
     with app_module.app.app_context():
         total = app_module.get_db().execute("SELECT COUNT(*) FROM catalog_items WHERE active=1").fetchone()[0]
     assert total > size
-    html = client.get("/registry/items").get_data(as_text=True)
+    assert not _card_ids(client.get("/registry/items").get_data(as_text=True))   # nothing asked for: just the add box
+    html = client.get("/registry/items?page=1").get_data(as_text=True)
     first = _card_ids(html)
     assert len(first) == size
     assert 'class="pager"' in html and 'rel="next"' in html and 'rel="prev"' not in html
@@ -76,7 +77,7 @@ def test_adding_from_page_two_comes_back_to_the_card(client, app_module):
 
 def test_adding_from_the_first_page_has_no_page_number(client, app_module):
     _ready(client)
-    html = client.get("/registry/items").get_data(as_text=True)
+    html = client.get("/registry/items?page=1").get_data(as_text=True)
     cid = _card_ids(html)[0]
     r = client.post("/registry/items/add?cat=&q=", data=dict(csrf_token=get_csrf(html), catalog_id=cid))
     assert r.headers["Location"].endswith(f"/registry/items#c-{cid}")
@@ -85,7 +86,7 @@ def test_adding_from_the_first_page_has_no_page_number(client, app_module):
 def test_pager_in_hebrew(client, app_module):
     _ready(client)
     client.get("/?lang=he")
-    html = client.get("/registry/items").get_data(as_text=True)
+    html = client.get("/registry/items?page=1").get_data(as_text=True)
     nav = html.split('class="pager"')[1].split("</nav>")[0]
     assert "Next" not in nav and "Page" not in nav
     assert re.search(r"[\u0590-\u05ff]", nav)

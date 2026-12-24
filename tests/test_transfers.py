@@ -8,7 +8,7 @@ import sqlite3
 
 import pytest
 
-from conftest import create_registry, get_csrf, signup
+from conftest import add_item, create_registry, get_csrf, signup
 
 
 def make_iban(bank="010", branch="684", account="0000012345678"):
@@ -196,6 +196,7 @@ def test_export_includes_bank_fields(client, app_module):
 
 def test_dashboard_tip_until_bank_added(client, app_module):
     _setup(client)
+    add_item(client)
     assert "#rf-bank" in client.get("/dashboard").get_data(as_text=True)
     db = _db()
     for k, v in FULL.items():

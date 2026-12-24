@@ -1,5 +1,9 @@
 # TODO
 
+## Easier to use (2026-12-25)
+- [ ] Fluent Hebrew read: `add_*`, `cmenu_settings/mine/send/paper/insert`, `start_h`, `reg_bar*`, `rform_now_*`, `rform_words`, `pay_way_*`, `vis_now_*`,
+      `gift_about`, `next_gifts_*`.
+
 ## Ordering for a guest who got stuck, family offline, the couple's menu (2026-12-24)
 - [ ] Owner: after a deploy, Reload (migration 66 runs on start).
 - [ ] Fluent Hebrew read: `order_instead_*`, `order_ours_h`, `mail_order_instead*`, `told_*`, `paper_*`, `cmenu_*`, `mine_show*`, `acct_*`,

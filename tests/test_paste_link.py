@@ -273,7 +273,7 @@ def test_store_names(app_module):
 def test_renders_in_both_languages(couple, fake, lang):
     couple.get(f"/registry/items?lang={lang}")
     page = lookup(couple, path=f"?lang={lang}").get_data(as_text=True)
-    want = "Paste a link from any store" if lang == "en" else "הדביקו קישור מכל חנות"
+    want = "Check the details, then add it" if lang == "en" else "בדקו את הפרטים והוסיפו"
     assert want in page
     assert ("Filled in from" if lang == "en" else "הפרטים מולאו מ") in page
-    assert 'action="/registry/items/lookup"' in page
+    assert '<details class="add-form" id="custom" open>' in page and 'action="/registry/add"' in page

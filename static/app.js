@@ -1152,6 +1152,7 @@
       if (!d) { form.submit(); return; }            // the ordinary way, with its own messages
       if (!d.ok) { plusState(id, off, false); say(d.message, null, true); return; }
       say(d.message);
+      if (!pick) regCount(d.count);
       var bar = document.getElementById("pick-bar");
       if (pick && bar) {
         bar.querySelector("[data-pick-n]").textContent = d.bar;
@@ -1205,8 +1206,65 @@
       form.parentNode.insertBefore(done, form);
       done.focus({ preventScroll: true });
       say(d.message);
-      if (list) putRow(d, null, form.elements.catalog_id.value);
+      regCount(d.count);
+      if (list) putRow(d, null, (form.elements.catalog_id || {}).value);
     });
+  });
+
+  // the couple's bar in the shop, and on a dashboard that was empty until now
+  function regCount(n) {
+    var bar = document.getElementById("reg-bar");
+    if (!bar || n === undefined) return;
+    bar.querySelector("[data-reg-n]").textContent = n;
+    bar.hidden = !n;
+    document.body.classList.toggle("has-basket", !!n);
+  }
+  regCount((document.querySelector("[data-reg-n]") || {}).textContent - 0 || 0);
+
+  // the one box for adding a gift: matches appear while typing; a link or a list goes to the server as an ordinary form
+  document.querySelectorAll("[data-add-box]").forEach(function (form) {
+    var box = form.elements.text, go = form.querySelector("[type=submit]"), found = form.parentNode.querySelector("[data-add-found]");
+    var said = form.parentNode.querySelector("[data-add-say]"), timer = 0, asked = 0, shown = "";
+    function kind() {
+      var v = box.value.trim();
+      return /https?:\/\/|www\./i.test(v) ? "link" : /\n/.test(v) ? "list" : "find";
+    }
+    function look() {
+      var q = box.value.trim(), turn = ++asked;
+      clearTimeout(timer);
+      if (kind() !== "find" || q.length < 2) { found.hidden = true; shown = ""; return Promise.resolve(false); }
+      if (q === shown) return Promise.resolve(true);
+      return fetch(form.getAttribute("data-add-box") + "?q=" + encodeURIComponent(q), { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.ok && !r.redirected ? r.text() : null; }).catch(function () { return null; })
+        .then(function (html) {
+          if (turn !== asked) return true;            // more was typed meanwhile
+          if (html === null) return false;
+          found.innerHTML = html;
+          found.hidden = false;
+          shown = q;
+          var n = found.querySelector("[data-count]").getAttribute("data-count");
+          said.textContent = n > 0 ? said.getAttribute("data-n").replace("{n}", n) : said.getAttribute("data-none");
+          return true;
+        });
+    }
+    function fit() {
+      go.textContent = go.getAttribute("data-go-" + kind());
+      box.style.height = "auto";
+      box.style.height = Math.min(box.scrollHeight + 4, 260) + "px";
+      box.style.overflowY = box.scrollHeight > 260 ? "auto" : "hidden";
+    }
+    box.addEventListener("input", function () { fit(); clearTimeout(timer); timer = setTimeout(look, 220); });
+    box.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || kind() === "list") return;
+      e.preventDefault();
+      if (box.value.trim()) go.click();
+    });
+    form.addEventListener("submit", function (e) {
+      if (kind() !== "find") return;
+      e.preventDefault();
+      look().then(function (ok) { if (!ok) form.submit(); });
+    });
+    if (box.value) fit();
   });
 
   var list = document.getElementById("mine-list");
@@ -1841,10 +1899,22 @@ document.addEventListener("DOMContentLoaded", function () {
   sum.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); show(); } });
 });
 
-// the couple's menu is wider than a phone: start with the page they're on in view
+// folded parts of a page (settings, "add it yourself"): a link into one opens it, and so does a field in it that needs fixing
 (function () {
-  var on = document.querySelector(".couple-bar [aria-current]"), bar = on && on.closest(".cat-bar-inner");
-  if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft += on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2;
+  function open(el) {
+    for (var d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+  }
+  function at() {
+    var el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el && el.closest("details:not([open])")) { open(el); el.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", at);
+  document.addEventListener("click", function (e) {      // the same link pressed twice changes no hash
+    var a = e.target.closest('a[href*="#"]');
+    if (a && a.hash && a.hash === location.hash && a.pathname === location.pathname) at();
+  });
+  document.addEventListener("invalid", function (e) { open(e.target); }, true);
+  at();
 })();
 
 // "Someone told us": how many only for a gift with more than one open, an amount only where people chip in

@@ -1,7 +1,7 @@
-"""Registry v6: the dashboard is one next step, three places to go (gifts, thank-yous, share) and a "More" menu."""
+"""The dashboard: one next step, a line saying how the registry stands, and a "More" menu (the menu above has the rest)."""
 import re
 
-from conftest import create_registry, signup
+from conftest import add_item, create_registry, signup
 from test_p2 import _claim, _db
 
 
@@ -9,30 +9,30 @@ def _dash(client, lang="en"):
     return client.get(f"/dashboard?lang={lang}").get_data(as_text=True)
 
 
-def _tiles(html):
-    nav = re.search(r'<nav class="dash-actions".*?</nav>', html, re.S).group(0)
-    return [(m[0], re.sub(r"\s+", " ", m[1]).strip(), re.sub(r"\s+", " ", m[2]).strip())
-            for m in re.findall(r'href="([^"]+)">.*?<strong>(.*?)</strong>\s*<small>(.*?)</small>', nav, re.S)]
+def _line(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", re.search(r'<p class="dash-line">.*?</p>', html, re.S).group(0))).strip()
 
 
-def test_three_tiles_and_everything_else_in_the_menu(client, app_module):
+def test_everything_is_in_the_couples_menu_or_under_more(client, app_module):
     signup(client)
     create_registry(client)
+    add_item(client)
     html = _dash(client)
-    assert _tiles(html) == [("/registry/items", "Gifts", "Add your first gifts"),
-                            ("/dashboard/thanks", "Thank-yous", "Nothing to write yet"),
-                            ("/registry/share", "Share", "Link, WhatsApp and QR code")]
-    menu = re.search(r'<details class="dash-more">.*?</details>', html, re.S).group(0)
-    bar = re.search(r'<nav class="cat-bar couple-bar".*?</nav>', html, re.S).group(0)   # on every page of theirs
-    more = ("/registry/edit#rf-cover", "/registry/check", "/dashboard/list", "/dashboard/print", "/dashboard/claims.csv",
-            "/registry/new?another=1")
-    for href in more + ("/registry/edit", "/registry/people", "/account"):
-        assert f'href="{href}"' in (menu if href in more else bar), href
+    assert _line(html) == "1 on your registry"
+    more = re.search(r'<details class="dash-more">.*?</details>', html, re.S).group(0)
+    for href in ("/registry/edit#rf-cover", "/registry/check", "/dashboard/claims.csv", "/registry/new?another=1"):
+        assert f'href="{href}"' in more, href
+        assert client.get(href).status_code == 200, href
+    bars = "".join(re.search(r'<nav class="cat-bar couple-bar".*?</nav>', client.get(p).get_data(as_text=True), re.S).group(0)
+                   for p in ("/dashboard", "/registry/items", "/registry/share", "/registry/edit"))
+    for href in ("/dashboard/list", "/dashboard/print", "/registry/edit", "/registry/people", "/account", "/registry/left",
+                 "/registry/receipts", "/dashboard/thanks"):
+        assert f'href="{href}"' in bars, href
         assert client.get(href).status_code == 200, href
     assert html.count('class="dash-next"') == 1
 
 
-def test_tiles_count_what_is_waiting(client, app_module):
+def test_the_line_counts(client, app_module):
     signup(client)
     create_registry(client)
     db = _db()
@@ -40,25 +40,14 @@ def test_tiles_count_what_is_waiting(client, app_module):
     for n in ("Kettle", "Towels", "Lamp"):
         db.execute("INSERT INTO registry_items (registry_id, name, category, price_nis, url, store, kind)"
                    " VALUES (?,?,'home',100,'https://ksp.co.il/web/item/1','KSP','product')", (reg["id"], n))
+    db.commit()
+    first = db.execute("SELECT id FROM registry_items ORDER BY id").fetchone()["id"]
+    _claim(app_module, reg["slug"], first)
     db.execute("UPDATE registries SET views=4")
     db.commit()
-    ids = [r["id"] for r in db.execute("SELECT id FROM registry_items ORDER BY id")]
-    _claim(app_module, reg["slug"], ids[0])
-    tiles = [x[2] for x in _tiles(_dash(client))]
-    assert tiles[0] == "3 on your registry · 1 reserved" and re.fullmatch(r"Seen \d+ times", tiles[2])
-    db.execute("UPDATE claims SET status='received'")
+    assert _line(_dash(client)) == "3 on your registry · 1 reserved · Seen 4 times"
+    assert _line(_dash(client, "he")) == "3 ברשימה שלכם · אחת שוריינה · 4 צפיות"
+    db.execute("UPDATE registries SET visibility='draft'")
     db.commit()
-    assert _tiles(_dash(client))[1][2] == "1 to write"
-    assert _tiles(_dash(client, "he"))[1][2] == "נשארה אחת לכתוב"
-    db.execute("UPDATE claims SET thanked=1")
-    db.commit()
-    assert _tiles(_dash(client))[1][2] == "All written"
-
-
-def test_draft_says_so_on_the_share_tile(client, app_module):
-    signup(client)
-    create_registry(client)
-    db = _db()
-    db.execute("UPDATE registries SET visibility='draft', views=9")
-    db.commit()
-    assert "only you can see it" in _tiles(_dash(client))[2][2]
+    html = _dash(client)
+    assert "Seen" not in _line(html) and "only you can see it" in html

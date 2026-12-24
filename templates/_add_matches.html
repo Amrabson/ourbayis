@@ -1,0 +1,28 @@
+{# what the add box found for q, and "add it as you wrote it". Fetched by app.js while typing. #}
+{% from "_cards.html" import gift_media with context %}
+<ul data-count="{{ matches | length }}">
+  {% for c in matches %}
+  <li>
+    {{ gift_media(c, small=True) }}
+    <span class="add-what"><strong dir="auto">{{ pick(c, 'name') }}</strong>
+      <small class="bdi">{% if c['price_nis'] %}₪{{ '{:,}'.format(c['price_nis']) }}{% endif %}{% if c['store'] %} · {{ c['store'] }}{% endif %}{% if c['availability'] == 'unavailable' %} · {{ t('availability_unavailable_tag') }}{% endif %}</small></span>
+    {% if c['id'] in have %}<span class="btn btn-ghost btn-sm" aria-disabled="true">{{ t('added_btn') }}</span>
+    {% else %}<form method="post" action="{{ url_for('items_add') }}" data-add-inline="{{ t('added_btn') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="catalog_id" value="{{ c['id'] }}">
+      <button class="btn btn-primary btn-sm" type="submit" aria-label="{{ t('add_btn') }} — {{ pick(c, 'name') }}">{{ t('add_btn') }}</button>
+    </form>{% endif %}
+  </li>
+  {% endfor %}
+  {% if matches | length >= 6 %}<li class="add-all"><a href="{{ url_for('items_manage', q=q, _anchor='add-more') }}">{{ t('add_see_all') }}</a></li>{% endif %}
+  {% if q %}
+  <li class="add-own">
+    <span class="add-what"><strong>{{ t('add_own') }} <bdi>{{ q }}</bdi></strong><small>{{ t('add_own_b') }}</small></span>
+    <form method="post" action="{{ url_for('items_add') }}" data-add-inline="{{ t('added_btn') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="name" value="{{ q[:1] | upper ~ q[1:] }}">
+      <button class="btn btn-ghost btn-sm" type="submit" aria-label="{{ t('add_btn') }} — {{ q }}">{{ t('add_btn') }}</button>
+    </form>
+  </li>
+  {% endif %}
+</ul>

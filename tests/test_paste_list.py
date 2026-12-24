@@ -202,17 +202,15 @@ def test_skip_and_unknown_choices_add_nothing(client):
 def test_empty_paste_flashes_and_returns(client):
     _setup(client)
     r = _paste(client, "  \n -\n")
-    assert r.status_code == 302 and "paste=1" in r.headers["Location"]
+    assert r.status_code == 302 and r.headers["Location"].endswith("/registry/items#add-more")
     assert "Paste at least one gift" in client.get(r.headers["Location"]).get_data(as_text=True)
 
 
 def test_items_page_and_dashboard_offer_it(client):
     _setup(client)
-    page = client.get("/registry/items").get_data(as_text=True)
-    assert 'id="paste-list"' in page and "Already have a list? Paste it" in page and 'maxlength="4000"' in page
-    assert 'for="paste-list-text"' in page
-    dash = client.get("/dashboard").get_data(as_text=True)
-    assert "Paste a list you already have" in dash and "paste=1" in dash
+    for path in ("/registry/items", "/dashboard"):
+        page = client.get(path).get_data(as_text=True)
+        assert "or paste a whole list you already have" in page and 'maxlength="4000"' in page and 'for="add-text"' in page
 
 
 def test_csrf_and_login_required(client):

@@ -177,6 +177,8 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
         if url.startswith("/#"):
             return f'{attr}="{pre_lang}{url[1:]}"'
         path, _, query = url.partition("?")
+        if url in folders:   # one state of a page that has several ("/dashboard#start")
+            return f'{attr}="{pre_lang}{folders[url]}/"'
         path, query = path.split("#")[0], query.split("#")[0]
         frag = ("#" + url.split("#", 1)[1]) if "#" in url else ""
         target = page_path(path, query)
@@ -202,6 +204,7 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
         return tag[:-1] + f' action="#" data-demo-next="{html_mod.escape(json.dumps(ways))}">'
 
     html = re.sub(r"<form\b[^>]*>", form, html)
+    html = html.replace('data-add-box="/registry/add"', f'data-add-box="{pre_lang}demo/gifts.json"')   # demo.js looks in it
     html = re.sub(r'(?<![\w-])(href|src|data-art|data-qr|data-conc-base|data-my-gift)="(/[^"]*)"', sub, html)
     # the couple's address in messages, copy buttons and share links; and never a payment link
     reg_url = f"{demo_tour.SITE}/r/{demo_tour.SLUG}"
@@ -254,7 +257,7 @@ def export_public(out, lang, pages):
     """One worker's share of the public pages. Returns (how many, links that lead nowhere)."""
     c, go_map, written = A.app.test_client(), go_links(), 0
     demo_tour.quiet(A)
-    nexts = {"/signup": "demo/dashboard", "/login": "demo/dashboard", "/find": "demo/find", "/concierge/": "demo/order/sent",
+    nexts = {"/signup": "demo/new-registry", "/login": "demo/dashboard", "/find": "demo/find", "/concierge/": "demo/order/sent",
              "/setup-cost/start": "demo/manage", "/checklist/start": "demo/manage", "/build-my-list/start": "demo/manage"}
     for url, folder in pages:
         r = c.get(f"{url}{'&' if '?' in url else '?'}lang={lang}")
@@ -282,6 +285,16 @@ def export_tour(out, lang, state):
         out_dir = p["folder"] if lang == "en" else "he/" + p["folder"]
         write(out, p["folder"], lang, rewrite(p["html"], out_dir, lang, go_map, p["side"], {**folders, **p["folders"]},
                                               {**nexts, **p["nexts"]}, files))
+    # the catalog, for the "add a gift" box: name, price, store and picture
+    import sqlite3
+    db = sqlite3.connect(os.environ["OB_DB_PATH"])
+    gifts = [[he if lang == "he" and he else name, name if lang == "he" else he or "", price or 0, store or "", A.img_thumb(image or "")]
+             for name, he, price, store, image in db.execute(
+                 "SELECT name, name_he, price_nis, store, image FROM catalog_items WHERE active=1"
+                 " AND COALESCE(availability, '') != 'unavailable' ORDER BY category, sort, id")]
+    db.close()
+    (Path(out) / ("" if lang == "en" else "he") / "demo" / "gifts.json").write_text(
+        json.dumps(gifts, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if lang == "en":
         qr = demo_tour.Person(A, state["uid"]).c.get("/dashboard/qr.svg").get_data()
         (Path(out) / "demo" / "qr.svg").write_bytes(qr)
