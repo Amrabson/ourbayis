@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2a558db6c">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2a56d8bae">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 
 
@@ -198,13 +198,16 @@
               <option value="bris" data-note="מזל טוב לרגל הברית! שתרוו הרבה נחת." >ברית / תינוק חדש</option><option value="girl" data-note="מזל טוב להולדת הבת! שתרוו הרבה נחת ושמחה." >קידוש / בת חדשה</option><option value="bar" data-note="מזל טוב לרגל הבר מצווה! שתרוו הרבה נחת." >בר מצווה</option><option value="wedding" data-note="מזל טוב לרגל החתונה! שיהיה לכם בית נאמן בישראל." >חתונה / שבע ברכות</option><option value="home" data-note="מזל טוב לבית החדש! שיתמלא בשמחה." >בית חדש / חנוכת הבית</option><option value="chessed" data-note="מאחלים לכם הצלחה וברכה. חושבים עליכם." >חסד / הכנסת כלה</option><option value="any" data-note="חושבים עליכם, בברכה חמה." selected>סתם כי חשבתי עליכם</option>
             </select>
           </label>
-          <label>שם האדם או המשפחה *<input name="recipient" required maxlength="160" autocomplete="off" dir="auto" value=""></label>
+          <div class="form-2col">
+            <label>שם האדם או המשפחה *<input name="recipient" required maxlength="160" autocomplete="off" dir="auto" value=""></label>
+            <label>טלפון לשליח (אפשר להשאיר ריק)<input name="phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value=""></label>
+          </div>
           <label>רחוב ומספר *<input name="street" required maxlength="160" autocomplete="off" dir="auto" value=""></label>
           <div class="form-2col">
             <label>עיר *<input name="city" required maxlength="80" autocomplete="off" dir="auto" value=""></label>
             <label>דירה, קומה או כניסה (אפשר להשאיר ריק)<input name="apt" maxlength="80" autocomplete="off" dir="auto" value=""></label>
           </div>
-          <label>טלפון לשליח (אפשר להשאיר ריק)<input name="phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value=""></label>
+          <h2 class="item-h send-part">ממכם</h2>
           <label>ממי (השם שלכם) *<input name="from_name" required maxlength="120" autocomplete="name" dir="auto" value=""></label>
           <label>ברכה לכרטיס<textarea name="note" id="send-note-field" rows="3" maxlength="600" dir="auto">חושבים עליכם, בברכה חמה.</textarea></label>
           <p class="hint">השם שלכם יתווסף בסוף הברכה.</p>
@@ -218,7 +221,6 @@
       <h2 class="item-h" id="send-steps-h">המתנה מוכנה לשליחה</h2>
       <ol class="gift-steps">
         <li>
-          <span class="gift-step-n" aria-hidden="true">1</span>
           <div class="gift-step-body">
             <h3>מזמינים ב-Bug</h3>
             <a class="btn btn-primary store-cta bdi" href="https://www.bug.co.il/%D7%A1%D7%99%D7%A8-%D7%98%D7%99%D7%92%D7%95%D7%9F-35-%D7%9C%D7%99%D7%98%D7%A8-gold-line-955652841" target="_blank" rel="nofollow sponsored noopener">
@@ -227,7 +229,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">2</span>
           <div class="gift-step-body delivery-box">
             <h3>בקופה, שולחים אל:</h3>
             <p id="send-address" dir="auto"></p>
@@ -235,7 +236,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">3</span>
           <div class="gift-step-body delivery-box">
             <h3>מוסיפים את הברכה</h3>
             <p id="send-note" dir="auto"></p>
@@ -244,7 +244,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">4</span>
           <div class="gift-step-body delivery-box">
             <h3>מודיעים להם שזה בדרך</h3>
             <p id="send-msg" dir="auto"></p>
@@ -327,7 +326,7 @@
 
 
 
-<script src="../../../static/app.js?v=1a2a54b5808"></script>
+<script src="../../../static/app.js?v=1a2a56a4d41"></script>
 
 <script src="../../../demo.js"></script></body>
 </html>

@@ -1,7 +1,7 @@
 # TODO
 
 ## v10: giving a gift, running a registry (2026-12-24)
-- [ ] Re-run `tools/export_static.py` when v10 is pushed, so the public preview shows it.
+- [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v10.
 - [ ] Owner: open one real paypal.me link with an amount (shekels and dollars) and check PayPal shows that amount.
 - [ ] Fluent Hebrew read: `about_*`, `how_status_*`, `yours_*`, `dash_queue_*`, `privacy_cookies_b`.
 

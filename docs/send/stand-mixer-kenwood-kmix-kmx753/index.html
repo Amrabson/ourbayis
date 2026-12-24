@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2a558db6c">
+<link rel="stylesheet" href="../../static/style.css?v=1a2a56d8bae">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 
 
@@ -198,13 +198,16 @@
               <option value="bris" data-note="Mazel tov on the bris! Wishing you much nachas." >Bris / new baby</option><option value="girl" data-note="Mazel tov on the new baby girl! Wishing you much nachas and simcha." >Kiddush / new baby girl</option><option value="bar" data-note="Mazel tov on the bar mitzvah! Wishing you much nachas." >Bar mitzvah</option><option value="wedding" data-note="Mazel tov on the wedding! Wishing you a bayis ne&#39;eman b&#39;Yisrael." >Wedding / sheva brachos</option><option value="home" data-note="Mazel tov on your new home! May it be filled with simcha." >New home / chanukas habayis</option><option value="chessed" data-note="Wishing you hatzlachah and bracha. Thinking of you." >Chessed / hachnasas kallah</option><option value="any" data-note="Thinking of you, with warm wishes." selected>Just because</option>
             </select>
           </label>
-          <label>Name(s) of the person or family *<input name="recipient" required maxlength="160" autocomplete="off" dir="auto" value=""></label>
+          <div class="form-2col">
+            <label>Name(s) of the person or family *<input name="recipient" required maxlength="160" autocomplete="off" dir="auto" value=""></label>
+            <label>Phone for the courier (optional)<input name="phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value=""></label>
+          </div>
           <label>Street and number *<input name="street" required maxlength="160" autocomplete="off" dir="auto" value=""></label>
           <div class="form-2col">
             <label>City *<input name="city" required maxlength="80" autocomplete="off" dir="auto" value=""></label>
             <label>Apartment, floor or entrance (optional)<input name="apt" maxlength="80" autocomplete="off" dir="auto" value=""></label>
           </div>
-          <label>Phone for the courier (optional)<input name="phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value=""></label>
+          <h2 class="item-h send-part">From you</h2>
           <label>From (your name) *<input name="from_name" required maxlength="120" autocomplete="name" dir="auto" value=""></label>
           <label>Note for the card<textarea name="note" id="send-note-field" rows="3" maxlength="600" dir="auto">Thinking of you, with warm wishes.</textarea></label>
           <p class="hint">Your name is added at the end of the note.</p>
@@ -218,7 +221,6 @@
       <h2 class="item-h" id="send-steps-h">Your gift is ready to send</h2>
       <ol class="gift-steps">
         <li>
-          <span class="gift-step-n" aria-hidden="true">1</span>
           <div class="gift-step-body">
             <h3>Order it at Bug</h3>
             <a class="btn btn-primary store-cta bdi" href="https://www.bug.co.il/%D7%9E%D7%99%D7%A7%D7%A1%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-5-%D7%9C%D7%99%D7%98%D7%A8-kenwood-95685967" target="_blank" rel="nofollow sponsored noopener">
@@ -227,7 +229,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">2</span>
           <div class="gift-step-body delivery-box">
             <h3>At checkout, send it to:</h3>
             <p id="send-address" dir="auto"></p>
@@ -235,7 +236,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">3</span>
           <div class="gift-step-body delivery-box">
             <h3>Add your note</h3>
             <p id="send-note" dir="auto"></p>
@@ -244,7 +244,6 @@
           </div>
         </li>
         <li>
-          <span class="gift-step-n" aria-hidden="true">4</span>
           <div class="gift-step-body delivery-box">
             <h3>Let them know it&#39;s coming</h3>
             <p id="send-msg" dir="auto"></p>
@@ -327,7 +326,7 @@
 
 
 
-<script src="../../static/app.js?v=1a2a54b5808"></script>
+<script src="../../static/app.js?v=1a2a56a4d41"></script>
 
 <script src="../../demo.js"></script></body>
 </html>
