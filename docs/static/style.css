@@ -2836,7 +2836,7 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .conc-box h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .conc-box p { margin: 0 0 8px; }
 .conc-box .btn { margin-top: 6px; }
-.conc-send-line, .conc-reg-link { margin: 10px 0 0; }
+.conc-send-line { margin: 10px 0 0; }
 .conc-page .send-form .item-h { margin: 22px 0 10px; }
 .conc-sum { margin: 20px 0; padding: 16px 20px; border-radius: 20px; background: var(--sky); }
 .conc-sum dl { margin: 0 0 8px; }
@@ -3135,6 +3135,7 @@ body.has-basket .flash-toast { bottom: 96px; }
 .basket-thumb { width: 88px; height: 88px; border-radius: 14px; background: #fff; border: 1px solid var(--line); object-fit: contain; padding: 6px; }
 .basket-thumb-ill { display: grid; place-items: center; color: var(--ink-soft); }
 .basket-thumb-ill svg { width: 56px; height: 56px; }
+.basket-line img[style*="none"] + .pic-alt { display: grid; }
 .basket-name { margin: 0 0 2px; font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; line-height: 1.35; letter-spacing: 0; }
 .basket-line .gift-price { margin: 0 0 6px; }
 .basket-line .hint { margin: 0; }
@@ -3746,7 +3747,8 @@ img[style*="none"] + .pic-alt { display: block; }
 .modal-head > div:only-child { grid-column: 1 / -1; }
 .modal-head .modal-thumb { width: 92px; height: 92px; margin: 0; }
 .modal-head .modal-eyebrow { font-size: .88rem; }
-.modal-head h3 { margin: 2px 0 4px; font-size: 1.28rem; line-height: 1.25; }
+.modal-head h3 { margin: 2px 0 4px; font-size: 1.28rem; line-height: 1.25; overflow-wrap: anywhere; }
+@media (max-width: 360px) { .modal-head .modal-thumb { width: 64px; height: 64px; } }
 .modal-head .modal-price { margin: 0; }
 .modal-facts { margin: 12px 0 4px; display: grid; gap: 3px; justify-items: start; font-size: .92rem; }
 .modal-facts p { margin: 0; }
@@ -3758,10 +3760,10 @@ img[style*="none"] + .pic-alt { display: block; }
 .give-pick .radio { margin: 0; padding: 13px 14px; border: 1.5px solid rgba(0, 0, 0, .16); cursor: pointer; }
 .give-pick .radio input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 3px 0 0; padding: 0; }
 .give-pick .radio:first-of-type { border-radius: 14px 14px 0 0; }
-.give-pick .radio:last-of-type { border-radius: 0 0 14px 14px; margin-top: -1.5px; }
+.give-pick .radio + .radio { margin-top: -1.5px; }
+.give-pick .radio:last-of-type { border-radius: 0 0 14px 14px; }
 .give-pick .radio:has(input:checked) { position: relative; border-color: var(--ink); background: var(--paper-deep); }
-.give-pick .conc-reg-link { margin: 10px 0 0; }
-@supports selector(:has(a)) { .give-pick .radio:not(:has(input:checked)) small { display: none; } }   /* the small print of the way they picked */
+@supports selector(:has(a)) { .give-pick .radio:not(:has(input:checked)):not(.give-order) small { display: none; } }   /* the small print of the way they picked */
 .modal-go { position: sticky; bottom: 0; z-index: 1; margin: 6px -28px 0; padding: 10px 28px; background: linear-gradient(to top, var(--card) 78%, transparent); }
 .modal-go .btn { margin: 0; }
 
@@ -3938,6 +3940,10 @@ img[style*="none"] + .pic-alt { display: block; }
 .left-list .gift-ph-sm { width: 60px; height: 60px; aspect-ratio: 1; }
 .left-text p { margin: 0; }
 .left-x { white-space: nowrap; color: var(--accent-deep); }
+.left-bought { margin-top: 44px; }
+.left-bought h2 { margin: 0; font-size: 1.4rem; }
+.left-page .left-bought li { grid-template-columns: 60px minmax(0, 1fr) auto; }
+.left-page .left-bought .left-row-do { grid-column: auto; }
 .left-cost { margin: 0; font-weight: 700; white-space: nowrap; }
 .left-row-do { display: flex; align-items: center; gap: 14px; }
 .left-row-do form { margin: 0; }
@@ -3992,7 +3998,8 @@ img[style*="none"] + .pic-alt { display: block; }
 .share-link-field input:focus, .share-link-field input:focus-visible { outline: 0; box-shadow: none; }
 
 .gift-from { margin: 26px 0; padding-top: 20px; border-top: 1px solid var(--line); }
-.gift-from h3 { margin: 0 0 4px; }
+.gift-from h2, .gift-from h3 { margin: 0 0 4px; }
+.bpage .gift-from { margin-top: 40px; }
 .gift-from > p { margin: 0 0 6px; }
 .gift-from form { display: grid; gap: 12px; padding: 6px 0 12px; }
 .gift-from form .hint { margin: -6px 0 0; }
@@ -4021,5 +4028,73 @@ img[style*="none"] + .pic-alt { display: block; }
   .papers-list li { grid-template-columns: minmax(0, 1fr); }
   .papers-when { text-align: start; }
 }
+
+/* ---------- v13 (2026-12-24): questions to the couple, thank-you notes on the gift page, what fits a budget ---------- */
+.ask-page { max-width: 680px; }
+.ask-about { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; }
+.ask-about .gift-price { margin: 4px 0 0; }
+.ask-form { display: grid; gap: 14px; }
+.ask-form label { margin: 0; }
+.ask-form .hint { margin: 0; }
+.ask-form .form-2col { gap: 14px 16px; }
+.ask-item > form:last-child { margin-top: 6px; }
+.ask-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0; }
+.ask-thread { margin: 0 0 20px; }
+.ask-q, .ask-a p, .thanks-got p { white-space: pre-line; overflow-wrap: anywhere; }
+.ask-q { margin: 0 0 14px; font-size: 1.1rem; }
+.ask-a { margin: 0 0 14px; padding: 14px 18px; background: var(--paper-deep); border-radius: 16px; }
+.ask-a p { margin: 0; }
+.ask-a .ask-who { font-weight: 700; margin-bottom: 4px; }
+.ask-item { padding: 22px 0; border-top: 1px solid var(--line); max-width: 680px; }
+.ask-item > .hint { margin: 0 0 6px; }
+.ask-item summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.ask-item > form + .hint { margin: 8px 0 0; }
+.ask-item .link-btn { padding: 8px 0; }
+.ask-item:target { background: var(--blush); box-shadow: 0 0 0 10px var(--blush); border-radius: 4px; }
+.ask-known { margin: 10px 0 0; }
+.ask-known strong { display: block; }
+.ask-line { margin: 10px 0 0; }
+.ask-line a { display: inline-block; padding: 6px 0; }
+.reg-asked { margin: 30px 0; }
+.reg-asked h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.dash-asked li > span { min-width: 0; overflow-wrap: anywhere; }
+
+.thanks-got { margin: 20px 0; padding: 20px 22px; background: var(--blush); border-radius: 16px; }
+.thanks-got h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.thanks-got p { margin: 0; }
+.thanks-got .hint { margin: 0 0 6px; }
+.thanks-put { margin: 14px 0 0; }
+.thanks-put .hint { margin: 8px 0 0; }
+.thanks-or { margin: 18px 0 8px; font-weight: 600; }
+
+.fit { margin: 0 0 16px; }
+.fit summary { display: inline-block; cursor: pointer; font-weight: 700; padding: 8px 0; text-decoration: underline; text-underline-offset: 4px; }
+.fit-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 0 4px; }
+.fit-ask label { margin: 0; }
+.fit-ask input { width: 110px; margin: 0; }
+.fit-ask select { width: auto; margin: 0; }
+.fit-out { list-style: none; margin: 8px 0 0; padding: 0; max-width: 760px; }
+.fit-out li { display: grid; grid-template-columns: 156px minmax(0, 1fr) auto auto; gap: 6px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.fit-out li > .btn { grid-column: 4; }
+.fit-out li.fit-none { display: block; }
+.fit-pics { display: flex; gap: 6px; }
+.fit-pics img { width: 48px; height: 48px; object-fit: contain; background: var(--paper-deep); border-radius: 8px; mix-blend-mode: multiply; }
+.fit-names { margin: 0; }
+@media (max-width: 640px) {
+  .fit-out li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fit-pics { grid-column: 1 / -1; }
+  .fit-pics:empty { display: none; }
+  .fit-out li > .btn { grid-column: 1 / -1; justify-self: start; }
+}
+
+/* the third way to give: OurBayis orders it, for a fee. Its small print always shows, so the fee is never a surprise */
+.give-pick .give-order { background: var(--blush); border-color: var(--accent); position: relative; }
+.give-pick .give-order:has(input:checked) { background: var(--blush); border-color: var(--accent-deep); box-shadow: inset 0 0 0 1px var(--accent-deep); }
+.give-order strong { margin-inline-end: 8px; }
+.give-tag { display: inline-block; margin: 2px 0; padding: 1px 10px; border-radius: 99px; background: var(--accent-deep); color: #fff; font-size: .78rem; font-style: normal; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.go-order { display: none; }
+.modal-body:has(input[value="order"]:checked) :is(.go-std, .give-qty) { display: none; }
+.modal-body:has(input[value="order"]:checked) span.go-order { display: inline; }
+.modal-body:has(input[value="order"]:checked) p.go-order { display: block; }
 
 .demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;padding:8px 16px;letter-spacing:.2px}

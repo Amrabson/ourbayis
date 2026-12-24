@@ -1707,3 +1707,117 @@ document.querySelectorAll("[data-year-from]").forEach(function (b) {
     to.focus();
   });
 });
+
+// 2026-12-24 (v13): "What fits my budget?" on a registry: one, two or three open gifts that come to about the amount, or
+// part of a shared gift. Everything is already on the page, and the basket's own "+" buttons do the adding.
+document.addEventListener("DOMContentLoaded", function () {
+  var box = document.querySelector("[data-fit]"), grid = document.querySelector(".reg-body .gift-grid");
+  if (!box || !grid) return;
+  var sum = box.querySelector("#fit-sum"), cur = box.querySelector("#fit-cur"), out = box.querySelector(".fit-out");
+  function plus(card) { return card.querySelector("[data-basket-add]:not([hidden])"); }
+  function read() {
+    return Array.prototype.slice.call(grid.querySelectorAll(".gift-card[data-price]")).map(function (card) {
+      return { card: card, price: +card.getAttribute("data-price") || 0, left: +card.getAttribute("data-chip-left") || 0,
+               wanted: card.hasAttribute("data-wanted") ? 1 : 0, name: card.querySelector("h3").textContent.trim() };
+    });
+  }
+  var all = read();
+  if (all.filter(function (g) { return g.price && plus(g.card); }).length < 3) return;
+  box.hidden = false;
+
+  // best = nearest the amount, a little over is allowed, what the couple wants most breaks near ties
+  function ideas(want) {
+    var g = all.filter(function (x) { return x.price && x.price <= want * 1.1 && plus(x.card); })
+               .sort(function (a, b) { return b.wanted - a.wanted || b.price - a.price; }).slice(0, 80);
+    var found = [];
+    function add(set) {
+      var total = 0, wanted = 0;
+      set.forEach(function (x) { total += x.price; wanted += x.wanted; });
+      if (total < want * 0.75 || total > want * 1.1) return;
+      found.push({ set: set, total: total,
+                   off: Math.abs(want - total) / want + (total > want ? 0.03 : 0) - 0.03 * wanted / set.length });
+    }
+    for (var i = 0; i < g.length; i++) {
+      add([g[i]]);
+      for (var j = i + 1; j < g.length; j++) {
+        if (g[i].price + g[j].price > want * 1.1) continue;
+        add([g[i], g[j]]);
+        for (var k = j + 1; k < g.length; k++) add([g[i], g[j], g[k]]);
+      }
+    }
+    found.sort(function (a, b) { return a.off - b.off || a.set.length - b.set.length; });
+    var used = [], picked = [];
+    [1, 2, 3, 0].forEach(function (size) {   // one of each size first, then the next best of any; no gift twice
+      for (var i = 0; i < found.length && picked.length < 4; i++) {
+        var f = found[i];
+        if ((size && f.set.length !== size) || f.set.some(function (x) { return used.indexOf(x) !== -1; })) continue;
+        picked.push(f);
+        used = used.concat(f.set);
+        if (size) break;
+      }
+    });
+    return picked;
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function row(gifts, before, price, label, act) {
+    var li = el("li"), pics = el("div", "fit-pics"), p = el("p", "fit-names"), b = el("button", "btn btn-ghost btn-sm", label);
+    if (before) p.appendChild(document.createTextNode(before + " "));
+    gifts.forEach(function (g, i) {
+      if (i) p.appendChild(document.createTextNode(" + "));
+      p.appendChild(el("bdi", "", g.name));
+      var from = g.card.querySelector("img");
+      if (!from) return;
+      var img = el("img");
+      img.alt = "";
+      img.referrerPolicy = "no-referrer";
+      img.src = from.getAttribute("src");
+      img.addEventListener("error", function () { img.remove(); });
+      pics.appendChild(img);
+    });
+    li.appendChild(pics);
+    li.appendChild(p);
+    if (price) li.appendChild(el("strong", "bdi", price));
+    b.type = "button";
+    b.addEventListener("click", function () { act(b); });
+    li.appendChild(b);
+    out.appendChild(li);
+  }
+  function show() {
+    var typed = parseInt(sum.value.replace(/[^0-9]/g, ""), 10) || 0;
+    var want = Math.round(typed * (cur ? +cur.value || 1 : 1));
+    out.textContent = "";
+    if (!want) { sum.focus(); return; }
+    ideas(want).forEach(function (f) {
+      var one = f.set.length === 1;
+      row(f.set, "", "₪" + f.total.toLocaleString("en-US"),
+          box.getAttribute(one ? "data-see" : "data-goes"), function (b) {
+        if (one) { f.set[0].card.querySelector("[data-modal]").click(); return; }
+        f.set.forEach(function (x) { var p = plus(x.card); if (p && p.getAttribute("aria-pressed") !== "true") p.click(); });
+        if (f.set.every(function (x) { return plus(x.card).getAttribute("aria-pressed") === "true"; })) {
+          b.textContent = box.getAttribute("data-in");
+          b.disabled = true;
+        }
+      });
+    });
+    var shared = all.filter(function (x) { return x.left > want && want >= 20; }).sort(function (a, b) { return b.wanted - a.wanted; })[0];
+    if (shared) {
+      row([shared], box.getAttribute("data-chip").replace("{n}", want.toLocaleString("en-US")), "", box.getAttribute("data-see"), function () {
+        var btn = shared.card.querySelector("[data-modal]"), dlg = document.getElementById(btn.getAttribute("data-modal"));
+        var amount = dlg && dlg.querySelector("input[name=chip_amount]");
+        if (amount) {
+          amount.value = want;
+          dlg.querySelectorAll("input[name=chip_preset]").forEach(function (r) { r.checked = false; });
+        }
+        btn.click();
+      });
+    }
+    if (!out.children.length) out.appendChild(el("li", "fit-none", box.getAttribute("data-none")));
+  }
+  box.querySelector("[data-fit-go]").addEventListener("click", show);
+  sum.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); show(); } });
+});
