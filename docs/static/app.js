@@ -391,7 +391,7 @@
         // (homepage rows, Send a gift) show the item's drawing instead
         var pcard = img.closest(".hx-pcard-img");
         if (pcard) { pcard.classList.add("ill-box"); }
-        img.style.display = "none";
+        img.style.display = "none";   // an .pic-alt drawing right after it takes its place (style.css)
       }
     },
     true
@@ -1426,6 +1426,13 @@
     });
   }
   function design() { return page.querySelector("input[name=design]:checked"); }
+  // a couple's own registry picture: its QR code sits between the words and the link
+  var qrSrc = f.from.getAttribute("data-qr"), link = f.from.getAttribute("data-link") || "", qr = null, QR = 420;
+  if (qrSrc) {
+    var qi = new Image();
+    qi.onload = function () { qr = qi; draw(); };
+    qi.src = qrSrc;
+  }
   function draw() {
     var d = design(), url = d.getAttribute("data-art"), n = ++drawn;
     if (url && !art[url]) {
@@ -1453,12 +1460,21 @@
     var parts = [];
     if (to) parts.push([fit(to, 700, 60, 34, width, 130, 1.2), 700, body, 1.2, 34]);
     if (head) parts.push([fit(head, 800, 132, 56, width, 300, 1.08), 800, ink, 1.08, 50]);
-    var used = parts.reduce(function (s, p) { return s + p[0].h + p[4]; }, 0) + (from ? 150 : 0);
+    var used = parts.reduce(function (s, p) { return s + p[0].h + p[4]; }, 0) + (from ? 150 : 0) + (qrSrc ? QR + 40 : 0);
     if (text) parts.push([fit(text, 400, 54, 24, width, room - used, 1.45), 400, body, 1.45, 56]);
-    if (from) parts.push([fit(from, 700, 54, 30, width, 130, 1.2), 700, body, 1.2, 0]);
+    if (qrSrc) parts.push([{ h: QR, qr: true }, 0, 0, 0, 40]);
+    if (from) parts.push([fit(from, 700, qrSrc ? 40 : 54, 30, width, 130, 1.2), 700, body, 1.2, 0]);
     var total = parts.reduce(function (s, p, i) { return s + p[0].h + (i < parts.length - 1 ? p[4] : 0); }, 0);
     var y = top + 60 + Math.max(0, (room - total) / 2);
-    parts.forEach(function (p) { put(p[0], p[1], p[2], y, p[3]); y += p[0].h + p[4]; });
+    parts.forEach(function (p) {
+      if (!p[0].qr) put(p[0], p[1], p[2], y, p[3]);
+      else {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect((W - QR) / 2, y, QR, QR);
+        if (qr) { ctx.imageSmoothingEnabled = false; ctx.drawImage(qr, (W - QR) / 2, y, QR, QR); ctx.imageSmoothingEnabled = true; }
+      }
+      y += p[0].h + p[4];
+    });
     canvas.setAttribute("aria-label", [to, head, text, from].filter(Boolean).join(". "));
   }
   function file(done) {
@@ -1503,7 +1519,7 @@
       make();
       setTimeout(make, 1500);         // again once the drawing and the font are in
       share.addEventListener("click", function () {
-        var go = function (b) { navigator.share({ files: [new File([b], "card.png", { type: "image/png" })] }).catch(function () {}); };
+        var go = function (b) { navigator.share(link ? { files: [new File([b], "card.png", { type: "image/png" })], text: link } : { files: [new File([b], "card.png", { type: "image/png" })] }).catch(function () {}); };
         if (ready) go(ready); else file(go);
       });
     }

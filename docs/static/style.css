@@ -722,8 +722,6 @@ dialog:focus-visible { outline: none; }
 .starter-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .starter-card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; transition: border-color .15s, box-shadow .15s; }
 .starter-card:hover { border-color: var(--gold-bright); }
-.starter-card:has(input:checked) { border-color: var(--gold-bright); box-shadow: 0 0 0 3px var(--gold-soft); }
-.starter-card.is-added { opacity: .6; }
 .starter-card-top { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .starter-card.is-added .starter-card-top { cursor: default; }
 .starter-card-top strong, .starter-card-top .gift-meta { display: block; }
@@ -1381,16 +1379,9 @@ html[dir="rtl"] .dash-gifts .gift-row .badge-plain { transform: rotate(1.5deg); 
 .sheet .stack-form .btn { margin-top: 20px; }
 .sheet .he-fields { background: var(--paper-deep); border-style: dashed; border-color: rgba(0, 0, 0, 0.14); }
 
-/* the tear-off stub at the foot of a sheet */
-.sheet .sheet-stub {
-  position: relative; margin: var(--pad) calc(-1 * var(--pad)) calc(-1 * var(--pad) + 6px); padding: 18px var(--pad);
-  border-top: 2px dashed rgba(0, 0, 0, 0.24); text-align: center;
-}
-.sheet .sheet-stub::before, .sheet .sheet-stub::after {
-  content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper);
-}
-.sheet .sheet-stub::before { left: -12px; box-shadow: inset -1px 0 0 var(--line); }
-.sheet .sheet-stub::after { right: -12px; box-shadow: inset 1px 0 0 var(--line); }
+/* the way on, at the foot of a sheet */
+.sheet .sheet-stub { margin: 22px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); text-align: center; }
+.sheet .sheet-stub + .sheet-stub { margin-top: 8px; padding-top: 0; border-top: 0; }
 .sheet-stamp { top: 22px; inset-inline-end: 22px; }
 
 /* the asides: the apartment waiting on sign-in, what happens next on sign-up */
@@ -1450,25 +1441,6 @@ html[dir="rtl"] .sheet-group legend { padding: 0 0 0 10px; }
 .starter-page .starter-group:nth-child(even)::before { inset-inline-start: 20%; transform: rotate(4deg); }
 .starter-page .starter-group-head { align-items: center; margin-bottom: 8px; }
 .starter-page .starter-group-head .sub-title { margin: 0; color: var(--navy); }
-.starter-page .starter-grid { display: block; }
-.starter-page .starter-card {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px;
-  background: none; border: 0; border-top: 1px dashed rgba(0, 0, 0, 0.12); border-radius: 0; padding: 12px 0; box-shadow: none;
-}
-.starter-page .starter-card:hover { border-color: rgba(0, 0, 0, 0.12); }
-.starter-page .starter-card-top { flex: 1 1 220px; align-items: flex-start; }
-.starter-page .starter-card-top input {
-  appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 1px 0 0;
-  border: 1.5px solid var(--navy); border-radius: 4px; background: #fff; cursor: pointer;
-}
-.starter-page .starter-card-top input:checked {
-  background: var(--navy) no-repeat center/15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23c9a24a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-.starter-page .starter-card-top input:disabled { border-style: dashed; opacity: .6; cursor: default; }
-.starter-page .starter-card-top strong { font-weight: 600; color: var(--navy); }
-.starter-page .starter-card:has(input:checked) .starter-card-top strong { background: linear-gradient(transparent 62%, rgba(196, 49, 75, 0.176) 62%); }
-.starter-page .starter-card .mine-qty { margin: 0; font-size: .8rem; display: flex; align-items: center; gap: 8px; }
-.starter-page .starter-card .mine-qty input { width: 64px; margin: 0; padding: 6px 8px; text-align: center; border-radius: 999px; }
 .starter-page .starter-bar {
   margin: clamp(28px, 4vw, 44px) 0 0; border: 0; border-radius: 10px; padding: 16px 22px calc(16px + env(safe-area-inset-bottom));
   background: var(--navy); color: var(--paper); box-shadow: 0 -10px 30px -12px rgba(22, 34, 60, .45);
@@ -2110,9 +2082,7 @@ main:focus { outline: none; }
 .setup-page .setup-chip[aria-checked="true"] { border-color: var(--navy); box-shadow: 0 0 0 3px var(--gold-soft); background: var(--paper); }
 .setup-page .setup-chip:hover { border-color: var(--navy); }
 .setup-page .setup-group-total { margin: 0 0 4px; }
-.setup-page .setup-row { cursor: default; }
 .setup-page .setup-row a { color: inherit; text-decoration: underline; text-decoration-color: rgba(196, 49, 75, 0.22); text-underline-offset: 3px; }
-.setup-page .starter-card-top { flex-basis: 100%; }
 .setup-page .starter-bar .btn { white-space: normal; }
 /* the ghost button is navy on the navy bar: draw it in paper ink */
 .setup-page .starter-bar .btn-ghost { color: var(--paper); border-color: var(--paper); }
@@ -2231,30 +2201,17 @@ main:focus { outline: none; }
 
 /* ---------- "Build my list" quiz (/build-my-list) ---------- */
 .quiz-page .quiz-form { display: grid; gap: 18px; margin-top: 8px; }
-.quiz-page .quiz-q { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 16px; margin: 0; min-width: 0; }
-.quiz-page .quiz-q legend { font-weight: 600; padding: 0 6px; }
-.quiz-page .quiz-opts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 6px; }
-.quiz-page .quiz-opt { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
-.quiz-page .quiz-opt input { width: 20px; height: 20px; flex: none; margin: 0; }
-.quiz-page .quiz-opt:has(input:checked) { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
-.quiz-page .quiz-opt:has(input:focus-visible) { outline: 2px solid var(--navy); outline-offset: 2px; }
 .quiz-page .quiz-go { margin: 4px 0 0; }
 .quiz-page .quiz-result { margin-top: clamp(28px, 5vw, 56px); }
 .quiz-page .quiz-why { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; }
 .quiz-page .quiz-why ul { margin: 6px 0 0; padding-inline-start: 1.2em; }
 .quiz-page .quiz-why li { margin-bottom: 4px; }
-.quiz-page .quiz-row { align-items: center; }
-.quiz-page .quiz-pic { flex: none; }
 .quiz-page .quiz-qty { color: var(--ink-soft); font-weight: 400; }
 .quiz-alt { margin: 12px 0 0; }
 .quiz-signup-link { margin-top: 6px; }
 .home .tools-grid:has(.tool-card:nth-child(4)) { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 860px) { .home .tools-grid:has(.tool-card:nth-child(4)) { grid-template-columns: 1fr; } }
 .home .tools-grid:has(.tool-card:nth-child(4)) .tool-card:last-child:nth-child(odd) { grid-column: 1 / -1; }  /* 5 cards: last one spans */
-@media (max-width: 480px) {
-  .quiz-page .quiz-opts { grid-template-columns: 1fr; }
-  .quiz-page .quiz-q { padding-inline: 12px; }
-}
 
 /* 2026-11-21 in-between widths QA (768-1200px; earlier passes only looked at 390 and 1280).
    Each rule fixes text squeezed into a narrow column at a laptop-sized window. */
@@ -2697,7 +2654,6 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 .hx-circle:hover .hx-circle-img { border-color: var(--ink); }
 .hx-circle-name { font-weight: 700; font-size: .92rem; line-height: 1.25; }
 .hx-circle-text .hx-circle-img { background: var(--blush); color: var(--accent-deep); font-weight: 800; font-size: 1.35rem; }
-.hx-circle-text:nth-child(even) .hx-circle-img, .hx-circle-list li:last-child .hx-circle-img { background: var(--sage); color: var(--green); }
 
 /* brands */
 .hx-brands { background: var(--peach); padding: clamp(48px, 6vw, 88px) 0; }
@@ -2972,7 +2928,6 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .dash-page .share-ticket .share-more a { color: var(--gold-bright); text-decoration: underline; text-underline-offset: 3px; }
 .dash-page .share-ticket .share-more a:hover { color: #fff; }
 /* "already on your list" cards were faded to 0.6 opacity (2.7:1 text); only the picture fades now */
-.starter-card.is-added { opacity: 1; background: var(--paper-deep); }
 .starter-card.is-added .starter-thumb { opacity: .55; }
 /* keyboard focus ring on the dark cards of the couple pages: the ink ring vanished on a black background */
 .dash-next :focus-visible, .dash-page .share-ticket-main :focus-visible,
@@ -3013,7 +2968,6 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 .ck-line input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent-deep); grid-row: 1 / span 2; align-self: start; margin-top: 2px; }
 .ck-line label { font-weight: 500; cursor: pointer; line-height: 1.35; padding: 1px 0; }
 .ck-line input:checked + label { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }
-.ck-tag { grid-column: 2; justify-self: start; display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--blush); color: var(--accent-deep); font-size: .78rem; font-weight: 700; }
 .ck-price { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: .95rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; padding: 4px 0; }
 .ck-price:hover, .ck-price:focus-visible { text-decoration-color: var(--ink); }
 .ck-line input:focus-visible, .ck-bar :focus-visible, .ck-sec summary:focus-visible, .ck-price:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -3026,7 +2980,7 @@ html[dir="rtl"] .dash-plan .plan-labels text, html[dir="rtl"] .lost-plan .plan-l
 
 @media print {
   .ck-page { page: checklist; }
-  .skip-link, .demo-banner, .ck-bar, .ck-head .kicker, .ck-head .page-sub, .ck-head .hint, .ck-sum-hint, .ck-tag, .ck-n { display: none !important; }
+  .skip-link, .demo-banner, .ck-bar, .ck-head .kicker, .ck-head .page-sub, .ck-head .hint, .ck-sum-hint, .ck-sub, .ck-n { display: none !important; }
   .ck-head { background: none; padding: 0 0 6pt; }
   .ck-head .sheet-title { font-size: 16pt; margin: 0; }
   .ck-print-note { display: block; font-size: 8pt; color: #333; margin: 0 0 8pt; }
@@ -3735,5 +3689,96 @@ img.mine-thumb[style*="none"] + .mine-thumb-alt { display: block; }
 .dash-gifts > .btn.no-print { margin: 0 0 16px; }
 .dash-gifts .gift-row .badge-plain { margin-inline-start: 0; border: 0; border-radius: 999px; background: var(--paper-deep); padding: 3px 10px; font-size: .8rem; font-weight: 600; }
 .dash-page .queue-card h3 { font-size: .95rem; color: var(--ink-soft); }
+
+/* ==================== v9 (2026-12-24): planning tools, a couple's cards, footer ==================== */
+/* a drawing where a store took its picture down (app.js hides the picture) */
+.pic-alt { display: none; }
+img[style*="none"] + .pic-alt { display: block; }
+
+/* tick lists (starter packs, collections, setup cost, draft list): one line a gift */
+.starter-page .starter-group { display: flow-root; }
+.starter-page .starter-group-head .btn { flex: none; white-space: nowrap; }
+.starter-page .starter-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.starter-page .starter-card { display: block; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 10px 0; box-shadow: none; }
+.starter-page .starter-card.is-added { order: 1; }
+.starter-page .starter-card.is-added .starter-words, .starter-page .starter-card.is-added .starter-price { color: var(--ink-soft); }
+.starter-page .starter-card-top { display: grid; grid-template-columns: 24px 52px minmax(0, 1fr) auto; align-items: center; gap: 0 12px; margin: 0; }
+.starter-page .setup-row { cursor: default; }
+.starter-page .starter-card-top input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0;
+  border: 1.5px solid var(--ink); border-radius: 7px; background: #fff; cursor: pointer;
+}
+.starter-page .starter-card-top input[type="checkbox"]:checked {
+  background: var(--ink) no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.starter-page .starter-card-top input[type="checkbox"]:disabled { border-color: transparent; cursor: default; background: no-repeat center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%232f6b4f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); opacity: 1; }
+.starter-page .starter-thumb { width: 52px; height: 52px; }
+.starter-page .starter-pic { margin: 0; cursor: pointer; line-height: 0; }
+.starter-page .starter-words { min-width: 0; font-weight: 400; }
+.starter-page .starter-words strong { display: block; font-weight: 600; font-size: 1rem; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+.starter-page .starter-card.is-added strong { color: var(--ink-soft); }
+.starter-page .starter-words strong a { color: inherit; text-decoration: none; }
+.starter-page .starter-words strong a:hover, .starter-page .starter-words strong a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.starter-page .starter-words .gift-meta { display: block; margin: 2px 0 0; font-size: .86rem; font-weight: 400; color: var(--ink-soft); }
+.starter-page .starter-price { font-weight: 700; text-align: end; white-space: nowrap; }
+.starter-page .starter-price small { display: block; font-weight: 400; font-size: .8rem; color: var(--ink-soft); }
+.starter-page .starter-card .mine-qty { display: flex; align-items: center; gap: 10px; width: fit-content; margin: 6px 0 0; margin-inline-start: 100px; font-size: .88rem; font-weight: 500; color: var(--ink-soft); }
+.starter-page .starter-card .mine-qty input { width: 64px; min-height: 40px; margin: 0; padding: 4px 8px; text-align: center; border-radius: 10px; }
+@supports selector(:has(a)) {
+  .starter-page .starter-card:not(:has(input:checked)) .mine-qty { display: none; }   /* how many: asked once it is ticked */
+}
+@media (max-width: 640px) {
+  .starter-page .starter-group.sheet { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .starter-page .starter-lists { gap: 34px; }
+  .starter-page .starter-card-top { gap: 0 10px; }
+}
+
+/* the questions: answers side by side, not a wall of boxes */
+.quiz-page .quiz-form { gap: 26px; }
+.quiz-page .quiz-q { border: 0; padding: 0; margin: 0; min-width: 0; }
+.quiz-page .quiz-q legend { float: inline-start; width: 100%; padding: 0; margin: 0 0 10px; font-weight: 700; font-size: 1.1rem; }
+.quiz-page .quiz-opts { clear: both; display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-page .quiz-opt { position: relative; display: inline-flex; align-items: center; min-height: 46px; margin: 0; padding: 9px 18px; border: 1.5px solid rgba(0, 0, 0, .16); border-radius: 999px; background: #fff; font-weight: 500; line-height: 1.25; cursor: pointer; }
+.quiz-page .quiz-opt input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.quiz-page .quiz-opt:hover { border-color: var(--ink); }
+.quiz-page .quiz-opt:has(input:checked) { background: var(--ink); border-color: var(--ink); color: #fff; }
+.quiz-page .quiz-opt:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+@supports not selector(:has(a)) { .quiz-page .quiz-opt input { position: static; opacity: 1; width: 20px; height: 20px; margin-inline-end: 8px; } }
+
+/* setup cost: the three starting points */
+.setup-page .setup-chip { border-radius: 14px; }
+.setup-page .setup-chip[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; }
+.setup-page .setup-chip[aria-checked="true"] span { color: rgba(255, 255, 255, .8); }
+
+/* checklist: what most homes start with, then the rest */
+.ck-sub { margin: 14px 0 2px; font-weight: 700; font-size: .92rem; color: var(--accent-deep); }
+.ck-list + .ck-sub { margin-top: 20px; color: var(--ink-soft); }
+.ck-line input[type=checkbox] { min-height: 0; margin: 0; grid-row: 1; align-self: center; }
+.ck-line { padding: 11px 0; }
+
+/* a couple's thank-you cards and registry picture */
+.share-pic { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 28px; padding: 20px 22px; border-radius: 16px; background: var(--blush); }
+.share-pic > div { flex: 1 1 260px; }
+.share-pic .rform-h { margin: 0 0 4px; border: 0; padding: 0; }
+.share-pic .hint { margin: 0; color: var(--ink); }
+
+/* homepage: the price stays readable on a narrow picture */
+.hx-tag-text { min-width: 0; }
+.hx-tag strong { flex: none; margin: 0; }
+.hx-circle-img .pic-alt { width: 54%; color: var(--ink-soft); }
+
+/* the registry's gifts: buttons line up along a row */
+.reg-body .gift-card { display: flex; flex-direction: column; align-items: stretch; }
+.reg-body .gift-card > .gift-body { flex: 1; width: auto; align-items: stretch; }
+.reg-body .gift-card .gift-cta { margin-top: auto; padding-top: 10px; }
+.reg-body .gift-card .gift-body > .badge-gold { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1; margin: 0; background: #fff; }
+
+/* footer on a phone: the two lists side by side */
+@media (max-width: 640px) {
+  .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
+  .footer-inner > div { grid-column: 1 / -1; }
+  .footer-links { gap: 0; }
+  .footer-links a { padding: 6px 0; font-size: .95rem; }
+}
 
 .demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;padding:8px 16px;letter-spacing:.2px}
