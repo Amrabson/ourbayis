@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24, "Have OurBayis order it for me" in the basket, and shorter words for it (owner's request)
+- The basket offers it on every gift we can order, next to "I'll buy it" and "I'll send the money"; a basket can mix all three. Continuing shows the
+  full price of what we order (gifts, delivery, service fee) before anything is sent or reserved.
+- Several gifts ordered together get one email, one quote and one payment link. On the owner's page, sending the quote or marking one paid covers all.
+  Each gift is still ordered and followed on its own. Delivery is charged once per store; the service fee is per gift, as before.
+- The choice now says only: we order it and have it delivered to the couple, for a small service fee, and email the total with a payment link. The
+  amounts moved to the next page.
+- Migration 63 (`concierge_requests.together`). Tests: new `tests/test_basket_order.py` (12). Full suite: 1559 passed, 3 skipped.
+
 ## 2026-12-24, "Have OurBayis order it for me" is a way to give (owner: "noticeable to make money")
 - In a gift's window it was a small link under the choices. It's now a choice like the other two, in the accent colour, with "Handy from abroad" and the
   service fee said right there. Also when the couple has no way to receive money (two choices then).

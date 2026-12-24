@@ -135,6 +135,24 @@ def delivery_quote(store, price_nis, item=None):
     return int(rule["rest"]), True
 
 
+def quotes_together(goods):
+    """[(shekels, exact)] for several things ordered at once, from [(store, price_nis, item), ...]: a store delivers
+    its things together, so its charge (by its rule for their sum) sits on the first of them and the others are free.
+    Furniture, big appliances and stores that charge per product keep a charge each."""
+    out, by_store = [None] * len(goods), {}
+    for i, (store, price, item) in enumerate(goods):
+        store, rule = (store or "").strip(), _rule(store)
+        alone = is_large(item, int(price or 0)) and not (rule and rule.get("covers_large"))
+        if not store or alone or (rule and rule.get("per_product")):
+            out[i] = delivery_quote(store, price, item)
+        else:
+            by_store.setdefault(store, []).append(i)
+    for store, idx in by_store.items():
+        for n, i in enumerate(idx):
+            out[i] = (0, True) if n else delivery_quote(store, sum(int(goods[k][1] or 0) for k in idx))
+    return out
+
+
 def free_from(store):
     """The order value from which `store` delivers for free, when its page says so; else None."""
     rule = _rule(store)

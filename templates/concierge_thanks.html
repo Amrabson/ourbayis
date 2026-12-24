@@ -2,15 +2,16 @@
 {% block title %}{{ t('conc_thanks_title') }}{% endblock %}
 {% block content %}
 <article class="home conc-page">
-  <section class="sec-inner conc-thanks">
+  <section class="sec-inner conc-thanks"{% if just_done and reg %} data-basket-sync="{{ reg['id'] }}" data-basket-ids=""{% endif %}>
     <p class="kicker">{{ t('conc_kicker') }}</p>
     <h1 class="section-title">{{ t('conc_thanks_h') }}</h1>
-    {% if item %}<p dir="auto"><strong>{{ pick(item, 'name') }}</strong></p>{% endif %}
+    {% set _many = rows | length > 1 %}
+    {% if item or _many %}{% for n in names %}<p dir="auto"><strong>{{ n }}</strong></p>{% endfor %}{% endif %}
     <section class="conc-sum" aria-labelledby="conc-thanks-sum-h">
       <h2 class="item-h" id="conc-thanks-sum-h">{{ t('conc_sum_h') }}</h2>
       <dl>
-        <div><dt>{{ t('conc_sum_item') }}</dt><dd class="bdi">₪{{ am['price'] }}</dd></div>
-        <div><dt>{% if am['delivery_exact'] %}{{ tf('conc_sum_deliv', store=(item['store'] if item and item['store'] else t('the_store'))) }}{% else %}{{ t('conc_sum_deliv_est') }}{% endif %}</dt><dd class="bdi">{{ am['delivery'] }}</dd></div>
+        <div><dt>{{ t('border_sum_gifts') if _many else t('conc_sum_item') }}</dt><dd class="bdi">₪{{ am['price'] }}</dd></div>
+        <div><dt>{% if am['delivery_exact'] and _many %}{{ t('border_sum_deliv') }}{% elif am['delivery_exact'] %}{{ tf('conc_sum_deliv', store=(item['store'] if item and item['store'] else t('the_store'))) }}{% else %}{{ t('conc_sum_deliv_est') }}{% endif %}</dt><dd class="bdi">{{ am['delivery'] }}</dd></div>
         <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ am['fee'] }}</dd></div>
         <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ am['total'] }}</dd></div>
       </dl>
@@ -21,12 +22,19 @@
     <h2 class="item-h">{{ t('conc_next_h') }}</h2>
     <ol class="gift-steps">
       {% for n in (1, 2, 3) %}
-      <li><div class="gift-step-body"><p>{{ t('conc_next_' ~ n) }}</p></div></li>
+      <li><div class="gift-step-body"><p>{{ t('conc_many_next_3') if _many and n == 3 else t('conc_next_' ~ n) }}</p></div></li>
       {% endfor %}
     </ol>
     <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
     <p><a class="btn btn-ghost" href="{{ track_url }}">{{ t('conc_track_btn') }}</a></p>
-    <p>{% if item and item_url(item) %}<a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% else %}<a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>{% endif %}</p>
+    {% if rest_url %}
+    <section class="notice-panel notice-stack">
+      <strong>{{ t('conc_rest_h') }}</strong>
+      <p>{{ t('conc_rest_b') }}</p>
+      <p><a class="btn btn-primary" href="{{ rest_url }}">{{ t('conc_rest_btn') }}</a></p>
+    </section>
+    {% endif %}
+    <p>{% if reg and just_done %}<a class="link-arrow" href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('basket_back') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% elif item and item_url(item) %}<a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>{% else %}<a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>{% endif %}</p>
   </section>
 </article>
 {% endblock %}

@@ -136,8 +136,9 @@ def test_registry_dialog_offers_ordering_only_for_store_items(client):
     slug, rid = _registry(client, cid)
     guest = client.application.test_client()
     page = _html(guest, f"/r/{slug}")
-    # a choice like the others, with the fee said before it's picked
-    assert ORDER in page and "Have OurBayis order it for me" in page and "Our service fee is ₪35." in page
+    # a choice like the others, that says in a line what it is; the sum is on the next page
+    assert ORDER in page and "Have OurBayis order it for me" in page
+    assert "for a small service fee. We&#39;ll email you the total with a payment link." in page and "₪35" not in page
     db = _db()
     db.execute("UPDATE registry_items SET chip_in=1")
     db.commit()

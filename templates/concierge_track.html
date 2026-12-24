@@ -14,6 +14,12 @@
         <p class="track-meta"><span class="bdi">{{ tf('conc_track_total', total=am['total']) }}</span></p>
       </div>
     </div>
+    {% if others %}
+    <div class="track-with">
+      <p><strong>{{ t('conc_track_with') }}</strong></p>
+      <ul>{% for o in others %}<li><a href="{{ o['url'] }}" dir="auto">{{ o['name'] }}</a></li>{% endfor %}</ul>
+    </div>
+    {% endif %}
 
     {% if price_q %}
     <div class="track-price" role="region" aria-labelledby="track-price-q">
@@ -30,6 +36,7 @@
     {% if pay_link %}
     <div class="track-pay">
       <p><strong>{{ t('conc_track_pay_h') }}</strong></p>
+      {% if due_n > 1 %}<p>{{ tf('conc_track_total_all', n=due_n, total=due_total) }}</p>{% endif %}
       <p><a class="btn btn-primary" href="{{ pay_link }}" target="_blank" rel="noopener noreferrer">{{ t('conc_pay_btn') }}</a></p>
     </div>
     {% endif %}

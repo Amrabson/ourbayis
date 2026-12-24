@@ -1184,6 +1184,14 @@ def _m062_how_many_they_bought(db):
     _add_column(db, "home_records", "qty INTEGER NOT NULL DEFAULT 1")
 
 
+def _m063_ordered_together(db):
+    """2026-12-24: several gifts a guest asks us to order from one basket stay one `concierge_requests` row each (own
+    store, order number and tracking), tied by `together` = the id of the first; 0 = asked for alone. One quote, one
+    payment link and one payment cover them."""
+    _add_column(db, "concierge_requests", "together INTEGER NOT NULL DEFAULT 0")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_together ON concierge_requests(together) WHERE together > 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1247,6 +1255,7 @@ MIGRATIONS = [
     _m060_own_link_and_home_records,
     _m061_questions_and_thanks_notes,
     _m062_how_many_they_bought,
+    _m063_ordered_together,
 ]
 
 

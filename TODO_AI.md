@@ -2,9 +2,11 @@
 
 ## v13: questions, thank-you notes, budget helper (2026-12-24)
 - [x] Re-run `tools/export_static.py` when v13 is pushed (done 2026-12-24, with the third way to give).
-- [ ] Owner: after a deploy, Reload (migrations 61 and 62 run on start).
+- [ ] Owner: after a deploy, Reload (migrations 61 to 63 run on start).
 - [ ] Fluent Hebrew read: `ask_*`, `asks_*`, `thanks_put*`, `thanks_got_h`, `fit_*`, `mail_ask*`, `mail_answered*`, `mail_thanked*`, `digest_asked*`, `claim_order_*`.
-- [ ] Idea: offer "Have OurBayis order it" in the basket too. The order form takes one gift at a time today.
+- [x] "Have OurBayis order it" in the basket too (2026-12-24, migration 63).
+- [ ] Re-run `tools/export_static.py` when the basket orders are pushed.
+- [ ] Fluent Hebrew read: `border_*`, `conc_many_*`, `conc_rest_*`, `conc_track_with`, `conc_track_total_all`, `claim_order_note`, `claim_order_next`.
 
 ## v12: own link, giving together, picks, receipts (2026-12-24)
 - [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v12.

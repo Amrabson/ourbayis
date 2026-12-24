@@ -211,7 +211,7 @@
           {% endif %}
           {% if _conc %}
           <label class="radio give-order"><input type="radio" name="give" value="order">
-            <span><strong>{{ t('claim_order_opt') }}</strong> <em class="give-tag">{{ t('claim_order_tag') }}</em><small>{{ tf('claim_order_note', store=item['store'] or t('the_store'), fee='{:,}'.format(concierge_fee(item['price_nis']))) }}</small></span></label>
+            <span><strong>{{ t('claim_order_opt') }}</strong> <em class="give-tag">{{ t('claim_order_tag') }}</em><small>{{ t('claim_order_note') }}</small></span></label>
           {% endif %}
         </fieldset>
         {% elif item['url'] %}

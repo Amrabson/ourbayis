@@ -8,6 +8,12 @@
   </div>
   <p><span class="badge badge-{{ 'gold' if row['status'] == 'new' else 'plain' }}">{{ row['status'] }}</span>
      created {{ row['created_at'][:16] }}, updated {{ row['updated_at'][:16] }}</p>
+  {% if together %}
+  <div class="packet-warn conc-together">
+    <p><strong>Asked for together with:</strong> {% for o in together %}<a href="{{ url_for('admin_concierge_detail', req_id=o['id']) }}">#{{ o['id'] }} <span dir="auto">{{ o['name'] }}</span></a> ({{ o['store'] or 'store' }}, {{ o['status'] }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    <p class="hint">One quote, one payment link and one payment cover all of them; marking one as paid marks them all. Delivery is quoted once per store, so put things from the same store in one checkout. Under Money, enter each gift's own share.</p>
+  </div>
+  {% endif %}
   {% if row['guest_msg_unread'] and guest_msg %}
   <div class="packet-warn conc-guest-msg" role="region" aria-label="Message from the guest">
     <p><strong>The guest wrote</strong> ({{ guest_msg['created_at'][:16] }}):</p>
@@ -261,7 +267,7 @@
   {% if row['status'] in ('new', 'quoted') %}
   <form method="post" action="{{ url_for('admin_concierge_send_quote', req_id=row['id']) }}" class="packet-done conc-send-quote">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label>Payment link for ₪{{ am['total'] }}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off" value="{{ ppm_link }}"></label>
+    <label>Payment link for ₪{{ due_total }}{% if due_n > 1 %} ({{ due_n }} gifts){% endif %}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off" value="{{ ppm_link }}"></label>
     <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:quote') %} data-confirm="A quote was already sent on {{ sent['mail:quote'][:16] }}. Send another?"{% endif %}>{{ 'Send the quote again' if sent.get('mail:quote') else 'Send the quote' }}</button>
   </form>
   {% if wa_ok %}
@@ -271,7 +277,7 @@
     <span class="hint">to {{ row['guest_phone'] }}{% if not row['pay_link'] and not ppm_link %}; replace [PAYMENT LINK] in WhatsApp before sending{% endif %}</span>
   </form>
   {% endif %}
-  {% if ppm_link %}<p class="hint">Filled in from your PayPal.me for ₪{{ am['total'] }}{% if row['currency'] != 'ILS' %} in {{ row['currency'] }}, at today's rate rounded up{% endif %}: check the amount before sending.</p>{% endif %}
+  {% if ppm_link %}<p class="hint">Filled in from your PayPal.me for ₪{{ due_total }}{% if row['currency'] != 'ILS' %} in {{ row['currency'] }}, at today's rate rounded up{% endif %}: check the amount before sending.</p>{% endif %}
   <p class="hint">Make the payment link in your own payment account; the site only emails it to {{ row['guest_email'] }} (their replies come to you) and marks the request quoted. Or copy the text below into your own email and replace [PAYMENT LINK].</p>
   {% else %}
   <p class="hint">Paste into your own email, replace [PAYMENT LINK] with the link from your registered business.</p>

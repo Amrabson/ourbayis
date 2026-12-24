@@ -111,6 +111,10 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   guest gets one private page `/b/<token>` grouped by store (token hashed, like `/g/`; both are in `PRIVATE_PATHS`:
   no-store, noindex), the couple one email, `remind-claims` sends one reminder. A basket of one uses the `/g/` page.
   No payment happens on the site: store links and the couple's own payment links only.
+  A line can also be `give_<id>=order` (we order it; `concierge_ritem` says whether we can). Then the POST first answers with
+  `basket_order.html` (full price, phone, currency, the tick; nothing kept yet) and that page posts the whole basket again with
+  `step=order`. Everything is reserved in the one transaction; the ordered gifts stay out of the `/b/` page, which would tell
+  the guest to buy them. One of a gift at a time. See "Round 12" under the concierge.
 - **Covers** [m56 `registries.cover`]: keys in `ob_covers.py`, drawings `static/covers/<key>.svg` made by
   `tools/make_covers.py` (edit the script and re-run it, a test compares them), colours in the v6 part of style.css,
   names `cover_<key>` in i18n. `blush` = plain. No people in them. Also on `/dashboard/print`.
@@ -683,6 +687,14 @@ store's page"): one `ob_linkinfo.lookup` (its SSRF checks) + `link_prefill`; the
 `session["conc_read"]` (shown in the "Not from the catalog" box and prefilling the store's-price form, only for that
 request id), a `read` history line, and the page's picture becomes `link_image` when the request had none. Price,
 fee and delivery change only when the operator then uses the price. Unreadable pages (KSP, 403/429) flash an error.
+Round 12 (2026-12-24, m63 `together`): **several gifts ordered from one basket** are one `concierge_requests` row each (own
+store, order number, tracking page), tied by `together` = the first one's id (0 = alone). `concierge_together(db, row)` = the
+ones not cancelled; `_concierge_due()` = those one payment covers now; `_concierge_sum()` adds them up for the quote, PayPal.me
+link, reminder, price question and thanks page. Send-quote from any of them sends one email with one link and marks all quoted;
+"paid" on one marks all; ordered / delivered stay per gift. The fee is per gift (`concierge_fee`), delivery once per store
+(`ob_delivery.quotes_together`: the charge sits on the first row of that store, the others are 0). Cancelling an unpaid one
+(`_concierge_one_left`) works the delivery out again and, when a link had gone out, puts the rest back to `new` without it.
+The choice's own text never says an amount (owner, 2026-12-24: "don't add so many details"); the next page does.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
