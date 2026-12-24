@@ -1,7 +1,7 @@
 # TODO
 
 ## v12: own link, giving together, picks, receipts (2026-12-24)
-- [ ] Re-run `tools/export_static.py` when v12 is pushed.
+- [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v12.
 - [ ] Owner: after a deploy, Reload (migration 60 runs on start).
 - [ ] Fluent Hebrew read: `link_*`, `names_*`, `split_*`, `picks_*`, `papers_*`, `digest_warranty`.
 
