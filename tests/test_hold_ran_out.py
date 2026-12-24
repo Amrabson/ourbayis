@@ -67,16 +67,26 @@ def test_a_gift_someone_took_meanwhile_is_not_offered(app_module, shop):
 @pytest.mark.parametrize("sql", ["UPDATE registries SET closed_at='2026-01-01 00:00:00'",
                                  "UPDATE registries SET visibility='draft'",
                                  "UPDATE registry_items SET archived=1",
-                                 "UPDATE registry_items SET url=''",
-                                 "INSERT INTO concierge_requests (status, claim_id, item_price_nis, fee_nis, guest_name,"
-                                 " guest_email, recipient_name) SELECT 'quoted', id, 1, 1, 'R', 'r@example.com', 'x'"
-                                 " FROM claims"])
+                                 "UPDATE registry_items SET url=''"])
 def test_not_when_the_gift_cannot_be_given_any_more(app_module, shop, sql):
     slug, ids = shop
     guest, url = _give(app_module, slug, ids["Bowl"])
     _lapse()
     _db().execute(sql)
     assert esc(i18n.T_EN["guest_expired_gone"]) in _again(guest, url)
+    assert _claims()["Rivka"]["expires_at"] < "2021"
+
+
+def test_not_a_gift_we_order(app_module, shop):
+    slug, ids = shop
+    guest, url = _give(app_module, slug, ids["Bowl"])
+    _lapse()
+    page = guest.get(url).get_data(as_text=True)
+    _db().execute("INSERT INTO concierge_requests (status, claim_id, item_price_nis, fee_nis, guest_name, guest_email,"
+                  " recipient_name) SELECT 'quoted', id, 1, 1, 'R', 'r@example.com', 'x' FROM claims")
+    # from a page that was still open: nothing is held again, and they land on the order's own page
+    r = guest.post(url + "/again", data=dict(csrf_token=get_csrf(page)), follow_redirects=True)
+    assert r.request.path.startswith("/o/") and "Your gift order" in r.get_data(as_text=True)
     assert _claims()["Rivka"]["expires_at"] < "2021"
 
 

@@ -40,9 +40,10 @@ def test_one_gift_keeps_its_reservation(shop):
     assert after[0]["expires_at"] > before["expires_at"]
     q = db.execute("SELECT * FROM concierge_requests").fetchall()
     assert len(q) == 1 and q[0]["claim_id"] == before["id"] and q[0]["registry_id"] and q[0]["street"] == ""
-    # their page now follows the order: nothing to buy, report or cancel by hand, and it can't be sent twice
-    html = guest.get(page).get_data(as_text=True)
-    assert "We&#39;re ordering this for you" in html and "/o/" in html
+    # their link now opens the order: nothing to buy, report or cancel by hand, and it can't be sent twice
+    r = guest.get(page, follow_redirects=True)
+    html = r.get_data(as_text=True)
+    assert r.request.path.startswith("/o/") and f'data-was="g{before["id"]}"' in html
     assert page + "/report" not in html and page + "/cancel" not in html and page + "/order" not in html
     assert "ksp.co.il" not in html and "/go/" not in html
     assert guest.get(page + "/order").status_code == 302
@@ -121,10 +122,23 @@ def test_cancelling_the_order_frees_the_gift(shop):
     guest, slug, ids = shop
     page = _reserve(guest, slug, [ids["Kettle"]])
     _send(guest, page + "/order")
-    track = re.search(r'href="(/o/[^"?]+)', guest.get(page).get_data(as_text=True)).group(1)
+    track = guest.get(page).headers["Location"].split("?")[0]
     guest.post(track + "/cancel", data=dict(csrf_token=get_csrf(guest.get(track).get_data(as_text=True))))
     assert _db().execute("SELECT status FROM claims").fetchone()[0] == "cancelled"
-    assert guest.get(page).status_code == 200
+    assert "data-gone" in guest.get(page, follow_redirects=True).get_data(as_text=True)
+
+
+@pytest.mark.parametrize("address", ("", "Rechov Hadugma 8, Jerusalem"))
+def test_the_couple_is_asked_for_a_missing_address(shop, app_module, monkeypatch, address):
+    guest, slug, ids = shop
+    page = _reserve(guest, slug, [ids["Kettle"]])
+    db = _db()
+    db.execute("UPDATE registries SET delivery_note=?, delivery_note_he=''", (address,))
+    db.commit()
+    seen = []
+    monkeypatch.setattr(app_module, "send_mail", lambda to, subj, body, **k: seen.append(body))
+    assert _send(guest, page + "/order").status_code == 302
+    assert any("no delivery address on your registry" in b for b in seen) is (not address)
 
 
 @pytest.mark.parametrize("names,many", ((["Kettle"], False), (["Kettle", "Platta"], True), (["Lamp"], None)))

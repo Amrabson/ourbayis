@@ -1660,6 +1660,10 @@ html[dir="rtl"] .thanks-quote blockquote { font-style: normal; }
 .thanks-done-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
 .thanks-done-list .ic { color: var(--green); }
 .thanks-done-list form { margin: 0; }
+.thanks-mine { flex: 1 0 100%; }
+.thanks-mine summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; }
+.thanks-mine textarea { max-width: 640px; }
+.thanks-mine .btn { margin-top: 10px; }
 .thanks-undo { color: var(--ink-soft); text-decoration: underline; background: none; border: 0; cursor: pointer; font: inherit; font-size: .9rem; }
 @media (max-width: 860px) { .thanks-card { grid-template-columns: minmax(0, 1fr); } }
 
@@ -3052,7 +3056,7 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .track-msg { margin: 8px 0 18px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
 .track-msg .item-h, .track-cancel .item-h { margin-top: 0; }
 .track-cancel { margin: 0 0 22px; }
-.track-cancel-btn { color: var(--ink-soft); text-decoration: underline; }
+.track-cancel-btn { padding-inline: 0; color: var(--ink-soft); text-decoration: underline; }
 .track-eta { font-weight: 600; }
 .conc-guest-msg blockquote { margin: 6px 0 10px; }
 .conc-conv { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 8px; }
@@ -4212,3 +4216,6 @@ img[style*="none"] + .pic-alt { display: block; }
 .mine-show button { min-height: 40px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
 @media (max-width: 640px) { .mine-show button { min-height: 44px; padding: 6px 13px; font-size: .88rem; } }
 .mine-show button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* an order's own pages (request received, tracking, from a link) started right under the black bar */
+.conc-page > .sec-inner:first-child:not(.item-head) { padding-block: clamp(28px, 5vw, 56px); }

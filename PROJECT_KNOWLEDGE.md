@@ -31,7 +31,11 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   `/g/`). `shown=1` puts question and answer on the gift, never the name.
 - **Emails to guests never carry text the couple typed** (answers, thank-you notes): only "it's there" and the link. Anyone can open a registry and
   type any address on it, so an email with free text could be used to send anything to anyone. Keep it that way.
-- `claims.thanks_note` is set by `claim_thanked` only with `send=1`; the guest's pages show it while `thanked` is on.
+- `claims.thanks_note` is set by `claim_thanked` only with `send=1`; the guest's pages show it while `thanked` is on. "Undo" takes `thanked` off
+  and keeps the words, which the thank-you page starts from again; ticking off without a note clears them. `POST /claim/<id>/note`
+  (`claim_note`) corrects a note that's up, without a second email. For a gift we order the note is on the order's page (`/o/`).
+- A removed gift that a guest asked about is never deleted (`items_manage`): `questions.item_id` would become NULL, and an answer shown to
+  everyone would move from the gift to the registry as a whole. While the gift is off the registry nobody but the guest sees the answer.
 - Ways to give in a gift's window: `give=buy|cash|order`. `order` reserves nothing: `claim_item` answers 307 to `concierge_reg_url`, and
   `_concierge_typed` fills the order form. The words that change with the choice are CSS (`.go-std`/`.go-order`), no script.
 - Budget helper: `[data-fit]` in app.js, from the cards' `data-price`, `data-wanted`, `data-chip-left`; it presses the basket's own "+" buttons.
@@ -74,8 +78,11 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   `data-pay-nocur` in the cash window). A currency can have its own amounts to pick from: `data-<code>` on `[data-cash-picks]`.
 - Cash window (`registry.html`, `[data-cash-flow]`): the amount fields sit above the pay buttons and belong to `#cash-form` through
   `form="cash-form"`. Don't wrap the whole window in one form: "Show Zelle details" (`us_block`) is a form of its own.
-- "Your gifts": `/g/<token>` and `/b/<token>` carry `data-my-gift`; app.js keeps `{u, s, n, h, c}` in localStorage `ob_mine` (at most 40)
-  and fills `_your_gifts.html` on `/r/<slug>`, `/find` and 404. `data-gone` (cancelled) and a dead private link remove an entry.
+- "Your gifts": `/g/`, `/b/`, `/q/` (a question) and `/o/` (an order, also from its "request received" page) carry `data-my-gift`; app.js keeps
+  `{u, k, s, n, h, c}` in localStorage `ob_mine` (at most 40) and fills `_your_gifts.html` on `/r/<slug>`, `/find`, `/my-gifts`, `/concierge/find` and
+  404. `data-gone` (cancelled) and a dead private link remove an entry. A new kind of private page must also be added to the pattern in
+  app.js `load()`, which drops every other address, and to `PRIVATE_PATHS`. `data-key` (`g12`, `b3`, `q5`, `o7`) says it's the same gift when the
+  link is written differently (first link, signed link); gifts ordered together are one line (`_concierge_keep`).
 - Dashboard: `queues` has five groups (awaiting_confirm, unthanked, waiting, done, closed) that cover every claim exactly once;
   `gift_row` draws one gift.
 - `form[data-guard]` (registry settings) shows `[data-unsaved]` and asks before leaving with unsaved changes. When the server sends the
@@ -215,8 +222,9 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
   token work: the one made with the gift (only its hash is stored) and `gift_page_token(claim_id, group_id)`, the id
   signed with OB_SECRET_KEY, for emails sent later. Changing the key breaks the signed ones; `manage.py` must see the
   same key as the site (instance/ob.env). Only email a signed link to the address on the gift.
-- `/my-gifts` (`guest_find`, `_send_gift_links`): one email with a link per gift, basket links once, cancelled gifts and
-  gifts we order (concierge) left out. Same answer whatever the address; limited per visitor and per address; 404 and
+- `/my-gifts` (`guest_find`, `_send_gift_links`): one email with a link per gift, basket links once, cancelled gifts left
+  out; a gift we order has the link of its order. `/g/` of such a gift redirects to `/o/` (`concierge_of_claim`), and so do the links in
+  `notify_guest`. Same answer whatever the address; limited per visitor and per address; 404 and
   no links to it without SMTP (`can_email`). `remind-claims` uses `gift_page_url` and also skips concierge gifts.
 - Taking back a report (`_take_back`) returns (status, until): reserved, or expired when the hold had run out and the
   gift is given in full without it (`_over_taken`), or cancelled for a general cash gift.
@@ -584,7 +592,7 @@ comparison boxes. Universe (Nurlight) is the owner's preferred brand for Shabbos
 **A reserved gift handed to us (2026-12-24)**: `/g/<token>/order` and `/b/<token>/order` (`?claim=` = only that one) -> `_held_order`, on
 basket_order.html. It keeps the guest's claim (30-day hold, event "we order it") and adds the request(s) with its `claim_id`. Offered when
 `can_order_instead` says so, also in the reminder and hold-ending emails (`order_instead_note`). While `claim_order(db, claim_id)` finds a request, the
-guest's page shows the order and refuses report/cancel; cancelling the order frees the gift.
+gift can't be reported or cancelled by hand: `/g/<token>` redirects to the order's page and `/b/<token>` lists it apart; cancelling the order frees it.
 
 A guest abroad asks the owner to order a catalog gift (`/concierge/<slug>`, SPEC_CONCIERGE.md). The site takes NO payment: the
 request is a `concierge_requests` row [m41] plus two emails (guest confirmation in their language, owner notification in English
@@ -711,6 +719,22 @@ link, reminder, price question and thanks page. Send-quote from any of them send
 (`ob_delivery.quotes_together`: the charge sits on the first row of that store, the others are 0). Cancelling an unpaid one
 (`_concierge_one_left`) works the delivery out again and, when a link had gone out, puts the rest back to `new` without it.
 The choice's own text never says an amount (owner, 2026-12-24: "don't add so many details"); the next page does.
+**A payment link is for one total.** Whatever changes the total of a quoted request (the guest agreeing to a new price, reprice, a link's
+price, the delivery charge, one of several cancelled) goes through `_concierge_new_total` / `_concierge_requote`: the link leaves the guest's page, and
+every request it paid for is `new` again, so the to-do list asks for a new quote. A new route that changes an amount must do the same. While a
+price question is open the payment button is hidden for all of them, and no payment reminder is offered.
+**An order and the reservation behind it (2026-12-24, run 5).** `_concierge_stuck(db, due, lang)` = {id: "price" | "gone" | "arrived"}: what keeps the guest
+from paying now. Anything that shows or sends a payment link must be empty-handed while it isn't empty (the order's page, the reminder).
+- "gone" = `_concierge_hold_gone`: the 30-day hold ran out and someone else has the gift, or it's off the registry. `_concierge_hold_paid` (status "paid")
+  holds the gift for another 30 days, or returns True when it's too late and the owner is told.
+- The couple's "Cancel reservation" (`claim_cancel`): unpaid order -> `_concierge_couple_off` (order cancelled, `mail_guest_order_off`, owner emailed); paid,
+  ordered or delivered -> refused, the dashboard links to /contact. "It arrived" on an unpaid order tells the owner and can be undone (`can_unconfirm`).
+- `_concierge_moved` (new delivery address, for what's already ordered) and `_concierge_registry_gone` (account deletion, before the DELETE) email the owner.
+  The new address itself is never in the email. Any new way of deleting a registry must call the second one.
+- `_concierge_settle(db, row, was, now)` keeps `owed_nis` right when a paid order's total changes, both ways. `_tell_operator` = an email to the owner.
+- Dashboard rows carry `order` (its status), `order_line` (`dash_order_*`) and `order_address` (no address to send it to). The couple's email for an order alone
+  is `mail_reserved_order` (`_mail_order_reserved`).
+- `_concierge_todo(rows)`: the to-do list, its number and the digest. "quote" and "chase" are one line per order of several, the other flags one per gift.
 
 Round 13 (2026-12-24, m64 `qty`, `record_id`): **more than one of a gift**, and **the couple's own order**.
 - `concierge_requests.qty`; **`item_price_nis` is the price of ALL of them** (as are the quote, the price question and `link-price`'s result; the

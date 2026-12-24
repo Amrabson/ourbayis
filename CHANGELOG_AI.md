@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24, scheduled runs 4 and 5 merged (PR 8, owner's request)
+- What they fixed is in their own entries below. Where they met the work of the same day: a reserved gift handed to us opens the order's page from
+  the guest's own link (`/g/...`), like any gift we order, and takes the gift's place on their device.
+- When a guest hands us a reserved gift and the couple has no delivery address, the couple is asked for one.
+- Several of one gift keep their number in the couple's email; a note to us can be 1000 characters on every order form.
+- Full suite: 1646 passed, 3 skipped (one of them on a second run: midnight passed in the middle of it).
+
 ## 2026-12-24, family without internet, a menu for the couple, and ordering for guests who got stuck (owner: "another round of major improvements")
 - **A guest who reserved a gift to buy it themselves can hand it to us** ("Hard to order it yourself?") from their gift page, their basket page and the
   reminder emails: one gift or all of them. The reservation stays theirs. Their page then follows the order. Before, a foreign card refused at an
@@ -40,6 +47,56 @@
 - "Do you handle the money?", "Who pays whom?" and a line on "How it works" now say that a gift we order is paid to us. They said nothing ever is.
 - "Most wanted" on the manage page is a star that fills when it's on. On a phone it was an unlabelled checkbox.
 - Migration 64 (`concierge_requests.qty`, `record_id`). Tests: new `tests/test_own_order.py`. Full suite: 1571 passed, 3 skipped.
+
+## 2026-12-24, scheduled run 5 (auto-improve)
+- Checked: read run 4's diff as a reviewer, and the order code around it from the couple's side, which no run had done. Full suite before any change:
+  1573 passed, 3 skipped. Looked at 25 pages in Chromium at 375px in both languages, and the main ones at 1280px.
+- Fixed (run 4): with several gifts in one order, a new price on one of them hid the payment button on all of them, but the owner's page still offered
+  a payment reminder, with the old link, on the others.
+- Fixed: when the couple cancelled a reservation that was an order with us, the order went on. The guest was told they didn't need to buy the gift, but
+  could still pay for it, and the owner wasn't told. Now an unpaid order is cancelled with it, the guest hears not to pay, and the owner gets an
+  email. The rest of an order of several waits for a new quote. Once it's paid for, the couple can't cancel it from the dashboard; there is a link to write
+  to us instead.
+- Fixed: "It arrived" pressed by mistake on an order nobody had paid for couldn't be undone. It can, and until then the guest's page asks them not to pay.
+- Fixed: the reservation behind an order runs out after 30 days, also when the guest had already paid. Paying now holds it for another 30. If it had run
+  out and the gift is gone, the guest's page has no payment button and says why, and the owner's page warns.
+- Fixed: a price that dropped after the guest had paid said nothing about the difference, and a price that rose and then fell left the owner collecting
+  too much. The owner's email and the request's history say what to collect or give back.
+- Fixed: the admin's "To do" number left out a guest's unanswered message and a late delivery, so it could say 0 while a guest was waiting.
+- Improved, for couples: the dashboard says which gifts we order, for whom, and when the store expects to deliver. The email about such a gift says so
+  too, and asks for the delivery address when the registry has none.
+- Improved: a new delivery address on the registry reaches the owner when something was already ordered to the old one. Deleting an account cancels its
+  unpaid orders, tells those guests, and tells the owner about the paid ones.
+- Improved, for the owner: several gifts ordered together are one line on the to-do list and in the morning email until they're paid for ("send the quote
+  (3 gifts)"), since one quote covers them.
+- The order's page writes dates as "24 December 2026" / "24 בדצמבר 2026", like the rest of the site. "Cancel my request" is no longer indented.
+- No migration. Tests: new `tests/test_order_couple.py` (21). One older test expects the date in words. Full suite after: 1594 passed, 3 skipped.
+
+## 2026-12-24, scheduled run 4 (auto-improve)
+- Checked: the last PR was merged, so `auto-improve` restarted from master. Read the diff of v13 (questions, thank-you notes, budget helper), "Have
+  OurBayis order it for me" and basket orders as a reviewer; no run had reviewed them yet.
+- Fixed (orders): when a store's price changed after we sent the payment link and the guest agreed to the new price, their page still had the button to
+  the old link, for the old amount, next to the new total. The link now goes, the request waits for a new quote, the guest is told a new link is
+  coming and the owner's email says so. The same when the owner changes the price or the delivery charge. With several gifts in one order it holds for
+  all of them. While the guest hasn't answered yet there is no payment button and no payment reminder.
+- Fixed (v13): a question's page said "also kept on this device, on the couple's registry", but it never appeared there. A guest who left no email
+  and closed the page couldn't get back to the answer.
+- Fixed (v13): when a gift was removed, an answered question about it ("Is it milchig?" "No, fleishig") moved to the bottom of the registry as if it was
+  about everything. It stays with its gift, and the couple's page no longer says everyone can read it.
+- Fixed (v13): the email about a thank-you note for a gift we ordered led to a page that told the guest to split the cost with friends and buy the
+  gift. The note is on the order's own page now.
+- Fixed (v13): "Undo" on a thank-you note threw away what the couple had written, and so did pressing the other language's button. Both keep it.
+- Fixed: a message over 600 letters was cut without a word on the way from the gift's window to the order form.
+- Fixed: a guest who pressed "Ask the couple" after the registry was closed got "page not found". They go back to the registry, which says why.
+- Fixed: the order's pages (request received, tracking, a gift from a link) started right under the black bar, with no space above the heading.
+- Improved: a thank-you note can be read and corrected after it was sent, under "Already thanked". No second email goes out.
+- Improved: an order we place is among the guest's own gifts: on their device ("Your gifts" on the registry), and in the "Find your gift"
+  email, which sent nothing to someone who had only ordered through us. Both "find" pages list what the device remembers.
+- The privacy page says that links to orders and questions are kept on the device too.
+- Looked at 19 guest's and couple's pages in Chromium at 320, 375 and 1280px in both languages: nothing scrolls sideways, no doubled ids,
+  unlabelled boxes or script errors.
+- No migration. Tests: new `tests/test_orders_kept.py` (11) and 3 more in `test_v13.py`. Six older tests now expect the new behaviour. Full suite before:
+  1559 passed, 3 skipped; after: 1573 passed, 3 skipped.
 
 ## 2026-12-24, "Have OurBayis order it for me" in the basket, and shorter words for it (owner's request)
 - The basket offers it on every gift we can order, next to "I'll buy it" and "I'll send the money"; a basket can mix all three. Continuing shows the

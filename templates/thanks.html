@@ -156,6 +156,17 @@
             <input type="hidden" name="back" value="thanks">
             <button class="link-btn thanks-undo" type="submit">{{ t('thanks_undo') }}</button>
           </form>
+          {% if g['thanks_note'] %}
+          <details class="thanks-mine">
+            <summary>{{ t('thanks_note_see') }}</summary>
+            <form method="post" action="{{ url_for('claim_note', claim_id=g['id']) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label class="sr-only" for="mine-{{ g['anchor'] }}">{{ tf('thanks_note_label', name=g['guest_name']) }}</label>
+              <textarea id="mine-{{ g['anchor'] }}" name="note" rows="8" required maxlength="{{ note_max }}" dir="auto">{{ g['thanks_note'] }}</textarea>
+              <button class="btn btn-primary btn-sm" type="submit">{{ t('asks_save') }}</button>
+            </form>
+          </details>
+          {% endif %}
         </li>
         {% endfor %}
       </ul>

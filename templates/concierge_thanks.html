@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ t('conc_thanks_title') }}{% endblock %}
 {% block content %}
+{% from "_your_gifts.html" import keep_order with context %}
 <article class="home conc-page">
-  <section class="sec-inner conc-thanks"{% if just_done and reg %} data-basket-sync="{{ reg['id'] }}" data-basket-ids=""{% endif %}>
+  <section class="sec-inner conc-thanks" {{ keep_order(keep) }}{% if just_done and reg %} data-basket-sync="{{ reg['id'] }}" data-basket-ids=""{% endif %}>
     <p class="kicker">{{ t('conc_kicker') }}</p>
     <h1 class="section-title">{{ t('conc_thanks_h') }}</h1>
     {% set _many = rows | length > 1 %}
@@ -27,6 +28,7 @@
     </ol>
     <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
     <p><a class="btn btn-ghost" href="{{ track_url }}">{{ t('conc_track_btn') }}</a></p>
+    {% if keep.reg %}<p class="hint" data-kept hidden>{{ t('yours_kept') }}</p>{% endif %}
     {% if rest_url %}
     <section class="notice-panel notice-stack">
       <strong>{{ t('conc_rest_h') }}</strong>

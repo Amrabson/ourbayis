@@ -70,6 +70,13 @@
 - [x] Owner, 2026-12-24 run 2: no migration, just Reload. The public preview was regenerated with v11 and v12.
 - [ ] Owner, 2026-12-24 run 3: Reload (migration 62 runs on start). Deploy it together with v12 if v12 isn't live yet: without it a sent basket
       still shows the gifts that are wanted more than once. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner, 2026-12-24 run 4: no migration, just Reload. The privacy page's sentence about what stays on the guest's device now also names orders and
+      questions: please read it once. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner, 2026-12-24 run 5: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner: a couple can no longer cancel, from their dashboard, a gift that a guest already paid you for; they're sent to the contact form. When a price falls
+      after payment, the email tells you how much is left to give back. Say if you want either to work differently.
+- [ ] Owner: when a guest agrees to a new price after your quote, or you change a quoted request's price or delivery, it goes back to "new" and needs a new
+      quote with a new payment link. The old link still works for whoever kept the email, so deactivate it in your payment account if you can.
 - [ ] Native Hebrew read of the `gfind_*` strings (the "Find your gift" page and its email), `guest_expired_*`,
       `guest_again_*`, `bpage_over_*` and `mail_guest_again_body`; from run 3 `dash_unconfirm*`, `claim_unconfirmed_*`,
       `mail_guest_unconfirmed_*`, `dash_over_note`, `mail_reported_twice` and `mail_guest_many_again_body`;
@@ -77,13 +84,19 @@
       from run 5 `address_*`, `mail_address_*` and `mail_guest_unconfirmed_*`;
       from 2026-12-24 `guest_longer_*`, `bpage_longer_*`, `mail_remind_longer` and `mail_hold_ending_*`;
       from run 2 `search_none_couple`, `search_too_short`, `cash_paypal_cur` and `card_*_chessed`;
-      from run 3 `left_bought_*`, `left_done` and `papers_remove_confirm`.
+      from run 3 `left_bought_*`, `left_done` and `papers_remove_confirm`;
+      from run 4 `yours_order_tag`, `conc_track_price_yes_link`, `conc_track_asking`, `ask_closed`, `asks_gone` and `thanks_note_*`;
+      from run 5 `dash_order_*`, `claim_order_off`, `claim_order_paid`, `mail_reserved_order*`, `mail_guest_order_*`, `mail_guest_unconfirmed_order`
+      and `conc_track_taken*`.
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-24, run 5): an unpaid order has no end. The gift goes back on the registry after 30 days, but the request stays open and its payment
+      link works until someone else takes the gift. Proposal: cancel a request that's unpaid when its 30 days are over, tell the guest, and say so in the quote
+      email ("we hold it until 23 January"). It changes what guests are told, so it isn't built.
 - [x] Owner decision (2026-12-23): guests can extend a reservation in its last 9 days, to 14 days from the day they press. Not a
       hold until the simcha: a guest who forgot would keep a gift from everyone else for months. The terms say so (still a draft).
 - [x] Built in v13 (2026-12-24), to be confirmed by the owner: let couples with only a bank account or Zelle use chip-in and funds. Today both need a

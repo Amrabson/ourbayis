@@ -1001,7 +1001,7 @@ def test_ordered_with_eta_then_late(client, app_module, monkeypatch):
     row = _rows()[0]
     assert (row["status"], row["eta_date"]) == ("ordered", "2026-12-22")
     _, _, page = _track(app_module)
-    assert "Expected by 22.12.2026" in page
+    assert "Expected by 22 December 2026" in page
     detail = admin.get("/admin/concierge/1").get_data(as_text=True)
     assert "expected 22.12.2026" in detail and "expected by 22.12.2026" in detail  # header + history
     assert "should arrive by 22.12.2026" in detail  # the "it's ordered" email

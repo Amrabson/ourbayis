@@ -914,6 +914,7 @@
       area.addEventListener("input", sync);
       box.querySelectorAll("[data-note-lang]").forEach(function (b) {
         b.addEventListener("click", function () {
+          area.setAttribute("data-note-" + lang, area.value);   // what they changed is there when they switch back
           lang = b.getAttribute("data-note-lang");
           box.querySelectorAll("[data-note-lang]").forEach(function (o) {
             o.setAttribute("aria-pressed", o === b ? "true" : "false");
@@ -1578,12 +1579,13 @@
 
 // 2026-12-24 (v10): a guest's own gifts, remembered on their device. The private page (/g/..., /b/...) saves its own
 // link in localStorage; the couple's registry, /find and the "page not found" page list what was kept. Nothing is sent.
+// A question (/q/...) and an order we place for them (/o/...) are kept the same way.
 (function () {
   var KEY = "ob_mine", MAX = 40;
   function load() {
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/[gb]\/[\w-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
+      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/[gbqo]\/[\w.-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
     } catch (e) { return []; }
   }
   function save(list) {
@@ -1595,9 +1597,11 @@
   }
   var here = document.querySelector("[data-my-gift]");
   if (here) {
-    var url = here.getAttribute("data-my-gift").split("?")[0], gone = here.hasAttribute("data-gone");
-    var rest = load().filter(function (g) { return g.u !== url; });
-    if (!gone) rest.unshift({ u: url, s: here.getAttribute("data-reg"), n: here.getAttribute("data-name").slice(0, 160),
+    // the link in an email is written differently from the first one, so the same gift is known by its key
+    var url = here.getAttribute("data-my-gift").split("?")[0], gone = here.hasAttribute("data-gone"), key = here.getAttribute("data-key");
+    var was = here.getAttribute("data-was") || key;   // a reserved gift we now order: its order takes its place
+    var rest = load().filter(function (g) { return g.u !== url && g.k !== key && g.k !== was; });
+    if (!gone) rest.unshift({ u: url, k: key, s: here.getAttribute("data-reg"), n: here.getAttribute("data-name").slice(0, 160),
                               h: here.getAttribute("data-name-he").slice(0, 160),
                               c: here.getAttribute("data-couple").slice(0, 160) });
     if (save(rest) && !gone) here.querySelectorAll("[data-kept]").forEach(function (p) { p.hidden = false; });
