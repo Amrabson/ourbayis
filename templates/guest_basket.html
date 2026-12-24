@@ -1,14 +1,10 @@
 {% extends "base.html" %}
-{% from "_cards.html" import price_line with context %}
+{% from "_cards.html" import price_line, basket_thumb with context %}
+{% from "_gift_from.html" import gift_from with context %}
 {% from "_date.html" import simcha_date with context %}
 {% from "_save_link.html" import save_link_panel with context %}
 {% block title %}{{ t('bpage_title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
-
-{% macro thumb_of(item) -%}
-{% if item['image'] %}<img class="basket-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="88" height="88">
-{%- else %}<span class="basket-thumb basket-thumb-ill" aria-hidden="true"><svg><use href="#ill-{{ illustration_for(item) }}"/></svg></span>{% endif %}
-{%- endmacro %}
 
 {% macro cancel_form(r) -%}
 <form method="post" action="{{ url_for('basket_cancel', token=token) }}" data-confirm="{{ tf('bpage_cancel_confirm', item=pick(r.item, 'name')) }}">
@@ -23,7 +19,7 @@
 
 {% block content %}
 {% set save = save_link_panel(ext_url('guest_basket', token=token), url_for('basket_email_link', token=token), email, hint='bpage_save_hint') %}
-<div class="wrap section bpage" data-my-gift="{{ url_for('guest_basket', token=token) }}" data-reg="{{ reg['id'] }}" {% set _more = ' +%d' % (rows | length - 1) if rows | length > 1 else '' %} data-name="{{ rows[0].item['name'] ~ _more if rows }}" data-name-he="{{ (rows[0].item['name_he'] or rows[0].item['name']) ~ _more if rows }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if not (todo or lapsed or settled | rejectattr('claim.status', 'equalto', 'cancelled') | list) %} data-gone{% endif %}{% if just_done %} data-basket-sync="{{ reg['slug'] }}" data-basket-ids=""{% endif %}>
+<div class="wrap section bpage" data-my-gift="{{ url_for('guest_basket', token=token) }}" data-reg="{{ reg['id'] }}" {% set _more = ' +%d' % (rows | length - 1) if rows | length > 1 else '' %} data-name="{{ rows[0].item['name'] ~ _more if rows }}" data-name-he="{{ (rows[0].item['name_he'] or rows[0].item['name']) ~ _more if rows }}" data-couple="{{ pick(reg, 'couple_names') or pick(reg, 'title') }}"{% if not (todo or lapsed or settled | rejectattr('claim.status', 'equalto', 'cancelled') | list) %} data-gone{% endif %}{% if just_done %} data-basket-sync="{{ reg['id'] }}" data-basket-ids=""{% endif %}>
   <h1 class="section-title">{{ t('bpage_done') if just_done and held else t('bpage_title') }}</h1>
   <p class="page-sub"><bdi>{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</bdi>{% if reg['event_date'] %} · {{ t('event_' ~ reg['event_type']) }} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
 
@@ -59,7 +55,7 @@
     <ul class="basket-list">
       {% for r in _free + (lapsed | rejectattr('free') | list) %}
       <li class="basket-line">
-        {{ thumb_of(r.item) }}
+        {{ basket_thumb(r.item) }}
         <div class="basket-line-body">
           {{ gift_name(r) }}
           {% if not r.free %}<p class="hint">{{ t('bpage_over_gone') }}</p>{% endif %}
@@ -89,7 +85,7 @@
       <ul class="basket-list">
         {% for r in gifts %}
         <li class="basket-line">
-          {{ thumb_of(r.item) }}
+          {{ basket_thumb(r.item) }}
           <div class="basket-line-body">
             {{ gift_name(r) }}
             {{ price_line(r.item) }}
@@ -125,7 +121,7 @@
     <ul class="basket-list">
       {% for r in money %}
       <li class="basket-line">
-        {{ thumb_of(r.item) }}
+        {{ basket_thumb(r.item) }}
         <div class="basket-line-body">
           {{ gift_name(r) }}
           <p class="gift-price">{% if r.claim['amount_minor'] is none %}{{ t('bpage_any_amount') }}{% else %}<strong class="bdi">{{ fmt_money(r.claim['amount_minor'], 'ILS') }}</strong>{% endif %}</p>
@@ -193,8 +189,8 @@
   </section>
   {% endif %}
 
+  {% if names %}{{ gift_from(names, message, can_sign, url_for('basket_names', token=token), 'h2') }}{% endif %}
   {% if todo or settled %}<p class="card-line"><a class="link-arrow" href="{{ url_for('basket_card_page', token=token) }}">{{ t('card_link') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>{% endif %}
-  {% if message %}<p class="gift-msg-yours">{{ t('guest_msg_yours') }} <span dir="auto">“{{ message }}”</span></p>{% endif %}
   {% if not held %}{{ save }}{% endif %}
   {% set _n = estimate_note() if todo else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
   <p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('guest_back_to_registry') }}</a></p>

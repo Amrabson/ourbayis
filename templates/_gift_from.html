@@ -1,0 +1,22 @@
+{# who a gift is from and the message with it, on the guest's private page: /g/<token> for one gift, /b/<token> for
+   several. With a caller: more of the same, under the form ("Split the cost") #}
+{% macro gift_from(names, message, can_sign, action, h='h3') %}
+    <section class="gift-from" aria-labelledby="gift-from-h">
+      <{{ h }} id="gift-from-h">{{ t('names_h') }}</{{ h }}>
+      <p><strong><bdi>{{ names }}</bdi></strong></p>
+      {% if message %}<p class="gift-msg-yours" dir="auto">“{{ message }}”</p>{% endif %}
+      {% if can_sign %}
+      <details>
+        <summary>{{ t('names_edit') }}</summary>
+        <form method="post" action="{{ action }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>{{ t('names_label') }}<input name="names" value="{{ names }}" required maxlength="200" autocomplete="off" dir="auto" aria-describedby="names-hint"></label>
+          <p class="hint" id="names-hint">{{ t('names_hint') }}</p>
+          <label>{{ t('names_msg') }}<textarea name="message" rows="3" maxlength="1000" dir="auto">{{ message }}</textarea></label>
+          <button class="btn btn-primary btn-sm" type="submit">{{ t('names_save') }}</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if caller %}{{ caller() }}{% endif %}
+    </section>
+{% endmacro %}

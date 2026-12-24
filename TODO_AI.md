@@ -7,7 +7,7 @@
 
 ## v12: own link, giving together, picks, receipts (2026-12-24)
 - [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v12.
-- [ ] Owner: after a deploy, Reload (migration 60 runs on start).
+- [ ] Owner: after a deploy, Reload (migrations 60 and 61 run on start).
 - [ ] Fluent Hebrew read: `link_*`, `names_*`, `split_*`, `picks_*`, `papers_*`, `digest_warranty`.
 
 ## v11: swap a gift, what's left to buy (2026-12-24)
@@ -53,14 +53,17 @@
 - [ ] Owner, 2026-12-23 runs 2 to 5: no migration, just Reload.
 - [ ] Owner, 2026-12-24 run 1: Reload (migration 59 runs on start). The existing `daily` task sends the new "your reservation is
       about to run out" email by itself.
-- [ ] Owner, 2026-12-24 run 2: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [x] Owner, 2026-12-24 run 2: no migration, just Reload. The public preview was regenerated with v11 and v12.
+- [ ] Owner, 2026-12-24 run 3: Reload (migration 62 runs on start). Deploy it together with v12 if v12 isn't live yet: without it a sent basket
+      still shows the gifts that are wanted more than once. The public preview (`tools/export_static.py`) is not regenerated.
 - [ ] Native Hebrew read of the `gfind_*` strings (the "Find your gift" page and its email), `guest_expired_*`,
       `guest_again_*`, `bpage_over_*` and `mail_guest_again_body`; from run 3 `dash_unconfirm*`, `claim_unconfirmed_*`,
       `mail_guest_unconfirmed_*`, `dash_over_note`, `mail_reported_twice` and `mail_guest_many_again_body`;
       from run 4 the `csv_*` strings (headers of the gifts file), `contact_empty`, `contact_email_bad` and `contact_done_noemail`;
       from run 5 `address_*`, `mail_address_*` and `mail_guest_unconfirmed_*`;
       from 2026-12-24 `guest_longer_*`, `bpage_longer_*`, `mail_remind_longer` and `mail_hold_ending_*`;
-      from run 2 `search_none_couple`, `search_too_short`, `cash_paypal_cur` and `card_*_chessed`.
+      from run 2 `search_none_couple`, `search_too_short`, `cash_paypal_cur` and `card_*_chessed`;
+      from run 3 `left_bought_*`, `left_done` and `papers_remove_confirm`.
 - [ ] Owner, after merging run 4 of 2026-12-20: Hebrew number ranges in 30 catalog items were rewritten so they
       don't show reversed. A new database picks them up by itself; on an existing one run
       `manage.py seed-sync --fields model_he,notes_he,name_he` (dry run, check the diff), then add `--apply`.

@@ -32,7 +32,7 @@
           <input type="hidden" name="{{ 'claim_id' if r.claim_id else 'id' }}" value="{{ r.claim_id or r.id }}">
 {{ fields(r, key) }}
           <div class="papers-wide papers-do"><button class="btn btn-primary btn-sm" type="submit">{{ t('papers_save') }}</button>
-          {% if not r.claim_id %}<button class="link-btn" type="submit" name="remove" value="1">{{ t('papers_remove') }}</button>{% endif %}</div>
+          {% if not r.claim_id %}<button class="link-btn" type="submit" name="remove" value="1" data-confirm="{{ t('papers_remove_confirm') }}">{{ t('papers_remove') }}</button>{% endif %}</div>
         </form>
       </details>
     </li>

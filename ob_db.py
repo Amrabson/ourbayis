@@ -1178,6 +1178,12 @@ def _m061_questions_and_thanks_notes(db):
         db.execute("ALTER TABLE claims ADD COLUMN thanks_note TEXT NOT NULL DEFAULT ''")
 
 
+def _m062_how_many_they_bought(db):
+    """2026-12-24: how many of a gift the couple bought themselves, so "We bought it" can be taken back in full and the
+    receipts page says it."""
+    _add_column(db, "home_records", "qty INTEGER NOT NULL DEFAULT 1")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1240,6 +1246,7 @@ MIGRATIONS = [
     _m059_hold_ending_mail,
     _m060_own_link_and_home_records,
     _m061_questions_and_thanks_notes,
+    _m062_how_many_they_bought,
 ]
 
 

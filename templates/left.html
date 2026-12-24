@@ -54,5 +54,24 @@
   {% endfor %}
   <p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
   {% endif %}
+
+  {% if bought %}
+  <section class="left-store left-bought no-print" id="left-bought" aria-labelledby="left-bought-h">
+    <h2 id="left-bought-h">{{ t('left_bought_h') }}</h2>
+    <p class="hint">{{ t('left_bought_b') }} <a href="{{ url_for('home_receipts') }}">{{ t('papers_h') }}</a>.</p>
+    <ul class="left-list">
+      {% for m in bought %}
+      <li>
+        <div class="opt-pic">{{ gift_media(m, small=True) }}</div>
+        <p class="opt-name left-text" dir="auto">{{ pick(m, 'name') }}{% if m['bought'] > 1 %} <span class="left-x bdi">×{{ m['bought'] }}</span>{% endif %}</p>
+        <form class="left-row-do" method="post" action="{{ url_for('bought_back', rec_id=m['rec_id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="link-btn" type="submit" aria-label="{{ t('put_back') }} — {{ pick(m, 'name') }}">{{ t('put_back') }}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

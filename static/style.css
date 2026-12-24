@@ -3135,6 +3135,7 @@ body.has-basket .flash-toast { bottom: 96px; }
 .basket-thumb { width: 88px; height: 88px; border-radius: 14px; background: #fff; border: 1px solid var(--line); object-fit: contain; padding: 6px; }
 .basket-thumb-ill { display: grid; place-items: center; color: var(--ink-soft); }
 .basket-thumb-ill svg { width: 56px; height: 56px; }
+.basket-line img[style*="none"] + .pic-alt { display: grid; }
 .basket-name { margin: 0 0 2px; font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; line-height: 1.35; letter-spacing: 0; }
 .basket-line .gift-price { margin: 0 0 6px; }
 .basket-line .hint { margin: 0; }
@@ -3938,6 +3939,10 @@ img[style*="none"] + .pic-alt { display: block; }
 .left-list .gift-ph-sm { width: 60px; height: 60px; aspect-ratio: 1; }
 .left-text p { margin: 0; }
 .left-x { white-space: nowrap; color: var(--accent-deep); }
+.left-bought { margin-top: 44px; }
+.left-bought h2 { margin: 0; font-size: 1.4rem; }
+.left-page .left-bought li { grid-template-columns: 60px minmax(0, 1fr) auto; }
+.left-page .left-bought .left-row-do { grid-column: auto; }
 .left-cost { margin: 0; font-weight: 700; white-space: nowrap; }
 .left-row-do { display: flex; align-items: center; gap: 14px; }
 .left-row-do form { margin: 0; }
@@ -3992,7 +3997,8 @@ img[style*="none"] + .pic-alt { display: block; }
 .share-link-field input:focus, .share-link-field input:focus-visible { outline: 0; box-shadow: none; }
 
 .gift-from { margin: 26px 0; padding-top: 20px; border-top: 1px solid var(--line); }
-.gift-from h3 { margin: 0 0 4px; }
+.gift-from h2, .gift-from h3 { margin: 0 0 4px; }
+.bpage .gift-from { margin-top: 40px; }
 .gift-from > p { margin: 0 0 6px; }
 .gift-from form { display: grid; gap: 12px; padding: 6px 0 12px; }
 .gift-from form .hint { margin: -6px 0 0; }

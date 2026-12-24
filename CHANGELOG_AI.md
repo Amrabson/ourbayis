@@ -12,6 +12,31 @@
 - Migration 61 (`questions`, `claims.thanks_note`). The privacy page, the data download and the weekly summary cover the new records.
 - Tests: new `tests/test_v13.py` (14). Full suite: 1521 passed, 3 skipped.
 
+## 2026-12-24, scheduled run 3 (auto-improve)
+- Checked: the last PR was merged, so `auto-improve` restarted from master. Read the diff of v11 and v12 as a reviewer (swap, what's left to buy,
+  own link, giving together, picks, receipts), which no run had reviewed yet.
+- Fixed (v12): after a guest sent a basket, gifts wanted more than once stayed in it ("2 gifts in your basket"), so they could easily be given
+  twice. The basket is kept by registry id since v12, but the page after sending emptied it by the registry's address. A basket with a single gift was
+  never emptied, also before v12.
+- Fixed (v11): a fund ("Sefarim fund") was listed under "What's left to buy" with "We bought it" beside it, and counted as a gift still open on
+  the dashboard. The page said it left funds out, but looked for a kind that funds don't have.
+- Fixed (v12): `/picks?g=²` answered with a server error, and so did the receipts form. A 20-digit gift number sent by a visitor stayed in their session
+  and broke the sign-up and log-in pages for the rest of the visit.
+- Fixed (v12): a guest whose reservation ran out was still offered a message asking friends to split the cost of the gift.
+- Fixed (v12): "Take off this page" on the receipts page deleted a line, with its warranty and receipt number, on one tap. It asks first.
+- Fixed (v12): when the couple bought the rest of a gift, then removed that gift and pressed Undo, the receipt line of what they had bought was deleted.
+- Fixed: on the basket page and the page of several gifts, a store picture that didn't load let the gift's name and button fall into the narrow
+  picture column. The drawing takes its place now.
+- Improved: a guest who gave several gifts together can change the names and the message on their private page, as with a single gift. A typo in the name
+  stayed on every gift until now.
+- Improved: "We bought it" can be taken back on the same page, under "You bought these". When guests had given part of a gift, the rest
+  couldn't be put back at all except by editing the number. The receipts page says how many they bought. Migration 62.
+- Two strings nothing used are gone (`left_kicker`, `guest_msg_yours`).
+- Looked at 21 guest's and couple's pages in Chromium at 320, 375 and 1280px in both languages: nothing scrolls sideways, no doubled ids,
+  unlabelled boxes or script errors.
+- Tests: new `tests/test_basket_names.py` (6) and `tests/test_bought_back.py` (7), and 11 more in `test_basket.py`, `test_v11.py` and `test_v12.py`. Full
+  suite before: 1507 passed, 3 skipped; after: 1531 passed, 3 skipped.
+
 ## 2026-12-24, v12: your own link, giving together, picks before sign-up, receipts (owner: "another round of major improvements")
 - **Your own link**: on "Send your registry" the couple picks the end of their address (`/r/dina-yossi`), with a free one suggested from
   their names. Every address they had keeps opening the registry, also typed in capitals, and a form sent from an old page still lands. An address

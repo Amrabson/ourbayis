@@ -5314,7 +5314,8 @@ def guest_manage(token):
                            can_longer=can_hold_longer(db, reg, claim, item),
                            can_sign=can_sign(claim), split=split_offer(claim, reg, item),
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
-                           can_email=ob_mail.configured(), can_undo=can_take_back(db, claim))
+                           can_email=ob_mail.configured(), can_undo=can_take_back(db, claim),
+                           just_done=request.args.get("done") == "1")
 
 
 # ---------------------------------------------------------------- a card from the guest (2026-12-24)
@@ -5673,7 +5674,7 @@ NAMES_MAX = 200   # everyone a gift is from
 
 def can_sign(claim):
     """Can the guest still change the names and the message on their gift? Until the couple has thanked them."""
-    return claim["status"] in ("reserved", "reported", "received") and not claim["thanked"]
+    return claim["status"] != "cancelled" and not claim["thanked"]
 
 
 SPLIT_MAX = 10
@@ -5683,7 +5684,7 @@ def split_offer(claim, reg, item):
     """For a store gift still being given: {total, texts} to share its cost with friends. `texts` holds a ready message
     for 2 to SPLIT_MAX people. They settle it between them; the site takes no part in the money."""
     if (not item or not item["price_nis"] or claim["kind"] in ("cash", "chip")
-            or claim["status"] not in ("reserved", "reported") or reg["closed_at"]):
+            or claim["status"] not in ("reserved", "reported") or hold_over(claim) or reg["closed_at"]):
         return None
     lang, total = current_lang(), item["price_nis"] * (claim["qty"] or 1)
     name = pick(item, "name", lang) + (f" ×{claim['qty']}" if (claim["qty"] or 1) > 1 else "")
@@ -5696,27 +5697,35 @@ def split_offer(claim, reg, item):
     return rows
 
 
+def _save_names(db, claims):
+    """Put the names and the message from the form on these gifts (one, or all of a basket that weren't cancelled), and
+    say how it went. Several gifts carry the message once. Inside the caller's write transaction."""
+    lang = current_lang()
+    names = " ".join((request.form.get("names") or "").split())[:NAMES_MAX]
+    message = (request.form.get("message") or "").strip()[:1000]
+    if not claims or not all(can_sign(c) for c in claims):
+        return flash(_t("guest_action_invalid", lang), "err")
+    if not names:
+        return flash(_t("form_error", lang), "err")
+    holder = next((c for c in claims if c["message"]), claims[0])["id"]
+    for c in claims:
+        db.execute("UPDATE claims SET guest_name=?, message=? WHERE id=?", (names, message if c["id"] == holder else "", c["id"]))
+    _keep_group_message(db, holder)
+    flash(_t("names_saved", lang), "ok")
+
+
 @app.route("/g/<token>/names", methods=["POST"])
 def guest_names(token):
     """Who the gift is from, and the message with it: friends who joined in, a name spelled wrong. The couple sees it on
     their page, in the thank-you note and in the keepsake."""
     if rate_limited("guest_names", limit=30, per=3600):
         abort(429)
-    lang = current_lang()
-    names = " ".join((request.form.get("names") or "").split())[:NAMES_MAX]
-    message = (request.form.get("message") or "").strip()[:1000]
     db = get_db()
     with ob_db.write_txn(db):
         claim = _claim_by_token(db, token)
         if not claim:
             abort(404)
-        ok = can_sign(claim)
-        if ok and names:
-            db.execute("UPDATE claims SET guest_name=?, message=? WHERE id=?", (names, message, claim["id"]))
-    if not ok:
-        flash(_t("guest_action_invalid", lang), "err")
-    else:
-        flash(_t("names_saved" if names else "form_error", lang), "ok" if names else "err")
+        _save_names(db, [claim])
     return redirect(url_for("guest_manage", token=token))
 
 
@@ -6019,8 +6028,8 @@ def basket_page(slug):
 
     if group is None:   # a basket of one is an ordinary gift, with the ordinary page and emails
         ln = lines[0]
-        return _claim_made(db, reg, ln["item"], made[0][0], made[0][1], ln["qty"], ln["give"] == "cash", None,
-                           form_key, lang)
+        _claim_made(db, reg, ln["item"], made[0][0], made[0][1], ln["qty"], ln["give"] == "cash", None, form_key, lang)
+        return _basket_done(made[0][1])
     _remember_claim_token(form_key, "b:" + token)
     rows = _group_rows(db, group["id"])
     notify_owner(db, reg, "mail_reserved_many", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg),
@@ -6040,7 +6049,7 @@ def _basket_done(remembered):
     empty the basket in this browser; the link the guest keeps doesn't carry it."""
     if remembered.startswith("b:"):
         return redirect(url_for("guest_basket", token=remembered[2:], done=1))
-    return redirect(url_for("guest_manage", token=remembered))
+    return redirect(url_for("guest_manage", token=remembered, done=1))
 
 
 def _basket_render(reg, lines, gone, sent=False, no_name=False):
@@ -6074,15 +6083,29 @@ def guest_basket(token):
     held = [r["claim"]["expires_at"] for r in todo if r["claim"]["expires_at"]]
     message = next((r["claim"]["message"] for r in rows if r["claim"]["message"]), "")
     email = next((r["claim"]["guest_email"] for r in rows if r["claim"]["guest_email"]), "")
+    live = [r["claim"] for r in rows if r["claim"]["status"] != "cancelled"]
     return render_template(
         "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, lapsed=lapsed, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
         can_longer=any(can_hold_longer(db, reg, r["claim"], r["item"]) for r in todo),
         settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows
                  if r["claim"]["status"] not in ("reserved", "expired")],
-        message=message, email=email,
+        message=message, email=email, names=live[0]["guest_name"] if live else "",
+        can_sign=bool(live) and all(can_sign(c) for c in live),
         days_to_simcha=days_until(reg["event_date"]), pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
         can_email=ob_mail.configured(), just_done=request.args.get("done") == "1")
+
+
+@app.route("/b/<token>/names", methods=["POST"])
+def basket_names(token):
+    """The names and the message of gifts given together, changed on all of them at once."""
+    if rate_limited("guest_names", limit=30, per=3600):
+        abort(429)
+    db = get_db()
+    with ob_db.write_txn(db):
+        group = _group_by_token(db, token)
+        _save_names(db, [r["claim"] for r in _group_rows(db, group["id"]) if r["claim"]["status"] != "cancelled"])
+    return redirect(url_for("guest_basket", token=token))
 
 
 @app.route("/b/<token>/email", methods=["POST"])
@@ -6431,10 +6454,11 @@ def dashboard():
         n_claimed = len({gft["item_id"] for gft in live if gft["item_id"] is not None
                          and (gft["kind"] != "chip" or committed.get(gft["item_id"], 0) > 0)})
         n_cash = sum(1 for gft in live if gft["kind"] in ("cash", "chip"))
-        n_open = sum(1 for r in db.execute("SELECT id, qty_wanted FROM registry_items WHERE registry_id=? AND archived=0",
-                                           (reg["id"],)) if committed.get(r["id"], 0) < r["qty_wanted"])
-        all_taken = n_items > 0 and not n_open
-        stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken, open=n_open,
+        still = [r for r in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],))
+                 if committed.get(r["id"], 0) < r["qty_wanted"]]
+        all_taken = n_items > 0 and not still
+        stats = dict(items=n_items, claimed=n_claimed, cash=n_cash, all_taken=all_taken,
+                     open=sum(1 for r in still if r["kind"] != "cash_need" and not is_fund(r)),
                      brachos=db.execute("SELECT COUNT(*) FROM brachos WHERE registry_id=?", (reg["id"],)).fetchone()[0],
                      given=any(gft["status"] in ("reported", "received") for gft in gifts),
                      views=reg["views"] if "views" in reg.keys() else 0)
@@ -7415,9 +7439,16 @@ def picked_rows(limit=6):
     return found[:limit], len(found)
 
 
+def _row_id(raw):
+    """A row id typed into a form or a link, 0 for anything else. Not isdigit(): it takes "²", which int() refuses, and
+    numbers too long for SQLite."""
+    raw = (raw or "").strip()
+    return int(raw) if re.fullmatch(r"[0-9]{1,12}", raw) else 0
+
+
 def _shared_picks(raw):
     """Catalog ids from a shared "?g=12-45-78" link, in its order."""
-    return list(dict.fromkeys(int(x) for x in (raw or "")[:600].split("-") if x.isdigit() and len(x) < 9))[:PICK_MAX]
+    return list(dict.fromkeys(filter(None, map(_row_id, (raw or "")[:600].split("-")))))[:PICK_MAX]
 
 
 @app.route("/picks", methods=["GET", "POST"])
@@ -7493,24 +7524,19 @@ def items_add():
     if wants_json() and pick_ids() is not None:
         return _pick_json(get_db(), cat_id, off=f.get("off") == "1")
     if not user:
-        if cat_id:
-            try:
-                cat_id_int = int(cat_id)
-            except ValueError:
-                cat_id_int = None
-            if cat_id_int:
-                pending = session.get("pending_add") or []
-                if cat_id_int not in pending:
-                    pending.append(cat_id_int)
-                session["pending_add"] = pending[-50:]
+        if _row_id(cat_id):
+            pending = session.get("pending_add") or []
+            if _row_id(cat_id) not in pending:
+                pending.append(_row_id(cat_id))
+            session["pending_add"] = pending[-PICK_MAX:]
         flash(_t("pending_add_signup", current_lang()), "ok")
         return redirect(url_for("signup"))
     reg = user_registry()
     if not reg:
-        if not cat_id or not cat_id.isdigit():
+        if not _row_id(cat_id):
             abort(400)
         # an account with no registry yet: keep the gift for the one they're about to open
-        session["pending_add"] = ([i for i in pick_ids() if i != int(cat_id)] + [int(cat_id)])[-PICK_MAX:]
+        session["pending_add"] = ([i for i in pick_ids() if i != _row_id(cat_id)] + [_row_id(cat_id)])[-PICK_MAX:]
         return redirect(url_for("registry_new"))
     db = get_db()
     if cat_id:
@@ -8329,6 +8355,12 @@ def sold_out_gifts(db, reg):
     return out
 
 
+def is_fund(item):
+    """Money toward something, made with "Ask for a fund" (`items_fund`), not a gift anyone buys at a store. A gift of
+    the couple's own with no link and chip-in turned on is not one: `price_status` is empty only on a fund."""
+    return bool(item["chip_in"] and not item["url"] and not item["catalog_id"] and not item["price_status"])
+
+
 def gifts_left(db, reg):
     """What nobody has given yet, by store: [dict(store, rows=[dict(item, left, cost)], total, free_from)], the store with
     most to buy first and gifts with no store last. `cost` is None without a price; of a gift guests chipped in on,
@@ -8338,7 +8370,7 @@ def gifts_left(db, reg):
     for m in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND kind != 'cash_need'"
                         + item_order(reg), (reg["id"],)):
         st = gift_status(m, breakdown)
-        if st["left"] <= 0:
+        if st["left"] <= 0 or is_fund(m):
             continue
         cost = (m["price_nis"] or 0) * st["left"]
         if st["chip"] and cost:
@@ -8360,10 +8392,40 @@ def registry_left():
         return redirect(url_for("registry_new"))
     db = get_db()
     groups = gifts_left(db, reg)
-    n_all = db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)).fetchone()[0]
+    n_all = sum(1 for m in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND kind != 'cash_need'",
+                                      (reg["id"],)) if not is_fund(m))
     rows = [r for grp in groups for r in grp["rows"]]
-    return render_template("left.html", reg=reg, groups=groups, n_left=len(rows), n_all=n_all,
+    return render_template("left.html", reg=reg, groups=groups, n_left=len(rows), n_all=n_all, bought=bought_rows(db, reg),
                            total=sum(grp["total"] for grp in groups), unpriced=sum(1 for r in rows if not r["cost"]))
+
+
+def bought_rows(db, reg):
+    """What "We bought it" took off the registry and can still be put back, newest first: registry rows with `rec_id` and
+    `bought` (how many). Not once a warranty or receipt is written on it, nor a gift they removed later for another reason."""
+    return db.execute(
+        "SELECT i.*, h.id AS rec_id, h.qty AS bought FROM home_records h JOIN registry_items i ON i.id = h.item_id"
+        " WHERE h.registry_id=? AND h.claim_id IS NULL AND h.note='' AND h.warranty_until=''"
+        " AND (i.archived=0 OR h.created_at >= i.removed_at) ORDER BY h.id DESC", (reg["id"],)).fetchall()
+
+
+@app.route("/registry/left/<int:rec_id>/back", methods=["POST"])
+@login_required
+def bought_back(rec_id):
+    """"We bought it" pressed by mistake, or sent back to the store: guests are asked for as many as before."""
+    reg = user_registry()
+    db = get_db()
+    lang = current_lang()
+    with ob_db.write_txn(db):
+        item = next((r for r in bought_rows(db, reg) if r["rec_id"] == rec_id), None) if reg else None
+        if not item:
+            abort(404)
+        if item["archived"]:
+            _put_back(db, reg, item)
+        else:      # guests had given some of it: only the rest was bought
+            db.execute("UPDATE registry_items SET qty_wanted=MIN(99, qty_wanted + ?) WHERE id=?", (item["bought"], item["id"]))
+        db.execute("DELETE FROM home_records WHERE id=?", (rec_id,))
+    flash(tf("restored_note", lang, item=pick(item, "name", lang)), "ok")
+    return redirect(url_for("registry_left"))
 
 
 @app.route("/registry/items/<int:item_id>/bought", methods=["POST"])
@@ -8389,9 +8451,27 @@ def item_bought(item_id):
             db.execute("UPDATE registry_items SET archived=1, removed_at=datetime('now') WHERE id=?", (item_id,))
             flash(tf("left_done", lang, item=pick(item, "name", lang)), "ok")
         if given < item["qty_wanted"]:      # it's theirs now: a line on "Receipts and warranties"
-            db.execute("INSERT INTO home_records (registry_id, item_id, name, store, got_on) VALUES (?,?,?,?,?)",
-                       (reg["id"], item_id, item["name"], item["store"] or "", date.today().isoformat()))
+            db.execute("INSERT INTO home_records (registry_id, item_id, name, store, got_on, qty) VALUES (?,?,?,?,?,?)",
+                       (reg["id"], item_id, item["name"], item["store"] or "", date.today().isoformat(),
+                        item["qty_wanted"] - given))
     return redirect(url_for("registry_left"))
+
+
+def _put_back(db, reg, item):
+    """A removed gift back on the registry; its row there now. Inside the caller's write transaction."""
+    if not item["archived"]:      # an old tab's "Undo"
+        return item
+    twin = item["catalog_id"] and db.execute(
+        "SELECT * FROM registry_items WHERE registry_id=? AND catalog_id=? AND archived=0 AND id != ?",
+        (reg["id"], item["catalog_id"], item["id"])).fetchone()
+    if twin:       # added again meanwhile: that one is it
+        return twin
+    # "We bought it" taken back: its receipt line goes too, unless they wrote something on it. A line from before the
+    # gift was removed stays: those they did buy.
+    db.execute("DELETE FROM home_records WHERE item_id=? AND note='' AND warranty_until='' AND created_at >= ?",
+               (item["id"], item["removed_at"] or ""))
+    db.execute("UPDATE registry_items SET archived=0, removed_at=NULL WHERE id=?", (item["id"],))
+    return db.execute("SELECT * FROM registry_items WHERE id=?", (item["id"],)).fetchone()
 
 
 @app.route("/registry/items/<int:item_id>/restore", methods=["POST"])
@@ -8409,16 +8489,7 @@ def items_restore(item_id):
                 return jsonify(ok=False, message=_t("restore_gone", lang)), 404
             flash(_t("restore_gone", lang), "err")
             return redirect(url_for("items_manage", _anchor="mine"))
-        twin = item["catalog_id"] and db.execute(
-            "SELECT * FROM registry_items WHERE registry_id=? AND catalog_id=? AND archived=0 AND id != ?",
-            (reg["id"], item["catalog_id"], item_id)).fetchone()
-        if twin:       # added again meanwhile: that one is it
-            item = twin
-        else:
-            db.execute("UPDATE registry_items SET archived=0, removed_at=NULL WHERE id=?", (item_id,))
-            # "We bought it" taken back: its receipt line goes too, unless they wrote something on it
-            db.execute("DELETE FROM home_records WHERE item_id=? AND note='' AND warranty_until=''", (item_id,))
-            item = db.execute("SELECT * FROM registry_items WHERE id=?", (item_id,)).fetchone()
+        item = _put_back(db, reg, item)
     if wants_json():
         return _row_json(db, reg, item, tf("restored_note", lang, item=pick(item, "name", lang)))
     flash(tf("restored_note", lang, item=pick(item, "name", lang)), "ok")
@@ -8922,7 +8993,8 @@ def home_rows(db, reg, lang):
                          got_on=r["got_on"] or r["arrived"], warranty_until=r["warranty_until"] or "", note=r["note"] or ""))
     for r in db.execute("SELECT h.*, i.name_he FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
                         " WHERE h.registry_id=? AND h.claim_id IS NULL", (reg["id"],)):
-        rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"]), said=""))
+        rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"])
+                         + (f" ×{r['qty']}" if r["qty"] > 1 else ""), said=""))
     rows.sort(key=lambda r: (r["got_on"] or "", r["id"] or 0), reverse=True)
     return rows
 
@@ -8948,8 +9020,7 @@ def home_receipts():
         f = request.form
         note = " ".join((f.get("note") or "").split())[:300]
         got, until = _iso_day(f.get("got_on")), _iso_day(f.get("warranty_until"))
-        num = lambda k: int(f[k]) if (f.get(k) or "").isdigit() and len(f[k]) < 12 else 0  # noqa: E731
-        claim_id, rec_id, anchor = num("claim_id"), num("id"), "add"
+        claim_id, rec_id, anchor = _row_id(f.get("claim_id")), _row_id(f.get("id")), "add"
         with ob_db.write_txn(db):
             if claim_id:
                 if not db.execute("SELECT 1 FROM claims WHERE id=? AND registry_id=? AND status='received' AND item_id IS NOT NULL",

@@ -144,6 +144,13 @@
   {%- endif -%}
 {%- endmacro %}
 
+{# the small picture on the basket page and on the page of several gifts; the drawing takes its place when it's missing
+   or the store took it down #}
+{% macro basket_thumb(item) -%}
+{% if item['image'] %}<img class="basket-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="88" height="88">{% endif -%}
+<span class="basket-thumb basket-thumb-ill{% if item['image'] %} pic-alt{% endif %}" aria-hidden="true"><svg><use href="#ill-{{ illustration_for(item) }}"/></svg></span>
+{%- endmacro %}
+
 {# the same with words, for a product's own page and the comparison tables #}
 {% macro add_btn(item, action, label, cls='', have=[], has_reg=False) -%}
   {%- if has_reg and item['id'] in have -%}
