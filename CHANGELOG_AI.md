@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-24, scheduled run 5 (auto-improve)
+- Checked: read run 4's diff as a reviewer, and the order code around it from the couple's side, which no run had done. Full suite before any change:
+  1573 passed, 3 skipped. Looked at 25 pages in Chromium at 375px in both languages, and the main ones at 1280px.
+- Fixed (run 4): with several gifts in one order, a new price on one of them hid the payment button on all of them, but the owner's page still offered
+  a payment reminder, with the old link, on the others.
+- Fixed: when the couple cancelled a reservation that was an order with us, the order went on. The guest was told they didn't need to buy the gift, but
+  could still pay for it, and the owner wasn't told. Now an unpaid order is cancelled with it, the guest hears not to pay, and the owner gets an
+  email. The rest of an order of several waits for a new quote. Once it's paid for, the couple can't cancel it from the dashboard; there is a link to write
+  to us instead.
+- Fixed: "It arrived" pressed by mistake on an order nobody had paid for couldn't be undone. It can, and until then the guest's page asks them not to pay.
+- Fixed: the reservation behind an order runs out after 30 days, also when the guest had already paid. Paying now holds it for another 30. If it had run
+  out and the gift is gone, the guest's page has no payment button and says why, and the owner's page warns.
+- Fixed: a price that dropped after the guest had paid said nothing about the difference, and a price that rose and then fell left the owner collecting
+  too much. The owner's email and the request's history say what to collect or give back.
+- Fixed: the admin's "To do" number left out a guest's unanswered message and a late delivery, so it could say 0 while a guest was waiting.
+- Improved, for couples: the dashboard says which gifts we order, for whom, and when the store expects to deliver. The email about such a gift says so
+  too, and asks for the delivery address when the registry has none.
+- Improved: a new delivery address on the registry reaches the owner when something was already ordered to the old one. Deleting an account cancels its
+  unpaid orders, tells those guests, and tells the owner about the paid ones.
+- Improved, for the owner: several gifts ordered together are one line on the to-do list and in the morning email until they're paid for ("send the quote
+  (3 gifts)"), since one quote covers them.
+- The order's page writes dates as "24 December 2026" / "24 בדצמבר 2026", like the rest of the site. "Cancel my request" is no longer indented.
+- No migration. Tests: new `tests/test_order_couple.py` (21). One older test expects the date in words. Full suite after: 1594 passed, 3 skipped.
+
 ## 2026-12-24, scheduled run 4 (auto-improve)
 - Checked: the last PR was merged, so `auto-improve` restarted from master. Read the diff of v13 (questions, thank-you notes, budget helper), "Have
   OurBayis order it for me" and basket orders as a reviewer; no run had reviewed them yet.

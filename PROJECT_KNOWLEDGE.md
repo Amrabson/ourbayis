@@ -707,6 +707,18 @@ The choice's own text never says an amount (owner, 2026-12-24: "don't add so man
 price, the delivery charge, one of several cancelled) goes through `_concierge_new_total` / `_concierge_requote`: the link leaves the guest's page, and
 every request it paid for is `new` again, so the to-do list asks for a new quote. A new route that changes an amount must do the same. While a
 price question is open the payment button is hidden for all of them, and no payment reminder is offered.
+**An order and the reservation behind it (2026-12-24, run 5).** `_concierge_stuck(db, due, lang)` = {id: "price" | "gone" | "arrived"}: what keeps the guest
+from paying now. Anything that shows or sends a payment link must be empty-handed while it isn't empty (the order's page, the reminder).
+- "gone" = `_concierge_hold_gone`: the 30-day hold ran out and someone else has the gift, or it's off the registry. `_concierge_hold_paid` (status "paid")
+  holds the gift for another 30 days, or returns True when it's too late and the owner is told.
+- The couple's "Cancel reservation" (`claim_cancel`): unpaid order -> `_concierge_couple_off` (order cancelled, `mail_guest_order_off`, owner emailed); paid,
+  ordered or delivered -> refused, the dashboard links to /contact. "It arrived" on an unpaid order tells the owner and can be undone (`can_unconfirm`).
+- `_concierge_moved` (new delivery address, for what's already ordered) and `_concierge_registry_gone` (account deletion, before the DELETE) email the owner.
+  The new address itself is never in the email. Any new way of deleting a registry must call the second one.
+- `_concierge_settle(db, row, was, now)` keeps `owed_nis` right when a paid order's total changes, both ways. `_tell_operator` = an email to the owner.
+- Dashboard rows carry `order` (its status), `order_line` (`dash_order_*`) and `order_address` (no address to send it to). The couple's email for an order alone
+  is `mail_reserved_order` (`_mail_order_reserved`).
+- `_concierge_todo(rows)`: the to-do list, its number and the digest. "quote" and "chase" are one line per order of several, the other flags one per gift.
 
 ## Send a gift, chessed, Baby & bris, product requests, deliver-after (2026-12-05)
 `/send` is a no-registry gift flow that ends at the STORE: `send_page` (`/send`, `/send/for/<occ>`; `SEND_OCCASIONS`,
