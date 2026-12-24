@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-24, scheduled run 4 (auto-improve)
+- Checked: the last PR was merged, so `auto-improve` restarted from master. Read the diff of v13 (questions, thank-you notes, budget helper), "Have
+  OurBayis order it for me" and basket orders as a reviewer; no run had reviewed them yet.
+- Fixed (orders): when a store's price changed after we sent the payment link and the guest agreed to the new price, their page still had the button to
+  the old link, for the old amount, next to the new total. The link now goes, the request waits for a new quote, the guest is told a new link is
+  coming and the owner's email says so. The same when the owner changes the price or the delivery charge. With several gifts in one order it holds for
+  all of them. While the guest hasn't answered yet there is no payment button and no payment reminder.
+- Fixed (v13): a question's page said "also kept on this device, on the couple's registry", but it never appeared there. A guest who left no email
+  and closed the page couldn't get back to the answer.
+- Fixed (v13): when a gift was removed, an answered question about it ("Is it milchig?" "No, fleishig") moved to the bottom of the registry as if it was
+  about everything. It stays with its gift, and the couple's page no longer says everyone can read it.
+- Fixed (v13): the email about a thank-you note for a gift we ordered led to a page that told the guest to split the cost with friends and buy the
+  gift. The note is on the order's own page now.
+- Fixed (v13): "Undo" on a thank-you note threw away what the couple had written, and so did pressing the other language's button. Both keep it.
+- Fixed: a message over 600 letters was cut without a word on the way from the gift's window to the order form.
+- Fixed: a guest who pressed "Ask the couple" after the registry was closed got "page not found". They go back to the registry, which says why.
+- Fixed: the order's pages (request received, tracking, a gift from a link) started right under the black bar, with no space above the heading.
+- Improved: a thank-you note can be read and corrected after it was sent, under "Already thanked". No second email goes out.
+- Improved: an order we place is among the guest's own gifts: on their device ("Your gifts" on the registry), and in the "Find your gift"
+  email, which sent nothing to someone who had only ordered through us. Both "find" pages list what the device remembers.
+- The privacy page says that links to orders and questions are kept on the device too.
+- Looked at 19 guest's and couple's pages in Chromium at 320, 375 and 1280px in both languages: nothing scrolls sideways, no doubled ids,
+  unlabelled boxes or script errors.
+- No migration. Tests: new `tests/test_orders_kept.py` (11) and 3 more in `test_v13.py`. Six older tests now expect the new behaviour. Full suite before:
+  1559 passed, 3 skipped; after: 1573 passed, 3 skipped.
+
 ## 2026-12-24, "Have OurBayis order it for me" in the basket, and shorter words for it (owner's request)
 - The basket offers it on every gift we can order, next to "I'll buy it" and "I'll send the money"; a basket can mix all three. Continuing shows the
   full price of what we order (gifts, delivery, service fee) before anything is sent or reserved.
