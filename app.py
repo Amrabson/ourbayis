@@ -4514,7 +4514,7 @@ def site_search(q, gifts=SEARCH_GIFTS, couples=4, compares=6, guides=4):
     """Everything on the site for `q`: gifts, public registries, comparisons and guides."""
     db, lang = get_db(), current_lang()
     out = dict(gifts=[], total=0, couples=[], compares=[], guides=[])
-    if len(q) < 2:
+    if len(q) < 2 or not re.search(r"\w", q):   # commas alone matched the whole catalog
         return out
     out["gifts"], out["total"] = _gift_matches(db, q, gifts)
     found, by_sound, _short = find_registries(q)

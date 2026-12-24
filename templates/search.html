@@ -56,10 +56,12 @@
   {% endif %}
 
   {% if not any %}
-  {% if q %}<p class="search-none">{{ t('search_none_b') }}</p>
-  <p><a class="link-arrow" href="{{ url_for('find', q=q) }}">{{ t('search_couples_all') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
+  {% if q | length == 1 %}<p class="search-none">{{ t('search_too_short') }}</p>
+  {% elif q %}<p class="search-none">{{ t('search_none_b') }}</p>
+  <p class="search-none">{{ t('search_none_couple') }}</p>{% endif %}
   <h2 class="search-pop-h">{{ t('search_popular') }}</h2>
   <ul class="chip-row">{% for w in popular %}<li><a class="chip" href="{{ url_for('search_page', q=w) }}">{{ w }}</a></li>{% endfor %}</ul>
   {% endif %}
 </div>
+{% if q | length > 1 %}<div class="home search-ask">{% with req_text='' if any else q, req_next=url_for('search_page', q=q) %}{% include "_request.html" %}{% endwith %}</div>{% endif %}
 {% endblock %}

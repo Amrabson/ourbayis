@@ -3509,6 +3509,8 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 .search-sec { margin-top: 38px; }
 .search-sec h2, .search-pop-h { font-size: 1.35rem; margin: 0 0 14px; }
 .search-pop-h { margin-top: 34px; }
+.search-ask .req-band { margin-top: 0; }
+.search-ask .sec-inner { max-width: var(--max-w); padding-inline: 20px; }
 .search-rows { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid var(--line); }
 .search-rows li { border-bottom: 1px solid var(--line); }
 .search-rows a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 13px 2px; color: var(--ink); text-decoration: none; }

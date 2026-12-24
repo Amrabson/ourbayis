@@ -101,7 +101,7 @@
     <p class="hint catalog-legend">{{ t('catalog_legend') }}</p>
   </details>
 
-  {% include "_request.html" %}
+  {% with req_text='' if items or unfiltered else q %}{% include "_request.html" %}{% endwith %}
 
   {% if not user %}
   <div class="cta-panel" style="margin-top:40px">
