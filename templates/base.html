@@ -151,6 +151,14 @@
         <a href="{{ url_for('login') }}" class="nav-login">{{ t('nav_login') }}</a>
         <a href="{{ url_for('signup') }}" class="nav-cta">{{ t('nav_start') }}</a>
       {% endif %}
+      {# on a phone the currency is here; the header has no room for it beside the magnifier and the menu button #}
+      {% if currencies | length > 1 %}
+      <form class="nav-cur" method="get" action="{{ url_for('set_currency') }}">
+        <label>{{ t('cash_currency') }}
+          <select name="code" data-autosubmit>{% for c in currencies %}<option value="{{ c }}"{% if c == display_currency %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+        <noscript><button type="submit" class="lang-toggle">OK</button></noscript>
+      </form>
+      {% endif %}
     </nav>
     <div class="header-side">
       {% if request.endpoint != 'search_page' %}<a class="hdr-search" href="{{ url_for('search_page') }}" aria-label="{{ t('hdr_find_ph') }}" data-search-open><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></a>{% endif %}
