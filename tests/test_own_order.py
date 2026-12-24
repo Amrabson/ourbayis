@@ -174,3 +174,10 @@ def test_hebrew(couple):
     assert "לבחור מה להזמין" in client.get("/registry/left").get_data(as_text=True)
     assert "זה ירד מהרשימה" in _choose(client, [ids["Kettle"]]).get_data(as_text=True)
     assert {k for k in i18n.T_EN if k.startswith("left_order")} == {k for k in i18n.T_HE if k.startswith("left_order")}
+
+
+def test_send_a_gift_offers_it_only_when_the_service_is_on(client, app_module, monkeypatch):
+    assert "or have us order it for you" in client.get("/send").get_data(as_text=True)
+    monkeypatch.setattr(app_module, "CONCIERGE_ON", False)
+    page = client.get("/send").get_data(as_text=True)
+    assert "have us order it" not in page and "You order and pay at the store." in page

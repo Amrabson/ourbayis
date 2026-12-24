@@ -2836,7 +2836,6 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .conc-box h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .conc-box p { margin: 0 0 8px; }
 .conc-box .btn { margin-top: 6px; }
-.conc-send-line { margin: 10px 0 0; }
 .conc-page .send-form .item-h { margin: 22px 0 10px; }
 .conc-sum { margin: 20px 0; padding: 16px 20px; border-radius: 20px; background: var(--sky); }
 .conc-sum dl { margin: 0 0 8px; }
@@ -4093,7 +4092,7 @@ img[style*="none"] + .pic-alt { display: block; }
 .give-order strong { margin-inline-end: 8px; }
 .give-tag { display: inline-block; margin: 2px 0; padding: 1px 10px; border-radius: 99px; background: var(--accent-deep); color: #fff; font-size: .78rem; font-style: normal; font-weight: 600; line-height: 1.6; white-space: nowrap; }
 .go-order { display: none; }
-.modal-body:has(input[value="order"]:checked) :is(.go-std, .give-qty) { display: none; }
+.modal-body:has(input[value="order"]:checked) .go-std { display: none; }
 .modal-body:has(input[value="order"]:checked) span.go-order { display: inline; }
 .modal-body:has(input[value="order"]:checked) p.go-order { display: block; }
 
@@ -4102,7 +4101,6 @@ img[style*="none"] + .pic-alt { display: block; }
 .basket-give .give-order input { margin-top: 3px; }
 .basket-give .give-order small { display: block; margin-top: 2px; line-height: 1.45; color: var(--ink-soft); }
 @supports selector(:has(a)) { .basket-give .give-order:not(:has(input:checked)) small { display: none; } }
-.basket-line:has(input[value="order"]:checked) .give-qty { display: none; }
 .basket-form:has(input[value="order"]:checked) .go-std { display: none; }
 .basket-form:has(input[value="order"]:checked) span.go-order { display: inline; }
 .basket-form:has(input[value="order"]:checked) p.go-order { display: block; }
@@ -4113,5 +4111,45 @@ img[style*="none"] + .pic-alt { display: block; }
 .track-with p { margin: 0 0 4px; }
 .track-with ul { margin: 0; padding-inline-start: 1.2em; }
 .track-with li { padding: 4px 0; }
+
+/* "have us order it" as a card: on "Send a gift", and for the couple on "What's left to buy" */
+.order-card { display: block; margin: 0 0 14px; padding: 16px 18px; border: 1px solid var(--accent); border-radius: 16px; background: var(--blush); color: inherit; text-decoration: none; }
+.order-card strong { margin-inline-end: 8px; font-size: 1.05rem; }
+.order-card small { display: block; margin: 4px 0 8px; font-size: .92rem; line-height: 1.5; color: var(--ink-soft); }
+.order-card-go { font-weight: 700; color: var(--accent-deep); text-decoration: underline; text-underline-offset: 4px; }
+.order-card:hover { border-color: var(--accent-deep); }
+.order-or { margin: 0 0 4px; font-weight: 600; }
+.order-offer { display: flex; align-items: center; justify-content: space-between; gap: 14px 28px; margin: 0 0 34px; padding: 18px 20px; border-radius: 16px; background: var(--blush); }
+.order-offer h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.order-offer p { margin: 0; max-width: 62ch; }
+.order-offer .btn { flex: none; }
+.left-pick li { display: block; padding: 0; }
+.left-pick label { display: grid; grid-template-columns: 24px 60px minmax(0, 1fr) auto; gap: 14px; align-items: center; margin: 0; padding: 12px 0; font-weight: 400; cursor: pointer; }
+.left-pick input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent-deep); }
+.left-pick .left-text small { display: block; color: var(--ink-soft); }
+.left-order-all { margin: 0; }
+.left-order-all a { display: inline-block; padding: 10px 0; }
+.left-order-go { position: sticky; bottom: 0; margin: 0; padding: 14px 0; background: var(--paper); }
+.left-page .left-ordering li { grid-template-columns: minmax(0, 1fr) auto auto; }
+.left-ordering .hint { margin: 0; }
+.left-ordering a { padding: 10px 0; }
+.item-media .conc-sum { margin-bottom: 0; }
+.conc-page :is(.conc-sum, .order-details) .item-h { font-weight: 700; font-size: 1.35rem; }
+@media (min-width: 761px) { .conc-page .send-hero .item-media :is(.gift-ph, .gift-img) { max-width: 240px; } }
+@media (max-width: 640px) {
+  .order-offer { display: block; }
+  .order-offer .btn { margin-top: 14px; }
+  .left-pick label { gap: 10px; }
+  .left-page .left-ordering li { grid-template-columns: minmax(0, 1fr) auto; }
+  .left-ordering .hint { grid-column: 1; grid-row: 2; }
+}
+
+/* "Most wanted" is a star that fills when it's on */
+.mine-row .check-label { position: relative; cursor: pointer; }
+.mine-row .check-label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mine-row .check-label .ic-sm { width: 22px; height: 22px; color: transparent; stroke: var(--ink-soft); stroke-width: 1.6; }
+.mine-row .check-label input:checked ~ .ic-sm { color: var(--accent-deep); stroke: var(--accent-deep); }
+.mine-row .check-label:has(input:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 8px; }
+@media (max-width: 640px) { .items-page .mine-row .check-label { min-width: 44px; justify-content: center; } }
 
 .demo-banner{background:#223354;color:#f3e9cf;text-align:center;font-size:.9rem;padding:8px 16px;letter-spacing:.2px}

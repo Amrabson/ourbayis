@@ -17,7 +17,7 @@
 </section>
 <div class="wrap section catalog-body">
   <h2 class="item-h">{{ t('send_pick_h') }}</h2>
-  <p class="hint">{{ t('send_pick_sub') }}</p>
+  <p class="hint">{{ t('send_pick_sub' if concierge_link_url() else 'send_pick_sub_self') }}</p>
   {% if items %}
   <ul class="send-grid">
     {% for c in items %}

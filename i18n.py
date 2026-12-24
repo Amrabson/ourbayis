@@ -2780,6 +2780,8 @@ T_EN = {
     "conc_many_where_addr": "They will be delivered to {address}.",
     "conc_track_price_q_many": "The price at {store} has changed: {n} of them now come to ₪{new_price}, so the new total is ₪{total}. Shall we go ahead?",
     "conc_upd_delivered_own_body": "Hi {name},\n\nYour order has been delivered: {item}.\n\nThank you for letting us order it for you.\n\nOurBayis",
+    # the ordering service is off (and in the public preview)
+    "send_pick_sub_self": "Each one opens the store's own page. You order and pay at the store.",
 }
 
 T_HE = {
@@ -5553,6 +5555,8 @@ T_HE = {
     "conc_many_where_addr": "המתנות יימסרו אל {address}.",
     "conc_track_price_q_many": "המחיר בחנות {store} השתנה: {n} יחידות עולות עכשיו ₪{new_price}, ולכן הסכום החדש הוא ₪{total}. להמשיך?",
     "conc_upd_delivered_own_body": "שלום {name},\n\nההזמנה שלכם נמסרה: {item}.\n\nתודה שנתתם לנו להזמין אותה בשבילכם.\n\nOurBayis",
+    # the ordering service is off (and in the public preview)
+    "send_pick_sub_self": "כל מתנה פותחת את עמוד החנות עצמו. מזמינים ומשלמים בחנות.",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

@@ -7,7 +7,7 @@
 - [x] "Have OurBayis order it" in the basket too (2026-12-24, migration 63).
 - [x] Re-run `tools/export_static.py` for the basket orders (done 2026-12-24).
 - [ ] Fluent Hebrew read: `border_*`, `conc_many_*`, `conc_rest_*`, `conc_track_with`, `conc_track_total_all`, `claim_order_note`, `claim_order_next`.
-- [ ] Re-run `tools/export_static.py` when the couple's own orders are pushed.
+- [x] Re-run `tools/export_static.py` for the couple's own orders (done 2026-12-24).
 - [ ] Fluent Hebrew read: `left_order*`, `left_ordering_h`, `conc_box_b`, `send_or_self`, `how_order_*`, `conc_track_price_q_many`, `conc_upd_delivered_own_body`.
 
 ## v12: own link, giving together, picks, receipts (2026-12-24)
