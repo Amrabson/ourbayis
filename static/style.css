@@ -3057,7 +3057,7 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .track-msg { margin: 8px 0 18px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
 .track-msg .item-h, .track-cancel .item-h { margin-top: 0; }
 .track-cancel { margin: 0 0 22px; }
-.track-cancel-btn { color: var(--ink-soft); text-decoration: underline; }
+.track-cancel-btn { padding-inline: 0; color: var(--ink-soft); text-decoration: underline; }
 .track-eta { font-weight: 600; }
 .conc-guest-msg blockquote { margin: 6px 0 10px; }
 .conc-conv { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 8px; }

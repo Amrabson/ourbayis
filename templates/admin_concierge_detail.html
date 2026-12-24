@@ -27,6 +27,7 @@
     </form>
   </div>
   {% endif %}
+  {% if hold_gone %}<div class="packet-warn"><p><strong>The reservation ran out</strong> and the couple's gift isn't free any more: someone else is giving it, or it's off the registry. Write to the guest before you take payment or order it.</p></div>{% endif %}
   {% if eta_late %}<div class="packet-warn"><p><strong>Late:</strong> the store said it would arrive by {{ eta }}. Check the store's tracking and let the guest know.</p></div>{% endif %}
   {% set pk = packet %}
   <section class="packet{% if pk['ready'] %} packet-ready{% endif %}" id="packet" aria-labelledby="packet-h" data-packet="{{ row['id'] }}">
@@ -219,6 +220,8 @@
       <tr><th>Registry</th><td><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ reg['couple_names'] or reg['slug'] }}</a>
         {% if claim %}(reservation: {{ claim['status'] }}){% endif %}</td></tr>
       <tr><th>Registry delivery note</th><td dir="auto">{{ reg['delivery_note'] or reg['delivery_note_he'] or '— none given' }}</td></tr>
+      {% elif row['registry_id'] %}
+      <tr><th>Registry</th><td>The couple deleted their account, so there is no address here. Write to the guest.</td></tr>
       {% else %}
       <tr><th>Deliver to</th><td dir="auto">{% if row['street'] or row['city'] %}{{ row['recipient_name'] }}<br>{{ row['street'] }}{% if row['apt'] %}, {{ row['apt'] }}{% endif %}<br>{{ row['city'] }}<br>{{ row['recipient_phone'] }}{% else %}{{ row['recipient_name'] }} (address deleted: the request is closed){% endif %}</td></tr>
       {% endif %}

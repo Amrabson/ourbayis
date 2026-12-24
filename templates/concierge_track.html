@@ -18,7 +18,7 @@
     {% if others %}
     <div class="track-with">
       <p><strong>{{ t('conc_track_with') }}</strong></p>
-      <ul>{% for o in others %}<li><a href="{{ o['url'] }}" dir="auto">{{ o['name'] }}</a>{% if o['asking'] %}<br><strong>{{ t('conc_track_asking') }}</strong>{% endif %}</li>{% endfor %}</ul>
+      <ul>{% for o in others %}<li><a href="{{ o['url'] }}" dir="auto">{{ o['name'] }}</a>{% if o['note'] %}<br><strong>{{ t(o['note']) }}</strong>{% endif %}</li>{% endfor %}</ul>
     </div>
     {% endif %}
 
@@ -27,6 +27,10 @@
       <h2 id="thanks-got-h">{{ tf('thanks_got_h', couple=keep.couple or t('the_couple')) }}</h2>
       <p dir="auto">{{ thanks_note }}</p>
     </section>
+    {% endif %}
+
+    {% if taken %}
+    <div class="track-price"><p><strong>{{ t(taken) }}</strong></p></div>
     {% endif %}
 
     {% if price_q %}
@@ -58,7 +62,7 @@
         <span class="track-dot" aria-hidden="true"></span>
         <div>
           <p class="track-label">{{ st['label'] }}{% if st['now'] %} <span class="track-now">{{ t('conc_track_now') }}</span>{% endif %}</p>
-          {% if st['done'] and st['date'] %}<p class="track-date"><time datetime="{{ st['date'] }}">{{ st['date'] }}</time></p>{% endif %}
+          {% if st['done'] and st['date'] %}<p class="track-date"><time datetime="{{ st['date'] }}">{{ fmt_date(st['date']) }}</time></p>{% endif %}
           {% if st['key'] == 'ordered' and st['done'] and row['store_order_ref'] %}<p class="track-date" dir="auto">{{ tf('conc_track_ref', ref=row['store_order_ref']) }}</p>{% endif %}
           {% if st['key'] == 'ordered' and st['now'] and eta %}<p class="track-date track-eta">{{ tf('conc_track_eta', date=eta) }}</p>{% endif %}
         </div>
@@ -75,7 +79,7 @@
       <p class="hint">{{ t('conc_track_msg_p') }}</p>
       {% if conv %}
       <ol class="conc-conv" aria-label="{{ t('conc_conv_h') }}">
-        {% for m in conv %}<li class="conc-conv-{{ m['who'] }}"><p class="conc-conv-meta">{{ t('conc_conv_' ~ m['who']) }} · <time>{{ m['at'][:10] }}</time></p><p class="conc-conv-text" dir="auto">{{ m['text'] }}</p></li>{% endfor %}
+        {% for m in conv %}<li class="conc-conv-{{ m['who'] }}"><p class="conc-conv-meta">{{ t('conc_conv_' ~ m['who']) }} · <time datetime="{{ m['at'][:10] }}">{{ fmt_date(m['at'][:10]) }}</time></p><p class="conc-conv-text" dir="auto">{{ m['text'] }}</p></li>{% endfor %}
       </ol>
       {% endif %}
       <form method="post" action="{{ url_for('concierge_track_message', token=token) }}" class="send-form">
