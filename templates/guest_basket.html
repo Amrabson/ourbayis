@@ -73,6 +73,32 @@
   </section>
   {% endif %}
 
+  {% if ordered %}
+  <section class="bpage-part">
+    <h2>{{ t('order_ours_h') }}</h2>
+    <ul class="basket-list">
+      {% for r in ordered %}
+      <li class="basket-line">
+        {{ basket_thumb(r.item) }}
+        <div class="basket-line-body">
+          {{ gift_name(r) }}
+          <p class="hint">{{ r.ours.step }}</p>
+          <div class="basket-line-tools"><a href="{{ r.ours.url }}">{{ t('conc_track_btn') }}<span class="sr-only"> — {{ pick(r.item, 'name') }}</span></a></div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if can_order %}
+  <section class="order-offer" aria-labelledby="order-instead-h">
+    <div><h2 id="order-instead-h">{{ t('order_instead_h') if can_order | length == 1 else t('order_instead_many_h') }}</h2>
+    <p>{{ t('claim_order_note') if can_order | length == 1 else t('order_instead_many_b') }}</p></div>
+    <a class="btn btn-primary" href="{{ url_for('basket_hand_over', token=token) }}">{{ t('claim_order_go') }}</a>
+  </section>
+  {% endif %}
+
   {% if stores %}
   <section class="bpage-part">
     <h2>{{ t('bpage_order_h') }}</h2>
@@ -91,6 +117,7 @@
             {{ price_line(r.item) }}
             <div class="basket-line-tools">
               {% if r.item['url'] %}<a class="btn btn-primary btn-sm" href="{{ go_url(r.item) }}"{{ go_attrs(r.item) }} target="_blank" rel="nofollow sponsored noopener" aria-label="{{ t('bpage_open') }} — {{ pick(r.item, 'name') }} {{ t('new_tab_sr') }}">{{ t('bpage_open') }} <span aria-hidden="true">↗</span></a>{% endif %}
+              {% if can_order | length > 1 and r.claim['id'] in can_order %}<a class="link-btn" href="{{ url_for('basket_hand_over', token=token, claim=r.claim['id']) }}">{{ t('order_instead_one') }}<span class="sr-only"> — {{ pick(r.item, 'name') }}</span></a>{% endif %}
               {{ cancel_form(r) }}
             </div>
           </div>

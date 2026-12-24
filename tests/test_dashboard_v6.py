@@ -23,9 +23,11 @@ def test_three_tiles_and_everything_else_in_the_menu(client, app_module):
                             ("/dashboard/thanks", "Thank-yous", "Nothing to write yet"),
                             ("/registry/share", "Share", "Link, WhatsApp and QR code")]
     menu = re.search(r'<details class="dash-more">.*?</details>', html, re.S).group(0)
-    for href in ("/registry/edit", "/registry/edit#rf-cover", "/registry/check", "/registry/people", "/dashboard/print",
-                 "/dashboard/claims.csv", "/account", "/registry/new?another=1"):
-        assert f'href="{href}"' in menu, href
+    bar = re.search(r'<nav class="cat-bar couple-bar".*?</nav>', html, re.S).group(0)   # on every page of theirs
+    more = ("/registry/edit#rf-cover", "/registry/check", "/dashboard/list", "/dashboard/print", "/dashboard/claims.csv",
+            "/registry/new?another=1")
+    for href in more + ("/registry/edit", "/registry/people", "/account"):
+        assert f'href="{href}"' in (menu if href in more else bar), href
         assert client.get(href).status_code == 200, href
     assert html.count('class="dash-next"') == 1
 

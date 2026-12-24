@@ -560,15 +560,29 @@
     var status = box.querySelector("[aria-live]");
     var syn = findSynFrom(box);
     box.hidden = false;
+    var show = "all";
+    function has(r) {   // read each time: a star or an amount changes in place
+      if (show === "open") return +r.getAttribute("data-left") > 0 || +r.elements.qty_wanted.value > +r.elements.qty_wanted.defaultValue;
+      if (show === "taken") return r.getAttribute("data-taken") === "1";
+      return show === "all" || r.elements.priority.checked;
+    }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mine-show]");
+      if (!b) return;
+      show = b.getAttribute("data-mine-show");
+      box.setAttribute("data-showing", show);
+      box.querySelectorAll("[data-mine-show]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     input.addEventListener("input", function () {
       var q = findNorm(input.value), parts = findParts(q, syn), shown = 0;
       var rows = document.querySelectorAll(".mine-row[data-find]");   // read each time: gifts come and go in place
       Array.prototype.forEach.call(rows, function (r) {
-        var ok = findMatch(findNorm(r.getAttribute("data-find")), parts);
+        var ok = has(r) && findMatch(findNorm(r.getAttribute("data-find")), parts);
         r.hidden = !ok;
         if (ok) shown++;
       });
-      status.textContent = !q ? "" : shown ? (status.getAttribute("data-tpl") || "")
+      status.textContent = !q && show === "all" ? "" : shown ? (status.getAttribute("data-tpl") || "")
         .replace("{n}", shown).replace("{total}", rows.length) : status.getAttribute("data-none") || "";
     });
   });
@@ -1205,7 +1219,8 @@
   function rows() { return Array.prototype.slice.call(list.querySelectorAll(".mine-row")); }
 
   function refresh() {
-    var n = rows().length, finding = !!(findBox && findBox.value.trim());
+    var shown = findBox && findBox.closest("[data-mine-find]").getAttribute("data-showing");
+    var n = rows().length, finding = !!(findBox && (findBox.value.trim() || (shown && shown !== "all")));
     var count = document.querySelector("[data-mine-count]"), empty = document.getElementById("mine-empty");
     if (count) count.textContent = n;
     if (empty) empty.hidden = n > 0;
@@ -1821,3 +1836,23 @@ document.addEventListener("DOMContentLoaded", function () {
   box.querySelector("[data-fit-go]").addEventListener("click", show);
   sum.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); show(); } });
 });
+
+// the couple's menu is wider than a phone: start with the page they're on in view
+(function () {
+  var on = document.querySelector(".couple-bar [aria-current]"), bar = on && on.closest(".cat-bar-inner");
+  if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft += on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2;
+})();
+
+// "Someone told us": how many only for a gift with more than one open, an amount only where people chip in
+(function () {
+  var sel = document.querySelector("[data-told]");
+  if (!sel) return;
+  var qty = document.querySelector("[data-told-qty]"), amount = document.querySelector("[data-told-amount]");
+  function fit() {
+    var o = sel.options[sel.selectedIndex], left = o && o.value ? +o.getAttribute("data-left") : -1;
+    if (qty) { qty.hidden = left < 2; qty.querySelector("input").max = left > 1 ? left : 99; if (left < 2) qty.querySelector("input").value = 1; }
+    if (amount) { amount.hidden = left !== 0; amount.querySelector("input").required = left === 0; }
+  }
+  sel.addEventListener("change", fit);
+  fit();
+})();

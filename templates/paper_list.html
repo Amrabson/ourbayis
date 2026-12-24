@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_date.html" import simcha_date with context %}
+{% block title %}{{ t('paper_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{# the registry in large print for family without internet: what is open now, and whom to call before buying #}
+{% macro line(r) %}
+      <li>
+        <span class="paper-box" aria-hidden="true"></span>
+        <span class="paper-what"><strong dir="auto">{{ pick(r['item'], 'name') }}{% if r.st.left > 1 %} <span class="bdi">×{{ r.st.left }}</span>{% endif %}</strong>
+          {% if r['item']['variant'] %}<span dir="auto">{{ r['item']['variant'] }}</span>{% endif %}
+          {% if r['item']['store'] and r['item']['url'] %}<span><bdi>{{ r['item']['store'] }}</bdi></span>{% endif %}</span>
+        <span class="paper-price bdi">{% if r.st.chip and r.st.chip.funded_minor %}{{ fmt_money(r.st.chip.remaining_minor, 'ILS') }}{% elif r['item']['price_nis'] %}₪{{ '{:,}'.format(r['item']['price_nis']) }}{% endif %}</span>
+      </li>
+{% endmacro %}
+{% block content %}
+<div class="wrap section left-page paper-page">
+  <div class="no-print paper-setup">
+    <h1 class="section-title">{{ t('paper_h') }}</h1>
+    <p class="page-sub">{{ t('paper_sub') }}</p>
+    <form method="post" action="{{ url_for('paper_list') }}" class="account-line">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>{{ t('paper_who') }}<input name="who" maxlength="60" dir="auto" autocomplete="off" value="{{ who }}"></label>
+      <label>{{ t('paper_phone') }}<input name="phone" type="tel" maxlength="40" dir="ltr" autocomplete="off" value="{{ phone }}"></label>
+      <button class="btn btn-ghost btn-sm" type="submit">{{ t('save') }}</button>
+    </form>
+    <p class="paper-do">{% if groups or money %}<button class="btn btn-primary" type="button" data-print>{{ t('print_insert_button') }}</button>{% endif %}
+      <a class="link-btn" href="{{ url_for('gift_told') }}">{{ t('told_link') }}</a></p>
+  </div>
+  {% if not (groups or money) %}
+  <p class="empty-note">{{ t('told_none') }} <a href="{{ url_for('items_manage') }}">{{ t('items_title') }}</a></p>
+  {% else %}
+  <article class="paper-sheet">
+    <h2 class="paper-names" dir="auto">{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</h2>
+    <p>{{ t('event_' ~ reg['event_type']) }}{% if reg['event_date'] %} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
+    {% if phone %}<p class="paper-call">{% if who %}{{ t('paper_call_who') }} <bdi>{{ who }}</bdi>, <bdi dir="ltr">{{ phone }}</bdi>{% else %}{{ t('paper_call') }} <bdi dir="ltr">{{ phone }}</bdi>{% endif %}</p>{% endif %}
+    {% for cat, rows in groups %}
+    <h3>{{ cat_label(cat) }}</h3>
+    <ul>{% for r in rows %}{{ line(r) }}{% endfor %}</ul>
+    {% endfor %}
+    {% if money %}
+    <h3>{{ t('paper_money') }}</h3>
+    <ul>{% for r in money %}{{ line(r) }}{% endfor %}</ul>
+    {% endif %}
+    <p class="paper-foot"><span>{{ tf('paper_date', date=fmt_date(today)) }}</span> <bdi>{{ registry_share_url(reg['slug']) | replace('https://', '') | replace('http://', '') }}</bdi></p>
+  </article>
+  {% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

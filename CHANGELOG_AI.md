@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-24, family without internet, a menu for the couple, and ordering for guests who got stuck (owner: "another round of major improvements")
+- **A guest who reserved a gift to buy it themselves can hand it to us** ("Hard to order it yourself?") from their gift page, their basket page and the
+  reminder emails: one gift or all of them. The reservation stays theirs. Their page then follows the order. Before, a foreign card refused at an
+  Israeli store was the end of the gift, because the offer was only there before reserving.
+- **"Someone told us what they're giving"**: the couple writes down a gift promised by phone or in person, and it's taken for everyone else. For a
+  shared gift, the amount. Nobody gets an email and it doesn't run out.
+- **A list on paper**: what's still open, in large print, with the phone number to call before buying.
+- **The couple has a menu of their own** on all their pages, with small numbers for what's waiting, in place of the shop's categories. "Back to
+  dashboard" links and half of the dashboard's "More" list are gone.
+- **Change your name, email or password** on the account page. A new email works once the link sent to it is opened, signed in. A new password signs
+  out other devices. Before, a wrong email meant writing to the owner.
+- **Filters on "Your gifts"**: all, still open, taken, most wanted.
+- Migration 66 (`users.new_email*`). Tests: new `test_order_instead.py`, `test_family_offline.py`, `test_couple_menu.py`. Full suite: 1609 passed, 3 skipped.
+
 ## 2026-12-24, the right picture for a cutting board (owner's screenshot)
 - The IKEA NORRSJÖN board showed a portrait of its designer, taken from IKEA's page. It shows the board now. All 614 catalog pictures were looked at
   by eye; no other was wrong.

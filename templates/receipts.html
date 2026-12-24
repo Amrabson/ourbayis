@@ -9,7 +9,6 @@
 {% endmacro %}
 {% block content %}
 <div class="wrap section left-page papers-page">
-  <p class="hint items-back no-print"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
   <h1 class="section-title">{{ t('papers_h') }}</h1>
   <p class="page-sub no-print">{{ t('papers_sub') }}</p>
   {% if rows %}

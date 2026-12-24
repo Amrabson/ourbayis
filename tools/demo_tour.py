@@ -236,6 +236,7 @@ def tour(A, st, lang):
     for url, folder in (("/dashboard", "dashboard"), ("/registry/items", "manage"), ("/registry/left", "left-to-buy"),
                         ("/registry/questions", "questions"), ("/dashboard/thanks", "thank-yous"), ("/registry/receipts", "receipts"),
                         ("/registry/share", "share"), ("/registry/share/picture", "share-picture"), ("/dashboard/print", "print"),
+                        ("/registry/told", "told-us"), ("/dashboard/list", "paper-list"),
                         ("/dashboard/keepsake", "keepsake"), ("/registry/check", "list-check"), ("/registry/edit", "edit-registry"),
                         ("/registry/items/starter", "starter-packs"), ("/registry/people", "people"),
                         ("/account", "account"), ("/registry/left/order", "order-whats-left"),
@@ -266,6 +267,7 @@ def tour(A, st, lang):
     nexts["/registry/left/order"] = {"choose": "demo/order-whats-left/price", "send": "demo/order-whats-left/sent"}
     nexts["/registry/new"] = nexts["/signup"] = nexts["/login"] = "demo/dashboard"
     nexts["/registry/edit"] = "demo/dashboard"
+    nexts["/registry/told"], nexts["/dashboard/list"] = "demo/dashboard", "demo/paper-list"
     for start in ("/setup-cost/start", "/checklist/start", "/build-my-list/start"):
         nexts[start] = "demo/manage"
 
@@ -310,6 +312,10 @@ def tour(A, st, lang):
                 folder = f"demo/gift/{i}-{way}"
                 mine = g.get(url + "?done=1", lang)
                 show(guest, url, folder, mine)
+                if way == "buy" and url + "/order" in mine:   # they'd rather we order it after all
+                    show(g, url + "/order", folder + "/order")
+                    out[-1]["side"] = "guest"
+                    nexts[url + "/order"] = f"demo/order/{i}/sent"
                 g.post(url + "/report", mine)
                 show(guest, url + "#sent", folder + "/sent", g.get(url, lang))
                 nexts[url + "/report"] = folder + "/sent"
@@ -336,6 +342,10 @@ def tour(A, st, lang):
             url = res.headers["Location"].split("?")[0]
             mine = g.get(url + "?done=1", lang)
             show(guest, url, "demo/basket/reserved", mine)
+            show(guest, url + "/order", "demo/basket/order-instead")
+            for one in re.findall(r'order\?claim=(\d+)', mine):   # one gift of the basket: the same example
+                pages[f"{url}/order?claim={one}"] = "demo/basket/order-instead"
+            nexts[url + "/order"] = "demo/basket/order-sent"
             g.post(url + "/report", mine, claim=[r["id"] for r in _sql("SELECT id FROM claims ORDER BY id DESC LIMIT 3")])
             show(guest, url + "#sent", "demo/basket/on-its-way", g.get(url, lang))
             nexts[url + "/report"] = "demo/basket/on-its-way"

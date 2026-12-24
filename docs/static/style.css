@@ -4152,6 +4152,67 @@ img[style*="none"] + .pic-alt { display: block; }
 .mine-row .check-label:has(input:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 3px; border-radius: 8px; }
 @media (max-width: 640px) { .items-page .mine-row .check-label { min-width: 44px; justify-content: center; } }
 
+/* the couple's own menu, in place of the shop's */
+.couple-bar { background: var(--paper); border-block: 1px solid var(--line); }
+.couple-bar .cat-bar-inner { justify-content: flex-start; gap: 6px; }
+.couple-bar a { color: var(--ink-soft); display: inline-flex; align-items: center; gap: 7px; border-bottom-width: 3px; }
+.couple-bar a:hover { color: var(--ink); border-bottom-color: var(--line); }
+.couple-bar a[aria-current] { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+.couple-n { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--accent-deep); color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }
+
+/* an order offered on a guest's gift page */
+.gift-sheet .order-offer { display: block; margin: 18px 0; border: 1px solid var(--accent); }
+.gift-sheet .order-offer .btn { margin-top: 14px; }
+.bpage .order-offer { border: 1px solid var(--accent); }
+
+/* "Someone told us they're giving this" */
+.told-page .ask-form { max-width: 520px; margin: 0 0 26px; }
+.told-page [hidden] { display: none; }
+.told-where { border: 0; margin: 0 0 18px; padding: 0; }
+.told-where legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.told-where .radio { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; }
+
+/* the registry on paper */
+.account-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.account-line label { flex: 1 1 200px; max-width: 320px; margin: 0; }
+.account-line input { margin-bottom: 0; }
+.paper-do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 22px 0 30px; }
+.paper-sheet { max-width: 760px; padding: 34px 38px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: #141414; font-size: 1.12rem; line-height: 1.45; }
+.paper-names { margin: 0 0 4px; font-size: 2rem; line-height: 1.15; }
+.paper-sheet > p { margin: 0 0 8px; }
+.paper-call { padding: 12px 0; font-size: 1.25rem; font-weight: 700; }
+.paper-sheet h3 { margin: 24px 0 4px; font-size: 1.15rem; break-after: avoid; }
+.paper-sheet ul { list-style: none; margin: 0; padding: 0; }
+.paper-sheet li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 14px; padding: 9px 0; border-top: 1px solid #d9d9d9; break-inside: avoid; }
+.paper-box { width: 18px; height: 18px; margin-top: 3px; border: 1.5px solid #141414; border-radius: 3px; }
+.paper-what > span { display: block; font-size: 1rem; }
+.paper-price { font-weight: 700; }
+.paper-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 24px; font-size: .95rem; }
+@media (max-width: 640px) { .paper-sheet { padding: 22px 18px; } .paper-names { font-size: 1.6rem; } }
+@media print {
+  .couple-bar { display: none; }
+  .paper-page { padding: 0; }
+  .paper-sheet { max-width: none; border: 0; padding: 0; font-size: 14pt; }
+  .paper-what > span { font-size: 12.5pt; }
+}
+
+/* account: name, email and password */
+.account-block { padding: 0 0 22px; border-bottom: 1px solid var(--line); }
+.home .account-block h2 { margin: 0 0 12px; font-size: 1.4rem; color: var(--navy); }
+.account-now { margin: 18px 0 0; }
+.account-now span { display: block; font-weight: 700; }
+.account-change { margin-top: 6px; }
+.account-change summary { padding: 10px 0; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.account-change form { max-width: 360px; padding: 4px 0 12px; }
+
+/* which gifts to show on "Your gifts" */
+.mine-find { max-width: 620px; }
+.mine-find input { max-width: 420px; }
+.mine-show { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mine-show button { min-height: 40px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+@media (max-width: 640px) { .mine-show button { min-height: 44px; padding: 6px 13px; font-size: .88rem; } }
+.mine-show button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }
 .demo-bar p { margin: 0; }

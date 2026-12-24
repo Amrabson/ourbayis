@@ -66,6 +66,9 @@
     {# a store gift still to buy gets three numbered steps (order it, send it here, tell the couple)
        instead of the same "not bought yet" said three ways #}
     {% set _to_buy = claim['kind'] not in ('cash', 'chip') and status == 'reserved' %}
+    {# ours to order: nothing left for the guest to buy, report or cancel here #}
+    {% set _ours = ours if ours and status in ('reserved', 'reported') else none %}
+    {% set _to_buy = _to_buy and not _ours %}
     {% set _steps_mode = _to_buy and item and item['url'] %}
 
     {% set _steps = ['reserved', 'reported', 'received'] %}
@@ -83,13 +86,17 @@
     {% endif %}
 
     <div class="notice-panel notice-stack">
-      {% if _steps_mode and status == 'reserved' %}
+      {% if _ours %}
+        <strong>{{ t('order_ours_h') }}</strong>
+        <p>{{ _ours.step }}</p>
+        <p><a class="btn btn-primary" href="{{ _ours.url }}">{{ t('conc_track_btn') }}</a></p>
+      {% elif _steps_mode and status == 'reserved' %}
         <strong>{{ tf('guest_held_h', date=fmt_date(claim['expires_at'])) if claim['expires_at'] else t('claim_status_reserved') }}</strong>
         <p>{{ t('guest_reserved_note_steps') }}</p>
       {% else %}
       <strong>{{ t('guest_status_reported') if status == 'reported' else t('claim_status_' ~ status) }}</strong>
       {% endif %}
-      {% if status == 'reserved' and _steps_mode %}
+      {% if _ours or (status == 'reserved' and _steps_mode) %}
       {% elif status == 'reserved' %}
         <p>{% if claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) %}{{ t('guest_reserved_note_cash_open' if _open_amount else 'guest_reserved_note_cash') }}{% elif item and item['url'] and claim['kind'] not in ('cash', 'chip') %}{{ t('guest_reserved_note_buy') }}{% else %}{{ t('guest_reserved_note') }}{% endif %}</p>
       {% elif status == 'reported' %}
@@ -109,6 +116,14 @@
         {% endif %}
       {% endif %}
     </div>
+
+    {% if can_order %}
+    <section class="order-offer" aria-labelledby="order-instead-h">
+      <div><h2 id="order-instead-h">{{ t('order_instead_h') }}</h2>
+      <p>{{ t('claim_order_note') }}</p></div>
+      <a class="btn btn-primary" href="{{ url_for('guest_order', token=token) }}">{{ t('claim_order_go') }}</a>
+    </section>
+    {% endif %}
 
     {% if can_longer %}
     <form class="not-yet" method="post" action="{{ url_for('guest_again', token=token) }}">
@@ -174,7 +189,7 @@
         </div>
       </li>
     </ol>
-    {% elif item['url'] and status != 'expired' %}
+    {% elif item['url'] and status != 'expired' and not _ours %}
     <a class="store-link bdi" href="{{ go_url(item) }}"{{ go_attrs(item) }} target="_blank" rel="nofollow sponsored noopener">
       <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> {{ tf('view_at_store', store=item['store']) if item['store'] else t('view_store_page') }} <span aria-hidden="true">↗</span><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
     {% endif %}
@@ -189,7 +204,7 @@
       {% set _dfl = deliver_from_line(reg) %}{% if _dfl %}<p class="hint deliver-from">{{ _dfl }}</p>{% endif %}
     </div>
     {% endif %}
-    {% if item['url'] and status != 'expired' %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
+    {% if item['url'] and status != 'expired' and not _ours %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
     {% endif %}
     {% call gift_from(claim['guest_name'], claim['message'], can_sign, url_for('guest_names', token=token)) %}
       {% if split %}
@@ -212,12 +227,12 @@
 
     {% set _n = estimate_note() if _to_buy or (claim['kind'] in ('cash', 'chip') and (pay_links or bank or us) and status in ('reserved', 'reported') and claim['amount_minor'] is not none and claim['currency'] == 'ILS' and not _own_amount) else '' %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
 
-    {% if claim['expires_at'] and status == 'reserved' and not _steps_mode %}
+    {% if claim['expires_at'] and status == 'reserved' and not _steps_mode and not _ours %}
     <p class="hint">{{ tf('guest_expires_on', date=fmt_date(claim['expires_at'])) }}</p>
     {% endif %}
 
 
-    {% if status in ('reserved', 'expired') %}
+    {% if status in ('reserved', 'expired') and not _ours %}
     <div class="dash-actions">
       {% if not _steps_mode %}
       <form class="report-form" method="post" action="{{ url_for('guest_report', token=token) }}">

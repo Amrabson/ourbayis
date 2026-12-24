@@ -2,7 +2,7 @@
 {% block title %}{{ t('redit_title' if reg else 'rnew_title') }} — {{ brand }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
 {# settings: no store menu, so the sections and Save have the room #}
-{% block cat_bar %}{% endblock %}
+{% block cat_bar %}{% if reg %}{{ super() }}{% endif %}{% endblock %}
 {% macro val(field, default='') %}{{ (form.get(field, default) if form else (reg[field] if reg and field in reg.keys() else default)) }}{% endmacro %}
 {% block content %}
 {% set sections = [('rf-details', 'rform_step_details'), ('rf-cover', 'rform_step_cover'), ('rf-prefs', 'rform_step_prefs'), ('rf-payment', 'rform_step_payment'), ('rf-visibility', 'rform_step_visibility')] %}

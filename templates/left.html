@@ -6,7 +6,6 @@
 {% set back = '→' if rtl else '←' %}
 {# what nobody has given yet, by store. The store links are the same /go/ links guests use, so clicks count and earn. #}
 <div class="wrap section left-page">
-  <p class="hint items-back no-print"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ back }}</span> {{ t('back_to_dashboard') }}</a></p>
   <h1 class="section-title">{{ t('left_h') }}</h1>
   {% if not groups %}
   <p class="empty-note">{{ t('left_none') if n_all else t('left_empty') }} <a href="{{ url_for('items_manage') }}">{{ t('items_title') }}</a></p>

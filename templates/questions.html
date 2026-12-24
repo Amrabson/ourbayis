@@ -12,7 +12,6 @@
 {% endmacro %}
 {% block content %}
 <div class="wrap section left-page asks-page">
-  <p class="hint items-back"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
   <h1 class="section-title">{{ t('asks_h') }}</h1>
   <p class="page-sub">{{ t('asks_sub') }}</p>
   {% if not rows %}<p class="empty-note">{{ t('asks_none') }}</p>{% endif %}

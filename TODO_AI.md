@@ -1,5 +1,10 @@
 # TODO
 
+## Ordering for a guest who got stuck, family offline, the couple's menu (2026-12-24)
+- [ ] Owner: after a deploy, Reload (migration 66 runs on start).
+- [ ] Fluent Hebrew read: `order_instead_*`, `order_ours_h`, `mail_order_instead*`, `told_*`, `paper_*`, `cmenu_*`, `mine_show*`, `acct_*`,
+      `mail_new_email_*`, `mail_email_changed_*`, `mail_pw_changed_*`.
+
 ## The preview's example couple (2026-12-24)
 - [ ] Fluent Hebrew read: the texts in `tools/demo_index.html`, `tools/demo.js` and `BAR` in `tools/export_static.py`.
 - [ ] Re-run `tools/export_static.py` before a push that changes pages: the wedding date and the order dates are counted from the day of export.

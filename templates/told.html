@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t('told_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{# a gift someone promised by phone or in person, written down by the couple #}
+{% block content %}
+<div class="wrap section left-page told-page">
+  <h1 class="section-title">{{ t('told_h') }}</h1>
+  {% if gifts %}
+  <p class="page-sub">{{ t('told_sub') }}</p>
+  <form method="post" action="{{ url_for('gift_told') }}" class="ask-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="form_key" value="{{ form_key }}">
+    <label>{{ t('told_gift') }}
+      <select name="gift" required data-told>
+        <option value="">{{ t('told_choose') }}</option>
+        {% for r in gifts %}<option value="{{ r['item']['id'] }}" data-left="{{ 0 if r.st.chip else r.st.left }}"{% if picked == r['item']['id'] %} selected{% endif %}>{{ pick(r['item'], 'name') }}{% if r['item']['price_nis'] %} · ₪{{ '{:,}'.format(r['item']['price_nis']) }}{% endif %}</option>{% endfor %}
+      </select></label>
+    <label>{{ t('told_who') }}<input name="name" required maxlength="200" autocomplete="off" dir="auto" placeholder="{{ t('told_who_ph') }}" value="{{ request.form.get('name', '') }}"></label>
+    {% if gifts | selectattr('st.left', 'gt', 1) | list %}
+    <label data-told-qty>{{ t('told_howmany') }}<input name="qty" type="number" inputmode="numeric" min="1" max="99" value="{{ request.form.get('qty') or 1 }}" dir="ltr"></label>
+    {% endif %}
+    {% if gifts | selectattr('st.chip') | list %}
+    <label data-told-amount>{{ t('told_toward') }}<input name="amount" type="number" inputmode="numeric" min="1" value="{{ request.form.get('amount', '') }}" dir="ltr"></label>
+    {% endif %}
+    <fieldset class="told-where">
+      <legend>{{ t('told_where') }}</legend>
+      <label class="radio"><input type="radio" name="where" value="coming"{% if request.form.get('where') != 'here' %} checked{% endif %}> {{ t('told_coming') }}</label>
+      <label class="radio"><input type="radio" name="where" value="here"{% if request.form.get('where') == 'here' %} checked{% endif %}> {{ t('told_here') }}</label>
+    </fieldset>
+    <button class="btn btn-primary" type="submit">{{ t('told_btn') }}</button>
+  </form>
+  {% else %}
+  <p class="empty-note">{{ t('told_none') }} <a href="{{ url_for('items_manage') }}">{{ t('items_title') }}</a></p>
+  {% endif %}
+  <p class="hint">{{ t('told_outside') }} <a href="{{ url_for('dashboard_thanks', _anchor='outside-add') }}">{{ t('told_outside_link') }}</a></p>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

@@ -7,13 +7,16 @@
 {% block content %}
 <div class="wrap section basket-page conc-page">
   <h1 class="section-title">{{ t('border_h') if _many else t('border_single') }}</h1>
-  <form id="conc-form" method="post" action="{{ url_for('left_order') if own else url_for('basket_page', slug=reg['slug']) }}" class="basket-form send-form">
+  <form id="conc-form" method="post" action="{{ held if held else url_for('left_order') if own else url_for('basket_page', slug=reg['slug']) }}" class="basket-form send-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="form_key" value="{{ form_key }}">
     <input type="hidden" name="step" value="order">
     <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     {% for ln in orders if own %}
     <input type="hidden" name="item" value="{{ ln.item['id'] }}">
+    {% endfor %}
+    {% for ln in orders if held %}
+    <input type="hidden" name="claim" value="{{ ln.claim['id'] }}">
     {% endfor %}
     {% for ln in lines %}
     <input type="hidden" name="item" value="{{ ln.item['id'] }}"><input type="hidden" name="give_{{ ln.item['id'] }}" value="{{ ln.give }}"><input type="hidden" name="qty_{{ ln.item['id'] }}" value="{{ ln.qty }}">
@@ -40,7 +43,12 @@
         <ul>{% for n in rest_names %}<li><bdi>{{ n }}</bdi></li>{% endfor %}</ul>
       </div>
       {% endif %}
+      {% if held %}
+      <p class="hint">{{ t('order_instead_keep') }}</p>
+      <p class="back-to-list"><a href="{{ held_back }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('order_instead_back') }}</a></p>
+      {% else %}
       <p class="back-to-list"><button class="link-btn order-back" type="submit" name="back" value="1" formnovalidate>{{ '→' if rtl else '←' }} {{ t('left_order_back') if own else t('border_back') }}</button></p>
+      {% endif %}
     </div>
 
     <div class="basket-details order-details">

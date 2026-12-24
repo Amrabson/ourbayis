@@ -1207,6 +1207,13 @@ def _m065_cutting_board_picture(db):
         db.execute(f"UPDATE {table} SET image=? WHERE image=?", (base + "0754774_pe748087_s5.jpg", base + "1442093_pe986660_s.jpg"))
 
 
+def _m066_new_email(db):
+    """2026-12-24: a new sign-in email waits here until the link sent to it is opened by the account's own owner."""
+    _add_column(db, "users", "new_email TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "users", "new_email_hash TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "users", "new_email_until TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1273,6 +1280,7 @@ MIGRATIONS = [
     _m063_ordered_together,
     _m064_order_quantity,
     _m065_cutting_board_picture,
+    _m066_new_email,
 ]
 
 

@@ -4,14 +4,14 @@
 {% block content %}
 <div class="wrap section items-page">
   <h1 class="section-title">{{ t('items_title') }}</h1>
-  <p class="page-sub">{{ t('items_sub') }}</p><p class="hint items-back"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
+  <p class="page-sub">{{ t('items_sub') }}</p>
 
   <nav class="items-tools" aria-label="{{ t('items_tools') }}">
     <a class="btn btn-primary" href="#add-more">{{ t('tool_browse') }}</a>
     <a class="btn btn-ghost" href="#custom">{{ t('paste_jump') }}</a>
     {% if not packs %}<a class="btn btn-ghost" href="{{ url_for('items_starter') }}">{{ t('starter_btn') }}</a>{% endif %}
     {% if mine %}<a class="btn btn-ghost" href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a>
-    <a class="btn btn-ghost" href="{{ url_for('registry_left') }}">{{ t('left_h') }}</a>{% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('gift_told') }}">{{ t('told_link') }}</a>{% endif %}
   </nav>
   {% if packs %}{% include "_packs.html" %}{% endif %}
 
@@ -39,6 +39,9 @@
   <div class="mine-find" data-mine-find hidden data-syn='{{ find_synonyms | tojson }}'>
     <label for="mine-find-q">{{ t('mine_find_label') }}</label>
     <input type="search" id="mine-find-q" autocomplete="off" aria-describedby="mine-find-status">
+    <p class="mine-show" role="group" aria-label="{{ t('mine_show') }}">
+      {% for k in ('all', 'open', 'taken', 'wanted') %}<button type="button" data-mine-show="{{ k }}" aria-pressed="{{ 'true' if k == 'all' else 'false' }}">{{ t('mine_show_' ~ k) }}</button>{% endfor %}
+    </p>
     <p class="hint" id="mine-find-status" aria-live="polite" data-tpl="{{ t('mine_find_status') }}" data-none="{{ t('mine_find_none') }}"></p>
   </div>
   {% endif %}

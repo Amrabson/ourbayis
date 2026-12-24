@@ -8,6 +8,36 @@
       <p class="kicker">{{ t('dash_title') }}</p>
       <h1 class="sheet-title">{{ t('account_title') }}</h1>
 
+      <section class="account-block" id="sign-in">
+        <h2>{{ t('acct_signin_h') }}</h2>
+        <form class="account-line" method="post" action="{{ url_for('account_name') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label>{{ t('acct_name') }}<input name="name" required maxlength="120" autocomplete="name" dir="auto" value="{{ me['name'] }}"></label>
+          <button type="submit" class="btn btn-ghost btn-sm">{{ t('save') }}</button>
+        </form>
+        <p class="account-now"><span>{{ t('acct_email') }}</span> <bdi>{{ me['email'] }}</bdi></p>
+        {% if me['new_email'] and me['new_email_until'] >= now_utc %}<p class="hint">{{ t('acct_email_wait') }} <bdi>{{ me['new_email'] }}</bdi></p>{% endif %}
+        <details class="account-change">
+          <summary>{{ t('acct_email_change') }}</summary>
+          <form method="post" action="{{ url_for('account_email') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>{{ t('acct_email_new') }}<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr"></label>
+            <label>{{ t('current_password') }}<input name="current_password" type="password" required autocomplete="current-password" dir="ltr"></label>
+            <button type="submit" class="btn btn-primary btn-sm">{{ t('acct_email_change') }}</button>
+          </form>
+        </details>
+        <details class="account-change">
+          <summary>{{ t('acct_pw_change') }}</summary>
+          <form method="post" action="{{ url_for('account_password') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label>{{ t('current_password') }}<input name="current_password" type="password" required autocomplete="current-password" dir="ltr"></label>
+            <label>{{ t('acct_pw_new') }}<input name="password" type="password" required minlength="8" autocomplete="new-password" dir="ltr"></label>
+            <p class="hint">{{ t('acct_pw_hint') }}</p>
+            <button type="submit" class="btn btn-primary btn-sm">{{ t('acct_pw_change') }}</button>
+          </form>
+        </details>
+      </section>
+
       <section class="account-row" id="my-registries">
         <div>
           <h2>{{ t('account_regs_title') }}</h2>
@@ -16,7 +46,7 @@
             {% for r in owned %}
             <li>
               <strong dir="auto">{{ pick(r, 'title') }}</strong>
-              <a href="{{ url_for('registry', slug=r['slug']) }}">/r/{{ r['slug'] }}</a>
+              <a href="{{ url_for('registry', slug=r['slug']) }}"><bdi dir="ltr">/r/{{ r['slug'] }}</bdi></a>
               {% if reg and reg['id'] == r['id'] %}<em>{{ t('reg_switch_active') }}</em>
               {% else %}
               <form method="post" action="{{ url_for('registry_switch', rid=r['id']) }}" class="inline-form">
@@ -81,7 +111,6 @@
         </form>
       </section>
 
-      <p class="auth-alt sheet-stub"><a class="link-arrow" href="{{ url_for('dashboard') }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('back_to_dashboard') }}</a></p>
     </div>
   </div>
 </div>

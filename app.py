@@ -153,7 +153,7 @@ CONTENT_SECURITY_POLICY = (
 PRIVATE_PATHS = ("/g/", "/b/", "/q/")  # a guest's own pages, reached only by their private link
 
 NO_STORE_ENDPOINTS = {
-    "basket_page", "registry_questions",
+    "basket_page", "registry_questions", "gift_told", "paper_list", "account_email_confirm", "guest_order", "basket_hand_over",
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
@@ -163,7 +163,7 @@ NO_STORE_ENDPOINTS = {
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
 # `registry` overrides this per-request based on `visibility` (see the route).
 NOINDEX_ENDPOINTS = {
-    "ask_couple", "question_page", "registry_questions",
+    "ask_couple", "question_page", "registry_questions", "gift_told", "paper_list", "guest_order", "basket_hand_over",
     "dashboard", "dashboard_qr", "dashboard_print", "dashboard_shared",
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
@@ -1436,6 +1436,34 @@ def amazon_associate_active():
     return g._amazon_assoc
 
 
+COUPLE_PAGES = {   # endpoint -> which part of the couple's menu it belongs to
+    "dashboard": "home", "items_manage": "gifts", "item_edit": "gifts", "item_swap": "gifts", "items_starter": "gifts",
+    "items_paste": "gifts", "items_lookup": "gifts", "registry_check": "gifts", "gift_told": "gifts", "registry_left": "left",
+    "left_order": "left", "dashboard_thanks": "thanks", "registry_questions": "asks", "registry_share": "share",
+    "dashboard_print": "share", "paper_list": "share", "registry_edit": "details", "registry_people": "people",
+    "home_receipts": "papers", "account": "account"}
+
+
+def couple_menu():
+    """The couple's own menu, in place of the shop's, on the pages where they run their registry: [dict(label, url, n, on)].
+    `n` = how many things wait for them there. Empty on every other page, or without a registry."""
+    here = COUPLE_PAGES.get(request.endpoint or "")
+    reg = user_registry() if here else None
+    if not reg:
+        return []
+    lang, db = current_lang(), get_db()
+    n = lambda sql: db.execute(sql, (reg["id"],)).fetchone()[0]  # noqa: E731
+    waiting = dict(
+        home=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'"),
+        thanks=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status IN ('reported', 'received') AND thanked=0")
+        + n("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0"),
+        asks=n("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''"))
+    return [dict(label=_t("cmenu_" + key, lang), url=url_for(ep), n=waiting.get(key, 0), on=key == here) for key, ep in (
+        ("home", "dashboard"), ("gifts", "items_manage"), ("left", "registry_left"), ("thanks", "dashboard_thanks"),
+        ("asks", "registry_questions"), ("share", "registry_share"), ("details", "registry_edit"), ("people", "registry_people"),
+        ("papers", "home_receipts"), ("account", "account"))]
+
+
 @app.context_processor
 def inject_globals():
     lang = current_lang()
@@ -1469,6 +1497,7 @@ def inject_globals():
         user=current_user(),
         my_registry=user_registry(),
         my_registries=user_registries(),
+        couple_menu=couple_menu,
         site_ad=get_db().execute(
             "SELECT * FROM ads WHERE active=1 ORDER BY RANDOM() LIMIT 1").fetchone(),
         whatsapp_contact=CONTACT_WHATSAPP,
@@ -5374,9 +5403,9 @@ HOLD_DAYS = 14  # how long a reservation is kept (the texts and the terms say 14
 
 
 def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_minor, currency, price_minor,
-                  form_key, lang, days=HOLD_DAYS, group_id=None):
+                  form_key, lang, days=HOLD_DAYS, group_id=None, by="guest"):
     """The one place a guest reservation row is written (claim_item and the concierge form both use it): a
-    'reserved' claim held for `days`, a fresh recovery token (only its hash is stored) and the audit event.
+    'reserved' claim held for `days` (None: until someone says otherwise), a fresh recovery token (only its hash is stored) and the audit event.
     Runs inside the caller's write transaction. Returns (claim_id, raw token); a repeated `form_key` raises
     sqlite3.IntegrityError for the caller to handle."""
     now = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -5388,8 +5417,8 @@ def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_m
         " expires_at, lang, group_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (reg_id, item_id, name, email, message, qty, kind, "reserved", amount_minor, currency,
          price_minor, "ILS", ob_security.hash_token(token), now.strftime("%Y-%m-%d %H:%M:%S"),
-         form_key or None, (now + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S"), lang, group_id))
-    _log_claim_event(db, cur.lastrowid, "reserved", "guest")
+         form_key or None, (now + timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S") if days else None, lang, group_id))
+    _log_claim_event(db, cur.lastrowid, "reserved", by)
     return cur.lastrowid, token
 
 
@@ -5587,6 +5616,7 @@ def guest_manage(token):
                            can_again=over and can_reserve_again(db, reg, claim, item),
                            can_longer=can_hold_longer(db, reg, claim, item),
                            can_sign=can_sign(claim), split=split_offer(claim, reg, item),
+                           ours=_order_line(db, claim, item), can_order=can_order_instead(db, reg, claim, item) is not None,
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
                            can_email=ob_mail.configured(), can_undo=can_take_back(db, claim),
                            just_done=request.args.get("done") == "1")
@@ -5781,8 +5811,20 @@ def send_hold_endings(db):
             for c in claims:
                 db.execute("UPDATE claims SET ending_mailed=expires_at WHERE id=?", (c["id"],))
             sent += notify_guest(db, first, "mail_hold_ending", more=len(claims) - 1, note=lambda lg, page: _t(
-                "mail_hold_ending_note", lg).format(until=format_date(first["expires_at"][:10], lg), page=page))
+                "mail_hold_ending_note", lg).format(until=format_date(first["expires_at"][:10], lg), page=page)
+                + order_instead_note(db, claims, lg))
     return sent
+
+
+def order_instead_note(db, claims, lang):
+    """"We can order it for you", with the link, for an email about gifts a guest still has to buy; "" when we can't."""
+    for c in claims:
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (c["registry_id"],)).fetchone()
+        item = db.execute("SELECT * FROM registry_items WHERE id=?", (c["item_id"],)).fetchone()
+        if can_order_instead(db, reg, c, item) is not None:
+            link = mail_url("basket_hand_over" if c["group_id"] else "guest_order", lang, token=gift_page_token(c["id"], c["group_id"]))
+            return "\n\n" + _t("mail_order_instead_many" if c["group_id"] else "mail_order_instead", lang).format(link=link)
+    return ""
 
 
 @app.route("/g/<token>/again", methods=["POST"])
@@ -5810,6 +5852,132 @@ def guest_again(token):
         flash(_t("guest_action_invalid", lang), "err")
     # else somebody took it in between: the page itself says so
     return redirect(url_for("guest_manage", token=token))
+
+
+# ---- a reserved gift handed to us to order (2026-12-24)
+def claim_order(db, claim_id):
+    """The request we have for a guest's gift, or None. A cancelled one doesn't count."""
+    return db.execute("SELECT * FROM concierge_requests WHERE claim_id=? AND status != 'cancelled' ORDER BY id DESC LIMIT 1",
+                      (claim_id,)).fetchone()
+
+
+def _order_line(db, claim, item):
+    """Where our order of a guest's gift stands: dict(step, url), or None when it isn't ours to order."""
+    row = claim_order(db, claim["id"])
+    if row is None:
+        return None
+    lang = current_lang()
+    store = (item["store"] if item is not None else "") or _t("the_store", lang)
+    return dict(step=tf("conc_track_step_" + row["status"], lang, store=store), open=row["status"] != "delivered",
+                url=url_for("concierge_track", token=concierge_track_token(row["id"])))
+
+
+def can_order_instead(db, reg, claim, item):
+    """What we would order if the guest hands us the gift they reserved to buy themselves, or None. By the hold's rules:
+    still theirs, or run out and still free."""
+    if claim["kind"] != "item" or claim["status"] not in ("reserved", "expired") or not CONCIERGE_ON:
+        return None
+    ok = can_reserve_again(db, reg, claim, item) if hold_over(claim) else hold_is_theirs(db, reg, claim, item)
+    return concierge_ritem(db, item) if ok else None
+
+
+@app.route("/g/<token>/order", methods=["GET", "POST"])
+def guest_order(token):
+    """"Have OurBayis order it for me" on a gift already reserved: the same gift, now ordered by us."""
+    claim = _claim_by_token(get_db(), token)
+    if not claim:
+        abort(404)
+    item = get_db().execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
+    return _held_order(claim["registry_id"], lambda db: [dict(claim=_claim_by_token(db, token), item=item)] if item else [],
+                       url_for("guest_manage", token=token), url_for("guest_order", token=token))
+
+
+@app.route("/b/<token>/order", methods=["GET", "POST"])
+def basket_hand_over(token):
+    """The same for gifts reserved together: every one we can order, or only the ones named by ?claim=."""
+    group = _group_by_token(get_db(), token)
+    ids = _basket_ids(request.values.getlist("claim")) or None
+    return _held_order(group["registry_id"], lambda db: _group_rows(db, group["id"], ids),
+                       url_for("guest_basket", token=token), url_for("basket_hand_over", token=token))
+
+
+def _held_order(reg_id, read, back, action):
+    """The order's page for gifts a guest holds, and sending it: the reservations stay theirs, only longer. `read(db)`
+    gives the [{claim, item}] to look at, again inside the transaction."""
+    if not CONCIERGE_ON:
+        abort(404)
+    db, lang = get_db(), current_lang()
+
+    def ours():
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (reg_id,)).fetchone()
+        out = []
+        for r in read(db):
+            what = can_order_instead(db, reg, r["claim"], r["item"])
+            if what is not None:
+                out.append(dict(item=r["item"], claim=r["claim"], order=what, qty=r["claim"]["qty"] or 1))
+        return reg, out
+
+    reg, orders = ours()
+    if not orders:   # already ordered, bought, cancelled, or taken by someone else: their page says which
+        flash(_t("order_instead_no", lang), "err")
+        return redirect(back)
+    first = orders[0]["claim"]
+    posting = request.method == "POST"
+    form = {k: (request.form.get(k) if posting else "" if k not in ("guest_name", "guest_email") else first[k]) or ""
+            for k in ("guest_name", "guest_email", "guest_phone", "guest_country")}
+    form = {k: v.strip()[:{"guest_name": 120, "guest_email": 200, "guest_phone": 40, "guest_country": 80}[k]]
+            for k, v in form.items()}
+    note = _basket_message() if posting else next((r["claim"]["message"] for r in orders if r["claim"]["message"]), "")
+
+    def page(status=200):
+        return render_template("basket_order.html", reg=reg, held=action, held_back=back, lines=[], rest_names=[], form=form,
+                               note0=note, consent=bool(request.form.get("consent")), noindex=True,
+                               **_concierge_sum_page(orders)), status
+
+    if not posting:
+        track("view:held_order")
+        return page()
+    if is_spam():
+        return redirect(back)
+    if rate_limited("concierge", limit=5, per=600):
+        abort(429)
+    bad = ("form_error" if not form["guest_name"] else
+           "conc_err_email" if not ob_security.valid_email(form["guest_email"]) else
+           "conc_err_consent" if not request.form.get("consent") else None)
+    if bad:
+        flash(_t(bad, lang), "err")
+        return page(400)
+    form["currency"] = _concierge_currency()
+    asked = [r["claim"]["id"] for r in orders]
+    made = []
+    with ob_db.write_txn(db):
+        reg, orders = ours()
+        if [r["claim"]["id"] for r in orders] == asked:
+            until = _utc_stamp(timedelta(days=CONCIERGE_HOLD_DAYS))
+            for r, figures in zip(orders, _concierge_figures([(r["order"], r["qty"]) for r in orders])):
+                c = r["claim"]
+                db.execute("UPDATE claims SET status='reserved', expires_at=?, reminded_at=COALESCE(reminded_at, ?),"
+                           " guest_email=CASE WHEN guest_email='' THEN ? ELSE guest_email END WHERE id=?",
+                           (until, _utc_stamp(), form["guest_email"], c["id"]))
+                _log_claim_event(db, c["id"], "reserved", "guest", "we order it")
+                made.append(_concierge_insert(db, r["order"], figures, r["qty"], dict(form, note="" if made else note[:600]), lang,
+                                              reg=reg, claim_id=c["id"], together=made[0] if made else 0))
+            if len(made) > 1:
+                db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
+    if not made:
+        flash(_t("order_instead_no", lang), "err")
+        return redirect(back)
+    if len(made) > 1:
+        _concierge_mails_many(db, made[0], reg)
+    else:
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (made[0],)).fetchone()
+        _concierge_mails(db, made[0], _concierge_item_row(db, row), reg)
+    for _ in made:
+        track("concierge_request")
+    track("concierge_held_order")
+    session["conc_done"] = made[0]
+    session.pop("conc_rest", None)
+    return redirect(url_for("concierge_thanks"))
 
 
 FIND_GIFTS_MAX = 20  # links in one "here are your gifts" email
@@ -5899,7 +6067,7 @@ def guest_report(token):
         claim = _claim_by_token(db, token)
         if not claim:
             abort(404)
-        if claim["status"] not in ("reserved", "expired"):
+        if claim["status"] not in ("reserved", "expired") or claim_order(db, claim["id"]):
             flash(_t("guest_action_invalid", lang), "err")
             return redirect(url_for("guest_manage", token=token))
         late = 1 if hold_over(claim) else 0
@@ -6111,7 +6279,7 @@ def guest_cancel(token):
         claim = _claim_by_token(db, token)
         if not claim:
             abort(404)
-        if claim["status"] not in ("reserved", "expired"):
+        if claim["status"] not in ("reserved", "expired") or claim_order(db, claim["id"]):
             flash(_t("guest_action_invalid", lang), "err")
             return redirect(url_for("guest_manage", token=token))
         _cancel_claim_row(db, claim["id"], "guest")
@@ -6468,7 +6636,10 @@ def guest_basket(token):
     db = get_db()
     group = _group_by_token(db, token)
     reg = db.execute("SELECT * FROM registries WHERE id=?", (group["registry_id"],)).fetchone()
-    rows = _group_rows(db, group["id"])
+    everything = _group_rows(db, group["id"])
+    ordered = [dict(r, ours=line) for r, line in ((r, _order_line(db, r["claim"], r["item"])) for r in everything) if line]
+    taken = {r["claim"]["id"] for r in ordered}   # ours to order now: nothing for the guest to buy, report or cancel here
+    rows = [r for r in everything if r["claim"]["id"] not in taken]
     # a hold that ran out is no longer something to order or pay for: those are listed apart
     lapsed = [dict(r, free=can_reserve_again(db, reg, r["claim"], r["item"])) for r in rows if hold_over(r["claim"])]
     todo = [r for r in rows if r["claim"]["status"] == "reserved" and not hold_over(r["claim"])]
@@ -6478,11 +6649,12 @@ def guest_basket(token):
             stores.setdefault((r["item"]["store"] or "").strip(), []).append(r)
     money = [r for r in todo if r["claim"]["kind"] == "cash"]
     held = [r["claim"]["expires_at"] for r in todo if r["claim"]["expires_at"]]
-    message = next((r["claim"]["message"] for r in rows if r["claim"]["message"]), "")
-    email = next((r["claim"]["guest_email"] for r in rows if r["claim"]["guest_email"]), "")
-    live = [r["claim"] for r in rows if r["claim"]["status"] != "cancelled"]
+    message = next((r["claim"]["message"] for r in everything if r["claim"]["message"]), "")
+    email = next((r["claim"]["guest_email"] for r in everything if r["claim"]["guest_email"]), "")
+    live = [r["claim"] for r in everything if r["claim"]["status"] != "cancelled"]
+    can_order = {r["claim"]["id"] for r in rows if can_order_instead(db, reg, r["claim"], r["item"]) is not None}
     return render_template(
-        "guest_basket.html", reg=reg, token=token, rows=rows, todo=todo, lapsed=lapsed, stores=stores, money=money,
+        "guest_basket.html", reg=reg, token=token, rows=everything, ordered=ordered, can_order=can_order, todo=todo, lapsed=lapsed, stores=stores, money=money,
         money_minor=sum(r["claim"]["amount_minor"] or 0 for r in money), held=min(held) if held else None,
         can_longer=any(can_hold_longer(db, reg, r["claim"], r["item"]) for r in todo),
         settled=[dict(r, can_undo=can_take_back(db, r["claim"])) for r in rows
@@ -6534,7 +6706,8 @@ def basket_report(token):
     note = " ".join((request.form.get("report_note") or "").split())[:500]
     now = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
     with ob_db.write_txn(db):
-        rows = [r for r in _group_rows(db, group["id"], ids) if r["claim"]["status"] in ("reserved", "expired")]
+        rows = [r for r in _group_rows(db, group["id"], ids)
+                if r["claim"]["status"] in ("reserved", "expired") and not claim_order(db, r["claim"]["id"])]
         for r in rows:
             c = r["claim"]
             late = 1 if hold_over(c) else 0
@@ -6608,7 +6781,8 @@ def basket_cancel(token):
     group = _group_by_token(db, token)
     ids = _basket_ids(request.form.getlist("claim")[:1])
     with ob_db.write_txn(db):
-        rows = [r for r in _group_rows(db, group["id"], ids) if r["claim"]["status"] in ("reserved", "expired")]
+        rows = [r for r in _group_rows(db, group["id"], ids)
+                if r["claim"]["status"] in ("reserved", "expired") and not claim_order(db, r["claim"]["id"])]
         for r in rows:
             _cancel_claim_row(db, r["claim"]["id"], "guest")
     flash(_t("guest_cancel_done" if rows else "guest_action_invalid", lang), "ok" if rows else "err")
@@ -7046,6 +7220,106 @@ def dashboard_print():
     if not reg:
         abort(404)
     return render_template("dashboard_print.html", reg=reg)
+
+
+@app.route("/registry/told", methods=["GET", "POST"])
+@login_required
+def gift_told():
+    """"Someone told us they're giving this": a gift promised by phone or in person, written down by the couple, so no
+    other guest gives it too. It is an ordinary reservation without an end, and never an email."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db, lang = get_db(), current_lang()
+
+    def open_gifts():
+        breakdown = item_claim_breakdown(reg["id"])
+        return [dict(item=m, st=st) for m, st in ((m, gift_status(m, breakdown)) for m in db.execute(
+            "SELECT * FROM registry_items WHERE registry_id=? AND archived=0" + item_order(reg), (reg["id"],))) if st["left"] > 0]
+
+    def page(status=200):
+        picked = _row_id(request.values.get("gift"))
+        return render_template("told.html", reg=reg, gifts=open_gifts(), picked=picked), status
+
+    if request.method == "GET":
+        return page()
+    if rate_limited("gift_told", limit=60, per=600):
+        abort(429)
+    name = " ".join((request.form.get("name") or "").split())[:NAMES_MAX]
+    gift = _row_id(request.form.get("gift"))
+    here = request.form.get("where") == "here"
+    if not name or not gift:
+        flash(_t("form_error", lang), "err")
+        return page(400)
+    digits = lambda key: int(request.form.get(key)) if re.fullmatch(r"[0-9]{1,6}", request.form.get(key) or "") else 0  # noqa: E731
+    try:
+        with ob_db.write_txn(db):
+            row = next((r for r in open_gifts() if r["item"]["id"] == gift), None)
+            if row is None:   # a guest was quicker, or it was removed in another tab
+                flash(_t("told_gone", lang), "err")
+                raise _Abort()
+            item, st, chip = row["item"], row["st"], row["st"]["chip"]
+            qty, minor = max(1, digits("qty")), None
+            if chip:
+                qty, minor = 0, digits("amount") * 100
+                if not 0 < minor <= chip["remaining_minor"]:
+                    flash(tf("told_amount", lang, amount=ob_money.fmt_minor(chip["remaining_minor"], "ILS", lang)), "err")
+                    raise _Abort()
+            elif qty > st["left"]:
+                flash(tf("told_qty", lang, n=st["left"]), "err")
+                raise _Abort()
+            claim_id, _tok = _insert_claim(db, reg["id"], gift, name, "", "", qty, "chip" if chip else "item", minor,
+                                           "ILS" if chip else None, int(item["price_nis"] or 0) * 100,
+                                           (request.form.get("form_key") or "").strip()[:80], lang, days=None, by="owner")
+            if here:
+                db.execute("UPDATE claims SET status='received', confirmed_at=? WHERE id=?", (_utc_stamp(), claim_id))
+                _log_claim_event(db, claim_id, "received", "owner")
+    except _Abort:
+        return page(409)
+    except sqlite3.IntegrityError:   # the same form sent twice
+        return redirect(url_for("dashboard"))
+    track("gift_told")
+    flash(tf("told_done", lang, item=pick(item, "name", lang)), "ok")
+    return redirect(url_for("dashboard", _anchor="claim-%d" % claim_id))
+
+
+@app.route("/dashboard/list", methods=["GET", "POST"])
+@login_required
+def paper_list():
+    """The registry on paper, for family without internet: what is still open, in large print, and the phone number to
+    call before buying (kept in the registry's preferences)."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db = get_db()
+    if request.method == "POST":
+        phone = " ".join((request.form.get("phone") or "").split())[:40]
+        who = " ".join((request.form.get("who") or "").split())[:60]
+        if phone and not re.fullmatch(r"[0-9+()\-. ]{6,40}", phone):
+            flash(_t("paper_bad_phone", current_lang()), "err")
+        else:
+            with ob_db.write_txn(db):
+                prefs = _prefs(db.execute("SELECT * FROM registries WHERE id=?", (reg["id"],)).fetchone())
+                prefs.update(paper_phone=phone, paper_who=who)
+                db.execute("UPDATE registries SET preferences_json=? WHERE id=?", (json.dumps(prefs), reg["id"]))
+            flash(_t("paper_saved", current_lang()), "ok")
+        return redirect(url_for("paper_list"))
+    breakdown = item_claim_breakdown(reg["id"])
+    groups, money = {}, []
+    for m in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 ORDER BY priority DESC, price_nis, id",
+                        (reg["id"],)):
+        st = gift_status(m, breakdown)
+        if st["left"] <= 0 or m["availability"] == "unavailable":
+            continue
+        if is_fund(m) or m["kind"] == "cash_need" or st["chip"]:
+            money.append(dict(item=m, st=st))
+        else:
+            groups.setdefault(m["category"], []).append(dict(item=m, st=st))
+    prefs = _prefs(reg)
+    return render_template("paper_list.html", reg=reg, money=money, phone=prefs.get("paper_phone", ""), who=prefs.get("paper_who", ""),
+                           today=date.today().isoformat(),
+                           groups=[(c, groups[c]) for c in sorted(groups, key=lambda c: list(CATEGORIES).index(c)
+                                                                  if c in CATEGORIES else 99)])
 
 
 @app.route("/dashboard/qr.svg")
@@ -9878,7 +10152,7 @@ def account():
     reg = user_registry()
     owner, helpers = _people(reg) if reg else (None, [])
     owned = [r for r in user_registries() if r["role"] == "owner"]
-    return render_template("account.html", reg=reg, reg_owner=owner, helpers=helpers, me=current_user(),
+    return render_template("account.html", reg=reg, reg_owner=owner, helpers=helpers, me=current_user(), now_utc=_utc_stamp(),
                            owned=owned, can_add=len(owned) < MAX_REGISTRIES)
 
 
@@ -10006,6 +10280,113 @@ def send_digests(db, now=None):
             ob_mail.enqueue(db, person["email"], mail[0], mail[1], html=mail[2])
         sent += 1
     return sent
+
+
+def _reauthed(user):
+    """Is the password typed with this change the account's own? Says so when it isn't."""
+    if rate_limited("acct_reauth", limit=8, per=900):
+        abort(429)
+    if check_password_hash(user["pw_hash"], request.form.get("current_password") or ""):
+        return True
+    flash(_t("reauth_required", current_lang()), "err")
+    return False
+
+
+@app.route("/account/name", methods=["POST"])
+@login_required
+def account_name():
+    name = " ".join((request.form.get("name") or "").split())[:120]
+    if name:
+        get_db().execute("UPDATE users SET name=? WHERE id=?", (name, session["uid"]))
+    flash(_t("acct_name_done" if name else "form_error", current_lang()), "ok" if name else "err")
+    return redirect(url_for("account", _anchor="sign-in"))
+
+
+@app.route("/account/password", methods=["POST"])
+@login_required
+def account_password():
+    """A new password: every other device is signed out, and any reset link still out there stops working."""
+    user, lang, db = current_user(), current_lang(), get_db()
+    pw = request.form.get("password") or ""
+    back = redirect(url_for("account", _anchor="sign-in"))
+    if not _reauthed(user):
+        return back
+    if len(pw) < 8:
+        flash(_t("pw_short", lang), "err")
+        return back
+    pw_hash = generate_password_hash(pw)
+    with ob_db.write_txn(db):
+        db.execute("UPDATE users SET pw_hash=?, session_ver=session_ver+1 WHERE id=?", (pw_hash, user["id"]))
+        db.execute("UPDATE password_resets SET used_at=? WHERE user_id=? AND used_at IS NULL", (_utc_stamp(), user["id"]))
+        session["sv"] = db.execute("SELECT session_ver FROM users WHERE id=?", (user["id"],)).fetchone()[0]
+    if ob_mail.configured() and _mail_host_trusted():
+        body = _t("mail_pw_changed_body", lang).format(link=mail_url("forgot", lang))
+        send_mail(user["email"], _t("mail_pw_changed_subj", lang), body, html=mail_html(lang, body))
+    flash(_t("acct_pw_done", lang), "ok")
+    return back
+
+
+def _set_email(db, user, email):
+    """The account's sign-in email becomes `email`; False when another account has it. The old address is told."""
+    try:
+        with ob_db.write_txn(db):
+            db.execute("UPDATE users SET email=?, new_email='', new_email_hash='', new_email_until='' WHERE id=?",
+                       (email, user["id"]))
+            db.execute("UPDATE password_resets SET used_at=? WHERE user_id=? AND used_at IS NULL", (_utc_stamp(), user["id"]))
+    except sqlite3.IntegrityError:
+        return False
+    if ob_mail.configured() and _mail_host_trusted():
+        lang = user["lang"] if user["lang"] in ("en", "he") else current_lang()
+        body = _t("mail_email_changed_body", lang).format(link=mail_url("contact", lang))
+        send_mail(user["email"], _t("mail_email_changed_subj", lang), body, html=mail_html(lang, body))
+    return True
+
+
+@app.route("/account/email", methods=["POST"])
+@login_required
+def account_email():
+    """Ask for another sign-in email. It changes when the link sent to the new address is opened while signed in, so a
+    typing mistake can't lock anyone out or hand the account to a stranger. Without outgoing mail it changes at once."""
+    user, lang, db = current_user(), current_lang(), get_db()
+    back = redirect(url_for("account", _anchor="sign-in"))
+    email = (request.form.get("email") or "").strip().lower()[:200]
+    if not _reauthed(user):
+        return back
+    if not ob_security.valid_email(email):
+        flash(_t("conc_err_email", lang), "err")
+    elif email == user["email"]:
+        flash(_t("acct_email_same", lang), "err")
+    elif db.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+        flash(_t("email_taken", lang), "err")
+    elif not ob_mail.configured() or not _mail_host_trusted():
+        ok = _set_email(db, user, email)
+        flash(tf("acct_email_done", lang, email=email) if ok else _t("email_taken", lang), "ok" if ok else "err")
+    else:
+        if rate_limited("acct_email", limit=5, per=3600):
+            abort(429)
+        token = ob_security.new_token()
+        db.execute("UPDATE users SET new_email=?, new_email_hash=?, new_email_until=? WHERE id=?",
+                   (email, ob_security.hash_token(token), _utc_stamp(timedelta(days=2)), user["id"]))
+        link = mail_url("account_email_confirm", lang, token=token)
+        body = _t("mail_new_email_body", lang).format(link=link)
+        send_mail(email, _t("mail_new_email_subj", lang), body,
+                  html=mail_html(lang, body, button=(_t("mail_btn_new_email", lang), link)))
+        flash(tf("acct_email_sent", lang, email=email), "ok")
+    return back
+
+
+@app.route("/account/email/<token>")
+@login_required
+def account_email_confirm(token):
+    user, lang = current_user(), current_lang()
+    if not (user["new_email"] and user["new_email_hash"] == ob_security.hash_token(token)
+            and user["new_email_until"] >= _utc_stamp()):
+        flash(_t("acct_email_bad", lang), "err")
+    elif _set_email(get_db(), user, user["new_email"]):
+        flash(tf("acct_email_done", lang, email=user["new_email"]), "ok")
+    else:
+        flash(_t("email_taken", lang), "err")
+    return redirect(url_for("account", _anchor="sign-in"))
 
 
 @app.route("/account/digest", methods=["POST"])

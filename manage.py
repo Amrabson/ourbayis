@@ -334,6 +334,14 @@ def cmd_remind_claims(args):
                      until=i18n.format_date(r["expires_at"], lg),
                      longer=i18n.t("mail_remind_longer", lg) if longer else "", **words[lg])
                  for lg in langs}
+        # many who hesitate can't pay at an Israeli store: we can order it for them
+        with A.app.test_request_context("/", base_url=base):
+            held = db.execute("SELECT * FROM claims WHERE id=? OR group_id=? ORDER BY id", (r["id"], r["group_id"])).fetchall()
+            for lg in langs:
+                offer = A.order_instead_note(db, held, lg)
+                if offer:
+                    head, sep, tail = texts[lg].rpartition("\n\n")   # before the thank-you
+                    texts[lg] = head + offer + sep + tail
         body = "\n\n— — —\n\n".join(texts[lg] for lg in langs)
         secs = []
         for lg in langs:

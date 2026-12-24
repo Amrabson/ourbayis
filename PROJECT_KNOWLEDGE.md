@@ -280,6 +280,14 @@ the same `form_key` hits the unique partial index on `claims.idempotency_key` an
 doesn't try to recover the original token). Owner actions live under `/claim/<id>/...` (confirm,
 cancel — `/release` is kept as an alias route to the same handler, thanked).
 
+Told in person (2026-12-24): `/registry/told` (`gift_told`) writes an ordinary claim for a gift someone promised by phone: `_insert_claim(...,
+days=None, by="owner")`, so `expires_at` is NULL (never runs out), no guest email, event actor `owner`; "it's here" makes it received at once. On a
+chip-in gift it takes an amount instead of a number. `/dashboard/list` (`paper_list`) is the open gifts in large print for family without internet;
+the name and phone to call are `paper_who` / `paper_phone` in the registry's preferences.
+
+The couple's menu (2026-12-24): `couple_menu()` replaces the shop's category bar on the endpoints in `COUPLE_PAGES` (base.html, block `cat_bar`).
+A new page of theirs goes into that dict; it needs no "back to dashboard" link.
+
 ## Key flows
 - Public catalog: `/catalog` (no login) — browse/filter/search all active catalog items; logged-in couples add directly (`items_add?back=catalog`), visitors see signup CTA. Global catalog is edited ONLY in `/admin/catalog`.
 - Guest gifting: `/r/<slug>` → "Gift this" opens `<dialog>` → POST claim → redirected to `/g/<token>`, a no-login guest manage page with status, payment buttons (provider-labelled via `classify_pay_url`), the store link, and a "save this link" copyable URL. From there: report (bought/sent it, with an optional `report_note` [m25] for the couple — quoted in their email and on the dashboard) or cancel. The /g/ page leads with the next action (pay block, or for a store gift still to buy three numbered steps: order it → where to send it with a Copy address button → tell the couple, which holds the report form); it shows the simcha date, the guest's own message, and a heads-up when the simcha is under 10 days away; `POST /g/<token>/email` mails the link to guests who skipped the email field (only shown when SMTP is configured).
@@ -315,6 +323,9 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
   edit). Several registries per account (m43; max 10 owned, any number helped; active one = `session["rid"]`, see `user_registry()` / `user_registries()` / `/registry/switch/<id>`). Password reset: `password_resets` table, single-use token (hash
   stored), 2h expiry, invalidates sibling tokens, bumps `session_ver`. Without SMTP configured,
   `/forgot` explains that and points to `/contact`.
+- Account page (2026-12-24): name; password (current one asked, `session_ver+1`, this session kept, reset links voided); email. A new email waits in
+  `users.new_email*` [m66] until `/account/email/<token>` is opened while signed in to that account, so a typing mistake can't hand the account
+  over; without outgoing mail it changes at once. The old address is told (never the new address in that email).
 - Anti-spam: hidden `website` honeypot field on all public forms; `is_spam()` silently redirects bots. Registry `views` counter increments on guest (non-owner) page loads.
 - Admin: `/admin/login` — **no default admin anymore**; create one with `python manage.py Admin sessions expire after 12 h (`ADMIN_SESSION_HOURS`).
   create-admin <username>` (12+ char password). The login page shows that command when the
@@ -570,6 +581,11 @@ Audience (owner, 2026-11-25): a chareidi registry — no televisions or similar 
 comparison boxes. Universe (Nurlight) is the owner's preferred brand for Shabbos urns, kettles and plattas.
 
 ## We'll order it for you: concierge requests (2026-12-07)
+**A reserved gift handed to us (2026-12-24)**: `/g/<token>/order` and `/b/<token>/order` (`?claim=` = only that one) -> `_held_order`, on
+basket_order.html. It keeps the guest's claim (30-day hold, event "we order it") and adds the request(s) with its `claim_id`. Offered when
+`can_order_instead` says so, also in the reminder and hold-ending emails (`order_instead_note`). While `claim_order(db, claim_id)` finds a request, the
+guest's page shows the order and refuses report/cancel; cancelling the order frees the gift.
+
 A guest abroad asks the owner to order a catalog gift (`/concierge/<slug>`, SPEC_CONCIERGE.md). The site takes NO payment: the
 request is a `concierge_requests` row [m41] plus two emails (guest confirmation in their language, owner notification in English
 to `OB_CONCIERGE_TO`, default `OB_NOTIFY_EMAIL`); the owner emails a payment link by hand, orders, and moves `status`

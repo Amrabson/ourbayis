@@ -125,20 +125,16 @@
       </nav>
       <div class="dash-second">
         <a class="link-arrow" href="{{ url_for('registry', slug=reg['slug'], preview=1) }}">{{ t('dash_view_public') }}</a>
+        {% if stats['items'] and not stats['all_taken'] %}<a class="link-arrow" href="{{ url_for('gift_told') }}">{{ t('told_link') }}</a>{% endif %}
         {% if stats['brachos'] %}<a class="link-arrow" href="{{ url_for('dashboard_thanks', _anchor='brachos') }}">{{ tf('brachos_count', n=stats['brachos']) if stats['brachos'] > 1 else t('brachos_count_one') }}</a>{% endif %}
         <details class="dash-more">
           <summary>{{ t('dash_more') }}</summary>
           <ul>
-            <li><a href="{{ url_for('registry_edit') }}">{{ t('dash_edit') }}</a></li>
             <li><a href="{{ url_for('registry_edit', _anchor='rf-cover') }}">{{ t('dash_cover') }}</a></li>
             <li><a href="{{ url_for('registry_check') }}">{{ t('check_kicker') }}</a></li>
-            <li><a href="{{ url_for('registry_left') }}">{{ t('left_h') }}</a></li>
-            <li><a href="{{ url_for('home_receipts') }}">{{ t('papers_h') }}</a></li>
-            <li><a href="{{ url_for('registry_questions') }}">{{ t('asks_h') }}</a></li>
-            <li><a href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a></li>
+            <li><a href="{{ url_for('paper_list') }}">{{ t('paper_h') }}</a></li>
             <li><a href="{{ url_for('dashboard_print') }}">{{ t('dash_print_insert') }}</a></li>
             <li><a href="{{ url_for('dashboard_claims_csv') }}">{{ t('dash_export_csv') }}</a></li>
-            <li><a href="{{ url_for('account') }}">{{ t('dash_account_link') }}</a></li>
             <li><a href="{{ url_for('registry_new', another=1) }}">{{ t('reg_another') }}</a><span class="hint">{{ t('reg_another_hint') }}</span></li>
           </ul>
         </details>
