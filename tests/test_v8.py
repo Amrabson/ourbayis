@@ -90,6 +90,30 @@ def test_card_page_opens_empty_and_with_a_couples_name(client):
     assert client.get("/b/not-a-token/card").status_code == 404
 
 
+def test_card_for_a_chessed_registry_does_not_say_mazal_tov(client):
+    """A registry for a family that needs help opened the card as a simcha: "Mazal tov! ... wishing you many more"."""
+    import os
+    import sqlite3
+    signup(client)
+    create_registry(client)
+    with sqlite3.connect(os.environ["OB_DB_PATH"]) as db:
+        db.execute("UPDATE registries SET event_type='chessed', visibility='unlisted'")
+        slug = db.execute("SELECT slug FROM registries").fetchone()[0]
+    for lang, tov in (("en", "Mazal tov"), ("he", "מזל טוב")):
+        page = client.get(f"/card?r={slug}&lang={lang}").get_data(as_text=True)
+        assert re.search(r'<option value="chessed"[^>]* selected', page)
+        head = re.search(r'id="card-head"[^>]* value="([^"]*)"', page).group(1)
+        text = re.search(r'<textarea id="card-text"[^>]*>([^<]*)<', page).group(1)
+        assert head and text and tov not in head + text
+
+
+def test_every_kind_of_registry_has_its_own_card_words(app_module):
+    import i18n
+    assert set(i18n.EVENT_TYPES) <= set(app_module.CARD_KINDS)
+    for kind in app_module.CARD_KINDS:
+        assert all(f"card_{part}_{kind}" in t for part in ("head", "text") for t in (i18n.T_EN, i18n.T_HE)), kind
+
+
 def test_what_a_guest_writes_on_a_card_never_leaves_the_browser(client):
     html = client.get("/card").get_data(as_text=True)
     part = html.split('id="card-maker"')[1].split("</main>")[0]

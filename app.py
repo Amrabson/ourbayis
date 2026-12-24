@@ -5162,7 +5162,7 @@ CARD_COLOURS = {  # cover key -> (paper, ink of the big line)
     "rimonim": ("#fdf3ee", "#8f2437"), "olive": ("#f4f7ee", "#3f5a2a"), "yerushalayim": ("#fdf6e9", "#8a4b12"),
     "candles": ("#eef1f8", "#27365c"), "tiles": ("#eef5fb", "#1f4e86"), "blush": ("#ffffff", "#c4314b"),
 }
-CARD_KINDS = ("wedding", "bar", "baby", "home", "other", "thanks")
+CARD_KINDS = ("wedding", "bar", "baby", "home", "chessed", "other", "thanks")
 
 
 def _card_page(to="", sender="", text="", kind="wedding", back=None, head="", mode="gift", design=None, link=""):
