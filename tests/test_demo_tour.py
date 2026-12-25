@@ -40,6 +40,10 @@ def test_both_sides_in_both_languages(site):
                        "/find/asked"):
             html = _read(site, root + folder)
             assert "demo-bar" in html and 'content="noindex' in html, folder
+    for root, says in (("demo", "Please pay by "), ("he/demo", "נא לשלם עד ")):   # an order we've sent the total for
+        order = _read(site, root + "/order/to-pay")
+        assert says in order and 'data-demo-pay="order"' in order and "example.com/pay" not in order
+        assert "order/to-pay" in _read(site, root)
     left = _read(site, "demo/left-to-buy")
     assert "We&#39;re ordering these for you" in left and "Floor lamp" in left
     assert "Someone got there first" not in _read(site, "demo/basket")

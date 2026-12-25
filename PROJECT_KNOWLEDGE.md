@@ -1005,7 +1005,7 @@ The public preview on GitHub Pages has no server, so `tools/export_static.py` wr
   database (never a real one, and mail is switched off). `tour(A, st, lang)` opens each page as the couple or a guest, presses the buttons, keeps the
   page that follows, and puts the database back. Each page says its folder, its side, which folder a link means and what its forms open next.
 - `export_static.py` rewrites links and forms for a plain folder: `data-demo-next` (where a form leads, by way of giving), `data-demo-off` (no page for
-  it), `data-demo-pay` (would be the couple's PayPal). It removes form tokens and prints "not in the preview" for links with no page. Several processes
+  it), `data-demo-pay` (would be the couple's PayPal; `="order"`: the payment link of an order with us). It removes form tokens and prints "not in the preview" for links with no page. Several processes
   share the work, each with its own copy of the database. `--only-demo` writes just the tour (the test uses it).
 - `tools/demo.js` runs before app.js and answers forms and fetches on the page; `tools/demo.css` is the bar and the notice; `tools/demo_index.html` is
   the list of examples at `/demo/`. These three are in the preview only. Their texts are in English and Hebrew in the files themselves, not in i18n.py.

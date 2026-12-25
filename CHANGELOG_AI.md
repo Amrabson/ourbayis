@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-25, the preview: an order waiting for payment (owner: "Add it")
+- `/demo/order/to-pay/`: the page of an order we've sent the total for, with the payment link and until when to pay. In the list of examples too.
+
 ## 2026-12-25, until when to pay for an order (owner's decision, on scheduled run 5's proposal)
 - The quote for a gift we order says until when to pay: 30 days after the request, at least a week after the quote, never Shabbos or Yom Tov. The
   payment reminder and the order's page say it too. The gift stays reserved past that date.

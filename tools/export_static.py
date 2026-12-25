@@ -217,6 +217,7 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
             html = html.replace(made(reg_url + query), made(f"{demo_tour.SITE}{root}/demo/registry/"))
     html = re.sub(re.escape(demo_tour.SITE) + r"(/[gqob]/[^\s\"'<&?]+)",
                   lambda m: demo_tour.SITE + "/" + lang_root + (page_path(m.group(1), "") or "demo/"), html)
+    html = html.replace(f'href="{demo_tour.ORDER_PAY}"', 'href="#" data-demo-pay="order"')
     html = re.sub(r'href="' + re.escape(demo_tour.PAYPAL) + '[^"]*"', 'href="#" data-demo-pay', html)
     # server-only head tags that carry localhost URLs
     html = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', "", html)

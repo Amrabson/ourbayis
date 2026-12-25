@@ -9,6 +9,7 @@
     off: "החלק הזה לא כלול בתצוגה המקדימה.",
     find: "החיפוש והסינון עובדים רק באתר עצמו.",
     pay: "ברשימה אמיתית זה פותח את קישור התשלום של הזוג.",
+    order: "בהזמנה אמיתית זה פותח את קישור התשלום ששלחנו.",
     pick: "קודם בוחרים לפחות מתנה אחת."
   } : {
     next: "This is an example of the next page. Nothing was saved or sent.",
@@ -16,6 +17,7 @@
     off: "This part isn't in the preview.",
     find: "Search and filters only work on the real site.",
     pay: "On a real registry this opens the couple's own payment link.",
+    order: "On a real order this opens the payment link we sent.",
     pick: "Choose at least one gift first."
   };
   var box, timer;
@@ -163,6 +165,6 @@
     var a = e.target.closest && e.target.closest("[data-demo-off], [data-demo-pay]");
     if (!a) return;
     e.preventDefault();
-    say(a.hasAttribute("data-demo-pay") ? SAY.pay : SAY.off);
+    say(a.hasAttribute("data-demo-off") ? SAY.off : SAY[a.getAttribute("data-demo-pay") || "pay"]);
   }, true);
 })();

@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 SITE = "https://amrabson.github.io/ourbayis"
 SLUG = "chana-moshe"
 PAYPAL = "https://paypal.me/ourbayis-example-couple"   # taken out of every page by the export
+ORDER_PAY = "https://example.com/pay-for-the-order"   # and so is this one
 ITEMS = (  # seed_key, how many, most wanted, open to chipping in
     ("stand-mixer-kenwood-kmix-kmx753", 1, 0, 1), ("shabbos-urn-meicham", 1, 0, 0), ("slow-cooker-for-cholent", 1, 0, 0),
     ("towel-set", 3, 0, 0), ("sheet-set-160x200-cotton-percale", 2, 1, 0), ("dinnerware-set-fleishig", 2, 1, 0),
@@ -413,6 +414,14 @@ def tour(A, st, lang):
     g.post("/concierge/shabbos-candlesticks", form, guest_name="Rivka", guest_email="rivka@example.com", currency="USD", consent="1",
            recipient_name="The Example family", street="Rechov Hadugma 12", city="Jerusalem")
     sent(g, guest, "/concierge/thanks", "demo/order/sent")
+    # the same order once we've sent the total: a payment link, and until when to pay
+    (link, folder), = out[-1]["folders"].items()
+    order = int(folder.rsplit("-", 1)[1])
+    _order_moves(order, ("quoted", 2))
+    _sql("UPDATE concierge_requests SET pay_link=?, pay_by=? WHERE id=?", ORDER_PAY,
+         A._concierge_pay_by(_sql("SELECT * FROM concierge_requests WHERE id=?", order)), order)
+    show(guest, "/o/to-pay", "demo/order/to-pay", g.get(link, lang))
+    out[-1]["folders"][link] = "demo/order/to-pay"
     nexts["/concierge/"] = "demo/order/sent"
     undo()
     return out, pages, nexts, answers
