@@ -88,8 +88,11 @@
 - [ ] Owner, 2026-12-24 run 4: no migration, just Reload. The privacy page's sentence about what stays on the guest's device now also names orders and
       questions: please read it once. The public preview (`tools/export_static.py`) is not regenerated.
 - [ ] Owner, 2026-12-24 run 5: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
-- [ ] Owner: a couple can no longer cancel, from their dashboard, a gift that a guest already paid you for; they're sent to the contact form. When a price falls
-      after payment, the email tells you how much is left to give back. Say if you want either to work differently.
+- [x] Owner agreed (2026-12-25): a couple can't cancel, from their dashboard, a gift that a guest already paid you for; they're sent to the contact form.
+- [ ] Owner, 2026-12-25 (until when to pay): Reload (migration 69 runs on start). The existing `daily` task does the cancelling. **Mark an order "paid" as soon as the
+      money comes in**: one that isn't marked is cancelled after the date in its quote, and the guest is told. The to-do list warns you two days before.
+      Orders quoted before this keep no date; send the quote again to give them one. The sentence about it in the terms draft: please read it.
+- [ ] Native Hebrew read of `conc_pay_by*`, `conc_unpaid_*` and the end of `terms_conc_b`.
 - [ ] Owner: when a guest agrees to a new price after your quote, or you change a quoted request's price or delivery, it goes back to "new" and needs a new
       quote with a new payment link. The old link still works for whoever kept the email, so deactivate it in your payment account if you can.
 - [ ] Native Hebrew read of the `gfind_*` strings (the "Find your gift" page and its email), `guest_expired_*`,
@@ -109,7 +112,7 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
-- [ ] Owner decision (2026-12-24, run 5): an unpaid order has no end. The gift goes back on the registry after 30 days, but the request stays open and its payment
+- [x] Built 2026-12-25 (owner agreed). Owner decision (2026-12-24, run 5): an unpaid order has no end. The gift goes back on the registry after 30 days, but the request stays open and its payment
       link works until someone else takes the gift. Proposal: cancel a request that's unpaid when its 30 days are over, tell the guest, and say so in the quote
       email ("we hold it until 23 January"). It changes what guests are told, so it isn't built.
 - [x] Owner decision (2026-12-23): guests can extend a reservation in its last 9 days, to 14 days from the day they press. Not a

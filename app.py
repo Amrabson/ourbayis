@@ -2880,7 +2880,7 @@ def _concierge_requote(db, rows, why):
     quote, and the old link leaves the guest's page. Returns their ids. Inside the caller's write transaction."""
     old = [r["id"] for r in rows if r["status"] == "quoted"]
     for i in old:
-        db.execute("UPDATE concierge_requests SET status='new', pay_link='', updated_at=datetime('now') WHERE id=?", (i,))
+        db.execute("UPDATE concierge_requests SET status='new', pay_link='', pay_by='', updated_at=datetime('now') WHERE id=?", (i,))
         _concierge_log(db, i, "requote", why + ": send a new quote")
     return old
 
@@ -2944,18 +2944,113 @@ def _concierge_stuck(db, due, lang):
     return out
 
 
-def _concierge_hold_paid(db, row):
-    """The guest paid us, so their reservation has to last until we've ordered. True when it's too late for that: it had
+def _concierge_hold(db, row, until, why):
+    """Keep the gift behind an order reserved until `until` at least. True when it's too late for that: the reservation had
     run out and the gift is gone. Inside the caller's write transaction."""
     if _concierge_hold_gone(db, row):
         return True
     c = db.execute("SELECT * FROM claims WHERE id=? AND status IN ('reserved', 'expired')", (row["claim_id"] or 0,)).fetchone()
     if c is not None:
         db.execute("UPDATE claims SET status='reserved', expires_at=? WHERE id=?",
-                   (max(c["expires_at"] or "", _utc_stamp(timedelta(days=CONCIERGE_HOLD_DAYS))), c["id"]))
+                   (max(c["expires_at"] or "", until), c["id"]))
         if hold_over(c):
-            _log_claim_event(db, c["id"], "reserved", "owner", "order paid for")
+            _log_claim_event(db, c["id"], "reserved", "owner", why)
     return False
+
+
+def _concierge_hold_paid(db, row):
+    """The guest paid us, so their reservation has to last until we've ordered. True when it's too late (_concierge_hold)."""
+    return _concierge_hold(db, row, _utc_stamp(timedelta(days=CONCIERGE_HOLD_DAYS)), "order paid for")
+
+
+# ---- until when to pay (owner's decision, 2026-12-25)
+CONCIERGE_PAY_DAYS = 7    # a quote that goes out late still leaves this long to pay
+CONCIERGE_PAY_GRACE = 1   # days past the date before the job cancels: a payment that evening reaches us the next morning
+CONCIERGE_TALK_DAYS = 3   # nor while the guest and we wrote to each other this recently
+
+
+def _concierge_pay_by(due):
+    """The last day to pay for these (ISO date), in a quote that goes out today: 30 days after they were asked for, at
+    least a week from now, never Shabbos or Yom Tov."""
+    asked = date.fromisoformat(min(r["created_at"] for r in due)[:10])
+    d = max(asked + timedelta(days=CONCIERGE_HOLD_DAYS), il_now().date() + timedelta(days=CONCIERGE_PAY_DAYS))
+    while il_rest_day(d):
+        d += timedelta(days=1)
+    return d.isoformat()
+
+
+def _concierge_pay_line(db, due, by, lang):
+    """"Please pay by 23 January 2027. ..." for the quote, the reminder and the order's page; "" without a date."""
+    if not by:
+        return ""
+    held = any(db.execute("SELECT 1 FROM claims c JOIN registry_items i ON i.id=c.item_id WHERE c.id=? AND i.archived != 3",
+                          (r["claim_id"] or 0,)).fetchone() for r in due)   # (3: never on the registry, nothing is held)
+    return tf("conc_pay_by_held" if held else "conc_pay_by", lang, date=format_date(by, lang))
+
+
+def _concierge_quoted(db, due):
+    """These have been quoted: keep the date the guest was told, and their reservations past it. Inside the caller's write
+    transaction."""
+    by = _concierge_pay_by(due)
+    until = (date.fromisoformat(by) + timedelta(days=CONCIERGE_PAY_GRACE)).isoformat() + " 23:59:59"
+    for r in due:
+        db.execute("UPDATE concierge_requests SET pay_by=? WHERE id=?", (by, r["id"]))
+        _concierge_hold(db, r, until, "quote sent")
+
+
+def cancel_unpaid_orders(db):
+    """Cancel the orders whose guest was told until when to pay and hasn't, with their reservations; tell the guest, and
+    the operator in one email. Not when the delay is ours: the price changed and they haven't answered yet, or we're
+    writing to each other. `manage.py cancel-unpaid`, part of `daily`; needs a request context (mail_url). Returns how
+    many orders (gifts asked for together are one)."""
+    today = il_now().date()
+    if il_rest_day(today):
+        return 0
+    last = (today - timedelta(days=CONCIERGE_PAY_GRACE)).isoformat()
+    late = [r["id"] for r in db.execute("SELECT id FROM concierge_requests WHERE status='quoted' AND pay_by != '' AND pay_by < ?"
+                                        " ORDER BY id", (last,))]
+    lines = []
+    for req_id in late:
+        with ob_db.write_txn(db):   # read again: it may have been paid, or cancelled with the one before
+            row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+            if row["status"] != "quoted":
+                continue
+            due = _concierge_due(db, row)
+            lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+            if "price" in _concierge_stuck(db, due, lang).values() or _concierge_talking(db, due):
+                continue
+            _mail_unpaid(db, row, due, lang)
+            for r in due:
+                _concierge_cancel_unpaid(db, r, "Not paid for by %s: cancelled" % eta_text(row["pay_by"]), whole=True)
+            lines.append("#%d %s, for %s, to be paid by %s\n%s" % (
+                req_id, _concierge_name(db, due, "en"), row["guest_name"], eta_text(row["pay_by"]),
+                ext_url("admin_concierge_detail", req_id=req_id)))
+    if lines:
+        _tell_operator("Concierge: %d unpaid order%s cancelled" % (len(lines), "" if len(lines) == 1 else "s"),
+                       "No payment was marked for these in time, so they're cancelled and the guests were told. Their payment"
+                       " links still work: deactivate them in your payment account. If one of them did pay, write to them."
+                       "\n\n" + "\n\n".join(lines))
+    return len(lines)
+
+
+def _concierge_talking(db, due):
+    """Has the guest of these written to us, or we to them, in the last days (or is a message still waiting)?"""
+    return any(r["guest_msg_unread"] or db.execute(
+        "SELECT 1 FROM concierge_log WHERE request_id=? AND kind IN (?, ?) AND created_at > ?",
+        (r["id"],) + tuple(CONCIERGE_CONV_KINDS) + (_utc_stamp(-timedelta(days=CONCIERGE_TALK_DAYS)),)).fetchone() for r in due)
+
+
+def _mail_unpaid(db, row, due, lang):
+    """The guest's email when their unpaid order is cancelled, with the way back to the registry if it's still open."""
+    reg = db.execute("SELECT * FROM registries WHERE id=? AND closed_at IS NULL AND visibility != 'draft'",
+                     (row["registry_id"] or 0,)).fetchone()
+    link = mail_url("registry", lang, slug=reg["slug"]) if reg is not None else ""
+    again = (_t("conc_unpaid_own", lang) if row["record_id"] else tf("conc_unpaid_again", lang, link=link) if link else "")
+    kw = dict(name=row["guest_name"], item=_concierge_name(db, due, lang))
+    body = tf("conc_unpaid_body", lang, again="\n\n" + again if again else "", **kw)
+    send_mail(row["guest_email"], tf("conc_unpaid_subj", lang, **kw), body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
+              html=mail_html(lang, body, button=(_t("mail_btn_registry", lang), link) if link else None,
+                             item=_concierge_item_row(db, row), typed=(row["guest_name"],)))
 
 
 def _concierge_settle(db, row, was, now):
@@ -3032,7 +3127,7 @@ def _concierge_registry_gone(db, uid):
         if claim is not None:
             notify_guest(db, claim, "mail_guest_order_gone", more=len(order) - 1, reply_to=CONCIERGE_TO or NOTIFY_EMAIL)
         for r in order:
-            _concierge_cancel_unpaid(db, r, "The couple deleted their account: cancelled")
+            _concierge_cancel_unpaid(db, r, "The couple deleted their account: cancelled", whole=True)
     said = {"new": "is cancelled", "quoted": "is cancelled, but its payment link still works: deactivate it",
             "paid": "is paid and not ordered yet: write to the guest", "ordered": "is ordered: ask the store where it goes"}
     _tell_operator("Concierge: %s deleted their account" % (rows[0]["couple_names"] or "a couple"),
@@ -3105,17 +3200,18 @@ def _concierge_quote(db, row, pay_link="[PAYMENT LINK]"):
     marked placeholder, or sent from the admin page with the real payment link."""
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
     due = _concierge_due(db, row)
+    by = "\n\n" + _concierge_pay_line(db, due, _concierge_pay_by(due), lang)
     if len(due) > 1:   # asked for together: one total, one link
         am = _concierge_amounts_text(_concierge_sum(due), lang, _concierge_a_foreign_store(db, due))
         kw = dict(name=row["guest_name"], price=am["price"], delivery=am["delivery"], fee=am["fee"], total=am["total"],
-                  approx=am["approx"], extra=am["extra"], pay_link=pay_link)
+                  approx=am["approx"], extra=am["extra"], pay_link=pay_link, by=by)
         return dict(subject=tf("conc_quote_subj", lang, item=_concierge_name(db, due, lang)),
                     body=tf("conc_many_quote_body", lang, items=_concierge_lines(db, due, lang), **kw))
     cat = _concierge_item_row(db, row)
     item = _concierge_item_name(row, cat, lang)
     am = _concierge_amounts_text(row, lang, (cat["store"] if cat else "") or "")
     kw = dict(name=row["guest_name"], item=item, price=am["price"], delivery=am["delivery"], fee=am["fee"],
-              total=am["total"], approx=am["approx"], extra=am["extra"], pay_link=pay_link)
+              total=am["total"], approx=am["approx"], extra=am["extra"], pay_link=pay_link, by=by)
     return dict(subject=tf("conc_quote_subj", lang, **kw), body=tf("conc_quote_body", lang, **kw))
 
 
@@ -3506,8 +3602,9 @@ def _claim_by_token(db, token):
     return _row_by_token(db, "claims", "gift", token)
 
 
-def _concierge_cancel_unpaid(db, row, why):
-    """Cancel a request nothing was paid for: forget the recipient's address, free a registry reservation, log it."""
+def _concierge_cancel_unpaid(db, row, why, whole=False):
+    """Cancel a request nothing was paid for: forget the recipient's address, free a registry reservation, log it.
+    `whole`: everything asked for with it is being cancelled too, so nothing is left to quote again."""
     db.execute("UPDATE concierge_requests SET status='cancelled', street='', apt='', city='', recipient_phone='',"
                " guest_msg_unread=0, updated_at=datetime('now') WHERE id=?", (row["id"],))
     _concierge_log(db, row["id"], "status:cancelled", why)
@@ -3516,7 +3613,7 @@ def _concierge_cancel_unpaid(db, row, why):
         if c and c["status"] in ("reserved", "reported"):
             _cancel_claim_row(db, row["claim_id"], "owner")
     _own_order_back(db, row)
-    return _concierge_one_left(db, row)
+    return [] if whole else _concierge_one_left(db, row)
 
 
 def _requote_line(ids):
@@ -3839,6 +3936,7 @@ def concierge_track(token):
                            conv=concierge_conversation(db, req_id),
                            eta_late=row["status"] == "ordered" and _eta_passed(row),
                            pay_link=row["pay_link"] if row["status"] == "quoted" and not stuck else "",
+                           pay_line=_concierge_pay_line(db, due, row["pay_by"], lang) if row["status"] == "quoted" and not stuck else "",
                            thanks_note=claim["thanks_note"] if claim is not None and claim["thanked"] else "",
                            keep=_concierge_keep(db, row),
                            others=[dict(name=_concierge_name(db, [r], lang), status=r["status"],
@@ -4051,8 +4149,8 @@ def il_now():
 
 def il_rest_day(d):
     """Shabbos or Yom Tov in Israel (no second day): no automatic emails to the operator, not a working day."""
-    note = ob_hebcal.day_note(d)
-    return bool(note) and note[0] in ("shabbos", "yomtov")
+    note = ob_hebcal.day_note(d)   # (Shabbos Chol Hamoed is noted as Chol Hamoed)
+    return d.weekday() == 5 or bool(note) and note[0] in ("shabbos", "yomtov")
 
 
 def il_working_day(d):
@@ -4081,7 +4179,8 @@ def _quote_overdue(r):
 
 # What a request is waiting on, most urgent first: (key, label). The guest is promised a quote within one working
 # day; "ordered" with no delivery after a week is worth a look at the store's tracking.
-CONCIERGE_FLAG_ORDER = ("reply", "price", "owed", "order", "quote", "late", "chase", "track")
+CONCIERGE_FLAG_ORDER = ("reply", "price", "owed", "order", "ending", "quote", "late", "chase", "track")
+CONCIERGE_ENDING_DAYS = 2   # the owner hears this long before the date to pay by
 CONCIERGE_QUOTE_DAYS = 1
 CONCIERGE_TRACK_DAYS = 7
 
@@ -4112,6 +4211,12 @@ def concierge_flag(r):
         return ("quote", "quote overdue")
     if st == "new":
         return ("quote", "send the quote")
+    try:
+        by = r["pay_by"]
+    except (KeyError, IndexError):
+        by = ""
+    if st == "quoted" and by and by <= (il_now().date() + timedelta(days=CONCIERGE_ENDING_DAYS)).isoformat():
+        return ("ending", "to be paid by %s: mark it paid if the money came in, or it's cancelled" % eta_text(by))
     if st == "quoted" and (r["stage_days"] or 0) >= 3:
         return ("chase", "no payment yet: follow up?")
     if st == "ordered" and _eta_passed(r):
@@ -4131,7 +4236,7 @@ def _concierge_todo(rows):
     rows = [r for r in rows if r["flag"]]
     shared = {}
     for r in sorted(rows, key=lambda r: r["id"]):
-        if r["together"] and r["flag"][0] in ("quote", "chase"):
+        if r["together"] and r["flag"][0] in ("quote", "chase", "ending"):
             shared.setdefault((r["together"], r["flag"][0]), []).append(r["id"])
     out = []
     for r in rows:
@@ -4237,6 +4342,7 @@ def admin_concierge_detail(req_id):
                            conv=concierge_conversation(db, req_id),
                            reading=(session.get("conc_read") if (session.get("conc_read") or {}).get("id") == req_id
                                     else None),
+                           pay_by=eta_text(row["pay_by"]),
                            eta=eta_text(row["eta_date"]), eta_late=row["status"] == "ordered" and _eta_passed(row),
                            log=db.execute("SELECT * FROM concierge_log WHERE request_id=? ORDER BY id DESC",
                                           (req_id,)).fetchall(),
@@ -4441,6 +4547,7 @@ def admin_concierge_send_quote(req_id):
                 db.execute("UPDATE concierge_requests SET status='quoted', updated_at=datetime('now') WHERE id=?",
                            (r["id"],))
                 _concierge_log(db, r["id"], "status:quoted", "Status: new -> quoted")
+        _concierge_quoted(db, due)
     flash("Quote sent to %s." % row["guest_email"], "ok")
     return back
 
@@ -4477,6 +4584,8 @@ def admin_concierge_whatsapp(req_id, key):
             abort(400)
         subject, body, title = upd["subject"], upd["body"], upd["title"]
     with ob_db.write_txn(db):
+        if key == "quote":
+            _concierge_quoted(db, _concierge_due(db, row))   # the date in the text they're about to get
         _concierge_log(db, req_id, "wa:" + key, "WhatsApp opened: %s" % title)
         db.execute("UPDATE concierge_requests SET guest_msg_unread=0 WHERE id=?", (req_id,))
     return redirect("https://wa.me/%s?text=%s" % (number, quote(concierge_wa_text(row, subject, body), safe="")))
@@ -4585,7 +4694,8 @@ def _concierge_updates(row, item, now_price):
     due = _concierge_due(get_db(), row)
     if (row["status"] == "quoted" and row["pay_link"] and _days_since(row["updated_at"]) >= 2
             and not _concierge_stuck(get_db(), due, lang)):   # (nobody pays then: see there)
-        k = dict(kw, item=_concierge_name(get_db(), due, lang), pay_link=row["pay_link"],
+        by = _concierge_pay_line(get_db(), due, row["pay_by"], lang)
+        k = dict(kw, item=_concierge_name(get_db(), due, lang), pay_link=row["pay_link"], by="\n\n" + by if by else "",
                  total=_concierge_money(_concierge_total(_concierge_sum(due))))
         out.append(dict(key="remind", title="Payment reminder", subject=tf("conc_upd_remind_subj", lang, **k),
                         body=tf("conc_upd_remind_body", lang, **k)))
@@ -4667,12 +4777,14 @@ def admin_concierge_status(req_id):
         if not row:
             abort(404)
         with_it = [r for r in _concierge_due(db, row) if r["id"] != req_id
-                   ] if status == "paid" and row["status"] in ("new", "quoted") else []
-        for r in with_it:   # asked for together, paid for together
-            db.execute("UPDATE concierge_requests SET status='paid', updated_at=datetime('now') WHERE id=?", (r["id"],))
-            _concierge_log(db, r["id"], "status:paid", "Status: %s -> paid, together with #%d" % (r["status"], req_id))
+                   and r["status"] != status] if status in ("quoted", "paid") and row["status"] in ("new", "quoted") else []
+        for r in with_it:   # asked for together: one quote, one payment
+            db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, r["id"]))
+            _concierge_log(db, r["id"], "status:" + status, "Status: %s -> %s, together with #%d" % (r["status"], status, req_id))
         db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, req_id))
         gone = [r["id"] for r in [row] + with_it if _concierge_hold_paid(db, r)] if status == "paid" else []
+        if status == "quoted" and row["status"] in ("new", "quoted"):   # they sent the quote themselves
+            _concierge_quoted(db, _concierge_due(db, row))
         if status != row["status"]:
             _concierge_log(db, req_id, "status:" + status, "Status: %s -> %s" % (row["status"], status))
             if status == "ordered":
@@ -4690,7 +4802,8 @@ def admin_concierge_status(req_id):
             db.execute("UPDATE home_records SET got_on=? WHERE id=?", (il_now().date().isoformat(), row["record_id"]))
         left = _concierge_one_left(db, row) if status == "cancelled" else []
     flash("Status: %s.%s%s%s" % (
-        status, " Also %s, paid for together." % ", ".join("#%d" % r["id"] for r in with_it) if with_it else "",
+        status, " Also %s, %s together." % (", ".join("#%d" % r["id"] for r in with_it),
+                                            "paid for" if status == "paid" else "quoted") if with_it else "",
         " The reservation of %s had run out and the gift isn't free any more: write to the guest before you order." % (
             ", ".join("#%d" % i for i in gone)) if gone else "",
         " Send a new quote for %s: the old payment link was for all of them." % ", ".join("#%d" % i for i in left)

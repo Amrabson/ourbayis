@@ -168,6 +168,10 @@ work from anywhere (manage.py finds the database and `instance/ob.env` next to i
 # after editing catalog items in /admin/catalog: push url/image/store/brand/model/notes and the
 # stock flag (availability) out to registry_items that came from the catalog; fields the couple
 # edited themselves are skipped (availability is always refreshed); claims are never touched
+# daily, part of `daily` (migration 69): cancels the orders we place for guests that weren't paid for by the date in their
+# quote; emails the guest and the operator. Needs OB_BASE_URL. Not on Shabbos or Yom Tov. No new task.
+/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py cancel-unpaid
+
 # daily, after expire-claims: one bilingual nudge to guests who reserved 5+ days ago with an
 # email and haven't reported; never sends twice (claims.reminded_at). Needs SMTP to actually go out.
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-claims

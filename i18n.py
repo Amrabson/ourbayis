@@ -9,7 +9,7 @@ English-only by design (single admin) and don't use this module.
 # Terms of use (templates/terms.html, keys terms_*). Drafted 2026-10-22 for the owner's review:
 # while TERMS_REVIEWED is False the page says it is a draft and `manage.py check` warns.
 # After reviewing (and editing) the text, set TERMS_REVIEWED = True and TERMS_UPDATED to that date.
-TERMS_UPDATED = "2026-12-23"
+TERMS_UPDATED = "2026-12-25"
 TERMS_REVIEWED = False
 
 # Accessibility statement (templates/accessibility.html, keys a11y_*), reviewed against IS 5568 / WCAG 2.0 AA.
@@ -1246,7 +1246,7 @@ T_EN = {
     "terms_links_t": "Affiliate links and ads",
     "terms_links_b": "Some store links are affiliate links: OurBayis may earn a small commission, at no cost to you or the couple. Ads are marked “Sponsored”; an ad is not a recommendation. Links to money-transfer services in the cash-gift window may earn a referral fee too.",
     "terms_conc_t": "Orders we place for you",
-    "terms_conc_b": "If you ask us to order a gift for you, sending the request does not commit you to anything. We email you the total (the item price, the store's delivery charge and the service fee) and a payment link from the business that handles the order; we order the gift only after you pay. If the store's price or stock has changed, we tell you before ordering. Delivery, returns and warranty follow the store's terms. A registry gift you asked us to order is held for you for 30 days.",
+    "terms_conc_b": "If you ask us to order a gift for you, sending the request does not commit you to anything. We email you the total (the item price, the store's delivery charge and the service fee) and a payment link from the business that handles the order; we order the gift only after you pay. If the store's price or stock has changed, we tell you before ordering. Delivery, returns and warranty follow the store's terms. The quote says until when to pay, usually 30 days after your request. A registry gift is held for you until the date in it; an order that isn't paid for by then is cancelled.",
     "terms_site_t": "The site itself",
     "terms_site_b": "We work to keep OurBayis running and accurate, but it is offered as it is: it may sometimes be unavailable, and we may change or stop features. We are not responsible for stores' products or deliveries, or for payments between guests and couples. If these terms change, the date below changes with them.",
     "terms_updated": "Last updated {date}.",
@@ -2179,7 +2179,7 @@ T_EN = {
     "conc_mail_where_addr": "It will be delivered to {address}.",
     "conc_mail_approx": " (about {amount} in {cur})",
     "conc_quote_subj": "Your order: {item} — total and payment link",
-    "conc_quote_body": "Hi {name},\n\nThank you for asking us to order {item} for you.\n\nItem price: ₪{price}\nDelivery: {delivery}\nService fee: ₪{fee}\nTotal: ₪{total}{approx}{extra}\n\nYou can pay here: {pay_link}\n\nWe order the gift only after your payment reaches us. We'll write again when it is ordered, and again when it is delivered. If the price at the store has changed since your request, we'll tell you before you pay.\n\nThank you,\nOurBayis",
+    "conc_quote_body": "Hi {name},\n\nThank you for asking us to order {item} for you.\n\nItem price: ₪{price}\nDelivery: {delivery}\nService fee: ₪{fee}\nTotal: ₪{total}{approx}{extra}\n\nYou can pay here: {pay_link}{by}\n\nWe order the gift only after your payment reaches us. We'll write again when it is ordered, and again when it is delivered. If the price at the store has changed since your request, we'll tell you before you pay.\n\nThank you,\nOurBayis",
     "conc_track_title": "Your gift order",
     "conc_track_h": "Your gift order",
     "conc_track_step_new": "Request received",
@@ -2272,7 +2272,7 @@ T_EN = {
     "conc_fb_thanks": "Thank you for telling us.",
     "conc_fb_done": "Thank you: you rated us {n} out of 5.",
     "conc_upd_remind_subj": "A reminder: {item}",
-    "conc_upd_remind_body": "Hi {name},\n\nJust a reminder that {item} is waiting for your payment of ₪{total} before we order it. You can pay here: {pay_link}\n\nIf you've changed your mind, reply and let us know, and we'll cancel the request.\n\nThank you,\nOurBayis",
+    "conc_upd_remind_body": "Hi {name},\n\nJust a reminder that {item} is waiting for your payment of ₪{total} before we order it. You can pay here: {pay_link}{by}\n\nIf you've changed your mind, reply and let us know, and we'll cancel the request.\n\nThank you,\nOurBayis",
     "conc_track_pay_h": "Waiting for your payment",
     "conc_track_price_q": "The price at {store} has changed: the item is now ₪{new_price}, so the new total is ₪{total}. Shall we go ahead?",
     "conc_track_price_yes": "Yes, go ahead at ₪{total}",
@@ -2697,7 +2697,7 @@ T_EN = {
     "conc_many_promise": "Nothing is charged now. We'll email you one total and a payment link within one working day. We order the gifts only after you pay. If a price at the store has changed, we tell you first.",
     "conc_many_guest_body": "Hi {name},\n\nWe received your request to have these gifts ordered:\n\n{items}\n\n{where}\n\nGifts ₪{price} + delivery {delivery} + service fee ₪{fee} = about ₪{total}{approx}.{extra}\n\n{promise}\n\n{nocard}\n\nThank you,\nOurBayis",
     "conc_many_where": "They will be delivered to {couple}, at the address they gave us.",
-    "conc_many_quote_body": "Hi {name},\n\nThank you for asking us to order these gifts for you:\n\n{items}\n\nGifts: ₪{price}\nDelivery: {delivery}\nService fee: ₪{fee}\nTotal: ₪{total}{approx}{extra}\n\nYou can pay for all of them here: {pay_link}\n\nWe order the gifts only after your payment reaches us. We'll write again when each one is ordered, and again when it is delivered. If a price at the store has changed since your request, we'll tell you before you pay.\n\nThank you,\nOurBayis",
+    "conc_many_quote_body": "Hi {name},\n\nThank you for asking us to order these gifts for you:\n\n{items}\n\nGifts: ₪{price}\nDelivery: {delivery}\nService fee: ₪{fee}\nTotal: ₪{total}{approx}{extra}\n\nYou can pay for all of them here: {pay_link}{by}\n\nWe order the gifts only after your payment reaches us. We'll write again when each one is ordered, and again when it is delivered. If a price at the store has changed since your request, we'll tell you before you pay.\n\nThank you,\nOurBayis",
     "conc_many_next_3": "We order the gifts and have them delivered.",
     "conc_rest_h": "The gifts you're giving yourself",
     "conc_rest_b": "They're reserved for you. Your private page has the links, the address and the payment details.",
@@ -2838,6 +2838,13 @@ T_EN = {
     "conc_track_taken": "Your reservation ran out and this gift isn't available any more, so please don't pay for it. You can cancel this request below, or write to us.",
     "conc_track_taken_arrived": "The couple marked this gift as arrived, but we haven't ordered it. Please don't pay for it now. If you bought it yourself, cancel this request below. If not, write to us.",
     "conc_track_taken_other": "Something changed with this one. Please open it first.",
+    # 2026-12-25: until when to pay
+    "conc_pay_by": "Please pay by {date}. If your payment hasn't reached us by then, we cancel the request.",
+    "conc_pay_by_held": "Please pay by {date}. If your payment hasn't reached us by then, we cancel the request and the reservation with it.",
+    "conc_unpaid_subj": "Your request was cancelled: {item}",
+    "conc_unpaid_body": "Hi {name},\n\nYour payment for {item} hasn't reached us, so we've cancelled the request. You don't need to do anything.\n\nIf you did pay, reply to this email and we'll sort it out.{again}\n\nThank you,\nOurBayis",
+    "conc_unpaid_again": "If you'd still like to give something, the registry is here: {link}",
+    "conc_unpaid_own": "What you asked us to order is back on your registry.",
     # 2026-12-25: one box to add a gift, a shorter menu, settings that fold
     "gifts_h": "Your gifts",
     "add_label": "What would you like on your registry?",
@@ -4188,7 +4195,7 @@ T_HE = {
     "terms_intro": "הכללים לשימוש ב-OurBayis, בשפה פשוטה.",
     "terms_draft_note": "טיוטה — התנאים האלה עוברים בדיקה לפני השקת האתר.",
     "terms_conc_t": "הזמנות שאנחנו מבצעים בשבילכם",
-    "terms_conc_b": "אם ביקשתם שנזמין מתנה בשבילכם, שליחת הבקשה לא מחייבת אתכם בכלום. נשלח לכם באימייל את הסכום (מחיר המוצר, דמי המשלוח מהחנות ודמי השירות) וקישור לתשלום מהעסק שמטפל בהזמנה; נזמין את המתנה רק אחרי שתשלמו. אם המחיר או המלאי בחנות השתנו, נעדכן אתכם לפני ההזמנה. משלוח, החזרות ואחריות הם לפי התנאים של החנות. מתנה מהרשימה שביקשתם שנזמין נשמרת עבורכם 30 יום.",
+    "terms_conc_b": "אם ביקשתם שנזמין מתנה בשבילכם, שליחת הבקשה לא מחייבת אתכם בכלום. נשלח לכם באימייל את הסכום (מחיר המוצר, דמי המשלוח מהחנות ודמי השירות) וקישור לתשלום מהעסק שמטפל בהזמנה; נזמין את המתנה רק אחרי שתשלמו. אם המחיר או המלאי בחנות השתנו, נעדכן אתכם לפני ההזמנה. משלוח, החזרות ואחריות הם לפי התנאים של החנות. בהצעה כתוב עד מתי לשלם, בדרך כלל 30 יום מהבקשה. מתנה מהרשימה נשמרת עבורכם עד התאריך שכתוב בה, והזמנה שלא שולמה עד אז מתבטלת.",
     "terms_what_t": "מה זה OurBayis",
     "terms_what_b": "אתר של רשימות מתנות. זוגות רושמים את המתנות שהם רוצים לבית שלהם בישראל; אורחים משריינים מתנה ואז קונים אותה בחנות או שולחים כסף ישירות לזוג, דרך קישור התשלום שלהם, ב-Zelle או בהעברה בנקאית. OurBayis איננו חנות ואיננו שירות תשלומים, והוא לא מוכר ולא משלח שום דבר בעצמו.",
     "terms_buy_t": "קנייה בחנות",
@@ -5137,7 +5144,7 @@ T_HE = {
     "conc_mail_where_addr": "המתנה תימסר אל {address}.",
     "conc_mail_approx": " (בערך {amount} ב-{cur})",
     "conc_quote_subj": "ההזמנה שלכם: {item} — סכום וקישור לתשלום",
-    "conc_quote_body": "שלום {name},\n\nתודה ששלחתם בקשה שנזמין בשבילכם את {item}.\n\nמחיר הפריט: ₪{price}\nמשלוח: {delivery}\nעמלת שירות: ₪{fee}\nסך הכול: ₪{total}{approx}{extra}\n\nאפשר לשלם כאן: {pay_link}\n\nאנחנו מזמינים את המתנה רק אחרי שהתשלום מגיע אלינו. נכתוב לכם שוב כשההזמנה בוצעה, ושוב כשהיא נמסרה. אם המחיר בחנות השתנה מאז הבקשה, נעדכן אתכם לפני התשלום.\n\nתודה,\nOurBayis",
+    "conc_quote_body": "שלום {name},\n\nתודה ששלחתם בקשה שנזמין בשבילכם את {item}.\n\nמחיר הפריט: ₪{price}\nמשלוח: {delivery}\nעמלת שירות: ₪{fee}\nסך הכול: ₪{total}{approx}{extra}\n\nאפשר לשלם כאן: {pay_link}{by}\n\nאנחנו מזמינים את המתנה רק אחרי שהתשלום מגיע אלינו. נכתוב לכם שוב כשההזמנה בוצעה, ושוב כשהיא נמסרה. אם המחיר בחנות השתנה מאז הבקשה, נעדכן אתכם לפני התשלום.\n\nתודה,\nOurBayis",
     "conc_track_title": "הזמנת המתנה שלכם",
     "conc_track_h": "הזמנת המתנה שלכם",
     "conc_track_step_new": "הבקשה התקבלה",
@@ -5229,7 +5236,7 @@ T_HE = {
     "conc_fb_thanks": "תודה ששיתפתם.",
     "conc_fb_done": "תודה: דירגתם אותנו {n} מתוך 5.",
     "conc_upd_remind_subj": "תזכורת: {item}",
-    "conc_upd_remind_body": "שלום {name},\n\nרק תזכורת: {item} מחכה לתשלום של ₪{total} לפני שנזמין. אפשר לשלם כאן: {pay_link}\n\nאם שיניתם את דעתכם, השיבו למייל הזה ונבטל את הבקשה.\n\nתודה,\nOurBayis",
+    "conc_upd_remind_body": "שלום {name},\n\nרק תזכורת: {item} מחכה לתשלום של ₪{total} לפני שנזמין. אפשר לשלם כאן: {pay_link}{by}\n\nאם שיניתם את דעתכם, השיבו למייל הזה ונבטל את הבקשה.\n\nתודה,\nOurBayis",
     "conc_track_pay_h": "מחכים לתשלום שלכם",
     "conc_track_price_q": "המחיר בחנות {store} השתנה: הפריט עולה עכשיו ₪{new_price}, ולכן הסכום החדש הוא ₪{total}. להמשיך?",
     "conc_track_price_yes": "כן, להמשיך ב־₪{total}",
@@ -5663,7 +5670,7 @@ T_HE = {
     "conc_many_promise": "לא מחייבים אתכם בכלום עכשיו. נשלח לכם במייל סכום אחד לכל המתנות וקישור לתשלום בתוך יום עבודה אחד. נזמין את המתנות רק אחרי שתשלמו. אם מחיר בחנות השתנה, נעדכן אתכם לפני כן.",
     "conc_many_guest_body": "שלום {name},\n\nקיבלנו את הבקשה שלכם שנזמין את המתנות האלה:\n\n{items}\n\n{where}\n\nהמתנות ₪{price} + משלוח {delivery} + עמלת שירות ₪{fee} = בערך ₪{total}{approx}.{extra}\n\n{promise}\n\n{nocard}\n\nתודה,\nOurBayis",
     "conc_many_where": "המתנות יימסרו ל{couple}, בכתובת שמסרו לנו.",
-    "conc_many_quote_body": "שלום {name},\n\nתודה ששלחתם בקשה שנזמין בשבילכם את המתנות האלה:\n\n{items}\n\nהמתנות: ₪{price}\nמשלוח: {delivery}\nעמלת שירות: ₪{fee}\nסך הכול: ₪{total}{approx}{extra}\n\nאפשר לשלם על כולן כאן: {pay_link}\n\nאנחנו מזמינים את המתנות רק אחרי שהתשלום מגיע אלינו. נכתוב לכם שוב כשכל מתנה הוזמנה, ושוב כשהיא נמסרה. אם מחיר בחנות השתנה מאז הבקשה, נעדכן אתכם לפני התשלום.\n\nתודה,\nOurBayis",
+    "conc_many_quote_body": "שלום {name},\n\nתודה ששלחתם בקשה שנזמין בשבילכם את המתנות האלה:\n\n{items}\n\nהמתנות: ₪{price}\nמשלוח: {delivery}\nעמלת שירות: ₪{fee}\nסך הכול: ₪{total}{approx}{extra}\n\nאפשר לשלם על כולן כאן: {pay_link}{by}\n\nאנחנו מזמינים את המתנות רק אחרי שהתשלום מגיע אלינו. נכתוב לכם שוב כשכל מתנה הוזמנה, ושוב כשהיא נמסרה. אם מחיר בחנות השתנה מאז הבקשה, נעדכן אתכם לפני התשלום.\n\nתודה,\nOurBayis",
     "conc_many_next_3": "אנחנו מזמינים את המתנות ומסדרים שיגיעו.",
     "conc_rest_h": "המתנות שאתם נותנים בעצמכם",
     "conc_rest_b": "הן משוריינות על שמכם. בעמוד הפרטי שלכם נמצאים הקישורים, הכתובת ופרטי התשלום.",
@@ -5805,6 +5812,13 @@ T_HE = {
     "conc_track_taken": "השריון שלכם נגמר והמתנה כבר לא זמינה, אז אל תשלמו עליה. אפשר לבטל את הבקשה למטה, או לכתוב לנו.",
     "conc_track_taken_arrived": "הזוג סימן שהמתנה הזו הגיעה, אבל אנחנו עוד לא הזמנו אותה. אל תשלמו עליה עכשיו. אם קניתם אותה בעצמכם, בטלו את הבקשה למטה. אם לא, כתבו לנו.",
     "conc_track_taken_other": "משהו השתנה במתנה הזו. פתחו אותה קודם.",
+    # 2026-12-25: until when to pay
+    "conc_pay_by": "נא לשלם עד {date}. אם התשלום לא יגיע אלינו עד אז, נבטל את הבקשה.",
+    "conc_pay_by_held": "נא לשלם עד {date}. אם התשלום לא יגיע אלינו עד אז, נבטל את הבקשה ואת השריון.",
+    "conc_unpaid_subj": "הבקשה שלכם בוטלה: {item}",
+    "conc_unpaid_body": "שלום {name},\n\nהתשלום עבור {item} לא הגיע אלינו, ולכן ביטלנו את הבקשה. אין צורך לעשות דבר.\n\nאם כן שילמתם, השיבו למייל הזה ונטפל בזה.{again}\n\nתודה,\nOurBayis",
+    "conc_unpaid_again": "אם תרצו בכל זאת לתת משהו, הרשימה נמצאת כאן: {link}",
+    "conc_unpaid_own": "מה שביקשתם שנזמין חזר לרשימה שלכם.",
     # 2026-12-25: one box to add a gift, a shorter menu, settings that fold
     "gifts_h": "המתנות שלכם",
     "add_label": "מה תרצו שיהיה ברשימה?",

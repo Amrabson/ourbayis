@@ -1223,6 +1223,12 @@ def _m068_keilim_and_sets(db):
     _add_column(db, "concierge_requests", "one_fee INTEGER NOT NULL DEFAULT 0")
 
 
+def _m069_pay_by(db):
+    """2026-12-25: concierge_requests.pay_by = the last day to pay (ISO date) that the guest's quote named; after it the
+    daily job cancels the request. '' = no quote yet, or one from before this."""
+    _add_column(db, "concierge_requests", "pay_by TEXT NOT NULL DEFAULT ''")
+
+
 def _m067_looking_for_a_couple(db):
     """2026-12-25: a guest who can't find a registry asks for its link. One row per couple it may be; it goes when they
     answer, or after LOOKING_DAYS. `registry_items.archived` = 3 from now on means a gift that was never on the registry:
@@ -1308,6 +1314,7 @@ MIGRATIONS = [
     _m066_new_email,
     _m067_looking_for_a_couple,
     _m068_keilim_and_sets,
+    _m069_pay_by,
 ]
 
 
