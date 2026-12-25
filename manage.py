@@ -3,13 +3,14 @@
 
 setup-server   -- first run on the server: asks for the domain + Gmail details and writes
                   instance/ob.env (random secret key included); safe to run again
-daily          -- every daily job in one go (one scheduled task): expire-claims, remind-claims,
+daily          -- every daily job in one go (one scheduled task): cancel-unpaid, expire-claims, remind-claims,
                   remind-ending, remind-guests, weekly-summary, send-mail, fetch-rates, backup; keeps going past a failure
 create-admin   -- interactively (or via OB_ADMIN_PASSWORD) create an admin user
 backup         -- online backup of the live DB with an integrity check
 send-mail      -- flush the mail outbox (run this on a schedule if SMTP is set)
 test-mail TO   -- send one email immediately and print the SMTP error if it fails
 expire-claims  -- flip reserved claims past expires_at to 'expired'
+cancel-unpaid  -- cancel the orders we place for guests that weren't paid for by the date in their quote
 check          -- integrity check + basic config sanity, exit 1 on problems
 stats          -- print basic counts (no PII)
 seed-sync      -- adopt/insert catalog rows from seed_catalog.json by seed_key;
@@ -200,7 +201,8 @@ def cmd_backup(args):
 def cmd_daily(args):
     """One scheduled task for all the daily jobs (hosting plans limit how many tasks you get).
     Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it."""
-    jobs = [("expire-claims", cmd_expire_claims, {}),
+    jobs = [("cancel-unpaid", cmd_cancel_unpaid, {}),   # first: a reservation goes with its order, before it runs out
+            ("expire-claims", cmd_expire_claims, {}),
             ("remind-claims", cmd_remind_claims, {"dry_run": False}),
             ("remind-ending", cmd_remind_ending, {}),
             ("remind-guests", cmd_remind_guests, {}),
@@ -243,6 +245,22 @@ def cmd_test_mail(args):
         print(f"FAILED: {type(e).__name__}: {e}")
         return 1
     print(f"Sent to {args.to} — check the inbox (and spam folder).")
+    return 0
+
+
+def cmd_cancel_unpaid(args):
+    """Cancel the orders whose guest had a quote with a date to pay by, and hasn't paid (app.cancel_unpaid_orders): the
+    guest and the operator are emailed. Not on Shabbos or Yom Tov. Safe to run daily."""
+    base = os.environ.get("OB_BASE_URL", "").rstrip("/")
+    if not base:
+        print("OB_BASE_URL is not set (instance/ob.env) — not cancelling orders with emails that have broken links.")
+        return 1
+    import app as A
+    with A.app.test_request_context("/", base_url=base):
+        db = _open()
+        A.g.db = db
+        n = A.cancel_unpaid_orders(db)
+    print(f"Cancelled {n} unpaid order(s).")
     return 0
 
 
@@ -785,6 +803,9 @@ def main():
     sp = sub.add_parser("test-mail", help="send one test email now and show any SMTP error")
     sp.add_argument("to")
     sp.set_defaults(fn=cmd_test_mail)
+
+    sp = sub.add_parser("cancel-unpaid", help="cancel orders not paid for by the date in their quote (schedule daily)")
+    sp.set_defaults(fn=cmd_cancel_unpaid)
 
     sp = sub.add_parser("expire-claims")
     sp.set_defaults(fn=cmd_expire_claims)

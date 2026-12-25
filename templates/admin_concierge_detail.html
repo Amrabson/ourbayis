@@ -268,6 +268,7 @@
 
   <h2 class="item-h" id="quote">Quote email ({{ row['lang'] }})</h2>
   {% if sent.get('mail:quote') %}<p class="packet-sent">Quote sent {{ sent['mail:quote'][:16] }}.</p>{% endif %}
+  {% if row['status'] == 'quoted' and row['pay_by'] %}<p class="hint">To be paid by {{ pay_by }}. After that it's cancelled by itself and the guest is told, unless you mark it paid. Sending the quote again gives them at least another week.</p>{% endif %}
   {% if row['status'] in ('new', 'quoted') %}
   <form method="post" action="{{ url_for('admin_concierge_send_quote', req_id=row['id']) }}" class="packet-done conc-send-quote">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

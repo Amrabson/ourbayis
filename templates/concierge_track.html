@@ -50,8 +50,11 @@
       <p><strong>{{ t('conc_track_pay_h') }}</strong></p>
       {% if due_n > 1 %}<p>{{ tf('conc_track_total_all', n=due_n, total=due_total) }}</p>{% endif %}
       <p><a class="btn btn-primary" href="{{ pay_link }}" target="_blank" rel="noopener noreferrer">{{ t('conc_pay_btn') }}</a></p>
+      {% if pay_line %}<p class="hint">{{ pay_line }}</p>{% endif %}
     </div>
     {% endif %}
+
+    {% if pay_line and not pay_link %}<p class="track-pay">{{ pay_line }}</p>{% endif %}
 
     {% if cancelled %}
     <p class="track-cancelled">{{ t('conc_track_cancelled') }}</p>
