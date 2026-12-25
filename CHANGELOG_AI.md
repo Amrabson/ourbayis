@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-25, until when to pay for an order (owner's decision, on scheduled run 5's proposal)
+- The quote for a gift we order says until when to pay: 30 days after the request, at least a week after the quote, never Shabbos or Yom Tov. The
+  payment reminder and the order's page say it too. The gift stays reserved past that date.
+- Not paid by then: the daily task cancels the order with its reservation. The guest gets an email (with "if you did pay, reply"), the owner one email about
+  all of them, and the couple's own order goes back on their registry. There is a day to spare after the date.
+- Never when the delay isn't the guest's: no quote was sent, the price changed and they haven't answered, or a message went either way in the last three days.
+- The owner hears first: from two days before the date, the to-do list and the morning email say "mark it paid if the money came in".
+- Orders quoted before this have no date and are not cancelled. Sending the quote again gives them one.
+- Pressing "quoted" by hand on one of several gifts ordered together marks them all, as sending the quote and "paid" do.
+- Fixed: Shabbos Chol Hamoed didn't count as Shabbos, so the owner's morning email could go out on it.
+- The terms (still a draft) say it. The other question, a couple not cancelling a gift that's paid for, stays as built in run 5.
+- Migration 69 (`concierge_requests.pay_by`). Tests: new `tests/test_pay_by.py` (20). Full suite: 1735 passed, 3 skipped.
+- Fixed: `tools/export_static.py` failed on Linux (and with it the 6 tests of `test_demo_tour.py`): its two workers shared one database there. On Windows it was fine.
+
 ## 2026-12-25, gift sets, the shop by type, keilim (owner: "do another round of major improvements")
 - **Gift sets we order together** (`/sets`): the Shabbos table, a new home, baking, a first kitchen, having guests, a new baby. For a guest who doesn't
   know what to pick. Anything can be left out; the next page has the full price. One request, one delivery, **one service fee for the whole set**

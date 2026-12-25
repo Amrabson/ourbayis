@@ -764,7 +764,14 @@ from paying now. Anything that shows or sends a payment link must be empty-hande
 - `_concierge_settle(db, row, was, now)` keeps `owed_nis` right when a paid order's total changes, both ways. `_tell_operator` = an email to the owner.
 - Dashboard rows carry `order` (its status), `order_line` (`dash_order_*`) and `order_address` (no address to send it to). The couple's email for an order alone
   is `mail_reserved_order` (`_mail_order_reserved`).
-- `_concierge_todo(rows)`: the to-do list, its number and the digest. "quote" and "chase" are one line per order of several, the other flags one per gift.
+- `_concierge_todo(rows)`: the to-do list, its number and the digest. "quote", "chase" and "ending" are one line per order of several, the other flags one per gift.
+
+**Until when to pay (2026-12-25, m69 `pay_by`, owner's decision).** `_concierge_pay_by(due)` works the date out (30 days after the request, a week after the quote
+at least, no rest day); `_concierge_quoted(db, due)` stores it and holds the gifts past it. Every way a quote goes out must call it: send-quote, WhatsApp, and the
+status "quoted" by hand. `_concierge_requote` clears it. `_concierge_pay_line` is the one sentence, for the quote (`{by}`), the reminder and the order's page.
+- `cancel_unpaid_orders(db)` (`manage.py cancel-unpaid`, first in `daily`): quoted, past the date and `CONCIERGE_PAY_GRACE`; skipped while a price question is open or
+  `_concierge_talking`. `pay_by` '' (never quoted, or quoted before m69) is never cancelled. `_concierge_cancel_unpaid(..., whole=True)` = all of an order at once.
+- Flag "ending": from `CONCIERGE_ENDING_DAYS` before the date, the owner is told to mark it paid.
 
 Round 13 (2026-12-24, m64 `qty`, `record_id`): **more than one of a gift**, and **the couple's own order**.
 - `concierge_requests.qty`; **`item_price_nis` is the price of ALL of them** (as are the quote, the price question and `link-price`'s result; the
