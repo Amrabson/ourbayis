@@ -19,6 +19,7 @@ Nothing here touches the real ourbayis.db.
 import argparse
 import html as html_mod
 import json
+import multiprocessing
 import os
 import re
 import shutil
@@ -378,7 +379,8 @@ def main():
         A.get_db().execute("PRAGMA wal_checkpoint(TRUNCATE)")
     jobs, every = max(1, args.jobs), [] if args.only_demo else list(pages.items())
     written, lost = 0, set()
-    with ProcessPoolExecutor(jobs) as pool:   # each worker has its own copy of the database
+    # each worker has its own copy of the database; that needs a fresh start (Linux would share this one's)
+    with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
         tasks = [pool.submit(export_tour, str(out), lang, state) for lang in ("en", "he")]
         tasks += [pool.submit(export_public, str(out), lang, every[n::jobs]) for lang in ("en", "he") for n in range(jobs)
                   if every]
