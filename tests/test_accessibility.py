@@ -70,7 +70,7 @@ def _login_pages(client):
 
 
 PUBLIC = ["/", "/catalog", "/sample", "/send", "/guides", "/signup", "/contact", "/accessibility",
-          "/how-it-works", "/login"]
+          "/how-it-works", "/login", "/sets", "/sets/shabbos-table", "/sets/baking/order", "/gifts/kitchen", "/gifts/kitchen/baking"]
 
 
 @pytest.mark.parametrize("lang", ["en", "he"])

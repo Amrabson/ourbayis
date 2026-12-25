@@ -1492,6 +1492,38 @@
   refresh();
 })();
 
+// a gift set: the price follows what is ticked
+(function () {
+  var form = document.querySelector("[data-set]");
+  if (!form) return;
+  var total = form.querySelector("[data-set-total]"), go = form.querySelector("button[type=submit]");
+  function fit() {
+    var sum = 0;
+    form.querySelectorAll("input[data-price]:checked").forEach(function (i) { sum += +i.getAttribute("data-price"); });
+    total.textContent = "\u20aa" + sum.toLocaleString("en-US");
+    go.disabled = !sum;
+  }
+  form.addEventListener("change", fit);
+  window.addEventListener("pageshow", fit);        // the browser's "back" brings the ticks with it
+  fit();
+})();
+
+// keilim: each tap saves itself, one request at a time
+(function () {
+  var form = document.querySelector("[data-keilim]");
+  if (!form || !window.fetch || !window.URLSearchParams) return;
+  var left = document.querySelector("[data-keilim-left]"), queue = Promise.resolve();
+  form.addEventListener("change", function (e) {
+    var data = new URLSearchParams();
+    data.append("csrf_token", form.elements.csrf_token.value);
+    data.append(e.target.name, e.target.value);
+    queue = queue.then(function () {
+      return fetch(form.action, { method: "POST", body: data, credentials: "same-origin", keepalive: true, headers: { "X-Requested-With": "fetch" } });
+    }).then(function (r) { return r.ok && !r.redirected ? r.json() : null; }).catch(function () { return null; })
+      .then(function (d) { left.textContent = d ? d.left || left.textContent : form.getAttribute("data-failed"); });
+  });
+})();
+
 // The card maker (/card): the canvas is the card itself, so what is shown, saved and printed is one picture.
 (function () {
   "use strict";

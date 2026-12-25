@@ -1,18 +1,19 @@
 {% extends "base.html" %}
 {% from "_cards.html" import basket_thumb with context %}
 {% set _many = orders | length > 1 %}
-{% block title %}{{ t('border_h') if _many else t('border_single') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
+{% block title %}{{ t('border_h') if _many else t('border_single') }} — {% if reg %}{{ pick(reg, 'couple_names') or pick(reg, 'title') }}{% else %}{{ gset.name }}{% endif %} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
 {% block content %}
 <div class="wrap section basket-page conc-page">
   <h1 class="section-title">{{ t('border_h') if _many else t('border_single') }}</h1>
-  <form id="conc-form" method="post" action="{{ held if held else url_for('left_order') if own else url_for('basket_page', slug=reg['slug']) }}" class="basket-form send-form">
+  <form id="conc-form" method="post" action="{{ url_for('set_order', slug=gset.slug) if gset else held if held else url_for('left_order') if own else url_for('basket_page', slug=reg['slug']) }}" class="basket-form send-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="form_key" value="{{ form_key }}">
     <input type="hidden" name="step" value="order">
     <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    {% for ln in orders if own %}
+    {% if gset and reg %}<input type="hidden" name="to" value="{{ reg['slug'] }}">{% endif %}
+    {% for ln in orders if own or gset %}
     <input type="hidden" name="item" value="{{ ln.item['id'] }}">
     {% endfor %}
     {% for ln in orders if held %}
@@ -43,7 +44,9 @@
         <ul>{% for n in rest_names %}<li><bdi>{{ n }}</bdi></li>{% endfor %}</ul>
       </div>
       {% endif %}
-      {% if held %}
+      {% if gset %}
+      <p class="back-to-list"><a href="{{ url_for('gift_set', item=orders | map(attribute='item') | map(attribute='id') | list, **here) }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ gset.name }}</a></p>
+      {% elif held %}
       <p class="hint">{{ t('order_instead_keep') }}</p>
       <p class="back-to-list"><a href="{{ held_back }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('order_instead_back') }}</a></p>
       {% else %}

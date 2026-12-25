@@ -1,5 +1,11 @@
 # TODO
 
+## Gift sets, the shop by type, keilim (2026-12-25)
+- [ ] Owner: after a deploy, Reload (migration 68 runs on start).
+- [ ] Fluent Hebrew read: `sets_*`, `mail_other_set*`, `keilim_*`, `type_*`, `how_couples_b`, `how_guests_b`, `how_buy_*`, `how_cash_*`, the names in `ob_sets.py` and
+      `ob_types.py`.
+- [ ] Owner: the fee of a gift set is one per set (8%, at least 35 shekels), not one per gift. Change it in `set_order` / `_concierge_figures` if you'd rather.
+
 ## Easier for guests, something else (2026-12-25)
 - [ ] Owner: after a deploy, Reload (migration 67 runs on start).
 - [ ] Fluent Hebrew read: `look_*`, `looking_*`, `mail_looking*`, `mail_here*`, `else_*`, `mail_other_order*`, `dash_other`, `pref_no_else*`,

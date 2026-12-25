@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_sets.html" import set_tiles with context %}
 {% block title %}{{ t('send_title' ~ sfx) }}{% endblock %}
 {% block meta_desc %}{{ t('send_meta' ~ sfx) }}{% endblock %}
 {% block head_extra %}{{ preconnect_links(items) }}{% endblock %}
@@ -16,6 +17,11 @@
   </div>
 </section>
 <div class="wrap section catalog-body">
+  {% if sets %}
+  <div class="sets-top"><h2 class="item-h">{{ t('sets_h') }}</h2><a class="link-arrow" href="{{ url_for('sets_index') }}">{{ t('sets_all') }} <span aria-hidden="true">{{ arrow }}</span></a></div>
+  <p class="hint">{{ t('sets_sub') }}</p>
+  {{ set_tiles(sets) }}
+  {% endif %}
   <h2 class="item-h">{{ t('send_pick_h') }}</h2>
   <p class="hint">{{ t('send_pick_sub' if concierge_link_url() else 'send_pick_sub_self') }}</p>
   {% if items %}

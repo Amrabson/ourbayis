@@ -48,11 +48,16 @@
   </header>
 
   <div class="sec-inner ideas-body">
-    {% for key, its in groups %}
-    <section class="ideas-group" aria-labelledby="cat-band-{{ key }}">
-      <h2 class="ideas-group-h" id="cat-band-{{ key }}">{{ t('price_band_' ~ key) }} <span class="list-count">{{ its | length }}</span></h2>
+    <nav class="chip-row type-chips" aria-label="{{ t('type_aria') }}">
+      {% for k in types if k.slug != 'more' %}<a class="chip" href="{{ url_for('gift_type', cat_slug=cat_slug, type_slug=k.slug) }}">{{ k.name }}</a>
+      {% endfor %}
+    </nav>
+    {% for k in types %}
+    <section class="ideas-group type-shelf" aria-labelledby="type-{{ k.slug }}">
+      <div class="type-head"><h2 class="ideas-group-h" id="type-{{ k.slug }}">{{ k.name }}</h2>
+      {% if k.more %}<a class="link-arrow" href="{{ url_for('gift_type', cat_slug=cat_slug, type_slug=k.slug) }}" aria-label="{{ k.name }}: {{ tf('type_all', n=k.n) }}">{{ tf('type_all', n=k.n) }} <span aria-hidden="true">{{ arrow }}</span></a>{% endif %}</div>
       <div class="gift-grid">
-        {% for item in its %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg, back='cat', back_args={'cat_slug': cat_slug}) }}{% endfor %}
+        {% for item in k.shelf %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg, back='cat', back_args={'cat_slug': cat_slug}) }}{% endfor %}
       </div>
     </section>
     {% endfor %}

@@ -19,6 +19,14 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   unlisted, never drafts or closed ones; at most `LOOKING_MAX`). The answer to the guest is the same whether or not there is such a couple: never
   show a name, a count or a different message there. The couple answers on the dashboard (`/registry/looking`, `link_answer`). Kept `LOOKING_DAYS`.
   The guest's email has only our words and the link.
+- **Gift sets** (`ob_sets.py`; `/sets`, `/sets/<slug>`, `/sets/<slug>/order`, `?to=<registry slug>` for a couple): one store per set, because each store
+  charges its own delivery (IKEA from 290 shekels, so no IKEA sets). `gift_sets(db, occ, off)` drops what can't be ordered and hides a set under
+  `MIN_GOODS`. Orders are ordinary `concierge_requests` tied by `together`, with `one_fee=1`: `_concierge_figures(goods, one_fee=True)` shares one fee out by
+  price, and `_concierge_refee(row, price)` is the only right way to recompute a request's fee.
+- **Types** (`ob_types.py`): the kinds of thing in each category, found by words in option_group / seed_key / name. `/gifts/<cat>` = a shelf of `SHELF` per
+  type, `/gifts/<cat>/<type>` = all of it. New catalog items sort themselves; `test_types.py` fails if more than 4 in a category fit no type.
+- **Keilim** (`/registry/keilim`, `keilim_rows`): `home_rows` filtered by `KEILIM` (types) and `KEILIM_JUDAICA`; marks live on `home_records`. Never say what
+  needs toiveling: the default is "Not yet", and it's their rav's question.
 - **Something else**: `/r/<slug>/something-else` (`gift_else`) -> `/concierge/<item>?to=<slug>` -> a claim on a registry_items row with
   **`archived=3`** ("never on the registry, chosen by a guest"). "On the registry" is still `archived=0`; "removed by the couple" is `archived IN
   (1,2)`. Off with the preference `no_else` or when `else_ok(reg)` says no. A cancelled order frees the gift.
@@ -572,7 +580,7 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
 ## Setup cost, category pages, funds (2026-11-12)
 - `/setup-cost` → `setup_cost` / `setup_cost_start`; items come from `starter_groups(db)` minus `SETUP_SKIP`; the
   page reuses the starter picker's `#starter-form` tally JS and `.starter-*` CSS (change them with both in mind).
-- `/gifts/<slug>` → `gift_category`; URL slug ↔ internal category in `GIFT_CATS`; link with `gift_category_url(cat)`.
+- `/gifts/<slug>` → `gift_category` (shelves by type, see Types above); URL slug ↔ internal category in `GIFT_CATS`; link with `gift_category_url(cat)`.
 - A fund is just a registry item with no url and `chip_in=1` (`items_fund`); there is no separate table.
 
 ## Insights (2026-11-13)

@@ -12,6 +12,7 @@ from test_p2 import _db
 PAGES = {"/dashboard": ("home", None), "/registry/questions": ("home", "asks"),
          "/registry/items": ("gifts", "mine"), "/registry/check": ("gifts", "mine"), "/registry/told": ("gifts", "mine"),
          "/registry/items/starter": ("gifts", "mine"), "/registry/left": ("gifts", "left"), "/registry/receipts": ("gifts", "papers"),
+         "/registry/keilim": ("gifts", "keilim"),
          "/dashboard/thanks": ("thanks", None),
          "/registry/share": ("share", "send"), "/dashboard/list": ("share", "paper"), "/dashboard/print": ("share", "insert"),
          "/registry/edit": ("settings", "details"), "/registry/people": ("settings", "people"), "/account": ("settings", "account")}

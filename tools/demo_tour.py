@@ -163,6 +163,12 @@ def seed(A):
     couple.post(f"/claim/{sticks}/thanked", "/dashboard/thanks")
     couple.post("/registry/receipts", "/registry/receipts", claim_id=urn, got_on=(date.today() - timedelta(days=12)).isoformat(),
                 warranty_until=(date.today() + timedelta(days=353)).isoformat(), note="Receipt in the kitchen drawer")
+    for what, who, days, side, done in (("Soup pot, 5 litres", "Aunt Shira", 9, "fleishig", "done"),
+                                        ("Glass mixing bowls", "The Kleins", 6, "pareve", ""), ("Cheese knife", "", 4, "milchig", "")):
+        couple.post("/registry/receipts", "/registry/receipts", name=what, giver=who, store="",
+                    got_on=(date.today() - timedelta(days=days)).isoformat())
+        key = "r%d" % _sql("SELECT MAX(id) AS id FROM home_records")[0]["id"]
+        couple.post("/registry/keilim", "/registry/keilim", **{"side_" + key: side, "tevila_" + key: done})
     couple.post("/dashboard/thanks/outside", "/dashboard/thanks", giver_name="Cohen family", gift="Salad bowl", lang="en")
 
     asker = Person(A)
@@ -237,6 +243,7 @@ def tour(A, st, lang):
     out[0]["side"] = "list"
     for url, folder in (("/dashboard", "dashboard"), ("/registry/items", "manage"), ("/registry/left", "left-to-buy"),
                         ("/registry/questions", "questions"), ("/dashboard/thanks", "thank-yous"), ("/registry/receipts", "receipts"),
+                        ("/registry/keilim", "keilim"),
                         ("/registry/share", "share"), ("/registry/share/picture", "share-picture"), ("/dashboard/print", "print"),
                         ("/registry/told", "told-us"), ("/dashboard/list", "paper-list"),
                         ("/dashboard/keepsake", "keepsake"), ("/registry/check", "list-check"), ("/registry/edit", "edit-registry"),
@@ -384,6 +391,21 @@ def tour(A, st, lang):
     g.post(one, f"{one}?to={SLUG}&lang={lang}", to=SLUG, guest_name="Rivka", guest_email="rivka@example.com", currency="USD",
            consent="1")
     sent(g, guest, "/concierge/thanks#other", "demo/something-else/sent")
+    undo()
+    # a whole set for the couple: the set, its full price, and after sending it
+    todo = re.findall(r'href="(/sets/[^"?]+)\?to=', others)
+    for one in todo:
+        folder = "demo/something-else/set-" + one.rsplit("/", 1)[1]
+        todo += [u for u in dict.fromkeys(re.findall(r'href="(/sets/[^"?]+)\?to=', show(guest, f"{one}?to={SLUG}", folder)))
+                 if u not in todo]
+        out[-1]["nexts"][one + "/order"] = {"choose": folder + "/order", "send": "demo/something-else/set-sent"}
+        g = Person(A)
+        form = show(guest, f"{one}/order?to={SLUG}", folder + "/order")
+        out[-1]["nexts"][one + "/order"] = {"send": "demo/something-else/set-sent"}
+        out[-1]["folders"][one] = folder
+    g.post(one + "/order", f"{one}/order?to={SLUG}&lang={lang}", to=SLUG, guest_name="Rivka", guest_email="rivka@example.com",
+           currency="USD", consent="1")
+    sent(g, guest, "/concierge/thanks#set", "demo/something-else/set-sent")
     undo()
     # an order from the catalog, with no registry
     g = Person(A)

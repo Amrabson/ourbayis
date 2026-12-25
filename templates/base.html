@@ -241,6 +241,7 @@
       <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
       <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
       <a href="{{ url_for('collections_index') }}">{{ t('nav_collections') }}</a>
+      {% if concierge_link_url() %}<a href="{{ url_for('sets_index') }}">{{ t('sets_h') }}</a>{% endif %}
       <a href="{{ url_for('card_page') }}">{{ t('card_h') }}</a>
       <a href="{{ url_for('setup_cost') }}">{{ t('setup_nav') }}</a>
       <a href="{{ url_for('checklist_page') }}">{{ t('ck_nav') }}</a>

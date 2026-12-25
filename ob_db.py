@@ -1214,6 +1214,15 @@ def _m066_new_email(db):
     _add_column(db, "users", "new_email_until TEXT NOT NULL DEFAULT ''")
 
 
+def _m068_keilim_and_sets(db):
+    """2026-12-25: home_records.side ('milchig', 'fleishig', 'pareve' or '') and .tevila ('' still to do, 'done', 'no' = the
+    couple said it isn't needed) for the couple's keilim page. concierge_requests.one_fee = 1: the row is part of a gift set,
+    whose one service fee is shared out over its gifts."""
+    _add_column(db, "home_records", "side TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "home_records", "tevila TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "one_fee INTEGER NOT NULL DEFAULT 0")
+
+
 def _m067_looking_for_a_couple(db):
     """2026-12-25: a guest who can't find a registry asks for its link. One row per couple it may be; it goes when they
     answer, or after LOOKING_DAYS. `registry_items.archived` = 3 from now on means a gift that was never on the registry:
@@ -1298,6 +1307,7 @@ MIGRATIONS = [
     _m065_cutting_board_picture,
     _m066_new_email,
     _m067_looking_for_a_couple,
+    _m068_keilim_and_sets,
 ]
 
 

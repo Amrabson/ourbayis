@@ -27,4 +27,4 @@ def test_keys_in_both_languages_and_wording():
     keys = [k for k in i18n.T_EN if k.startswith("home_tools_")]
     assert keys and all(k in i18n.T_HE for k in keys)
     assert "Shabbat" not in " ".join(i18n.T_EN[k] for k in keys)
-    assert "paste a link" in i18n.T_EN["step1_b"]
+    assert "paste a link" in i18n.T_EN["how_couples_b"]

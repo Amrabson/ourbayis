@@ -45,6 +45,7 @@ os.environ["OB_CONCIERGE"] = "1"
 
 import app as A  # noqa: E402
 import demo_tour  # noqa: E402
+import ob_sets  # noqa: E402
 
 os.environ["OB_BASE_URL"] = A.BASE_URL = demo_tour.SITE
 A.app.config["TESTING"] = True
@@ -120,6 +121,8 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
             return "item/" + path.rsplit("/", 1)[1] + "/"
         if path.startswith("/gifts/") and path.count("/") == 2:
             return "gifts/" + path.rsplit("/", 1)[1] + "/"
+        if re.fullmatch(r"/gifts/[a-z-]+/[a-z-]+", path) or re.fullmatch(r"/sets(/[a-z-]+(/order)?)?", path):
+            return path[1:] + "/"
         if path == "/send":
             return "send/"
         if path.startswith("/send/for/") and path.count("/") == 3:
@@ -259,6 +262,8 @@ def export_public(out, lang, pages):
     demo_tour.quiet(A)
     nexts = {"/signup": "demo/new-registry", "/login": "demo/dashboard", "/find": "demo/find", "/concierge/": "demo/order/sent",
              "/setup-cost/start": "demo/manage", "/checklist/start": "demo/manage", "/build-my-list/start": "demo/manage"}
+    for one in ob_sets.BY_SLUG:
+        nexts[f"/sets/{one}/order"] = {"choose": f"sets/{one}/order", "send": "demo/order/sent"}
     for url, folder in pages:
         r = c.get(f"{url}{'&' if '?' in url else '?'}lang={lang}")
         if r.status_code != 200:
@@ -357,6 +362,12 @@ def main():
             if A.concierge_ok(A._catalog_by_slug(A.get_db(), _slug)):
                 pages[f"/concierge/{_slug}"] = f"order/{_slug}"
         _cmp = A.compare_groups(A.get_db())
+        for _slug, _kind in A.gift_types(A.get_db()):
+            pages[f"/gifts/{_slug}/{_kind}"] = f"gifts/{_slug}/{_kind}"
+        for _set in A.gift_sets(A.get_db()):
+            for _url in (f"/sets/{_set['slug']}", f"/sets/{_set['slug']}/order"):
+                pages[_url] = _url[1:]
+    pages["/sets"] = "sets"
     pages["/compare"] = "compare"
     for _slug in _cmp:
         pages[f"/compare/{_slug}"] = f"compare/{_slug}"

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media with context %}
+{% from "_sets.html" import set_tiles with context %}
+{% block title %}{{ s.name }} — {{ t('sets_h') }} — {{ brand }}{% endblock %}
+{% block meta_desc %}{{ meta_desc }}{% endblock %}
+{% block cat_bar %}{% if not reg %}{{ super() }}{% endif %}{% endblock %}
+{% block content %}
+{% set back = '→' if rtl else '←' %}
+<div class="wrap section set-page">
+  <p class="back-to-list"><a href="{{ url_for('gift_else', slug=reg['slug']) if reg else url_for('sets_index') }}"><span aria-hidden="true">{{ back }}</span> {{ t('else_title') if reg else t('sets_all') }}</a></p>
+  <h1 class="section-title">{{ s.name }}</h1>
+  <p class="page-sub">{{ s.line }} {{ t('sets_leave') }}</p>
+  <form class="set-form" method="get" action="{{ url_for('set_order', slug=s.slug) }}" data-set>
+    <input type="hidden" name="pick" value="1">
+    {% if reg %}<input type="hidden" name="to" value="{{ reg['slug'] }}">{% endif %}
+    <ul class="set-goods">
+      {% for c in s.goods %}
+      <li>
+        <label>
+          <input type="checkbox" name="item" value="{{ c['id'] }}" data-price="{{ c['price_nis'] }}"{% if c['id'] in picked %} checked{% endif %}>
+          <span class="set-pic">{{ gift_media(c, small=True) }}</span>
+          <span class="set-name"><bdi>{{ pick(c, 'name') }}</bdi></span>
+          <span class="set-cost bdi">₪{{ '{:,}'.format(c['price_nis']) }}</span>
+        </label>
+        <a class="set-look" href="{{ url_for('catalog_item', slug=c['seed_key']) }}" aria-label="{{ t('sets_look') }}: {{ pick(c, 'name') }}">{{ t('sets_look') }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="set-sum">
+      {% if reg %}<p class="set-for">{{ tf('sets_for', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>{% endif %}
+      <p class="set-total"><span>{{ t('sets_gifts') }}</span> <strong class="bdi" data-set-total aria-live="polite">₪{{ '{:,}'.format(s.goods | selectattr('id', 'in', picked) | sum(attribute='price_nis')) }}</strong></p>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('sets_go') }}</button>
+      <p class="hint">{{ t('sets_after') }}</p>
+    </div>
+  </form>
+  {% if more %}
+  <h2 class="item-h">{{ t('sets_more') }}</h2>
+  {{ set_tiles(more, to=reg['slug'] if reg else None) }}
+  {% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

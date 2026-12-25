@@ -2683,7 +2683,7 @@ html[dir="rtl"] .hdr-find input { padding: 9px 38px 9px 16px; background-positio
 
 /* product page: the picture on soft grey like the product cards */
 .item-media .gift-ph, .item-media .gift-img { aspect-ratio: 1; border-radius: 20px; background: var(--paper-deep); overflow: hidden; }
-.item-media .gift-img img.gift-img-img { object-fit: contain; padding: 10%; mix-blend-mode: multiply; }
+.item-media .gift-img img.gift-img-img { object-fit: contain; padding: 5%; mix-blend-mode: multiply; }
 .item-title { letter-spacing: -.02em; }
 
 /* product page: the phone bar with the add button, once the main one has scrolled away */
@@ -4295,6 +4295,91 @@ img[style*="none"] + .pic-alt { display: block; }
 .thanks-gift { display: block; color: var(--ink-soft); overflow-wrap: anywhere; }
 .thanks-body > .outside-add { margin-top: 32px; }
 .check-now { margin: 14px 0 0; font-size: 1.1rem; }
+
+/* gift sets: the pictures of what's in one, side by side */
+.sets-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.set-tiles { list-style: none; margin: 16px 0 40px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+.set-tile { position: relative; }
+.set-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+.set-pics > span { aspect-ratio: 4 / 3; background: var(--paper-deep); }
+.set-pics.n3 > span:first-child { grid-column: 1 / -1; aspect-ratio: 8 / 3; }
+.set-pics img { width: 100%; height: 100%; object-fit: contain; padding: 5%; mix-blend-mode: multiply; }
+.set-tile :is(h2, h3) { margin: 0; font-size: 1.2rem; }
+.set-tile :is(h2, h3) a { color: inherit; text-decoration: none; }
+.set-tile :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.set-tile:hover :is(h2, h3) a { text-decoration: underline; }
+.set-line { margin: 4px 0 0; color: var(--ink-soft); }
+.set-form { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px 48px; align-items: start; margin: 8px 0 48px; }
+.set-goods { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.set-goods li { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); }
+.set-goods label { flex: 1; min-width: 0; display: grid; grid-template-columns: 24px 88px minmax(0, 1fr) auto; gap: 16px; align-items: center; margin: 0; padding: 12px 0; font-weight: 400; cursor: pointer; }
+.set-goods input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent-deep); }
+.set-pic .gift-ph-sm { width: 88px; height: 88px; aspect-ratio: 1; }
+.set-name { font-weight: 600; }
+.set-cost { font-weight: 700; }
+.set-goods label:not(:has(input:checked)) > :not(input) { opacity: .5; }
+.set-look { padding: 12px 0; color: var(--ink-soft); font-size: .92rem; text-underline-offset: 3px; }
+.set-sum { position: sticky; top: 20px; padding: 22px 24px; border: 1px solid var(--accent); border-radius: 16px; background: var(--blush); }
+.set-sum p { margin: 0 0 12px; }
+.set-sum .hint { margin: 12px 0 0; }
+.set-for { font-weight: 700; }
+.set-total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.set-total strong { font-size: 1.6rem; }
+@media (max-width: 860px) {
+  .set-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .set-form { grid-template-columns: minmax(0, 1fr); }
+  .set-sum { position: static; }
+}
+@media (max-width: 520px) {
+  .set-tiles { grid-template-columns: minmax(0, 1fr); }
+  .set-tile { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 16px; align-content: start; }
+  .set-pics { grid-row: 1 / span 4; margin: 0; align-self: start; }
+  .set-pics > span { aspect-ratio: 1; }
+  .set-pics.n3 > span:first-child { aspect-ratio: 2; }
+  .set-goods li { align-items: stretch; flex-direction: column; gap: 0; }
+  .set-goods label { grid-template-columns: 24px 64px minmax(0, 1fr) auto; gap: 12px; padding-bottom: 0; }
+  .set-pic .gift-ph-sm { width: 64px; height: 64px; }
+  .set-look { margin-inline-start: 112px; padding: 4px 0 12px; align-self: start; }
+}
+
+/* the shop by type */
+.type-chips { margin: 4px 0 26px; }
+.type-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.type-head .ideas-group-h { margin: 0; }
+.type-head .link-arrow { flex: none; }
+@media (min-width: 900px) { .type-shelf .gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* the couple's keilim */
+.keilim-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.keilim-left { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.keilim-list li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px 24px; }
+.keilim-pick { display: flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+.keilim-pick label { position: relative; flex: 1; margin: 0; font-weight: 500; cursor: pointer; }
+.keilim-pick label + label { border-inline-start: 1px solid var(--line); }
+.keilim-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.keilim-pick span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 14px; white-space: nowrap; font-size: .92rem; }
+.keilim-pick input:checked + span { background: var(--ink); color: #fff; }
+.keilim-pick input:focus-visible + span { outline: 2px solid var(--accent-deep); outline-offset: -4px; border-radius: 99px; }
+.js .keilim-save { display: none; }
+@media (max-width: 860px) { .keilim-list li { grid-template-columns: minmax(0, 1fr); padding: 16px 0; } }
+@media print {
+  .keilim-list li:not(:has(.keilim-tevila input[value=""]:checked)), .keilim-tevila { display: none; }
+  .keilim-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .keilim-pick { border: 0; }
+  .keilim-pick label { border: 0 !important; }
+  .keilim-pick input:not(:checked) + span { display: none; }
+  .keilim-pick input:checked + span { background: none; color: inherit; min-height: 0; }
+}
+
+/* how it works: couples and guests side by side */
+.how-page .how-title { margin-bottom: 0; }
+.how-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px clamp(32px, 6vw, 88px); }
+.how-two .how-sub { margin: 28px 0 10px; }
+.how-two p { margin: 0 0 18px; max-width: 48ch; }
+.how-ways { list-style: none; margin: 0 0 22px; padding: 0; max-width: 48ch; }
+.how-ways li { padding: 10px 0; }
+@media (max-width: 760px) { .how-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .couple-pages a { padding-inline: 10px; } }
 
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }

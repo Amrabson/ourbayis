@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ t('keilim_h') }} — {{ brand }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% macro choice(field, r, value, label, now) %}<label><input type="radio" name="{{ field }}_{{ r.key }}" value="{{ value }}"{% if value == now %} checked{% endif %}><span>{{ label }}</span></label>{% endmacro %}
+{% block content %}
+{% set left = rows | rejectattr('tevila') | list | length %}
+<div class="wrap section left-page keilim-page">
+  <h1 class="section-title">{{ t('keilim_h') }}</h1>
+  <p class="page-sub no-print">{{ t('keilim_sub') }}</p>
+  {% if rows %}
+  <div class="keilim-top">
+    <p class="keilim-left" role="status" data-keilim-left>{{ tf('keilim_left', n=left) if left else t('keilim_none_left') }}</p>
+    <button class="btn btn-ghost btn-sm no-print" type="button" data-print>{{ t('keilim_print') }}</button>
+  </div>
+  <form method="post" action="{{ url_for('home_keilim') }}" data-keilim data-failed="{{ t('keilim_failed') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <ul class="left-list keilim-list">
+      {% for r in rows %}
+      <li>
+        <div class="left-text">
+          <p class="opt-name" id="k-{{ r.key }}"><bdi>{{ r.name }}</bdi></p>
+          {% if r.giver %}<p class="hint"><bdi>{{ r.giver }}</bdi></p>{% endif %}
+        </div>
+        <div class="keilim-pick" role="radiogroup" aria-label="{{ t('keilim_side') }}: {{ r.name }}">
+          {% for s in sides %}{{ choice('side', r, s, t('keilim_' ~ s), r.side) }}{% endfor %}
+        </div>
+        <div class="keilim-pick keilim-tevila" role="radiogroup" aria-label="{{ t('keilim_tevila') }}: {{ r.name }}">
+          {% for s in states %}{{ choice('tevila', r, s, t('keilim_state_' ~ (s or 'todo')), r.tevila) }}{% endfor %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="no-print keilim-save"><button class="btn btn-primary" type="submit">{{ t('papers_save') }}</button></p>
+  </form>
+  <p class="hint">{{ t('keilim_rav') }}</p>
+  {% else %}
+  <p class="empty-note">{{ t('keilim_none') }}</p>
+  {% endif %}
+  <p class="no-print"><a class="link-arrow" href="{{ url_for('home_receipts', _anchor='add') }}">{{ t('keilim_add') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

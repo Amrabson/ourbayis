@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_card with context %}
+{% block title %}{{ name }} — {{ cat_label(cat) }} — {{ brand }}{% endblock %}
+{% block meta_desc %}{{ tf('cat_meta', cat=name) }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(items) }}{% endblock %}
+{% block jsonld %}
+{%- set _self = ext_url('gift_type', cat_slug=cat_slug, type_slug=type_slug) ~ ('?lang=he' if rtl else '') -%}
+{%- set _root = ext_url('index')[:-1] -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": {{ t('nav_ideas') | tojson }},
+      "item": {{ (ext_url('gift_ideas') ~ ('?lang=he' if rtl else '')) | tojson }} },
+    { "@type": "ListItem", "position": 2, "name": {{ cat_label(cat) | tojson }},
+      "item": {{ (ext_url('gift_category', cat_slug=cat_slug) ~ ('?lang=he' if rtl else '')) | tojson }} },
+    { "@type": "ListItem", "position": 3, "name": {{ name | tojson }}, "item": {{ _self | tojson }} }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": {{ name | tojson }},
+  "url": {{ _self | tojson }},
+  "numberOfItems": {{ items | length }},
+  "itemListElement": [
+    {%- for i in items %}
+    { "@type": "ListItem", "position": {{ loop.index }}, "name": {{ pick(i, 'name') | tojson }},
+      "url": {{ (_root ~ item_url(i) ~ ('?lang=he' if rtl else '')) | tojson }} }{{ ',' if not loop.last }}
+    {%- endfor %}
+  ]
+}
+</script>
+{% endblock %}
+{% block content %}
+<div class="home ideas-page gift-cat-page gift-type-page">
+  <header class="sec-inner ideas-head">
+    <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
+      <ol>
+        <li><a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a></li>
+        <li><a href="{{ url_for('gift_category', cat_slug=cat_slug) }}">{{ cat_label(cat) }}</a></li>
+        <li aria-current="page">{{ name }}</li>
+      </ol>
+    </nav>
+    <h1 class="ideas-title">{{ name }}</h1>
+    <nav class="chip-row type-chips" aria-label="{{ t('type_aria') }}">
+      {% for s, label in others %}<a class="chip{% if s == type_slug %} active{% endif %}" href="{{ url_for('gift_type', cat_slug=cat_slug, type_slug=s) }}"{% if s == type_slug %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <div class="sec-inner ideas-body">
+    <div class="gift-grid">
+      {% for item in items %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg, back='cat', back_args={'cat_slug': cat_slug, 'type_slug': type_slug}) }}{% endfor %}
+    </div>
+    {% if cmp_groups %}
+    <h2 id="type-cmp-h" class="item-h">{{ t('cmp_cat_h') }}</h2>
+    <nav class="chip-row cat-links cat-compare" aria-labelledby="type-cmp-h">
+      {% for s, rows in cmp_groups %}<a class="chip" href="{{ url_for('compare_group', slug=s) }}">{{ compare_name(s) }} <span class="list-count">{{ rows | length }}</span></a>{% endfor %}
+    </nav>
+    {% endif %}
+    <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
+    {% set _n = estimate_note() %}{% if _n %}<p class="hint rates-note">{{ _n }}</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

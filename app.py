@@ -53,6 +53,8 @@ import ob_quiz
 import ob_money
 import ob_search
 import ob_security
+import ob_sets
+import ob_types
 from i18n import CATEGORIES, EVENT_TYPES, T_EN, cat_label, format_date, t as _t, t_count
 
 BASE = Path(__file__).resolve().parent
@@ -153,7 +155,7 @@ CONTENT_SECURITY_POLICY = (
 PRIVATE_PATHS = ("/g/", "/b/", "/q/", "/o/")  # a guest's own pages, reached only by their private link
 
 NO_STORE_ENDPOINTS = {
-    "find_ask", "basket_page", "registry_questions", "quick_add", "gift_told", "paper_list", "account_email_confirm", "guest_order", "basket_hand_over",
+    "find_ask", "basket_page", "home_keilim", "registry_questions", "quick_add", "gift_told", "paper_list", "account_email_confirm", "guest_order", "basket_hand_over",
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
@@ -163,7 +165,7 @@ NO_STORE_ENDPOINTS = {
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
 # `registry` overrides this per-request based on `visibility` (see the route).
 NOINDEX_ENDPOINTS = {
-    "gift_else", "find_ask", "ask_couple", "question_page", "registry_questions", "quick_add", "gift_told", "paper_list", "guest_order", "basket_hand_over",
+    "set_order", "gift_else", "find_ask", "ask_couple", "question_page", "home_keilim", "registry_questions", "quick_add", "gift_told", "paper_list", "guest_order", "basket_hand_over",
     "dashboard", "dashboard_qr", "dashboard_print", "dashboard_shared",
     "dashboard_claims_csv", "dashboard_thanks", "dashboard_keepsake", "registry_new", "registry_edit", "items_manage",
     "items_add", "items_starter", "collection_pick", "item_edit", "guest_manage", "account",
@@ -234,8 +236,8 @@ def gzip_response(resp):
 # ---------------------------------------------------------------- security
 PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "how", "about",
                          "find", "search_page", "advertise", "privacy", "terms", "accessibility", "contact", "guides", "guide", "gift_ideas",
-                         "catalog_item", "gift_category", "setup_cost", "checklist_page", "list_quiz", "compare_index", "compare_group",
-                         "send_page", "send_item", "collections_index", "collection_page", "card_page"}
+                         "catalog_item", "gift_category", "gift_type", "setup_cost", "checklist_page", "list_quiz", "compare_index", "compare_group",
+                         "send_page", "send_item", "sets_index", "gift_set", "collections_index", "collection_page", "card_page"}
 
 
 @app.after_request
@@ -1446,7 +1448,7 @@ def amazon_associate_active():
 
 COUPLE_MENU = {   # the couple's five places, each with its icon and its pages: (the page's name, endpoint)
     "home": ("home", (("home", "dashboard"), ("asks", "registry_questions"))),
-    "gifts": ("gift", (("mine", "items_manage"), ("left", "registry_left"), ("papers", "home_receipts"))),
+    "gifts": ("gift", (("mine", "items_manage"), ("left", "registry_left"), ("keilim", "home_keilim"), ("papers", "home_receipts"))),
     "thanks": ("check", (("thanks", "dashboard_thanks"),)),
     "share": ("link", (("send", "registry_share"), ("paper", "paper_list"), ("insert", "dashboard_print"))),
     "settings": ("gear", (("details", "registry_edit"), ("people", "registry_people"), ("account", "account")))}
@@ -1543,6 +1545,7 @@ def inject_globals():
         paypal_base=paypal_base, pay_url=pay_url, paypal_currencies=PAYPAL_CURRENCIES, concierge_on=CONCIERGE_ON, t_en=lambda k: _t(k, "en"), t_he=lambda k: _t(k, "he"),
         item_url=item_url,
         gift_category_url=gift_category_url,
+        gift_type_url=gift_type_url,
         deliver_from_line=deliver_from_line,
         go_url=go_url,
         go_attrs=go_attrs,
@@ -1884,30 +1887,83 @@ def gift_category_url(cat):
     return url_for("gift_category", cat_slug=slug) if slug else url_for("catalog_page", cat=cat)
 
 
+SHELF = 4   # gifts of a type on its category's page; the type's own page has them all
+
+
+def _shelf(rows):
+    """SHELF of a type's gifts, from the cheapest to the dearest, with a picture where possible. All of them when few."""
+    if len(rows) <= SHELF:
+        return rows
+    seen = [r for r in rows if r["image"] and r["availability"] != "unavailable"]
+    seen = seen if len(seen) >= SHELF else rows
+    return [seen[i * (len(seen) - 1) // (SHELF - 1)] for i in range(SHELF)]
+
+
+def _shop_have():
+    """(catalog ids on the couple's own registry, do they have one) for the "+" on the shop's cards."""
+    reg = user_registry()
+    if not reg:
+        return set(), False
+    return {r["catalog_id"] for r in get_db().execute(
+        "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
+        (reg["id"],))}, True
+
+
+def _cat_rows(db, cat):
+    return db.execute("SELECT * FROM catalog_items WHERE active=1 AND category=? ORDER BY price_nis, sort, id", (cat,)).fetchall()
+
+
 @app.route("/gifts/<cat_slug>")
 def gift_category(cat_slug):
-    """All active catalog items of one category, grouped by price band, cheapest first."""
+    """One category: a shelf of each type of thing in it (ob_types), linking to the type's own page."""
     cat = GIFT_CATS.get(cat_slug)
     if not cat:
         abort(404)
     db = get_db()
-    rows = db.execute("SELECT * FROM catalog_items WHERE active=1 AND category=?"
-                      " ORDER BY price_nis, sort, id", (cat,)).fetchall()
-    groups = []
-    for key, (lo, hi) in CATALOG_PRICE_BANDS.items():
-        its = [r for r in rows if (r["price_nis"] or 0) >= lo and (hi is None or (r["price_nis"] or 0) < hi)]
-        if its:
-            groups.append((key, its))
-    reg = user_registry()
-    have = set()
-    if reg:
-        have = {r["catalog_id"] for r in db.execute(
-            "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
-            (reg["id"],))}
-    return render_template("gift_category.html", cat=cat, cat_slug=cat_slug, groups=groups, items=rows,
-                           have=have, has_reg=bool(reg), cat_links=GIFT_CATS,
+    rows = _cat_rows(db, cat)
+    types = [dict(slug=slug, name=ob_types.name(cat, slug, current_lang()), n=len(its),
+                  shelf=its if slug == ob_types.MORE else _shelf(its), more=slug != ob_types.MORE and len(its) > SHELF)
+             for slug, its in ob_types.by_type(rows, cat)]
+    have, has_reg = _shop_have()
+    return render_template("gift_category.html", cat=cat, cat_slug=cat_slug, types=types, items=rows,
+                           have=have, has_reg=has_reg, cat_links=GIFT_CATS,
                            cmp_groups=[(s, r) for s, r in compare_groups(db).items() if compare_cat(r) == cat],
                            guide_obj=ob_guides.BY_SLUG.get(ITEM_GUIDES.get(cat, "")))
+
+
+@app.route("/gifts/<cat_slug>/<type_slug>")
+def gift_type(cat_slug, type_slug):
+    """Every gift of one type, cheapest first."""
+    cat = GIFT_CATS.get(cat_slug)
+    if not cat or (cat, type_slug) not in ob_types.NAMES or type_slug == ob_types.MORE:
+        abort(404)
+    db = get_db()
+    found = ob_types.by_type(_cat_rows(db, cat), cat)
+    items = dict(found).get(type_slug)
+    if not items:
+        abort(404)
+    lang = current_lang()
+    have, has_reg = _shop_have()
+    groups = {r["option_group"] for r in items}
+    return render_template("gift_type.html", cat=cat, cat_slug=cat_slug, type_slug=type_slug, items=items,
+                           name=ob_types.name(cat, type_slug, lang), have=have, has_reg=has_reg,
+                           others=[(s, ob_types.name(cat, s, lang)) for s, _its in found if s != ob_types.MORE],
+                           cmp_groups=[(s, r) for s, r in compare_groups(db).items() if s in groups])
+
+
+def gift_types(db):
+    """[(category's address, type)] of every type page there is today (sitemap, the exported preview)."""
+    return [(slug, kind) for slug, cat in GIFT_CATS.items() for kind, _its in ob_types.by_type(_cat_rows(db, cat), cat)
+            if kind != ob_types.MORE]
+
+
+def gift_type_url(item):
+    """(address, name) of the page with the same type of gift as this one; None when it has no type. Jinja global."""
+    slug = ob_types.type_of(item)
+    if slug == ob_types.MORE or item["category"] not in GIFT_CAT_SLUG:
+        return None
+    return (url_for("gift_type", cat_slug=GIFT_CAT_SLUG[item["category"]], type_slug=slug),
+            ob_types.name(item["category"], slug, current_lang()))
 
 
 @app.route("/guides")
@@ -2382,6 +2438,7 @@ def send_page(occ=None):
     occ = occ or _send_occ(request.args.get("for"))
     guide_obj = ob_guides.BY_SLUG.get(SEND_GUIDES.get(occ, "")) if occ_page else None
     return render_template("send.html", occ=occ, occasions=SEND_OCCASIONS, items=send_items(get_db(), occ),
+                           sets=gift_sets(get_db(), occ)[:SETS_SHOWN],
                            sfx=("_" + occ) if occ_page else "", guide_obj=guide_obj)
 
 
@@ -3165,12 +3222,25 @@ def _concierge_asked(reg, ritem):
     return max(1, min(n, ritem["qty_wanted"] - taken))
 
 
-def _concierge_figures(goods):
+def _concierge_figures(goods, one_fee=False):
     """[(price, delivery, exact, fee)] of [(item, how many)] ordered together: the price of all of them, one delivery per
-    store, one fee per gift however many of it."""
+    store, one fee per gift however many of it. `one_fee` (a gift set): one fee for all of it, shared out by price."""
     prices = [int(item["price_nis"]) * n for item, n in goods]
     deliv = ob_delivery.quotes_together([(item["store"], p, item, n) for (item, n), p in zip(goods, prices)])
-    return [(p, nis, exact, concierge_fee(p)) for p, (nis, exact) in zip(prices, deliv)]
+    fees = [concierge_fee(p) for p in prices]
+    if one_fee and prices:
+        whole = concierge_fee(sum(prices))
+        fees = [whole * p // sum(prices) for p in prices]
+        fees[0] += whole - sum(fees)
+    return [(p, nis, exact, fee) for p, (nis, exact), fee in zip(prices, deliv, fees)]
+
+
+def _concierge_refee(row, price):
+    """The service fee of a request at a new price. Its share of a gift set's one fee moves by the percentage alone: the
+    minimum was already paid once, for the whole set."""
+    if not row["one_fee"]:
+        return concierge_fee(price)
+    return max(0, (row["fee_nis"] or 0) + int(round((price - (row["item_price_nis"] or 0)) * CONCIERGE_FEE_PCT / 100.0)))
 
 
 def _concierge_insert(db, item, figures, qty, form, lang, reg=None, **extra):
@@ -3495,7 +3565,7 @@ def _concierge_price_question(row, item, lang):
     if not now or now == (row["item_price_nis"] or 0):
         return None
     others = _concierge_others(row)
-    total = now + (row["delivery_nis"] or 0) + concierge_fee(now) + others
+    total = now + (row["delivery_nis"] or 0) + _concierge_refee(row, now) + others
     store = (item["store"] or "").strip() or _t("the_store", lang)
     return dict(new_price=now, total=total, old_total=_concierge_total(row) + others, store=store,
                 text=tf("conc_track_price_q_many" if n > 1 else "conc_track_price_q", lang, store=store, n=n,
@@ -3534,7 +3604,7 @@ def concierge_track_answer(token):
         admin = ext_url("admin_concierge_detail", req_id=req_id)
         if answer == "yes":
             db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now')"
-                       " WHERE id=?", (q["new_price"], concierge_fee(q["new_price"]), req_id))
+                       " WHERE id=?", (q["new_price"], _concierge_refee(row, q["new_price"]), req_id))
             _concierge_log(db, req_id, "guest:price_yes", "Guest agreed to the new price: item ₪%s, total ₪%s" % (
                 _concierge_money(q["new_price"]), _concierge_money(q["total"])))
             left = _concierge_new_total(db, req_id, q["old_total"])
@@ -4505,7 +4575,7 @@ def _concierge_updates(row, item, now_price):
     out = []
     was = row["item_price_nis"] or 0
     if item is not None and now_price and now_price != was and row["status"] in ("new", "quoted", "paid"):
-        total = now_price + (row["delivery_nis"] or 0) + concierge_fee(now_price) + _concierge_others(row)
+        total = now_price + (row["delivery_nis"] or 0) + _concierge_refee(row, now_price) + _concierge_others(row)
         est = _concierge_estimate(total, row["currency"], lang)
         approx = _t("conc_mail_approx", lang).format(amount=est, cur=row["currency"]) if est else ""
         k = dict(kw, new_price=_concierge_money(now_price), old_price=_concierge_money(was),
@@ -4548,12 +4618,12 @@ def admin_concierge_reprice(req_id):
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
         was = _concierge_total(_concierge_sum(_concierge_due(db, row)))
         db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
-                   (price, concierge_fee(price), req_id))
+                   (price, _concierge_refee(row, price), req_id))
         _concierge_log(db, req_id, "price", "Price moved from ₪%s to ₪%s" % (_concierge_money(row["item_price_nis"]),
                                                                           _concierge_money(price)))
         left = _concierge_new_total(db, req_id, was)
         owed = _concierge_settle(db, row, was, was - (row["item_price_nis"] or 0) - (row["fee_nis"] or 0)
-                                 + price + concierge_fee(price))
+                                 + price + _concierge_refee(row, price))
     flash("The request now uses the new price (₪%s); the quote below is updated.%s" % (
         _concierge_money(price), REQUOTE_NOTE if left else " " + owed if owed else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
@@ -5371,7 +5441,8 @@ def gift_else(slug):
         db, "wedding" if reg["event_type"] in ("wedding", "engagement") else "home")
     items = [r for r in rows if concierge_ok(r) and r["id"] not in off][:ELSE_MAX]
     track("view:something_else")
-    return render_template("gift_else.html", reg=reg, items=items, q=q)
+    sets = [] if q else gift_sets(db, off=off)[:SETS_SHOWN]
+    return render_template("gift_else.html", reg=reg, items=items, q=q, sets=sets)
 
 
 def _else_registry(db, item, src):
@@ -5394,6 +5465,149 @@ def _else_reserve(db, reg_id, item, name, email, lang):
     claim_id, _tok = _insert_claim(db, reg_id, rid, name, email, "", 1, "item", None, None, int(item["price_nis"]) * 100,
                                    None, lang, CONCIERGE_HOLD_DAYS)
     return claim_id, ritem
+
+
+# ---------------------------------------------------------------- gift sets (2026-12-25)
+SETS_SHOWN = 3   # beside other gifts; /sets has them all
+
+
+def gift_sets(db, occ=None, off=()):
+    """The sets a guest can order today: [{slug, name, line, goods, price, pics}]. `off`: catalog ids to leave out (what the
+    couple already has). A set is shown while it has ob_sets.MIN_GOODS gifts."""
+    if not CONCIERGE_ON:
+        return []
+    lang, out = current_lang(), []
+    sets = ob_sets.for_occasion(occ)
+    keys = [k for s in sets for k in s["keys"]]
+    rows = {r["seed_key"]: r for r in db.execute(
+        "SELECT * FROM catalog_items WHERE seed_key IN (%s)" % ",".join("?" * len(keys)), keys)} if keys else {}
+    for s in sets:
+        goods = [rows[k] for k in s["keys"] if k in rows and concierge_ok(rows[k]) and rows[k]["id"] not in off]
+        if len(goods) >= ob_sets.MIN_GOODS:
+            whole = len(goods) == len(s["keys"])   # the line names what's in it, so not when something is missing
+            out.append(dict(slug=s["slug"], name=pick(s, "name", lang), line=pick(s, "line", lang) if whole else "", goods=goods,
+                            price=sum(r["price_nis"] for r in goods), pics=[r for r in goods if r["image"]][:4]))
+    return out
+
+
+def _set_for(db, slug, src):
+    """(the set, the registry it is for or None) of a set's pages. 404 without such a set today; for a couple that already
+    has most of it, a redirect to the gifts that are left."""
+    if slug not in ob_sets.BY_SLUG:
+        abort(404)
+    wanted = (src.get("to") or "").strip()[:80]
+    reg = db.execute("SELECT * FROM registries WHERE slug=?", (current_slug(db, wanted),)).fetchone() if wanted else None
+    reg = reg if reg and else_ok(reg) else None
+    s = next((x for x in gift_sets(db, off=_else_taken(db, reg["id"]) if reg else ()) if x["slug"] == slug), None)
+    if s is None:
+        if reg:
+            abort(redirect(url_for("gift_else", slug=reg["slug"])))
+        abort(404)
+    return s, reg
+
+
+@app.route("/sets")
+def sets_index():
+    """Every gift set."""
+    if not CONCIERGE_ON:
+        abort(404)
+    return render_template("sets.html", sets=gift_sets(get_db()))
+
+
+@app.route("/sets/<slug>")
+def gift_set(slug):
+    """One set: its gifts, each of which can be left out, and the button to have us order it. ?to= is a couple's registry."""
+    db, lang = get_db(), current_lang()
+    s, reg = _set_for(db, slug, request.args)
+    picked = _set_picked(s, request.args)
+    more = [x for x in gift_sets(db, off=_else_taken(db, reg["id"]) if reg else ()) if x["slug"] != slug]
+    return render_template("gift_set.html", s=s, reg=reg, picked={r["id"] for r in picked}, more=more[:SETS_SHOWN],
+                           noindex=bool(reg), meta_desc=s["line"] or _t("sets_meta", lang))
+
+
+def _set_picked(s, src):
+    """The gifts of a set that were left ticked; all of them when the form says nothing."""
+    ids = {_row_id(v) for v in src.getlist("item")}
+    return [r for r in s["goods"] if r["id"] in ids] if ids or src.get("pick") else s["goods"]
+
+
+@app.route("/sets/<slug>/order", methods=["GET", "POST"])
+def set_order(slug):
+    """The full price of a set and who it's from and for, as for a basket we order. One request row per gift, one fee."""
+    db, lang = get_db(), current_lang()
+    s, reg = _set_for(db, slug, request.values)
+    posting = request.method == "POST"
+    form_key = (request.form.get("form_key") or "").strip()[:80]
+    if form_key and (session.get("claim_tokens") or {}).get(form_key):
+        return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
+    goods = _set_picked(s, request.values)
+    gone = len(goods) < len({v for v in request.values.getlist("item") if v})
+    here = dict(slug=slug, to=reg["slug"] if reg else None)
+    if not goods:
+        flash(_t("left_order_gone" if gone else "left_order_pick", lang), "err")
+        return redirect(url_for("gift_set", **here))
+    caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160, street=160, apt=80,
+                city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX)
+    form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
+
+    def page(status=200):
+        return render_template("basket_order.html", reg=reg, gset=s, here=here, lines=[], rest_names=[], form=form,
+                               note0=form["note"], consent=bool(request.form.get("consent")), noindex=True,
+                               **_concierge_sum_page([dict(item=r, order=r, qty=1) for r in goods], one_fee=True)), status
+
+    if gone:
+        flash(_t("left_order_gone", lang), "err")
+    if not posting or gone:
+        return page(409 if posting else 200)
+    if is_spam():
+        return redirect(url_for("gift_set", **here))
+    if rate_limited("concierge", limit=5, per=600):
+        abort(429)
+    need = ["guest_name"] + ([] if reg else ["recipient_name", "street", "city"])
+    bad = ("form_error" if not all(form[k] for k in need) else
+           "conc_err_email" if not ob_security.valid_email(form["guest_email"]) else
+           "conc_err_consent" if not request.form.get("consent") else None)
+    if bad:
+        flash(_t(bad, lang), "err")
+        return page(400)
+    form["currency"] = _concierge_currency()
+    made, rows = [], []
+    try:
+        with ob_db.write_txn(db):
+            for r, figures in zip(goods, _concierge_figures([(r, 1) for r in goods], one_fee=True)):
+                claim_id = None
+                if reg:
+                    claim_id, ritem = _else_reserve(db, reg["id"], r, form["guest_name"], form["guest_email"], lang)
+                    rows.append(dict(claim=db.execute("SELECT * FROM claims WHERE id=?", (claim_id,)).fetchone(), item=ritem))
+                made.append(_concierge_insert(db, r, figures, 1, dict(form, note="" if made else form["note"]), lang, reg=reg,
+                                              claim_id=claim_id, one_fee=1, together=made[0] if made else 0))
+            if len(made) > 1:
+                db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
+    except _Abort:   # someone was quicker with one of them; the message is flashed
+        return redirect(url_for("gift_set", **here))
+    if reg:
+        _mail_set_reserved(db, reg, rows, form["guest_name"], lang)
+    if len(made) > 1:
+        _concierge_mails_many(db, made[0], reg)
+    else:
+        _concierge_mails(db, made[0], goods[0], reg)
+    for _ in made:
+        track("concierge_request")
+    track("concierge_set")
+    session["conc_done"] = made[0]
+    session.pop("conc_rest", None)
+    _remember_claim_token(form_key, "o:%d" % made[0])
+    return redirect(url_for("concierge_thanks"))
+
+
+def _mail_set_reserved(db, reg, rows, name, lang):
+    """The couple's one email about a set a guest gave them, as _mail_order_reserved for a single gift."""
+    if len(rows) == 1:
+        return _mail_order_reserved(db, reg, rows[0]["item"], name, lang, other=True)
+    note = {lg: "" if reg_address(reg, lg) else tf("mail_reserved_order_address", lg, link=mail_url("registry_edit", lg, _anchor="delivery"))
+            for lg in ("en", "he")}
+    notify_owner(db, reg, "mail_other_set", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg), n=len(rows),
+                 name=name, note=note)
 
 
 # ---------------------------------------------------------------- a guest asks the couple (2026-12-24)
@@ -6966,11 +7180,11 @@ def _basket_order_render(reg, lines, status=200):
     return resp
 
 
-def _concierge_sum_page(orders):
+def _concierge_sum_page(orders, one_fee=False):
     """The template values of an order's page: its gifts with their price, the sum, and the guest's currency. `orders` are
-    dicts with `order` (what we'd order) and `qty`."""
+    dicts with `order` (what we'd order) and `qty`; `one_fee` as in _concierge_figures."""
     lang, currencies = current_lang(), _concierge_currencies()
-    money = _concierge_figures([(ln["order"], ln["qty"]) for ln in orders])
+    money = _concierge_figures([(ln["order"], ln["qty"]) for ln in orders], one_fee)
     price, deliv, fee = sum(m[0] for m in money), sum(m[1] for m in money), sum(m[3] for m in money)
     return dict(orders=[dict(ln, price=m[0]) for ln, m in zip(orders, money)], price=price, deliv=deliv, fee=fee,
                 deliv_exact=all(m[2] for m in money), total=price + deliv + fee, currencies=currencies,
@@ -8545,7 +8759,7 @@ def _with_price_drops(db, items):
 
 
 PICK_MAX = 50   # gifts a visitor can pick before opening a registry (session["pending_add"])
-PICK_PAGES = {"index", "search_page", "catalog_page", "catalog_item", "gift_ideas", "gift_category", "collection_page", "compare_group"}
+PICK_PAGES = {"index", "search_page", "catalog_page", "catalog_item", "gift_ideas", "gift_category", "gift_type", "collection_page", "compare_group"}
 
 
 def pick_ids():
@@ -8723,7 +8937,10 @@ def items_add():
         if grp in compare_groups(db):
             return redirect(url_for("compare_group", slug=grp))
     if request.args.get("back") == "cat" and request.args.get("cat_slug") in GIFT_CATS:
-        return redirect(url_for("gift_category", cat_slug=request.args["cat_slug"])
+        kind = request.args.get("type_slug") or ""   # added from the type's page: back to it
+        cat = request.args["cat_slug"]
+        return redirect((url_for("gift_type", cat_slug=cat, type_slug=kind) if (GIFT_CATS[cat], kind) in ob_types.NAMES
+                         else url_for("gift_category", cat_slug=cat))
                         + (f"#c-{cat_id}" if cat_id else ""))
     if request.args.get("back") == "coll" and request.args.get("coll_slug") in ob_collections.BY_SLUG:
         return redirect(url_for("collection_page", slug=request.args["coll_slug"])
@@ -10347,17 +10564,19 @@ def _iso_day(text):
 
 def home_rows(db, reg, lang):
     """What has come into the home, newest first: gifts the couple marked as arrived (from the registry), what they
-    bought themselves and what they wrote down. {claim_id, id, name, giver, store, got_on, warranty_until, note, said}."""
+    bought themselves and what they wrote down. {claim_id, id, name, giver, store, got_on, warranty_until, note, said, category, name_en,
+    side, tevila}."""
     rows = []
     for r in db.execute(
             "SELECT c.id AS claim_id, c.guest_name AS giver, c.qty, c.report_note AS said, i.name, i.name_he, i.store,"
             " substr(COALESCE(c.confirmed_at, c.reported_at, c.created_at), 1, 10) AS arrived,"
-            " h.id, h.got_on, h.warranty_until, h.note"
+            " h.id, h.got_on, h.warranty_until, h.note, i.category, i.name AS name_en, COALESCE(h.side, '') AS side,"
+            " COALESCE(h.tevila, '') AS tevila"
             " FROM claims c JOIN registry_items i ON i.id = c.item_id LEFT JOIN home_records h ON h.claim_id = c.id"
             " WHERE c.registry_id=? AND c.status='received' AND c.kind NOT IN ('cash', 'chip')", (reg["id"],)):
         rows.append(dict(r, name=pick(r, "name", lang) + (f" ×{r['qty']}" if (r["qty"] or 1) > 1 else ""),
                          got_on=r["got_on"] or r["arrived"], warranty_until=r["warranty_until"] or "", note=r["note"] or ""))
-    for r in db.execute("SELECT h.*, i.name_he FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
+    for r in db.execute("SELECT h.*, i.name_he, i.category, i.name AS name_en FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
                         " WHERE h.registry_id=? AND h.claim_id IS NULL AND NOT EXISTS (SELECT 1 FROM concierge_requests q"
                         " WHERE q.record_id=h.id AND q.status != 'delivered')", (reg["id"],)):
         rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"])
@@ -10424,6 +10643,60 @@ def home_receipts():
     today = date.today()
     return render_template("receipts.html", reg=reg, rows=home_rows(db, reg, lang), today=today.isoformat(),
                            soon=(today + timedelta(days=WARRANTY_SOON_DAYS)).isoformat())
+
+
+# ---------------------------------------------------------------- keilim (2026-12-25)
+KEILIM = {   # category -> the types (ob_types) that can be keilim; the couple says which of them don't need toiveling
+    "kitchen": ("pots-and-pans", "knives-and-boards", "baking", "tools", "storage"),
+    "dining": ("plates-and-cutlery", "serving", "glasses-and-jugs"),
+    "appliances": ("for-shabbos", "kettles-and-coffee", "mixers-and-processors", "small-ovens-and-cookers"),
+}
+KEILIM_JUDAICA = re.compile(r"kiddush|challah (board|tray|knife)|eliyahu|honey|seder plate", re.I)   # what touches food
+KEILIM_SIDES = ("milchig", "fleishig", "pareve")
+KEILIM_TEVILA = ("", "done", "no")
+
+
+def keilim_rows(db, reg, lang):
+    """What has come into the home and may be keilim, as home_rows plus `key`: first what is still to toivel, then the rest.
+    What the couple wrote down themselves is always here, since we can't tell what it is."""
+    rows = []
+    for r in home_rows(db, reg, lang):
+        cat, name = r["category"], r["name_en"] or ""
+        if cat and not (KEILIM_JUDAICA.search(name) if cat == "judaica" else
+                        ob_types.type_of(dict(category=cat, name=name)) in KEILIM.get(cat, ())):
+            continue
+        rows.append(dict(r, key="c%d" % r["claim_id"] if r["claim_id"] else "r%d" % r["id"]))
+    rows.sort(key=lambda r: KEILIM_TEVILA.index(r["tevila"]))
+    return rows
+
+
+@app.route("/registry/keilim", methods=["GET", "POST"])
+@login_required
+def home_keilim():
+    """The couple's keilim: milchig, fleishig or pareve, and what still has to be toiveled. We rule on nothing: which of
+    them need it is a question for their rav. With the script each tap saves itself (JSON); without it, one button."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db, lang = get_db(), current_lang()
+    if request.method == "POST":
+        with ob_db.write_txn(db):
+            for r in keilim_rows(db, reg, lang):
+                side, tevila = request.form.get("side_" + r["key"], r["side"]), request.form.get("tevila_" + r["key"], r["tevila"])
+                if side not in KEILIM_SIDES + ("",) or tevila not in KEILIM_TEVILA or (side, tevila) == (r["side"], r["tevila"]):
+                    continue
+                if r["claim_id"]:
+                    db.execute("INSERT INTO home_records (registry_id, claim_id, side, tevila) VALUES (?,?,?,?)"
+                               " ON CONFLICT(claim_id) DO UPDATE SET side=excluded.side, tevila=excluded.tevila",
+                               (reg["id"], r["claim_id"], side, tevila))
+                else:
+                    db.execute("UPDATE home_records SET side=?, tevila=? WHERE id=?", (side, tevila, r["id"]))
+        if request.headers.get("X-Requested-With") == "fetch":
+            n = sum(1 for r in keilim_rows(db, reg, lang) if not r["tevila"])
+            return jsonify(ok=True, left=tf("keilim_left", lang, n=n) if n else _t("keilim_none_left", lang))
+        flash(_t("papers_saved", lang), "ok")
+        return redirect(url_for("home_keilim"))
+    return render_template("keilim.html", reg=reg, rows=keilim_rows(db, reg, lang), sides=KEILIM_SIDES, states=KEILIM_TEVILA)
 
 
 # ---------------------------------------------------------------- managing it together
@@ -11565,7 +11838,8 @@ INSIGHT_ENDPOINT_NAMES = {
     "sample": "Sample registry", "how": "How it works", "about": "About",
     "find": "Find a registry", "advertise": "Advertise", "privacy": "Privacy", "terms": "Terms", "accessibility": "Accessibility statement",
     "contact": "Contact", "guides": "Guides index", "guide": "Guide articles",
-    "gift_ideas": "Gift ideas", "catalog_item": "Item pages", "gift_category": "Category pages",
+    "gift_ideas": "Gift ideas", "catalog_item": "Item pages", "gift_category": "Category pages", "gift_type": "Pages of one type of gift",
+    "sets_index": "Gift sets", "gift_set": "Gift set pages",
     "setup_cost": "Setup cost calculator", "checklist_page": "New home checklist", "list_quiz": "Build my list quiz",
     "compare_index": "Compare index", "compare_group": "Comparison pages",
     "search_page": "Search", "card_page": "Card maker",
@@ -11983,9 +12257,12 @@ def sitemap():
     pages = [ext_url(p) for p in
              ("index", "how", "find", "catalog_page", "sample", "about", "contact", "privacy", "terms", "accessibility",
               "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page", "card_page")]
+    if CONCIERGE_ON:
+        pages += [ext_url("sets_index")] + [ext_url("gift_set", slug=s["slug"]) for s in gift_sets(get_db())]
     pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]
+    pages += [ext_url("gift_type", cat_slug=slug, type_slug=kind) for slug, kind in gift_types(get_db())]
     pages += [ext_url("compare_index")] + [ext_url("compare_group", slug=s) for s in compare_groups(get_db())]
     pages += [ext_url("collections_index")] + [ext_url("collection_page", slug=c["slug"])
                                                for c in ob_collections.COLLECTIONS]

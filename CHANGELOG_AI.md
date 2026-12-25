@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-25, gift sets, the shop by type, keilim (owner: "do another round of major improvements")
+- **Gift sets we order together** (`/sets`): the Shabbos table, a new home, baking, a first kitchen, having guests, a new baby. For a guest who doesn't
+  know what to pick. Anything can be left out; the next page has the full price. One request, one delivery, **one service fee for the whole set**
+  (the basket still counts a fee per gift). They're on "Send a gift", by occasion, and under "Something else" on a registry, where a set leaves out what
+  the couple already has and is reserved for them.
+- **Shop pages by type.** Kitchen was 106 cards in a row by price. Now each type (pots and pans, knives and boards, baking...) has a shelf of four from
+  the cheapest to the dearest and its own page with the rest, 41 new pages. A product's page leads back to its type.
+- **Keilim** (couple's menu, under Gifts): what arrived for the kitchen and the table, marked milchig, fleishig or pareve, and checked off once it's
+  toiveled. Each tap saves itself. "Print what's left" makes the list to take along. The page rules on nothing and says to ask your rav.
+- **"How it works" is half as long**: couples on one side, guests on the other with the three ways to give, then the questions.
+- Migration 68 (`home_records.side`, `.tevila`, `concierge_requests.one_fee`). Tests: new `test_sets.py`, `test_types.py`, `test_keilim.py`.
+  Full suite: 1715 passed, 3 skipped.
+
 ## 2026-12-25, easier for guests, and a gift that isn't on the registry (owner: "another round of major improvements")
 - **"Have something else in mind?"** at the end of a registry: a guest picks any gift from our catalog and we order it to the couple. It follows the same
   road as any order (price, email, tracking); the couple sees it as "Not from your registry" and thanks for it like the rest. Nobody gives the same

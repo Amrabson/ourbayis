@@ -25,7 +25,6 @@ def test_category_page_is_indexable_and_complete(client, app_module, slug):
     cat = SLUGS[slug]
     db = sqlite3.connect(os.environ["OB_DB_PATH"])
     n = db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1 AND category=?", (cat,)).fetchone()[0]
-    assert n and html.count('class="gift-card') >= n
     assert "for a home in Israel" in html and "Good to know" in html
     assert "Some store links are affiliate links" in html
     lds = _ld(html)
@@ -42,15 +41,6 @@ def test_category_page_is_indexable_and_complete(client, app_module, slug):
 def test_unknown_category_is_404(client):
     assert client.get("/gifts/nope").status_code == 404
     assert client.get("/gifts/dining").status_code == 404
-
-
-def test_items_cheapest_first_within_bands(client):
-    html = client.get("/gifts/kitchen").get_data(as_text=True)
-    assert "Under ₪200" in html
-    prices = [int(p.replace(",", "")) for p in re.findall(r'₪([\d,]+)', html.split("ideas-body")[1].split("catalog-affiliate")[0])]
-    assert prices  # grouped bands ascend overall
-    firsts = [m for m in re.findall(r'cat-band-(\w+)"', html)]
-    assert firsts == sorted(firsts, key=["under200", "200_500", "500_1500", "1500plus"].index)
 
 
 def test_hebrew_and_sitemap_and_links_in(client):

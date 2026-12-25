@@ -169,6 +169,7 @@
         {% for o in ('bris', 'bar', 'wedding', 'home', 'chessed') %}<a class="chip" href="{{ url_for('send_page', occ=o) }}">{{ t('send_occ_' ~ o) }}</a>{% endfor %}
       </nav>
       <a class="btn btn-primary" href="{{ url_for('send_page') }}">{{ t('hx_send_cta') }}</a>
+      {% if concierge_link_url() %}<a class="btn btn-ghost" href="{{ url_for('sets_index') }}">{{ t('sets_h') }}</a>{% endif %}
     </div>
   </div>
 </section>

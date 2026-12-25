@@ -23,49 +23,37 @@
 <section class="route-sec">
   <div class="sec-inner">
     <h1 class="sec-title how-title">{{ t('how_title') }}</h1>
-
-    <h2 class="how-sub">{{ t('how_couples') }}</h2>
-    <dl class="how-rows">
-      {% for n in [1, 2, 3] %}
-      <div><dt>{{ t('step' ~ n ~ '_t') }}</dt><dd>{{ t('step' ~ n ~ '_b') }}</dd></div>
-      {% endfor %}
-    </dl>
-
-    <h2 class="how-sub">{{ t('how_guests') }}</h2>
-    <dl class="how-rows">
-      {% for n in [1, 2, 3] %}
-      <div><dt>{{ t('how_g' ~ n ~ '_t') }}</dt><dd>{{ t('how_g' ~ n ~ '_b') }}</dd></div>
-      {% endfor %}
-      {% if concierge_link_url() %}<div><dt>{{ t('how_order_t') }}</dt><dd>{{ t('how_order_b') }}</dd></div>{% endif %}
-    </dl>
-
-    <h2 class="how-sub">{{ t('how_status_t') }}</h2>
-    <dl class="how-rows">
-      {% for k in ['reserved', 'reported', 'received'] %}
-      <div><dt>{{ t('status_' ~ k ~ '_short') }}</dt><dd>{{ t('how_status_' ~ k) }}</dd></div>
-      {% endfor %}
-    </dl>
-    <p class="hint">{{ t('claim_expiry_hint') }} {{ t('how_status_note') }}</p>
+    <div class="how-two">
+      <div>
+        <h2 class="how-sub">{{ t('how_couples') }}</h2>
+        <p>{{ t('how_couples_b') }}</p>
+        <a class="btn btn-primary" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
+      </div>
+      <div>
+        <h2 class="how-sub">{{ t('how_guests') }}</h2>
+        <p>{{ t('how_guests_b') }}</p>
+        <ul class="how-ways">
+          <li><strong>{{ t('how_buy_t') }}</strong> {{ t('how_buy_b') }}</li>
+          {% if concierge_link_url() %}<li><strong>{{ t('how_order_t') }}</strong> {{ t('how_order_b') }}</li>{% endif %}
+          <li><strong>{{ t('how_cash_t') }}</strong> {{ t('how_cash_b') }}</li>
+        </ul>
+        <a class="btn btn-ghost" href="{{ url_for('find') }}">{{ t('nav_find') }}</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="faq-sec">
   <div class="sec-inner">
     <h2 class="sec-title">{{ t('faq_title') }}</h2>
-    <ol class="faq-cols">
-      {% for n in [1, 2, 3, 4, 5, 6] %}
+    <ul class="faq-cols">
+      {% for n in [1, 5, 6, 3, 4, 2] %}
       <li><details><summary><span>{{ t('faq_q' ~ n) }}</span></summary>
         <p>{{ t('faq_a' ~ n) }}</p></details></li>
       {% endfor %}
-    </ol>
+    </ul>
     <p class="sec-links"><a class="link-arrow" href="{{ url_for('guides') }}">{{ t('guides_link_from_how') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
   </div>
-</section>
-
-<section class="closing">
-  <h2 class="closing-title">{{ t('how_money_t') }}</h2>
-  <p>{{ t('how_money_b') }}</p>
-  <div class="closing-ctas"><a class="btn btn-primary btn-lg" href="{{ url_for('signup') }}">{{ t('cta_start') }}</a></div>
 </section>
 </div>
 {% endblock %}

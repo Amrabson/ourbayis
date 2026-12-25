@@ -1,0 +1,13 @@
+{# The tile of a gift set: its pictures together, its name and what it comes to. `to`: the registry it is for. #}
+{% macro set_tiles(sets, to=None, h='h3') -%}
+<ul class="set-tiles">
+  {% for s in sets %}
+  <li class="set-tile">
+    <span class="set-pics n{{ s.pics | length }}" aria-hidden="true">{% for c in s.pics %}<span><img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="160" height="160"></span>{% endfor %}</span>
+    <{{ h }}><a href="{{ url_for('gift_set', slug=s.slug, to=to) }}">{{ s.name }}</a></{{ h }}>
+    {% if s.line %}<p class="set-line">{{ s.line }}</p>{% endif %}
+    <p class="hx-pcard-price">₪{{ '{:,}'.format(s.price) }}{% set _e = estimate_label(s.price) %}{% if _e %} <span class="bdi">{{ _e }}</span>{% endif %}</p>
+  </li>
+  {% endfor %}
+</ul>
+{%- endmacro %}

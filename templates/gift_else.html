@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_sets.html" import set_tiles with context %}
 {% block title %}{{ t('else_title') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {% block content %}
@@ -11,6 +12,11 @@
     <button class="btn btn-primary" type="submit">{{ t('find_btn') }}</button>
   </form>
   {% if q %}<p class="else-all"><a href="{{ url_for('gift_else', slug=reg['slug']) }}">{{ t('else_all') }}</a></p>{% endif %}
+  {% if sets %}
+  <h2 class="item-h">{{ t('sets_h') }}</h2>
+  {{ set_tiles(sets, to=reg['slug']) }}
+  <h2 class="item-h">{{ t('sets_single_h') }}</h2>
+  {% endif %}
   {% if items %}
   <ul class="send-grid">
     {% for c in items %}
