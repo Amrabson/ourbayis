@@ -161,7 +161,7 @@ NO_STORE_ENDPOINTS = {
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
-    "account", "registry_share", "dashboard_print", "concierge_thanks", "concierge_track",
+    "account", "registry_share", "dashboard_print", "concierge_thanks", "concierge_track", "remember",
 }
 
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
@@ -6023,15 +6023,35 @@ def _dates_token(email):
     return _gift_signer("dates").dumps(email)
 
 
+def _date_from_hebrew(day, choice, today):
+    """(a day this Hebrew day and month fell on, "") or (None, what's wrong). No year is asked: the latest one that had that very day,
+    so a 30th or an Adar I keeps coming round as it should."""
+    if not (day and choice):
+        return None, "dates_err_hd"
+    if not day.isdecimal() or choice not in ob_hebcal.MONTH_CHOICES or not 1 <= int(day) <= 30:
+        return None, "dates_err_fill"
+    this = ob_hebcal.to_hebrew(today)[0]
+    for year in range(this, this - 20, -1):
+        month = ob_hebcal.resolve_month(choice, year)
+        if int(day) <= ob_hebcal.month_days(month, year) and (choice != "adar1" or ob_hebcal.is_leap(year)):
+            return ob_hebcal.from_hebrew(year, month, int(day)), ""
+    return None, "dates_err_hd_day"
+
+
 def _date_from_form():
     """({who, kind, on_date, yearly, next_on, send_on}, "") or (None, what's wrong)."""
     who = " ".join((request.form.get("who") or "").split())[:80]
     kind = request.form.get("kind")
     kind = kind if kind in DATE_KINDS else "other"
-    on, today = _event_day(request.form.get("on_date")), _today()
+    on, today, yearly = _event_day(request.form.get("on_date")), _today(), kind in DATE_YEARLY
+    hebrew = [(request.form.get(k) or "").strip() for k in ("hd_day", "hd_month")]
+    if any(hebrew):   # it goes before the other date
+        on, why = _date_from_hebrew(*hebrew, today)
+        if why:
+            return None, why
+        on = on if yearly else _date_next(on, 1, today)   # once: the next time it comes round
     if not who or not on:
         return None, "dates_err_fill"
-    yearly = kind in DATE_YEARLY
     nxt = _date_next(on, yearly, today + timedelta(days=DATE_LEAST))
     if nxt is None:
         return None, "dates_err_past" if on < today else "dates_err_soon"
@@ -6041,11 +6061,21 @@ def _date_from_form():
                 send_on=_date_send_on(nxt, today).isoformat()), ""
 
 
+def _date_there(db, email, row):
+    return db.execute("SELECT 1 FROM simcha_dates WHERE email=? AND who=? AND kind=? AND on_date=?",
+                      (email, row["who"], row["kind"], row["on_date"])).fetchone() is not None
+
+
+def _dates_forget(db, email):
+    """Nothing is kept for this address any more: our emails about its dates leave the outbox's records too, a waiting one with them."""
+    if not db.execute("SELECT 1 FROM simcha_dates WHERE email=?", (email,)).fetchone():
+        db.execute("DELETE FROM mail_outbox WHERE to_addr=? AND body LIKE '%/remember/%'", (email,))
+
+
 def _date_add(db, email, lang, row, confirmed):
     """False when the address has all the dates it can have. The same date twice is one."""
     with ob_db.write_txn(db):
-        if db.execute("SELECT 1 FROM simcha_dates WHERE email=? AND who=? AND kind=? AND on_date=?",
-                      (email, row["who"], row["kind"], row["on_date"])).fetchone():
+        if _date_there(db, email, row):
             return True
         if db.execute("SELECT COUNT(*) FROM simcha_dates WHERE email=?", (email,)).fetchone()[0] >= DATE_MAX:
             return False
@@ -6061,23 +6091,30 @@ def remember():
         form = request.form
         if is_spam():
             return redirect(url_for("remember"))
-        if rate_limited("dates", limit=12, per=3600):
-            abort(429)
         db, email = get_db(), (request.form.get("email") or "").strip().lower()[:200]
         row, why = _date_from_form()
         if not why and not ob_security.valid_email(email):
             why = "conc_err_email"
         if why:
             flash(tf(why, lang, n=DATE_LEAST), "err")
-        elif ob_security.rate_limited(db, "dates_to", email, 6, 3600) or not _date_add(db, email, lang, row, 0):
-            abort(429)
         else:
+            # One email is enough for all the dates of a family: its page has them all. The same date again means it didn't come.
+            ask = _date_there(db, email, row) or not db.execute(
+                "SELECT 1 FROM simcha_dates WHERE email=? AND confirmed=0 AND created_at >= datetime('now', '-1 hour')", (email,)).fetchone()
+            if ask and (rate_limited("dates", limit=12, per=3600) or ob_security.rate_limited(db, "dates_to", email, 6, 3600)):
+                abort(429)
+            if not _date_add(db, email, lang, row, 0):
+                abort(429)
+            session["dates_to"] = email   # typed once, for the next date
+            track("simcha_date")
+            if not ask:
+                return redirect(url_for("remember", sent=1))
             link = mail_url("remember_mine", lang, token=_dates_token(email))
             body = tf("mail_dates_ask_body", lang, link=link)
             send_mail(email, _t("mail_dates_ask_subj", lang), body, html=mail_html(lang, body, button=(_t("mail_dates_ask_btn", lang), link)))
-            track("simcha_date")
             return redirect(url_for("remember", sent=1))
     return render_template("remember.html", form=form, kinds=DATE_KINDS, sent=request.args.get("sent") == "1", token="",
+                           email=session.get("dates_to", ""),
                            kind=form.get("kind") or request.args.get("for") or "birthday", yearly=DATE_YEARLY), 400 if form else 200
 
 
@@ -6099,6 +6136,7 @@ def remember_mine(token):
         if do in ("off", "all"):
             db.execute("DELETE FROM simcha_dates WHERE email=?" + (" AND id=?" if do == "off" else ""),
                        (email, _row_id(request.form.get("id"))) if do == "off" else (email,))
+            _dates_forget(db, email)
             flash(_t("dates_off_done" if do == "off" else "dates_all_done", lang), "ok")
             return here
         form = request.form
@@ -6119,7 +6157,11 @@ def send_simcha_dates(db, today=None):
     """Queue the emails for dates that are three weeks away (`manage.py remind-dates`, part of `daily`), move a yearly one on to next
     year and delete the others. Nothing on Shabbos or Yom Tov. Needs a request context (mail_url). Returns how many."""
     today = today or _today()
-    db.execute("DELETE FROM simcha_dates WHERE confirmed=0 AND created_at < datetime('now', '-%d days')" % DATE_UNCONFIRMED)
+    old = "confirmed=0 AND created_at < datetime('now', '-%d days')" % DATE_UNCONFIRMED
+    gone = [r["email"] for r in db.execute("SELECT DISTINCT email FROM simcha_dates WHERE " + old)]
+    db.execute("DELETE FROM simcha_dates WHERE " + old)
+    for email in gone:
+        _dates_forget(db, email)
     if il_rest_day(today):
         return 0
     sent = 0

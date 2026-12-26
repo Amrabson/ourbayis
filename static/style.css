@@ -4469,6 +4469,10 @@ img[style*="none"] + .pic-alt { display: block; }
 .dates-list li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .dates-list p { margin: 2px 0 0; }
 .dates-list li form { flex: none; }
+.dates-page .hdate-pick { margin: 6px 0 14px; }
+.dates-page .hdate-pick summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.dates-page .hdate-pick .hint { margin: 0 0 8px; }
+.hdate-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 12px; }
 .dates-page .ask-form small { display: block; margin-top: 4px; font-weight: 400; }
 .homes-page .link-btn, .dates-page .link-btn { padding-inline: 0; text-decoration: underline; font-weight: 500; }
 .homes-list bdi { white-space: nowrap; }

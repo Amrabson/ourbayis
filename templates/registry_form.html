@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_date.html" import hdate_day_month with context %}
 {% block title %}{{ t('redit_title' if reg else 'rnew_title') }} — {{ brand }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
 {# settings: no store menu, so the sections and Save have the room #}
@@ -44,18 +45,7 @@
             <p class="hint">{{ t('r_hdate_hint') }}</p>
             <input type="hidden" name="hdate_was" value="{{ hd.was }}">
             <div class="hdate-row">
-              <label>{{ t('r_hd_day') }}
-                <select name="hd_day">
-                  <option value="">—</option>
-                  {% for d in hd.days %}<option value="{{ d }}" {% if hd.day == d|string %}selected{% endif %}>{{ d if lang != 'he' else hnumeral(d) }}</option>{% endfor %}
-                </select>
-              </label>
-              <label>{{ t('r_hd_month') }}
-                <select name="hd_month">
-                  <option value="">—</option>
-                  {% for value, label in hd.months %}<option value="{{ value }}" {% if hd.month == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
-                </select>
-              </label>
+{{ hdate_day_month(hd) }}
               <label>{{ t('r_hd_year') }}
                 <select name="hd_year">
                   <option value="">—</option>

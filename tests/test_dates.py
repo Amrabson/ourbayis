@@ -84,6 +84,38 @@ def test_the_thirtieth_falls_back_when_the_month_is_short(app_module):
         assert ob_hebcal.to_hebrew(day)[1] == 8 and ob_hebcal.to_hebrew(day)[2] in (29, 30)
 
 
+@pytest.mark.parametrize("day,month", [("14", "adar"), ("14", "adar1"), ("14", "adar2"), ("30", "8"), ("5", "3"), ("30", "adar1")])
+def test_a_hebrew_day_and_month_are_enough(client, app_module, day, month):
+    """Many know a birthday only by its Hebrew date. Adar: a plain one and Adar II are Purim's month, Adar I the first of two."""
+    m, today = app_module, date.today()
+    assert _ask(client, kind="birthday", on_date="", hd_day=day, hd_month=month).status_code == 302
+    assert _ask(client, kind="wedding", on_date="2020-01-01", hd_day=day, hd_month=month, who="Dovid").status_code == 302  # it goes first
+    birthday, wedding = _run("SELECT * FROM simcha_dates ORDER BY id")
+    assert birthday["yearly"] == 1 and wedding["yearly"] == 0
+    at = date.fromisoformat(birthday["next_on"])
+    assert today < at <= today + timedelta(days=400)
+    for _ in range(20):                                                 # and every year after that
+        y, mon, d = ob_hebcal.to_hebrew(at)
+        assert mon == ob_hebcal.resolve_month(month, y) and d in (int(day), 29)
+        at = m._date_next(date.fromisoformat(birthday["on_date"]), 1, at + timedelta(days=30))
+    if day != "30":
+        assert wedding["next_on"] == birthday["next_on"]
+    page = _html(client, _mine(m))
+    assert "Chana and Moshe" in page and "Dovid" in page
+
+
+def test_a_hebrew_date_that_is_not_one(client):
+    for kw, says in ((dict(hd_day="5"), "both the day and the month"), (dict(hd_month="3"), "both the day and the month"),
+                     (dict(hd_day="30", hd_month="2"), "never has 30 days"), (dict(hd_day="30", hd_month="adar"), "never has 30 days"),
+                     (dict(hd_day="x", hd_month="3"), "a name and a date"), (dict(hd_day="\u00b2", hd_month="3"), "a name and a date"),
+                     (dict(hd_day="3", hd_month="99"), "a name and a date")):
+        r = _ask(client, on_date="", **kw)
+        page = r.get_data(as_text=True)
+        assert r.status_code == 400 and says in page, kw
+        assert re.search(r'<details class="hdate-pick" open', page)     # what they picked is still in view
+    assert not _run("SELECT 1 FROM simcha_dates")
+
+
 @pytest.mark.parametrize("kw,says", [(dict(on_date="2020-01-01"), "has passed"), (dict(who=" "), "a name and a date"), (dict(email="x"), "email"),
                                      (dict(on_date="soon"), "a name and a date"), (dict(on_date=(date.today() + timedelta(days=2)).isoformat()), "less than 5 days")])
 def test_what_it_cannot_use(client, kw, says):
@@ -117,6 +149,39 @@ def test_the_pages_show(client, app_module, lang):
     for url in ("/remember", _mine(app_module)):
         assert client.get(url + "?lang=" + lang).status_code == 200
     assert "/remember" in _html(client, "/send")
+
+
+def test_one_email_is_enough_for_a_whole_family(client, app_module):
+    mails = lambda: len(_run("SELECT 1 FROM mail_outbox"))  # noqa: E731
+    for i in range(20):                                                 # more than anyone could add before
+        assert _ask(client, who="Child %d" % i, kind="birthday", on_date="2015-03-%02d" % (i + 1)).status_code == 302
+    assert mails() == 1 and len(_run("SELECT 1 FROM simcha_dates")) == 20
+    assert 'value="dovid@example.com"' in _html(client, "/remember")    # nobody types it twenty times
+    assert client.get("/remember").headers["Cache-Control"] == "no-store"
+    _ask(client, who="Child 1", kind="birthday", on_date="2015-03-02")  # it didn't come? the same date again sends it again
+    assert mails() == 2
+    _run("UPDATE simcha_dates SET confirmed=1")
+    _ask(client, who="Bubby")                                           # a date they haven't said yes to is asked about
+    assert mails() == 3
+
+
+def test_mistakes_do_not_use_up_the_limit(client):
+    for _ in range(14):
+        assert _ask(client, email="x").status_code == 400
+    assert _ask(client).status_code == 302
+
+
+def test_taking_off_all_dates_forgets_the_address(client, app_module):
+    m, url = app_module, _mine(app_module)
+    _ask(client)
+    _ask(client, email="other@example.com")
+    _run("INSERT INTO mail_outbox (to_addr, subject, body) VALUES ('dovid@example.com', 'Your order', 'something else')")
+    client.post(url, data=dict(csrf_token=get_csrf(_html(client, url)), do="all"))
+    assert [(r["to_addr"], r["subject"] == "Your order") for r in _run("SELECT * FROM mail_outbox ORDER BY id")] == [
+        ("other@example.com", False), ("dovid@example.com", True)]
+    _run("UPDATE simcha_dates SET created_at=datetime('now', '-9 days')")
+    _send(m, date.today())                                              # nobody said yes: the email that asked goes too
+    assert not _run("SELECT 1 FROM mail_outbox WHERE to_addr='other@example.com'")
 
 
 # ---- the Setup page
