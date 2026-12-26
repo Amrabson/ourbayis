@@ -3,7 +3,7 @@
 import argparse
 import re
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -55,7 +55,7 @@ def test_the_date_is_thirty_days_after_the_request_and_a_week_after_the_quote(ap
 def test_the_quote_the_page_and_the_reminder_say_it(quoted):  # noqa: F811
     guest, admin, _tok, (kettle, _platta) = quoted
     by = _reqs()[0]["pay_by"]
-    assert by >= (date.today() + timedelta(days=30)).isoformat() and {q["pay_by"] for q in _reqs()} == {by}
+    assert by >= (datetime.now(timezone.utc).date() + timedelta(days=30)).isoformat() and {q["pay_by"] for q in _reqs()} == {by}
     line = f"Please pay by {_words(by)}. If your payment hasn't reached us by then, we cancel the request and the reservation with it."
     assert line in _to("aunt@example.com")[-1]["body"]
     assert line.replace("'", "&#39;") in _html(guest, kettle)

@@ -3080,6 +3080,20 @@ T_EN = {
     "footer_guests": "For guests",
     # gift ideas, for search engines
     "ideas_meta": "Gifts for a new home in Israel by budget, as ready sets or for a time of year, with prices from Israeli stores.",
+    # homepage picture and text rows, back 2026-12-27
+    "give_cash_t": "Money straight to the couple",
+    "give_cash_1": "Through the couple's own PayPal, Stripe, Bit or PayBox link, by Zelle or US bank transfer, or from elsewhere by transfer straight to their Israeli account.",
+    "give_cash_2": "For a specific gift, or simply towards the new home.",
+    "give_cash_3": "Guests abroad never have to face an Israeli checkout.",
+    "home_tools_fund_t": "Share the big gifts",
+    "hx_ui_bank": "Bank transfer",
+    "hx_ui_cash_t": "A gift for the new home",
+    "hx_ui_cash_via": "Straight to the couple, through their own link",
+    "hx_ui_cash_btn": "Send",
+    "hx_cash_cta": "How cash gifts work",
+    "hx_ui_chip_t": "Fridge: chip in together",
+    "hx_ui_chip_meta": "{got} of {price} · 7 guests",
+    "hx_ui_chip_btn": "Chip in",
 }
 
 T_HE = {
@@ -6152,6 +6166,20 @@ T_HE = {
     "footer_guests": "לאורחים",
     # gift ideas, for search engines
     "ideas_meta": "מתנות לבית חדש בישראל לפי תקציב, כסטים מוכנים או לפי עונה, עם מחירים מחנויות בארץ.",
+    # homepage picture and text rows, back 2026-12-27
+    "give_cash_t": "כסף ישירות לזוג",
+    "give_cash_1": "דרך קישור ה-PayPal,‏ Stripe,‏ Bit או PayBox של הזוג עצמם, ב-Zelle או בהעברה מבנק בארה״ב, או מכל מקום אחר בהעברה ישירות לחשבון שלהם בישראל.",
+    "give_cash_2": "עבור מתנה מסוימת, או פשוט לבית החדש.",
+    "give_cash_3": "אורחים בחו״ל לא צריכים להתמודד עם קופה ישראלית.",
+    "home_tools_fund_t": "חולקים את המתנות הגדולות",
+    "hx_ui_bank": "העברה בנקאית",
+    "hx_ui_cash_t": "מתנה לבית החדש",
+    "hx_ui_cash_via": "ישירות לזוג, דרך הקישור שלהם",
+    "hx_ui_cash_btn": "שליחה",
+    "hx_cash_cta": "איך עובדות מתנות כספיות",
+    "hx_ui_chip_t": "מקרר: משתתפים יחד",
+    "hx_ui_chip_meta": "{got} מתוך {price} · 7 אורחים",
+    "hx_ui_chip_btn": "להשתתף",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

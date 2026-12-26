@@ -1752,6 +1752,43 @@ def plan_pins(db):
     return pins
 
 
+WANTED_MIN = 3        # this many different couples and buyers before a gift moves up: one family can't push it there
+WANTED_DAYS = 365
+
+
+def most_wanted_items(db, limit=12):
+    """The homepage's "Most-wanted gifts": what couples put on their registries and guests really give, the past year.
+    Each registry with the gift counts once; each registry it was given on, and each buyer who had us send it without a
+    registry, counts twice. Gifts with too little behind them keep the hand-picked order (featured, starter pack), after
+    the ones that earned a place. One of each option group, so a row isn't four urns."""
+    since = f"-{WANTED_DAYS} days"
+    seen, score = {}, {}
+    for sql, points in (
+            ("SELECT DISTINCT catalog_id, 'r' || registry_id FROM registry_items WHERE catalog_id IS NOT NULL AND archived=0"
+             " AND created_at >= datetime('now', ?)", 1),
+            ("SELECT DISTINCT i.catalog_id, 'r' || c.registry_id FROM claims c JOIN registry_items i ON i.id=c.item_id"
+             " WHERE i.catalog_id IS NOT NULL AND c.kind='item' AND c.status IN ('reported', 'received')"
+             " AND c.created_at >= datetime('now', ?)", 2),
+            ("SELECT DISTINCT catalog_id, 'g' || LOWER(guest_email) FROM concierge_requests WHERE catalog_id IS NOT NULL"
+             " AND registry_id IS NULL AND status IN ('paid', 'ordered', 'delivered') AND created_at >= datetime('now', ?)", 2)):
+        for cid, who in db.execute(sql, (since,)).fetchall():
+            seen.setdefault(cid, set()).add(who)
+            score[cid] = score.get(cid, 0) + points
+    rows = db.execute(
+        "SELECT * FROM catalog_items WHERE active=1 AND image != '' AND url != '' AND COALESCE(availability, '') != 'unavailable'"
+        " ORDER BY featured DESC, (COALESCE(starter_group, '') != '') DESC, sort").fetchall()
+    earned = {cid: n for cid, n in score.items() if len(seen[cid]) >= WANTED_MIN}
+    picks, groups = [], set()
+    for r in sorted(rows, key=lambda r: -earned.get(r["id"], 0)):   # a stable sort: the rest stay as they were
+        if r["option_group"] and r["option_group"] in groups:
+            continue
+        groups.add(r["option_group"])
+        picks.append(r)
+        if len(picks) == limit:
+            break
+    return picks
+
+
 @app.route("/")
 def index():
     db = get_db()
@@ -1772,9 +1809,9 @@ def index():
     # store-style rows (2026-11-30, after The Knot's registry store): a most-wanted carousel, a picture per room,
     # brands with one of their products. Only items a guest can buy today, with a store picture.
     buyable = "active=1 AND image != '' AND url != '' AND COALESCE(availability, '') != 'unavailable'"
-    most_wanted = db.execute(
-        "SELECT * FROM catalog_items WHERE " + buyable +
-        " ORDER BY featured DESC, (COALESCE(starter_group, '') != '') DESC, sort LIMIT 12").fetchall()
+    most_wanted = most_wanted_items(db)
+    big = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND seed_key LIKE 'fridge-%' AND price_nis >= 2000"
+                     " ORDER BY featured DESC, sort LIMIT 1").fetchone()   # the picture of guests sharing a big gift
     room_pics = {}
     for r in rooms:
         row = db.execute("SELECT * FROM catalog_items WHERE " + buyable + " AND category=?"
@@ -1793,7 +1830,7 @@ def index():
         "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
         (reg["id"],))} if reg else set()
     return render_template("index.html", rooms=rooms, hero_items=hero, hero_stores=stores,
-                           most_wanted=most_wanted, room_pics=room_pics, have=have, has_reg=bool(reg),
+                           most_wanted=most_wanted, big=big, room_pics=room_pics, have=have, has_reg=bool(reg),
                            brand_tiles=brand_tiles, season_bands=season_bands(db))
 
 

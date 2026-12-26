@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27, the picture rows are back, and a most-wanted row that is really that (owner's request)
+- The two homepage rows with a picture on one side and text on the other (money straight to the couple, sharing a big gift) are back, lower down. The second shows a real fridge
+  from the catalog with its price.
+- "Most-wanted gifts" now reorders itself from what couples put on registries and what guests give, once at least three different people are behind a gift.
+  Until then it shows our picks, as before. Two versions of the same gift no longer both appear.
+- Tests: new `test_most_wanted.py`. Full suite: 1791 passed, 3 skipped.
+
 ## 2026-12-26, fewer doors (owner: "do more?")
 - **One page to plan a home.** The new home checklist now also adds up what it costs and has three starting points (bare minimum, a working home, everything). The separate
   cost page is gone; its address leads to the checklist. The six questions are still there, linked from the checklist.

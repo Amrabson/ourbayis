@@ -41,3 +41,14 @@ def test_no_numbered_how_it_works_steps(client):
 
 def test_wording():
     assert "paste a link" in i18n.T_EN["how_couples_b"]
+
+
+def test_the_picture_rows_are_lower_down(client):
+    """The owner likes these two rows (2026-12-27): keep them, after how a guest gives and the brands."""
+    for lang in ("en", "he"):
+        table = i18n.T_EN if lang == "en" else i18n.T_HE
+        html = client.get(f"/?lang={lang}").get_data(as_text=True)
+        assert html.index('class="hx-give"') < html.index('class="hx-brands"') < html.index('class="hx-feature"') < html.index("hx-faq")
+        rows = html.split('<section class="hx-feature', 1)[1].split('class="faq-sec', 1)[0]
+        assert table["home_tools_fund_t"] in rows and table["give_cash_t"] in rows and 'class="hx-ui-pic"' in rows
+        assert "{got}" not in rows and "{price}" not in rows

@@ -78,6 +78,10 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
 - One door for each thing (2026-12-26): planning is `/checklist`, browsing for a gift is `/gift-ideas` (budget, sets, seasons, rooms). Don't add another index page or homepage row for
   either; add to those. On the homepage `.hx-give` lists the ways to give with "Have us order it" first. The footer is three groups: couples, guests, OurBayis.
+- **The owner likes the two picture-and-text rows on the homepage** (`.hx-feature`: money, sharing a big gift with a real fridge picture). They were taken out on 2026-12-26 and
+  asked back the next day. Keep them, below the brands.
+- **"Most-wanted gifts" follows real use** (`most_wanted_items`, 2026-12-27): the past year's registries (1 point each), gifts really given and orders without a registry (2 each).
+  A gift needs `WANTED_MIN` = 3 different couples or buyers to move up; the rest stay in the hand-picked order (`featured`, starter pack, `sort`). One per option group.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
 ## Questions, thank-you notes, budget helper (v13, 2026-12-24)

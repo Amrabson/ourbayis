@@ -4474,3 +4474,34 @@ img[style*="none"] + .pic-alt { display: block; }
   .hx-give-grid { grid-template-columns: minmax(0, 1fr); }
   .site-footer .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---- homepage picture and text rows, back at the owner's request (2026-12-27) ---- */
+.hx-feature { padding: clamp(28px, 4vw, 48px) 0; }
+.hx-feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 88px); align-items: center; }
+.hx-feature-flip .hx-shot { order: 2; }
+.hx-feature-copy p { color: var(--ink-soft); font-size: 1.05rem; max-width: 46ch; }
+.hx-feature-copy p.hx-fine { font-size: .95rem; color: var(--ink); font-weight: 600; }
+.hx-feature-copy .btn { margin-top: 8px; }
+.hx-shot {
+  background: var(--paper-deep); border-radius: 28px; min-height: 340px; display: grid; place-items: center;
+  padding: clamp(24px, 4vw, 48px);
+}
+.hx-ui {
+  width: min(320px, 100%); background: #fff; border-radius: 20px; padding: 22px; box-shadow: var(--shadow-lg);
+  display: grid; gap: 10px;
+}
+.hx-ui-title { margin: 0; font-weight: 800; font-size: 1.05rem; }
+.hx-ui-amount { margin: 0; font-weight: 800; font-size: 2.2rem; letter-spacing: -.03em; }
+.hx-ui-label { margin: 0; color: var(--ink-soft); font-size: .86rem; }
+.hx-ui-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.hx-ui-pills span { border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .84rem; font-weight: 600; }
+.hx-ui-pills span:first-child { border-color: var(--ink); }
+.hx-ui-btn { display: block; text-align: center; background: var(--ink); color: #fff; border-radius: 999px; padding: 10px; font-weight: 700; margin-top: 4px; }
+.hx-ui-bar { height: 10px; border-radius: 999px; background: var(--navy-soft); overflow: hidden; }
+.hx-ui-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.hx-ui-pic { width: 100%; height: 180px; object-fit: contain; }
+@media (max-width: 900px) {
+  .hx-feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .hx-feature-flip .hx-shot { order: 0; }
+  .hx-shot { min-height: 260px; }
+}

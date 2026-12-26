@@ -162,7 +162,6 @@
   <div class="hx-wrap hx-give-grid">
     <div>
       <h2 class="hx-h2" id="hx-give-h">{{ t('hx_give_t') }}</h2>
-      <p>{{ t('give_cash_4') }}</p>
       <a class="btn btn-ghost" href="{{ url_for('how') }}">{{ t('nav_how') }}</a>
     </div>
     <ul>
@@ -211,6 +210,47 @@
   </div>
 </section>
 {% endif %}
+
+{# ============ 5c. picture and text rows: money, big gifts (back at the owner's request, 2026-12-27) ============ #}
+<section class="hx-feature">
+  <div class="hx-wrap hx-feature-grid">
+    <div class="hx-shot" aria-hidden="true">
+      <div class="hx-ui">
+        <p class="hx-ui-title">{{ t('hx_ui_cash_t') }}</p>
+        <p class="hx-ui-amount">₪ 500</p>
+        <p class="hx-ui-label">{{ t('hx_ui_cash_via') }}</p>
+        <div class="hx-ui-pills"><span>PayPal</span><span>Bit</span><span>PayBox</span><span>{{ t('hx_ui_bank') }}</span></div>
+        <span class="hx-ui-btn">{{ t('hx_ui_cash_btn') }}</span>
+      </div>
+    </div>
+    <div class="hx-feature-copy">
+      <h2 class="hx-h2">{{ t('give_cash_t') }}</h2>
+      <p>{{ t('give_cash_1') }} {{ t('give_cash_2') }} {{ t('give_cash_3') }}</p>
+      <p class="hx-fine">{{ t('give_never') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('how') }}">{{ t('hx_cash_cta') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="hx-feature hx-feature-flip">
+  <div class="hx-wrap hx-feature-grid">
+    <div class="hx-shot" aria-hidden="true">
+      <div class="hx-ui">
+        {% if big %}<img class="hx-ui-pic" src="{{ big['image'] | thumb }}" data-full="{{ big['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="180">{% endif %}
+        <p class="hx-ui-title">{{ t('hx_ui_chip_t') }}</p>
+        <div class="hx-ui-bar"><span style="width: 62%"></span></div>
+        {% set _p = big['price_nis'] if big else 3490 %}<p class="hx-ui-label">{{ tf('hx_ui_chip_meta', got='₪{:,}'.format((_p * 0.0062) | round | int * 100), price='₪{:,}'.format(_p)) }}</p>
+        <div class="hx-ui-pills"><span>₪100</span><span>₪250</span><span>₪500</span></div>
+        <span class="hx-ui-btn">{{ t('hx_ui_chip_btn') }}</span>
+      </div>
+    </div>
+    <div class="hx-feature-copy">
+      <h2 class="hx-h2">{{ t('home_tools_fund_t') }}</h2>
+      <p>{{ t('give_cash_4') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('sample') }}">{{ t('cta_sample') }}</a>
+    </div>
+  </div>
+</section>
 
 {# ============ 9. questions ============ #}
 <section class="faq-sec hx-faq">
