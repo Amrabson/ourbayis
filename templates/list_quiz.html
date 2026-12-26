@@ -68,7 +68,7 @@
         </div>
       </form>
       {% if est %}<p class="hint setup-est-note">{{ estimate_note() }}</p>{% endif %}
-      <p class="hint">{{ t('quiz_foot') }} <a href="{{ url_for('setup_cost') }}">{{ t('quiz_to_cost') }}</a></p>
+      <p class="hint">{{ t('quiz_foot') }} <a href="{{ url_for('checklist_page', start='home') }}">{{ t('quiz_to_cost') }}</a></p>
     </section>
     {% endif %}
   </div>

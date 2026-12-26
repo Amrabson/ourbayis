@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Seasonal / themed product collections served at /collections and /collections/<slug>.
+"""Seasonal / themed product collections listed on /gift-ideas and served at /collections/<slug>.
 
 Named ob_collections (not "collections": that would shadow the standard library).
 

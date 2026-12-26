@@ -71,7 +71,6 @@ PAGES = {  # url -> output dir (relative)
     "/gift-ideas/200-500": "gift-ideas/200-500",
     "/gift-ideas/500-1500": "gift-ideas/500-1500",
     "/gift-ideas/1500-plus": "gift-ideas/1500-plus",
-    "/setup-cost": "setup-cost",
     "/checklist": "checklist",
     "/send": "send",
     "/send/several": "send/several",
@@ -83,7 +82,7 @@ PAGES = {  # url -> output dir (relative)
 }
 # /catalog/<slug> item pages -> item/<slug>/ and /gifts/<slug> category pages -> gifts/<slug>/ are
 # added to the page list in main() (from the demo DB and A.GIFT_CATS) and mapped in page_path().
-AUTH_STUBS = ("signup", "login", "forgot", "dashboard", "account", "registry/new", "setup-cost/", "checklist/", "build-my-list/")
+AUTH_STUBS = ("signup", "login", "forgot", "dashboard", "account", "registry/new", "checklist/", "build-my-list/")
 
 
 def rel_prefix(out_dir):
@@ -151,8 +150,6 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
             return out
         if path.startswith("/guides/"):
             return "guides/" + path.rsplit("/", 1)[1] + "/"
-        if path == "/collections":
-            return "collections/"
         if re.fullmatch(r"/collections/[a-z-]+/pick", path):   # needs an account
             return "demo-only/"
         if path.startswith("/collections/") and path.count("/") == 2:
@@ -274,7 +271,7 @@ def export_public(out, lang, pages, folders):
     c, go_map, written = A.app.test_client(), go_links(), 0
     demo_tour.quiet(A)
     nexts = {"/signup": "demo/new-registry", "/login": "demo/dashboard", "/find": "demo/find", "/remember": "demo/remember/sent", "/concierge/": "demo/order/sent",
-             "/setup-cost/start": "demo/manage", "/checklist/start": "demo/manage", "/build-my-list/start": "demo/manage"}
+             "/checklist/start": "demo/manage", "/build-my-list/start": "demo/manage"}
     for one in ob_sets.BY_SLUG:
         nexts[f"/sets/{one}/order"] = {"choose": f"sets/{one}/order", "send": "demo/order/sent"}
     nexts.update(dict.fromkeys(folders, "demo/homes/total"))
@@ -359,7 +356,6 @@ def main():
     import guides as _guides
     for _g in _guides.GUIDES:
         pages[f"/guides/{_g['slug']}"] = f"guides/{_g['slug']}"
-    pages["/collections"] = "collections"
     import ob_collections as _oc
     for _c in _oc.COLLECTIONS:
         pages[f"/collections/{_c['slug']}"] = f"collections/{_c['slug']}"
@@ -406,11 +402,13 @@ def main():
             n, nowhere = task.result()
             written, lost = written + n, lost | nowhere
     # earlier previews had the sample registry at /registry/ and /sample/: keep those addresses alive
-    for old_dir, new_rel in ((lang + old, "../demo/registry/") for lang in ("", "he/") for old in ("registry", "sample")):
+    moved = dict(registry="../demo/registry/", sample="../demo/registry/")
+    moved["setup-cost"], moved["collections"] = "../checklist/", "../gift-ideas/#collections"   # part of those pages since 2026-12-26
+    for old_dir, new_rel in ((lang + old, to) for lang in ("", "he/") for old, to in moved.items()):
         target = out / old_dir / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" '
-                          f'content="0; url={new_rel}"><a href="{new_rel}">Sample registry</a>',
+                          f'content="0; url={new_rel}"><a href="{new_rel}">OurBayis</a>',
                           encoding="utf-8")
     shutil.rmtree(TMP, ignore_errors=True)
     print(f"wrote {written} pages to {out}")

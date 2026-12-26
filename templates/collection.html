@@ -15,9 +15,7 @@
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": {{ t('nav_ideas') | tojson }},
       "item": {{ (ext_url('gift_ideas') ~ ('?lang=he' if rtl else '')) | tojson }} },
-    { "@type": "ListItem", "position": 2, "name": {{ t('collections_title') | tojson }},
-      "item": {{ (ext_url('collections_index') ~ ('?lang=he' if rtl else '')) | tojson }} },
-    { "@type": "ListItem", "position": 3, "name": {{ _title | tojson }}, "item": {{ _self | tojson }} }
+    { "@type": "ListItem", "position": 2, "name": {{ _title | tojson }}, "item": {{ _self | tojson }} }
   ]
 }
 </script>
@@ -46,7 +44,6 @@
       <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
         <ol>
           <li><a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a></li>
-          <li><a href="{{ url_for('collections_index') }}">{{ t('collections_title') }}</a></li>
           <li aria-current="page">{{ _title }}</li>
         </ol>
       </nav>

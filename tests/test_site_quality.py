@@ -7,7 +7,7 @@ import sqlite3
 
 
 def test_every_page_has_a_skip_link_to_main(client):
-    for url in ("/?lang=en", "/catalog?lang=he", "/gift-ideas", "/setup-cost", "/setup-cost?lang=he",
+    for url in ("/?lang=en", "/catalog?lang=he", "/gift-ideas", "/checklist", "/checklist?lang=he",
                 "/gifts/kitchen", "/gifts/shabbos-table?lang=he"):
         html = client.get(url).get_data(as_text=True)
         assert 'class="skip-link" href="#main"' in html and '<main id="main"' in html

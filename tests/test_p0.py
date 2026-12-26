@@ -137,7 +137,7 @@ def test_claim_and_guest_manage(app_module):
     guest = app_module.app.test_client()
     r = guest.get(f"/g/{token}")
     assert r.status_code == 200
-    assert b"guest" not in r.data  # sanity: no stray debug text
+    assert b"guest" not in r.data.split(b"<footer", 1)[0]  # sanity: no stray debug text (the footer has "For guests")
 
 
 def test_duplicate_form_key_one_claim(app_module):

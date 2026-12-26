@@ -1,5 +1,8 @@
 # TODO
 
+## Fewer doors (2026-12-26)
+- [ ] Fluent Hebrew read: `ck_title/meta/sub/fill/cost_h`, `setup_faq_*`, `ideas_sub/title/meta/season_h`, `hx_give_t`, `hx_send_b_us`, `footer_couples/guests`.
+
 ## Several homes, remembering a simcha, Setup (2026-12-26)
 - [ ] Owner: decide the fee for each further home (now 20 shekels, or 8% if that's more: `OB_CONCIERGE_FEE_HOME`).
 - [ ] Owner: after a deploy, Reload (migration 71 runs on start), then open More, Setup and go through what it says.

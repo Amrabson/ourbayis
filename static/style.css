@@ -1993,17 +1993,14 @@ main:focus { outline: none; }
 .fund-panel .warn-note { margin: 0 0 12px; }
 .check-fund-suggest { margin-top: 10px; }
 
-/* /setup-cost calculator */
-.setup-page .setup-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
-.setup-page .setup-chip {
-  display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; min-width: 0; text-decoration: none;
-  border: 1.5px solid rgba(0, 0, 0, 0.14); border-radius: 10px; background: #fff; color: var(--navy);
-}
-.setup-page .setup-chip strong { font-weight: 600; }
-.setup-page .setup-chip span { font-size: .85rem; color: var(--ink-soft); }
-.setup-page .setup-chip[aria-checked="true"] { border-color: var(--navy); box-shadow: 0 0 0 3px var(--gold-soft); background: var(--paper); }
-.setup-page .setup-chip:hover { border-color: var(--navy); }
-.setup-page .setup-group-total { margin: 0 0 4px; }
+/* planning lists: the six questions' draft */
+
+
+
+
+
+
+
 .setup-page .setup-row a { color: inherit; text-decoration: underline; text-decoration-color: rgba(196, 49, 75, 0.22); text-underline-offset: 3px; }
 .setup-page .starter-bar .btn { white-space: normal; }
 /* the ghost button is navy on the navy bar: draw it in paper ink */
@@ -2011,17 +2008,16 @@ main:focus { outline: none; }
 .setup-page .starter-bar :focus-visible { outline-color: var(--gold-bright); box-shadow: none; }  /* navy ring would vanish on the navy bar */
 .setup-page .starter-bar .btn-ghost:hover,.setup-page .starter-bar .btn-ghost:focus-visible { background: rgba(255, 255, 255, .14); color: #fff; }
 .setup-page .setup-est-note { margin-top: 14px; }
-.setup-page .setup-sec { padding: clamp(36px, 6vw, 64px) 0 0; }
-.setup-page .setup-out { margin: 14px 0; padding-inline-start: 1.2em; }
-.setup-page .setup-out li { margin: 4px 0; }
-@media (max-width: 760px) { .setup-page .setup-presets { grid-template-columns: minmax(0, 1fr); } }
+
+
+
 @media (max-width: 560px) {
   .setup-page .starter-bar { padding: 10px 14px; gap: 8px 12px; }
   .setup-page .starter-bar #starter-tally, .setup-page .starter-bar .starter-tally { font-size: 1rem; line-height: 1.3; flex-basis: 100%; margin: 0; }
   .setup-page .starter-bar .btn { padding: 8px 14px; font-size: .9rem; }
   .setup-page .starter-bar .link-arrow { font-size: .9rem; }
-  .setup-page .setup-presets { gap: 8px; }
-  .setup-page .setup-chip { padding-block: 10px; }
+  
+  
 }
 
 /* ---------- homepage tools strip + calculator-list handoff ---------- */
@@ -2129,7 +2125,7 @@ main:focus { outline: none; }
 .quiz-page .quiz-why ul { margin: 6px 0 0; padding-inline-start: 1.2em; }
 .quiz-page .quiz-why li { margin-bottom: 4px; }
 .quiz-page .quiz-qty { color: var(--ink-soft); font-weight: 400; }
-.quiz-alt { margin: 12px 0 0; }
+
 .quiz-signup-link { margin-top: 6px; }
 .home .tools-grid:has(.tool-card:nth-child(4)) { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 860px) { .home .tools-grid:has(.tool-card:nth-child(4)) { grid-template-columns: 1fr; } }
@@ -2323,7 +2319,6 @@ input, select, textarea { border-radius: 10px; }
 .hx { background: #fff; }
 .hx-wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
 .hx-h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); margin: 0 0 18px; }
-.hx-h2-sm { font-size: 1.15rem; font-weight: 700; letter-spacing: 0; color: var(--ink-soft); margin: 0 0 18px; text-align: center; }
 
 /* 1. hero */
 .hx-hero { padding: clamp(36px, 6vw, 80px) 0 clamp(32px, 5vw, 64px); }
@@ -2377,36 +2372,28 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-door .sample-flag { margin-inline-end: 6px; }
 
 /* 3. stores */
-.hx-stores { padding: clamp(32px, 4vw, 48px) 0; border-bottom: 1px solid var(--line); }
-.hx-store-list {
-  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 40px;
-}
-.hx-store-list li { font-weight: 800; font-size: clamp(1.05rem, 1.8vw, 1.35rem); letter-spacing: -.02em; color: #757571; white-space: nowrap; }  /* was #7d7d79 (4.13:1 on white) */
+
+
+  /* was #7d7d79 (4.13:1 on white) */
 
 /* 5. feature rows */
-.hx-feature { padding: clamp(28px, 4vw, 48px) 0; }
-.hx-feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 6vw, 88px); align-items: center; }
-.hx-feature-flip .hx-shot { order: 2; }
-.hx-feature-copy p { color: var(--ink-soft); font-size: 1.05rem; max-width: 46ch; }
-.hx-feature-copy p.hx-fine { font-size: .95rem; color: var(--ink); font-weight: 600; }
-.hx-feature-copy .btn { margin-top: 8px; }
-.hx-shot {
-  background: var(--paper-deep); border-radius: 28px; min-height: 340px; display: grid; place-items: center;
-  padding: clamp(24px, 4vw, 48px);
-}
-.hx-ui {
-  width: min(320px, 100%); background: #fff; border-radius: 20px; padding: 22px; box-shadow: var(--shadow-lg);
-  display: grid; gap: 10px;
-}
-.hx-ui-title { margin: 0; font-weight: 800; font-size: 1.05rem; }
-.hx-ui-amount { margin: 0; font-weight: 800; font-size: 2.2rem; letter-spacing: -.03em; }
-.hx-ui-label { margin: 0; color: var(--ink-soft); font-size: .86rem; }
-.hx-ui-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-.hx-ui-pills span { border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .84rem; font-weight: 600; }
-.hx-ui-pills span:first-child { border-color: var(--ink); }
-.hx-ui-btn { display: block; text-align: center; background: var(--ink); color: #fff; border-radius: 999px; padding: 10px; font-weight: 700; margin-top: 4px; }
-.hx-ui-bar { height: 10px; border-radius: 999px; background: var(--navy-soft); overflow: hidden; }
-.hx-ui-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* 9. FAQ */
 .hx-faq { padding: clamp(48px, 7vw, 96px) 0; }
@@ -2426,10 +2413,10 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-close p { color: var(--ink-soft); max-width: 56ch; margin: 0 auto 28px; font-size: 1.06rem; }
 
 @media (max-width: 900px) {
-  .hx-hero-grid, .hx-feature-grid, .hx-faq-grid { grid-template-columns: minmax(0, 1fr); }
-  .hx-feature-flip .hx-shot { order: 0; }
+  .hx-hero-grid, .hx-faq-grid { grid-template-columns: minmax(0, 1fr); }
+  
 
-  .hx-shot { min-height: 260px; }
+  
 }
 @media (max-width: 700px) {
   .hx-start-grid { grid-template-columns: minmax(0, 1fr); }
@@ -2751,8 +2738,8 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .req-form input, .req-form textarea { width: 100%; margin-top: 4px; font-weight: 400; }
 @media (max-width: 760px) { .req-inner { grid-template-columns: minmax(0, 1fr); } }
 
-.hx-send-line { margin: 18px 0 0; text-align: center; }
-.hx-send-line a { color: inherit; font-weight: 700; }
+
+
 .deliver-from { font-weight: 600; }
 .event-chessed-hint[hidden] { display: none; }
 /* send page on a phone: a smaller picture beside the name, so the form starts on the first screen */
@@ -2863,7 +2850,7 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .ck-head { background: var(--peach); padding: clamp(28px, 4vw, 52px) 0 clamp(22px, 3vw, 36px); }
 .ck-head .sheet-title { margin: 0 0 10px; }
 .ck-head .page-sub { color: var(--ink); max-width: 62ch; margin: 0 0 10px; }
-.ck-note { margin: 0 0 6px; max-width: 70ch; color: var(--ink); }
+
 .ck-print-note { display: none; }
 .ck-sections { padding: 14px 0 8px; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .ck-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 44px; align-items: start; } }
@@ -2883,7 +2870,7 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .ck-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .ck-line input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent-deep); grid-row: 1 / span 2; align-self: start; margin-top: 2px; }
 .ck-line label { font-weight: 500; cursor: pointer; line-height: 1.35; padding: 1px 0; }
-.ck-line input:checked + label { color: var(--ink-soft); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ck-line input:checked + label { font-weight: 700; }
 .ck-price { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: .95rem; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; padding: 4px 0; }
 .ck-price:hover, .ck-price:focus-visible { text-decoration-color: var(--ink); }
 .ck-line input:focus-visible, .ck-bar :focus-visible, .ck-sec summary:focus-visible, .ck-price:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -3353,12 +3340,12 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 @media (min-width: 861px) { .cat-bar .cat-send { display: none; } }   /* it's in the header there */
 
 /* home: the planning tools as plain links */
-.hx-more { padding: clamp(28px, 4vw, 48px) 0; border-top: 1px solid var(--line); }
-.hx-more .hx-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 36px; }
-.hx-more h2 { margin: 0; text-align: start; }
-.hx-more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; }
-.hx-more a { display: inline-block; padding: 10px 0; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.hx-more a:hover { text-decoration-thickness: 2px; }
+
+
+
+
+
+
 
 /* the guest's page: on a computer the filters are one row, and the drawing of the home follows the gifts */
 .reg-body > .reg-plan { max-width: 560px; margin: 44px 0 0; }
@@ -3393,7 +3380,7 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
   /* home: brands scroll sideways instead of stacking eight pictures */
   .hx-brand-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 0 20px 8px; scrollbar-width: none; }
   .hx-brand-list li { flex: 0 0 150px; scroll-snap-align: center; }
-  .hx-more ul { flex-direction: column; gap: 0; }
+  
 }
 .catalog-page .catalog-head .sec-inner { max-width: var(--max-w); padding-inline: 20px; }
 .hx-start-grid { align-items: start; }
@@ -3529,19 +3516,14 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 @media (max-width: 760px) { .gtopic-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* gift ideas: a shelf of real gifts for each budget */
-.ideas-shelf { padding-block: clamp(26px, 4vw, 44px); border-top: 1px solid var(--line); }
-.ideas-shelf:first-child { border-top: 0; padding-top: 14px; }
-.ideas-shelf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: baseline; margin-bottom: 18px; }
-.ideas-shelf-head h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0; }
-.ideas-shelf-head h2 a { color: inherit; text-decoration: none; }
-.ideas-shelf-head p { grid-column: 1; margin: 0; color: var(--ink-soft); }
-.ideas-shelf-head .link-arrow { grid-column: 2; grid-row: 1; }
-.ideas-shelf .gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 760px) {
-  .ideas-shelf .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ideas-shelf-head { grid-template-columns: minmax(0, 1fr); }
-  .ideas-shelf-head .link-arrow { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 4px; }
-}
+
+
+
+
+
+
+
+
 .home .ideas-cats { padding-block: 10px 26px; }
 .home .ideas-cats .item-h { margin-bottom: 12px; }
 .home .ideas-ctas { gap: 0 48px; border-top: 1px solid var(--line); padding-top: 32px; }
@@ -3664,9 +3646,9 @@ img[style*="none"] + .pic-alt { display: block; }
 @supports not selector(:has(a)) { .quiz-page .quiz-opt input { position: static; opacity: 1; width: 20px; height: 20px; margin-inline-end: 8px; } }
 
 /* setup cost: the three starting points */
-.setup-page .setup-chip { border-radius: 14px; }
-.setup-page .setup-chip[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; }
-.setup-page .setup-chip[aria-checked="true"] span { color: rgba(255, 255, 255, .8); }
+
+
+
 
 /* checklist: what most homes start with, then the rest */
 .ck-sub { margin: 14px 0 2px; font-weight: 700; font-size: .92rem; color: var(--accent-deep); }
@@ -4468,3 +4450,27 @@ img[style*="none"] + .pic-alt { display: block; }
 .dates-page .ask-form small { display: block; margin-top: 4px; font-weight: 400; }
 .homes-page .link-btn, .dates-page .link-btn { padding-inline: 0; text-decoration: underline; font-weight: 500; }
 .homes-list bdi { white-space: nowrap; }
+
+/* ---- fewer doors (2026-12-26): one planning page, one place for gift ideas, how a guest gives on the homepage ---- */
+.ck-fill { margin-top: 16px; }
+.ck-fill > p { margin: 0 0 8px; font-weight: 700; }
+.ck-fill .chip-row { margin-bottom: 6px; }
+.ck-cost { max-width: 70ch; padding: 24px 0 40px; }
+.ck-cost details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.ck-cost summary { cursor: pointer; font-weight: 600; }
+.ck-cost .hint { margin-top: 14px; }
+.ideas-part { padding-bottom: 12px; }
+#collections { scroll-margin-top: 90px; margin-top: 30px; margin-bottom: 14px; }
+.hx-give { padding: clamp(36px, 5vw, 64px) 0; }
+.hx-give-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px clamp(28px, 6vw, 88px); align-items: start; }
+.hx-give-grid > div > p { color: var(--ink-soft); font-size: 1.05rem; max-width: 42ch; }
+.hx-give ul { list-style: none; margin: 0; padding: 0; font-size: 1.05rem; }
+.hx-give li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.hx-give li strong { display: block; font-size: 1.2rem; }
+.hx-give li.is-us { background: var(--sky); border: 0; border-radius: 18px; padding: 20px 22px; }
+.hx-store-line { font-size: .95rem; }
+.site-footer .footer-inner { grid-template-columns: 2fr 1fr 1fr 1fr; }
+@media (max-width: 900px) {
+  .hx-give-grid { grid-template-columns: minmax(0, 1fr); }
+  .site-footer .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

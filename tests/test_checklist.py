@@ -46,8 +46,8 @@ def test_renders_both_languages_with_sections_and_enough_lines(client):
         assert 60 <= len(lines) <= 90, len(lines)
         assert len({i for i, _, _ in lines}) == len(lines)
         assert table["ck_h1"] in html and table["ck_title"] in html
-    assert "New home checklist for Israel — what to buy for a first apartment" in _page(client, "en")
-    assert "רשימת ציוד לבית חדש — מה צריך לדירה הראשונה" in _page(client, "he")
+    assert "New home checklist for Israel: what to buy and what it costs" in _page(client, "en")
+    assert "רשימת ציוד לבית חדש: מה צריך וכמה זה עולה" in _page(client, "he")
 
 
 def test_section_order_and_baby_collapsed(client):

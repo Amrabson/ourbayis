@@ -252,7 +252,7 @@ def get_form_key_(html):
 
 
 COUPLE_PATHS = ["/dashboard", "/registry/edit", "/registry/items", "/registry/items/starter", "/registry/people",
-                "/dashboard/thanks", "/registry/check", "/account", "/registry/share", "/setup-cost",
+                "/dashboard/thanks", "/registry/check", "/account", "/registry/share", "/checklist",
                 "/dashboard/print"]
 
 

@@ -286,7 +286,7 @@ def tour(A, st, lang):
     nexts["/signup"], nexts["/login"], nexts["/registry/new"] = "demo/new-registry", "demo/dashboard", "demo/first-gifts"
     nexts["/registry/edit"] = "demo/dashboard"
     nexts["/registry/told"], nexts["/dashboard/list"] = "demo/dashboard", "demo/paper-list"
-    for start in ("/setup-cost/start", "/checklist/start", "/build-my-list/start"):
+    for start in ("/checklist/start", "/build-my-list/start"):
         nexts[start] = "demo/manage"
 
     # ---- a guest

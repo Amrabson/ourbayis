@@ -208,7 +208,7 @@ def test_csrf_honeypot_and_empty(client, app_module):
 
 
 def test_links_present(client):
-    for url in ("/", "/setup-cost", "/signup"):
+    for url in ("/checklist", "/signup"):
         assert "/build-my-list" in client.get(url).get_data(as_text=True), url
 
 

@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% from "_cards.html" import gift_card with context %}
+{% from "_sets.html" import set_tiles with context %}
 {% block title %}{{ t('ideas_h_' ~ band) if band else t('ideas_title') }} — {{ brand }}{% endblock %}
-{% block meta_desc %}{{ t('ideas_for_' ~ band) if band else t('ideas_sub') }}{% endblock %}
-{% block head_extra %}{{ preconnect_links(groups, *(bands | map(attribute='picks') | list)) }}{% endblock %}
+{% block meta_desc %}{{ t('ideas_for_' ~ band) if band else t('ideas_meta') }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(groups, *(cards | map(attribute='pics') | list)) }}{% endblock %}
 {% block content %}
 {% set arrow = '←' if rtl else '→' %}
 <div class="home ideas-page">
   <header class="sec-inner ideas-head">
-    <p class="kicker">{{ t('ideas_title') if band else t('nav_ideas') }}</p>
-    <h1 class="ideas-title">{{ t('ideas_h_' ~ band) if band else t('ideas_title') }}</h1>
+    {% if band %}<nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}"><ol><li><a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a></li><li aria-current="page">{{ t('price_band_' ~ band) }}</li></ol></nav>{% endif %}
+    <h1 class="ideas-title">{{ t('ideas_h_' ~ band) if band else t('nav_ideas') }}</h1>
     <p class="page-sub">{{ t('ideas_for_' ~ band) if band else t('ideas_sub') }}</p>
     <nav class="chip-row ideas-bands" aria-label="{{ t('ideas_other_bands') }}">
       {% for b in bands %}
@@ -19,20 +20,29 @@
   </header>
 
   {% if not band %}
-  <div class="sec-inner ideas-shelves">
-    {% for b in bands %}
-    <section class="ideas-shelf" aria-labelledby="shelf-{{ b.slug }}">
-      <div class="ideas-shelf-head">
-        <h2 id="shelf-{{ b.slug }}"><a href="{{ url_for('gift_ideas', band=b.slug) }}">{{ t('price_band_' ~ b.key) }}</a></h2>
-        <p>{{ t('ideas_for_' ~ b.key) }}</p>
-        <a class="link-arrow" href="{{ url_for('gift_ideas', band=b.slug) }}">{{ t('ideas_count_one') if b.n == 1 else tf('ideas_count', n=b.n) }} <span aria-hidden="true">{{ arrow }}</span></a>
-      </div>
-      <div class="gift-grid">
-        {% for item in b.picks %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg) }}{% endfor %}
-      </div>
-    </section>
+  {% if sets %}
+  <section class="sec-inner ideas-part" aria-labelledby="ideas-sets-h">
+    <div class="sets-top"><h2 class="item-h" id="ideas-sets-h">{{ t('sets_h') }}</h2><a class="link-arrow" href="{{ url_for('sets_index') }}">{{ t('sets_all') }} <span aria-hidden="true">{{ arrow }}</span></a></div>
+    <p class="hint">{{ t('sets_sub') }}</p>
+    {{ set_tiles(sets) }}
+  </section>
+  {% endif %}
+  {% set tones = {'pesach-kitchen': 'sky', 'shabbos-table': 'peach', 'sukkos': 'sage', 'chanukah': 'sky', 'first-week': 'blush'} %}
+  <h2 class="sec-inner item-h" id="collections">{{ t('ideas_season_h') }}</h2>
+  <div class="sec-inner coll-grid">
+    {% for card in cards %}
+    {% set c = card['c'] %}
+    <a class="coll-card coll-tone-{{ tones.get(c['slug'], 'peach') }}" href="{{ url_for('collection_page', slug=c['slug']) }}">
+      <span class="coll-card-pics" aria-hidden="true">
+        {% for p in card['pics'][:3] %}<span class="coll-pic hx-pcard-img"><img src="{{ p['image'] | thumb }}" data-full="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="120" height="120"><svg class="send-ill ill-fallback" viewBox="0 0 120 90"><use href="#ill-{{ illustration_for(p) }}"/></svg></span>{% endfor %}
+        {% if not card['pics'] %}<svg class="ic ic-lg" aria-hidden="true"><use href="#{{ c['icon'] }}"/></svg>{% endif %}
+      </span>
+      {% if card['coming'] %}<span class="coll-tag">{{ t('coll_now' if card['occ']['started'] else 'coll_coming_up') }}</span>{% endif %}
+      <span class="coll-card-title">{{ gpick(c, 'title') }}</span>
+      <span class="coll-card-intro">{{ first_sentence(gpick(c, 'intro')) }}</span>
+      <span class="link-arrow">{{ tf('coll_count', n=card['n']) }} {{ arrow }}</span>
+    </a>
     {% endfor %}
-    <p class="hint catalog-affiliate">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>
   </div>
   {% else %}
   <div class="sec-inner ideas-body">
@@ -48,12 +58,12 @@
   </div>
   {% endif %}
 
-  <nav class="sec-inner ideas-cats ideas-colls" aria-labelledby="ideas-colls-h">
-    <h2 class="item-h" id="ideas-colls-h">{{ t('collections_title') }}</h2>
+  {% if band %}<nav class="sec-inner ideas-cats ideas-colls" aria-labelledby="ideas-colls-h">
+    <h2 class="item-h" id="ideas-colls-h">{{ t('ideas_season_h') }}</h2>
     <div class="chip-row cat-links">
       {% for c in all_collections %}<a class="chip" href="{{ url_for('collection_page', slug=c['slug']) }}">{{ gpick(c, 'title') }}</a>{% endfor %}
     </div>
-  </nav>
+  </nav>{% endif %}
 
   <nav class="sec-inner ideas-cats" aria-labelledby="ideas-cats-h">
     <h2 class="item-h" id="ideas-cats-h">{{ t('cat_by_kind_h') }}</h2>

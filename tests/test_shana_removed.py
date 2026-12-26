@@ -24,7 +24,7 @@ def test_old_url_redirects_home_permanently(client):
     assert client.post("/setup-cost/request", data={}).status_code in (400, 404, 405)
 
 
-PUBLIC = ["/", "/catalog", "/how-it-works", "/guides", "/guides/sizes-plugs-delivery", "/setup-cost",
+PUBLIC = ["/", "/catalog", "/how-it-works", "/guides", "/guides/sizes-plugs-delivery", "/checklist",
           "/contact", "/terms", "/privacy", "/checklist", "/build-my-list", "/about", "/advertise"]
 
 
