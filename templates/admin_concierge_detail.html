@@ -17,7 +17,17 @@
     <button class="btn btn-ghost btn-sm" type="submit">{{ 'Take it over' if row['taken_by'] else "I'll handle this one" }}</button>{% endif %}
   </form>
   {% endif %}
-  {% if together %}
+  {% if homes | length > 1 %}
+  <div class="packet-warn conc-together">
+    <p><strong>One gift to {{ homes | length }} homes.</strong> One quote and one payment cover them all. Each home is its own order at the store, and marking one as ordered takes you to the next.</p>
+    <details>
+      <summary>All {{ homes | length }} homes</summary>
+      <ul class="adm-list">{% for h in homes %}<li><div><a href="{{ url_for('admin_concierge_detail', req_id=h['id']) }}">#{{ h['id'] }} <span dir="auto">{{ h['recipient_name'] }}</span></a>{% if h['street'] %}
+        <p dir="auto">{{ h['street'] }}{% if h['apt'] %}, {{ h['apt'] }}{% endif %}, {{ h['city'] }}{% if h['recipient_phone'] %} · <bdi>{{ h['recipient_phone'] }}</bdi>{% endif %}</p>{% endif %}</div><span>{{ h['status'] }}</span></li>{% endfor %}</ul>
+      <button class="btn btn-ghost btn-sm" type="button" data-copied-label="Copied" data-copy="{% for h in homes %}{{ [h['recipient_name'], h['street'], h['apt'], h['city'], h['recipient_phone']] | join('\t') }}{% if not loop.last %}{{ '\n' }}{% endif %}{% endfor %}">Copy the list for a spreadsheet</button>
+    </details>
+  </div>
+  {% elif together %}
   <div class="packet-warn conc-together">
     <p><strong>Asked for together with:</strong> {% for o in together %}<a href="{{ url_for('admin_concierge_detail', req_id=o['id']) }}">#{{ o['id'] }} <span dir="auto">{{ o['name'] }}</span></a> ({{ o['store'] or 'store' }}, {{ o['status'] }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
     <p class="hint">One quote, one payment link and one payment cover all of them; marking one as paid marks them all. Delivery is quoted once per store, so put things from the same store in one checkout. Under Money, enter each gift's own share.</p>
@@ -179,6 +189,8 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label>Store order number<input name="store_order_ref" maxlength="200" required value="{{ row['store_order_ref'] }}" autocomplete="off"></label>
             <label>Expected delivery (optional)<input name="eta_date" type="date" value="{{ row['eta_date'] }}"></label>
+            {% set _left = homes | selectattr('status', 'equalto', 'paid') | list | length %}
+            {% if row['status'] == 'paid' and _left > 1 %}<label class="check"><input type="checkbox" name="all" value="1"> <span>The store took all {{ _left }} homes in this one order</span></label>{% endif %}
             <button class="btn btn-primary btn-sm" type="submit">{{ 'Update order number' if row['status'] == 'ordered' else 'Save and mark ordered' }}</button>
           </form>
         </div>

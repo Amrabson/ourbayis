@@ -1289,6 +1289,21 @@ def _m067_looking_for_a_couple(db):
         )""")
 
 
+def _m071_homes_dates_jobs(db):
+    """2026-12-26: one gift to several homes (`homes`: a row per home, a delivery each), dates someone asked us to remind them of,
+    and when each daily job last ran."""
+    if "homes" not in {r[1] for r in db.execute("PRAGMA table_info(concierge_requests)")}:
+        db.execute("ALTER TABLE concierge_requests ADD COLUMN homes INTEGER NOT NULL DEFAULT 0")
+    for sql in """CREATE TABLE IF NOT EXISTS simcha_dates (
+          id INTEGER PRIMARY KEY, email TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'en', who TEXT NOT NULL, kind TEXT NOT NULL,
+          on_date TEXT NOT NULL, yearly INTEGER NOT NULL DEFAULT 0, next_on TEXT NOT NULL, send_on TEXT NOT NULL,
+          confirmed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+        CREATE INDEX IF NOT EXISTS ix_simcha_dates_send ON simcha_dates(confirmed, send_on);
+        CREATE INDEX IF NOT EXISTS ix_simcha_dates_email ON simcha_dates(email);
+        CREATE TABLE IF NOT EXISTS job_runs (name TEXT PRIMARY KEY, at TEXT NOT NULL, ok INTEGER NOT NULL)""".split(";"):
+        db.execute(sql)
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1360,6 +1375,7 @@ MIGRATIONS = [
     _m068_keilim_and_sets,
     _m069_pay_by,
     _m070_team_and_together,
+    _m071_homes_dates_jobs,
 ]
 
 

@@ -105,9 +105,11 @@ Gmail allows roughly 500 messages a day, plenty for launch. For mail from your o
 later (e.g. hello@ourbayis.com), a provider like Zoho Mail works the same way (host
 `smtp.zoho.com`, port 465) — check that your plan includes SMTP access; free tiers often do not.
 
+After setting up, `/admin/setup` shows what's still missing, whether the daily task runs, and sends a test email.
+
 ## 4c. "We'll order it for you" (concierge requests)
 Three optional settings in `instance/ob.env` (all have defaults): `OB_CONCIERGE=1` (set `0` to hide the buttons and switch the
-routes off), `OB_CONCIERGE_FEE_PCT=8`, `OB_CONCIERGE_FEE_MIN=35` (shekels), and optionally `OB_CONCIERGE_TO` (where new requests
+routes off), `OB_CONCIERGE_FEE_PCT=8`, `OB_CONCIERGE_FEE_MIN=35` (shekels), `OB_CONCIERGE_FEE_HOME=20` (each further home when one gift goes to several), and optionally `OB_CONCIERGE_TO` (where new requests
 are mailed; defaults to `OB_NOTIFY_EMAIL`). Two more optional settings set the delivery estimate used when a store's charge
 isn't known: `OB_DELIVERY_ESTIMATE_SMALL=40` and `OB_DELIVERY_ESTIMATE_LARGE=250` (shekels; furniture and big appliances). The site only takes the request; the owner does the rest by hand:
 1. A request arrives by email and at `/admin/concierge` (status `new`).
@@ -184,6 +186,10 @@ work from anywhere (manage.py finds the database and `instance/ob.env` next to i
 # the simcha"), sent on its day, then the row is deleted; rows for closed/draft/past registries are deleted unsent.
 # Needs OB_BASE_URL (refuses without it) and SMTP. No new task: the existing `daily` task runs it after remind-claims.
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-guests
+
+# daily, part of `daily` (migration 71): the email three weeks before a simcha someone asked to be reminded of (/remember).
+# Needs OB_BASE_URL and SMTP. No new task.
+/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-dates
 
 # daily (any hour): the couples' weekly summary — each person gets at most one a week, only when
 # something is new or waiting; needs OB_BASE_URL in instance/ob.env (refuses without it) and SMTP

@@ -43,6 +43,7 @@ import ob_db
 import ob_delivery
 import ob_packet
 import ob_hebcal
+import ob_homes
 import ob_linkcheck
 import ob_linkinfo
 import ob_mail
@@ -91,6 +92,7 @@ SITE_VERIFY = tuple(
     if re.fullmatch(r"[A-Za-z0-9_-]{8,100}", tok))
 CONCIERGE_FEE_PCT = _env_int("OB_CONCIERGE_FEE_PCT", 8)
 CONCIERGE_FEE_MIN = _env_int("OB_CONCIERGE_FEE_MIN", 35)  # shekels
+CONCIERGE_FEE_HOME = _env_int("OB_CONCIERGE_FEE_HOME", 20)  # shekels, the least for each further home when one gift goes to several
 CONCIERGE_TO = os.environ.get("OB_CONCIERGE_TO", "").strip()  # default: OB_NOTIFY_EMAIL
 # The operator's PayPal.me name (or link): quotes get a ready payment link for the total in the guest's currency.
 _ppm = re.sub(r"^(?:https?://)?(?:www\.)?paypal\.me/", "", os.environ.get("OB_CONCIERGE_PAYPALME", "").strip(),
@@ -152,7 +154,7 @@ CONTENT_SECURITY_POLICY = (
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 )
 
-PRIVATE_PATHS = ("/g/", "/b/", "/q/", "/o/", "/together/")  # a guest's own pages, reached only by their private link
+PRIVATE_PATHS = ("/g/", "/b/", "/q/", "/o/", "/together/", "/remember/")  # a guest's own pages, reached only by their private link
 
 NO_STORE_ENDPOINTS = {
     "find_ask", "basket_page", "home_keilim", "registry_questions", "quick_add", "gift_told", "paper_list", "account_email_confirm", "guest_order", "basket_hand_over",
@@ -1513,7 +1515,7 @@ ADMIN_MENU = (   # the admin side's five places, each with its icon and its page
     ("inbox", "Messages", "link", (("Messages", "admin_messages"), ("Asked for", "admin_requests"))),
     ("shop", "Shop", "search", (("Catalog", "admin_catalog"), ("Prices", "admin_prices"), ("Store links", "admin_links"),
                                 ("Affiliates", "admin_affiliates"), ("Ads", "admin_ads"))),
-    ("more", "More", "gear", (("Numbers", "admin_insights"), ("People", "admin_people"), ("Emails", "admin_outbox"),
+    ("more", "More", "gear", (("Numbers", "admin_insights"), ("People", "admin_people"), ("Setup", "admin_setup"), ("Emails", "admin_outbox"),
                               ("Your password", "admin_password"))))
 ADMIN_PAGES = dict(admin_concierge_detail="admin_concierge", admin_catalog_edit="admin_catalog", admin_catalog_import="admin_catalog", admin_mail_preview="admin_outbox",
                    admin_mail_preview_kind="admin_outbox")
@@ -2423,7 +2425,7 @@ SEND_OCCASIONS = ("bris", "girl", "bar", "wedding", "home", "chessed", "any")
 SEND_CATS = {  # occasion -> categories whose gifts come first
     "bris": ("baby", "judaica"), "girl": ("baby", "judaica"), "bar": ("judaica",),
     "wedding": ("dining", "judaica", "kitchen", "appliances"), "home": ("home", "kitchen", "appliances"),
-    "chessed": ("kitchen", "bedding", "home", "appliances"), "any": (),
+    "chessed": ("kitchen", "bedding", "home", "appliances"), "any": (), "several": ("dining", "judaica", "kitchen"),
 }
 SEND_GRID_MAX = 24
 _MEM_HITS = {}  # (bucket, ip) -> recent request times; kept in memory so /send writes nothing to the database
@@ -2450,7 +2452,7 @@ def _send_occ(raw):
     return raw if raw in SEND_OCCASIONS else "any"
 
 
-def send_items(db, occ):
+def send_items(db, occ, low=None, high=None):
     """Up to SEND_GRID_MAX gifts a visitor can order today (active, store link, a price, not out of stock).
     Gift-sized first (GIFT_MIN-GIFT_MAX shekels, with a picture); the occasion's categories take turns so the grid
     mixes them; inside a category: featured, then standard/premium options before basic ones, then nearest to a
@@ -2463,9 +2465,11 @@ def send_items(db, occ):
     tier_rank = {"premium": 0, "standard": 0, "": 1, "basic": 2}
 
     def key(r):
-        return (not r["featured"], tier_rank.get(r["tier"] or "", 1), abs((r["price_nis"] or 0) - 350), r["id"])
+        return (not r["featured"], tier_rank.get(r["tier"] or "", 1), abs((r["price_nis"] or 0) - (130 if low else 350)), r["id"])
 
-    giftish = [r for r in rows if r["image"] and SEND_GIFT_MIN <= (r["price_nis"] or 0) <= SEND_GIFT_MAX]
+    if low:   # only gifts in this price range
+        rows = [r for r in rows if r["image"] and low <= r["price_nis"] <= high]
+    giftish = rows if low else [r for r in rows if r["image"] and SEND_GIFT_MIN <= (r["price_nis"] or 0) <= SEND_GIFT_MAX]
     buckets = [sorted((r for r in giftish if r["category"] == c), key=key) for c in cats]
     out, seen = [], set()
     while any(buckets) and len(out) < SEND_GRID_MAX:
@@ -2896,13 +2900,24 @@ def _concierge_sum(rows):
 
 
 def _concierge_name(db, rows, lang):
-    """"Kettle", or "Kettle and 2 more" for several."""
+    """"Kettle", or "Kettle and 2 more" for several; "Kettle, to 5 homes"."""
     name = _concierge_item_name(rows[0], _concierge_item_row(db, rows[0]), lang)
+    if len(rows) > 1 and rows[0]["homes"]:
+        return tf("homes_name", lang, item=name, n=len(rows))
     return tf("mail_remind_more", lang, item=name, n=len(rows) - 1) if len(rows) > 1 else name
+
+
+def _concierge_one_name(db, r, lang):
+    """What tells one request from the others ordered with it: the gift, or the home when they all get the same."""
+    if not r["homes"]:
+        return _concierge_name(db, [r], lang)
+    return ", ".join(x for x in (r["recipient_name"], r["city"]) if x)
 
 
 def _concierge_lines(db, rows, lang):
     """The gifts and their prices, one per line, for an email about several."""
+    if len(rows) > 1 and rows[0]["homes"]:
+        return "• %s: ₪%s" % (_concierge_name(db, rows, lang), _concierge_money(sum(r["item_price_nis"] or 0 for r in rows)))
     return "\n".join("• %s: ₪%s" % (_concierge_name(db, [r], lang), _concierge_money(r["item_price_nis"]))
                      for r in rows)
 
@@ -2920,7 +2935,10 @@ def _concierge_share_delivery(db, rows):
     stores = [((i["store"] if i is not None else "") or "").strip() for i in items]
     typed = {s for s, r in zip(stores, rows) if db.execute(
         "SELECT 1 FROM concierge_log WHERE request_id=? AND kind='delivery' LIMIT 1", (r["id"],)).fetchone()}
-    quotes = ob_delivery.quotes_together([(s, r["item_price_nis"], i, _concierge_qty(r)) for s, r, i in zip(stores, rows, items)])
+    each = [(s, r["item_price_nis"], i, _concierge_qty(r)) for s, r, i in zip(stores, rows, items)]
+    quotes = ob_delivery.quotes_together(each)
+    if rows and rows[0]["homes"]:   # every home is a delivery of its own
+        quotes = [ob_delivery.quotes_together([one])[0] for one in each]
     for s, r, (nis, exact) in zip(stores, rows, quotes):
         if s not in typed and (nis, int(exact)) != (r["delivery_nis"], r["delivery_exact"]):
             db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=? WHERE id=?",
@@ -3331,7 +3349,7 @@ def _concierge_mails_many(db, first_id, reg):
     links = any(concierge_is_link(r) for r in rows)
     body = tf("conc_many_guest_body", lang, name=row["guest_name"], items=_concierge_lines(db, rows, lang),
               where=tf("conc_many_where", lang, couple=pick(reg, "couple_names", lang) or _t("the_couple", lang)) if reg
-              else tf("conc_many_where_addr", lang, address=_concierge_address(row)),
+              else tf("homes_where", lang, n=len(rows)) if row["homes"] else tf("conc_many_where_addr", lang, address=_concierge_address(row)),
               price=am["price"], delivery=am["delivery"], fee=am["fee"], total=am["total"], approx=am["approx"],
               extra=am["extra"], promise=_t("conc_many_promise", lang), nocard=_t("conc_nocard", lang))
     track_url = concierge_track_url(first_id, lang)
@@ -3348,19 +3366,24 @@ def _concierge_mails_many(db, first_id, reg):
                                                (it["store"] if it is not None else "") or "store",
                                                _concierge_money(r["item_price_nis"]),
                                                ", " + r["link_url"] if concierge_is_link(r) else ""))
+    if row["homes"]:   # the same gift to all of them
+        lines = ["%s, ₪%s, to each of these homes:" % (lines[0].split(" ", 2)[2].rsplit(", ₪", 1)[0], _concierge_money(row["item_price_nis"]))] + [
+            "• #%d %s, phone %s" % (r["id"], _concierge_address(r), r["recipient_phone"] or "-") for r in rows]
     text = ((("SOME ARE FROM A LINK (not in the catalog): check the price, the exact product and the delivery charge"
               " at the store before you quote.\n\n") if links else "") +
-            f"{len(rows)} gifts asked for together (one quote, one payment link):\n" + "\n".join(lines) + "\n\n"
+            (f"One gift to {len(rows)} homes" if row["homes"] else f"{len(rows)} gifts asked for together") +
+            " (one quote, one payment link):\n" + "\n".join(lines) + "\n\n"
             f"Gifts ₪{en['price']} + delivery {en['delivery']} + fees ₪{en['fee']} = ₪{en['total']}{en['approx']}"
             f"{en['extra']}\n"
             f"Guest: {row['guest_name']} <{row['guest_email']}>, phone {row['guest_phone'] or '-'},"
             f" country {row['guest_country'] or '-'}, pays in {row['currency']}, language {row['lang']}\n"
-            f"{_concierge_where_owner(row, reg)}\n"
+            + ("" if row["homes"] else _concierge_where_owner(row, reg) + "\n") +
             f"Note: {row['note'] or '-'}")
-    send_mail(CONCIERGE_TO or NOTIFY_EMAIL, f"Concierge request: {len(rows)} gifts ({row['guest_name']})",
+    send_mail(CONCIERGE_TO or NOTIFY_EMAIL, f"Concierge request: {len(rows)} {'homes' if row['homes'] else 'gifts'} ({row['guest_name']})",
               text + f"\n\nAdmin: {admin_url}", reply_to=row["guest_email"],
               html=ob_mailhtml.safe_html("en", text.split("\n\n"), button=("Open the request", admin_url),
-                                         typed=(row["guest_name"], row["guest_email"], row["note"])))
+                                         typed=(row["guest_name"], row["guest_email"], row["note"])
+                                         + (tuple(r[k] for r in rows for k in ("recipient_name", "street", "apt", "city")) if row["homes"] else ())))
 
 
 def _concierge_asked(reg, ritem):
@@ -3388,9 +3411,23 @@ def _concierge_figures(goods, one_fee=False):
     return [(p, nis, exact, fee) for p, (nis, exact), fee in zip(prices, deliv, fees)]
 
 
+def _homes_fee(price, first):
+    """The fee for one home of several that get the same gift: the first as usual, the others from CONCIERGE_FEE_HOME."""
+    return concierge_fee(price) if first else min(concierge_fee(price), max(CONCIERGE_FEE_HOME, int(round(price * CONCIERGE_FEE_PCT / 100.0))))
+
+
+def _homes_figures(item, n):
+    """[(price, delivery, exact, fee)] of one gift to each of `n` homes: a delivery to every one."""
+    price = int(item["price_nis"])
+    nis, exact = ob_delivery.quotes_together([(item["store"], price, item, 1)])[0]
+    return [(price, nis, exact, _homes_fee(price, i == 0)) for i in range(n)]
+
+
 def _concierge_refee(row, price):
     """The service fee of a request at a new price. Its share of a gift set's one fee moves by the percentage alone: the
     minimum was already paid once, for the whole set."""
+    if row["homes"]:
+        return _homes_fee(price, row["id"] == row["together"])
     if not row["one_fee"]:
         return concierge_fee(price)
     return max(0, (row["fee_nis"] or 0) + int(round((price - (row["item_price_nis"] or 0)) * CONCIERGE_FEE_PCT / 100.0)))
@@ -3602,7 +3639,8 @@ def concierge_thanks():
     store = _concierge_a_foreign_store(db, rows) if len(rows) > 1 else (item["store"] if item else "") or ""
     rest = session.get("conc_rest") or {}   # the gifts of the same basket they give themselves
     return render_template("concierge_thanks.html", row=row, item=item, rows=rows,
-                           names=[_concierge_name(db, [r], current_lang()) for r in rows],
+                           homes=row["homes"], names=([_concierge_name(db, rows, current_lang())] if row["homes"] else [])
+                           + [_concierge_one_name(db, r, current_lang()) for r in rows],
                            foreign=ob_delivery.is_foreign(store), own=bool(row["record_id"]),
                            am=_concierge_amounts_text(_concierge_sum(rows), current_lang(), store),
                            rest_url=rest["url"] if rest.get("id") == row["id"] else "",
@@ -3712,6 +3750,11 @@ def _concierge_others(row):
     return sum(_concierge_total(r) for r in _concierge_due(get_db(), row) if r["id"] != row["id"])
 
 
+def _concierge_same(db, row):
+    """The requests a new price is asked and agreed for at once: this one, or every home getting the same gift."""
+    return [r for r in _concierge_due(db, row) if r["item_price_nis"] == row["item_price_nis"]] if row["homes"] else [row]
+
+
 def _concierge_price_question(row, item, lang):
     """When the store's price differs from the quote and nothing is bought yet: the figures the guest is asked to
     agree to on the tracking page (new item price and new total), else None."""
@@ -3720,10 +3763,11 @@ def _concierge_price_question(row, item, lang):
     now, n = _concierge_now(row, item), _concierge_qty(row)
     if not now or now == (row["item_price_nis"] or 0):
         return None
-    others = _concierge_others(row)
-    total = now + (row["delivery_nis"] or 0) + _concierge_refee(row, now) + others
+    same = _concierge_same(get_db(), row)
+    was = _concierge_total(row) + _concierge_others(row)
+    total = was + sum(now - (r["item_price_nis"] or 0) + _concierge_refee(r, now) - (r["fee_nis"] or 0) for r in same)
     store = (item["store"] or "").strip() or _t("the_store", lang)
-    return dict(new_price=now, total=total, old_total=_concierge_total(row) + others, store=store,
+    return dict(new_price=now, total=total, old_total=was, store=store,
                 text=tf("conc_track_price_q_many" if n > 1 else "conc_track_price_q", lang, store=store, n=n,
                         new_price=_concierge_money(now), total=_concierge_money(total)),
                 yes=tf("conc_track_price_yes", lang, total=_concierge_money(total)))
@@ -3759,8 +3803,9 @@ def concierge_track_answer(token):
             return back
         admin = ext_url("admin_concierge_detail", req_id=req_id)
         if answer == "yes":
-            db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now')"
-                       " WHERE id=?", (q["new_price"], _concierge_refee(row, q["new_price"]), req_id))
+            for r in _concierge_same(db, row):
+                db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now')"
+                           " WHERE id=?", (q["new_price"], _concierge_refee(r, q["new_price"]), r["id"]))
             _concierge_log(db, req_id, "guest:price_yes", "Guest agreed to the new price: item ₪%s, total ₪%s" % (
                 _concierge_money(q["new_price"]), _concierge_money(q["total"])))
             left = _concierge_new_total(db, req_id, q["old_total"])
@@ -3778,7 +3823,10 @@ def concierge_track_answer(token):
                         " cancelled.\n\n%s" % (row["guest_name"], req_id, admin))
                 flash(_t("conc_track_price_no_paid", lang), "ok")
             else:
-                left = _concierge_cancel_unpaid(db, row, "Guest declined the new price: cancelled")
+                same = _concierge_same(db, row)
+                for r in same[1:]:   # the other homes, when it's one gift to several
+                    _concierge_cancel_unpaid(db, r, "Guest declined the new price: cancelled", whole=True)
+                left = _concierge_cancel_unpaid(db, same[0], "Guest declined the new price: cancelled", whole=len(same) > 1)
                 note = "%s declined the new price; #%d is cancelled (nothing was paid).%s\n\n%s" % (
                     row["guest_name"], req_id, _requote_line(left), admin)
                 flash(_t("conc_track_price_no_done", lang), "ok")
@@ -3942,7 +3990,7 @@ def _concierge_keep(db, row):
                 key="o%d" % (row["together"] or row["id"]), was="g%d" % (row["claim_id"] or 0), gone=row["status"] == "cancelled",
                 name=_concierge_name(db, rows, "en"), name_he=_concierge_name(db, rows, "he"),
                 couple=((pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg is not None
-                        else row["recipient_name"] or ""))
+                        else "" if row["homes"] else row["recipient_name"] or ""))
 
 
 @app.route("/o/<token>")
@@ -3998,7 +4046,7 @@ def concierge_track(token):
                            pay_line=_concierge_pay_line(db, due, row["pay_by"], lang) if row["status"] == "quoted" and not stuck else "",
                            thanks_note=claim["thanks_note"] if claim is not None and claim["thanked"] else "",
                            keep=_concierge_keep(db, row),
-                           others=[dict(name=_concierge_name(db, [r], lang), status=r["status"],
+                           others=[dict(name=_concierge_one_name(db, r, lang), status=r["status"],
                                         note={"price": "conc_track_asking"}.get(stuck[r["id"]], "conc_track_taken_other")
                                         if r["id"] in stuck else "",
                                         url=url_for("concierge_track", token=concierge_track_token(r["id"])))
@@ -4300,13 +4348,13 @@ def _concierge_todo(rows):
     rows = [r for r in rows if r["flag"]]
     shared = {}
     for r in sorted(rows, key=lambda r: r["id"]):
-        if r["together"] and r["flag"][0] in ("quote", "chase", "ending"):
+        if r["together"] and r["flag"][0] in (("quote", "chase", "ending", "price", "order") if r["homes"] else ("quote", "chase", "ending")):
             shared.setdefault((r["together"], r["flag"][0]), []).append(r["id"])
     out = []
     for r in rows:
         ids = shared.get((r["together"], r["flag"][0]), [r["id"]])
         if r["id"] == ids[0]:
-            out.append(dict(r, flag=(r["flag"][0], "%s (%d gifts)" % (r["flag"][1], len(ids)))) if len(ids) > 1 else r)
+            out.append(dict(r, flag=(r["flag"][0], "%s (%d %s)" % (r["flag"][1], len(ids), "homes" if r["homes"] else "gifts"))) if len(ids) > 1 else r)
     return sorted(out, key=lambda r: CONCIERGE_FLAG_ORDER.index(r["flag"][0]))
 
 
@@ -4394,7 +4442,8 @@ def admin_concierge_detail(req_id):
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row), due_n=len(_concierge_due(db, row)),
                            due_total=_concierge_money(_concierge_total(_concierge_sum(_concierge_due(db, row)))),
                            hold_gone=row["status"] in ("new", "quoted", "paid") and _concierge_hold_gone(db, row),
-                           together=[dict(id=r["id"], status=r["status"], name=_concierge_name(db, [r], "en"),
+                           homes=[r for r in concierge_together(db, row)] if row["homes"] else [],
+                           together=[dict(id=r["id"], status=r["status"], name=_concierge_one_name(db, r, "en"),
                                           store=(_concierge_item_row(db, r) or {"store": ""})["store"] or "")
                                      for r in concierge_together(db, row) if r["id"] != row["id"]],
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
@@ -4792,13 +4841,15 @@ def admin_concierge_reprice(req_id):
             flash("Nothing to update.", "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
         was = _concierge_total(_concierge_sum(_concierge_due(db, row)))
-        db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
-                   (price, _concierge_refee(row, price), req_id))
-        _concierge_log(db, req_id, "price", "Price moved from ₪%s to ₪%s" % (_concierge_money(row["item_price_nis"]),
-                                                                          _concierge_money(price)))
+        now = was
+        for r in _concierge_same(db, row):
+            db.execute("UPDATE concierge_requests SET item_price_nis=?, fee_nis=?, updated_at=datetime('now') WHERE id=?",
+                       (price, _concierge_refee(r, price), r["id"]))
+            _concierge_log(db, r["id"], "price", "Price moved from ₪%s to ₪%s" % (_concierge_money(r["item_price_nis"]),
+                                                                               _concierge_money(price)))
+            now += price - (r["item_price_nis"] or 0) + _concierge_refee(r, price) - (r["fee_nis"] or 0)
         left = _concierge_new_total(db, req_id, was)
-        owed = _concierge_settle(db, row, was, was - (row["item_price_nis"] or 0) - (row["fee_nis"] or 0)
-                                 + price + _concierge_refee(row, price))
+        owed = _concierge_settle(db, row, was, now)
     flash("The request now uses the new price (₪%s); the quote below is updated.%s" % (
         _concierge_money(price), REQUOTE_NOTE if left else " " + owed if owed else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
@@ -4827,18 +4878,27 @@ def admin_concierge_ordered(req_id):
         return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
     db = get_db()
     with ob_db.write_txn(db):
-        row = db.execute("SELECT status FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
         if not row:
             abort(404)
         if row["status"] in CONCIERGE_CLOSED:
             flash("This request is already %s." % row["status"], "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id))
         eta = parse_eta(request.form.get("eta_date"))
-        db.execute("UPDATE concierge_requests SET store_order_ref=?, eta_date=?, status='ordered',"
-                   " updated_at=datetime('now') WHERE id=?", (ref, eta, req_id))
-        _concierge_log(db, req_id, "status:ordered", "Ordered at the store (order %s%s)" % (
-            ref, ", expected by " + eta_text(eta) if eta else ""))
-        _concierge_claim_ordered(db, req_id)
+        waiting = [r["id"] for r in concierge_together(db, row) if r["status"] == "paid" and r["id"] != req_id] if row["homes"] else []
+        ids = [req_id] + (waiting if request.form.get("all") else [])   # one order at the store for every home
+        for i in ids:
+            db.execute("UPDATE concierge_requests SET store_order_ref=?, eta_date=?, status='ordered',"
+                       " updated_at=datetime('now') WHERE id=?", (ref, eta, i))
+            _concierge_log(db, i, "status:ordered", "Ordered at the store (order %s%s)" % (
+                ref, ", expected by " + eta_text(eta) if eta else ""))
+            _concierge_claim_ordered(db, i)
+    if len(ids) > 1:
+        flash("Marked as ordered for %d homes (store order %s)." % (len(ids), ref), "ok")
+        return redirect(url_for("admin_concierge_detail", req_id=req_id))
+    if waiting:
+        flash("#%d is ordered. This is the next home: %d to go." % (req_id, len(waiting)), "ok")
+        return redirect(url_for("admin_concierge_detail", req_id=waiting[0], _anchor="packet"))
     flash("Marked as ordered (store order %s)." % ref, "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
@@ -5800,6 +5860,251 @@ def _mail_set_reserved(db, reg, rows, name, lang):
             for lg in ("en", "he")}
     notify_owner(db, reg, "mail_other_set", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg), n=len(rows),
                  name=name, note=note)
+
+
+# ---------------------------------------------------------------- one gift to several homes (2026-12-26)
+HOMES_NIS = (40, 400)   # what's shown first: a gift people send to a whole list
+
+
+def _homes_typed():
+    """The homes in the form: its rows, then a pasted list."""
+    cols = {k: request.form.getlist("h_" + k)[:ob_homes.MAX * 2] for k in ob_homes.FIELDS}
+    rows = [ob_homes.clean({k: v[i] if i < len(v) else "" for k, v in cols.items()}) for i in range(len(cols["name"]))]
+    return ob_homes.tidy(rows + ob_homes.parse(request.form.get("paste")))
+
+
+@app.route("/send/several")
+def homes_page():
+    """Pick what everyone gets."""
+    if not CONCIERGE_ON:
+        abort(404)
+    low, high = HOMES_NIS
+    goods = [r for r in send_items(get_db(), "several", low, high) if concierge_ok(r)]
+    track("view:homes")
+    return render_template("homes.html", items=goods, max=ob_homes.MAX)
+
+
+@app.route("/send/several/<slug>", methods=["GET", "POST"])
+def homes_form(slug):
+    """The homes, then the total and who it's from. One order row for each home, paid for together."""
+    if not CONCIERGE_ON:
+        abort(404)
+    db, lang = get_db(), current_lang()
+    item = _catalog_by_slug(db, slug)
+    if not item or not concierge_ok(item):
+        abort(404)
+    do = request.form.get("do") if request.method == "POST" else ""
+    form_key = (request.form.get("form_key") or "").strip()[:80]
+    if do == "send" and form_key and (session.get("claim_tokens") or {}).get(form_key):
+        return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
+    homes = ob_homes.tidy(ob_homes.unpack(request.form.get("list"))) if do in ("send", "edit") else _homes_typed()
+    caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, note=CONCIERGE_NOTE_MAX)
+    form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
+
+    def page(step, bad=(), status=200):
+        kw = dict(item=item, slug=catalog_slug(item), step=step, homes=homes, bad=bad, max=ob_homes.MAX, packed=ob_homes.pack(homes),
+                  empty=max(1 if do == "more" else 0, 2 - len(homes)), form=form, note0=form["note"], noindex=True,
+                  consent=bool(request.form.get("consent")), form_key=form_key or ob_security.new_token())
+        if step == 2:
+            money = _homes_figures(item, len(homes))
+            price, deliv, fee = (sum(m[i] for m in money) for i in (0, 1, 3))
+            total, cur = price + deliv + fee, _concierge_currencies()
+            kw.update(price=price, deliv=deliv, fee=fee, total=total, deliv_exact=money[0][2], currencies=cur,
+                      cur0=_concierge_currency(), foreign=ob_delivery.is_foreign(item["store"]),
+                      ests={c: _concierge_estimate(total, c, lang) for c in cur})
+        return render_template("homes_form.html", **kw), status
+
+    if not do or do in ("more", "edit"):
+        return page(1)
+    bad = [i for i, r in enumerate(homes) if ob_homes.missing(r)]
+    why = ("homes_err_none" if len(homes) < 2 else "homes_err_many" if len(homes) > ob_homes.MAX else "homes_err_missing" if bad else "")
+    if why:
+        flash(tf(why, lang, n=ob_homes.MAX), "err")
+        homes.sort(key=lambda r: not ob_homes.missing(r))   # the ones to finish first, at the top
+        return page(1, range(len(bad)), 400)
+    if do != "send":
+        return page(2)
+    if is_spam():
+        return redirect(url_for("homes_form", slug=slug))
+    if rate_limited("concierge", limit=5, per=600):
+        abort(429)
+    why = ("form_error" if not form["guest_name"] else "conc_err_email" if not ob_security.valid_email(form["guest_email"]) else
+           "conc_err_consent" if not request.form.get("consent") else "")
+    if why:
+        flash(_t(why, lang), "err")
+        return page(2, status=400)
+    form["currency"] = _concierge_currency()
+    made = []
+    with ob_db.write_txn(db):
+        for r, figures in zip(homes, _homes_figures(item, len(homes))):
+            made.append(_concierge_insert(db, item, figures, 1, dict(form, recipient_name=r["name"], street=r["street"], apt=r["apt"],
+                                                                    city=r["city"], recipient_phone=r["phone"]), lang, homes=1,
+                                          together=made[0] if made else 0))
+        db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
+    _concierge_mails_many(db, made[0], None)
+    track("concierge_request")
+    track("concierge_homes")
+    session["conc_done"] = made[0]
+    session.pop("conc_rest", None)
+    _remember_claim_token(form_key, "o:%d" % made[0])
+    return redirect(url_for("concierge_thanks"))
+
+
+# ---------------------------------------------------------------- remember a simcha (2026-12-26)
+# Someone tells us a date they don't want to miss, and gets one email about it three weeks before, every year for a birthday or
+# an anniversary (by the Hebrew date). Anyone can type anyone's address, so nothing is sent until the person presses "yes" on
+# the page the first email links to, and that email repeats nothing that was typed.
+DATE_KINDS = {"birthday": "any", "anniversary": "any", "wedding": "wedding", "bar": "bar", "baby": "any", "home": "home", "other": "any"}   # -> /send/for/<occ>
+DATE_YEARLY = ("birthday", "anniversary")
+DATE_BEFORE = 21        # days: time to choose, order and deliver
+DATE_LEAST = 5          # nearer than this there's nothing left to remind of
+DATE_MAX = 40           # dates for one address
+DATE_UNCONFIRMED = 7    # days until one nobody said yes to is deleted
+
+
+def _date_next(on, yearly, after):
+    """The first time from `after` on that this date comes round: every Hebrew year, or once. None when it's over."""
+    if not yearly:
+        return on if on >= after else None
+    y, m, d = ob_hebcal.to_hebrew(on)
+    choice, year = ob_hebcal.month_choice(y, m), ob_hebcal.to_hebrew(after)[0]
+    for yr in (year, year + 1):
+        month = ob_hebcal.resolve_month(choice, yr)
+        day = ob_hebcal.from_hebrew(yr, month, min(d, ob_hebcal.month_days(month, yr)))
+        if day >= after:
+            return day
+
+
+def _date_send_on(day, today):
+    return max(day - timedelta(days=DATE_BEFORE), today + timedelta(days=1))
+
+
+def _dates_token(email):
+    return _gift_signer("dates").dumps(email)
+
+
+def _date_from_form():
+    """({who, kind, on_date, yearly, next_on, send_on}, "") or (None, what's wrong)."""
+    who = " ".join((request.form.get("who") or "").split())[:80]
+    kind = request.form.get("kind")
+    kind = kind if kind in DATE_KINDS else "other"
+    on, today = _event_day(request.form.get("on_date")), _today()
+    if not who or not on:
+        return None, "dates_err_fill"
+    yearly = kind in DATE_YEARLY
+    nxt = _date_next(on, yearly, today + timedelta(days=DATE_LEAST))
+    if nxt is None:
+        return None, "dates_err_past" if on < today else "dates_err_soon"
+    if (nxt - today).days > 1100:
+        return None, "dates_err_far"
+    return dict(who=who, kind=kind, on_date=on.isoformat(), yearly=int(yearly), next_on=nxt.isoformat(),
+                send_on=_date_send_on(nxt, today).isoformat()), ""
+
+
+def _date_add(db, email, lang, row, confirmed):
+    """False when the address has all the dates it can have. The same date twice is one."""
+    with ob_db.write_txn(db):
+        if db.execute("SELECT 1 FROM simcha_dates WHERE email=? AND who=? AND kind=? AND on_date=?",
+                      (email, row["who"], row["kind"], row["on_date"])).fetchone():
+            return True
+        if db.execute("SELECT COUNT(*) FROM simcha_dates WHERE email=?", (email,)).fetchone()[0] >= DATE_MAX:
+            return False
+        vals = dict(row, email=email, lang=lang, confirmed=confirmed)
+        db.execute("INSERT INTO simcha_dates (%s) VALUES (%s)" % (", ".join(vals), ", ".join("?" * len(vals))), list(vals.values()))
+    return True
+
+
+@app.route("/remember", methods=["GET", "POST"])
+def remember():
+    lang, form = current_lang(), {}
+    if request.method == "POST":
+        form = request.form
+        if is_spam():
+            return redirect(url_for("remember"))
+        if rate_limited("dates", limit=12, per=3600):
+            abort(429)
+        db, email = get_db(), (request.form.get("email") or "").strip().lower()[:200]
+        row, why = _date_from_form()
+        if not why and not ob_security.valid_email(email):
+            why = "conc_err_email"
+        if why:
+            flash(tf(why, lang, n=DATE_LEAST), "err")
+        elif ob_security.rate_limited(db, "dates_to", email, 6, 3600) or not _date_add(db, email, lang, row, 0):
+            abort(429)
+        else:
+            link = mail_url("remember_mine", lang, token=_dates_token(email))
+            body = tf("mail_dates_ask_body", lang, link=link)
+            send_mail(email, _t("mail_dates_ask_subj", lang), body, html=mail_html(lang, body, button=(_t("mail_dates_ask_btn", lang), link)))
+            track("simcha_date")
+            return redirect(url_for("remember", sent=1))
+    return render_template("remember.html", form=form, kinds=DATE_KINDS, sent=request.args.get("sent") == "1", token="",
+                           kind=form.get("kind") or request.args.get("for") or "birthday", yearly=DATE_YEARLY), 400 if form else 200
+
+
+@app.route("/remember/<token>", methods=["GET", "POST"])
+def remember_mine(token):
+    """Someone's own dates: say yes to the new ones, add, take off. The link is only ever emailed to the address itself."""
+    try:
+        email = str(_gift_signer("dates").loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+    db, lang, form = get_db(), current_lang(), {}
+    here = redirect(url_for("remember_mine", token=token))
+    if request.method == "POST":
+        do = request.form.get("do")
+        if do == "yes":
+            db.execute("UPDATE simcha_dates SET confirmed=1 WHERE email=?", (email,))
+            flash(_t("dates_yes_done", lang), "ok")
+            return here
+        if do in ("off", "all"):
+            db.execute("DELETE FROM simcha_dates WHERE email=?" + (" AND id=?" if do == "off" else ""),
+                       (email, _row_id(request.form.get("id"))) if do == "off" else (email,))
+            flash(_t("dates_off_done" if do == "off" else "dates_all_done", lang), "ok")
+            return here
+        form = request.form
+        row, why = _date_from_form()
+        if why or not _date_add(db, email, lang, row, 1):
+            flash(tf(why or "dates_err_full", lang, n=DATE_LEAST if why else DATE_MAX), "err")
+        else:
+            flash(tf("dates_added", lang, date=format_date(row["send_on"], lang)), "ok")
+            return here
+    rows = [dict(r, day=format_date(r["next_on"], lang), heb=ob_hebcal.format_hebrew(r["next_on"], lang), send=format_date(r["send_on"], lang))
+            for r in db.execute("SELECT * FROM simcha_dates WHERE email=? ORDER BY next_on, id", (email,))]
+    return render_template("remember.html", token=token, email=email, new=[r for r in rows if not r["confirmed"]],
+                           rows=[r for r in rows if r["confirmed"]], form=form, kinds=DATE_KINDS, sent=False,
+                           kind=form.get("kind") or "birthday", yearly=DATE_YEARLY, noindex=True), 400 if form else 200
+
+
+def send_simcha_dates(db, today=None):
+    """Queue the emails for dates that are three weeks away (`manage.py remind-dates`, part of `daily`), move a yearly one on to next
+    year and delete the others. Nothing on Shabbos or Yom Tov. Needs a request context (mail_url). Returns how many."""
+    today = today or _today()
+    db.execute("DELETE FROM simcha_dates WHERE confirmed=0 AND created_at < datetime('now', '-%d days')" % DATE_UNCONFIRMED)
+    if il_rest_day(today):
+        return 0
+    sent = 0
+    for r in db.execute("SELECT * FROM simcha_dates WHERE confirmed=1 AND send_on <= ? ORDER BY send_on, id LIMIT ?",
+                        (today.isoformat(), REMIND_SEND_LIMIT)).fetchall():
+        lang, day = r["lang"] if r["lang"] in ("en", "he") else "en", _event_day(r["next_on"])
+        nxt = _date_next(_event_day(r["on_date"]), 1, day + timedelta(days=30)) if r["yearly"] else None
+        with ob_db.write_txn(db):   # moved on and queued together, so it never goes out twice
+            if nxt:
+                db.execute("UPDATE simcha_dates SET next_on=?, send_on=? WHERE id=?",
+                           (nxt.isoformat(), _date_send_on(nxt, today).isoformat(), r["id"]))
+            else:
+                db.execute("DELETE FROM simcha_dates WHERE id=?", (r["id"],))
+            if day < today:   # the daily task didn't run for weeks
+                continue
+            occ = DATE_KINDS.get(r["kind"], "any")
+            gifts = mail_url("send_page", lang, **({"occ": occ} if occ != "any" else {}))
+            what = _t("dates_k_" + (r["kind"] if r["kind"] in DATE_KINDS else "other"), lang)
+            body = tf("mail_dates_body", lang, who=r["who"], what=what, date=format_date(r["next_on"], lang),
+                      heb=ob_hebcal.format_hebrew(r["next_on"], lang), gifts=gifts,
+                      mine=mail_url("remember_mine", lang, token=_dates_token(r["email"])))
+            ob_mail.enqueue(db, r["email"], tf("mail_dates_subj", lang, who=r["who"], what=what), body,
+                            html=mail_html(lang, body, button=(_t("mail_dates_btn", lang), gifts), typed=(r["who"],)))
+        sent += 1
+    return sent
 
 
 # ---------------------------------------------------------------- friends give one gift together (2026-12-26)
@@ -11819,6 +12124,7 @@ def admin_home():
              "price changed at the store", "prices changed at the store", "admin_prices", {}),
             (n("SELECT COUNT(*) FROM catalog_items WHERE active=1 AND " + STALE_PRICE_SQL), "price is due for a check",
              "prices are due for a check", "admin_prices", {}),
+            (int(_job_late(db, "daily")), "daily task has stopped running", "", "admin_setup", {}),
             (ob_mail.outbox_counts(db).get("failed", 0), "email couldn't be sent", "emails couldn't be sent", "admin_outbox", {})]
     week = "datetime('now', '-7 days')"
     return render_template(
@@ -11834,6 +12140,85 @@ def admin_home():
 
 
 ADMIN_HOME_ORDERS = 8
+
+
+# ---- is the site ready to open, and is everything still running (2026-12-26)
+def _job(db, name):
+    return db.execute("SELECT *, (julianday('now') - julianday(at)) * 24 AS hours FROM job_runs WHERE name=?", (name,)).fetchone()
+
+
+def _job_late(db, name):
+    """Did a daily job run before and then stop? One that never ran is for the Setup page to say."""
+    r = _job(db, name)
+    return r is not None and r["hours"] > 50
+
+
+def _ago(hours):
+    n = int(hours)
+    return "less than an hour ago" if n < 1 else "an hour ago" if n == 1 else "%d hours ago" % n if n < 48 else "%d days ago" % (n // 24)
+
+
+def setup_rows(db):
+    """[{ok, must, t, b, url}] for /admin/setup: what the site needs before it opens (`must`), then what's worth having. Says what
+    to do in plain words and never shows a setting's value."""
+    env = lambda k: os.environ.get(k, "").strip()  # noqa: E731
+    out = []
+
+    def row(ok, must, t, good, todo, ep="", **kw):
+        out.append(dict(ok=bool(ok), must=must, t=t, b=good if ok else todo, url=url_for(ep, **kw) if ep else ""))
+
+    base = env("OB_BASE_URL")
+    row(base.startswith("https://") and not re.search(r"REPLACE|example\.com", base, re.I), True, "The site's address",
+        "Links in emails open the site.", "Links in emails can't be made yet. Run setup-server on the server and give it the site's full address, with https.")
+    row(env("OB_SECRET_KEY") and not ob_security.weak_secret(env("OB_SECRET_KEY")), True, "The site's secret key",
+        "Logins and private links are signed with it.", "Run setup-server: it makes a random one.")
+    row(app.config.get("SESSION_COOKIE_SECURE"), True, "Logins over https only", "On.", "Off. setup-server turns it on.")
+    sent = db.execute("SELECT MAX(sent_at) FROM mail_outbox WHERE status='sent'").fetchone()[0]
+    row(ob_mail.configured(), True, "Sending emails", "Set up. %s" % ("The last one went out on %s." % sent[:10] if sent else "None has gone out yet: send yourself a test below."),
+        "Couples and guests get no emails until this is set up. setup-server asks for the details.", "admin_outbox")
+    row(ob_security.valid_email(CONCIERGE_TO or NOTIFY_EMAIL), True, "Emails to you", "Orders and messages are emailed to you.",
+        "Orders and messages show here, but nobody emails you about them. Give setup-server your address.")
+    daily, bad = _job(db, "daily"), [r["name"] for r in db.execute("SELECT name FROM job_runs WHERE ok=0 AND name != 'daily' ORDER BY name")]
+    row(daily is not None and daily["hours"] <= 50 and not bad, True, "The daily task",
+        "Last ran %s: reminders, backups and exchange rates." % (_ago(daily["hours"]) if daily is not None else ""),
+        "It has never run. Without it there are no reminders and no backups. Add it to the host's scheduled tasks: manage.py daily." if daily is None else
+        "It last ran %s. Look at the host's scheduled tasks." % _ago(daily["hours"]) if daily["hours"] > 50 else
+        "It ran, but this part of it failed: %s. The host's task log says why." % ", ".join(bad))
+    row(i18n_mod.TERMS_REVIEWED, True, "Terms of use", "Reviewed.", "Still marked as a draft. Read them, then say they're reviewed in i18n.py.", "terms")
+    row(env("OB_ACCESSIBILITY_CONTACT"), True, "Accessibility contact", "Shown on the accessibility page.",
+        "The accessibility page names nobody to write to. It's OB_ACCESSIBILITY_CONTACT in instance/ob.env.", "accessibility")
+    if CONCIERGE_ON:
+        row(CONCIERGE_PAYPALME, False, "Payment links for orders", "A PayPal link with the right amount is filled in for each quote.",
+            "You type a payment link into every quote. With your PayPal.me name (OB_CONCIERGE_PAYPALME) it's filled in for you.", "admin_concierge")
+    row(db.execute("SELECT 1 FROM affiliate_rules WHERE active=1 LIMIT 1").fetchone(), False, "Earning from store links", "At least one store's programme is set up.",
+        "No store's affiliate programme is set up, so links to stores earn nothing.", "admin_affiliates")
+    last = db.execute("SELECT julianday('now') - julianday(MAX(checked_at)) FROM link_checks").fetchone()[0]
+    row(last is not None and last <= 35, False, "Store links", "Checked in the last month.", "Not checked in the last month: manage.py check-links.", "admin_links")
+    stale = db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1 AND " + STALE_PRICE_SQL).fetchone()[0]
+    row(not stale, False, "Prices", "All checked in the last month.", "%d not checked in the last month: manage.py check-prices." % stale, "admin_prices")
+    return out
+
+
+@app.route("/admin/setup", methods=["GET", "POST"])
+@admin_required
+def admin_setup():
+    """What's ready and what isn't, with a test email to the owner's own address."""
+    to = CONCIERGE_TO or NOTIFY_EMAIL
+    if request.method == "POST":
+        if rate_limited("setup_mail", limit=5, per=600):
+            abort(429)
+        try:
+            text = "If you can read this, the site's emails are working."
+            ob_mail.send_now(to, "A test from the site", text, html=ob_mailhtml.safe_html("en", [text]))
+            flash("Sent. Look in your inbox, and in spam if it isn't there in a minute.", "ok")
+        except Exception as e:  # noqa: BLE001 — whatever the mail server said
+            app.logger.warning("setup test email failed: %s", e)
+            flash("It couldn't be sent (%s). Check the email details with setup-server." % type(e).__name__, "err")
+        return redirect(url_for("admin_setup"))
+    rows = setup_rows(get_db())
+    return render_template("admin_setup.html", must=[r for r in rows if not r["ok"] and r["must"]],
+                           nice=[r for r in rows if not r["ok"] and not r["must"]], good=[r for r in rows if r["ok"]],
+                           can_test=ob_mail.configured() and ob_security.valid_email(to))
 
 
 def admin_team(db):
@@ -12790,9 +13175,10 @@ def robots():
 def sitemap():
     pages = [ext_url(p) for p in
              ("index", "how", "find", "catalog_page", "sample", "about", "contact", "privacy", "terms", "accessibility",
-              "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page", "card_page")]
+              "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page", "card_page", "remember")]
     if CONCIERGE_ON:
         pages += [ext_url("sets_index")] + [ext_url("gift_set", slug=s["slug"]) for s in gift_sets(get_db())]
+        pages.append(ext_url("homes_page"))
     pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]

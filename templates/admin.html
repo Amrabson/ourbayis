@@ -5,7 +5,7 @@
 <div class="wrap section admin">
   <h1 class="section-title">{{ 'What needs you' if todo or msgs or lines or no_mail else 'Nothing needs you right now' }}</h1>
 
-  {% if no_mail %}<p class="packet-warn">Emails aren't set up yet, so couples and guests get none. On the server, run <code>python manage.py setup-server</code>.</p>{% endif %}
+  {% if no_mail %}<p class="packet-warn">Emails aren't set up yet, so couples and guests get none. <a href="{{ url_for('admin_setup') }}">What to set up</a></p>{% endif %}
 
   {% if todo %}
   <h2 class="item-h">Orders</h2>

@@ -198,6 +198,16 @@ def cmd_backup(args):
     return 0
 
 
+def _job_ran(name, ok):
+    """Kept for the owner's Setup page (/admin/setup). Never stops the jobs."""
+    try:
+        db = _open()
+        db.execute("INSERT OR REPLACE INTO job_runs (name, at, ok) VALUES (?, datetime('now'), ?)", (name, int(ok)))
+        db.close()
+    except Exception as e:  # noqa: BLE001
+        print(f"(couldn't note that {name} ran: {e})")
+
+
 def cmd_daily(args):
     """One scheduled task for all the daily jobs (hosting plans limit how many tasks you get).
     Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it."""
@@ -206,6 +216,7 @@ def cmd_daily(args):
             ("remind-claims", cmd_remind_claims, {"dry_run": False}),
             ("remind-ending", cmd_remind_ending, {}),
             ("remind-guests", cmd_remind_guests, {}),
+            ("remind-dates", cmd_remind_dates, {}),
             ("weekly-summary", cmd_weekly_summary, {}),
             ("concierge-digest", cmd_concierge_digest, {}),
             ("send-mail", cmd_send_mail, {"limit": 200}),
@@ -221,6 +232,8 @@ def cmd_daily(args):
             rc = 1
         if rc:
             failed.append(name)
+        _job_ran(name, not rc)
+    _job_ran("daily", not failed)
     print("daily: all done." if not failed else f"daily: finished, but these failed: {', '.join(failed)}")
     return 1 if failed else 0
 
@@ -413,6 +426,20 @@ def cmd_remind_guests(args):
         A.g.db = db
         sent, dropped = A.send_guest_reminders(db)
     print(f"Queued {sent} guest reminder(s); dropped {dropped} for closed or past registries.")
+    return 0
+
+
+def cmd_remind_dates(args):
+    """Queue the emails about dates people asked us to remember, three weeks before each (app.send_simcha_dates). Daily."""
+    base = os.environ.get("OB_BASE_URL", "").rstrip("/")
+    if not base:
+        print("OB_BASE_URL is not set (instance/ob.env) — not queuing reminders with broken links.")
+        return 1
+    import app as A
+    with A.app.test_request_context("/", base_url=base):
+        db = _open()
+        A.g.db = db
+        print(f"Queued {A.send_simcha_dates(db)} reminder(s) of a simcha.")
     return 0
 
 

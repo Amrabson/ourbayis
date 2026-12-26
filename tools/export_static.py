@@ -74,6 +74,8 @@ PAGES = {  # url -> output dir (relative)
     "/setup-cost": "setup-cost",
     "/checklist": "checklist",
     "/send": "send",
+    "/send/several": "send/several",
+    "/remember": "remember",
     "/card": "card",
     "/build-my-list": "build-my-list",
     "/concierge/link": "order/link",
@@ -116,6 +118,8 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
             return "demo/dashboard/"
         if path == "/together/new":   # friends giving one gift: one example for every gift
             return "demo/together/"
+        if path.startswith("/send/several/"):   # one gift to several homes, from a gift that isn't on its own page of gifts
+            return "demo/homes/"
         if path.startswith("/r/") or path == "/sample":
             return "demo/registry/"
         if path.startswith("/concierge/") and path.count("/") == 2:
@@ -265,21 +269,22 @@ def write(out, folder, lang, html):
     target.write_text(html, encoding="utf-8")
 
 
-def export_public(out, lang, pages):
+def export_public(out, lang, pages, folders):
     """One worker's share of the public pages. Returns (how many, links that lead nowhere)."""
     c, go_map, written = A.app.test_client(), go_links(), 0
     demo_tour.quiet(A)
-    nexts = {"/signup": "demo/new-registry", "/login": "demo/dashboard", "/find": "demo/find", "/concierge/": "demo/order/sent",
+    nexts = {"/signup": "demo/new-registry", "/login": "demo/dashboard", "/find": "demo/find", "/remember": "demo/remember/sent", "/concierge/": "demo/order/sent",
              "/setup-cost/start": "demo/manage", "/checklist/start": "demo/manage", "/build-my-list/start": "demo/manage"}
     for one in ob_sets.BY_SLUG:
         nexts[f"/sets/{one}/order"] = {"choose": f"sets/{one}/order", "send": "demo/order/sent"}
+    nexts.update(dict.fromkeys(folders, "demo/homes/total"))
     for url, folder in pages:
         r = c.get(f"{url}{'&' if '?' in url else '?'}lang={lang}")
         if r.status_code != 200:
             print(f"skip {url} ({lang}): {r.status_code}")
             continue
         out_dir = folder if lang == "en" else ("he/" + folder if folder else "he")
-        write(out, folder, lang, rewrite(r.get_data(as_text=True), out_dir, lang, go_map, nexts=nexts))
+        write(out, folder, lang, rewrite(r.get_data(as_text=True), out_dir, lang, go_map, folders=folders, nexts=nexts))
         written += 1
     return written, LOST
 
@@ -370,6 +375,11 @@ def main():
         for _slug in send_slugs:
             if A.concierge_ok(A._catalog_by_slug(A.get_db(), _slug)):
                 pages[f"/concierge/{_slug}"] = f"order/{_slug}"
+        _homes = {}   # the forms of "one gift to several homes": the gifts its page shows
+        for _g in A.send_items(A.get_db(), "several", *A.HOMES_NIS):
+            if A.concierge_ok(_g):
+                _homes[f"/send/several/{A.catalog_slug(_g)}"] = f"send/several/{A.catalog_slug(_g)}"
+        pages.update(_homes)
         _cmp = A.compare_groups(A.get_db())
         for _slug, _kind in A.gift_types(A.get_db()):
             pages[f"/gifts/{_slug}/{_kind}"] = f"gifts/{_slug}/{_kind}"
@@ -390,7 +400,7 @@ def main():
     # each worker has its own copy of the database; that needs a fresh start (Linux would share this one's)
     with ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
         tasks = [pool.submit(export_tour, str(out), lang, state) for lang in ("en", "he")]
-        tasks += [pool.submit(export_public, str(out), lang, every[n::jobs]) for lang in ("en", "he") for n in range(jobs)
+        tasks += [pool.submit(export_public, str(out), lang, every[n::jobs], _homes) for lang in ("en", "he") for n in range(jobs)
                   if every]
         for task in tasks:
             n, nowhere = task.result()

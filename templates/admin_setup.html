@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Setup — {{ brand }}{% endblock %}
+{% macro rows(items) %}<ul class="adm-list">{% for r in items %}<li><div><strong>{{ r.t }}</strong><p>{{ r.b }}</p></div>{% if r.url %}<a href="{{ r.url }}">Look</a>{% endif %}</li>{% endfor %}</ul>{% endmacro %}
+{% block content %}
+<div class="wrap section admin">
+  <h1 class="section-title">{{ 'Before the site opens' if must else 'Everything the site needs is set up' }}</h1>
+  {% if must %}{{ rows(must) }}
+  <p class="hint">On the server, <code>python manage.py setup-server</code> asks for most of these one by one. Press Reload afterwards.</p>{% endif %}
+  {% if can_test %}<form method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost" type="submit">Send me a test email</button></form>{% endif %}
+  {% if nice %}<h2 class="item-h">Worth doing</h2>{{ rows(nice) }}{% endif %}
+  {% if good %}<h2 class="item-h">Working</h2>{{ rows(good) }}{% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

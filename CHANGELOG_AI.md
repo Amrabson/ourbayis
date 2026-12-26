@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-26, several homes, remembering a simcha, a Setup page (owner: "do another round of major improvements")
+- **One gift to several homes** (`/send/several`): for an office, a kollel or neighbours. Type the homes or paste a list from a spreadsheet, see one total, pay once. A
+  delivery to every home, the usual service fee for the first and a smaller one for each of the others (at least 20 shekels, `OB_CONCIERGE_FEE_HOME`).
+  Each home can be followed or taken off by itself. In the admin the whole list is on the order, and marking one home as ordered opens the next.
+- **Remember a simcha** (`/remember`): a date and an email address, and we write three weeks before with gift ideas. Birthdays and anniversaries every year by the Hebrew date.
+  Nothing is sent until the person says yes from their own inbox; one press takes a date off, or all of them. Offered after an order and on "Send a gift".
+- **Setup** (`/admin/setup`, under More): what's missing before the site opens, in plain words, what's worth doing, whether the daily task runs, and a test email.
+  `/admin` says so if the daily task stops.
+- Migration 71 (`concierge_requests.homes`, `simcha_dates`, `job_runs`). Tests: new `test_homes.py`, `test_dates.py`. Full suite: 1783 passed, 3 skipped.
+- The preview has the pages for several homes and for remembered dates.
+
 ## 2026-12-26, running the site with someone else, and giving with friends (owner: "do another round of major improvements")
 - **A front page for running the site.** `/admin` lists what needs someone now: orders with what to do on each, messages, products people asked for,
   broken store links, prices to check, emails that failed. The stat boxes and the long table are gone; the week is one sentence. One menu on every

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_date.html" import simcha_date with context %}
+{% block title %}{{ t('dates_title') }}{% endblock %}
+{% block meta_desc %}{{ t('dates_meta') }}{% endblock %}
+{% block cat_bar %}{% if not token %}{{ super() }}{% endif %}{% endblock %}
+{% macro one(r) %}
+<li>
+  <div><strong dir="auto">{{ r.who }}</strong> <span>{{ t('dates_k_' ~ r.kind) }}</span>
+    <p>{{ simcha_date(r.next_on) }}{% if r.yearly %} · {{ t('dates_every') }}{% endif %}</p>
+    {% if r.confirmed %}<p class="hint">{{ tf('dates_when', date=r.send) }}</p>{% endif %}</div>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ r.id }}">
+    <button class="link-btn" type="submit" name="do" value="off">{{ t('dates_off') }}<span class="sr-only"> {{ r.who }}</span></button></form>
+</li>
+{% endmacro %}
+{% block content %}
+<div class="wrap section ask-page dates-page">
+  <h1 class="section-title">{{ t('dates_mine_h' if token else 'dates_h') }}</h1>
+  {% if sent %}
+  <p class="page-sub">{{ t('dates_sent') }}</p>
+  <p><a class="link-arrow" href="{{ url_for('remember') }}">{{ t('dates_another') }}</a></p>
+  {% else %}
+  {% if not token %}<p class="page-sub">{{ t('dates_lead') }}</p>{% endif %}
+  {% if new %}
+  <section class="tog-you">
+    <p><strong>{{ t('dates_yes_q') }}</strong></p>
+    <ul class="dates-list">{% for r in new %}{{ one(r) }}{% endfor %}</ul>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-primary" type="submit" name="do" value="yes">{{ t('dates_yes') }}</button></form>
+  </section>
+  {% endif %}
+  {% if rows %}<ul class="dates-list">{% for r in rows %}{{ one(r) }}{% endfor %}</ul>
+  {% elif token and not new %}<p>{{ t('dates_none') }}</p>{% endif %}
+  {% if token %}<h2 class="item-h">{{ t('dates_add_h') }}</h2>{% endif %}
+  <form method="post" class="ask-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="form-2col">
+      <label>{{ t('dates_f_who') }} *<input name="who" required maxlength="80" autocomplete="off" dir="auto" placeholder="{{ t('dates_f_who_ph') }}" value="{{ form.get('who', '') }}"></label>
+      <label>{{ t('dates_f_kind') }}<select name="kind">{% for k in kinds %}<option value="{{ k }}"{% if k == kind %} selected{% endif %}>{{ t('dates_k_' ~ k) }}</option>{% endfor %}</select></label>
+      <label>{{ t('dates_f_on') }} *<input name="on_date" type="date" required value="{{ form.get('on_date', '') }}"><small class="hint">{{ t('dates_f_on_hint') }}</small></label>
+      {% if not token %}<label>{{ t('conc_f_email') }} *<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ form.get('email', '') }}"></label>{% endif %}
+    </div>
+    <p class="ask-do"><button class="btn btn-primary btn-lg" type="submit">{{ t('dates_add' if token else 'dates_go') }}</button></p>
+    {% if not token %}<p class="hint">{{ t('dates_private') }}</p>{% endif %}
+  </form>
+  {% if new or rows %}<form method="post" class="tog-foot"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="link-btn" type="submit" name="do" value="all" data-confirm="{{ t('dates_all_q') }}">{{ t('dates_all') }}</button></form>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

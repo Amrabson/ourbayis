@@ -13,7 +13,10 @@
           </label>
 
           <h2 class="item-h">{{ t('conc_where_h') }}</h2>
-          {% if reg and not own %}
+          {% if homes %}
+          <ul class="homes-list">{% for h in homes %}<li><strong dir="auto">{{ h.name }}</strong> <span dir="auto">{{ h.street }}{% if h.apt %}, {{ h.apt }}{% endif %}, {{ h.city }}</span>{% if h.phone %} <bdi>{{ h.phone }}</bdi>{% endif %}</li>{% endfor %}</ul>
+          <p><button class="link-btn" type="submit" name="do" value="edit" formnovalidate>{{ t('homes_edit') }}</button></p>
+          {% elif reg and not own %}
           <p class="conc-dest">{{ tf('conc_reg_dest', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>
           <p class="hint">{{ t('conc_reg_dest_hint') }}</p>
           {% else %}

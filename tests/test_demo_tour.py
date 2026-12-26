@@ -129,3 +129,15 @@ def test_friends_giving_together(site):
         assert "Rivka, Devorah, Shira" in _read(site, root + "/together/order")[:200000].replace(" and Naomi", ", Naomi")
         assert 'href="../../demo/together/"' in _read(site, root + "/something-else/set-baking") or "together/" in str(
             _nexts(_read(site, root + "/something-else/set-baking")))
+
+
+def test_several_homes_and_remembering(site):
+    for root in ("demo", "he/demo"):
+        assert "homes/total/" in str(_nexts(_read(site, root + "/homes")))
+        total = _read(site, root + "/homes/total")
+        assert "homes/sent/" in str(_nexts(total)) and "Rashi 5" in total
+        sent = _read(site, root + "/homes/sent")
+        assert "Katz, " in sent and "track-" in sent
+        dates = _read(site, root + "/remember/dates")
+        assert dates.count('name="do" value="off"') == 2 and "rivka@" not in dates
+        assert (site / root / "remember/sent/index.html").is_file()

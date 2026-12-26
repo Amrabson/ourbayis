@@ -40,7 +40,8 @@
           <p class="hint">{{ t('conc_nocard') }}</p>
           <button class="btn btn-primary btn-lg" type="submit">{{ t('conc_submit') }}</button>
           <p class="hint"><a href="{{ url_for('concierge_find') }}">{{ t('conc_find_link') }}</a></p>
-          {% if not reg %}<p class="hint"><a href="{{ concierge_link_url() }}">{{ t('conc_link_cta') }}</a></p>{% endif %}
+          {% if not reg %}<p class="hint"><a href="{{ url_for('homes_form', slug=slug) }}">{{ t('homes_link') }}</a></p>
+          <p class="hint"><a href="{{ concierge_link_url() }}">{{ t('conc_link_cta') }}</a></p>{% endif %}
         </form>
       </div>
     </div>

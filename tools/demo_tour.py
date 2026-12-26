@@ -11,6 +11,8 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
+import ob_homes
+
 SITE = "https://amrabson.github.io/ourbayis"
 SLUG = "chana-moshe"
 PAYPAL = "https://paypal.me/ourbayis-example-couple"   # taken out of every page by the export
@@ -26,6 +28,7 @@ ITEMS = (  # seed_key, how many, most wanted, open to chipping in
     ("iron-ironing-board", 1, 0, 0), ("floor-lamp", 1, 0, 0), ("folding-table-6-chairs-shabbos-guests", 1, 0, 0),
     ("sponja-set-squeegee-bucket-broom", 1, 0, 0),
 )
+HOMES = "Levi family, Herzl 12, apt 3, Jerusalem\nThe Cohens, Rashi 5, Bnei Brak\nKatz, Ben Zakai 8, Beit Shemesh"   # made up
 GUEST = dict(guest_name="Rivka", guest_email="rivka@example.com", message="Mazel tov! So happy for you both.")
 
 
@@ -435,6 +438,27 @@ def tour(A, st, lang):
     out[-1]["nexts"]["/sets/baking/order"] = {"send": "demo/something-else/set-sent"}
     undo()
     _sql("DELETE FROM rate_events")
+    # one gift to several homes: the form, the total, and after sending it
+    g, several = Person(A), "/send/several/towel-set"
+    form = show(guest, several, "demo/homes", g.get(several, lang))
+    nexts[several] = "demo/homes/total"
+    total = g.post(several, form, do="next", paste=HOMES).get_data(as_text=True)
+    show(guest, several + "#total", "demo/homes/total", total)
+    out[-1]["nexts"][several] = "demo/homes/sent"
+    g.post(several, total, do="send", list=ob_homes.pack(ob_homes.parse(HOMES)), guest_name="Rivka", guest_email="rivka@example.com",
+           currency="USD", consent="1")
+    sent(g, guest, "/concierge/thanks#homes", "demo/homes/sent")
+    undo()
+    # remember a simcha: after asking, and the page the emails link to
+    g = Person(A)
+    show(guest, "/remember?sent=1", "demo/remember/sent", g.get("/remember?sent=1", lang))
+    with A.app.test_request_context("/"):
+        mine = "/remember/" + A._dates_token(GUEST["guest_email"])
+    for who, kind, day in (("Chana and Moshe" if lang == "en" else "חנה ומשה", "anniversary", date.today() - timedelta(days=300)),
+                           ("Shira" if lang == "en" else "שירה", "wedding", date.today() + timedelta(days=80))):
+        g.post(mine, g.get(mine, lang), who=who, kind=kind, on_date=day.isoformat())
+    show(guest, "/remember/mine", "demo/remember/dates", g.get(mine, lang))
+    undo()
     # an order from the catalog, with no registry
     g = Person(A)
     form = g.get("/concierge/shabbos-candlesticks", lang)

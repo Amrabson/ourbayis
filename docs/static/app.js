@@ -1524,6 +1524,21 @@
   });
 })();
 
+// one gift to several homes: another empty row without leaving the page
+(function () {
+  var box = document.querySelector("[data-home-rows]"), add = document.querySelector("[data-home-add]");
+  if (!box || !add) return;
+  add.addEventListener("click", function (e) {
+    e.preventDefault();
+    var rows = box.querySelectorAll("[data-home]"), row = rows[rows.length - 1].cloneNode(true);
+    row.classList.remove("is-bad");
+    row.querySelectorAll("input").forEach(function (i) { i.value = ""; i.removeAttribute("aria-invalid"); });
+    box.appendChild(row);
+    row.querySelector("input").focus();
+    if (rows.length + 1 >= +box.getAttribute("data-max")) add.hidden = true;
+  });
+})();
+
 // The card maker (/card): the canvas is the card itself, so what is shown, saved and printed is one picture.
 (function () {
   "use strict";

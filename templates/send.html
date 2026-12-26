@@ -42,6 +42,8 @@
   {% else %}
   <p class="empty-note">{{ t('send_empty') }}</p>
   {% endif %}
+  {% if concierge_link_url() %}<p class="send-more"><a class="link-arrow" href="{{ url_for('homes_page') }}">{{ t('homes_link') }} <span aria-hidden="true">{{ arrow }}</span></a> <span class="hint">{{ t('homes_link_b') }}</span></p>{% endif %}
+  <p class="send-more"><a class="link-arrow" href="{{ url_for('remember') }}">{{ t('dates_link') }} <span aria-hidden="true">{{ arrow }}</span></a> <span class="hint">{{ t('dates_link_b') }}</span></p>
   <p class="send-more"><a class="link-arrow" href="{{ url_for('card_page') }}">{{ t('card_link') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
   <p class="send-more"><a class="link-arrow" href="{{ url_for('catalog_page') }}">{{ t('send_see_catalog') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
   {% if concierge_link_url() %}<p class="send-more"><a class="link-arrow" href="{{ concierge_link_url() }}">{{ t('conc_link_cta') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}

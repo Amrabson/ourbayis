@@ -4438,6 +4438,37 @@ img[style*="none"] + .pic-alt { display: block; }
 .admin .check-label { display: flex; align-items: center; gap: 10px; flex: 1 1 160px; margin: 0; }
 .admin label.check-label input[type="checkbox"] { flex: 0 0 20px; width: 20px; height: 20px; min-width: 0; min-height: 0; margin: 0; }
 
+/* one gift to several homes (2026-12-26) */
+.homes-top { display: flex; align-items: center; gap: 20px; margin: 8px 0 6px; }
+.homes-top .gift-ph { flex: 0 0 120px; width: 120px; height: 120px; margin: 0; border-radius: 16px; }
+.homes-top .section-title { margin: 0 0 6px; font-size: clamp(1.3rem, 3.4vw, 1.9rem); }
+.homes-top p { margin: 4px 0 0; }
+.homes-form { max-width: 1080px; }
+.homes-paste { margin: 0 0 18px; }
+.homes-paste summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.home-row { display: grid; grid-template-columns: 1.3fr 1.5fr 1fr 1fr 1fr; gap: 10px; margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.home-row label { margin: 0; min-width: 0; font-size: .92rem; }
+.home-row.is-bad [aria-invalid] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.home-rows { margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.homes-go { margin: 26px 0 0; }
+.homes-list { list-style: none; margin: 0 0 8px; padding: 0; max-height: 320px; overflow: auto; border-block: 1px solid var(--line); }
+.homes-list li { padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.homes-list li:last-child { border-bottom: 0; }
+@media (max-width: 760px) {
+  .home-row { grid-template-columns: 1fr 1fr; padding: 16px 0; }
+  .home-row .home-name, .home-row .home-street { grid-column: 1 / -1; }
+  .home-row .home-phone { grid-column: 1 / -1; }
+}
+
+/* remember a simcha (2026-12-26) */
+.dates-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid var(--line); }
+.dates-list li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.dates-list p { margin: 2px 0 0; }
+.dates-list li form { flex: none; }
+.dates-page .ask-form small { display: block; margin-top: 4px; font-weight: 400; }
+.homes-page .link-btn, .dates-page .link-btn { padding-inline: 0; text-decoration: underline; font-weight: 500; }
+.homes-list bdi { white-space: nowrap; }
+
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }
 .demo-bar p { margin: 0; }

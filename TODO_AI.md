@@ -1,5 +1,10 @@
 # TODO
 
+## Several homes, remembering a simcha, Setup (2026-12-26)
+- [ ] Owner: decide the fee for each further home (now 20 shekels, or 8% if that's more: `OB_CONCIERGE_FEE_HOME`).
+- [ ] Owner: after a deploy, Reload (migration 71 runs on start), then open More, Setup and go through what it says.
+- [ ] Fluent Hebrew read: `homes_*`, `dates_*`, `mail_dates_*`, `privacy_dates_*`, and the new lines in `tools/demo_index.html`.
+
 ## Running the site with someone, giving with friends (2026-12-26)
 - [ ] Owner: to let someone help, open More, People on the admin side, make a link and send it to them.
 - [ ] Owner, on the live site: check that a PayPal.me link on a page for friends opens with the amount filled in.

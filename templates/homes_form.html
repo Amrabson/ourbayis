@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_cards.html" import gift_media, price_line, gift_facts with context %}
+{% block title %}{{ t('homes_h') }} — {{ brand }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(item) }}{% endblock %}
+{% macro row(r, bad) %}
+<fieldset class="home-row{% if bad %} is-bad{% endif %}" data-home>
+  <legend class="sr-only">{{ t('homes_legend') }}</legend>
+  {% for k, label in (('name', 'homes_f_name'), ('street', 'send_f_street'), ('apt', 'homes_f_apt'), ('city', 'send_f_city'), ('phone', 'homes_f_phone')) %}
+  <label class="home-{{ k }}">{{ t(label) }}<input name="h_{{ k }}" value="{{ r.get(k, '') }}" maxlength="{{ 40 if k == 'phone' else 80 if k in ('apt', 'city') else 160 }}" autocomplete="off" {% if k == 'phone' %}type="tel" dir="ltr"{% else %}dir="auto"{% endif %}{% if bad and k in ('name', 'street', 'city') and not r.get(k) %} aria-invalid="true"{% endif %}></label>
+  {% endfor %}
+</fieldset>
+{% endmacro %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+<article class="home item-page send-item-page conc-page homes-page">
+  <header class="sec-inner item-head">
+    <nav class="item-crumbs" aria-label="{{ t('item_crumbs') }}">
+      <ol><li><a href="{{ url_for('homes_page') }}">{{ t('homes_h') }}</a></li><li aria-current="page" dir="auto">{{ pick(item, 'name') }}</li></ol>
+    </nav>
+    {% if step == 1 %}
+    <div class="homes-top">
+      {{ gift_media(item) }}
+      <div><h1 class="section-title" dir="auto">{{ pick(item, 'name') }}</h1>{{ price_line(item, 'item-price') }}<p><a href="{{ url_for('homes_page') }}">{{ t('homes_swap') }}</a></p></div>
+    </div>
+    <form method="post" action="{{ url_for('homes_form', slug=slug) }}" class="stack-form homes-form" id="homes-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="form_key" value="{{ form_key }}">
+      {% for k in ('guest_name', 'guest_email', 'guest_phone', 'guest_country', 'note') %}{% if form[k] %}<input type="hidden" name="{{ k }}" value="{{ form[k] }}">{% endif %}{% endfor %}
+      <h2 class="item-h">{{ t('homes_who') }}</h2>
+      <button type="submit" name="do" value="next" class="sr-only" tabindex="-1" aria-hidden="true"></button>
+      <details class="homes-paste"{% if form_open %} open{% endif %}>
+        <summary>{{ t('homes_paste') }}</summary>
+        <label>{{ t('homes_paste_l') }}<textarea name="paste" rows="6" maxlength="20000" dir="auto" placeholder="{{ t('homes_paste_ph') }}"></textarea></label>
+        <button class="btn btn-ghost btn-sm" type="submit" name="do" value="more">{{ t('homes_paste_go') }}</button>
+      </details>
+      <div class="home-rows" data-home-rows data-max="{{ max }}">
+        {% for r in homes %}{{ row(r, loop.index0 in bad) }}{% endfor %}
+        {% for _ in range(empty) %}{{ row({}, false) }}{% endfor %}
+      </div>
+      <button class="btn btn-ghost btn-sm" type="submit" name="do" value="more" data-home-add>{{ t('homes_add') }}</button>
+      <p class="homes-go"><button class="btn btn-primary btn-lg" type="submit" name="do" value="next">{{ t('homes_next') }}</button></p>
+    </form>
+    {% else %}
+    <div class="item-hero send-hero">
+      <div class="item-media">{{ gift_media(item, hero=True) }}
+        <h1 class="item-title send-title" dir="auto">{{ tf('homes_name', item=pick(item, 'name'), n=homes | length) }}</h1>
+        {% set many, qty, sum_store = true, 1, '' %}{% include "_concierge_sum.html" %}
+      </div>
+      <div class="item-main">
+        <form id="conc-form" class="send-form stack-form" method="post" action="{{ url_for('homes_form', slug=slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="form_key" value="{{ form_key }}">
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <textarea name="list" hidden>{{ packed }}</textarea>
+          {% set reg, own = none, false %}{% include "_concierge_fields.html" %}
+          <label class="check"><input type="checkbox" name="consent" value="1" required {% if consent %}checked{% endif %}> <span>{{ t('conc_many_consent') }} *</span></label>
+          <p class="hint">{{ t('conc_nocard') }}</p>
+          <button class="btn btn-primary btn-lg" type="submit" name="do" value="send">{{ t('conc_submit') }}</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </header>
+</article>
+{% endblock %}

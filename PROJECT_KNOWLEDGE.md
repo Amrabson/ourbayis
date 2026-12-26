@@ -10,6 +10,18 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+## Several homes, remembering a simcha, the Setup page (2026-12-26, migration 71)
+- **One gift to several homes** (`/send/several`, `/send/several/<slug>`): the same gift to 2-40 homes. Step 1 the homes (typed or pasted; `ob_homes.parse` reads commas
+  or a spreadsheet's tabs), step 2 the total and who it's from. Nothing is stored between the steps: the list travels in a hidden field (`pack`/`unpack`).
+  One `concierge_requests` row per home, `homes=1`, tied by `together`, paid for once. Every home has its own delivery. The first home's fee is the usual one, the others
+  `_homes_fee` (`OB_CONCIERGE_FEE_HOME`, 20 shekels, or the percentage if that's more). A changed price is asked and agreed once for all homes (`_concierge_same`).
+  In the admin, marking a home ordered opens the next; "all" marks the rest with the same store order. Emails to the giver never list the addresses.
+- **Remember a simcha** (`/remember`): `simcha_dates`, one email 21 days before (`DATE_BEFORE`). Nothing goes out until the owner of the address says yes on
+  `/remember/<token>` (signed email, a private path), and the email asking for that repeats nothing anyone typed. Unconfirmed dates go after 7 days. Birthdays and anniversaries come back
+  every year on the Hebrew date (`_date_next`, which copes with Adar and the 30th); others are deleted once sent. `manage.py remind-dates`, in `daily`; never on Shabbos or Yom Tov.
+- **Setup** (`/admin/setup`, owner only): `setup_rows(db)` says what's missing before opening, what's worth doing and what works. Never a setting's value. `manage.py daily`
+  writes each job's last run to `job_runs`; `/admin` says so when the daily task has stopped.
+
 ## Running the site with someone, giving with friends (2026-12-26, migration 70)
 - **Roles**: `admins.role` is `owner` (default, `manage.py create-admin`) or `helper` (joined by a link from `/admin/people`). `admin_required` lets a helper
   into the endpoints in `HELPER_PAGES` only, so a new admin page is the owner's until it's named there. `admin_owner()` (Jinja too) for parts of a page.

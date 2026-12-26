@@ -84,7 +84,7 @@
   }
   function go(form, by) {
     var next = by && by.getAttribute("data-demo-next") || form.getAttribute("data-demo-next");
-    if (by && by.name === "back") { history.back(); return; }
+    if (by && (by.name === "back" || by.value === "edit")) { history.back(); return; }
     if (by && by.name === "remove" && list) {
       var left = [].map.call(list.querySelectorAll("input[name=item]"), function (i) { return i.value; })
         .filter(function (id) { return id !== by.value; });

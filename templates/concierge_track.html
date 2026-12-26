@@ -17,7 +17,7 @@
     </div>
     {% if others %}
     <div class="track-with">
-      <p><strong>{{ t('conc_track_with') }}</strong></p>
+      <p><strong>{{ t('homes_track') if row['homes'] else t('conc_track_with') }}</strong></p>
       <ul>{% for o in others %}<li><a href="{{ o['url'] }}" dir="auto">{{ o['name'] }}</a>{% if o['note'] %}<br><strong>{{ t(o['note']) }}</strong>{% endif %}</li>{% endfor %}</ul>
     </div>
     {% endif %}
@@ -97,10 +97,10 @@
     {% if row['status'] in ('new', 'quoted') %}
     <section class="track-cancel" aria-labelledby="cancel-h">
       <h2 class="item-h" id="cancel-h">{{ t('conc_track_cancel_h') }}</h2>
-      <p class="hint">{{ t('conc_track_cancel_p') }}</p>
+      <p class="hint">{{ t('homes_cancel_p' if row['homes'] else 'conc_track_cancel_p') }}</p>
       <form method="post" action="{{ url_for('concierge_track_cancel', token=token) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="link-btn track-cancel-btn" type="submit" data-confirm="{{ t('conc_track_cancel_confirm') }}">{{ t('conc_track_cancel_btn') }}</button>
+        <button class="link-btn track-cancel-btn" type="submit" data-confirm="{{ t('conc_track_cancel_confirm') }}">{{ t('homes_cancel_btn' if row['homes'] else 'conc_track_cancel_btn') }}</button>
       </form>
     </section>
     {% endif %}

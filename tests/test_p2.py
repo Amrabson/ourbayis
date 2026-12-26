@@ -1713,7 +1713,7 @@ def test_not_found_page_searches_gifts_and_couples(client):
 
 
 def test_privacy_and_terms_contents_point_at_real_sections(client):
-    for path, n in (("/privacy?lang=en", 9), ("/terms?lang=he", 10)):  # 9 / 10: + giving with friends (2026-12-26), + concierge requests (2026-12-07), + reminder emails (2026-12-11); Shana section removed 2026-12-13
+    for path, n in (("/privacy?lang=en", 10), ("/terms?lang=he", 10)):  # + remember a simcha (2026-12-26), + giving with friends (2026-12-26), + concierge requests (2026-12-07), + reminder emails (2026-12-11); Shana section removed 2026-12-13
         html = client.get(path).get_data(as_text=True)
         links = re.findall(r'<a href="#([pt]-[a-z]+)" data-rail-link>', html)
         assert len(links) == n
