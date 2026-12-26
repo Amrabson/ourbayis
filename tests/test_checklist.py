@@ -3,6 +3,7 @@
 import re
 from html.parser import HTMLParser
 
+import conftest
 import i18n
 import ob_checklist
 
@@ -213,3 +214,12 @@ def test_honeypot_is_ignored(client, app_module):
     with client.session_transaction() as s:
         assert not s.get("pending_add")
     assert r.status_code == 302
+
+
+def test_a_link_to_a_starting_point_keeps_their_own_ticks():
+    """Every old /setup-cost link opens the page ticked. The ticks a visitor saved before stay saved until they change something."""
+    js = (conftest.BASE / "static" / "app.js").read_text(encoding="utf-8")
+    page = js[js.index('var KEY = "ob_checklist_v1"'):]
+    page = page[:page.index("beforeprint")]
+    assert page.index("if (keep === false) return;") < page.index("localStorage.setItem(KEY")
+    assert 'render(!form.hasAttribute("data-start"));' in page

@@ -616,7 +616,7 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
 ## New home checklist (2026-12-11)
 - **One planning page (2026-12-26).** It also says what a first home costs: each line carries the price (`nis`) of the very item "turn this into my registry" adds, and the bar
   adds up the ticked ones (server for `?start=`, app.js after that). `?start=minimum|home|everything` ticks the lines whose starter `group` is in `SETUP_PRESETS`; the same links tick in
-  place with JS. `/setup-cost` answers 301 to `/checklist?start=…`. `/build-my-list` (six questions) stays as a helper linked from it.
+  place with JS. Opened that way, the page doesn't write to localStorage (`render(false)`) until a tick changes, so a link never replaces what a visitor saved. `/setup-cost` answers 301 to `/checklist?start=…`. `/build-my-list` (six questions) stays as a helper linked from it.
 - `/checklist` (`checklist_page`, `checklist_sections()` in app.py; line list in `ob_checklist.py`; template checklist.html): public printable room-by-room list of ~89 product types with catalog price ranges, localStorage ticks (`ob_checklist_v1`), print CSS at the end of style.css. `POST /checklist/start` reuses `_setup_ticked_ids` + `_start_registry_from_ids(cap=60)` -> pending_add. To add a line, add a tuple in `ob_checklist.LINES` (hand types also need a `ckl_<id>` string in both languages and seed_keys); never rename a shipped line id (it is the tick key). The guide section `"cta"` key renders a link under a guide section.
 
 ## Category pages, funds (2026-11-12)

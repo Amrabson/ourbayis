@@ -20,7 +20,10 @@
 - Improved, **a whole family's dates**: the seventh date in an hour was refused, and each one sent another email. Now one email covers them all, and
   the address is typed once.
 - The thanks page said "Delivery (estimate): about X (estimate)". Once is enough.
-- No migration. Tests: 20 new, in `test_homes.py`, `test_dates.py`, `test_together.py` and `test_launch_setup.py`. Full suite: 1803 passed, 3 skipped.
+- "Fewer doors" (below) came in while this ran: merged, read as a reviewer, opened at 320 and 1280px in both languages, links checked again.
+- Fixed (the checklist): opening it at a starting point, where every old link to the cost page now leads, replaced the ticks a visitor had saved before. They
+  stay until the visitor changes something.
+- No migration. Tests: 21 new, in `test_homes.py`, `test_dates.py`, `test_together.py`, `test_launch_setup.py` and `test_checklist.py`. Full suite: 1805 passed, 3 skipped.
 
 ## 2026-12-26, fewer doors (owner: "do more?")
 - **One page to plan a home.** The new home checklist now also adds up what it costs and has three starting points (bare minimum, a working home, everything). The separate

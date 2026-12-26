@@ -1014,7 +1014,7 @@
   form.querySelectorAll("details.ck-sec").forEach(function (d) {
     if (d.querySelector("input[data-ck]:checked")) d.open = true;
   });
-  function render() {
+  function render(keep) {
     var ids = boxes.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.getAttribute("data-ck"); });
     if (count) {
       var sum = boxes.reduce(function (n, cb) { return n + (cb.checked ? +cb.getAttribute("data-nis") || 0 : 0); }, 0);
@@ -1023,6 +1023,7 @@
         .replace("{n}", ids.length).replace("{total}", "₪" + sum.toLocaleString("en-US"))
         .replace("{est}", rate && sum ? " ≈ " + count.getAttribute("data-est-sym") + Math.round(sum / rate).toLocaleString("en-US") : "");
     }
+    if (keep === false) return;
     try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) { /* private mode: nothing to keep */ }
   }
   function mark(which) {
@@ -1050,7 +1051,7 @@
     });
   }
   if (printBtn) printBtn.hidden = false;
-  render();
+  render(!form.hasAttribute("data-start"));   // a link to a starting point doesn't replace their own ticks until they change something
   // print every section, including the closed one, then put the page back
   var reopened = [];
   window.addEventListener("beforeprint", function () {
