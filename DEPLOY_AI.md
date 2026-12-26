@@ -191,6 +191,10 @@ work from anywhere (manage.py finds the database and `instance/ob.env` next to i
 # Needs OB_BASE_URL and SMTP. No new task.
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py remind-dates
 
+# daily, part of `daily`, before the backup: deletes what the privacy page gives a last day (pages of friends giving together after
+# 180 days, guests who asked a couple for their link after 30, unused links to join the admin side after 7). No new task.
+/home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py forget-old
+
 # daily (any hour): the couples' weekly summary — each person gets at most one a week, only when
 # something is new or waiting; needs OB_BASE_URL in instance/ob.env (refuses without it) and SMTP
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py weekly-summary

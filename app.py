@@ -3471,7 +3471,7 @@ def _concierge_insert(db, item, figures, qty, form, lang, reg=None, **extra):
     row.update(extra)
     req_id = db.execute("INSERT INTO concierge_requests (%s) VALUES (%s)" % (", ".join(row), ", ".join("?" * len(row))),
                         list(row.values())).lastrowid
-    _pool_ordered(db, row["catalog_id"], req_id)
+    _pool_ordered(db, row, req_id)
     return req_id
 
 
@@ -6283,10 +6283,12 @@ def _pool_mail(db, pool, key):
               html=mail_html(lang, body, button=(_t("mail_pool_btn", lang), link)))
 
 
-def _pool_ordered(db, catalog_id, req_id):
-    """The person who pressed "have us order it" on their page has now sent the order: friends see it there."""
+def _pool_ordered(db, row, req_id):
+    """The person who pressed "have us order it" on their page has now sent the order: friends see it there. Not when they
+    ordered the same thing for someone else in between."""
     pool = db.execute("SELECT * FROM pools WHERE id=?", (session.get("pool"),)).fetchone() if session.get("pool") else None
-    if pool and str(catalog_id) in pool["goods"].split(","):
+    if (pool and str(row["catalog_id"]) in pool["goods"].split(",") and not row.get("homes")
+            and (pool["registry_id"] or None) == (row.get("registry_id") or None)):
         db.execute("UPDATE pools SET req_id=? WHERE id=?", (req_id, pool["id"]))
         session.pop("pool")
 
@@ -6317,8 +6319,6 @@ def together_new():
     if request.method == "POST":
         if is_spam():
             return redirect(url_for("index"))
-        if rate_limited("together_new", limit=6, per=3600):
-            abort(429)
         name = " ".join((f.get("name") or "").split())[:60]
         email = (f.get("email") or "").strip()[:200]
         pay, bad = (f.get("pay") or "").strip(), ""
@@ -6335,7 +6335,9 @@ def together_new():
             except ValueError as e:
                 bad = str(e)
         if not bad:
-            db.execute("DELETE FROM pools WHERE created_at < datetime('now', ?)", ("-%d days" % POOL_DAYS,))
+            if rate_limited("together_new", limit=6, per=3600):   # (a mistake in the form doesn't count)
+                abort(429)
+            forget_old(db)
             pool_id = db.execute(
                 "INSERT INTO pools (name, email, pay, currency, goods, set_slug, registry_id, ritem_id, lang)"
                 " VALUES (?,?,?,?,?,?,?,?,?)",
@@ -12222,6 +12224,13 @@ def admin_home():
 
 
 ADMIN_HOME_ORDERS = 8
+
+
+def forget_old(db):
+    """Delete what the privacy page gives a last day and nothing else is sure to delete in time: pages of friends giving together, guests
+    who asked a couple for their link, links to join the admin side. `manage.py forget-old`, part of `daily`. Returns how many."""
+    return sum(db.execute("DELETE FROM %s WHERE created_at < datetime('now', ?)" % table, ("-%d days" % days,)).rowcount
+               for table, days in (("pools", POOL_DAYS), ("link_asks", LOOKING_DAYS), ("admin_invites", ADMIN_INVITE_DAYS)))
 
 
 # ---- is the site ready to open, and is everything still running (2026-12-26)

@@ -4429,7 +4429,7 @@ img[style*="none"] + .pic-alt { display: block; }
 .tog-foot { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
 .set-sum .set-with { margin-top: 10px; background: #fff; }
 .modal-body .tog-ask { margin: 10px 0 4px; }
-.tog-page .item-h { margin: 30px 0 10px; }
+.tog-page .item-h, .dates-page .item-h { margin: 30px 0 10px; font-weight: 700; font-size: 1.35rem; }
 .tog-page .link-btn { padding-inline: 0; text-decoration: underline; font-weight: 500; }
 .conc-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .adm-orders li { align-items: flex-start; }

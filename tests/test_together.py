@@ -175,6 +175,38 @@ def test_a_gift_on_their_registry(shop, app_module):  # noqa: F811
     assert c.get(start).status_code == 302                         # and no new page for it
 
 
+def test_a_page_is_deleted_when_we_said(shop, app_module):  # noqa: F811
+    import manage
+    c = app_module.app.test_client()
+    _start(c, mine="20")
+    _start(c, mine="30")
+    _run("UPDATE pools SET created_at=datetime('now', '-181 days') WHERE id=1")
+    _run("INSERT INTO link_asks (registry_id, guest_name, guest_email, created_at) SELECT id, 'A', 'a@example.com', datetime('now', '-31 days')"
+         " FROM registries LIMIT 1")
+    manage.cmd_forget_old(None)                                         # the daily task, with nobody making a new page
+    assert [r["id"] for r in _run("SELECT id FROM pools")] == [2] and len(_run("SELECT 1 FROM pool_people")) == 1
+    assert not _run("SELECT 1 FROM link_asks")
+
+
+def test_mistakes_do_not_use_up_the_limit(shop, app_module):  # noqa: F811
+    c = app_module.app.test_client()
+    for _ in range(8):
+        assert _start(c, mine="abc").status_code == 400
+    assert _start(c, mine="20").status_code == 302
+
+
+def test_another_order_for_the_same_gift_is_not_the_friends_one(shop, app_module):  # noqa: F811
+    """They pressed "have us order it", went back, and sent the same gift to several homes instead."""
+    m, c = app_module, app_module.app.test_client()
+    slug = re.search(r'/send/several/([\w-]+)"', _html(c, "/send/several")).group(1)
+    mine, _friends = _links(c, _start(c, "/together/new?gift=" + slug))
+    c.post(mine, data=dict(csrf_token=get_csrf(_html(c, mine)), give="order", guest_name="Dovid", guest_email="dovid@example.com"))
+    d = dict(csrf_token=get_csrf(_html(c, "/send/several/" + slug)), do="send", list="Levi\tHerzl 1\t\tJerusalem\t\nGold\tHerzl 2\t\tJerusalem\t",
+             guest_name="Dovid", guest_email="dovid@example.com", consent="1", form_key="k", currency="ILS")
+    assert c.post("/send/several/" + slug, data=d).status_code == 302
+    assert _run("SELECT req_id FROM pools")[0]["req_id"] == 0
+
+
 def test_both_languages():
     new = [k for k in i18n.T_EN if k.startswith(("tog_", "mail_pool_", "privacy_tog_"))]
     assert len(new) > 50 and all(i18n.T_HE.get(k) and i18n.T_HE[k] != i18n.T_EN[k] for k in new)
