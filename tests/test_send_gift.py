@@ -280,7 +280,7 @@ def test_product_request_is_stored_and_listed_for_the_admin(client, app_module):
     tok = get_csrf(html)
     assert admin.post(f"/admin/requests/{rows[0]['id']}/done", data=dict(csrf_token=tok)).status_code == 302
     assert "Mark new" in admin.get("/admin/requests").get_data(as_text=True)
-    assert "Requests" in admin.get("/admin").get_data(as_text=True)
+    assert "Asked for" in admin.get("/admin/messages").get_data(as_text=True)
 
 
 def test_product_request_honeypot_empty_text_and_open_redirect(client):

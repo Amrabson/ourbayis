@@ -237,7 +237,7 @@ def test_todo_list_and_admin_home(client, app_module):
     tok = get_csrf(admin.get("/admin/concierge/1").get_data(as_text=True))
     admin.post("/admin/concierge/2/status", data=dict(csrf_token=tok, status="paid"))
     home = admin.get("/admin").get_data(as_text=True)
-    assert "2 to do" in home and "/admin/concierge?todo=1" in home
+    assert "Send the quote" in home and "Paid: order it" in home and "/admin/concierge?todo=1" in home
     page = admin.get("/admin/concierge?todo=1").get_data(as_text=True)
     assert "To do (2)" in page and "paid: order it" in page and "send the quote" in page
     assert page.index("Second Guest") < page.index("Dan Cohen")  # the paid one comes first

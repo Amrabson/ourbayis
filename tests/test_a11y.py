@@ -85,7 +85,7 @@ def test_logged_in_pages_markup(client, app_module):
 
     admin = app_module.app.test_client()
     admin_login(admin)
-    for path in ["/admin", "/admin/catalog", "/admin/catalog/new", "/admin/catalog/1/edit",
+    for path in ["/admin", "/admin/messages", "/admin/people", "/admin/password", "/admin/catalog", "/admin/catalog/new", "/admin/catalog/1/edit",
                  "/admin/catalog/import",
                  "/admin/ads", "/admin/outbox"]:
         _check(path, admin.get(path))
@@ -94,7 +94,7 @@ def test_logged_in_pages_markup(client, app_module):
 def test_admin_password_form_matches_server_minimum(client, app_module):
     """The form used to say 10+ while the server required 12+."""
     admin_login(client)
-    html = client.get("/admin").get_data(as_text=True)
+    html = client.get("/admin/password").get_data(as_text=True)
     assert 'minlength="12"' in html and "10+" not in html
 
 

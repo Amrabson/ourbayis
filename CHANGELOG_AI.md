@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-26, running the site with someone else, and giving with friends (owner: "do another round of major improvements")
+- **A front page for running the site.** `/admin` lists what needs someone now: orders with what to do on each, messages, products people asked for,
+  broken store links, prices to check, emails that failed. The stat boxes and the long table are gone; the week is one sentence. One menu on every
+  admin page (Today, Orders, Messages, Shop, More), also on a phone. Orders are a list that reads well on a phone.
+- **A login for someone who helps** (`/admin/people`). The owner makes a one-time link; whoever opens it picks a name and password. A helper has orders,
+  messages and product requests. The shop, prices, numbers, emails, backups and people stay the owner's: a page is the owner's unless `HELPER_PAGES` names it.
+  Removing someone ends their session and frees their orders.
+- **"I'll handle this one"** on an order, a "Mine" filter, and the order's history says who did each thing. None of it shows while one person runs the site.
+- **Messages have their own page**, can be opened again after "Done", and "Answer by email" starts the reply.
+- **Give it with friends** (`/together/new`): on a set, a product, and a gift on a registry. One friend starts a page and sends its link; each says how much
+  they're in for and pays that friend directly. The friend's own page shows who paid, and "Have us order it" opens the usual order form with everyone's
+  names in the note. One service fee, as for any order. No money for it passes through the site.
+- Migration 70 (`admins.role`, `admin_invites`, `concierge_requests.taken_by`, `concierge_log.who`, `messages.done_by`, `pools`, `pool_people`).
+  Tests: new `test_team.py`, `test_together.py`. Full suite: 1754 passed, 3 skipped.
+- The preview has the giving-with-friends pages, from the start page to the order.
+
 ## 2026-12-25, the preview: an order waiting for payment (owner: "Add it")
 - `/demo/order/to-pay/`: the page of an order we've sent the total for, with the payment link and until when to pay. In the list of examples too.
 

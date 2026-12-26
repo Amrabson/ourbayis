@@ -1,5 +1,10 @@
 # TODO
 
+## Running the site with someone, giving with friends (2026-12-26)
+- [ ] Owner: to let someone help, open More, People on the admin side, make a link and send it to them.
+- [ ] Owner, on the live site: check that a PayPal.me link on a page for friends opens with the amount filled in.
+- [ ] Fluent Hebrew read: `tog_*`, `mail_pool_*`, `privacy_tog_*`, and the new line in `tools/demo_index.html`.
+
 ## Gift sets, the shop by type, keilim (2026-12-25)
 - [ ] Owner: after a deploy, Reload (migration 68 runs on start).
 - [ ] Fluent Hebrew read: `sets_*`, `mail_other_set*`, `keilim_*`, `type_*`, `how_couples_b`, `how_guests_b`, `how_buy_*`, `how_cash_*`, the names in `ob_sets.py` and

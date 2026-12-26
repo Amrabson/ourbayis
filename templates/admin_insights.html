@@ -7,7 +7,6 @@
 <div class="wrap section admin">
   <div class="admin-head">
     <h1 class="section-title">Insights</h1>
-    <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
   </div>
   <nav class="dash-actions ins-period" aria-label="Period">
     {% for key, label in (('7', 'Last 7 days'), ('30', 'Last 30 days'), ('90', 'Last 90 days'), ('all', 'All time')) %}

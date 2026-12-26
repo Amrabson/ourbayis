@@ -333,7 +333,7 @@ def test_admin_pages_need_admin(client):
     _post(client, "test-kettle")
     for path in ("/admin/concierge", "/admin/concierge/1"):
         r = client.get(path)
-        assert r.status_code in (302, 401, 403) and "Concierge request" not in r.get_data(as_text=True)
+        assert r.status_code in (302, 401, 403) and "Order #" not in r.get_data(as_text=True)
     tok = get_csrf(client.get("/contact").get_data(as_text=True))
     r = client.post("/admin/concierge/1/status", data=dict(csrf_token=tok, status="paid"))
     assert r.status_code in (302, 401, 403)
@@ -346,7 +346,7 @@ def test_admin_list_status_changes_notes_and_quote(client, app_module):
     admin = app_module.app.test_client()
     admin_login(admin)
     home = admin.get("/admin").get_data(as_text=True)
-    assert "Concierge (1)" in home
+    assert "Send the quote" in home and "/admin/concierge/1" in home
     lst = admin.get("/admin/concierge").get_data(as_text=True)
     assert "Glass kettle" in lst and "dan@example.com" in lst
     assert "Glass kettle" not in admin.get("/admin/concierge?status=paid").get_data(as_text=True)

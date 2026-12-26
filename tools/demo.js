@@ -9,6 +9,7 @@
     off: "החלק הזה לא כלול בתצוגה המקדימה.",
     find: "החיפוש והסינון עובדים רק באתר עצמו.",
     pay: "ברשימה אמיתית זה פותח את קישור התשלום של הזוג.",
+    friend: "בעמוד אמיתי זה פותח את קישור התשלום של מי שאוסף את הכסף.",
     order: "בהזמנה אמיתית זה פותח את קישור התשלום ששלחנו.",
     pick: "קודם בוחרים לפחות מתנה אחת."
   } : {
@@ -17,6 +18,7 @@
     off: "This part isn't in the preview.",
     find: "Search and filters only work on the real site.",
     pay: "On a real registry this opens the couple's own payment link.",
+    friend: "On a real page this opens the payment link of whoever is collecting.",
     order: "On a real order this opens the payment link we sent.",
     pick: "Choose at least one gift first."
   };
@@ -81,7 +83,7 @@
     return cash ? "cash" : "buy";
   }
   function go(form, by) {
-    var next = form.getAttribute("data-demo-next");
+    var next = by && by.getAttribute("data-demo-next") || form.getAttribute("data-demo-next");
     if (by && by.name === "back") { history.back(); return; }
     if (by && by.name === "remove" && list) {
       var left = [].map.call(list.querySelectorAll("input[name=item]"), function (i) { return i.value; })

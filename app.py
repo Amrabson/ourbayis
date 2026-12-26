@@ -25,7 +25,7 @@ from functools import wraps
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from pathlib import Path
 
-from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
+from flask import (Flask, abort, flash, g, has_request_context, jsonify, redirect, render_template,
                    request, session, url_for)
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.routing import IntegerConverter
@@ -152,7 +152,7 @@ CONTENT_SECURITY_POLICY = (
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
 )
 
-PRIVATE_PATHS = ("/g/", "/b/", "/q/", "/o/")  # a guest's own pages, reached only by their private link
+PRIVATE_PATHS = ("/g/", "/b/", "/q/", "/o/", "/together/")  # a guest's own pages, reached only by their private link
 
 NO_STORE_ENDPOINTS = {
     "find_ask", "basket_page", "home_keilim", "registry_questions", "quick_add", "gift_told", "paper_list", "account_email_confirm", "guest_order", "basket_hand_over",
@@ -733,11 +733,31 @@ def current_admin():
     return row
 
 
+# What someone who helps run the site may open (admins.role = 'helper'): orders, messages and product requests. Every other
+# admin page is the owner's alone, a new one too until it's named here.
+HELPER_PAGES = {"admin_home", "admin_messages", "admin_msg_resolve", "admin_requests", "admin_request_done", "admin_password",
+                "admin_concierge", "admin_concierge_detail", "admin_concierge_take", "admin_concierge_money",
+                "admin_concierge_owed_received", "admin_concierge_link_price", "admin_concierge_read_link",
+                "admin_concierge_answered", "admin_concierge_note", "admin_concierge_send_quote", "admin_concierge_whatsapp",
+                "admin_concierge_send_update", "admin_concierge_reprice", "admin_concierge_ordered", "admin_concierge_status",
+                "admin_concierge_save", "admin_concierge_delivery"}
+
+
+def admin_owner():
+    """Is the owner logged in to the admin side (and not a helper)? Jinja global."""
+    row = current_admin()
+    return row is not None and row["role"] == "owner"
+
+
 def admin_required(f):
     @wraps(f)
     def wrapper(*a, **kw):
-        if not current_admin():
+        row = current_admin()
+        if not row:
             return redirect(url_for("admin_login"))
+        if row["role"] != "owner" and request.endpoint not in HELPER_PAGES:
+            flash("Only the site's owner can open that page.", "err")
+            return redirect(url_for("admin_home"))
         return f(*a, **kw)
     return wrapper
 
@@ -1487,6 +1507,43 @@ def couple_menu():
     return out
 
 
+ADMIN_MENU = (   # the admin side's five places, each with its icon and its pages: (the page's name, endpoint)
+    ("today", "Today", "home", (("Today", "admin_home"),)),
+    ("orders", "Orders", "gift", (("Orders", "admin_concierge"),)),
+    ("inbox", "Messages", "link", (("Messages", "admin_messages"), ("Asked for", "admin_requests"))),
+    ("shop", "Shop", "search", (("Catalog", "admin_catalog"), ("Prices", "admin_prices"), ("Store links", "admin_links"),
+                                ("Affiliates", "admin_affiliates"), ("Ads", "admin_ads"))),
+    ("more", "More", "gear", (("Numbers", "admin_insights"), ("People", "admin_people"), ("Emails", "admin_outbox"),
+                              ("Your password", "admin_password"))))
+ADMIN_PAGES = dict(admin_concierge_detail="admin_concierge", admin_catalog_edit="admin_catalog", admin_catalog_import="admin_catalog", admin_mail_preview="admin_outbox",
+                   admin_mail_preview_kind="admin_outbox")
+
+
+def admin_waiting(db):
+    """How many things wait for someone, by place of ADMIN_MENU."""
+    n = lambda sql: db.execute(sql).fetchone()[0]  # noqa: E731
+    return dict(orders=concierge_todo_count(db), inbox=n("SELECT COUNT(*) FROM messages WHERE resolved=0")
+                + n("SELECT COUNT(*) FROM product_requests WHERE status='new'"))
+
+
+def admin_menu():
+    """The admin side's menu, in the shape of couple_menu(). A helper sees only what they can open. Empty elsewhere."""
+    ep = request.endpoint or ""
+    row = current_admin() if ep.startswith("admin_") and ep not in ("admin_login", "admin_join") else None
+    if row is None:
+        return []
+    here, waiting, out = ADMIN_PAGES.get(ep, ep), admin_waiting(get_db()), []
+    for key, label, icon, pages in ADMIN_MENU:
+        pages = [p for p in pages if row["role"] == "owner" or p[1] in HELPER_PAGES]
+        if not pages:
+            continue
+        on = any(e == here for _l, e in pages)
+        out.append(dict(label=label if len(pages) > 1 or key != "more" else "Password", icon=icon, on=on, n=waiting.get(key, 0),
+                        url=url_for(pages[0][1], todo=1 if key == "orders" and waiting["orders"] else None), pages=[dict(label=lb, url=url_for(e), n=0, on=e == here)
+                                                         for lb, e in pages] if on and len(pages) > 1 else []))
+    return out
+
+
 def reg_bar():
     """For a couple looking through the shop, or adding their very first gift on the dashboard: how many gifts are on
     their registry. None = no bar."""
@@ -1531,7 +1588,7 @@ def inject_globals():
         user=current_user(),
         my_registry=user_registry(),
         my_registries=user_registries(),
-        couple_menu=couple_menu,
+        couple_menu=couple_menu, admin_menu=admin_menu, admin_owner=admin_owner,
         reg_bar=reg_bar,
         site_ad=get_db().execute(
             "SELECT * FROM ads WHERE active=1 ORDER BY RANDOM() LIMIT 1").fetchone(),
@@ -3353,8 +3410,10 @@ def _concierge_insert(db, item, figures, qty, form, lang, reg=None, **extra):
         row.update(link_url=item["url"], link_name=item["name"], link_name_he=item["name_he"], link_store=item["store"],
                    link_image=item["image"])
     row.update(extra)
-    return db.execute("INSERT INTO concierge_requests (%s) VALUES (%s)" % (", ".join(row), ", ".join("?" * len(row))),
-                      list(row.values())).lastrowid
+    req_id = db.execute("INSERT INTO concierge_requests (%s) VALUES (%s)" % (", ".join(row), ", ".join("?" * len(row))),
+                        list(row.values())).lastrowid
+    _pool_ordered(db, row["catalog_id"], req_id)
+    return req_id
 
 
 @app.route("/concierge/<slug>", methods=["GET", "POST"])
@@ -3953,7 +4012,7 @@ def concierge_track(token):
 @admin_required
 def admin_concierge():
     db = get_db()
-    status = request.args.get("status", "")
+    status, mine = request.args.get("status", ""), request.args.get("mine") == "1"
     sql = ("SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.seed_key AS item_seed,"
            " c.price_nis * r.qty AS price_now,"
            " g.slug AS reg_slug, g.couple_names AS couple,"
@@ -3978,11 +4037,16 @@ def admin_concierge():
     rows = [dict(r, flag=concierge_flag(r)) for r in db.execute(sql + " ORDER BY r.id DESC LIMIT 300", args)]
     if todo:
         rows = _concierge_todo(rows)
+    me = current_admin()["username"]
+    if mine:
+        rows = [r for r in rows if r["taken_by"] == me]
     counts = {r["status"]: r["n"] for r in db.execute(
         "SELECT status, COUNT(*) AS n FROM concierge_requests GROUP BY status")}
     return render_template("admin_concierge.html", rows=rows, status=status, statuses=CONCIERGE_STATUSES,
-                           counts=counts, todo=todo, todo_n=concierge_todo_count(db), earn=concierge_earnings(db), q=q,
-                           stats=concierge_stats(db),
+                           counts=counts, todo=todo, todo_n=concierge_todo_count(db), q=q, mine=mine, team=admin_team(db),
+                           mine_n=db.execute("SELECT COUNT(*) FROM concierge_requests WHERE taken_by=? AND status NOT IN"
+                                             " ('delivered', 'cancelled')", (me,)).fetchone()[0],
+                           earn=concierge_earnings(db) if admin_owner() else {}, stats=concierge_stats(db),
                            catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
 
 
@@ -4324,7 +4388,7 @@ def admin_concierge_detail(req_id):
     claim = (db.execute("SELECT * FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
              if row["claim_id"] else None)
     item = _concierge_item_row(db, row)
-    return render_template("admin_concierge_detail.html", row=row, reg=reg, claim=claim, item=item,
+    return render_template("admin_concierge_detail.html", team=admin_team(db), me=current_admin()["username"], row=row, reg=reg, claim=claim, item=item,
                            slug=catalog_slug(item) if item and not concierge_is_link(row) else "",
                            is_link=concierge_is_link(row), link_max=CONCIERGE_LINK_MAX_NIS, statuses=CONCIERGE_STATUSES,
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row), due_n=len(_concierge_due(db, row)),
@@ -4495,7 +4559,8 @@ def admin_concierge_note(req_id):
 def _concierge_log(db, req_id, kind, text):
     """One line of a request's history (concierge_log, m48). Never the guest's address."""
     limit = 1100 if kind in CONCIERGE_CONV_KINDS else 500  # messages keep their whole text
-    db.execute("INSERT INTO concierge_log (request_id, kind, text) VALUES (?,?,?)", (req_id, kind, text[:limit]))
+    who = (session.get("admin") or "") if has_request_context() else ""
+    db.execute("INSERT INTO concierge_log (request_id, kind, text, who) VALUES (?,?,?,?)", (req_id, kind, text[:limit], who))
 
 
 def _concierge_send(db, row, subject, body, kind, note, button=None):
@@ -4737,6 +4802,19 @@ def admin_concierge_reprice(req_id):
     flash("The request now uses the new price (₪%s); the quote below is updated.%s" % (
         _concierge_money(price), REQUOTE_NOTE if left else " " + owed if owed else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+
+
+@app.route("/admin/concierge/<int:req_id>/take", methods=["POST"])
+@admin_required
+def admin_concierge_take(req_id):
+    """"I'll handle this one", or let it go. Gifts asked for together go with it."""
+    db, me = get_db(), current_admin()["username"]
+    row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+    if not row:
+        abort(404)
+    who = "" if request.form.get("drop") else me
+    db.execute("UPDATE concierge_requests SET taken_by=? WHERE id=? OR (together != 0 AND together=?)", (who, req_id, row["together"]))
+    return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
 
 @app.route("/admin/concierge/<int:req_id>/ordered", methods=["POST"])
@@ -5452,7 +5530,7 @@ def registry(slug):
     g.registry_owner_uid = session.get("uid") if is_owner else reg["user_id"]  # don't count their own views
     if reg["display_currency"] in ob_money.CURRENCIES and reg["display_currency"] != "ILS":
         g.display_currency = reg["display_currency"]  # couple's suggested guest currency
-    if reg["visibility"] == "draft" and not is_owner and not session.get("admin"):
+    if reg["visibility"] == "draft" and not is_owner and not admin_owner():
         resp = app.make_response(
             render_template("error.html", code=404, draft_not_published=True))
         resp.status_code = 404
@@ -5649,7 +5727,8 @@ def set_order(slug):
     """The full price of a set and who it's from and for, as for a basket we order. One request row per gift, one fee."""
     db, lang = get_db(), current_lang()
     s, reg = _set_for(db, slug, request.values)
-    posting = request.method == "POST"
+    typed = _concierge_typed()   # sent on from the page of friends giving it together, not a finished request
+    posting = request.method == "POST" and typed is None
     form_key = (request.form.get("form_key") or "").strip()[:80]
     if form_key and (session.get("claim_tokens") or {}).get(form_key):
         return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
@@ -5661,7 +5740,7 @@ def set_order(slug):
         return redirect(url_for("gift_set", **here))
     caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160, street=160, apt=80,
                 city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX)
-    form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
+    form = dict({k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}, **(typed or {}))
 
     def page(status=200):
         return render_template("basket_order.html", reg=reg, gset=s, here=here, lines=[], rest_names=[], form=form,
@@ -5721,6 +5800,257 @@ def _mail_set_reserved(db, reg, rows, name, lang):
             for lg in ("en", "he")}
     notify_owner(db, reg, "mail_other_set", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg), n=len(rows),
                  name=name, note=note)
+
+
+# ---------------------------------------------------------------- friends give one gift together (2026-12-26)
+# One of them starts a page for a gift or a set and sends friends its link. Each says how much they're in for and pays that
+# person directly, as friends do; when there's enough, that person has us order it. No money for it ever comes to us.
+POOL_DAYS, POOL_PEOPLE_MAX, POOL_MAX = 180, 60, 100000
+
+
+def _pool_what(db, src):
+    """What a page is started for: dict(goods, s, reg, ritem), or None when we can't order it. `set` + `item` ids is a set,
+    otherwise `gift` is a catalog slug. `to` is the couple it's for; `reg` + `ri` a gift on their registry."""
+    if src.get("set"):
+        s, reg = _set_for(db, src.get("set")[:80], src)
+        goods = _set_picked(s, src)
+        return dict(goods=goods, s=s, reg=reg, ritem=None) if goods else None
+    item = _catalog_by_slug(db, (src.get("gift") or "")[:120])
+    if item is None or not concierge_ok(item):
+        return None
+    reg, ritem = _concierge_registry(db, item, src)
+    if reg is not None and item_claim_breakdown(reg["id"]).get(ritem["id"], _blank_breakdown())["committed"] >= ritem["qty_wanted"]:
+        return None
+    return dict(goods=[item], s=None, reg=reg or _else_registry(db, item, src), ritem=ritem)
+
+
+def _pool_goal(goods, cur):
+    """What it all comes to, delivery and our fee included, in minor units of `cur`, rounded up to a whole one."""
+    ils = sum(price + deliv + fee for price, deliv, _exact, fee in _concierge_figures([(r, 1) for r in goods], one_fee=True)) * 100
+    return -(-(ob_money.estimate(ils, cur) or ils) // 100) * 100
+
+
+def _pool_token(pool_id, mine=False):
+    return _gift_signer("pool-mine" if mine else "pool").dumps(int(pool_id))
+
+
+def _pool_order_url(pool, goods, reg):
+    to = dict(to=reg["slug"]) if reg else {}
+    if pool["set_slug"]:
+        return url_for("set_order", slug=pool["set_slug"], pick=1, item=[r["id"] for r in goods], **to)
+    if pool["ritem_id"] and reg:
+        to = dict(reg=reg["slug"], ri=pool["ritem_id"])
+    return url_for("concierge_form", slug=catalog_slug(goods[0]), **to)
+
+
+def _pool_view(db, pool):
+    """Everything a page about giving together shows, for friends and for the person who started it."""
+    lang, cur = current_lang(), pool["currency"]
+    ids = [int(x) for x in pool["goods"].split(",")]
+    goods = db.execute("SELECT * FROM catalog_items WHERE id IN (%s)" % ",".join("?" * len(ids)), ids).fetchall()
+    goods.sort(key=lambda r: ids.index(r["id"]))
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (pool["registry_id"],)).fetchone() if pool["registry_id"] else None
+    people = db.execute("SELECT * FROM pool_people WHERE pool_id=? ORDER BY id", (pool["id"],)).fetchall()
+    req = db.execute("SELECT * FROM concierge_requests WHERE id=? AND status != 'cancelled'", (pool["req_id"],)).fetchone()
+    state = "open"
+    if req:
+        state = "delivered" if req["status"] == "delivered" else "ordered"
+    elif len(goods) < len(ids) or not all(concierge_ok(r) for r in goods) or (
+            pool["set_slug"] and pool["set_slug"] not in {s["slug"] for s in gift_sets(db)}):
+        state = "gone"
+    elif pool["registry_id"] and (reg is None or reg["closed_at"] or reg["visibility"] == "draft"):
+        state = "gone"
+    elif pool["ritem_id"]:
+        row = db.execute("SELECT * FROM registry_items WHERE id=? AND archived=0", (pool["ritem_id"],)).fetchone()
+        if row is None or (item_claim_breakdown(reg["id"]).get(row["id"]) or _blank_breakdown())["committed"] >= row["qty_wanted"]:
+            state = "taken"
+    goal, got = _pool_goal(goods, cur) if goods else 0, sum(p["amount_minor"] for p in people)
+    money = lambda minor: ob_money.fmt_minor(minor, cur, lang)  # noqa: E731
+    return dict(pool=pool, goods=goods, reg=reg, people=people, req=req, state=state, cur=cur, money=money, goal=goal, got=got,
+                left=max(goal - got, 0), pct=min(100, got * 100 // goal) if goal else 0,
+                couple=(pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg else "",
+                what=pick(ob_sets.BY_SLUG[pool["set_slug"]], "name", lang) if pool["set_slug"] in ob_sets.BY_SLUG else pick(goods[0], "name", lang) if goods else "",
+                symbol=ob_money.CURRENCY_SYMBOLS.get(cur, cur), noindex=True)
+
+
+def _join_names(names, lang):
+    """"A, B and C"; commas alone in Hebrew, where the "and" would be glued to a name that may be in English."""
+    return ", ".join(names) if lang == "he" or len(names) < 2 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _pool_amount(raw):
+    """A typed amount in minor units, or None. Whole or with cents, more than nothing."""
+    try:
+        minor = ob_money.to_minor((raw or "").strip().replace(",", "").lstrip("$£€₪ "))
+    except ValueError:
+        return None
+    return minor if 100 <= minor <= POOL_MAX * 100 else None
+
+
+def _pool_mail(db, pool, key):
+    """One email to the person who started it: the page is theirs, or there's enough. Nothing anyone typed is in it."""
+    lang = pool["lang"]
+    link = mail_url("together_mine", lang, token=_pool_token(pool["id"], mine=True))
+    body = tf("mail_%s_body" % key, lang, link=link, days=POOL_DAYS)
+    send_mail(pool["email"], _t("mail_%s_subj" % key, lang), body,
+              html=mail_html(lang, body, button=(_t("mail_pool_btn", lang), link)))
+
+
+def _pool_ordered(db, catalog_id, req_id):
+    """The person who pressed "have us order it" on their page has now sent the order: friends see it there."""
+    pool = db.execute("SELECT * FROM pools WHERE id=?", (session.get("pool"),)).fetchone() if session.get("pool") else None
+    if pool and str(catalog_id) in pool["goods"].split(","):
+        db.execute("UPDATE pools SET req_id=? WHERE id=?", (req_id, pool["id"]))
+        session.pop("pool")
+
+
+def _pool_add(db, pool, name, amount, paid=0):
+    """Puts someone on a page and returns their row id, None when it's full."""
+    with ob_db.write_txn(db):
+        if db.execute("SELECT COUNT(*) FROM pool_people WHERE pool_id=?", (pool["id"],)).fetchone()[0] >= POOL_PEOPLE_MAX:
+            return None
+        return db.execute("INSERT INTO pool_people (pool_id, name, amount_minor, paid) VALUES (?,?,?,?)",
+                          (pool["id"], name, amount, paid)).lastrowid
+
+
+@app.route("/together/new", methods=["GET", "POST"])
+def together_new():
+    """Start a page for giving a gift or a set together."""
+    if not CONCIERGE_ON:
+        abort(404)
+    db, lang, f = get_db(), current_lang(), request.values
+    what = _pool_what(db, f)
+    if what is None:
+        flash(_t("tog_gone", lang), "err")
+        return redirect(url_for("sets_index"))
+    form_key = (request.form.get("form_key") or "").strip()[:80]
+    if form_key and (session.get("claim_tokens") or {}).get(form_key):
+        return redirect(url_for("together_mine", token=session["claim_tokens"][form_key]))   # the same form sent twice
+    cur, status = _concierge_currency(), 200
+    if request.method == "POST":
+        if is_spam():
+            return redirect(url_for("index"))
+        if rate_limited("together_new", limit=6, per=3600):
+            abort(429)
+        name = " ".join((f.get("name") or "").split())[:60]
+        email = (f.get("email") or "").strip()[:200]
+        pay, bad = (f.get("pay") or "").strip(), ""
+        mine = _pool_amount(f.get("mine")) if (f.get("mine") or "").strip() else 0
+        if not name:
+            bad = "form_error"
+        elif not ob_security.valid_email(email):
+            bad = "conc_err_email"
+        elif mine is None:
+            bad = "tog_err_amount"
+        elif pay:
+            try:
+                pay = ob_security.classify_pay_url(pay)[1]
+            except ValueError as e:
+                bad = str(e)
+        if not bad:
+            db.execute("DELETE FROM pools WHERE created_at < datetime('now', ?)", ("-%d days" % POOL_DAYS,))
+            pool_id = db.execute(
+                "INSERT INTO pools (name, email, pay, currency, goods, set_slug, registry_id, ritem_id, lang)"
+                " VALUES (?,?,?,?,?,?,?,?,?)",
+                (name, email, pay, cur, ",".join(str(r["id"]) for r in what["goods"]), what["s"]["slug"] if what["s"] else "",
+                 what["reg"]["id"] if what["reg"] else None, what["ritem"]["id"] if what["ritem"] else None, lang)).lastrowid
+            pool = db.execute("SELECT * FROM pools WHERE id=?", (pool_id,)).fetchone()
+            if mine:
+                _pool_add(db, pool, name, mine, paid=1)
+            _pool_mail(db, pool, "pool_new")
+            track("pool_new")
+            token = _pool_token(pool_id, mine=True)
+            _remember_claim_token(form_key, token)
+            return redirect(url_for("together_mine", token=token))
+        flash(_t(bad, lang), "err")
+        status = 400
+    reg = what["reg"]
+    return render_template("together_new.html", what=what, reg=reg, typed=request.form, cur=cur, noindex=True,
+                           currencies=_concierge_currencies(), goals={c: ob_money.fmt_minor(_pool_goal(what["goods"], c), c, lang)
+                                                                      for c in _concierge_currencies()},
+                           couple=(pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg else "",
+                           name=what["s"]["name"] if what["s"] else pick(what["goods"][0], "name", lang)), status
+
+
+def _pool_by_token(db, token, mine=False):
+    try:
+        pool_id = int(_gift_signer("pool-mine" if mine else "pool").loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+    row = db.execute("SELECT * FROM pools WHERE id=? AND created_at >= datetime('now', ?)",
+                     (pool_id, "-%d days" % POOL_DAYS)).fetchone()
+    return row or abort(404)
+
+
+@app.route("/together/<token>", methods=["GET", "POST"])
+def together_page(token):
+    """The page friends open: what the gift is, how far it is, and "I'm in"."""
+    db, lang = get_db(), current_lang()
+    pool = _pool_by_token(db, token)
+    ins = session.get("pool_in") or {}   # {page id: this visitor's row on it}
+    mine = db.execute("SELECT * FROM pool_people WHERE id=? AND pool_id=?", (ins.get(str(pool["id"])), pool["id"])).fetchone()
+    here = redirect(url_for("together_page", token=token))
+    if request.method == "POST":
+        if is_spam():
+            return here
+        if rate_limited("together_join", limit=12, per=600):
+            abort(429)
+        if request.form.get("do") == "leave":
+            if mine and not mine["paid"]:
+                db.execute("DELETE FROM pool_people WHERE id=?", (mine["id"],))
+            return here
+        v = _pool_view(db, pool)
+        name = " ".join((request.form.get("name") or "").split())[:60]
+        amount = _pool_amount(request.form.get("amount"))
+        if mine or v["state"] != "open" or not v["left"]:
+            return here   # sent twice, or it's over: the page says so
+        if not name or amount is None:
+            flash(_t("tog_err_amount" if name else "form_error", lang), "err")
+            return render_template("together.html", token=token, mine=None, typed=request.form, **v), 400
+        row_id = _pool_add(db, pool, name, amount)
+        if row_id is None:
+            flash(_t("tog_err_many", lang), "err")
+            return here
+        ins = dict(list(ins.items())[-9:], **{str(pool["id"]): row_id})
+        session["pool_in"] = ins
+        if v["got"] + amount >= v["goal"] and db.execute("UPDATE pools SET told=1 WHERE id=? AND told=0", (pool["id"],)).rowcount:
+            _pool_mail(db, pool, "pool_full")
+        track("pool_join")
+        return here
+    v = _pool_view(db, pool)
+    return render_template("together.html", token=token, mine=mine, typed={},
+                           pay=pay_url(pool["pay"], mine["amount_minor"], pool["currency"]) if mine and pool["pay"] else "", **v)
+
+
+@app.route("/together/mine/<token>", methods=["GET", "POST"])
+def together_mine(token):
+    """The page of whoever started it: the link for friends, who's in and who paid, and having us order the gift."""
+    db, lang = get_db(), current_lang()
+    pool = _pool_by_token(db, token, mine=True)
+    if request.method == "POST":
+        do, who = request.form.get("do"), _row_id(request.form.get("who"))
+        if do == "paid":
+            db.execute("UPDATE pool_people SET paid=1-paid WHERE id=? AND pool_id=?", (who, pool["id"]))
+        elif do == "remove":
+            db.execute("DELETE FROM pool_people WHERE id=? AND pool_id=?", (who, pool["id"]))
+        elif do == "close":
+            db.execute("DELETE FROM pools WHERE id=?", (pool["id"],))
+            flash(_t("tog_closed", lang), "ok")
+            return redirect(url_for("index"))
+        elif request.form.get("give") == "order":   # on to the order form, with their name and everyone's names filled in
+            v = _pool_view(db, pool)
+            if v["state"] == "open":
+                session["pool"] = pool["id"]
+                return redirect(_pool_order_url(pool, v["goods"], v["reg"]), code=307)
+        return redirect(url_for("together_mine", token=token, _anchor="who" if who else None))
+    v = _pool_view(db, pool)
+    link = mail_url("together_page", pool["lang"], token=_pool_token(pool["id"]))
+    names = [p["name"] for p in v["people"]] or [pool["name"]]
+    signed = tf("tog_signed", lang, names=_join_names(names, lang))
+    msg = tf("tog_msg" if v["couple"] else "tog_msg_any", lang, couple=v["couple"], item=v["what"], link=link)
+    return render_template("together_mine.html", token=token, link=link, wa="https://wa.me/?text=" + quote(msg), signed=signed,
+                           mailed=ob_mail.configured(), own=mail_url("together_mine", lang, token=token),
+                           track_url=url_for("concierge_track", token=concierge_track_token(v["req"]["id"])) if v["req"] else "", **v)
 
 
 # ---------------------------------------------------------------- a guest asks the couple (2026-12-24)
@@ -11475,38 +11805,127 @@ def admin_logout():
 @app.route("/admin")
 @admin_required
 def admin_home():
-    db = get_db()
-    msgs = db.execute("SELECT * FROM messages ORDER BY resolved, created_at DESC LIMIT 50").fetchall()
-    stats = dict(
-        registries=db.execute("SELECT COUNT(*) FROM registries").fetchone()[0],
-        users=db.execute("SELECT COUNT(*) FROM users").fetchone()[0],
-        claims=db.execute("SELECT COUNT(*) FROM claims").fetchone()[0],
-        requests_new=db.execute("SELECT COUNT(*) FROM product_requests WHERE status='new'").fetchone()[0],
-        concierge_new=db.execute("SELECT COUNT(*) FROM concierge_requests WHERE status='new'").fetchone()[0],
-        concierge_todo=concierge_todo_count(db),
-        catalog=db.execute("SELECT COUNT(*) FROM catalog_items WHERE active=1").fetchone()[0],
-        links_broken=ob_linkcheck.broken_count(db),
-        missing_store_link=db.execute(
-            "SELECT COUNT(*) FROM catalog_items WHERE active=1 AND url=''").fetchone()[0],
-    )
-    recent = db.execute(
-        "SELECT r.*, u.name AS owner_name, u.email AS owner_email,"
-        " (SELECT COUNT(*) FROM registries r2 WHERE r2.user_id = r.user_id) AS owner_regs"
-        " FROM registries r JOIN users u ON u.id = r.user_id ORDER BY r.created_at DESC LIMIT 15").fetchall()
-    mail_stats = ob_mail.outbox_counts(db)
-    since = (date.today() - timedelta(days=30)).isoformat()
-    funnel = db.execute(
-        "SELECT name, SUM(n) AS n FROM funnel_events WHERE day>=? GROUP BY name ORDER BY n DESC",
-        (since,)).fetchall()
-    return render_template("admin.html", msgs=msgs, stats=stats, recent=recent,
-                           mail_stats=mail_stats, funnel=funnel)
+    """What needs someone now, then how the week went. A helper gets the orders and messages only."""
+    db, owner = get_db(), admin_owner()
+    n = lambda sql, *a: db.execute(sql, a).fetchone()[0]  # noqa: E731
+    msgs = db.execute("SELECT * FROM messages WHERE resolved=0 ORDER BY id LIMIT 5").fetchall()
+    todo = concierge_todo_rows(db)
+    lines = [(n("SELECT COUNT(*) FROM product_requests WHERE status='new'"), "product someone asked for", "products people asked for",
+              "admin_requests", {})]
+    if owner:
+        lines += [
+            (ob_linkcheck.broken_count(db), "store link is broken", "store links are broken", "admin_links", dict(broken=1)),
+            (sum(1 for r in ob_pricecheck.latest_checks(db) if r["status"] in ob_pricecheck.APPLICABLE and not r["applied"]),
+             "price changed at the store", "prices changed at the store", "admin_prices", {}),
+            (n("SELECT COUNT(*) FROM catalog_items WHERE active=1 AND " + STALE_PRICE_SQL), "price is due for a check",
+             "prices are due for a check", "admin_prices", {}),
+            (ob_mail.outbox_counts(db).get("failed", 0), "email couldn't be sent", "emails couldn't be sent", "admin_outbox", {})]
+    week = "datetime('now', '-7 days')"
+    return render_template(
+        "admin.html", owner=owner, todo=todo[:ADMIN_HOME_ORDERS], todo_n=len(todo), msgs=msgs,
+        msgs_n=n("SELECT COUNT(*) FROM messages WHERE resolved=0"), team=admin_team(db),
+        lines=[dict(n=k, text=one if k == 1 else many, url=url_for(ep, **kw)) for k, one, many, ep, kw in lines if k],
+        no_mail=owner and not ob_mail.configured(),
+        week=dict(regs=n("SELECT COUNT(*) FROM registries WHERE created_at >= " + week),
+                  claims=n("SELECT COUNT(*) FROM claims WHERE status != 'cancelled' AND created_at >= " + week),
+                  orders=n("SELECT COUNT(*) FROM concierge_requests WHERE created_at >= " + week)) if owner else None,
+        recent=db.execute("SELECT r.*, u.name AS owner_name, u.email AS owner_email FROM registries r JOIN users u"
+                          " ON u.id = r.user_id ORDER BY r.created_at DESC LIMIT 6").fetchall() if owner else [])
+
+
+ADMIN_HOME_ORDERS = 8
+
+
+def admin_team(db):
+    """Does more than one person run the site? Until then nobody has to say who has an order."""
+    return db.execute("SELECT COUNT(*) FROM admins").fetchone()[0] > 1
+
+
+@app.route("/admin/messages")
+@admin_required
+def admin_messages():
+    """What people wrote through the contact form: open ones first, the rest folded."""
+    rows = get_db().execute("SELECT * FROM messages ORDER BY resolved, id DESC LIMIT 200").fetchall()
+    return render_template("admin_messages.html", rows=[r for r in rows if not r["resolved"]],
+                           done=[r for r in rows if r["resolved"]])
 
 
 @app.route("/admin/message/<int:msg_id>/resolve", methods=["POST"])
 @admin_required
 def admin_msg_resolve(msg_id):
-    get_db().execute("UPDATE messages SET resolved=1 WHERE id=?", (msg_id,))
-    return redirect(url_for("admin_home"))
+    """Done with a message, or `undo` to open it again."""
+    undo = bool(request.form.get("undo"))
+    get_db().execute("UPDATE messages SET resolved=?, done_by=? WHERE id=?",
+                     (0 if undo else 1, "" if undo else current_admin()["username"], msg_id))
+    return redirect(url_for("admin_home" if request.form.get("from") == "home" else "admin_messages"))
+
+
+# ---- people who help run the site (2026-12-26)
+ADMIN_INVITE_DAYS = 7
+
+
+@app.route("/admin/people", methods=["GET", "POST"])
+@admin_required
+def admin_people():
+    """Who can log in here. The owner makes a one-time link; whoever opens it picks their own name and password."""
+    db, link = get_db(), ""
+    db.execute("DELETE FROM admin_invites WHERE created_at < datetime('now', ?)", ("-%d days" % ADMIN_INVITE_DAYS,))
+    if request.method == "POST":
+        do, who = request.form.get("do"), _row_id(request.form.get("id"))
+        if do == "invite":
+            name = " ".join((request.form.get("name") or "").split())[:60]
+            if not name:
+                flash("Write their name first.", "err")
+                return redirect(url_for("admin_people"))
+            token = ob_security.new_token()
+            db.execute("INSERT INTO admin_invites (name, token_hash) VALUES (?,?)", (name, ob_security.hash_token(token)))
+            session["admin_invite"] = dict(name=name, link=ext_url("admin_join", token=token))
+        elif do == "uninvite":
+            db.execute("DELETE FROM admin_invites WHERE id=?", (who,))
+            flash("That link no longer works.", "ok")
+        elif do == "remove":
+            row = db.execute("SELECT * FROM admins WHERE id=? AND role='helper'", (who,)).fetchone()
+            if row:
+                with ob_db.write_txn(db):
+                    db.execute("UPDATE concierge_requests SET taken_by='' WHERE taken_by=?", (row["username"],))
+                    db.execute("DELETE FROM admins WHERE id=?", (who,))
+                flash("%s can't log in any more." % row["username"], "ok")
+        return redirect(url_for("admin_people"))
+    fresh = session.pop("admin_invite", None)   # the link is shown once: only its hash is kept
+    return render_template("admin_people.html", fresh=fresh, days=ADMIN_INVITE_DAYS,
+                           people=db.execute("SELECT * FROM admins ORDER BY role DESC, username").fetchall(),
+                           invites=db.execute("SELECT * FROM admin_invites ORDER BY id").fetchall())
+
+
+@app.route("/admin/join/<token>", methods=["GET", "POST"])
+def admin_join(token):
+    """The invited person picks a user name and a password. The link works once."""
+    db = get_db()
+    if rate_limited("admin_join", limit=20, per=900):
+        abort(429)
+    row = db.execute("SELECT * FROM admin_invites WHERE token_hash=? AND created_at >= datetime('now', ?)",
+                     (ob_security.hash_token(token), "-%d days" % ADMIN_INVITE_DAYS)).fetchone()
+    if row is None:
+        abort(404)
+    name = (request.form.get("username") or "").strip()[:60]
+    if request.method == "POST":
+        pw = request.form.get("password") or ""
+        if not re.fullmatch(r"[\w.-]{2,60}", name):
+            flash("Use letters, digits, dots or dashes in your user name, without spaces.", "err")
+        elif len(pw) < 12:
+            flash("Password must be at least 12 characters", "err")
+        elif db.execute("SELECT 1 FROM admins WHERE lower(username)=lower(?)", (name,)).fetchone():
+            flash("That user name is taken. Pick another.", "err")
+        else:
+            pw_hash = generate_password_hash(pw)
+            with ob_db.write_txn(db):
+                if db.execute("DELETE FROM admin_invites WHERE id=?", (row["id"],)).rowcount:
+                    # (a random session_ver: a cookie of someone removed can't fit a new person who picks the same name)
+                    db.execute("INSERT INTO admins (username, pw_hash, role, session_ver) VALUES (?,?,'helper',?)",
+                               (name, pw_hash, secrets.randbelow(10 ** 9) + 2))
+            flash("You're set. Log in with the name and password you just picked.", "ok")
+            return redirect(url_for("admin_login"))
+    return render_template("admin_join.html", invite=row, name=name or re.sub(r"[^\w.-]+", "", row["name"]).lower())
 
 
 # a "Price checked <date>" tag older than this is due for a re-check (admin queue + manage.py check)
@@ -12172,10 +12591,12 @@ def admin_prices_apply_all():
     return redirect(url_for("admin_prices"))
 
 
-@app.route("/admin/password", methods=["POST"])
+@app.route("/admin/password", methods=["GET", "POST"])
 @admin_required
 def admin_password():
     admin_row = current_admin()
+    if request.method == "GET":
+        return render_template("admin_password.html")
     if rate_limited("admin_reauth", limit=8, per=900):
         abort(429)
     cur_pw = request.form.get("current_password") or ""
@@ -12192,7 +12613,7 @@ def admin_password():
             session["admin_sv"] = db.execute("SELECT session_ver FROM admins WHERE username=?",
                                              (admin_row["username"],)).fetchone()[0]
         flash("Password updated", "ok")
-    return redirect(url_for("admin_home"))
+    return redirect(url_for("admin_password"))
 
 
 @app.route("/admin/outbox")

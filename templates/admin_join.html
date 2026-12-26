@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Help run {{ brand }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+{% block content %}
+<div class="wrap section auth-wrap">
+  <div class="form-panel">
+    <h1 class="section-title">Welcome, <span dir="auto">{{ invite['name'] }}</span></h1>
+    <p>You've been asked to help run {{ brand }}: orders and messages. Pick how you'll log in.</p>
+    <form method="post" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>User name<input name="username" required maxlength="60" autocomplete="username" value="{{ name }}"></label>
+      <label>Password (12 characters or more)<input name="password" type="password" minlength="12" autocomplete="new-password" required></label>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Save</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

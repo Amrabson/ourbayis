@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_together.html" import tog_gift, tog_progress with context %}
+{% block title %}{{ t('tog_new_h') }} — {{ brand }}{% endblock %}
+{% block cat_bar %}{% endblock %}
+{% block content %}
+{% set s = what.s %}
+<div class="wrap section ask-page tog-page">
+  <h1 class="section-title">{{ t('tog_new_h') }}</h1>
+  <p class="page-sub">{{ t('tog_new_sub') }}</p>
+  {{ tog_gift(what.goods, name) }}
+  <form method="post" action="{{ url_for('together_new') }}" class="ask-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="form_key" value="{{ form_key }}">
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    {% if s %}<input type="hidden" name="set" value="{{ s.slug }}"><input type="hidden" name="pick" value="1">{% for g in what.goods %}<input type="hidden" name="item" value="{{ g['id'] }}">{% endfor %}
+    {% else %}<input type="hidden" name="gift" value="{{ what.goods[0]['seed_key'] or 'item-%d' % what.goods[0]['id'] }}">{% endif %}
+    {% if what.ritem %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ what.ritem['id'] }}">
+    {% elif reg %}<input type="hidden" name="to" value="{{ reg['slug'] }}">{% endif %}
+    {% if couple %}<p>{{ tf('sets_for', couple=couple) }}</p>{% endif %}
+    <div class="form-2col">
+      <label>{{ t('claim_name') }} *<input name="name" required maxlength="60" autocomplete="name" dir="auto" value="{{ typed.get('name', '') }}"></label>
+      <label>{{ t('tog_f_email') }} *<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ typed.get('email', '') }}"><small class="hint">{{ t('tog_f_email_hint') }}</small></label>
+      <label>{{ t('tog_f_cur') }}<select name="currency">{% for c in currencies %}<option value="{{ c }}"{% if c == cur %} selected{% endif %}>{{ c }}: {{ goals[c] }}</option>{% endfor %}</select><small class="hint">{{ t('tog_goal_hint') }}</small></label>
+      <label>{{ t('tog_f_mine') }}<input name="mine" inputmode="decimal" maxlength="9" autocomplete="off" dir="ltr" value="{{ typed.get('mine', '') }}"><small class="hint">{{ t('tog_f_mine_hint') }}</small></label>
+    </div>
+    <label>{{ t('tog_f_pay') }}<input name="pay" inputmode="url" maxlength="300" autocomplete="off" dir="ltr" placeholder="paypal.me/..." value="{{ typed.get('pay', '') }}"><small class="hint">{{ t('tog_f_pay_hint') }}</small></label>
+    <p class="ask-do"><button class="btn btn-primary btn-lg" type="submit">{{ t('tog_go') }}</button></p>
+  </form>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

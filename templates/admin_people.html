@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}People — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section admin">
+  <h1 class="section-title">Who runs the site</h1>
+  <p class="page-sub">Someone who helps you can work on orders, messages and product requests. The shop, the numbers, backups and this page stay yours.</p>
+  {% if fresh %}
+  <div class="notice-panel notice-stack" id="invite-link">
+    <p><strong>Send this link to {{ fresh.name }}.</strong> It works once, for {{ days }} days. You won't see it again after you leave this page.</p>
+    <div class="share-link-row">
+      <code class="share-url bdi">{{ fresh.link }}</code>
+      <button class="btn btn-ghost" type="button" data-copy="{{ fresh.link }}" data-copied-label="Copied">Copy link</button>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text={{ ('Your link to help run ' ~ brand ~ ': ' ~ fresh.link) | urlencode }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> WhatsApp</a>
+    </div>
+  </div>
+  {% endif %}
+  <ul class="adm-list">
+    {% for p in people %}
+    <li><div><strong>{{ p['username'] }}</strong><p>{{ 'Owner' if p['role'] == 'owner' else 'Helps with orders and messages' }}</p></div>
+      {% if p['role'] != 'owner' %}<form method="post" data-confirm="Remove {{ p['username'] }}? They can't log in after this.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ p['id'] }}">
+        <button class="btn btn-ghost btn-sm" type="submit" name="do" value="remove">Remove</button></form>{% endif %}</li>
+    {% endfor %}
+    {% for i in invites %}
+    <li><div><strong dir="auto">{{ i['name'] }}</strong><p>Hasn't opened the link yet</p></div>
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ i['id'] }}">
+        <button class="btn btn-ghost btn-sm" type="submit" name="do" value="uninvite">Cancel the link</button></form></li>
+    {% endfor %}
+  </ul>
+  <h2 class="item-h">Add someone</h2>
+  <form method="post" class="adm-add">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Their name<input name="name" required maxlength="60" dir="auto"></label>
+    <button class="btn btn-primary" type="submit" name="do" value="invite">Make a link</button>
+  </form>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

@@ -10,6 +10,23 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+## Running the site with someone, giving with friends (2026-12-26, migration 70)
+- **Roles**: `admins.role` is `owner` (default, `manage.py create-admin`) or `helper` (joined by a link from `/admin/people`). `admin_required` lets a helper
+  into the endpoints in `HELPER_PAGES` only, so a new admin page is the owner's until it's named there. `admin_owner()` (Jinja too) for parts of a page.
+  Templates a helper can open must not link to owner pages (`test_team.py` checks).
+- **Invites**: `admin_invites` keeps the token's hash; the link is shown once (via the session) and lives 7 days. A helper's `session_ver` starts at a random number,
+  so an old cookie of a removed person can't fit a new one with the same name.
+- **Menu**: `ADMIN_MENU` / `admin_menu()` in the shape of `couple_menu()`, drawn by the same markup in base.html. Pages opened from another go in `ADMIN_PAGES`.
+  `/admin` (`admin_home`) = `concierge_todo_rows` + open messages + `lines` (counts that are zero don't show).
+- **Who**: `taken_by` (a username) on a request, for all gifts ordered together. `_concierge_log` fills `who` from the admin session. `admin_team()` = more than one admin.
+- **Giving with friends** ("pools"): `pools` = what (`goods` catalog ids, `set_slug`, `registry_id`, `ritem_id`) and who collects (name, email, pay link, currency);
+  `pool_people` = name, amount, paid. Two signed links, nothing stored: `/together/<token>` for friends, `/together/mine/<token>` for the organizer; one can't be turned
+  into the other. `_pool_view` gives both pages their state: open, ordered, delivered, taken (someone gave the registry gift), gone (can't be ordered).
+  The goal is today's full price with delivery and fee, in the pool's currency. "Have us order it" sends name, email and a signed note on with a 307 (`_concierge_typed`,
+  as from a gift's window), and `_pool_ordered` in `_concierge_insert` ties the order to the page through `session["pool"]`. A cancelled order opens it again.
+  Friends see names, never amounts or the order's page. Emails (made / enough) go to the organizer only and hold nothing anyone typed. Rows go after `POOL_DAYS` (180).
+  A gift on a registry is NOT held while friends collect; the page says when someone else gave it. The couple's own chip-in (`chip_in`) is separate: that money goes to them.
+
 ## Easier for guests (2026-12-25, migration 67)
 - **Registry page**: open gifts in the first `.gift-grid`, given ones in `<details id="reg-taken">` (`taken_n`; open when nothing else is left). A card
   carries `state-reserved/reported/received`. app.js `regCards()` reads both grids; a search opens the fold when the match is in it.

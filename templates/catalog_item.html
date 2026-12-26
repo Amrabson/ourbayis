@@ -97,7 +97,8 @@
         <aside class="conc-box" id="conc-box" aria-labelledby="conc-box-h">
           <h2 id="conc-box-h">{{ t('conc_box_h') }}</h2>
           <p>{{ t('conc_box_b') }}</p>
-          <a class="btn btn-ghost" href="{{ concierge_url(item) }}">{{ t('conc_box_btn') }}</a>
+          <div class="conc-ways"><a class="btn btn-ghost" href="{{ concierge_url(item) }}">{{ t('conc_box_btn') }}</a>
+          <a class="link-arrow" href="{{ url_for('together_new', gift=slug) }}">{{ t('tog_link') }}</a></div>
         </aside>
         {% endif %}
         {% if part_of %}<p class="item-coll">{{ t('coll_part_of') }} <a class="link-arrow" href="{{ url_for('collection_page', slug=part_of['slug']) }}">{{ gpick(part_of, 'title') }}</a></p>{% endif %}

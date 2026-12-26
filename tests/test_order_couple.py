@@ -260,7 +260,7 @@ def test_a_waiting_message_is_counted(quoted):  # noqa: F811
     assert "To do (0)" in admin.get("/admin/concierge").get_data(as_text=True)
     guest.post(kettle + "/message", data=dict(csrf_token=get_csrf(_html(guest, kettle)), message="Can it come on Sunday?"))
     assert "To do (1)" in admin.get("/admin/concierge").get_data(as_text=True)
-    assert "1 to do" in admin.get("/admin").get_data(as_text=True)
+    assert "The guest wrote: answer them" in admin.get("/admin").get_data(as_text=True)
 
 
 def test_gifts_ordered_together_are_one_quote_to_send(shop, app_module, monkeypatch):  # noqa: F811
@@ -271,9 +271,9 @@ def test_gifts_ordered_together_are_one_quote_to_send(shop, app_module, monkeypa
     admin = _admin(app_module)
     page = admin.get("/admin/concierge?todo=1").get_data(as_text=True)
     assert "To do (1)" in page and page.count("send the quote (3 gifts)") == 1 and page.count("#packet") == 0
-    assert page.count(">Open</a>") == 1
+    assert page.count('href="/admin/concierge/') == 1
     # the full list still has a line for each
-    assert admin.get("/admin/concierge").get_data(as_text=True).count(">Open</a>") == 3
+    assert admin.get("/admin/concierge").get_data(as_text=True).count('href="/admin/concierge/') == 3
     with app_module.app.test_request_context("/", base_url="https://ourbayis.example"):
         import ob_db
         app_module.g.db = ob_db.connect(app_module.DB_PATH)

@@ -4,7 +4,6 @@
 <div class="wrap section admin">
   <div class="admin-head">
     <h1 class="section-title">Product requests</h1>
-    <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
   </div>
   {% if not rows %}<p class="empty-note">Nothing yet. Visitors can ask from /catalog, /send and the category pages.</p>{% endif %}
   <table class="admin-table">

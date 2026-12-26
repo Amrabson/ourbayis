@@ -4381,6 +4381,63 @@ img[style*="none"] + .pic-alt { display: block; }
 @media (max-width: 760px) { .how-two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .couple-pages a { padding-inline: 10px; } }
 
+/* ---- the admin side (2026-12-26): one menu, a front page of what needs doing ---- */
+.admin .item-h { margin: 34px 0 10px; }
+.adm-list, .adm-msgs { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid var(--line); }
+.adm-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.adm-list p, .adm-msg p { margin: 2px 0 0; }
+.adm-list p { color: var(--ink-soft); font-size: .95rem; overflow-wrap: anywhere; }
+.adm-no { color: var(--ink-soft); font-size: .9rem; }
+.adm-msg { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.adm-msg-text { white-space: pre-line; overflow-wrap: anywhere; max-width: 75ch; }
+.adm-msg .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.adm-done { margin-top: 26px; }
+.adm-done summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.adm-add { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.adm-add label { flex: 0 1 300px; margin: 0; }
+.adm-narrow { max-width: 420px; }
+.adm-foot { margin-top: 34px; }
+.conc-take { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; }
+@media (max-width: 760px) {
+  .admin .admin-table, .admin .admin-table tbody { display: block; border: 0; }
+  .admin .admin-table thead { display: none; }
+  .admin .admin-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .admin .admin-table td { display: block; padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+}
+
+/* friends give one gift together (2026-12-26) */
+.tog-gift { margin: 0 0 20px; }
+.tog-pics { display: flex; flex-wrap: wrap; gap: 10px; }
+.tog-pics .gift-ph { flex: 0 0 auto; width: 180px; height: 180px; margin: 0; border-radius: 16px; }
+.tog-set .tog-pics .gift-ph { width: 104px; height: 104px; }
+.tog-what { margin: 12px 0 0; font-size: 1.15rem; font-weight: 700; }
+.tog-gift .hint { margin: 2px 0 0; }
+.tog-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 18px; margin: 8px 0 0; }
+.tog-page form small { display: block; margin-top: 4px; font-weight: 400; }
+.tog-you { margin: 22px 0 0; padding: 20px 22px; border-radius: 16px; background: var(--blush); }
+.tog-you p { margin: 0 0 12px; }
+.tog-join, .tog-send { margin-top: 24px; }
+.tog-send .share-link-row { align-items: center; }
+.tog-state { font-size: 1.1rem; }
+.tog-people { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.tog-people li, .tog-people form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.tog-people li { justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tog-name bdi { font-weight: 600; margin-inline-end: 8px; }
+.tog-paid { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.tog-order { margin: 28px 0 0; }
+.tog-foot { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
+.set-sum .set-with { margin-top: 10px; background: #fff; }
+.modal-body .tog-ask { margin: 10px 0 4px; }
+.tog-page .item-h { margin: 30px 0 10px; }
+.tog-page .link-btn { padding-inline: 0; text-decoration: underline; font-weight: 500; }
+.conc-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.adm-orders li { align-items: flex-start; }
+.adm-side { flex: none; text-align: end; max-width: 45%; }
+.footer-run { padding-block: 20px; }
+@media (max-width: 560px) { .adm-orders li { flex-direction: column; gap: 4px; } .adm-side { max-width: none; text-align: start; } .adm-side p { margin-top: 6px; } }
+.admin .check-label { display: flex; align-items: center; gap: 10px; flex: 1 1 160px; margin: 0; }
+.admin label.check-label input[type="checkbox"] { flex: 0 0 20px; width: 20px; height: 20px; min-width: 0; min-height: 0; margin: 0; }
+
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }
 .demo-bar p { margin: 0; }

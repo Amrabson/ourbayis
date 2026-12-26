@@ -1,11 +1,42 @@
 {% extends "base.html" %}
-{% block title %}Concierge requests — {{ brand }}{% endblock %}
+{% block title %}Orders — {{ brand }}{% endblock %}
 {% block content %}
 <div class="wrap section admin">
   <div class="admin-head">
-    <h1 class="section-title">Concierge requests</h1>
-    <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">← Admin</a>
+    <h1 class="section-title">Orders</h1>
   </div>
+  <form method="get" action="{{ url_for('admin_concierge') }}" class="conc-search" role="search">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <label class="sr-only" for="conc-q">Search requests</label>
+    <input id="conc-q" name="q" type="search" value="{{ q }}" placeholder="Guest, email, item, couple, order no. or #id" maxlength="100">
+    <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+    {% if q %}<a class="link-btn" href="{{ url_for('admin_concierge', status=status) if status else url_for('admin_concierge') }}">Clear</a>{% endif %}
+    {% if admin_owner() %}<a class="btn btn-ghost btn-sm conc-csv" href="{{ url_for('admin_concierge_csv') }}">Download CSV</a>{% endif %}
+  </form>
+  <div class="chips" role="navigation" aria-label="Status">
+    <a class="chip {% if todo %}active{% endif %}" href="{{ url_for('admin_concierge', todo=1) }}">To do ({{ todo_n }})</a>
+    {% if team %}<a class="chip {% if mine %}active{% endif %}" href="{{ url_for('admin_concierge', mine=1) }}">Mine ({{ mine_n }})</a>{% endif %}
+    <a class="chip {% if not status and not todo and not mine %}active{% endif %}" href="{{ url_for('admin_concierge') }}">All</a>
+    {% for s in statuses %}<a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('admin_concierge', status=s) }}">{{ s }} ({{ counts.get(s, 0) }})</a>{% endfor %}
+  </div>
+  {% if not rows %}<p class="empty-note">{{ 'Nothing to do: every open request is waiting on the guest or the store.' if todo else 'Nothing here yet.' }}</p>{% endif %}
+  {% if rows %}
+  <ul class="adm-list adm-orders">
+    {% for r in rows %}
+    <li{% if r['flag'] %} class="conc-row-{{ r['flag'][0] }}"{% endif %}>
+      <div>
+        <a href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}{% if r['flag'] and r['flag'][0] == 'order' %}#packet{% endif %}"><strong dir="auto">{{ r['item_name'] or '(deleted)' }}</strong></a>{% if r['qty'] > 1 %} ×{{ r['qty'] }}{% endif %}{% if not r['catalog_id'] and r['link_url'] %} <span class="badge badge-plain">link</span>{% endif %}
+        <p>From <bdi>{{ r['guest_name'] }}</bdi>, {{ r['guest_email'] }}{% if r['guest_country'] %} ({{ r['guest_country'] }}){% endif %}. For {% if r['reg_slug'] %}<a href="{{ url_for('registry', slug=r['reg_slug']) }}" dir="auto">{{ r['couple'] or r['reg_slug'] }}</a>{% else %}<bdi>{{ r['city'] or '—' }}</bdi>{% endif %}.</p>
+        <p>#{{ r['id'] }}, {{ r['created_at'][:16] }}{% if r['together'] and r['together'] != r['id'] %}, together with #{{ r['together'] }}{% endif %}{% if r['taken_by'] %}, with {{ r['taken_by'] }}{% endif %}</p>
+      </div>
+      <div class="adm-side">
+        <span class="bdi">₪{{ '{:,}'.format(r['item_price_nis']) }}</span> <span class="hint">+ ₪{{ '{:,}'.format(r['fee_nis']) }} fee{% if r['currency'] != 'ILS' %}, pays in {{ r['currency'] }}{% endif %}</span>
+        <p>{% if r['flag'] %}<span class="conc-flag conc-flag-{{ r['flag'][0] }}">{{ r['flag'][1] }}</span>{% else %}<span class="badge badge-plain">{{ r['status'] }}</span>{% endif %}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
   {% if earn['n'] %}
   <p class="conc-earn"><strong>{{ earn['n'] }}</strong> ordered or delivered · quoted fees <strong>₪{{ '{:,}'.format(earn['fees']) }}</strong>{% if earn['recorded'] %} · kept on the {{ earn['recorded'] }} with money recorded: <strong>{{ 'about ' if earn['approx'] }}₪{{ '{:,}'.format(earn['kept']) }}</strong>{% endif %}{% if earn['missing'] %} · <span class="conc-flag">{{ earn['missing'] }} without money recorded</span>{% endif %}</p>
   {% endif %}
@@ -17,37 +48,5 @@
   </details>
   {% endif %}
   {% endif %}
-  <form method="get" action="{{ url_for('admin_concierge') }}" class="conc-search" role="search">
-    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
-    <label class="sr-only" for="conc-q">Search requests</label>
-    <input id="conc-q" name="q" type="search" value="{{ q }}" placeholder="Guest, email, item, couple, order no. or #id" maxlength="100">
-    <button class="btn btn-ghost btn-sm" type="submit">Search</button>
-    {% if q %}<a class="link-btn" href="{{ url_for('admin_concierge', status=status) if status else url_for('admin_concierge') }}">Clear</a>{% endif %}
-    <a class="btn btn-ghost btn-sm conc-csv" href="{{ url_for('admin_concierge_csv') }}">Download CSV</a>
-  </form>
-  <div class="chips" role="navigation" aria-label="Status">
-    <a class="chip {% if todo %}active{% endif %}" href="{{ url_for('admin_concierge', todo=1) }}">To do ({{ todo_n }})</a>
-    <a class="chip {% if not status and not todo %}active{% endif %}" href="{{ url_for('admin_concierge') }}">All</a>
-    {% for s in statuses %}<a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('admin_concierge', status=s) }}">{{ s }} ({{ counts.get(s, 0) }})</a>{% endfor %}
-  </div>
-  {% if not rows %}<p class="empty-note">{{ 'Nothing to do: every open request is waiting on the guest or the store.' if todo else 'Nothing here yet.' }}</p>{% endif %}
-  <table class="admin-table">
-    <thead><tr><th>when</th><th>item</th><th>price</th><th>fee</th><th>guest</th><th>pays in</th><th>goes to</th><th>status</th><th></th></tr></thead>
-    <tbody>
-      {% for r in rows %}
-      <tr{% if r['flag'] %} class="conc-row-{{ r['flag'][0] }}"{% endif %}>
-        <td>{{ r['created_at'][:16] }}</td>
-        <td>{% if not r['catalog_id'] and r['link_url'] %}<a href="{{ r['link_url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ r['item_name'] }}</a> <span class="badge badge-plain">link</span>{% elif r['item_name'] %}<a href="{{ url_for('catalog_item', slug=catalog_slug_of(r)) }}" dir="auto">{{ r['item_name'] }}</a>{% else %}(deleted){% endif %}</td>
-        <td>₪{{ '{:,}'.format(r['item_price_nis']) }}{% if r['qty'] > 1 %}<br><span class="hint">for {{ r['qty'] }}</span>{% endif %}</td>
-        <td>₪{{ '{:,}'.format(r['fee_nis']) }}</td>
-        <td dir="auto">{{ r['guest_name'] }}<br>{{ r['guest_email'] }}{% if r['together'] and r['together'] != r['id'] %}<br><span class="hint">together with #{{ r['together'] }}</span>{% endif %}{% if r['guest_country'] %}<br>{{ r['guest_country'] }}{% endif %}</td>
-        <td>{{ r['currency'] }}</td>
-        <td>{% if r['reg_slug'] %}<a href="{{ url_for('registry', slug=r['reg_slug']) }}">{{ r['couple'] or r['reg_slug'] }}</a>{% else %}{{ r['city'] or '—' }}{% endif %}</td>
-        <td><span class="badge badge-{{ 'gold' if r['status'] == 'new' else 'plain' }}">{{ r['status'] }}</span>{% if r['flag'] %}<br><span class="conc-flag conc-flag-{{ r['flag'][0] }}">{{ r['flag'][1] }}</span>{% endif %}</td>
-        <td>{% if r['flag'] and r['flag'][0] == 'order' %}<a class="btn btn-primary btn-sm" href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}#packet">Order packet</a>{% else %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}">Open</a>{% endif %}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
 </div>
 {% endblock %}

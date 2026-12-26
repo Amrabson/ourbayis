@@ -149,9 +149,14 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <button type="submit" class="link-btn">{{ t('nav_logout') }}</button>
         </form>
-      {% else %}
+      {% elif not (request.endpoint or '').startswith('admin_') %}
         <a href="{{ url_for('login') }}" class="nav-login">{{ t('nav_login') }}</a>
         <a href="{{ url_for('signup') }}" class="nav-cta">{{ t('nav_start') }}</a>
+      {% elif session.get('admin') and request.endpoint != 'admin_login' %}
+        <form method="post" action="{{ url_for('admin_logout') }}" class="nav-logout-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="link-btn">{{ t('nav_logout') }}</button>
+        </form>
       {% endif %}
       {# on a phone the currency is here; the header has no room for it beside the magnifier and the menu button #}
       {% if currencies | length > 1 %}
@@ -178,7 +183,7 @@
       <button class="hamburger" id="hamburger" aria-label="{{ t('menu') }}" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
-  {% block cat_bar %}{% set _menu = couple_menu() %}{% if _menu %}<nav class="cat-bar couple-bar" aria-label="{{ t('nav_dashboard') }}">
+  {% block cat_bar %}{% set _admin = admin_menu() %}{% set _menu = _admin or couple_menu() %}{% if _menu %}<nav class="cat-bar couple-bar{% if _admin %} admin-bar{% endif %}" aria-label="{{ 'Admin' if _admin else t('nav_dashboard') }}">
     <div class="wrap cat-bar-inner">
       {% for m in _menu %}<a href="{{ m.url }}"{% if m.on %} aria-current="{{ 'true' if m.pages else 'page' }}"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-{{ m.icon }}"/></svg><span>{{ m.label }}</span>{% if m.n %} <span class="couple-n">{{ m.n }}<span class="sr-only"> {{ t('cmenu_waiting') }}</span></span>{% endif %}</a>{% endfor %}
     </div>
@@ -219,8 +224,10 @@
 {% endif %}
 {% endblock %}
 
-<footer class="site-footer">
-  {% if not user and request.endpoint not in ('index', 'signup', 'login', 'forgot', 'reset_password', 'join_registry', 'admin_login') %}<div class="wrap footer-signoff">
+{% set _run = (request.endpoint or "").startswith("admin_") %}
+<footer class="site-footer{% if _run %} footer-run{% endif %}">
+  {% if not _run %}
+  {% if not user and request.endpoint not in ('index', 'signup', 'login', 'forgot', 'reset_password', 'join_registry') %}<div class="wrap footer-signoff">
     <p class="footer-mega">{{ t('hero_title_a') }} <em>{{ t('hero_title_em') }}</em> {{ t('hero_title_b') }}</p>
     <a class="btn btn-gold" href="{{ url_for('signup') }}">{{ t('cta_start') }}</a>
   </div>{% endif %}
@@ -256,6 +263,7 @@
       <a href="{{ url_for('accessibility') }}">{{ t('nav_accessibility') }}</a>
     </nav>
   </div>
+  {% endif %}
   <div class="wrap footer-legal">© {{ now_year }} {{ brand }} · {{ t('footer_rights') }}</div>
 </footer>
 

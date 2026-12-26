@@ -1,79 +1,50 @@
 {% extends "base.html" %}
+{% from "_admin_message.html" import message with context %}
 {% block title %}Admin — {{ brand }}{% endblock %}
 {% block content %}
 <div class="wrap section admin">
-  <div class="admin-head">
-    <h1 class="section-title">Admin</h1>
-    <nav class="dash-actions">
-      <a class="btn btn-ghost" href="{{ url_for('admin_insights') }}">Insights</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_catalog') }}">Catalog</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_prices') }}">Prices</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_links') }}">Links{% if stats.links_broken %} ({{ stats.links_broken }}){% endif %}</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_ads') }}">Ads</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_affiliates') }}">Affiliates</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_requests') }}">Requests{% if stats.requests_new %} ({{ stats.requests_new }}){% endif %}</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_concierge', todo=1) if stats.concierge_todo else url_for('admin_concierge') }}">Concierge{% if stats.concierge_new %} ({{ stats.concierge_new }}){% endif %}{% if stats.concierge_todo %} · {{ stats.concierge_todo }} to do{% endif %}</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_outbox') }}">Outbox</a>
-      <a class="btn btn-ghost" href="{{ url_for('admin_backup_download') }}">Backup .db</a>
-      <form method="post" action="{{ url_for('admin_logout') }}" class="nav-logout-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit" class="btn btn-ghost">Log out</button>
-      </form>
-    </nav>
-  </div>
+  <h1 class="section-title">{{ 'What needs you' if todo or msgs or lines or no_mail else 'Nothing needs you right now' }}</h1>
 
-  <div class="stat-row">
-    <div class="stat-card"><strong>{{ stats.registries }}</strong><span>registries</span></div>
-    <div class="stat-card"><strong>{{ stats.users }}</strong><span>users</span></div>
-    <div class="stat-card"><strong>{{ stats.claims }}</strong><span>gifts reserved</span></div>
-    <div class="stat-card {% if stats.missing_store_link %}stat-warn{% endif %}"><strong>{{ stats.missing_store_link }}</strong><span>catalog items missing store link</span></div>
-  </div>
+  {% if no_mail %}<p class="packet-warn">Emails aren't set up yet, so couples and guests get none. On the server, run <code>python manage.py setup-server</code>.</p>{% endif %}
 
-  <h2 class="sub-title">Messages</h2>
-  {% if not msgs %}<p class="empty-note">No messages.</p>{% endif %}
-  {% for m in msgs %}
-  <div class="gift-row {% if m['resolved'] %}is-thanked{% endif %}">
-    <div>
-      <strong>{{ m['name'] or 'Anonymous' }}</strong> · {{ m['topic'] }} · {% if m['email'] %}<a href="mailto:{{ m['email'] }}">{{ m['email'] }}</a>{% endif %}
-      <p class="gift-msg">{{ m['body'] }}</p>
-      <p class="gift-msg">{{ m['created_at'] }}</p>
-    </div>
-    {% if not m['resolved'] %}
-    <form method="post" action="{{ url_for('admin_msg_resolve', msg_id=m['id']) }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <button class="btn btn-ghost btn-sm" type="submit">Resolve</button>
-    </form>
-    {% endif %}
-  </div>
-  {% endfor %}
-
-  <h2 class="sub-title">Recent registries</h2>
-  {% for r in recent %}
-  <div class="gift-row">
-    <div><strong>{{ r['couple_names'] }}</strong> · {{ r['event_type'] }} · {{ r['city'] }} · {{ r['created_at'] }}
-      · owner {{ r['owner_name'] or r['owner_email'] }} ({{ r['owner_regs'] }} {{ 'registry' if r['owner_regs'] == 1 else 'registries' }})
-      <p class="gift-msg"><a href="{{ url_for('registry', slug=r['slug']) }}">/r/{{ r['slug'] }}</a>{% if not r['is_public'] %} · (unlisted){% endif %}</p>
-    </div>
-  </div>
-  {% endfor %}
-
-  <h2 class="sub-title">Mail outbox <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_outbox') }}" style="margin-inline-start:12px">View outbox</a></h2>
-  <p class="hint">{% for status, n in mail_stats.items() %}{{ status }}: {{ n }} &nbsp; {% else %}nothing queued yet{% endfor %}</p>
-
-  <h2 class="sub-title">Funnel — last 30 days</h2>
-  {% if not funnel %}<p class="empty-note">No events yet.</p>{% else %}
-  <table class="admin-table">
-    <thead><tr><th>event</th><th>count</th></tr></thead>
-    <tbody>{% for f in funnel %}<tr><td>{{ f['name'] }}</td><td>{{ f['n'] }}</td></tr>{% endfor %}</tbody>
-  </table>
+  {% if todo %}
+  <h2 class="item-h">Orders</h2>
+  <ul class="adm-list">
+    {% for r in todo %}
+    <li>
+      <div><a href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}{% if r['flag'][0] == 'order' %}#packet{% endif %}"><strong>{{ r['flag'][1][:1] | upper }}{{ r['flag'][1][1:] }}</strong></a>
+        <p><span dir="auto">{{ r['item_name'] or 'Deleted item' }}</span>, for <span dir="auto">{{ r['guest_name'] }}</span>{% if team and r['taken_by'] %} · with {{ r['taken_by'] }}{% endif %}</p></div>
+      <span class="adm-no">#{{ r['id'] }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if todo_n > todo | length %}<p><a href="{{ url_for('admin_concierge', todo=1) }}">All {{ todo_n }} orders to do</a></p>{% endif %}
   {% endif %}
 
-  <h2 class="sub-title">Change admin password</h2>
-  <form method="post" action="{{ url_for('admin_password') }}" class="filter-row">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <input name="current_password" type="password" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required>
-    <input name="password" type="password" placeholder="New password (12+ chars)" aria-label="New password (12+ characters)" autocomplete="new-password" minlength="12" required>
-    <button class="btn btn-ghost" type="submit">Update</button>
-  </form>
+  {% if msgs %}
+  <h2 class="item-h">Messages</h2>
+  <ul class="adm-msgs">{% for m in msgs %}{{ message(m, home=True) }}{% endfor %}</ul>
+  {% if msgs_n > msgs | length %}<p><a href="{{ url_for('admin_messages') }}">All {{ msgs_n }} open messages</a></p>{% endif %}
+  {% endif %}
+
+  {% if lines %}
+  <h2 class="item-h">When you have time</h2>
+  <ul class="adm-list">{% for l in lines %}<li><a href="{{ l.url }}"><strong>{{ l.n }}</strong> {{ l.text }}</a></li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if owner %}
+  <h2 class="item-h">This week</h2>
+  <p>{{ week.regs }} new {{ 'registry' if week.regs == 1 else 'registries' }}, {{ week.claims }} {{ 'gift' if week.claims == 1 else 'gifts' }} reserved, {{ week.orders }} {{ 'order' if week.orders == 1 else 'orders' }} for us. <a href="{{ url_for('admin_insights') }}">All the numbers</a></p>
+  {% if recent %}
+  <ul class="adm-list">
+    {% for r in recent %}
+    <li><div><a href="{{ url_for('registry', slug=r['slug']) }}"><strong dir="auto">{{ r['couple_names'] or r['title'] }}</strong></a>
+      <p>{{ r['event_type'] }}{% if r['city'] %}, <span dir="auto">{{ r['city'] }}</span>{% endif %} · {{ r['created_at'][:10] }} · {{ r['owner_email'] }}{% if r['visibility'] != 'public' %} · {{ r['visibility'] }}{% endif %}</p></div></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="adm-foot"><a href="{{ url_for('admin_backup_download') }}">Download a backup of everything</a></p>
+  {% endif %}
 </div>
 {% endblock %}
+{% block ad %}{% endblock %}

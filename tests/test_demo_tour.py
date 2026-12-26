@@ -7,6 +7,7 @@ import subprocess
 import sys
 from html import unescape
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
@@ -114,3 +115,17 @@ def test_the_add_box_has_a_catalog_to_look_in(site):
     assert "Your registry is ready" in _read(site, "demo/first-gifts")
     assert {w for ways in _nexts(_read(site, "demo/new-registry")) for w in ways.values()} == {"../../demo/first-gifts/"}
     assert 'href="../demo/first-gifts/"' in _read(site, "demo")
+
+
+def test_friends_giving_together(site):
+    """Every "Give it with friends" opens the same example, which leads from the start page to the order."""
+    for root in ("demo", "he/demo"):
+        start, mine = _read(site, root + "/together"), _read(site, root + "/together/mine")
+        assert "together/mine/" in str(_nexts(start)) and "together/order/" in str(_nexts(mine))
+        assert "together/joined/" in str(_nexts(_read(site, root + "/together/friends")))
+        assert f"/{root}/together/friends/" in unquote(re.search(r'href="(https://wa\.me/[^"]+)', mine).group(1))
+        joined = _read(site, root + "/together/joined")
+        assert 'data-demo-pay="friend"' in joined and "paypal.me" not in joined
+        assert "Rivka, Devorah, Shira" in _read(site, root + "/together/order")[:200000].replace(" and Naomi", ", Naomi")
+        assert 'href="../../demo/together/"' in _read(site, root + "/something-else/set-baking") or "together/" in str(
+            _nexts(_read(site, root + "/something-else/set-baking")))

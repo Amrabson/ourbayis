@@ -1,0 +1,15 @@
+{# Friends giving one gift together: what it is, and how far it is. For the page friends open and the organizer's own. #}
+{% from "_cards.html" import gift_media with context %}
+{% macro tog_gift(goods, what) %}
+<div class="tog-gift{% if goods | length > 1 %} tog-set{% endif %}">
+  <div class="tog-pics">{% for g in goods[:6] %}{{ gift_media(g, small=True) }}{% endfor %}</div>
+  <p class="tog-what"><bdi>{{ what }}</bdi></p>
+  {% if goods | length > 1 %}<p class="hint">{% for g in goods %}<bdi>{{ pick(g, 'name') }}</bdi>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+</div>
+{% endmacro %}
+{% macro tog_progress() %}
+<div class="chip-progress tog-progress">
+  <div class="chip-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="{{ tf('chip_aria', pct=pct) }}"><span class="chip-fill" style="width: {{ pct }}%"></span></div>
+  <p class="tog-line"><strong class="bdi">{{ tf('tog_sofar', got=money(got), goal=money(goal)) }}</strong> <span class="bdi">{{ tf('tog_left', left=money(left)) if left else t('tog_full') }}</span></p>
+</div>
+{% endmacro %}

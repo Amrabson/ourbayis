@@ -264,7 +264,7 @@ def test_admin_page_broken_first_and_login(env, app_module):
     only = client.get("/admin/links?broken=1").get_data(as_text=True)
     assert "Gone item" in only and "Moved item" not in only
     home = client.get("/admin").get_data(as_text=True)
-    assert "Links (1)" in home
+    assert "<strong>1</strong> store link is broken" in home and "/admin/links?broken=1" in home
 
 
 def test_migration_45(app_module):

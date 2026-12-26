@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 SITE = "https://amrabson.github.io/ourbayis"
 SLUG = "chana-moshe"
 PAYPAL = "https://paypal.me/ourbayis-example-couple"   # taken out of every page by the export
+FRIEND_PAY = "https://paypal.me/ourbayis-example-friend"   # and this one, of a friend who collects for a gift
 ORDER_PAY = "https://example.com/pay-for-the-order"   # and so is this one
 ITEMS = (  # seed_key, how many, most wanted, open to chipping in
     ("stand-mixer-kenwood-kmix-kmx753", 1, 0, 1), ("shabbos-urn-meicham", 1, 0, 0), ("slow-cooker-for-cholent", 1, 0, 0),
@@ -408,6 +409,32 @@ def tour(A, st, lang):
            currency="USD", consent="1")
     sent(g, guest, "/concierge/thanks#set", "demo/something-else/set-sent")
     undo()
+    # friends give a set together: whoever starts it, the page friends open, and ordering it
+    g = Person(A)
+    start = f"/together/new?set=baking&to={SLUG}"
+    form = show(guest, start, "demo/together", g.get(start, lang))
+    pages["/together/new"] = "demo/together"
+    items = re.findall(r'name="item" value="(\d+)"', form)
+    mine = g.post("/together/new", form, set="baking", item=items, to=SLUG, name="Rivka", email="rivka@example.com",
+                  currency="USD", mine="36", pay=FRIEND_PAY).headers["Location"]
+    nexts["/together/new"] = "demo/together/mine"
+    friends = re.search(r'data-copy="https?://[^"]*?(/together/[^"?]+)', g.get(mine, lang)).group(1)
+    for name, amount in (("Devorah", "25"), ("Shira", "18")):
+        f = Person(A)
+        f.post(friends, f.get(friends, lang), name=name, amount=amount)
+    f = Person(A)
+    show(guest, friends, "demo/together/friends", f.get(friends, lang))
+    f.post(friends, f.get(friends, lang), name="Naomi", amount="36")
+    nexts[friends] = "demo/together/joined"
+    show(guest, friends + "#in", "demo/together/joined", f.get(friends, lang))
+    page = show(guest, mine, "demo/together/mine", g.get(mine, lang))
+    nexts[mine] = "demo/together/order"
+    how = dict(give="order", guest_name="Rivka", guest_email="rivka@example.com", message=_field("message", page))
+    to = g.post(mine, page, **how).headers["Location"]
+    show(guest, "/together#order", "demo/together/order", g.post(to, page, **how).get_data(as_text=True))
+    out[-1]["nexts"]["/sets/baking/order"] = {"send": "demo/something-else/set-sent"}
+    undo()
+    _sql("DELETE FROM rate_events")
     # an order from the catalog, with no registry
     g = Person(A)
     form = g.get("/concierge/shabbos-candlesticks", lang)

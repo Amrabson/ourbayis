@@ -114,6 +114,8 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
             return "card/"
         if path == "/dashboard":
             return "demo/dashboard/"
+        if path == "/together/new":   # friends giving one gift: one example for every gift
+            return "demo/together/"
         if path.startswith("/r/") or path == "/sample":
             return "demo/registry/"
         if path.startswith("/concierge/") and path.count("/") == 2:
@@ -208,6 +210,8 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
         return tag[:-1] + f' action="#" data-demo-next="{html_mod.escape(json.dumps(ways))}">'
 
     html = re.sub(r"<form\b[^>]*>", form, html)
+    html = re.sub(r' formaction="/together/new"',
+                  ' data-demo-next="%s"' % html_mod.escape(json.dumps({"": f"{pre_lang}demo/together/"})), html)
     html = html.replace('data-add-box="/registry/add"', f'data-add-box="{pre_lang}demo/gifts.json"')   # demo.js looks in it
     html = re.sub(r'(?<![\w-])(href|src|data-art|data-qr|data-conc-base|data-my-gift)="(/[^"]*)"', sub, html)
     # the couple's address in messages, copy buttons and share links; and never a payment link
@@ -215,8 +219,11 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
     for made in (lambda u: u, lambda u: quote(u, safe=""), lambda u: quote(u)):
         for query, root in (("?lang=he", "/he"), ("?lang=en", ""), ("", "" if lang == "en" else "/he")):
             html = html.replace(made(reg_url + query), made(f"{demo_tour.SITE}{root}/demo/registry/"))
-    html = re.sub(re.escape(demo_tour.SITE) + r"(/[gqob]/[^\s\"'<&?]+)",
+    html = re.sub(re.escape(demo_tour.SITE) + r"(/(?:[gqob]|together)/[^\s\"'<&?]+)",
                   lambda m: demo_tour.SITE + "/" + lang_root + (page_path(m.group(1), "") or "demo/"), html)
+    html = re.sub(re.escape(quote(demo_tour.SITE)) + r"/together/[\w.-]+(?:%3Flang%3Dhe)?",
+                  quote(f"{demo_tour.SITE}/{lang_root}demo/together/friends/"), html)
+    html = re.sub(r'href="' + re.escape(demo_tour.FRIEND_PAY) + '[^"]*"', 'href="#" data-demo-pay="friend"', html)
     html = html.replace(f'href="{demo_tour.ORDER_PAY}"', 'href="#" data-demo-pay="order"')
     html = re.sub(r'href="' + re.escape(demo_tour.PAYPAL) + '[^"]*"', 'href="#" data-demo-pay', html)
     # server-only head tags that carry localhost URLs

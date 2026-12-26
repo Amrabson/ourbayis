@@ -1,0 +1,13 @@
+{% macro message(m, home=False) %}
+<li class="adm-msg">
+  <p class="adm-msg-who"><strong dir="auto">{{ m['name'] or 'No name' }}</strong> <span class="hint">{{ m['topic'] }}{% if m['topic'] %} · {% endif %}{{ m['created_at'][:16] }}</span></p>
+  <p class="adm-msg-text" dir="auto">{{ m['body'] | truncate(280) if home else m['body'] }}</p>
+  <form method="post" action="{{ url_for('admin_msg_resolve', msg_id=m['id']) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if home %}<input type="hidden" name="from" value="home">{% endif %}
+    {% if m['resolved'] %}<span class="hint">Done{% if m['done_by'] %} by {{ m['done_by'] }}{% endif %}</span> <button class="link-btn" type="submit" name="undo" value="1">Open it again</button>
+    {% else %}{% if m['email'] %}<a class="btn btn-ghost btn-sm" href="mailto:{{ m['email'] }}?subject={{ ('Re: ' ~ (m['topic'] or 'your message to OurBayis')) | urlencode }}">Answer by email</a>{% endif %}
+    <button class="btn btn-ghost btn-sm" type="submit">Done</button>{% endif %}
+  </form>
+</li>
+{% endmacro %}

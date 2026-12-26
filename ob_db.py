@@ -1229,6 +1229,50 @@ def _m069_pay_by(db):
     _add_column(db, "concierge_requests", "pay_by TEXT NOT NULL DEFAULT ''")
 
 
+def _m070_team_and_together(db):
+    """2026-12-26: people who help run the site (admins.role 'helper'; one-time links in admin_invites), who has an order
+    (concierge_requests.taken_by) and who did what (concierge_log.who, messages.done_by). And friends giving one gift
+    together: `pools` = what (`goods` = catalog ids, by comma), and who collects; `pool_people` = who is in and for how much. No money passes through us."""
+    _add_column(db, "admins", "role TEXT NOT NULL DEFAULT 'owner'")
+    _add_column(db, "concierge_requests", "taken_by TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_log", "who TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "messages", "done_by TEXT NOT NULL DEFAULT ''")
+    for sql in """
+    CREATE TABLE IF NOT EXISTS admin_invites (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      token_hash TEXT UNIQUE NOT NULL,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS pools (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      pay TEXT NOT NULL DEFAULT '',
+      currency TEXT NOT NULL DEFAULT 'ILS',
+      goods TEXT NOT NULL,
+      set_slug TEXT NOT NULL DEFAULT '',
+      registry_id INTEGER REFERENCES registries(id) ON DELETE CASCADE,
+      ritem_id INTEGER REFERENCES registry_items(id) ON DELETE SET NULL,
+      req_id INTEGER NOT NULL DEFAULT 0,
+      told INTEGER NOT NULL DEFAULT 0,
+      lang TEXT NOT NULL DEFAULT 'en',
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS pool_people (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pool_id INTEGER NOT NULL REFERENCES pools(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      amount_minor INTEGER NOT NULL,
+      paid INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS ix_pool_people ON pool_people(pool_id, id);
+    """.split(";"):   # (executescript would end the migration's transaction)
+        if sql.strip():
+            db.execute(sql)
+
+
 def _m067_looking_for_a_couple(db):
     """2026-12-25: a guest who can't find a registry asks for its link. One row per couple it may be; it goes when they
     answer, or after LOOKING_DAYS. `registry_items.archived` = 3 from now on means a gift that was never on the registry:
@@ -1315,6 +1359,7 @@ MIGRATIONS = [
     _m067_looking_for_a_couple,
     _m068_keilim_and_sets,
     _m069_pay_by,
+    _m070_team_and_together,
 ]
 
 

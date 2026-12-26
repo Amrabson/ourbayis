@@ -1,13 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Concierge request #{{ row['id'] }} — {{ brand }}{% endblock %}
+{% block title %}Order #{{ row['id'] }} — {{ brand }}{% endblock %}
 {% block content %}
 <div class="wrap section admin">
   <div class="admin-head">
-    <h1 class="section-title">Concierge request #{{ row['id'] }}</h1>
-    <a class="btn btn-ghost" href="{{ url_for('admin_concierge') }}">← All requests</a>
+    <h1 class="section-title">Order #{{ row['id'] }}</h1>
+    <a class="btn btn-ghost" href="{{ url_for('admin_concierge') }}">← All orders</a>
   </div>
   <p><span class="badge badge-{{ 'gold' if row['status'] == 'new' else 'plain' }}">{{ row['status'] }}</span>
      created {{ row['created_at'][:16] }}, updated {{ row['updated_at'][:16] }}</p>
+  {% if team and row['status'] not in ('delivered', 'cancelled') %}
+  <form method="post" action="{{ url_for('admin_concierge_take', req_id=row['id']) }}" class="inline-form conc-take">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if row['taken_by'] == me %}<span><strong>You're handling this one.</strong></span>
+    <button class="btn btn-ghost btn-sm" type="submit" name="drop" value="1">Let it go</button>
+    {% else %}{% if row['taken_by'] %}<span><strong>{{ row['taken_by'] }}</strong> is handling this one.</span>{% endif %}
+    <button class="btn btn-ghost btn-sm" type="submit">{{ 'Take it over' if row['taken_by'] else "I'll handle this one" }}</button>{% endif %}
+  </form>
+  {% endif %}
   {% if together %}
   <div class="packet-warn conc-together">
     <p><strong>Asked for together with:</strong> {% for o in together %}<a href="{{ url_for('admin_concierge_detail', req_id=o['id']) }}">#{{ o['id'] }} <span dir="auto">{{ o['name'] }}</span></a> ({{ o['store'] or 'store' }}, {{ o['status'] }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
@@ -313,7 +322,7 @@
   <h2 class="item-h">History</h2>
   {% if log %}
   <ol class="conc-log">
-    {% for e in log %}<li><time>{{ e['created_at'][:16] }}</time> <span dir="auto">{{ e['text'] }}</span></li>{% endfor %}
+    {% for e in log %}<li><time>{{ e['created_at'][:16] }}</time> <span dir="auto">{{ e['text'] }}</span>{% if team and e['who'] %} <span class="hint">{{ e['who'] }}</span>{% endif %}</li>{% endfor %}
     <li><time>{{ row['created_at'][:16] }}</time> Request received</li>
   </ol>
   {% else %}

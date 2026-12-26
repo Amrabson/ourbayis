@@ -30,6 +30,7 @@
       {% if reg %}<p class="set-for">{{ tf('sets_for', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>{% endif %}
       <p class="set-total"><span>{{ t('sets_gifts') }}</span> <strong class="bdi" data-set-total aria-live="polite">₪{{ '{:,}'.format(s.goods | selectattr('id', 'in', picked) | sum(attribute='price_nis')) }}</strong></p>
       <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('sets_go') }}</button>
+      <button class="btn btn-ghost btn-block set-with" type="submit" formaction="{{ url_for('together_new') }}" name="set" value="{{ s.slug }}">{{ t('tog_link') }}</button>
       <p class="hint">{{ t('sets_after') }}</p>
     </div>
   </form>

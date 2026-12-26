@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_admin_message.html" import message with context %}
+{% block title %}Messages — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section admin">
+  <h1 class="section-title">Messages</h1>
+  {% if rows %}<ul class="adm-msgs">{% for m in rows %}{{ message(m) }}{% endfor %}</ul>
+  {% else %}<p class="empty-note">No open messages.</p>{% endif %}
+  {% if done %}<details class="adm-done"><summary>Done ({{ done | length }})</summary><ul class="adm-msgs">{% for m in done %}{{ message(m) }}{% endfor %}</ul></details>{% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}
