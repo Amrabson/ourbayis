@@ -1524,18 +1524,40 @@
   });
 })();
 
-// one gift to several homes: another empty row without leaving the page
+// one gift to several homes: another empty row, or one less, without leaving the page
 (function () {
   var box = document.querySelector("[data-home-rows]"), add = document.querySelector("[data-home-add]");
   if (!box || !add) return;
-  add.addEventListener("click", function (e) {
-    e.preventDefault();
-    var rows = box.querySelectorAll("[data-home]"), row = rows[rows.length - 1].cloneNode(true);
+  function all() { return box.querySelectorAll("[data-home]"); }
+  function clear(row) {
     row.classList.remove("is-bad");
     row.querySelectorAll("input").forEach(function (i) { i.value = ""; i.removeAttribute("aria-invalid"); });
+  }
+  function number() {
+    var rows = all();
+    rows.forEach(function (row, i) {
+      var off = row.querySelector("[data-home-off]");
+      row.querySelector("legend").textContent = box.getAttribute("data-n").replace("{n}", i + 1);
+      off.value = "drop-" + i;
+      off.setAttribute("aria-label", box.getAttribute("data-off").replace("{n}", i + 1));
+    });
+    add.hidden = rows.length >= +box.getAttribute("data-max");
+  }
+  add.addEventListener("click", function (e) {
+    e.preventDefault();
+    var rows = all(), row = rows[rows.length - 1].cloneNode(true);
+    clear(row);
     box.appendChild(row);
+    number();
     row.querySelector("input").focus();
-    if (rows.length + 1 >= +box.getAttribute("data-max")) add.hidden = true;
+  });
+  box.addEventListener("click", function (e) {
+    var off = e.target.closest("[data-home-off]");
+    if (!off) return;
+    e.preventDefault();
+    var row = off.closest("[data-home]"), next = row.nextElementSibling || row.previousElementSibling;
+    if (all().length > 2) { box.removeChild(row); number(); } else { clear(row); next = row; }
+    next.querySelector("input").focus();
   });
 })();
 

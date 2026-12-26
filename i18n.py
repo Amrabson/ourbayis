@@ -2704,6 +2704,7 @@ T_EN = {
     "conc_rest_btn": "Go to your gifts",
     "conc_track_with": "Ordered together with",
     "conc_track_total_all": "Total for all {n} gifts: ₪{total}",
+    "conc_track_total_all_two": "Total for both gifts: ₪{total}",
     # 2026-12-24: more than one of a gift, and the couple's own order
     "conc_box_b": "We'll order it and have it delivered, for a small service fee. We'll email you the total with a payment link.",
     "send_or_self": "Or order it from the store yourself:",
@@ -3054,7 +3055,9 @@ T_EN = {
     "homes_write": "Write to us",
     "homes_swap": "Pick a different gift",
     "homes_who": "Who is it for?",
-    "homes_legend": "A home",
+    "homes_n": "Home {n}",
+    "homes_remove": "Remove",
+    "homes_remove_n": "Remove home {n}",
     "homes_f_name": "Name",
     "homes_f_apt": "Apartment, floor",
     "homes_f_phone": "Phone",
@@ -3127,6 +3130,13 @@ T_EN = {
     # one gift to several homes: taking one off
     "homes_cancel_p": "Nothing has been paid yet, so you can take this home off here. The others stay as they are.",
     "homes_cancel_btn": "Take this home off",
+    # an order of several, followed as one (scheduled run, 2026-12-27)
+    "homes_off_done": "That home is off the list. The others stay as they are.",
+    "homes_one": "{item} (for {home})",
+    "homes_some": "{item} (for {n} homes)",
+    "conc_one_cancel_p": "Nothing has been paid yet, so you can cancel this gift here. The others stay as they are.",
+    "conc_one_off_done": "That gift is cancelled. The others stay as they are.",
+    "conc_one_off_total": "We'll email you the new total.",
 }
 
 T_HE = {
@@ -5822,6 +5832,7 @@ T_HE = {
     "conc_rest_btn": "למתנות שלכם",
     "conc_track_with": "הוזמנו יחד עם",
     "conc_track_total_all": "סך הכול לכל {n} המתנות: ₪{total}",
+    "conc_track_total_all_two": "סך הכול לשתי המתנות: ₪{total}",
     # 2026-12-24: more than one of a gift, and the couple's own order
     "conc_box_b": "נזמין את המתנה ונדאג למשלוח, תמורת עמלת שירות קטנה. נשלח לכם במייל את הסכום הכולל עם קישור לתשלום.",
     "send_or_self": "או להזמין לבד מהחנות:",
@@ -6173,7 +6184,9 @@ T_HE = {
     "homes_write": "כתבו לנו",
     "homes_swap": "לבחור מתנה אחרת",
     "homes_who": "למי שולחים?",
-    "homes_legend": "בית",
+    "homes_n": "בית {n}",
+    "homes_remove": "הסרה",
+    "homes_remove_n": "הסרה: בית {n}",
     "homes_f_name": "שם",
     "homes_f_apt": "דירה, קומה",
     "homes_f_phone": "טלפון",
@@ -6246,6 +6259,13 @@ T_HE = {
     # one gift to several homes: taking one off
     "homes_cancel_p": "עדיין לא שולם דבר, אז אפשר להסיר כאן את הבית הזה. האחרים נשארים כמו שהם.",
     "homes_cancel_btn": "להסיר את הבית הזה",
+    # an order of several, followed as one (scheduled run, 2026-12-27)
+    "homes_off_done": "הבית הוסר מהרשימה. שאר הבתים נשארים כמו שהם.",
+    "homes_one": "{item} (עבור {home})",
+    "homes_some": "{item} (ל־{n} בתים)",
+    "conc_one_cancel_p": "עדיין לא שולם דבר, אז אפשר לבטל כאן את המתנה הזאת. השאר נשארות כמו שהן.",
+    "conc_one_off_done": "המתנה הזאת בוטלה. השאר נשארות כמו שהן.",
+    "conc_one_off_total": "נשלח לכם במייל את הסכום החדש.",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

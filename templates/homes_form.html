@@ -2,12 +2,13 @@
 {% from "_cards.html" import gift_media, price_line, gift_facts with context %}
 {% block title %}{{ t('homes_h') }} — {{ brand }}{% endblock %}
 {% block head_extra %}{{ preconnect_links(item) }}{% endblock %}
-{% macro row(r, bad) %}
+{% macro row(r, bad, i) %}
 <fieldset class="home-row{% if bad %} is-bad{% endif %}" data-home>
-  <legend class="sr-only">{{ t('homes_legend') }}</legend>
+  <legend>{{ tf('homes_n', n=i + 1) }}</legend>
   {% for k, label in (('name', 'homes_f_name'), ('street', 'send_f_street'), ('apt', 'homes_f_apt'), ('city', 'send_f_city'), ('phone', 'homes_f_phone')) %}
-  <label class="home-{{ k }}">{{ t(label) }}<input name="h_{{ k }}" value="{{ r.get(k, '') }}" maxlength="{{ 40 if k == 'phone' else 80 if k in ('apt', 'city') else 160 }}" autocomplete="off" {% if k == 'phone' %}type="tel" dir="ltr"{% else %}dir="auto"{% endif %}{% if bad and k in ('name', 'street', 'city') and not r.get(k) %} aria-invalid="true"{% endif %}></label>
+  <label class="home-{{ k }}">{{ t(label) }}{% if k in ('name', 'street', 'city') %} *{% endif %}<input name="h_{{ k }}" value="{{ r.get(k, '') }}" maxlength="{{ 40 if k == 'phone' else 80 if k in ('apt', 'city') else 160 }}" autocomplete="off" {% if k == 'phone' %}type="tel" dir="ltr"{% else %}dir="auto"{% endif %}{% if bad and k in ('name', 'street', 'city') and not r.get(k) %} aria-invalid="true"{% endif %}></label>
   {% endfor %}
+  <button class="link-btn home-off" type="submit" name="do" value="drop-{{ i }}" aria-label="{{ tf('homes_remove_n', n=i + 1) }}" data-home-off>{{ t('homes_remove') }}</button>
 </fieldset>
 {% endmacro %}
 {% block content %}
@@ -28,14 +29,14 @@
       {% for k in ('guest_name', 'guest_email', 'guest_phone', 'guest_country', 'note') %}{% if form[k] %}<input type="hidden" name="{{ k }}" value="{{ form[k] }}">{% endif %}{% endfor %}
       <h2 class="item-h">{{ t('homes_who') }}</h2>
       <button type="submit" name="do" value="next" class="sr-only" tabindex="-1" aria-hidden="true"></button>
-      <details class="homes-paste"{% if form_open %} open{% endif %}>
+      <details class="homes-paste">
         <summary>{{ t('homes_paste') }}</summary>
         <label>{{ t('homes_paste_l') }}<textarea name="paste" rows="6" maxlength="20000" dir="auto" placeholder="{{ t('homes_paste_ph') }}"></textarea></label>
         <button class="btn btn-ghost btn-sm" type="submit" name="do" value="more">{{ t('homes_paste_go') }}</button>
       </details>
-      <div class="home-rows" data-home-rows data-max="{{ max }}">
-        {% for r in homes %}{{ row(r, loop.index0 in bad) }}{% endfor %}
-        {% for _ in range(empty) %}{{ row({}, false) }}{% endfor %}
+      <div class="home-rows" data-home-rows data-max="{{ max }}" data-n="{{ t('homes_n') }}" data-off="{{ t('homes_remove_n') }}">
+        {% for r in homes %}{{ row(r, loop.index0 in bad, loop.index0) }}{% endfor %}
+        {% for _ in range(empty) %}{{ row({}, false, homes | length + loop.index0) }}{% endfor %}
       </div>
       <button class="btn btn-ghost btn-sm" type="submit" name="do" value="more" data-home-add>{{ t('homes_add') }}</button>
       <p class="homes-go"><button class="btn btn-primary btn-lg" type="submit" name="do" value="next">{{ t('homes_next') }}</button></p>

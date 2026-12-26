@@ -2885,6 +2885,12 @@ def concierge_together(db, row):
     return rows if any(r["id"] == row["id"] for r in rows) else [row]
 
 
+def _concierge_rest(db, row):
+    """The others sent with this one that are still on, also when this one was cancelled."""
+    return db.execute("SELECT * FROM concierge_requests WHERE together=? AND together != 0 AND id != ? AND status != 'cancelled'"
+                      " ORDER BY id", (row["together"], row["id"])).fetchall()
+
+
 def _concierge_due(db, row):
     """The ones among them that one payment covers now: all still unpaid when this one is, else those at its stage."""
     stage = ("new", "quoted") if row["status"] in ("new", "quoted") else (row["status"],)
@@ -2912,6 +2918,22 @@ def _concierge_one_name(db, r, lang):
     if not r["homes"]:
         return _concierge_name(db, [r], lang)
     return ", ".join(x for x in (r["recipient_name"], r["city"]) if x)
+
+
+def _concierge_for_home(db, rows, lang):
+    """"Kettle (for Levi, Jerusalem)", or "Kettle (for 3 homes)": which home an email is about, when one gift goes to several."""
+    item = _concierge_name(db, rows[:1], lang)
+    if len(rows) > 1:
+        return tf("homes_some", lang, item=item, n=len(rows))
+    return tf("homes_one", lang, item=item, home=_concierge_one_name(db, rows[0], lang))
+
+
+def _concierge_same_box(db, row):
+    """The homes the store took in one order, by its number and date: one "it's ordered" email covers them. Else just [row]."""
+    if not row["homes"] or row["status"] != "ordered" or not row["store_order_ref"]:
+        return [row]
+    return [r for r in concierge_together(db, row) if r["status"] == "ordered"
+            and (r["store_order_ref"], r["eta_date"]) == (row["store_order_ref"], row["eta_date"])]
 
 
 def _concierge_lines(db, rows, lang):
@@ -3253,7 +3275,7 @@ def _concierge_amounts_text(row, lang, store="", key_approx="conc_mail_approx"):
         notes.append(_t("conc_deliv_foreign", lang))
     return dict(price=_concierge_money(row["item_price_nis"]), delivery=delivery, fee=_concierge_money(row["fee_nis"]),
                 total=_concierge_money(total), approx=approx, extra="".join("\n\n" + n for n in notes),
-                delivery_free=exact and not d, delivery_exact=exact)
+                delivery_free=exact and not d, delivery_exact=exact, delivery_n=_concierge_money(d))
 
 
 def _concierge_where(db, row, lang):
@@ -3861,6 +3883,7 @@ def concierge_track_cancel(token):
             flash(_t("conc_track_cancel_no", lang), "err")
             return redirect(url_for("concierge_track", token=token))
         left = _concierge_cancel_unpaid(db, row, "Guest cancelled from their tracking page")
+        others = _concierge_rest(db, row)
     to = CONCIERGE_TO or NOTIFY_EMAIL
     if to:
         send_mail(to, "Concierge #%d: the guest cancelled" % req_id,
@@ -3870,7 +3893,8 @@ def concierge_track_cancel(token):
                       if row["status"] == "quoted" else "") + _requote_line(left) + "\n\n" +
                   ext_url("admin_concierge_detail", req_id=req_id), reply_to=row["guest_email"])
     track("concierge_guest_cancel")
-    flash(_t("conc_track_cancel_done", lang), "ok")
+    done = "conc_track_cancel_done" if not others else "homes_off_done" if row["homes"] else "conc_one_off_done"
+    flash(_t(done, lang) + (" " + _t("conc_one_off_total", lang) if left else ""), "ok")
     return redirect(url_for("concierge_track", token=token))
 
 
@@ -3925,14 +3949,14 @@ def concierge_find():
             flash(_t("conc_find_bad", lang), "err")
             return redirect(url_for("concierge_find"))
         db = get_db()
+        # one line for each order, however many gifts or homes are in it
         rows = db.execute(
-            "SELECT r.id, r.status, r.created_at, COALESCE(c.name, NULLIF(r.link_name, '')) AS name,"
-            " COALESCE(c.name_he, NULLIF(r.link_name_he, '')) AS name_he FROM concierge_requests r"
-            " LEFT JOIN catalog_items c ON c.id=r.catalog_id WHERE lower(r.guest_email)=lower(?)"
-            " ORDER BY r.id DESC LIMIT 20", (email,)).fetchall()
+            "SELECT * FROM concierge_requests WHERE id IN (SELECT COALESCE(MIN(CASE WHEN status != 'cancelled' THEN id END), MIN(id))"
+            " FROM concierge_requests WHERE lower(guest_email)=lower(?) GROUP BY CASE WHEN together THEN together ELSE id END)"
+            " ORDER BY id DESC LIMIT 20", (email,)).fetchall()
         if rows:
-            lines = ["%s (%s)\n%s" % ((r["name_he"] if lang == "he" and r["name_he"] else r["name"]) or "?",
-                                       r["created_at"][:10], concierge_track_url(r["id"], lang)) for r in rows]
+            lines = ["%s (%s)\n%s" % (_concierge_name(db, concierge_together(db, r), lang), r["created_at"][:10],
+                                      concierge_track_url(r["id"], lang)) for r in rows]
             body = tf("conc_find_mail_body", lang, list="\n\n".join(lines))
             send_mail(email, _t("conc_find_mail_subj", lang), body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
                       html=mail_html(lang, body))
@@ -4029,11 +4053,16 @@ def concierge_track(token):
         city = (ob_packet.city_he(row["city"]) if lang == "he" else "") or row["city"]
         to = tf("conc_track_to_addr", lang, name=first, city=city) if row["city"] else tf(
             "conc_track_to_reg", lang, couple=first)
-    together = concierge_together(db, row) if not cancelled else [row]
     due = _concierge_due(db, row)
     stuck = _concierge_stuck(db, due, lang)
     why = stuck.get(row["id"], "")
     claim = db.execute("SELECT thanked, thanks_note FROM claims WHERE id=?", (row["claim_id"] or 0,)).fetchone()
+
+    def stage(r):   # said beside the others once they're on their way: until then they all move together
+        it = _concierge_item_row(db, r)
+        return tf("conc_track_step_" + r["status"], lang, store=((it["store"] if it is not None else "") or "").strip()
+                  or _t("the_store", lang)) if r["status"] in ("ordered", "delivered") else ""
+
     track("view:concierge_track")
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled and not stuck else "",
@@ -4046,11 +4075,11 @@ def concierge_track(token):
                            pay_line=_concierge_pay_line(db, due, row["pay_by"], lang) if row["status"] == "quoted" and not stuck else "",
                            thanks_note=claim["thanks_note"] if claim is not None and claim["thanked"] else "",
                            keep=_concierge_keep(db, row),
-                           others=[dict(name=_concierge_one_name(db, r, lang), status=r["status"],
+                           others=[dict(name=_concierge_one_name(db, r, lang), stage=stage(r),
                                         note={"price": "conc_track_asking"}.get(stuck[r["id"]], "conc_track_taken_other")
                                         if r["id"] in stuck else "",
                                         url=url_for("concierge_track", token=concierge_track_token(r["id"])))
-                                   for r in together if r["id"] != row["id"]],
+                                   for r in _concierge_rest(db, row)],
                            due_n=len(due), due_total=_concierge_money(_concierge_total(_concierge_sum(due))),
                            am=_concierge_amounts_text(row, lang, (item["store"] if item is not None else "") or ""))
 
@@ -4726,6 +4755,10 @@ def admin_concierge_send_update(req_id, key):
             for r in _concierge_due(db, row):
                 if r["id"] != req_id:
                     _concierge_log(db, r["id"], "mail:remind", "Reminder sent together with #%d" % req_id)
+        if key == "ordered":
+            for r in _concierge_same_box(db, row):
+                if r["id"] != req_id:
+                    _concierge_log(db, r["id"], "mail:ordered", "Sent together with #%d" % req_id)
     flash("Sent to %s." % row["guest_email"], "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#update-" + key)
 
@@ -4797,8 +4830,9 @@ def _concierge_updates(row, item, now_price):
     kw = dict(name=row["guest_name"], item=name, store=store)
     out = []
     was = row["item_price_nis"] or 0
-    if item is not None and now_price and now_price != was and row["status"] in ("new", "quoted", "paid"):
-        total = now_price + (row["delivery_nis"] or 0) + _concierge_refee(row, now_price) + _concierge_others(row)
+    asked = _concierge_price_question(row, item, lang)
+    if asked:   # the total is the one their page asks them to agree to
+        total = asked["total"]
         est = _concierge_estimate(total, row["currency"], lang)
         approx = _t("conc_mail_approx", lang).format(amount=est, cur=row["currency"]) if est else ""
         k = dict(kw, new_price=_concierge_money(now_price), old_price=_concierge_money(was),
@@ -4817,9 +4851,14 @@ def _concierge_updates(row, item, now_price):
         ref = tf("conc_upd_ordered_ref", lang, ref=row["store_order_ref"]) if row["store_order_ref"] else ""
         if eta_text(row["eta_date"]):
             ref += tf("conc_upd_ordered_eta", lang, date=eta_text(row["eta_date"]))
-        out.append(dict(key="ordered", title="It's ordered", subject=tf("conc_upd_ordered_subj", lang, **kw),
-                        body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
+        box = _concierge_same_box(get_db(), row)
+        if row["homes"]:
+            kw["item"] = _concierge_for_home(get_db(), box, lang)
+        out.append(dict(key="ordered", title="It's ordered" + (" (one email for %d homes)" % len(box) if len(box) > 1 else ""),
+                        subject=tf("conc_upd_ordered_subj", lang, **kw), body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
     if row["status"] == "delivered":
+        if row["homes"]:
+            kw["item"] = _concierge_for_home(get_db(), [row], lang)
         out.append(dict(key="delivered", title="It's delivered", subject=tf("conc_upd_delivered_subj", lang, **kw),
                         body=tf("conc_upd_delivered_own_body" if row["record_id"] else "conc_upd_delivered_body", lang, **kw)))
     return out
@@ -5866,10 +5905,10 @@ def _mail_set_reserved(db, reg, rows, name, lang):
 HOMES_NIS = (40, 400)   # what's shown first: a gift people send to a whole list
 
 
-def _homes_typed():
-    """The homes in the form: its rows, then a pasted list."""
+def _homes_typed(drop=""):
+    """The homes in the form: its rows, without the one whose "Remove" was pressed, then a pasted list."""
     cols = {k: request.form.getlist("h_" + k)[:ob_homes.MAX * 2] for k in ob_homes.FIELDS}
-    rows = [ob_homes.clean({k: v[i] if i < len(v) else "" for k, v in cols.items()}) for i in range(len(cols["name"]))]
+    rows = [ob_homes.clean({k: v[i] if i < len(v) else "" for k, v in cols.items()}) for i in range(len(cols["name"])) if str(i) != drop]
     return ob_homes.tidy(rows + ob_homes.parse(request.form.get("paste")))
 
 
@@ -5897,7 +5936,8 @@ def homes_form(slug):
     form_key = (request.form.get("form_key") or "").strip()[:80]
     if do == "send" and form_key and (session.get("claim_tokens") or {}).get(form_key):
         return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
-    homes = ob_homes.tidy(ob_homes.unpack(request.form.get("list"))) if do in ("send", "edit") else _homes_typed()
+    do, _, drop = (do or "").partition("-")   # "drop-2": take the third row off
+    homes = ob_homes.tidy(ob_homes.unpack(request.form.get("list"))) if do in ("send", "edit") else _homes_typed(drop)
     caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, note=CONCIERGE_NOTE_MAX)
     form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
 
@@ -5914,7 +5954,7 @@ def homes_form(slug):
                       ests={c: _concierge_estimate(total, c, lang) for c in cur})
         return render_template("homes_form.html", **kw), status
 
-    if not do or do in ("more", "edit"):
+    if not do or do in ("more", "edit", "drop"):
         return page(1)
     bad = [i for i, r in enumerate(homes) if ob_homes.missing(r)]
     why = ("homes_err_none" if len(homes) < 2 else "homes_err_many" if len(homes) > ob_homes.MAX else "homes_err_missing" if bad else "")
