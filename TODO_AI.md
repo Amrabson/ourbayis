@@ -1,5 +1,11 @@
 # TODO
 
+## Scheduled run (2026-12-27)
+- [ ] Owner: no migration, just Reload. The existing `daily` task now also deletes what the privacy page gives a last day (`forget-old`).
+- [ ] Owner: before 2026-12-27 the "price changed" email for one gift to several homes had too low a total (the page the guest answers on was right). If you sent one, check it.
+- [ ] Fluent Hebrew read: `homes_n`, `homes_remove*`, `homes_off_done`, `homes_one`, `homes_some`, `conc_one_*`, `conc_track_total_all_two`, `dates_hd_hint`, `dates_err_hd*`.
+- [ ] Re-run `tools/export_static.py` when this is merged: the public preview isn't regenerated.
+
 ## Fewer doors (2026-12-26)
 - [ ] Fluent Hebrew read: `ck_title/meta/sub/fill/cost_h`, `setup_faq_*`, `ideas_sub/title/meta/season_h`, `hx_give_t`, `hx_send_b_us`, `footer_couples/guests`.
 

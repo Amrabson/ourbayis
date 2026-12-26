@@ -112,3 +112,16 @@ def test_search_engine_verification_tags(app_module, monkeypatch):
     html = fresh.app.test_client().get("/").get_data(as_text=True)
     assert '<meta name="google-site-verification" content="abcDEF123_-xyz">' in html
     assert "msvalidate.01" not in html and "<script>x" not in html
+
+
+def test_every_command_the_deploy_notes_give_exists(monkeypatch, capsys):
+    import re
+    import manage
+    names = set(re.findall(r"/manage\.py ([a-z][a-z-]*)", open(os.path.join(BASE, "DEPLOY_AI.md"), encoding="utf-8").read()))
+    assert {"daily", "remind-dates", "forget-old"} <= names
+    for name in sorted(names):
+        monkeypatch.setattr(sys, "argv", ["manage.py", name, "--help"])
+        try:
+            manage.main()
+        except SystemExit as e:
+            assert e.code == 0, "manage.py %s: %s" % (name, capsys.readouterr().err)

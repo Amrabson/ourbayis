@@ -212,7 +212,7 @@ def test_one_quote_and_one_payment_for_all(shop, app_module):
     assert len(quotes) == 1 and "Total: ₪1,350" in quotes[0]["body"] and "• Kettle: ₪200" in quotes[0]["body"]
     assert [(q["status"], q["pay_link"]) for q in _reqs()] == [("quoted", "https://pay.example/x")] * 2
     track = guest.get("/o/" + app_module.concierge_track_token(a["id"])).get_data(as_text=True)
-    assert "Total for all 2 gifts: ₪1,350" in track and "Ordered together with" in track and "Platta" in track
+    assert "Total for both gifts: ₪1,350" in track and "Ordered together with" in track and "Platta" in track
     admin.post(f"/admin/concierge/{a['id']}/status", data=dict(csrf_token=tok, status="paid"))
     assert [q["status"] for q in _reqs()] == ["paid", "paid"]
     admin.post(f"/admin/concierge/{a['id']}/status", data=dict(csrf_token=tok, status="ordered"))

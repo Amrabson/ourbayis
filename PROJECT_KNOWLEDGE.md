@@ -16,9 +16,17 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   One `concierge_requests` row per home, `homes=1`, tied by `together`, paid for once. Every home has its own delivery. The first home's fee is the usual one, the others
   `_homes_fee` (`OB_CONCIERGE_FEE_HOME`, 20 shekels, or the percentage if that's more). A changed price is asked and agreed once for all homes (`_concierge_same`).
   In the admin, marking a home ordered opens the next; "all" marks the rest with the same store order. Emails to the giver never list the addresses.
+- **An order of several, followed as one** (2026-12-27; homes, a basket, a set): `_concierge_rest(db, row)` = the others still on, also from the page of a cancelled
+  one. `/o/<token>` lists them, with their stage once they're ordered or delivered, and the whole total until it's quoted. "It's ordered" / "It's delivered" emails name
+  the home (`_concierge_for_home`); homes under one store order number and date get one "it's ordered" email (`_concierge_same_box`). The new-price email takes its
+  total from `_concierge_price_question`, as the page does: never add it up a second time. `/concierge/find` sends one line per order.
 - **Remember a simcha** (`/remember`): `simcha_dates`, one email 21 days before (`DATE_BEFORE`). Nothing goes out until the owner of the address says yes on
   `/remember/<token>` (signed email, a private path), and the email asking for that repeats nothing anyone typed. Unconfirmed dates go after 7 days. Birthdays and anniversaries come back
   every year on the Hebrew date (`_date_next`, which copes with Adar and the 30th); others are deleted once sent. `manage.py remind-dates`, in `daily`; never on Shabbos or Yom Tov.
+  A Hebrew day and month are enough (`_date_from_hebrew`; the selects are `hdate_day_month` in `_date.html`, shared with the registry form). Dates added within the hour
+  share one "is it you?" email, unless the same date is sent again. `_dates_forget`: with an address's last date its emails leave the outbox too.
+- **What has a last day** (`forget_old`, `manage.py forget-old`, in `daily` before the backup): friends' pages 180 days, link requests 30, admin invites 7. A new table
+  with a promised last day goes in there.
 - **Setup** (`/admin/setup`, owner only): `setup_rows(db)` says what's missing before opening, what's worth doing and what works. Never a setting's value. `manage.py daily`
   writes each job's last run to `job_runs`; `/admin` says so when the daily task has stopped.
 
@@ -608,7 +616,7 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
 ## New home checklist (2026-12-11)
 - **One planning page (2026-12-26).** It also says what a first home costs: each line carries the price (`nis`) of the very item "turn this into my registry" adds, and the bar
   adds up the ticked ones (server for `?start=`, app.js after that). `?start=minimum|home|everything` ticks the lines whose starter `group` is in `SETUP_PRESETS`; the same links tick in
-  place with JS. `/setup-cost` answers 301 to `/checklist?start=…`. `/build-my-list` (six questions) stays as a helper linked from it.
+  place with JS. Opened that way, the page doesn't write to localStorage (`render(false)`) until a tick changes, so a link never replaces what a visitor saved. `/setup-cost` answers 301 to `/checklist?start=…`. `/build-my-list` (six questions) stays as a helper linked from it.
 - `/checklist` (`checklist_page`, `checklist_sections()` in app.py; line list in `ob_checklist.py`; template checklist.html): public printable room-by-room list of ~89 product types with catalog price ranges, localStorage ticks (`ob_checklist_v1`), print CSS at the end of style.css. `POST /checklist/start` reuses `_setup_ticked_ids` + `_start_registry_from_ids(cap=60)` -> pending_add. To add a line, add a tuple in `ob_checklist.LINES` (hand types also need a `ckl_<id>` string in both languages and seed_keys); never rename a shipped line id (it is the tick key). The guide section `"cta"` key renders a link under a guide section.
 
 ## Category pages, funds (2026-11-12)

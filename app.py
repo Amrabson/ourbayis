@@ -161,7 +161,7 @@ NO_STORE_ENDPOINTS = {
     "dashboard", "registry_new", "registry_edit", "items_manage",
     "guest_manage", "admin_home", "admin_login", "reset_password", "forgot",
     "dashboard_thanks", "dashboard_keepsake", "registry_people", "join_registry", "registry_check", "digest_off", "add_from_link",
-    "account", "registry_share", "dashboard_print", "concierge_thanks", "concierge_track",
+    "account", "registry_share", "dashboard_print", "concierge_thanks", "concierge_track", "remember",
 }
 
 # SPEC_V3 "Privacy / SEO": private/account/admin pages are never indexed.
@@ -2872,6 +2872,12 @@ def concierge_together(db, row):
     return rows if any(r["id"] == row["id"] for r in rows) else [row]
 
 
+def _concierge_rest(db, row):
+    """The others sent with this one that are still on, also when this one was cancelled."""
+    return db.execute("SELECT * FROM concierge_requests WHERE together=? AND together != 0 AND id != ? AND status != 'cancelled'"
+                      " ORDER BY id", (row["together"], row["id"])).fetchall()
+
+
 def _concierge_due(db, row):
     """The ones among them that one payment covers now: all still unpaid when this one is, else those at its stage."""
     stage = ("new", "quoted") if row["status"] in ("new", "quoted") else (row["status"],)
@@ -2899,6 +2905,22 @@ def _concierge_one_name(db, r, lang):
     if not r["homes"]:
         return _concierge_name(db, [r], lang)
     return ", ".join(x for x in (r["recipient_name"], r["city"]) if x)
+
+
+def _concierge_for_home(db, rows, lang):
+    """"Kettle (for Levi, Jerusalem)", or "Kettle (for 3 homes)": which home an email is about, when one gift goes to several."""
+    item = _concierge_name(db, rows[:1], lang)
+    if len(rows) > 1:
+        return tf("homes_some", lang, item=item, n=len(rows))
+    return tf("homes_one", lang, item=item, home=_concierge_one_name(db, rows[0], lang))
+
+
+def _concierge_same_box(db, row):
+    """The homes the store took in one order, by its number and date: one "it's ordered" email covers them. Else just [row]."""
+    if not row["homes"] or row["status"] != "ordered" or not row["store_order_ref"]:
+        return [row]
+    return [r for r in concierge_together(db, row) if r["status"] == "ordered"
+            and (r["store_order_ref"], r["eta_date"]) == (row["store_order_ref"], row["eta_date"])]
 
 
 def _concierge_lines(db, rows, lang):
@@ -3240,7 +3262,7 @@ def _concierge_amounts_text(row, lang, store="", key_approx="conc_mail_approx"):
         notes.append(_t("conc_deliv_foreign", lang))
     return dict(price=_concierge_money(row["item_price_nis"]), delivery=delivery, fee=_concierge_money(row["fee_nis"]),
                 total=_concierge_money(total), approx=approx, extra="".join("\n\n" + n for n in notes),
-                delivery_free=exact and not d, delivery_exact=exact)
+                delivery_free=exact and not d, delivery_exact=exact, delivery_n=_concierge_money(d))
 
 
 def _concierge_where(db, row, lang):
@@ -3436,7 +3458,7 @@ def _concierge_insert(db, item, figures, qty, form, lang, reg=None, **extra):
     row.update(extra)
     req_id = db.execute("INSERT INTO concierge_requests (%s) VALUES (%s)" % (", ".join(row), ", ".join("?" * len(row))),
                         list(row.values())).lastrowid
-    _pool_ordered(db, row["catalog_id"], req_id)
+    _pool_ordered(db, row, req_id)
     return req_id
 
 
@@ -3848,6 +3870,7 @@ def concierge_track_cancel(token):
             flash(_t("conc_track_cancel_no", lang), "err")
             return redirect(url_for("concierge_track", token=token))
         left = _concierge_cancel_unpaid(db, row, "Guest cancelled from their tracking page")
+        others = _concierge_rest(db, row)
     to = CONCIERGE_TO or NOTIFY_EMAIL
     if to:
         send_mail(to, "Concierge #%d: the guest cancelled" % req_id,
@@ -3857,7 +3880,8 @@ def concierge_track_cancel(token):
                       if row["status"] == "quoted" else "") + _requote_line(left) + "\n\n" +
                   ext_url("admin_concierge_detail", req_id=req_id), reply_to=row["guest_email"])
     track("concierge_guest_cancel")
-    flash(_t("conc_track_cancel_done", lang), "ok")
+    done = "conc_track_cancel_done" if not others else "homes_off_done" if row["homes"] else "conc_one_off_done"
+    flash(_t(done, lang) + (" " + _t("conc_one_off_total", lang) if left else ""), "ok")
     return redirect(url_for("concierge_track", token=token))
 
 
@@ -3912,14 +3936,14 @@ def concierge_find():
             flash(_t("conc_find_bad", lang), "err")
             return redirect(url_for("concierge_find"))
         db = get_db()
+        # one line for each order, however many gifts or homes are in it
         rows = db.execute(
-            "SELECT r.id, r.status, r.created_at, COALESCE(c.name, NULLIF(r.link_name, '')) AS name,"
-            " COALESCE(c.name_he, NULLIF(r.link_name_he, '')) AS name_he FROM concierge_requests r"
-            " LEFT JOIN catalog_items c ON c.id=r.catalog_id WHERE lower(r.guest_email)=lower(?)"
-            " ORDER BY r.id DESC LIMIT 20", (email,)).fetchall()
+            "SELECT * FROM concierge_requests WHERE id IN (SELECT COALESCE(MIN(CASE WHEN status != 'cancelled' THEN id END), MIN(id))"
+            " FROM concierge_requests WHERE lower(guest_email)=lower(?) GROUP BY CASE WHEN together THEN together ELSE id END)"
+            " ORDER BY id DESC LIMIT 20", (email,)).fetchall()
         if rows:
-            lines = ["%s (%s)\n%s" % ((r["name_he"] if lang == "he" and r["name_he"] else r["name"]) or "?",
-                                       r["created_at"][:10], concierge_track_url(r["id"], lang)) for r in rows]
+            lines = ["%s (%s)\n%s" % (_concierge_name(db, concierge_together(db, r), lang), r["created_at"][:10],
+                                      concierge_track_url(r["id"], lang)) for r in rows]
             body = tf("conc_find_mail_body", lang, list="\n\n".join(lines))
             send_mail(email, _t("conc_find_mail_subj", lang), body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
                       html=mail_html(lang, body))
@@ -4016,11 +4040,16 @@ def concierge_track(token):
         city = (ob_packet.city_he(row["city"]) if lang == "he" else "") or row["city"]
         to = tf("conc_track_to_addr", lang, name=first, city=city) if row["city"] else tf(
             "conc_track_to_reg", lang, couple=first)
-    together = concierge_together(db, row) if not cancelled else [row]
     due = _concierge_due(db, row)
     stuck = _concierge_stuck(db, due, lang)
     why = stuck.get(row["id"], "")
     claim = db.execute("SELECT thanked, thanks_note FROM claims WHERE id=?", (row["claim_id"] or 0,)).fetchone()
+
+    def stage(r):   # said beside the others once they're on their way: until then they all move together
+        it = _concierge_item_row(db, r)
+        return tf("conc_track_step_" + r["status"], lang, store=((it["store"] if it is not None else "") or "").strip()
+                  or _t("the_store", lang)) if r["status"] in ("ordered", "delivered") else ""
+
     track("view:concierge_track")
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled and not stuck else "",
@@ -4033,11 +4062,11 @@ def concierge_track(token):
                            pay_line=_concierge_pay_line(db, due, row["pay_by"], lang) if row["status"] == "quoted" and not stuck else "",
                            thanks_note=claim["thanks_note"] if claim is not None and claim["thanked"] else "",
                            keep=_concierge_keep(db, row),
-                           others=[dict(name=_concierge_one_name(db, r, lang), status=r["status"],
+                           others=[dict(name=_concierge_one_name(db, r, lang), stage=stage(r),
                                         note={"price": "conc_track_asking"}.get(stuck[r["id"]], "conc_track_taken_other")
                                         if r["id"] in stuck else "",
                                         url=url_for("concierge_track", token=concierge_track_token(r["id"])))
-                                   for r in together if r["id"] != row["id"]],
+                                   for r in _concierge_rest(db, row)],
                            due_n=len(due), due_total=_concierge_money(_concierge_total(_concierge_sum(due))),
                            am=_concierge_amounts_text(row, lang, (item["store"] if item is not None else "") or ""))
 
@@ -4713,6 +4742,10 @@ def admin_concierge_send_update(req_id, key):
             for r in _concierge_due(db, row):
                 if r["id"] != req_id:
                     _concierge_log(db, r["id"], "mail:remind", "Reminder sent together with #%d" % req_id)
+        if key == "ordered":
+            for r in _concierge_same_box(db, row):
+                if r["id"] != req_id:
+                    _concierge_log(db, r["id"], "mail:ordered", "Sent together with #%d" % req_id)
     flash("Sent to %s." % row["guest_email"], "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#update-" + key)
 
@@ -4784,8 +4817,9 @@ def _concierge_updates(row, item, now_price):
     kw = dict(name=row["guest_name"], item=name, store=store)
     out = []
     was = row["item_price_nis"] or 0
-    if item is not None and now_price and now_price != was and row["status"] in ("new", "quoted", "paid"):
-        total = now_price + (row["delivery_nis"] or 0) + _concierge_refee(row, now_price) + _concierge_others(row)
+    asked = _concierge_price_question(row, item, lang)
+    if asked:   # the total is the one their page asks them to agree to
+        total = asked["total"]
         est = _concierge_estimate(total, row["currency"], lang)
         approx = _t("conc_mail_approx", lang).format(amount=est, cur=row["currency"]) if est else ""
         k = dict(kw, new_price=_concierge_money(now_price), old_price=_concierge_money(was),
@@ -4804,9 +4838,14 @@ def _concierge_updates(row, item, now_price):
         ref = tf("conc_upd_ordered_ref", lang, ref=row["store_order_ref"]) if row["store_order_ref"] else ""
         if eta_text(row["eta_date"]):
             ref += tf("conc_upd_ordered_eta", lang, date=eta_text(row["eta_date"]))
-        out.append(dict(key="ordered", title="It's ordered", subject=tf("conc_upd_ordered_subj", lang, **kw),
-                        body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
+        box = _concierge_same_box(get_db(), row)
+        if row["homes"]:
+            kw["item"] = _concierge_for_home(get_db(), box, lang)
+        out.append(dict(key="ordered", title="It's ordered" + (" (one email for %d homes)" % len(box) if len(box) > 1 else ""),
+                        subject=tf("conc_upd_ordered_subj", lang, **kw), body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
     if row["status"] == "delivered":
+        if row["homes"]:
+            kw["item"] = _concierge_for_home(get_db(), [row], lang)
         out.append(dict(key="delivered", title="It's delivered", subject=tf("conc_upd_delivered_subj", lang, **kw),
                         body=tf("conc_upd_delivered_own_body" if row["record_id"] else "conc_upd_delivered_body", lang, **kw)))
     return out
@@ -5853,10 +5892,10 @@ def _mail_set_reserved(db, reg, rows, name, lang):
 HOMES_NIS = (40, 400)   # what's shown first: a gift people send to a whole list
 
 
-def _homes_typed():
-    """The homes in the form: its rows, then a pasted list."""
+def _homes_typed(drop=""):
+    """The homes in the form: its rows, without the one whose "Remove" was pressed, then a pasted list."""
     cols = {k: request.form.getlist("h_" + k)[:ob_homes.MAX * 2] for k in ob_homes.FIELDS}
-    rows = [ob_homes.clean({k: v[i] if i < len(v) else "" for k, v in cols.items()}) for i in range(len(cols["name"]))]
+    rows = [ob_homes.clean({k: v[i] if i < len(v) else "" for k, v in cols.items()}) for i in range(len(cols["name"])) if str(i) != drop]
     return ob_homes.tidy(rows + ob_homes.parse(request.form.get("paste")))
 
 
@@ -5884,7 +5923,8 @@ def homes_form(slug):
     form_key = (request.form.get("form_key") or "").strip()[:80]
     if do == "send" and form_key and (session.get("claim_tokens") or {}).get(form_key):
         return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
-    homes = ob_homes.tidy(ob_homes.unpack(request.form.get("list"))) if do in ("send", "edit") else _homes_typed()
+    do, _, drop = (do or "").partition("-")   # "drop-2": take the third row off
+    homes = ob_homes.tidy(ob_homes.unpack(request.form.get("list"))) if do in ("send", "edit") else _homes_typed(drop)
     caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, note=CONCIERGE_NOTE_MAX)
     form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
 
@@ -5901,7 +5941,7 @@ def homes_form(slug):
                       ests={c: _concierge_estimate(total, c, lang) for c in cur})
         return render_template("homes_form.html", **kw), status
 
-    if not do or do in ("more", "edit"):
+    if not do or do in ("more", "edit", "drop"):
         return page(1)
     bad = [i for i, r in enumerate(homes) if ob_homes.missing(r)]
     why = ("homes_err_none" if len(homes) < 2 else "homes_err_many" if len(homes) > ob_homes.MAX else "homes_err_missing" if bad else "")
@@ -5970,15 +6010,35 @@ def _dates_token(email):
     return _gift_signer("dates").dumps(email)
 
 
+def _date_from_hebrew(day, choice, today):
+    """(a day this Hebrew day and month fell on, "") or (None, what's wrong). No year is asked: the latest one that had that very day,
+    so a 30th or an Adar I keeps coming round as it should."""
+    if not (day and choice):
+        return None, "dates_err_hd"
+    if not day.isdecimal() or choice not in ob_hebcal.MONTH_CHOICES or not 1 <= int(day) <= 30:
+        return None, "dates_err_fill"
+    this = ob_hebcal.to_hebrew(today)[0]
+    for year in range(this, this - 20, -1):
+        month = ob_hebcal.resolve_month(choice, year)
+        if int(day) <= ob_hebcal.month_days(month, year) and (choice != "adar1" or ob_hebcal.is_leap(year)):
+            return ob_hebcal.from_hebrew(year, month, int(day)), ""
+    return None, "dates_err_hd_day"
+
+
 def _date_from_form():
     """({who, kind, on_date, yearly, next_on, send_on}, "") or (None, what's wrong)."""
     who = " ".join((request.form.get("who") or "").split())[:80]
     kind = request.form.get("kind")
     kind = kind if kind in DATE_KINDS else "other"
-    on, today = _event_day(request.form.get("on_date")), _today()
+    on, today, yearly = _event_day(request.form.get("on_date")), _today(), kind in DATE_YEARLY
+    hebrew = [(request.form.get(k) or "").strip() for k in ("hd_day", "hd_month")]
+    if any(hebrew):   # it goes before the other date
+        on, why = _date_from_hebrew(*hebrew, today)
+        if why:
+            return None, why
+        on = on if yearly else _date_next(on, 1, today)   # once: the next time it comes round
     if not who or not on:
         return None, "dates_err_fill"
-    yearly = kind in DATE_YEARLY
     nxt = _date_next(on, yearly, today + timedelta(days=DATE_LEAST))
     if nxt is None:
         return None, "dates_err_past" if on < today else "dates_err_soon"
@@ -5988,11 +6048,21 @@ def _date_from_form():
                 send_on=_date_send_on(nxt, today).isoformat()), ""
 
 
+def _date_there(db, email, row):
+    return db.execute("SELECT 1 FROM simcha_dates WHERE email=? AND who=? AND kind=? AND on_date=?",
+                      (email, row["who"], row["kind"], row["on_date"])).fetchone() is not None
+
+
+def _dates_forget(db, email):
+    """Nothing is kept for this address any more: our emails about its dates leave the outbox's records too, a waiting one with them."""
+    if not db.execute("SELECT 1 FROM simcha_dates WHERE email=?", (email,)).fetchone():
+        db.execute("DELETE FROM mail_outbox WHERE to_addr=? AND body LIKE '%/remember/%'", (email,))
+
+
 def _date_add(db, email, lang, row, confirmed):
     """False when the address has all the dates it can have. The same date twice is one."""
     with ob_db.write_txn(db):
-        if db.execute("SELECT 1 FROM simcha_dates WHERE email=? AND who=? AND kind=? AND on_date=?",
-                      (email, row["who"], row["kind"], row["on_date"])).fetchone():
+        if _date_there(db, email, row):
             return True
         if db.execute("SELECT COUNT(*) FROM simcha_dates WHERE email=?", (email,)).fetchone()[0] >= DATE_MAX:
             return False
@@ -6008,23 +6078,30 @@ def remember():
         form = request.form
         if is_spam():
             return redirect(url_for("remember"))
-        if rate_limited("dates", limit=12, per=3600):
-            abort(429)
         db, email = get_db(), (request.form.get("email") or "").strip().lower()[:200]
         row, why = _date_from_form()
         if not why and not ob_security.valid_email(email):
             why = "conc_err_email"
         if why:
             flash(tf(why, lang, n=DATE_LEAST), "err")
-        elif ob_security.rate_limited(db, "dates_to", email, 6, 3600) or not _date_add(db, email, lang, row, 0):
-            abort(429)
         else:
+            # One email is enough for all the dates of a family: its page has them all. The same date again means it didn't come.
+            ask = _date_there(db, email, row) or not db.execute(
+                "SELECT 1 FROM simcha_dates WHERE email=? AND confirmed=0 AND created_at >= datetime('now', '-1 hour')", (email,)).fetchone()
+            if ask and (rate_limited("dates", limit=12, per=3600) or ob_security.rate_limited(db, "dates_to", email, 6, 3600)):
+                abort(429)
+            if not _date_add(db, email, lang, row, 0):
+                abort(429)
+            session["dates_to"] = email   # typed once, for the next date
+            track("simcha_date")
+            if not ask:
+                return redirect(url_for("remember", sent=1))
             link = mail_url("remember_mine", lang, token=_dates_token(email))
             body = tf("mail_dates_ask_body", lang, link=link)
             send_mail(email, _t("mail_dates_ask_subj", lang), body, html=mail_html(lang, body, button=(_t("mail_dates_ask_btn", lang), link)))
-            track("simcha_date")
             return redirect(url_for("remember", sent=1))
     return render_template("remember.html", form=form, kinds=DATE_KINDS, sent=request.args.get("sent") == "1", token="",
+                           email=session.get("dates_to", ""),
                            kind=form.get("kind") or request.args.get("for") or "birthday", yearly=DATE_YEARLY), 400 if form else 200
 
 
@@ -6046,6 +6123,7 @@ def remember_mine(token):
         if do in ("off", "all"):
             db.execute("DELETE FROM simcha_dates WHERE email=?" + (" AND id=?" if do == "off" else ""),
                        (email, _row_id(request.form.get("id"))) if do == "off" else (email,))
+            _dates_forget(db, email)
             flash(_t("dates_off_done" if do == "off" else "dates_all_done", lang), "ok")
             return here
         form = request.form
@@ -6066,7 +6144,11 @@ def send_simcha_dates(db, today=None):
     """Queue the emails for dates that are three weeks away (`manage.py remind-dates`, part of `daily`), move a yearly one on to next
     year and delete the others. Nothing on Shabbos or Yom Tov. Needs a request context (mail_url). Returns how many."""
     today = today or _today()
-    db.execute("DELETE FROM simcha_dates WHERE confirmed=0 AND created_at < datetime('now', '-%d days')" % DATE_UNCONFIRMED)
+    old = "confirmed=0 AND created_at < datetime('now', '-%d days')" % DATE_UNCONFIRMED
+    gone = [r["email"] for r in db.execute("SELECT DISTINCT email FROM simcha_dates WHERE " + old)]
+    db.execute("DELETE FROM simcha_dates WHERE " + old)
+    for email in gone:
+        _dates_forget(db, email)
     if il_rest_day(today):
         return 0
     sent = 0
@@ -6188,10 +6270,12 @@ def _pool_mail(db, pool, key):
               html=mail_html(lang, body, button=(_t("mail_pool_btn", lang), link)))
 
 
-def _pool_ordered(db, catalog_id, req_id):
-    """The person who pressed "have us order it" on their page has now sent the order: friends see it there."""
+def _pool_ordered(db, row, req_id):
+    """The person who pressed "have us order it" on their page has now sent the order: friends see it there. Not when they
+    ordered the same thing for someone else in between."""
     pool = db.execute("SELECT * FROM pools WHERE id=?", (session.get("pool"),)).fetchone() if session.get("pool") else None
-    if pool and str(catalog_id) in pool["goods"].split(","):
+    if (pool and str(row["catalog_id"]) in pool["goods"].split(",") and not row.get("homes")
+            and (pool["registry_id"] or None) == (row.get("registry_id") or None)):
         db.execute("UPDATE pools SET req_id=? WHERE id=?", (req_id, pool["id"]))
         session.pop("pool")
 
@@ -6222,8 +6306,6 @@ def together_new():
     if request.method == "POST":
         if is_spam():
             return redirect(url_for("index"))
-        if rate_limited("together_new", limit=6, per=3600):
-            abort(429)
         name = " ".join((f.get("name") or "").split())[:60]
         email = (f.get("email") or "").strip()[:200]
         pay, bad = (f.get("pay") or "").strip(), ""
@@ -6240,7 +6322,9 @@ def together_new():
             except ValueError as e:
                 bad = str(e)
         if not bad:
-            db.execute("DELETE FROM pools WHERE created_at < datetime('now', ?)", ("-%d days" % POOL_DAYS,))
+            if rate_limited("together_new", limit=6, per=3600):   # (a mistake in the form doesn't count)
+                abort(429)
+            forget_old(db)
             pool_id = db.execute(
                 "INSERT INTO pools (name, email, pay, currency, goods, set_slug, registry_id, ritem_id, lang)"
                 " VALUES (?,?,?,?,?,?,?,?,?)",
@@ -12097,6 +12181,13 @@ def admin_home():
 
 
 ADMIN_HOME_ORDERS = 8
+
+
+def forget_old(db):
+    """Delete what the privacy page gives a last day and nothing else is sure to delete in time: pages of friends giving together, guests
+    who asked a couple for their link, links to join the admin side. `manage.py forget-old`, part of `daily`. Returns how many."""
+    return sum(db.execute("DELETE FROM %s WHERE created_at < datetime('now', ?)" % table, ("-%d days" % days,)).rowcount
+               for table, days in (("pools", POOL_DAYS), ("link_asks", LOOKING_DAYS), ("admin_invites", ADMIN_INVITE_DAYS)))
 
 
 # ---- is the site ready to open, and is everything still running (2026-12-26)
