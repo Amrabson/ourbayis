@@ -4,9 +4,10 @@
 {% block cat_bar %}{% endblock %}
 {% block meta_desc %}{{ what }}. {{ tf('tog_sub', name=pool['name']) }}{% endblock %}
 {% block content %}
+{% set over = state in ('taken', 'gone') %}{# it can't be given any more: nobody may be told to pay #}
 <div class="wrap section ask-page tog-page">
   <h1 class="section-title">{{ tf('tog_h', couple=couple) if couple else t('tog_h_any') }}</h1>
-  <p class="page-sub">{{ tf('tog_sub', name=pool['name']) }}</p>
+  {% if not over %}<p class="page-sub">{{ tf('tog_sub', name=pool['name']) }}</p>{% endif %}
   {{ tog_gift(goods, what) }}
   {% if state in ('ordered', 'delivered') %}<p class="tog-state"><strong>{{ t('tog_' ~ state) }}</strong></p>
   {% elif state != 'open' %}<p class="tog-state">{{ t('tog_' ~ state) }}</p>
@@ -15,12 +16,15 @@
 
   {% if mine %}
   <div class="tog-you">
-    {% if mine['paid'] %}<p><strong>{{ tf('tog_got_yours', name=pool['name']) }}</strong></p>
+    {% if mine['paid'] %}<p><strong>{{ tf('tog_back' if over else 'tog_got_yours', name=pool['name']) }}</strong></p>
+    {% else %}
+    {% if over %}<p><strong>{{ tf('tog_no_pay', name=pool['name']) }}</strong></p>
     {% else %}
     <p><strong>{{ tf('tog_yours', amount=money(mine['amount_minor'])) }}</strong></p>
     {% if pay %}<p><a class="btn btn-primary btn-lg" href="{{ pay }}" target="_blank" rel="nofollow noopener">{{ tf('tog_pay', name=pool['name'], amount=money(mine['amount_minor'])) }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a></p>
     {% else %}<p>{{ tf('tog_pay_ask', name=pool['name']) }}</p>{% endif %}
     <p class="hint">{{ tf('tog_trust', name=pool['name']) }}</p>
+    {% endif %}
     <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="link-btn" type="submit" name="do" value="leave">{{ t('tog_leave') }}</button></form>
     {% endif %}
   </div>

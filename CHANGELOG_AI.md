@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27, giving with friends: nobody is told to pay for a gift that can't be given (found in an outside review)
+- A friend who was in before the gift was taken or went out of stock still got the button (or the line) to pay. Now their page says not to pay, and to ask for it back if they did.
+  A friend marked as paid is told to ask for it back, and the person who started the page is asked to return what was sent. Once the gift is ordered, friends can still pay their part.
+- `tests/test_together.py`: taken and unavailable, with and without a payment link, in English and Hebrew.
+
 ## 2026-12-27, the picture rows are back, and a most-wanted row that is really that (owner's request)
 - The two homepage rows with a picture on one side and text on the other (money straight to the couple, sharing a big gift) are back, lower down. The second shows a real fridge
   from the catalog with its price.

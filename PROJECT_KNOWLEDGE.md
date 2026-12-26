@@ -38,6 +38,8 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   as from a gift's window), and `_pool_ordered` in `_concierge_insert` ties the order to the page through `session["pool"]`. A cancelled order opens it again.
   Friends see names, never amounts or the order's page. Emails (made / enough) go to the organizer only and hold nothing anyone typed. Rows go after `POOL_DAYS` (180).
   A gift on a registry is NOT held while friends collect; the page says when someone else gave it. The couple's own chip-in (`chip_in`) is separate: that money goes to them.
+- States `taken` and `gone` (it can't be given any more): neither page may ask anyone to pay, and both say to sort out money already sent. In `ordered`/`delivered` a friend can still
+  pay their part, since the organizer has paid for everyone.
 
 ## Easier for guests (2026-12-25, migration 67)
 - **Registry page**: open gifts in the first `.gift-grid`, given ones in `<details id="reg-taken">` (`taken_n`; open when nothing else is left). A card

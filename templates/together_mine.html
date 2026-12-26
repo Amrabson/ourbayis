@@ -16,7 +16,8 @@
       <a href="{{ link }}">{{ t('tog_look') }}</a>
     </div>
   </div>
-  {% else %}<p class="tog-state"><strong>{{ t('tog_' ~ state) }}</strong>{% if track_url %} <a href="{{ track_url }}">{{ t('tog_follow') }}</a>{% endif %}</p>{% endif %}
+  {% else %}<p class="tog-state"><strong>{{ t('tog_' ~ state) }}</strong>{% if track_url %} <a href="{{ track_url }}">{{ t('tog_follow') }}</a>{% endif %}</p>
+  {% if state in ('taken', 'gone') and people %}<p>{{ t('tog_give_back') }}</p>{% endif %}{% endif %}
 
   <h2 class="item-h" id="who">{{ t('tog_who') }}</h2>
   {% if people %}

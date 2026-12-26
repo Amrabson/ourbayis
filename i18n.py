@@ -3094,6 +3094,10 @@ T_EN = {
     "hx_ui_chip_t": "Fridge: chip in together",
     "hx_ui_chip_meta": "{got} of {price} · 7 guests",
     "hx_ui_chip_btn": "Chip in",
+    # a gift together that can't be given any more (2026-12-27)
+    "tog_no_pay": "Please don't pay. If you already did, ask {name} about getting it back.",
+    "tog_back": "{name} has your part. Ask them about getting it back.",
+    "tog_give_back": "The page your friends see tells them not to pay. Please give back what anyone has already sent you.",
 }
 
 T_HE = {
@@ -6180,6 +6184,10 @@ T_HE = {
     "hx_ui_chip_t": "מקרר: משתתפים יחד",
     "hx_ui_chip_meta": "{got} מתוך {price} · 7 אורחים",
     "hx_ui_chip_btn": "להשתתף",
+    # a gift together that can't be given any more (2026-12-27)
+    "tog_no_pay": "נא לא לשלם. אם כבר שילמתם, דברו עם {name} על ההחזר.",
+    "tog_back": "החלק שלכם כבר התקבל. דברו עם {name} על ההחזר.",
+    "tog_give_back": "בעמוד של החברים כתוב עכשיו לא לשלם. מי שכבר שילם לכם, נא להחזיר לו.",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

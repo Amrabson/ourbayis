@@ -6348,7 +6348,8 @@ def together_page(token):
         return here
     v = _pool_view(db, pool)
     return render_template("together.html", token=token, mine=mine, typed={},
-                           pay=pay_url(pool["pay"], mine["amount_minor"], pool["currency"]) if mine and pool["pay"] else "", **v)
+                           pay=pay_url(pool["pay"], mine["amount_minor"], pool["currency"])
+                           if mine and pool["pay"] and v["state"] not in ("taken", "gone") else "", **v)
 
 
 @app.route("/together/mine/<token>", methods=["GET", "POST"])

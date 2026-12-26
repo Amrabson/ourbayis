@@ -175,6 +175,55 @@ def test_a_gift_on_their_registry(shop, app_module):  # noqa: F811
     assert c.get(start).status_code == 302                         # and no new page for it
 
 
+def _main(c, url, lang):
+    return unescape(_html(c, f"{url}?lang={lang}")).split("<main")[1].split("</main>")[0]
+
+
+@pytest.mark.parametrize("why", ["taken", "gone"])
+@pytest.mark.parametrize("pay", ["paypal.me/dovidexample", ""])
+@pytest.mark.parametrize("lang", ["en", "he"])
+def test_nobody_is_told_to_pay_for_a_gift_that_can_not_be_given(shop, app_module, why, pay, lang):  # noqa: F811
+    """Found in review (2026-12-27): a friend who was in before the gift was taken still got the button to pay."""
+    _guest, slug, ids = shop
+    m, org = app_module, app_module.app.test_client()
+    start = f"/together/new?gift=t-kettle&reg={slug}&ri={ids['Kettle']}"
+    mine, friends = _links(org, org.post("/together/new", data=dict(_form(org, start), name="Dovid", email="dovid@example.com", currency="USD", pay=pay)))
+    owes, _r = _in(m, friends, "Sara", "20")
+    paid, _r = _in(m, friends, "Leah", "10")
+    leah = _run("SELECT id FROM pool_people WHERE name='Leah'")[0]["id"]
+    org.post(mine, data=dict(csrf_token=get_csrf(_html(org, mine)), do="paid", who=leah))
+    t = i18n.T_EN if lang == "en" else i18n.T_HE
+    ask = [t["tog_pay"].format(name="Dovid", amount="$20"), "paypal.me", t["tog_pay_ask"].format(name="Dovid"),
+           t["tog_trust"].format(name="Dovid"), t["tog_sub"].format(name="Dovid")]
+    before = _main(owes, friends, lang)
+    assert (ask[0] in before and ask[1] in before) if pay else ask[2] in before
+    assert t["tog_give_back"] not in _main(org, mine, lang)
+
+    if why == "taken":
+        _run("INSERT INTO claims (registry_id, item_id, kind, qty, status, guest_name) SELECT registry_id, id, 'item', qty_wanted,"
+             " 'reported', 'Someone' FROM registry_items WHERE id=?", ids["Kettle"])
+    else:
+        _run("UPDATE catalog_items SET availability='unavailable' WHERE seed_key='t-kettle'")
+    page = _main(owes, friends, lang)
+    assert t["tog_" + why] in page and t["tog_no_pay"].format(name="Dovid") in page
+    assert not [a for a in ask if a in page] and t["tog_leave"] in page
+    page = _main(paid, friends, lang)
+    assert t["tog_back"].format(name="Dovid") in page and t["tog_got_yours"].format(name="Dovid") not in page
+    assert t["tog_give_back"] in _main(org, mine, lang)
+
+
+def test_once_it_is_ordered_a_friend_can_still_pay_their_part(shop, app_module):  # noqa: F811
+    """The person who started it has paid for everyone by then."""
+    m, org = app_module, app_module.app.test_client()
+    mine, friends = _links(org, _start(org))
+    c, _r = _in(m, friends, "Sara", "20")
+    req = _run("INSERT INTO concierge_requests (status, guest_name) VALUES ('ordered', 'Dovid') RETURNING id")[0]["id"]
+    _run("UPDATE pools SET req_id=?", req)
+    page = _main(c, friends, "en")
+    assert "The gift is ordered." in page and "paypal.me/dovidexample/20USD" in page
+    assert i18n.T_EN["tog_give_back"] not in _main(org, mine, "en")
+
+
 def test_both_languages():
     new = [k for k in i18n.T_EN if k.startswith(("tog_", "mail_pool_", "privacy_tog_"))]
     assert len(new) > 50 and all(i18n.T_HE.get(k) and i18n.T_HE[k] != i18n.T_EN[k] for k in new)

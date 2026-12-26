@@ -1,5 +1,8 @@
 # TODO
 
+## Giving with friends, a gift that's gone (2026-12-27)
+- [ ] Fluent Hebrew read: `tog_no_pay`, `tog_back`, `tog_give_back`.
+
 ## Fewer doors (2026-12-26)
 - [ ] Fluent Hebrew read: `ck_title/meta/sub/fill/cost_h`, `setup_faq_*`, `ideas_sub/title/meta/season_h`, `hx_give_t`, `hx_send_b_us`, `footer_couples/guests`.
 
