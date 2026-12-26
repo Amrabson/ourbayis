@@ -212,7 +212,7 @@ def test_item_page_links_to_compare_and_category_lists_groups(client):
     assert 'href="/compare/zzcmp-pillow"' in html and "Compare side by side" in html
     cat = client.get("/gifts/bedding-and-bath").get_data(as_text=True)
     assert 'href="/compare/zzcmp-pillow"' in cat and "Compare options" in cat
-    assert 'href="/compare"' in client.get("/catalog").get_data(as_text=True)
+    assert 'href="/compare"' in client.get("/compare/zzcmp-pillow").get_data(as_text=True)
 
 
 # ------------------------------------------------------------------ preconnect + fetchpriority

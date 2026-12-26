@@ -22,6 +22,16 @@
 - The thanks page said "Delivery (estimate): about X (estimate)". Once is enough.
 - No migration. Tests: 20 new, in `test_homes.py`, `test_dates.py`, `test_together.py` and `test_launch_setup.py`. Full suite: 1803 passed, 3 skipped.
 
+## 2026-12-26, fewer doors (owner: "do more?")
+- **One page to plan a home.** The new home checklist now also adds up what it costs and has three starting points (bare minimum, a working home, everything). The separate
+  cost page is gone; its address leads to the checklist. The six questions are still there, linked from the checklist.
+- **One page to look for a gift.** Gift ideas has a budget, ready sets, the seasons and the rooms. The separate page of collections is gone; its address leads there.
+- **A shorter homepage.** The two made-up screens and the row of tools are out. In their place, how a guest gives, with "Have us order it" first and in colour. "Sending one
+  gift?" says we can order it. The stores are one line under the brands.
+- **Menus.** Compare left the top bar (every product with alternatives still links to its comparison). The footer is in three groups: couples, guests, OurBayis.
+- About 57 texts in each language and the styles nobody used any more are deleted. Tests: `test_setup_cost.py` and `test_home_tools.py` rewritten. Full suite: 1784 passed, 3 skipped.
+- The preview follows; the old addresses there lead to the new pages.
+
 ## 2026-12-26, several homes, remembering a simcha, a Setup page (owner: "do another round of major improvements")
 - **One gift to several homes** (`/send/several`): for an office, a kollel or neighbours. Type the homes or paste a list from a spreadsheet, see one total, pay once. A
   delivery to every home, the usual service fee for the first and a smaller one for each of the others (at least 20 shekels, `OB_CONCIERGE_FEE_HOME`).

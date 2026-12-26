@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Gift ideas by budget (2026-11-07): public, indexable pages built from the catalog."""
+"""Gift ideas (2026-11-07): public, indexable pages built from the catalog."""
 import os
 import sqlite3
 
@@ -12,12 +12,12 @@ def _db():
 
 def test_index_lists_the_four_budgets(client):
     page = client.get("/gift-ideas?lang=en").get_data(as_text=True)
-    assert "Gift ideas by budget" in page
+    assert "<h1" in page and ">Gift ideas</h1>" in page and 'id="collections"' in page and 'href="/sets"' in page
     for slug in ("under-200", "200-500", "500-1500", "1500-plus"):
         assert f'href="/gift-ideas/{slug}"' in page
     assert "noindex" not in page
     he = client.get("/gift-ideas?lang=he").get_data(as_text=True)
-    assert "רעיונות למתנות לפי תקציב" in he
+    assert ">רעיונות למתנות</h1>" in he
 
 
 def test_band_page_shows_only_that_price_range_grouped_by_category(client):

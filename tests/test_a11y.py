@@ -106,7 +106,7 @@ def test_new_public_pages_markup(client, app_module):
         priced = next(r for r in rows if r["url"] and r["price_nis"])
         bare = next((r for r in rows if not r["url"]), rows[-1])
         slugs = [app_module.catalog_slug(priced), app_module.catalog_slug(bare)]
-    paths = ["/", "/setup-cost", "/setup-cost?start=minimum", "/setup-cost?start=everything",
+    paths = ["/", "/checklist", "/checklist?start=minimum", "/checklist?start=everything",
              "/gifts/kitchen", "/gifts/shabbos-table", "/gift-ideas"] + [f"/catalog/{s}" for s in slugs]
     for lang in ("en", "he"):
         for path in paths:
@@ -115,7 +115,3 @@ def test_new_public_pages_markup(client, app_module):
             html = resp.get_data(as_text=True)
             assert f'<html lang="{lang}" dir="{"rtl" if lang == "he" else "ltr"}">' in html, path
             assert "<img" not in html or all(" alt=" in tag for tag in re.findall(r"<img\b[^>]*>", html)), path
-    # the homepage's planning links are present and have no raw i18n keys
-    home = client.get("/?lang=en").get_data(as_text=True)
-    assert 'class="hx-more"' in home
-    assert not re.search(r"\bhome_tools_[a-z_]+\b", home)

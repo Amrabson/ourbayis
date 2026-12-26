@@ -88,7 +88,7 @@ def test_public_card_page_can_say_thank_you(client):
 def test_tick_lists_show_a_picture_or_a_drawing_for_every_gift(client):
     signup(client)
     create_registry(client)
-    for path in ("/setup-cost", "/registry/items/starter", "/build-my-list?start=empty"):
+    for path in ("/registry/items/starter", "/build-my-list?start=empty"):
         page = client.get(path).get_data(as_text=True)
         rows = page.split('class="starter-card ')[1:] or page.split('class="starter-card"')[1:]
         assert len(rows) > 10, path

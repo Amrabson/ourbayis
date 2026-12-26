@@ -1,27 +1,21 @@
 # -*- coding: utf-8 -*-
-"""/setup-cost: the public itemised cost calculator and its "turn this into a registry" POST."""
+"""What a first home costs: on the checklist since 2026-12-26 (a starting point ticked, the total), and "turn this into my registry"."""
 import json
 import re
 
 import i18n
+import pytest
 
 from conftest import get_csrf, signup, create_registry
 
-GROUPS = ("first_week", "kitchen", "shabbos", "bedbath", "furniture", "appliances")
-PRESET_GROUPS = {
-    "minimum": ("first_week",),
-    "home": ("first_week", "kitchen", "shabbos", "bedbath"),
-    "everything": GROUPS,
-}
 
-
-def _sum(app_module, groups):
-    """Expected total: the starter items as the calculator shows them (out-of-stock ones replaced by their
-    in-stock stand-in, 2026-11-25), minus the two second-version items."""
-    skip = ('pots-pans-premium-10-piece-set', 'chef-s-knife-professional')
-    with app_module.app.app_context():
-        shown = app_module.starter_groups(app_module.get_db())
-        return sum(r["price_nis"] or 0 for g in groups for r in shown[g] if (r["seed_key"] or "") not in skip)
+def _lines(html):
+    """[(group, price, ticked)] of the checklist's lines."""
+    out = []
+    for tag in re.findall(r'<input type="checkbox" id="ck-[^>]*>', html):
+        g = re.search(r'data-group="([^"]*)"', tag)
+        out.append((g.group(1) if g else "", int(re.search(r'data-nis="(\d+)"', tag).group(1)), " checked" in tag))
+    return out
 
 
 def _starter_ids(app_module, limit=None):
@@ -33,74 +27,62 @@ def _starter_ids(app_module, limit=None):
 
 
 def _tally(html):
-    m = re.search(r'id="starter-tally"[^>]*>([^<]*)<', html)
-    return m.group(1) if m else ""
+    return re.search(r'id="ck-count"[^>]*>([^<]*)<', html).group(1)
 
 
 def _post(client, ids, **extra):
-    client.get("/setup-cost")
+    client.get("/checklist")
     with client.session_transaction() as s:
         tok = s.get("_csrf")
     data = {f"add_{i}": "1" for i in ids}
     data.update(csrf_token=tok, **extra)
-    return client.post("/setup-cost/start", data=data)
+    return client.post("/checklist/start", data=data)
 
 
-def test_page_renders_in_both_languages(client):
-    for url in ("/setup-cost", "/setup-cost?lang=he"):
+def test_the_old_address_leads_to_the_checklist(client):
+    for url, to in (("/setup-cost", "/checklist?start=home"), ("/setup-cost?start=bogus", "/checklist?start=home"),
+                    ("/setup-cost?start=minimum&lang=he", "/checklist?start=minimum&lang=he")):
         r = client.get(url)
-        assert r.status_code == 200
-    assert "What it costs to set up an apartment in Israel" in client.get("/setup-cost?lang=en").get_data(as_text=True)
-    assert "כמה עולה להקים דירה בישראל" in client.get("/setup-cost?lang=he").get_data(as_text=True)
+        assert r.status_code == 301 and r.headers["Location"].endswith(to), url
 
 
-def test_default_preset_is_working_home_and_bogus_falls_back(client, app_module):
-    expect = f"₪{_sum(app_module, PRESET_GROUPS['home']):,}"
-    for url in ("/setup-cost", "/setup-cost?start=bogus"):
+def test_nothing_is_ticked_without_a_starting_point(client):
+    for url in ("/checklist?lang=en", "/checklist?start=bogus&lang=en"):
         html = client.get(url).get_data(as_text=True)
-        assert expect in _tally(html)
-        assert re.search(r'aria-checked="true"[^>]*\s+data-setup-preset data-groups="first_week kitchen shabbos bedbath"', html)
+        assert not [ln for ln in _lines(html) if ln[2]] and _tally(html) == "Nothing selected yet"
+        assert "data-start=" not in html
 
 
-def test_each_preset_total_matches_database(client, app_module):
-    for key, groups in PRESET_GROUPS.items():
-        html = client.get(f"/setup-cost?start={key}").get_data(as_text=True)
-        assert f"₪{_sum(app_module, groups):,}" in _tally(html), key
-        # the ticked boxes are exactly the preset's groups
-        ticked = len(re.findall(r'type="checkbox"[^>]*\bchecked\b', html))
-        with app_module.app.app_context():
-            n = sum(app_module.get_db().execute(
-                "SELECT COUNT(*) FROM catalog_items WHERE active=1 AND starter_group=?"
-                " AND COALESCE(seed_key,'') NOT IN ('pots-pans-premium-10-piece-set','chef-s-knife-professional')", (g,)).fetchone()[0]
-                for g in groups)
-        assert ticked == n, key
+@pytest.mark.parametrize("key", ["minimum", "home", "everything"])
+def test_a_starting_point_ticks_its_lines_and_adds_them_up(client, app_module, key):
+    html = client.get(f"/checklist?start={key}&lang=en").get_data(as_text=True)
+    lines, groups = _lines(html), app_module.SETUP_PRESETS[key]
+    assert [ln for ln in lines if ln[2]] == [ln for ln in lines if ln[0] in groups] and any(ln[2] for ln in lines)
+    ticked = [ln for ln in lines if ln[2]]
+    assert "₪{:,}".format(sum(ln[1] for ln in ticked)) in _tally(html) and "%d items" % len(ticked) in _tally(html)
+    assert re.search(r'class="chip active" href="/checklist\?start=%s"' % key, html)
 
 
-def test_noindex_and_canonical(client):
-    plain = client.get("/setup-cost").get_data(as_text=True)
-    assert 'content="noindex' not in plain
-    assert re.search(r'rel="canonical" href="[^"]*/setup-cost"', plain)
-    q = client.get("/setup-cost?start=minimum").get_data(as_text=True)
-    assert 'content="noindex' in q
+def test_each_line_adds_the_price_it_was_counted_at(client, app_module):
+    """The total is of the very items "turn this into my registry" adds."""
+    html = client.get("/checklist").get_data(as_text=True)
+    with app_module.app.app_context():
+        price = dict(tuple(r) for r in app_module.get_db().execute("SELECT id, price_nis FROM catalog_items"))
+    pairs = re.findall(r'data-nis="(\d+)"[^>]*name="add_(\d+)"', html)
+    assert len(pairs) > 60 and all(int(n) == (price[int(i)] or 0) for n, i in pairs)
 
 
-def test_in_sitemap(client):
-    xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/setup-cost</loc>" in xml
-    assert "/setup-cost?lang=he</loc>" in xml
+def test_a_starting_point_is_not_indexed(client):
+    plain = client.get("/checklist").get_data(as_text=True)
+    assert 'content="noindex' not in plain and re.search(r'rel="canonical" href="[^"]*/checklist"', plain)
+    assert 'content="noindex' in client.get("/checklist?start=minimum").get_data(as_text=True)
+    assert "/setup-cost" not in client.get("/sitemap.xml").get_data(as_text=True)
 
 
 def test_faq_jsonld_parses(client):
-    html = client.get("/setup-cost").get_data(as_text=True)
-    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
-    data = [json.loads(b) for b in blocks]
-    faq = [d for d in data if d.get("@type") == "FAQPage"][0]
-    assert len(faq["mainEntity"]) == 4
-
-
-def test_item_names_link_to_catalog_pages(client):
-    html = client.get("/setup-cost").get_data(as_text=True)
-    assert len(re.findall(r'<a href="/catalog/[^"]+">', html)) >= 40
+    html = client.get("/checklist").get_data(as_text=True)
+    data = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+    assert len([d for d in data if d.get("@type") == "FAQPage"][0]["mainEntity"]) == 3
 
 
 def test_logged_out_post_queues_then_applies_after_signup(client, app_module):
@@ -138,34 +120,35 @@ def test_invalid_ids_ignored(client, app_module):
         db.execute("UPDATE catalog_items SET active=0 WHERE id=?", (gone,))
         db.commit()
     good = [i for i in _starter_ids(app_module, 2)]
-    client.get("/setup-cost")
+    client.get("/checklist")
     with client.session_transaction() as s:
         tok = s.get("_csrf")
     data = {f"add_{gone}": "1", "add_abc": "1", "add_-5": "1", "add_": "1", "add_999999": "1", "csrf_token": tok}
     data.update({f"add_{i}": "1" for i in good})
-    r = client.post("/setup-cost/start", data=data)
+    r = client.post("/checklist/start", data=data)
     assert r.status_code == 302
     with client.session_transaction() as s:
         assert s["pending_add"] == good
 
 
 def test_pending_cap_respected(client, app_module):
+    cap = app_module.ob_checklist.START_CAP
     with app_module.app.app_context():
         db = app_module.get_db()
-        for i in range(60):
+        for i in range(cap):
             db.execute("INSERT INTO catalog_items (name, name_he, category, price_nis, active, starter_group)"
                        " VALUES (?,?,?,?,1,'kitchen')", (f"Cap {i}", f"קאפ {i}", "kitchen", 10))
         db.commit()
     ids = _starter_ids(app_module)
-    assert len(ids) > 50
+    assert len(ids) > cap
     _post(client, ids)
     with client.session_transaction() as s:
-        assert len(s["pending_add"]) == 50
+        assert len(s["pending_add"]) == cap
 
 
 def test_csrf_enforced(client, app_module):
-    client.get("/setup-cost")
-    r = client.post("/setup-cost/start", data={f"add_{_starter_ids(app_module, 1)[0]}": "1", "csrf_token": "nope"})
+    client.get("/checklist")
+    r = client.post("/checklist/start", data={f"add_{_starter_ids(app_module, 1)[0]}": "1", "csrf_token": "nope"})
     assert r.status_code == 400
     with client.session_transaction() as s:
         assert not s.get("pending_add")
@@ -188,8 +171,7 @@ def test_no_banned_words_in_new_en_strings():
 
 
 def test_out_of_stock_starter_items_show_their_in_stock_stand_in(client, app_module):
-    """2026-11-25: an unavailable starter item with an option group is replaced, in the starter picker and the
-    setup-cost total, by the group's available member closest in price; without an alternative it stays."""
+    """2026-11-25: an unavailable starter item with an option group is replaced, in the starter picker, by the group's available member closest in price; without an alternative it stays."""
     with app_module.app.app_context():
         db = app_module.get_db()
         row = db.execute("SELECT * FROM catalog_items WHERE active=1 AND starter_group='appliances'"
@@ -204,8 +186,6 @@ def test_out_of_stock_starter_items_show_their_in_stock_stand_in(client, app_mod
         try:
             got = {r["id"] for r in app_module.starter_groups(db)["appliances"]}
             assert want["id"] in got and row["id"] not in got
-            html = client.get("/setup-cost?start=everything").get_data(as_text=True)
-            assert 'href="/catalog/%s"' % want["seed_key"] in html
             # no available alternative: the item itself stays
             db.execute("UPDATE catalog_items SET availability='unavailable' WHERE option_group=?", (row["option_group"],))
             db.commit()

@@ -195,7 +195,6 @@
       {% for _c in ('kitchen', 'appliances', 'dining', 'bedding', 'judaica', 'home', 'baby') %}<a href="{{ gift_category_url(_c) }}">{{ cat_label(_c) }}</a>{% endfor %}
       <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
       <a class="cat-send" href="{{ url_for('send_page') }}">{{ t('nav_send') }}</a>
-      <a href="{{ url_for('compare_index') }}">{{ t('nav_compare') }}</a>
       <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
     </div>
   </nav>{% endif %}{% endblock %}
@@ -239,19 +238,22 @@
       </a>
       <p class="footer-tag">{{ t('footer_tag') }}</p>
     </div>
-    <nav class="footer-links" aria-label="{{ t('footer_links') }}">
-      <strong>{{ t('footer_links') }}</strong>
+    <nav class="footer-links" aria-label="{{ t('footer_couples') }}">
+      <strong>{{ t('footer_couples') }}</strong>
       <a href="{{ url_for('signup') }}">{{ t('nav_start') }}</a>
-      <a href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>
-      <a href="{{ url_for('find') }}">{{ t('nav_find') }}</a>
-      <a href="{{ url_for('how') }}">{{ t('nav_how') }}</a>
-      <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
-      <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
-      <a href="{{ url_for('collections_index') }}">{{ t('nav_collections') }}</a>
-      {% if concierge_link_url() %}<a href="{{ url_for('sets_index') }}">{{ t('sets_h') }}</a>{% endif %}
-      <a href="{{ url_for('card_page') }}">{{ t('card_h') }}</a>
-      <a href="{{ url_for('setup_cost') }}">{{ t('setup_nav') }}</a>
       <a href="{{ url_for('checklist_page') }}">{{ t('ck_nav') }}</a>
+      <a href="{{ url_for('catalog_page') }}">{{ t('nav_catalog') }}</a>
+      <a href="{{ url_for('guides') }}">{{ t('nav_guides') }}</a>
+      <a href="{{ url_for('how') }}">{{ t('nav_how') }}</a>
+    </nav>
+    <nav class="footer-links" aria-label="{{ t('footer_guests') }}">
+      <strong>{{ t('footer_guests') }}</strong>
+      <a href="{{ url_for('find') }}">{{ t('nav_find') }}</a>
+      <a href="{{ url_for('send_page') }}">{{ t('nav_send') }}</a>
+      {% if concierge_link_url() %}<a href="{{ url_for('homes_page') }}">{{ t('homes_h') }}</a>{% endif %}
+      <a href="{{ url_for('gift_ideas') }}">{{ t('nav_ideas') }}</a>
+      <a href="{{ url_for('card_page') }}">{{ t('card_h') }}</a>
+      <a href="{{ url_for('remember') }}">{{ t('dates_h') }}</a>
     </nav>
     <nav class="footer-links" aria-label="{{ brand }}">
       <strong>{{ brand }}</strong>

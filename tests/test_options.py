@@ -275,23 +275,3 @@ def test_csv_import_sets_option_group_and_tier(client):
         content_type="multipart/form-data")
     row = _db().execute("SELECT option_group, tier FROM catalog_items WHERE seed_key='zzopt-imp'").fetchone()
     assert (row["option_group"], row["tier"]) == ("zz-imp", "premium")
-
-
-# ------------------------------------------------------------------ setup cost
-def test_setup_cost_unchanged_by_tiers(client):
-    before = client.get("/setup-cost").get_data(as_text=True)
-    m = re.search(r'id="starter-tally"[^>]*>([^<]*)<', before)
-    db = _db()
-    ids = [r[0] for r in db.execute(
-        "SELECT id FROM catalog_items WHERE active=1 AND starter_group != ''"
-        " AND COALESCE(availability, '') != 'unavailable' ORDER BY id LIMIT 6")]  # an out-of-stock starter gets a stand-in from its group
-    for n, i in enumerate(ids):
-        db.execute("UPDATE catalog_items SET option_group='zzopt-setup', tier=? WHERE id=?",
-                   (("premium", "basic", "standard")[n % 3], i))
-    db.commit()
-    db.close()
-    after = client.get("/setup-cost").get_data(as_text=True)
-    m2 = re.search(r'id="starter-tally"[^>]*>([^<]*)<', after)
-    assert (m.group(1) if m else "") == (m2.group(1) if m2 else "")
-    # same items (the tier tags/option lines don't change what is listed or priced)
-    assert re.findall(r'data-price="(\d+)"', before) == re.findall(r'data-price="(\d+)"', after)

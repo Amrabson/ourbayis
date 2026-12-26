@@ -29,7 +29,7 @@
         <ul class="gtopic-list">
           {% for g in t_.guides[1:] %}<li><a href="{{ url_for('guide', slug=g['slug']) }}">{{ gpick(g, 'title') }}</a></li>{% endfor %}
           {% if t_.key == 'home' %}<li><a href="{{ url_for('checklist_page') }}">{{ t('ck_guides_line') }}</a></li>{% endif %}
-          {% if t_.key == 'shabbos' %}<li><a href="{{ url_for('collections_index') }}">{{ t('coll_guides_line') }}</a></li>{% endif %}
+          {% if t_.key == 'shabbos' %}<li><a href="{{ url_for('gift_ideas', _anchor='collections') }}">{{ t('coll_guides_line') }}</a></li>{% endif %}
         </ul>
       </div>
     </section>

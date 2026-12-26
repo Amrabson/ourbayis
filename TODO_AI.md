@@ -6,6 +6,9 @@
 - [ ] Fluent Hebrew read: `homes_n`, `homes_remove*`, `homes_off_done`, `homes_one`, `homes_some`, `conc_one_*`, `conc_track_total_all_two`, `dates_hd_hint`, `dates_err_hd*`.
 - [ ] Re-run `tools/export_static.py` when this is merged: the public preview isn't regenerated.
 
+## Fewer doors (2026-12-26)
+- [ ] Fluent Hebrew read: `ck_title/meta/sub/fill/cost_h`, `setup_faq_*`, `ideas_sub/title/meta/season_h`, `hx_give_t`, `hx_send_b_us`, `footer_couples/guests`.
+
 ## Several homes, remembering a simcha, Setup (2026-12-26)
 - [ ] Owner: decide the fee for each further home (now 20 shekels, or 8% if that's more: `OB_CONCIERGE_FEE_HOME`).
 - [ ] Owner: after a deploy, Reload (migration 71 runs on start), then open More, Setup and go through what it says.

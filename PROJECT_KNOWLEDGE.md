@@ -84,6 +84,8 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - `tests/test_css_dead.py`: every `hx-*` / `room(s)-*` class in style.css must be used by a template, app.js, app.py or
   tools/make_og_cards.py (classes built from a variable: `room-hit-`, `hx-tile-`). Delete the CSS with the section.
 - app.js sends the requests one at a time: each response carries the updated session cookie, so two at once would lose one.
+- One door for each thing (2026-12-26): planning is `/checklist`, browsing for a gift is `/gift-ideas` (budget, sets, seasons, rooms). Don't add another index page or homepage row for
+  either; add to those. On the homepage `.hx-give` lists the ways to give with "Have us order it" first. The footer is three groups: couples, guests, OurBayis.
 - The homepage shows each room once. Don't add rows that repeat rooms or equal cards of tools.
 
 ## Questions, thank-you notes, budget helper (v13, 2026-12-24)
@@ -612,11 +614,12 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
   via `--apply --write-seed`. NO_FETCH_HOSTS (ksp, payngo, homecenter) are still never read.
 
 ## New home checklist (2026-12-11)
+- **One planning page (2026-12-26).** It also says what a first home costs: each line carries the price (`nis`) of the very item "turn this into my registry" adds, and the bar
+  adds up the ticked ones (server for `?start=`, app.js after that). `?start=minimum|home|everything` ticks the lines whose starter `group` is in `SETUP_PRESETS`; the same links tick in
+  place with JS. `/setup-cost` answers 301 to `/checklist?start=…`. `/build-my-list` (six questions) stays as a helper linked from it.
 - `/checklist` (`checklist_page`, `checklist_sections()` in app.py; line list in `ob_checklist.py`; template checklist.html): public printable room-by-room list of ~89 product types with catalog price ranges, localStorage ticks (`ob_checklist_v1`), print CSS at the end of style.css. `POST /checklist/start` reuses `_setup_ticked_ids` + `_start_registry_from_ids(cap=60)` -> pending_add. To add a line, add a tuple in `ob_checklist.LINES` (hand types also need a `ckl_<id>` string in both languages and seed_keys); never rename a shipped line id (it is the tick key). The guide section `"cta"` key renders a link under a guide section.
 
-## Setup cost, category pages, funds (2026-11-12)
-- `/setup-cost` → `setup_cost` / `setup_cost_start`; items come from `starter_groups(db)` minus `SETUP_SKIP`; the
-  page reuses the starter picker's `#starter-form` tally JS and `.starter-*` CSS (change them with both in mind).
+## Category pages, funds (2026-11-12)
 - `/gifts/<slug>` → `gift_category` (shelves by type, see Types above); URL slug ↔ internal category in `GIFT_CATS`; link with `gift_category_url(cat)`.
 - A fund is just a registry item with no url and `chip_in=1` (`items_fund`); there is no separate table.
 
@@ -646,7 +649,7 @@ Comparison pages: `/compare/<group>` (table + phone cards, each option with a st
 `compare_cards(db, slugs)` builds the cards). Guides end with a "Compare before you choose" box from
 `guides.GUIDE_COMPARE` (guide slug -> group slugs; missing groups are skipped, a test checks they all exist).
 Out of stock (2026-11-25): `in_stock_stand_in(db, row)` — a starter item marked `availability='unavailable'` whose
-option group has an available linked member is shown (starter picker, /setup-cost, so also the totals) as the member
+option group has an available linked member is shown (starter picker, /checklist, so also the totals) as the member
 closest in price (never another starter item: it would be listed and totalled twice); `_catalog_stock_news()` (2026-11-28) puts a note on the couple's items page when a
 registry item's catalog product is now unavailable, with a one-click add (button with formaction to
 items_add) for `in_stock_alternative()`, the closest in-stock group member not on the registry yet; the quiz's
@@ -827,7 +830,7 @@ Round 13 (2026-12-24, m64 `qty`, `record_id`): **more than one of a gift**, and 
 limit in memory via `_mem_rate_limited`), `send_shown` (counter beacon). app.js fills the panel client-side
 (`[data-send-form]`, `#send-steps`, `data-copy` buttons) so the static export works; tools/export_static.py's demo.js lets
 that one form submit. `baby` is a normal category (`GIFT_CATS["baby-and-bris"]`); the `baby` starter group appears only for
-registries with `event_type='baby'` and is excluded from /setup-cost (`NON_SETUP_GROUPS`). `event_type='chessed'` has no
+registries with `event_type='baby'` and is never ticked by a checklist start (`NON_SETUP_GROUPS`). `event_type='chessed'` has no
 special code beyond the label and hint. `product_requests` [m39] is filled by `/request-product` (`_request.html` band) and
 read at `/admin/requests`. `preferences_json.deliver_from` feeds the Jinja global `deliver_from_line(reg)`.
 
@@ -880,12 +883,12 @@ column minimum over 280px is written `minmax(min(340px, 100%), 1fr)`. `tests/tes
   `ACCESSIBILITY_UPDATED` after each re-audit. Tests: tests/test_accessibility.py.
 
 ## Seasonal collections (2026-12-08)
-`ob_collections.py` holds the curated bilingual collections shown at `/collections` and `/collections/<slug>` (pesach-kitchen,
+`ob_collections.py` holds the curated bilingual collections shown on `/gift-ideas#collections` (`collection_cards()`; `/collections` answers 301 there) and `/collections/<slug>` (pesach-kitchen,
 shabbos-table, sukkos, chanukah, first-week). A collection's items come from `rules` (explicit `seed_keys` first in the
 given order, then lowercase `match` words found in name/name_he/seed_key, plus an optional `starter_group`), buyable ones
 before the rest, max 48. `season` = the Yom Tov's first day as `ob_hebcal` numbers it (1 Nisan ... 7 Tishrei, 9 Kislev) with
 weeks-before / days-after; `occurrence()` / `seasonal()` look at the Hebrew years around today (`ob_collections.today()` is
-the test seam). In season: tag on the index card, a homepage band (`season_bands()` in app.py, `.hx-season`) and a "Part of:"
+the test seam). In season: tag on its card, a homepage band (`season_bands()` in app.py, `.hx-season`) and a "Part of:"
 link on member product pages. Collection pages reuse `_cards.html`'s `gift_card` with `back='coll'`. Add a collection = one
 dict in COLLECTIONS (+ a tone in the two templates' `tones` maps if you want a colour); retire a product by marking it inactive
 (its key may stay in `keys`, missing/inactive keys are skipped).

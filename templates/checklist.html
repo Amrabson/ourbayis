@@ -2,6 +2,18 @@
 {% block title %}{{ t('ck_title') }}{% endblock %}
 {% block meta_desc %}{{ t('ck_meta') }}{% endblock %}
 {% block jsonld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for n in [1, 2, 3] %}
+    { "@type": "Question", "name": {{ t('setup_faq_q' ~ n) | tojson }},
+      "acceptedAnswer": { "@type": "Answer", "text": {{ t('setup_faq_a' ~ n) | tojson }} } }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
 {%- set _suffix = '?lang=he' if rtl else '' -%}
 <script type="application/ld+json">
 {
@@ -19,7 +31,7 @@
 </script>
 {% endblock %}
 {% macro ck_lines(sec) %}
-{% set first, later = sec.lines | selectattr('starter') | list, sec.lines | rejectattr('starter') | list %}
+{% set first, later = sec.lines | selectattr('group') | list, sec.lines | rejectattr('group') | list %}
 {% if first %}<p class="ck-sub">{{ t('ck_tag_start') }}</p>{{ ck_rows(first) }}{% endif %}
 {% if first and later %}<p class="ck-sub">{{ t('ck_later') }}</p>{% endif %}
 {{ ck_rows(later) }}
@@ -28,7 +40,7 @@
 <ul class="ck-list">
   {% for l in lines %}
   <li class="ck-line">
-    <input type="checkbox" id="ck-{{ l.id }}" data-ck="{{ l.id }}" {% if l.start_id %}name="add_{{ l.start_id }}" value="1"{% endif %}>
+    <input type="checkbox" id="ck-{{ l.id }}" data-ck="{{ l.id }}" data-nis="{{ l.nis }}"{% if l.group %} data-group="{{ l.group }}"{% endif %}{% if l.id in ticked %} checked{% endif %} {% if l.start_id %}name="add_{{ l.start_id }}" value="1"{% endif %}>
     <label for="ck-{{ l.id }}">{{ l.name }}</label>
     {% if l.price %}
     <a class="ck-price" href="{{ l.href }}"><bdi>{{ l.price }}</bdi><span class="sr-only"> — {{ tf('ck_compare_sr', name=l.name) if l.kind == 'compare' else tf('ck_see_sr', name=l.name) }}</span></a>
@@ -43,16 +55,21 @@
 <div class="home ck-page">
   <header class="ck-head">
     <div class="sec-inner">
-      <p class="kicker">{{ t('ck_kicker') }}</p>
       <h1 class="sheet-title">{{ t('ck_h1') }}</h1>
       <p class="page-sub">{{ t('ck_sub') }}</p>
-      <p class="hint ck-note">{{ t('ck_note') }}</p>
-      <p class="hint ck-note">{{ t('ck_rav') }}</p>
+      <nav class="ck-fill no-print" aria-labelledby="ck-fill-h">
+        <p id="ck-fill-h">{{ t('ck_fill') }}</p>
+        <div class="chip-row">
+          {% for key, grps in presets.items() %}<a class="chip{% if key == start %} active{% endif %}" href="{{ url_for('checklist_page', start=key) }}" data-ck-fill="{{ grps | join(' ') }}"{% if key == start %} aria-current="true"{% endif %}>{{ t('setup_start_' ~ key) }}</a>
+          {% endfor %}
+        </div>
+        <a class="link-arrow" href="{{ url_for('list_quiz') }}">{{ t('quiz_link_cost') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a>
+      </nav>
     </div>
   </header>
 
   <div class="sec-inner">
-    <form method="post" action="{{ url_for('checklist_start') }}" id="ck-form" data-total="{{ total }}">
+    <form method="post" action="{{ url_for('checklist_start') }}" id="ck-form"{% if start %} data-start="{{ start }}"{% endif %}>
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="ck-print-note">{{ t('ck_print_note') }}</p>
@@ -73,7 +90,9 @@
       </div>
 
       <div class="ck-bar no-print">
-        <p class="ck-count" id="ck-count" aria-live="polite" data-tpl="{{ t('ck_count') }}">{{ t('ck_count').replace('{n}', '0').replace('{total}', total | string) }}</p>
+        {% set est = estimate_label(sum) %}
+        <p class="ck-count" id="ck-count" aria-live="polite" data-none="{{ t('setup_tally_none') }}" data-one="{{ t('setup_tally_one') }}" data-many="{{ t('setup_tally') }}"
+           {% if est_rate %}data-est-rate="{{ est_rate }}" data-est-sym="{{ est_sym }}"{% endif %}>{{ (t('setup_tally') if ticked else t('setup_tally_none')).replace('{n}', ticked | length | string).replace('{total}', '₪' ~ '{:,}'.format(sum)).replace('{est}', (' ' ~ est) if est else '') }}</p>
         <div class="ck-actions">
           <button class="btn btn-ghost btn-sm" type="button" id="ck-clear" hidden>{{ t('ck_clear') }}</button>
           <button class="btn btn-ghost btn-sm" type="button" id="ck-print" data-print hidden>{{ t('ck_print') }}</button>
@@ -82,6 +101,15 @@
       </div>
       <p class="hint ck-bar-hint no-print">{{ t('ck_start_hint') }}</p>
     </form>
+    <section class="ck-cost no-print" aria-labelledby="ck-cost-h">
+      <h2 class="item-h" id="ck-cost-h">{{ t('ck_cost_h') }}</h2>
+      {% for n in [1, 2, 3] %}
+      <details><summary>{{ t('setup_faq_q' ~ n) }}</summary>
+        <p>{{ t('setup_faq_a' ~ n) }}{% if n == 3 %} <a href="{{ url_for('guide', slug='appliances-from-abroad-or-buy-in-israel') }}">{{ t('setup_faq_guide') }}</a>{% endif %}</p></details>
+      {% endfor %}
+      <p class="hint">{{ t('ck_rav') }}</p>
+      {% if est_rate %}<p class="hint">{{ estimate_note() }}</p>{% endif %}
+    </section>
   </div>
 </div>
 {% endblock %}

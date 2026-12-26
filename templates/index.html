@@ -157,12 +157,28 @@
 </section>
 {% endif %}
 
+{# ============ 2c. how a guest gives: the way we earn from comes first (2026-12-26) ============ #}
+<section class="hx-give" aria-labelledby="hx-give-h">
+  <div class="hx-wrap hx-give-grid">
+    <div>
+      <h2 class="hx-h2" id="hx-give-h">{{ t('hx_give_t') }}</h2>
+      <p>{{ t('give_cash_4') }}</p>
+      <a class="btn btn-ghost" href="{{ url_for('how') }}">{{ t('nav_how') }}</a>
+    </div>
+    <ul>
+      {% if concierge_link_url() %}<li class="is-us"><strong>{{ t('how_order_t') }}</strong> {{ t('how_order_b') }}</li>{% endif %}
+      <li><strong>{{ t('how_buy_t') }}</strong> {{ t('how_buy_b') }}</li>
+      <li><strong>{{ t('how_cash_t') }}</strong> {{ t('how_cash_b') }} {{ t('give_never') }}</li>
+    </ul>
+  </div>
+</section>
+
 {# ============ 2b. one gift to one address (La'Bayit-style), 2026-12-07 ============ #}
 <section class="hx-send" aria-labelledby="hx-send-h">
   <div class="hx-wrap hx-send-grid">
     <div>
       <h2 class="hx-h2" id="hx-send-h">{{ t('hx_send_t') }}</h2>
-      <p>{{ t('hx_send_b') }}</p>
+      <p>{{ t('hx_send_b_us' if concierge_link_url() else 'hx_send_b') }}</p>
     </div>
     <div class="hx-send-occ">
       <nav class="chip-row" aria-label="{{ t('send_occ_aria') }}">
@@ -174,56 +190,6 @@
   </div>
 </section>
 
-{# ============ 3. the stores behind the catalog ============ #}
-{% if hero_stores %}
-<section class="hx-stores" aria-labelledby="hx-stores-h">
-  <div class="hx-wrap">
-    <h2 class="hx-h2-sm" id="hx-stores-h">{{ t('hx_stores_t') }}</h2>
-    <ul class="hx-store-list">{% for s in hero_stores %}<li>{{ s }}</li>{% endfor %}</ul>
-  </div>
-</section>
-{% endif %}
-
-{# ============ 5. feature rows: cash, big gifts ============ #}
-<section class="hx-feature">
-  <div class="hx-wrap hx-feature-grid">
-    <div class="hx-shot" aria-hidden="true">
-      <div class="hx-ui">
-        <p class="hx-ui-title">{{ t('hx_ui_cash_t') }}</p>
-        <p class="hx-ui-amount">₪ 500</p>
-        <p class="hx-ui-label">{{ t('hx_ui_cash_via') }}</p>
-        <div class="hx-ui-pills"><span>PayPal</span><span>Bit</span><span>PayBox</span><span>{{ t('hx_ui_bank') }}</span></div>
-        <span class="hx-ui-btn">{{ t('hx_ui_cash_btn') }}</span>
-      </div>
-    </div>
-    <div class="hx-feature-copy">
-      <h2 class="hx-h2">{{ t('give_cash_t') }}</h2>
-      <p>{{ t('give_cash_1') }} {{ t('give_cash_2') }} {{ t('give_cash_3') }}</p>
-      <p class="hx-fine">{{ t('give_never') }}</p>
-      <a class="btn btn-primary" href="{{ url_for('how') }}">{{ t('hx_cash_cta') }}</a>
-    </div>
-  </div>
-</section>
-
-<section class="hx-feature hx-feature-flip">
-  <div class="hx-wrap hx-feature-grid">
-    <div class="hx-shot" aria-hidden="true">
-      <div class="hx-ui">
-        <p class="hx-ui-title">{{ t('hx_ui_chip_t') }}</p>
-        <div class="hx-ui-bar"><span style="width: 62%"></span></div>
-        <p class="hx-ui-label">{{ t('hx_ui_chip_meta') }}</p>
-        <div class="hx-ui-pills"><span>₪100</span><span>₪250</span><span>₪500</span></div>
-        <span class="hx-ui-btn">{{ t('hx_ui_chip_btn') }}</span>
-      </div>
-    </div>
-    <div class="hx-feature-copy">
-      <h2 class="hx-h2">{{ t('home_tools_fund_t') }}</h2>
-      <p>{{ t('give_cash_4') }}</p>
-      <a class="btn btn-primary" href="{{ url_for('sample') }}">{{ t('cta_sample') }}</a>
-    </div>
-  </div>
-</section>
-
 {# ============ 5b. brands ============ #}
 {% if brand_tiles %}
 <section class="hx-brands" aria-labelledby="hx-brands-h">
@@ -231,6 +197,7 @@
     <div class="hx-brands-copy">
       <h2 class="hx-h2" id="hx-brands-h">{{ t('hx_brands_t') }}</h2>
       <p>{{ t('hx_brands_b') }}</p>
+      {% if hero_stores %}<p class="hx-store-line">{{ t('hx_stores_t') }}: {{ hero_stores | join(', ') }}.</p>{% endif %}
       <a class="hx-see-all" href="{{ url_for('catalog_page') }}">{{ t('hx_brands_all') }} <span aria-hidden="true">{{ arrow }}</span></a>
     </div>
     <ul class="hx-brand-list">
@@ -244,20 +211,6 @@
   </div>
 </section>
 {% endif %}
-
-{# ============ 6. the planning tools, as one plain line of links ============ #}
-<nav class="hx-more" aria-labelledby="hx-more-h">
-  <div class="hx-wrap">
-    <h2 class="hx-h2-sm" id="hx-more-h">{{ t('home_more') }}</h2>
-    <ul>
-      <li><a href="{{ url_for('list_quiz') }}">{{ t('quiz_home_l') }}</a></li>
-      <li><a href="{{ url_for('setup_cost') }}">{{ t('home_tools_cost_l') }}</a></li>
-      <li><a href="{{ url_for('checklist_page') }}">{{ t('ck_nav') }}</a></li>
-      <li><a href="{{ url_for('compare_index') }}">{{ t('home_tools_cmp_t') }}</a></li>
-      <li><a href="{{ url_for('gift_ideas') }}">{{ t('ideas_title') }}</a></li>
-    </ul>
-  </div>
-</nav>
 
 {# ============ 9. questions ============ #}
 <section class="faq-sec hx-faq">
@@ -281,9 +234,8 @@
     <p>{{ t('final_cta_body') }}</p>
     <div class="hx-ctas hx-ctas-center">
       <a class="btn btn-accent btn-lg" href="{{ url_for('dashboard') if user else url_for('signup') }}">{{ t('nav_dashboard') if user else t('cta_start') }}</a>
-      <a class="btn btn-ghost btn-lg" href="{{ url_for('sample') }}">{{ t('cta_sample') }}</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('checklist_page') }}">{{ t('ck_nav') }}</a>
     </div>
-    <p class="hx-send-line"><a href="{{ url_for('send_page') }}">{{ t('send_home_link') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
   </div>
 </section>
 

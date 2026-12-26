@@ -238,8 +238,8 @@ def gzip_response(resp):
 # ---------------------------------------------------------------- security
 PUBLIC_VIEW_ENDPOINTS = {"index", "catalog_page", "registry", "sample", "how", "about",
                          "find", "search_page", "advertise", "privacy", "terms", "accessibility", "contact", "guides", "guide", "gift_ideas",
-                         "catalog_item", "gift_category", "gift_type", "setup_cost", "checklist_page", "list_quiz", "compare_index", "compare_group",
-                         "send_page", "send_item", "sets_index", "gift_set", "collections_index", "collection_page", "card_page"}
+                         "catalog_item", "gift_category", "gift_type", "checklist_page", "list_quiz", "compare_index", "compare_group",
+                         "send_page", "send_item", "sets_index", "gift_set", "collection_page", "card_page"}
 
 
 @app.after_request
@@ -1875,19 +1875,6 @@ def accessibility():
 IDEAS_BANDS = {"under-200": "under200", "200-500": "200_500", "500-1500": "500_1500", "1500-plus": "1500plus"}
 
 
-def _band_picks(items, n=4):
-    """`n` gifts to show for a budget: with a picture, each from another room, and never two of the same thing."""
-    out, rooms, kinds = [], set(), set()
-    for again in (False, True):   # rooms may repeat only when there are not enough of them
-        for i in items:
-            if len(out) < n and i["image"] and i not in out and (again or i["category"] not in rooms) \
-                    and (not i["option_group"] or i["option_group"] not in kinds):
-                out.append(i)
-                rooms.add(i["category"])
-                kinds.add(i["option_group"])
-    return out
-
-
 def _band_items(db, key):
     """Active catalog items in one CATALOG_PRICE_BANDS band, featured first, then cheapest."""
     lo, hi = CATALOG_PRICE_BANDS[key]
@@ -1901,8 +1888,8 @@ def _band_items(db, key):
 @app.route("/gift-ideas", defaults={"band": None})
 @app.route("/gift-ideas/<band>")
 def gift_ideas(band):
-    """Gift ideas by budget: public, indexable landing pages built from the catalog. The index
-    shows the four price bands (who each suits, a few examples); a band page lists its catalog
+    """Gift ideas: public, indexable landing pages built from the catalog. The index
+    is the one place to start from: a budget, a ready set, a season or a room; a band page lists its catalog
     items by category, with the catalog's own cards (so a couple can add from here too)."""
     if band is not None and band not in IDEAS_BANDS:
         abort(404)
@@ -1911,7 +1898,7 @@ def gift_ideas(band):
     bands = []
     for slug, k in IDEAS_BANDS.items():
         items = _band_items(db, k)
-        bands.append(dict(slug=slug, key=k, n=len(items), picks=_band_picks(items) if key is None else []))
+        bands.append(dict(slug=slug, key=k, n=len(items)))
     groups, have = [], set()
     reg = user_registry()
     if key:
@@ -1922,7 +1909,8 @@ def gift_ideas(band):
         have = {r["catalog_id"] for r in db.execute(
             "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",
             (reg["id"],))}
-    return render_template("gift_ideas.html", band=key, bands=bands, groups=groups,
+    return render_template("gift_ideas.html", band=key, bands=bands, groups=groups, cards=[] if key else collection_cards(db),
+                           sets=[] if key or not CONCIERGE_ON else gift_sets(db)[:3],
                            have=have, has_reg=bool(reg), cat_links=GIFT_CATS)
 
 
@@ -2068,18 +2056,17 @@ def season_bands(db):
 
 @app.route("/collections")
 def collections_index():
-    db = get_db()
-    rows = ob_collections.active_rows(db)
-    today = ob_collections.today()
-    cards = []
+    """The collections are on the gift ideas page since 2026-12-26."""
+    return _moved("gift_ideas", "collections")
+
+
+def collection_cards(db):
+    """The collections for the gift ideas page, the one whose season is coming first."""
+    rows, today, cards = ob_collections.active_rows(db), ob_collections.today(), []
     for coll in ob_collections.COLLECTIONS:
         occ = ob_collections.occurrence(coll, today)
-        card = _collection_card(rows, coll, occ)
-        card["coming"] = bool(occ and occ["in_season"])
-        cards.append(card)
-    cards.sort(key=lambda c: (not c["coming"], c["occ"]["date"] if c["coming"] else date.max))
-    preconnect = [c["pics"][:3] for c in cards]
-    return render_template("collections.html", cards=cards, preconnect=preconnect)
+        cards.append(dict(_collection_card(rows, coll, occ), coming=bool(occ and occ["in_season"])))
+    return sorted(cards, key=lambda c: (not c["coming"], c["occ"]["date"] if c["coming"] else date.max))
 
 
 @app.route("/collections/<slug>")
@@ -9913,7 +9900,7 @@ def registry_check():
 
 
 STARTER_GROUPS_ORDER = ["first_week", "kitchen", "shabbos", "bedbath", "furniture", "appliances", "baby"]
-# the baby pack is offered only to a baby / bris registry (first on its starter page), never on /setup-cost
+# the baby pack is offered only to a baby / bris registry (first on its starter page), never in a SETUP_PRESETS start
 NON_SETUP_GROUPS = ("baby",)
 
 
@@ -10130,7 +10117,7 @@ def ready_lists(db, reg):
 
 def starter_groups(db):
     """{group: [catalog rows]} for every starter group, in STARTER_GROUPS_ORDER (shared by the
-    starter picker and the /setup-cost calculator). An out-of-stock starter item is shown as its
+    starter picker). An out-of-stock starter item is shown as its
     in-stock stand-in (see `in_stock_stand_in`), so a pack never adds something the store can't sell."""
     return {g: [in_stock_stand_in(db, r) for r in db.execute(
         "SELECT * FROM catalog_items WHERE active=1 AND starter_group=? ORDER BY sort", (g,)).fetchall()]
@@ -10163,46 +10150,30 @@ def in_stock_stand_in(db, row):
     return in_stock_alternative(db, row, starters_ok=False) or row
 
 
-# ---------------------------------------------------------------- setup-cost calculator
-SETUP_PRESETS = {  # ?start=<key> -> starter groups ticked by default
+# ---------------------------------------------------------------- what a first home needs, and what it costs
+SETUP_PRESETS = {  # /checklist?start=<key> -> the starter groups whose lines are ticked
     "minimum": ("first_week",),
     "home": ("first_week", "kitchen", "shabbos", "bedbath"),
     "everything": tuple(g_ for g_ in STARTER_GROUPS_ORDER if g_ not in NON_SETUP_GROUPS),
 }
-SETUP_DEFAULT_PRESET = "home"
-# Starter-picker options that are a second, pricier version of something already in the list (the
-# first-week pots set, the knife block): fine to offer a couple, but in a cost total they count twice.
-SETUP_SKIP = ("pots-pans-premium-10-piece-set", "chef-s-knife-professional")
+
+
+def _moved(ep, anchor=None, **kw):
+    """A page that became part of another: its old address leads there for good, in the same language."""
+    if request.args.get("lang") in ("en", "he"):
+        kw["lang"] = request.args["lang"]
+    return redirect(url_for(ep, _anchor=anchor, **kw), 301)
 
 
 @app.route("/setup-cost")
 def setup_cost():
-    """Public, itemised cost of a first apartment from the starter-group catalog items. The preset
-    only decides which boxes are ticked and the server-rendered total; app.js (#starter-form)
-    keeps the tally live."""
-    db = get_db()
-    preset = request.args.get("start")
-    if preset not in SETUP_PRESETS:
-        preset = SETUP_DEFAULT_PRESET
-    groups = {grp: [r for r in rows if r["seed_key"] not in SETUP_SKIP]
-              for grp, rows in starter_groups(db).items() if grp not in NON_SETUP_GROUPS}
-    checked_groups = SETUP_PRESETS[preset]
-    group_totals = {g: sum(r["price_nis"] or 0 for r in rows) for g, rows in groups.items()}
-    total = sum(group_totals[g] for g in checked_groups)
-    n_items = sum(len(groups[g]) for g in checked_groups)
-    checked_dates = [r["price_checked_at"] for rows in groups.values() for r in rows if r["price_checked_at"]]
-    appliances_guide = any(g["slug"] == "appliances-from-abroad-or-buy-in-israel" for g in ob_guides.GUIDES)
-    est_rate, est_sym = _estimate_rate()
-    return render_template(
-        "setup_cost.html", groups=groups, group_order=[g_ for g_ in STARTER_GROUPS_ORDER if g_ not in NON_SETUP_GROUPS],
-        presets=SETUP_PRESETS,
-        preset=preset, checked_groups=checked_groups, group_totals=group_totals, total=total,
-        n_items=n_items, last_checked=max(checked_dates) if checked_dates else "",
-        appliances_guide=appliances_guide, est_rate=est_rate, est_sym=est_sym)
+    """What a first apartment costs is on the checklist since 2026-12-26."""
+    start = request.args.get("start")
+    return _moved("checklist_page", start=start if start in SETUP_PRESETS else "home")
 
 
 def _setup_ticked_ids(db, cap):
-    """Ids of the ACTIVE catalog items ticked on the /setup-cost form (ascii-digit `add_<id>` keys
+    """Ids of the ACTIVE catalog items ticked on a planning form (ascii-digit `add_<id>` keys
     only), in form order, at most `cap`."""
     wanted = []
     for key in request.form:
@@ -10219,29 +10190,10 @@ def _setup_ticked_ids(db, cap):
     return [i for i in wanted if i in ok][:cap]
 
 
-@app.route("/setup-cost/start", methods=["POST"])
-def setup_cost_start():
-    """Turn the ticked setup-cost items into a registry: straight onto the list for a couple with
-    one (no duplicates), else queued in session['pending_add'] (cap 50, as items_add) until they
-    sign up and create a registry."""
-    if rate_limited("setup_start", limit=20, per=600):
-        abort(429)
-    if is_spam():
-        return redirect(url_for("setup_cost"))
-    lang = current_lang()
-    db = get_db()
-    ids = _setup_ticked_ids(db, 50)
-    if not ids:
-        flash(_t("setup_none_selected", lang), "err")
-        return redirect(url_for("setup_cost"))
-    track("setup_cost_start")
-    return _start_registry_from_ids(db, ids, lang)
-
-
 # ---------------------------------------------------------------- new home checklist (2026-12-11)
 # /checklist: one public, printable, tick-off page of product TYPES by room (ob_checklist.LINES).
 # Ticks live in the visitor's localStorage only; the form posts the ticked lines' catalog ids to
-# /checklist/start, which uses the same pending_add path as the setup-cost calculator.
+# /checklist/start, which queues them in session['pending_add'] until there's a registry.
 def _checklist_start_item(rows):
     """The catalog row a ticked line adds to the registry: the cheapest available standard-tier item,
     else a starter item, else the middle-priced one."""
@@ -10302,10 +10254,11 @@ def checklist_sections(db, lang):
             lo, hi = (min(prices), max(prices)) if prices else (0, 0)
             price = ("" if not prices else "₪{:,}".format(lo) if lo == hi
                      else "₪{:,}–₪{:,}".format(lo, hi))
+            groups_in = {r["starter_group"] for r in items} if sec != "baby" else ()
             lines.append({
+                "group": next((g_ for g_ in STARTER_GROUPS_ORDER if g_ in groups_in and g_ not in NON_SETUP_GROUPS), ""),
+                "nis": start["price_nis"] or 0,
                 "id": ob_checklist.line_id(sp), "name": name, "price": price, "href": href, "kind": kind,
-                "starter": sec != "baby" and any(r["starter_group"] and r["starter_group"] not in NON_SETUP_GROUPS
-                                                 for r in items),
                 "start_id": start["id"]})
         if lines:
             sections.append({"id": sec, "label": _t("ck_sec_" + sec, lang), "lines": lines,
@@ -10315,18 +10268,22 @@ def checklist_sections(db, lang):
 
 @app.route("/checklist")
 def checklist_page():
-    """Public printable "new home checklist": product types by room, ticks kept in the browser,
-    price ranges from the catalog, each linked to its comparison page."""
+    """What a first home needs, by room, and what it comes to: ticks kept in the browser, price ranges from the catalog, each
+    linked to its comparison page. `?start=` ticks a starting point (SETUP_PRESETS); app.js does the same in place."""
     sections = checklist_sections(get_db(), current_lang())
-    return render_template("checklist.html", sections=sections,
-                           total=sum(len(s_["lines"]) for s_ in sections))
+    start = request.args.get("start")
+    start = start if start in SETUP_PRESETS else ""
+    ticked = [ln for s_ in sections for ln in s_["lines"] if start and ln["group"] in SETUP_PRESETS[start]]
+    est_rate, est_sym = _estimate_rate()
+    return render_template("checklist.html", sections=sections, start=start, presets=SETUP_PRESETS,
+                           ticked={ln["id"] for ln in ticked}, sum=sum(ln["nis"] for ln in ticked), est_rate=est_rate, est_sym=est_sym)
 
 
 @app.route("/checklist/start", methods=["POST"])
 def checklist_start():
     """"Turn this into my registry": the ticked lines' catalog ids (`add_<id>` fields, active ids only,
     at most ob_checklist.START_CAP) go onto the couple's list, or into session['pending_add'] until
-    they sign up and create one (same helper as /setup-cost/start)."""
+    they sign up and create one."""
     if rate_limited("checklist_start", limit=20, per=600):
         abort(429)
     if is_spam():
@@ -10342,7 +10299,7 @@ def checklist_start():
 
 
 def _start_registry_from_ids(db, ids, lang, qtys=None, cap=50):
-    """Shared by /setup-cost/start, /build-my-list/start and /checklist/start: ids straight onto the
+    """Shared by /build-my-list/start and /checklist/start: ids straight onto the
     couple's list (no duplicates) when they have a registry, else queued in session['pending_add']
     (cap 50, as items_add; the checklist passes 60) until they sign up and create one. `qtys`
     {id: n} (n > 1) is applied the same way."""
@@ -12916,7 +12873,7 @@ def insights_data(db, days=30, today=None):
     d["top_pages"] = [dict(name=INSIGHT_ENDPOINT_NAMES.get(k, k), n=n, prev=(prev_v.get(k, 0) if days else None))
                       for k, n in sorted(cur_v.items(), key=lambda kv: (-kv[1], kv[0]))[:10]]
     d["key_pages"] = [dict(name=INSIGHT_ENDPOINT_NAMES[k], n=cur_v.get(k, 0), prev=(prev_v.get(k, 0) if days else None))
-                      for k in ("setup_cost", "gift_ideas", "guides", "guide", "catalog_item", "gift_category")]
+                      for k in ("checklist_page", "gift_ideas", "guides", "guide", "catalog_item", "gift_category")]
 
     # 2. couples funnel (cohorts by created_at, each step a subset of the one before)
     regs = db.execute(
@@ -13266,7 +13223,7 @@ def robots():
 def sitemap():
     pages = [ext_url(p) for p in
              ("index", "how", "find", "catalog_page", "sample", "about", "contact", "privacy", "terms", "accessibility",
-              "advertise", "guides", "gift_ideas", "setup_cost", "checklist_page", "list_quiz", "send_page", "card_page", "remember")]
+              "advertise", "guides", "gift_ideas", "checklist_page", "list_quiz", "send_page", "card_page", "remember")]
     if CONCIERGE_ON:
         pages += [ext_url("sets_index")] + [ext_url("gift_set", slug=s["slug"]) for s in gift_sets(get_db())]
         pages.append(ext_url("homes_page"))
@@ -13275,8 +13232,7 @@ def sitemap():
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]
     pages += [ext_url("gift_type", cat_slug=slug, type_slug=kind) for slug, kind in gift_types(get_db())]
     pages += [ext_url("compare_index")] + [ext_url("compare_group", slug=s) for s in compare_groups(get_db())]
-    pages += [ext_url("collections_index")] + [ext_url("collection_page", slug=c["slug"])
-                                               for c in ob_collections.COLLECTIONS]
+    pages += [ext_url("collection_page", slug=c["slug"]) for c in ob_collections.COLLECTIONS]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in pages:

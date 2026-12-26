@@ -256,7 +256,8 @@ def test_starter_page_shows_the_baby_group_only_for_a_baby_registry(client):
     db.commit()
     db.close()
     assert f'name="add_{cid}"' not in client.get("/registry/items/starter").get_data(as_text=True)
-    assert f'name="add_{cid}"' not in client.get("/setup-cost").get_data(as_text=True)
+    page = client.get("/checklist?start=everything").get_data(as_text=True)
+    assert not re.search(r'name="add_%d"[^>]* checked|checked[^>]* name="add_%d"' % (cid, cid), page)
 
 
 # ------------------------------------------------------------------ product requests

@@ -43,7 +43,7 @@ def _seed(app_module, client):
         db.execute(ins, (reg, item, "G2", 0, "chip", "reserved", 18000, "ILS", _stamp(1)))
         db.execute(ins, (reg, None, "G3", 1, "cash", "reported", 50000, "ILS", _stamp(1)))
         db.execute(ins, (reg, item, "Old", 1, "item", "reserved", None, None, _stamp(60)))
-        for day, name, n in ((_day(0), "view:index", 10), (_day(3), "view:setup_cost", 4),
+        for day, name, n in ((_day(0), "view:index", 10), (_day(3), "view:checklist_page", 4),
                              (_day(20), "view:index", 100), (_day(45), "view:index", 1000),
                              (_day(1), "handoff_click", 6), (_day(20), "handoff_click", 50),
                              (_day(1), "handoff_click_tagged", 2), (_day(1), "signup", 5)):
@@ -82,7 +82,7 @@ def test_seeded_numbers(app_module, client):
     # 30 days: today(10) + 3 days ago(4) + 20 days ago(100) = 114; the 45-day-old row is the previous period
     assert d["views_total"] == 114
     assert d["views_prev"] == 1000
-    assert {p["name"]: p["n"] for p in d["key_pages"]}["Setup cost calculator"] == 4
+    assert {p["name"]: p["n"] for p in d["key_pages"]}["New home checklist"] == 4
     assert d["top_pages"][0]["name"] == "Home" and d["top_pages"][0]["n"] == 110
     g = d["guests"]
     assert g["reservations"] == 1 and g["brachos"] == 0 and g["avg_per_registry"] == 1.0

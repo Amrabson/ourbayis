@@ -821,7 +821,7 @@
         total += (parseInt(cb.getAttribute("data-price"), 10) || 0) * qty;
       });
       var tpl = n === 0 ? tally.getAttribute("data-none") : tally.getAttribute(n === 1 ? "data-one" : "data-many");
-      // /setup-cost also shows "≈ $X": data-est-rate = shekels per foreign unit, data-est-sym = its symbol
+      // the six questions' draft also shows "≈ $X": data-est-rate = shekels per foreign unit, data-est-sym = its symbol
       var rate = parseFloat(tally.getAttribute("data-est-rate")) || 0;
       var est = rate && total ? " ≈ " + tally.getAttribute("data-est-sym") + Math.round(total / rate).toLocaleString("en-US") : "";
       tally.textContent = tpl.replace("{n}", n).replace("{total}", "₪" + total.toLocaleString("en-US")).replace("{est}", est);
@@ -841,21 +841,6 @@
       var all = group.every(function (cb) { return cb.checked; });
       group.forEach(function (cb) { cb.checked = !all; });
       update();
-    });
-    // /setup-cost starting points: plain ?start= links that, with JS, re-tick the boxes in place
-    document.querySelectorAll("[data-setup-preset]").forEach(function (chip) {
-      chip.addEventListener("click", function (e) {
-        e.preventDefault();
-        var groups = chip.getAttribute("data-groups").split(" ");
-        form.querySelectorAll(".starter-group").forEach(function (grp) {
-          var on = groups.indexOf(grp.getAttribute("data-group")) !== -1;
-          boxes(grp).forEach(function (cb) { cb.checked = on; });
-        });
-        document.querySelectorAll("[data-setup-preset]").forEach(function (c) {
-          c.setAttribute("aria-checked", c === chip ? "true" : "false");
-        });
-        update();
-      });
     });
     update();
     // the browser may restore checked boxes when coming Back to the page
@@ -1019,10 +1004,12 @@
   var count = document.getElementById("ck-count");
   var clearBtn = document.getElementById("ck-clear");
   var printBtn = document.getElementById("ck-print");
+  var fills = Array.prototype.slice.call(document.querySelectorAll("[data-ck-fill]"));
   var saved = [];
   try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { saved = []; }
   if (!Array.isArray(saved)) saved = [];
-  boxes.forEach(function (cb) { cb.checked = saved.indexOf(cb.getAttribute("data-ck")) !== -1; });
+  // opened at a starting point (?start=): the page came ticked. Otherwise the ticks from last time.
+  if (!form.hasAttribute("data-start")) boxes.forEach(function (cb) { cb.checked = saved.indexOf(cb.getAttribute("data-ck")) !== -1; });
   // a closed section (baby) opens by itself when something in it was ticked before
   form.querySelectorAll("details.ck-sec").forEach(function (d) {
     if (d.querySelector("input[data-ck]:checked")) d.open = true;
@@ -1030,15 +1017,35 @@
   function render() {
     var ids = boxes.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.getAttribute("data-ck"); });
     if (count) {
-      count.textContent = count.getAttribute("data-tpl").replace("{n}", ids.length).replace("{total}", boxes.length);
+      var sum = boxes.reduce(function (n, cb) { return n + (cb.checked ? +cb.getAttribute("data-nis") || 0 : 0); }, 0);
+      var rate = parseFloat(count.getAttribute("data-est-rate")) || 0;
+      count.textContent = count.getAttribute(ids.length ? (ids.length === 1 ? "data-one" : "data-many") : "data-none")
+        .replace("{n}", ids.length).replace("{total}", "₪" + sum.toLocaleString("en-US"))
+        .replace("{est}", rate && sum ? " ≈ " + count.getAttribute("data-est-sym") + Math.round(sum / rate).toLocaleString("en-US") : "");
     }
     try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) { /* private mode: nothing to keep */ }
   }
-  form.addEventListener("change", function (e) { if (e.target.hasAttribute && e.target.hasAttribute("data-ck")) render(); });
+  function mark(which) {
+    fills.forEach(function (a) {
+      a.classList.toggle("active", a === which);
+      if (a === which) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+  form.addEventListener("change", function (e) { if (e.target.hasAttribute && e.target.hasAttribute("data-ck")) { mark(null); render(); } });
+  fills.forEach(function (a) {   // links that open the page ticked; with JS the page ticks itself in place
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var groups = a.getAttribute("data-ck-fill").split(" ");
+      boxes.forEach(function (cb) { cb.checked = groups.indexOf(cb.getAttribute("data-group")) !== -1; });
+      mark(a);
+      render();
+    });
+  });
   if (clearBtn) {
     clearBtn.hidden = false;
     clearBtn.addEventListener("click", function () {
       boxes.forEach(function (cb) { cb.checked = false; });
+      mark(null);
       render();
     });
   }

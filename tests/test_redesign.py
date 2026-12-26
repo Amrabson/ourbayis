@@ -50,7 +50,7 @@ def test_hero_shows_real_products_linked_to_their_pages(client):
 
 def test_store_names_and_budget_bands_on_the_homepage(client):
     home = client.get("/?lang=en").get_data(as_text=True)
-    stores = home.split('class="hx-store-list"', 1)[1].split("</ul>", 1)[0]
+    stores = home.split('class="hx-store-line"', 1)[1].split("</p>", 1)[0]
     assert "KSP" in stores and "IKEA" in stores
     assert 'href="/gift-ideas/under-200"' in home and 'href="/gift-ideas"' in home
 
@@ -101,7 +101,7 @@ def test_category_bar_and_header_search_on_every_page(client):
     for path in ("/?lang=en", "/catalog?lang=en", "/guides?lang=he"):
         html = client.get(path).get_data(as_text=True)
         bar = html.split('class="cat-bar"', 1)[1].split("</nav>", 1)[0]
-        assert 'href="/gifts/kitchen"' in bar and 'href="/compare"' in bar and 'href="/guides"' in bar
+        assert 'href="/gifts/kitchen"' in bar and 'href="/gift-ideas"' in bar and 'href="/guides"' in bar and 'href="/compare"' not in bar
         assert 'action="/search" role="search" data-suggest="/search/suggest"' in html
 
 

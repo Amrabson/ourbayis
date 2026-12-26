@@ -84,7 +84,7 @@ def test_new_ui_strings_exist_in_both_languages_without_banned_words(app_module)
 
 @pytest.mark.parametrize("lang", ["en", "he"])
 def test_pages_render_in_both_languages(client, app_module, lang):
-    r = client.get(f"/collections?lang={lang}")
+    r = client.get(f"/gift-ideas?lang={lang}")
     assert r.status_code == 200
     html = r.get_data(as_text=True)
     assert "noindex" not in html
@@ -123,7 +123,7 @@ def test_page_has_canonical_hreflang_and_breadcrumbs(client):
     assert 'hreflang="he"' in html
     lds = [json.loads(m) for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
     crumbs = next(x for x in lds if x["@type"] == "BreadcrumbList")
-    assert [e["name"] for e in crumbs["itemListElement"]] == ["Gift ideas", "Collections", "The Shabbos table"]
+    assert [e["name"] for e in crumbs["itemListElement"]] == ["Gift ideas", "The Shabbos table"]
     he = client.get("/collections/shabbos-table?lang=he").get_data(as_text=True)
     assert "?lang=he" in he and "<script" in he
 
@@ -212,12 +212,12 @@ def test_season_windows(app_module):
 
 def test_index_lists_in_season_collection_first_with_tag(client, app_module, monkeypatch):
     _fix_today(app_module, monkeypatch, date(2027, 3, 1))
-    html = client.get("/collections").get_data(as_text=True)
+    html = client.get("/gift-ideas").get_data(as_text=True)
     first = re.search(r'href="/collections/([a-z-]+)"', html.split('coll-grid"', 1)[1]).group(1)
     assert first == "pesach-kitchen"
     assert html.count('class="coll-tag"') == 1 and "Coming up" in html
     _fix_today(app_module, monkeypatch, date(2027, 6, 1))
-    html = client.get("/collections").get_data(as_text=True)
+    html = client.get("/gift-ideas").get_data(as_text=True)
     assert 'class="coll-tag"' not in html
 
 
@@ -257,26 +257,27 @@ def test_product_page_names_the_in_season_collection(client, app_module, monkeyp
 
 
 def test_links_in_and_sitemap(client, app_module):
-    assert 'href="/collections"' in client.get("/gift-ideas").get_data(as_text=True)
-    assert 'href="/collections/shabbos-table"' in client.get("/gift-ideas").get_data(as_text=True)
-    assert 'href="/collections"' in client.get("/guides").get_data(as_text=True)
-    assert 'href="/collections"' in client.get("/about").get_data(as_text=True)  # footer
-    assert "אוספים" in client.get("/about?lang=he").get_data(as_text=True)
+    r = client.get("/collections?lang=he")   # part of the gift ideas page since 2026-12-26
+    assert r.status_code == 301 and r.headers["Location"].endswith("/gift-ideas?lang=he#collections")
+    ideas = client.get("/gift-ideas").get_data(as_text=True)
+    assert 'id="collections"' in ideas and 'href="/collections/shabbos-table"' in ideas
+    assert 'href="/gift-ideas#collections"' in client.get("/guides").get_data(as_text=True)
+    assert 'href="/collections/shabbos-table"' in client.get("/gift-ideas/under-200").get_data(as_text=True)
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/collections</loc>" in xml and "/collections?lang=he</loc>" in xml
+    assert "/collections</loc>" not in xml
     for s in _slugs(app_module.ob_collections):
         assert f"/collections/{s}</loc>" in xml and f"/collections/{s}?lang=he</loc>" in xml
 
 
 def test_static_export_knows_the_collection_pages():
     src = (Path(__file__).resolve().parent.parent / "tools" / "export_static.py").read_text(encoding="utf-8")
-    assert 'pages["/collections"] = "collections"' in src and "collections/" in src
+    assert "collections/" in src
 
 
 def test_collection_pages_pass_the_markup_audit(client, app_module, monkeypatch):
     from test_a11y import _check
     _fix_today(app_module, monkeypatch, date(2026, 12, 6))
-    paths = ["/", "/?lang=he", "/collections", "/collections?lang=he", "/catalog/menorah-chanukah"]
+    paths = ["/", "/?lang=he", "/gift-ideas", "/gift-ideas?lang=he", "/catalog/menorah-chanukah"]
     paths += [f"/collections/{s}" for s in _slugs(app_module.ob_collections)]
     paths += [f"/collections/{s}?lang=he" for s in _slugs(app_module.ob_collections)]
     for path in paths:

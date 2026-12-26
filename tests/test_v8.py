@@ -138,8 +138,5 @@ def test_every_guide_is_listed_once_under_a_topic(client):
 
 
 def test_gift_ideas_shows_real_gifts_for_each_budget(client):
-    html = client.get("/gift-ideas?lang=en").get_data(as_text=True)
-    shelves = html.split('class="ideas-shelf"')[1:]
-    assert len(shelves) == 4
-    for s in shelves:
-        assert s.count("gift-card-shop") >= 3
+    for band in ("under-200", "200-500", "500-1500", "1500-plus"):
+        assert client.get(f"/gift-ideas/{band}?lang=en").get_data(as_text=True).count("gift-card-shop") >= 3, band
