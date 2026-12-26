@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-27, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (1783 passed, 3 skipped). Read the two rounds of 2026-12-26 as a reviewer and went through them in Chromium at 320, 375
+  and 1280px in both languages: several homes, giving with friends, remembered dates. Opened all 1,780 pages of the sitemap in both languages and the
+  links on them: no errors.
+- Fixed (several homes): the "price changed" email gave a total with the new price for one home and the old price for the rest. The guest's page asked for the right one.
+- Fixed (several homes): "it's ordered" and "it's delivered" didn't say which home. Homes the store took in one order now get one email together.
+- Fixed: after taking one home off, or one gift of several, the page said "Your request is cancelled" and lost the links to the others.
+- Fixed: "Find your order" sent a line for each home, 20 at most, so an order to 25 homes hid every older order. It's one line per order now.
+- Fixed (giving with friends): the page was to be deleted after 180 days, but that happened only when someone started another. The daily task does it
+  (`forget-old`), with old requests for a couple's link and unused links to join the admin side.
+- Fixed (giving with friends): the same gift ordered for someone else after pressing "Have us order it" was taken for the friends' order.
+- Fixed (remembered dates): "so is your email address" wasn't true, the emails we'd sent stayed in the outbox. They go too.
+- Fixed: mistakes in the forms of the last two counted toward the hourly limit. `manage.py remind-dates` was in the deploy notes but didn't exist; a
+  test now runs every command the notes give.
+- Improved, **an order of several**: the order's page shows how far each of the others is, and the total of them all. Homes in the form are numbered, have
+  "Remove", and the boxes that must be filled are marked.
+- Improved, **remember a simcha by its Hebrew date**: a day and a month are enough. For a birthday it's every year, for anything else the next time it comes round.
+- Improved, **a whole family's dates**: the seventh date in an hour was refused, and each one sent another email. Now one email covers them all, and
+  the address is typed once.
+- The thanks page said "Delivery (estimate): about X (estimate)". Once is enough.
+- No migration. Tests: 20 new, in `test_homes.py`, `test_dates.py`, `test_together.py` and `test_launch_setup.py`. Full suite: 1803 passed, 3 skipped.
+
 ## 2026-12-26, several homes, remembering a simcha, a Setup page (owner: "do another round of major improvements")
 - **One gift to several homes** (`/send/several`): for an office, a kollel or neighbours. Type the homes or paste a list from a spreadsheet, see one total, pay once. A
   delivery to every home, the usual service fee for the first and a smaller one for each of the others (at least 20 shekels, `OB_CONCIERGE_FEE_HOME`).

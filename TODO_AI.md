@@ -1,5 +1,11 @@
 # TODO
 
+## Scheduled run (2026-12-27)
+- [ ] Owner: no migration, just Reload. The existing `daily` task now also deletes what the privacy page gives a last day (`forget-old`).
+- [ ] Owner: before 2026-12-27 the "price changed" email for one gift to several homes had too low a total (the page the guest answers on was right). If you sent one, check it.
+- [ ] Fluent Hebrew read: `homes_n`, `homes_remove*`, `homes_off_done`, `homes_one`, `homes_some`, `conc_one_*`, `conc_track_total_all_two`, `dates_hd_hint`, `dates_err_hd*`.
+- [ ] Re-run `tools/export_static.py` when this is merged: the public preview isn't regenerated.
+
 ## Several homes, remembering a simcha, Setup (2026-12-26)
 - [ ] Owner: decide the fee for each further home (now 20 shekels, or 8% if that's more: `OB_CONCIERGE_FEE_HOME`).
 - [ ] Owner: after a deploy, Reload (migration 71 runs on start), then open More, Setup and go through what it says.
