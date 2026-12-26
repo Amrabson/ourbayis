@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a2b48843f6">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a2b4c073d4">
 <link rel="preconnect" href="https://www.ikea.com">
 
 
@@ -190,37 +190,39 @@
         <label>בית אחד בכל שורה: שם, רחוב ומספר, דירה, עיר, טלפון. אפשר להעתיק ישר מגיליון.<textarea name="paste" rows="6" maxlength="20000" dir="auto" placeholder="לוי, הרצל 12, דירה 3, ירושלים, 052-1234567"></textarea></label>
         <button class="btn btn-ghost btn-sm" type="submit" name="do" value="more">למלא את הרשימה</button>
       </details>
-      <div class="home-rows" data-home-rows data-max="40">
+      <div class="home-rows" data-home-rows data-max="40" data-n="בית {n}" data-off="הסרה: בית {n}">
         
         
 <fieldset class="home-row" data-home>
-  <legend class="sr-only">בית</legend>
+  <legend>בית 1</legend>
   
-  <label class="home-name">שם<input name="h_name" value="" maxlength="160" autocomplete="off" dir="auto"></label>
+  <label class="home-name">שם *<input name="h_name" value="" maxlength="160" autocomplete="off" dir="auto"></label>
   
-  <label class="home-street">רחוב ומספר<input name="h_street" value="" maxlength="160" autocomplete="off" dir="auto"></label>
+  <label class="home-street">רחוב ומספר *<input name="h_street" value="" maxlength="160" autocomplete="off" dir="auto"></label>
   
   <label class="home-apt">דירה, קומה<input name="h_apt" value="" maxlength="80" autocomplete="off" dir="auto"></label>
   
-  <label class="home-city">עיר<input name="h_city" value="" maxlength="80" autocomplete="off" dir="auto"></label>
+  <label class="home-city">עיר *<input name="h_city" value="" maxlength="80" autocomplete="off" dir="auto"></label>
   
   <label class="home-phone">טלפון<input name="h_phone" value="" maxlength="40" autocomplete="off" type="tel" dir="ltr"></label>
   
+  <button class="link-btn home-off" type="submit" name="do" value="drop-0" aria-label="הסרה: בית 1" data-home-off>הסרה</button>
 </fieldset>
 
 <fieldset class="home-row" data-home>
-  <legend class="sr-only">בית</legend>
+  <legend>בית 2</legend>
   
-  <label class="home-name">שם<input name="h_name" value="" maxlength="160" autocomplete="off" dir="auto"></label>
+  <label class="home-name">שם *<input name="h_name" value="" maxlength="160" autocomplete="off" dir="auto"></label>
   
-  <label class="home-street">רחוב ומספר<input name="h_street" value="" maxlength="160" autocomplete="off" dir="auto"></label>
+  <label class="home-street">רחוב ומספר *<input name="h_street" value="" maxlength="160" autocomplete="off" dir="auto"></label>
   
   <label class="home-apt">דירה, קומה<input name="h_apt" value="" maxlength="80" autocomplete="off" dir="auto"></label>
   
-  <label class="home-city">עיר<input name="h_city" value="" maxlength="80" autocomplete="off" dir="auto"></label>
+  <label class="home-city">עיר *<input name="h_city" value="" maxlength="80" autocomplete="off" dir="auto"></label>
   
   <label class="home-phone">טלפון<input name="h_phone" value="" maxlength="40" autocomplete="off" type="tel" dir="ltr"></label>
   
+  <button class="link-btn home-off" type="submit" name="do" value="drop-1" aria-label="הסרה: בית 2" data-home-off>הסרה</button>
 </fieldset>
 
       </div>
@@ -287,7 +289,7 @@
 
 
 
-<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b433a8b4"></script>
+<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b4c073c6"></script>
 
 </body>
 </html>

@@ -221,6 +221,7 @@ def cmd_daily(args):
             ("concierge-digest", cmd_concierge_digest, {}),
             ("send-mail", cmd_send_mail, {"limit": 200}),
             ("fetch-rates", cmd_fetch_rates, {}),
+            ("forget-old", cmd_forget_old, {}),   # before the backup, so it isn't kept there either
             ("backup", cmd_backup, {"dest": None, "keep": 14})]
     failed = []
     for name, fn, kw in jobs:
@@ -440,6 +441,15 @@ def cmd_remind_dates(args):
         db = _open()
         A.g.db = db
         print(f"Queued {A.send_simcha_dates(db)} reminder(s) of a simcha.")
+    return 0
+
+
+def cmd_forget_old(args):
+    """Delete what we said we'd delete by a date (app.forget_old). Daily, before the backup."""
+    import app as A
+    db = _open()
+    print(f"Deleted {A.forget_old(db)} old row(s).")
+    db.close()
     return 0
 
 
@@ -851,6 +861,12 @@ def main():
     sp = sub.add_parser("remind-guests",
                         help="queue the one 'remind me before the simcha' email per due guest request (schedule daily)")
     sp.set_defaults(fn=cmd_remind_guests)
+
+    sp = sub.add_parser("remind-dates", help="email people three weeks before a simcha they asked us to remember (schedule daily)")
+    sp.set_defaults(fn=cmd_remind_dates)
+
+    sp = sub.add_parser("forget-old", help="delete what the privacy page gives a last day (schedule daily)")
+    sp.set_defaults(fn=cmd_forget_old)
 
     sp = sub.add_parser("weekly-summary", help="queue the couples' weekly summary email (schedule daily)")
     sp.set_defaults(fn=cmd_weekly_summary)

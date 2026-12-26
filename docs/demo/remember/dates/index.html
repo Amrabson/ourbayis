@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b48843f6">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b4c073d4">
 
 
 
@@ -192,7 +192,30 @@
     <div class="form-2col">
       <label>Who is it for? *<input name="who" required maxlength="80" autocomplete="off" dir="auto" placeholder="Chana and Moshe" value=""></label>
       <label>What is it?<select name="kind"><option value="birthday" selected>Birthday</option><option value="anniversary">Anniversary</option><option value="wedding">Wedding</option><option value="bar">Bar mitzvah</option><option value="baby">New baby</option><option value="home">New home</option><option value="other">Another simcha</option></select></label>
-      <label>The date *<input name="on_date" type="date" required value=""><small class="hint">For a birthday or an anniversary give the original date. We&#39;ll remind you every year, by the Hebrew date.</small></label>
+      <div>
+        <label>The date *<input name="on_date" type="date" value=""><small class="hint">For a birthday or an anniversary give the original date. We&#39;ll remind you every year, by the Hebrew date.</small></label>
+        
+        <details class="hdate-pick">
+          <summary>Know the Hebrew date? Pick it here</summary>
+          <p class="hint">The day and the month are enough. We&#39;ll go by this one and not by the date above.</p>
+          <div class="hdate-two">
+
+              <label>Day
+                <select name="hd_day">
+                  <option value="">—</option>
+                  <option value="1" >1</option><option value="2" >2</option><option value="3" >3</option><option value="4" >4</option><option value="5" >5</option><option value="6" >6</option><option value="7" >7</option><option value="8" >8</option><option value="9" >9</option><option value="10" >10</option><option value="11" >11</option><option value="12" >12</option><option value="13" >13</option><option value="14" >14</option><option value="15" >15</option><option value="16" >16</option><option value="17" >17</option><option value="18" >18</option><option value="19" >19</option><option value="20" >20</option><option value="21" >21</option><option value="22" >22</option><option value="23" >23</option><option value="24" >24</option><option value="25" >25</option><option value="26" >26</option><option value="27" >27</option><option value="28" >28</option><option value="29" >29</option><option value="30" >30</option>
+                </select>
+              </label>
+              <label>Month
+                <select name="hd_month">
+                  <option value="">—</option>
+                  <option value="7" >Tishrei</option><option value="8" >Cheshvan</option><option value="9" >Kislev</option><option value="10" >Teves</option><option value="11" >Shevat</option><option value="adar" >Adar</option><option value="adar1" >Adar I</option><option value="adar2" >Adar II</option><option value="1" >Nissan</option><option value="2" >Iyar</option><option value="3" >Sivan</option><option value="4" >Tammuz</option><option value="5" >Av</option><option value="6" >Elul</option>
+                </select>
+              </label>
+
+          </div>
+        </details>
+      </div>
       
     </div>
     <p class="ask-do"><button class="btn btn-primary btn-lg" type="submit">Add it</button></p>
@@ -256,7 +279,7 @@
 
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b433a8b4"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b4c073c6"></script>
 
 </body>
 </html>

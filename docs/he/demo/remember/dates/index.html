@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a2b48843f6">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a2b4c073d4">
 
 
 
@@ -192,7 +192,30 @@
     <div class="form-2col">
       <label>של מי השמחה? *<input name="who" required maxlength="80" autocomplete="off" dir="auto" placeholder="חנה ומשה" value=""></label>
       <label>מה חוגגים?<select name="kind"><option value="birthday" selected>יום הולדת</option><option value="anniversary">יום נישואין</option><option value="wedding">חתונה</option><option value="bar">בר מצווה</option><option value="baby">תינוק חדש</option><option value="home">בית חדש</option><option value="other">שמחה אחרת</option></select></label>
-      <label>התאריך *<input name="on_date" type="date" required value=""><small class="hint">ליום הולדת או ליום נישואין כתבו את התאריך המקורי. נזכיר לכם בכל שנה, לפי התאריך העברי.</small></label>
+      <div>
+        <label>התאריך *<input name="on_date" type="date" value=""><small class="hint">ליום הולדת או ליום נישואין כתבו את התאריך המקורי. נזכיר לכם בכל שנה, לפי התאריך העברי.</small></label>
+        
+        <details class="hdate-pick">
+          <summary>יודעים את התאריך העברי? בחרו אותו כאן</summary>
+          <p class="hint">מספיק לבחור יום וחודש. נלך לפי התאריך הזה ולא לפי התאריך שלמעלה.</p>
+          <div class="hdate-two">
+
+              <label>יום
+                <select name="hd_day">
+                  <option value="">—</option>
+                  <option value="1" >א׳</option><option value="2" >ב׳</option><option value="3" >ג׳</option><option value="4" >ד׳</option><option value="5" >ה׳</option><option value="6" >ו׳</option><option value="7" >ז׳</option><option value="8" >ח׳</option><option value="9" >ט׳</option><option value="10" >י׳</option><option value="11" >י״א</option><option value="12" >י״ב</option><option value="13" >י״ג</option><option value="14" >י״ד</option><option value="15" >ט״ו</option><option value="16" >ט״ז</option><option value="17" >י״ז</option><option value="18" >י״ח</option><option value="19" >י״ט</option><option value="20" >כ׳</option><option value="21" >כ״א</option><option value="22" >כ״ב</option><option value="23" >כ״ג</option><option value="24" >כ״ד</option><option value="25" >כ״ה</option><option value="26" >כ״ו</option><option value="27" >כ״ז</option><option value="28" >כ״ח</option><option value="29" >כ״ט</option><option value="30" >ל׳</option>
+                </select>
+              </label>
+              <label>חודש
+                <select name="hd_month">
+                  <option value="">—</option>
+                  <option value="7" >תשרי</option><option value="8" >חשוון</option><option value="9" >כסלו</option><option value="10" >טבת</option><option value="11" >שבט</option><option value="adar" >אדר</option><option value="adar1" >אדר א׳</option><option value="adar2" >אדר ב׳</option><option value="1" >ניסן</option><option value="2" >אייר</option><option value="3" >סיוון</option><option value="4" >תמוז</option><option value="5" >אב</option><option value="6" >אלול</option>
+                </select>
+              </label>
+
+          </div>
+        </details>
+      </div>
       
     </div>
     <p class="ask-do"><button class="btn btn-primary btn-lg" type="submit">להוסיף</button></p>
@@ -256,7 +279,7 @@
 
 
 
-<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b433a8b4"></script>
+<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b4c073c6"></script>
 
 </body>
 </html>

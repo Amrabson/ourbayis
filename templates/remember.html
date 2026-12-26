@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_date.html" import simcha_date with context %}
+{% from "_date.html" import simcha_date, hdate_day_month with context %}
 {% block title %}{{ t('dates_title') }}{% endblock %}
 {% block meta_desc %}{{ t('dates_meta') }}{% endblock %}
 {% block cat_bar %}{% if not token %}{{ super() }}{% endif %}{% endblock %}
@@ -36,8 +36,18 @@
     <div class="form-2col">
       <label>{{ t('dates_f_who') }} *<input name="who" required maxlength="80" autocomplete="off" dir="auto" placeholder="{{ t('dates_f_who_ph') }}" value="{{ form.get('who', '') }}"></label>
       <label>{{ t('dates_f_kind') }}<select name="kind">{% for k in kinds %}<option value="{{ k }}"{% if k == kind %} selected{% endif %}>{{ t('dates_k_' ~ k) }}</option>{% endfor %}</select></label>
-      <label>{{ t('dates_f_on') }} *<input name="on_date" type="date" required value="{{ form.get('on_date', '') }}"><small class="hint">{{ t('dates_f_on_hint') }}</small></label>
-      {% if not token %}<label>{{ t('conc_f_email') }} *<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ form.get('email', '') }}"></label>{% endif %}
+      <div>
+        <label>{{ t('dates_f_on') }} *<input name="on_date" type="date" value="{{ form.get('on_date', '') }}"><small class="hint">{{ t('dates_f_on_hint') }}</small></label>
+        {% set hd = hdate_form({'hdate_was': '', 'hd_day': form.get('hd_day', ''), 'hd_month': form.get('hd_month', '')}, none, lang) %}
+        <details class="hdate-pick"{% if hd.open %} open{% endif %}>
+          <summary>{{ t('r_hdate_summary') }}</summary>
+          <p class="hint">{{ t('dates_hd_hint') }}</p>
+          <div class="hdate-two">
+{{ hdate_day_month(hd) }}
+          </div>
+        </details>
+      </div>
+      {% if not token %}<label>{{ t('conc_f_email') }} *<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ form.get('email', email) }}"></label>{% endif %}
     </div>
     <p class="ask-do"><button class="btn btn-primary btn-lg" type="submit">{{ t('dates_add' if token else 'dates_go') }}</button></p>
     {% if not token %}<p class="hint">{{ t('dates_private') }}</p>{% endif %}

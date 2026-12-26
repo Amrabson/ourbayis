@@ -1014,7 +1014,7 @@
   form.querySelectorAll("details.ck-sec").forEach(function (d) {
     if (d.querySelector("input[data-ck]:checked")) d.open = true;
   });
-  function render() {
+  function render(keep) {
     var ids = boxes.filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.getAttribute("data-ck"); });
     if (count) {
       var sum = boxes.reduce(function (n, cb) { return n + (cb.checked ? +cb.getAttribute("data-nis") || 0 : 0); }, 0);
@@ -1023,6 +1023,7 @@
         .replace("{n}", ids.length).replace("{total}", "₪" + sum.toLocaleString("en-US"))
         .replace("{est}", rate && sum ? " ≈ " + count.getAttribute("data-est-sym") + Math.round(sum / rate).toLocaleString("en-US") : "");
     }
+    if (keep === false) return;
     try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) { /* private mode: nothing to keep */ }
   }
   function mark(which) {
@@ -1050,7 +1051,7 @@
     });
   }
   if (printBtn) printBtn.hidden = false;
-  render();
+  render(!form.hasAttribute("data-start"));   // a link to a starting point doesn't replace their own ticks until they change something
   // print every section, including the closed one, then put the page back
   var reopened = [];
   window.addEventListener("beforeprint", function () {
@@ -1531,18 +1532,40 @@
   });
 })();
 
-// one gift to several homes: another empty row without leaving the page
+// one gift to several homes: another empty row, or one less, without leaving the page
 (function () {
   var box = document.querySelector("[data-home-rows]"), add = document.querySelector("[data-home-add]");
   if (!box || !add) return;
-  add.addEventListener("click", function (e) {
-    e.preventDefault();
-    var rows = box.querySelectorAll("[data-home]"), row = rows[rows.length - 1].cloneNode(true);
+  function all() { return box.querySelectorAll("[data-home]"); }
+  function clear(row) {
     row.classList.remove("is-bad");
     row.querySelectorAll("input").forEach(function (i) { i.value = ""; i.removeAttribute("aria-invalid"); });
+  }
+  function number() {
+    var rows = all();
+    rows.forEach(function (row, i) {
+      var off = row.querySelector("[data-home-off]");
+      row.querySelector("legend").textContent = box.getAttribute("data-n").replace("{n}", i + 1);
+      off.value = "drop-" + i;
+      off.setAttribute("aria-label", box.getAttribute("data-off").replace("{n}", i + 1));
+    });
+    add.hidden = rows.length >= +box.getAttribute("data-max");
+  }
+  add.addEventListener("click", function (e) {
+    e.preventDefault();
+    var rows = all(), row = rows[rows.length - 1].cloneNode(true);
+    clear(row);
     box.appendChild(row);
+    number();
     row.querySelector("input").focus();
-    if (rows.length + 1 >= +box.getAttribute("data-max")) add.hidden = true;
+  });
+  box.addEventListener("click", function (e) {
+    var off = e.target.closest("[data-home-off]");
+    if (!off) return;
+    e.preventDefault();
+    var row = off.closest("[data-home]"), next = row.nextElementSibling || row.previousElementSibling;
+    if (all().length > 2) { box.removeChild(row); number(); } else { clear(row); next = row; }
+    next.querySelector("input").focus();
   });
 })();
 

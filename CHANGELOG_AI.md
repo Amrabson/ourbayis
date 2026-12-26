@@ -3,7 +3,7 @@
 ## 2026-12-27, giving with friends: nobody is told to pay for a gift that can't be given (found in an outside review)
 - A friend who was in before the gift was taken or went out of stock still got the button (or the line) to pay. Now their page says not to pay, and to ask for it back if they did.
   A friend marked as paid is told to ask for it back, and the person who started the page is asked to return what was sent. Once the gift is ordered, friends can still pay their part.
-- `tests/test_together.py`: taken and unavailable, with and without a payment link, in English and Hebrew.
+- `tests/test_together.py`: taken and unavailable, with and without a payment link, in English and Hebrew. Full suite with scheduled run 1 (below) merged in: 1821 passed, 3 skipped.
 
 ## 2026-12-27, the picture rows are back, and a most-wanted row that is really that (owner's request)
 - The two homepage rows with a picture on one side and text on the other (money straight to the couple, sharing a big gift) are back, lower down. The second shows a real fridge
@@ -11,6 +11,31 @@
 - "Most-wanted gifts" now reorders itself from what couples put on registries and what guests give, once at least three different people are behind a gift.
   Until then it shows our picks, as before. Two versions of the same gift no longer both appear.
 - Tests: new `test_most_wanted.py`. Full suite: 1791 passed, 3 skipped.
+
+## 2026-12-27, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (1783 passed, 3 skipped). Read the two rounds of 2026-12-26 as a reviewer and went through them in Chromium at 320, 375
+  and 1280px in both languages: several homes, giving with friends, remembered dates. Opened all 1,780 pages of the sitemap in both languages and the
+  links on them: no errors.
+- Fixed (several homes): the "price changed" email gave a total with the new price for one home and the old price for the rest. The guest's page asked for the right one.
+- Fixed (several homes): "it's ordered" and "it's delivered" didn't say which home. Homes the store took in one order now get one email together.
+- Fixed: after taking one home off, or one gift of several, the page said "Your request is cancelled" and lost the links to the others.
+- Fixed: "Find your order" sent a line for each home, 20 at most, so an order to 25 homes hid every older order. It's one line per order now.
+- Fixed (giving with friends): the page was to be deleted after 180 days, but that happened only when someone started another. The daily task does it
+  (`forget-old`), with old requests for a couple's link and unused links to join the admin side.
+- Fixed (giving with friends): the same gift ordered for someone else after pressing "Have us order it" was taken for the friends' order.
+- Fixed (remembered dates): "so is your email address" wasn't true, the emails we'd sent stayed in the outbox. They go too.
+- Fixed: mistakes in the forms of the last two counted toward the hourly limit. `manage.py remind-dates` was in the deploy notes but didn't exist; a
+  test now runs every command the notes give.
+- Improved, **an order of several**: the order's page shows how far each of the others is, and the total of them all. Homes in the form are numbered, have
+  "Remove", and the boxes that must be filled are marked.
+- Improved, **remember a simcha by its Hebrew date**: a day and a month are enough. For a birthday it's every year, for anything else the next time it comes round.
+- Improved, **a whole family's dates**: the seventh date in an hour was refused, and each one sent another email. Now one email covers them all, and
+  the address is typed once.
+- The thanks page said "Delivery (estimate): about X (estimate)". Once is enough.
+- "Fewer doors" (below) came in while this ran: merged, read as a reviewer, opened at 320 and 1280px in both languages, links checked again.
+- Fixed (the checklist): opening it at a starting point, where every old link to the cost page now leads, replaced the ticks a visitor had saved before. They
+  stay until the visitor changes something.
+- No migration. Tests: 21 new, in `test_homes.py`, `test_dates.py`, `test_together.py`, `test_launch_setup.py` and `test_checklist.py`. Full suite: 1805 passed, 3 skipped.
 
 ## 2026-12-26, fewer doors (owner: "do more?")
 - **One page to plan a home.** The new home checklist now also adds up what it costs and has three starting points (bare minimum, a working home, everything). The separate

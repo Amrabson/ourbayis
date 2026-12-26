@@ -14,7 +14,7 @@
       <h2 class="item-h" id="conc-thanks-sum-h">{{ t('conc_sum_h') }}</h2>
       <dl>
         <div><dt>{{ t('border_sum_gifts') if _many else t('conc_sum_item') }}</dt><dd class="bdi">₪{{ am['price'] }}</dd></div>
-        <div><dt>{% if am['delivery_exact'] and _many %}{{ t('border_sum_deliv') }}{% elif am['delivery_exact'] %}{{ tf('conc_sum_deliv', store=(item['store'] if item and item['store'] else t('the_store'))) }}{% else %}{{ t('conc_sum_deliv_est') }}{% endif %}</dt><dd class="bdi">{{ am['delivery'] }}</dd></div>
+        <div><dt>{% if am['delivery_exact'] and _many %}{{ t('border_sum_deliv') }}{% elif am['delivery_exact'] %}{{ tf('conc_sum_deliv', store=(item['store'] if item and item['store'] else t('the_store'))) }}{% else %}{{ t('conc_sum_deliv_est') }}{% endif %}</dt><dd class="bdi">{{ am['delivery'] if am['delivery_exact'] else tf('conc_sum_about', n=am['delivery_n']) }}</dd></div>
         <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ am['fee'] }}</dd></div>
         <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ am['total'] }}</dd></div>
       </dl>

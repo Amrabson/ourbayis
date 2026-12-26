@@ -161,3 +161,111 @@ def test_the_pages_show(shop, app_module, lang):  # noqa: F811
     for url in ("/send/several", "/send/several/" + _slug(app_module)):
         assert c.get(url + "?lang=" + lang).status_code == 200
     assert "/send/several" in _html(c, "/send")
+
+
+# ---- followed as one order (scheduled run, 2026-12-27)
+def _status(m, req_id):
+    return _html(m.app.test_client(), "/o/" + _track(m, req_id))
+
+
+def _update(page, key):
+    """(subject, text) of an email the admin page offers."""
+    part = page.split('id="update-%s"' % key)[1]
+    return (unescape(re.search(r'<strong>Subject:</strong> <span dir="auto">(.*?)</span>', part).group(1)),
+            unescape(re.search(r"<textarea[^>]*>(.*?)</textarea>", part, re.S).group(1)))
+
+
+def test_the_new_price_email_has_the_total_the_guest_is_asked_to_agree_to(shop, app_module):  # noqa: F811
+    m = app_module
+    _order(m)
+    rows = _rows()
+    new = rows[0]["item_price_nis"] + 100
+    _run("UPDATE catalog_items SET price_nis=? WHERE id=?", new, rows[0]["catalog_id"])
+    c = m.app.test_client()
+    admin_login(c)
+    total = "₪{:,}".format(sum(new + x["delivery_nis"] + m._homes_fee(new, i == 0) for i, x in enumerate(rows)))
+    for r in rows:
+        assert total in _update(_html(c, "/admin/concierge/%d" % r["id"]), "price")[1] and total in _status(m, r["id"])
+
+
+def test_the_emails_say_which_home(shop, app_module):  # noqa: F811
+    m = app_module
+    _order(m)
+    a, b, d = [x["id"] for x in _rows()]
+    _run("UPDATE concierge_requests SET status='paid'")
+    c = m.app.test_client()
+    admin_login(c)
+    tok = get_csrf(_html(c, "/admin"))
+    c.post("/admin/concierge/%d/ordered" % a, data=dict(csrf_token=tok, store_order_ref="A1"))
+    assert "(for Levi family, Jerusalem)" in _update(_html(c, "/admin/concierge/%d" % a), "ordered")[0]
+    # two homes in one order at the store: one email for both
+    c.post("/admin/concierge/%d/ordered" % b, data=dict(csrf_token=tok, store_order_ref="B2", all="1"))
+    subject, text = _update(_html(c, "/admin/concierge/%d" % b), "ordered")
+    assert "(for 2 homes)" in subject and "B2" in text
+    before = len(_run("SELECT 1 FROM mail_outbox"))
+    c.post("/admin/concierge/%d/send/ordered" % b, data=dict(csrf_token=tok))
+    assert len(_run("SELECT 1 FROM mail_outbox")) == before + 1
+    assert "packet-sent" in _html(c, "/admin/concierge/%d" % d).split('id="update-ordered"')[1][:300]
+    _run("UPDATE concierge_requests SET status='delivered' WHERE id=?", d)
+    subject, text = _update(_html(c, "/admin/concierge/%d" % d), "delivered")
+    assert "(for Katz, Beit Shemesh)" in subject and "Ben Zakai" not in text
+
+
+def test_the_order_page_shows_all_the_homes(shop, app_module):  # noqa: F811
+    m = app_module
+    _order(m)
+    rows = _rows()
+    a, b, d = [x["id"] for x in rows]
+    page = _status(m, a)
+    assert "Total for all 3 gifts: ₪{:,}".format(sum(m._concierge_total(x) for x in rows)) in page
+    assert "Delivered</span>" not in page.split('class="track-with"')[1].split("</ul>")[0]
+    _run("UPDATE concierge_requests SET status='delivered' WHERE id=?", b)
+    _run("UPDATE concierge_requests SET status='ordered' WHERE id IN (?, ?)", a, d)
+    page = _status(m, a)
+    others = page.split('class="track-with"')[1].split("</ul>")[0]
+    assert others.count("Delivered</span>") == 1 and others.count("Ordered from") == 1 and "Total for all" not in page
+
+
+def test_after_taking_a_home_off_the_others_are_still_there(shop, app_module):  # noqa: F811
+    m = app_module
+    _order(m)
+    a, b, d = [x["id"] for x in _rows()]
+    c = m.app.test_client()
+
+    def off(req_id):
+        url = "/o/" + _track(m, req_id)
+        return c.post(url + "/cancel", data=dict(csrf_token=get_csrf(_html(c, url))), follow_redirects=True).get_data(as_text=True)
+
+    page = off(a)
+    assert "That home is off the list" in page and "Katz, Beit Shemesh" in page and "Cohen, Bnei Brak" in page
+    assert "Total for both gifts" in _status(m, d)
+    _run("UPDATE concierge_requests SET status='quoted', pay_link='https://example.com/p'")
+    _run("UPDATE concierge_requests SET status='cancelled' WHERE id=?", a)
+    assert "email you the new total" in off(b)
+    last = _status(m, d)                                                # the only one left
+    assert "The others stay as they are" not in last and "Cancel my request" in last
+    assert "Your request is cancelled" in off(d)
+
+
+def test_a_lost_link_comes_back_once_for_the_whole_order(shop, app_module):  # noqa: F811
+    m = app_module
+    many = "\n".join("Fam %d, Herzl %d, Jerusalem" % (i, i) for i in range(1, 26))
+    c, _r, _s = _order(m)
+    _order(m, paste=many)
+    first = _rows()[0]["id"]
+    page = _html(c, "/concierge/find")
+    c.post("/concierge/find", data=dict(csrf_token=get_csrf(page), email="avi@example.com"))
+    body = _run("SELECT body FROM mail_outbox ORDER BY id DESC LIMIT 1")[0]["body"]
+    assert "to 25 homes" in body and "to 3 homes" in body and body.count("/o/") == 2 and _track(m, first) in body
+
+
+def test_a_home_can_be_removed_without_script(shop, app_module):  # noqa: F811
+    c, url = app_module.app.test_client(), "/send/several/" + _slug(app_module)
+    page = _post(c, url, do="more", paste=PASTE).get_data(as_text=True)
+    assert "Home 1" in page and 'value="drop-1"' in page
+    tok, rows = get_csrf(page), ob_homes.parse(PASTE)
+    d = {"h_" + k: [r[k] for r in rows] for k in ob_homes.FIELDS}
+    page = c.post(url, data=dict(d, csrf_token=tok, do="drop-1")).get_data(as_text=True)
+    assert "Levi family" in page and "Katz" in page and "Cohen" not in page
+    assert c.post(url, data=dict(d, csrf_token=tok, do="drop-99")).status_code == 200
+    assert c.post(url, data=dict(d, csrf_token=tok, do="drop-x")).status_code == 200
