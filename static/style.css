@@ -2868,9 +2868,6 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 /* paste your list (2026-12-11): the review page, one card per pasted line */
 .paste-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .paste-wrote { margin: 0 0 8px; }
-.paste-controls { display: grid; gap: 6px; margin-top: 10px; }
-.paste-controls select { width: 100%; }
-.paste-best .starter-thumb { margin-top: 2px; }
 
 /* ---------- new home checklist (/checklist, 2026-12-11) ---------- */
 .ck-head { background: var(--peach); padding: clamp(28px, 4vw, 52px) 0 clamp(22px, 3vw, 36px); }
@@ -4259,8 +4256,24 @@ img[style*="none"] + .pic-alt { display: block; }
 .dash-line a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
 .rform-page details.rform-sec, .pay-way, .rform-page label[id] { scroll-margin-top: 20px; }
 .rform-page details.rform-close { margin-top: 26px; }
-/* a pasted list: a picture and a name, no tick box */
-.starter-page .starter-card-top.paste-best { grid-template-columns: 52px minmax(0, 1fr); }
+/* a pasted list: what each line became, and under it what else it could be */
+.paste-rows { max-width: 760px; }
+.starter-page .paste-row { padding: 16px 0; }
+.paste-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+.paste-pick legend { padding: 0; }
+.paste-pick .starter-card-top { padding: 6px 0; min-height: 44px; cursor: pointer; }
+.paste-pick .starter-card-top input[type="radio"] { width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--ink); }
+.starter-page .paste-pick .paste-other { grid-template-columns: 24px minmax(0, 1fr); }
+.paste-more { margin-inline-start: 34px; }
+.paste-more > summary { display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.paste-more > summary::-webkit-details-marker { display: none; }
+.paste-more[open] { margin-inline-start: 0; }
+.paste-more[open] > summary { margin-inline-start: 34px; }
+.starter-page .paste-row .mine-qty { margin-inline-start: 34px; }
+@supports selector(:has(a)) {
+  .paste-row:has(input[value="skip"]:checked) .mine-qty { display: none; }
+  .starter-page .paste-row:has(.paste-more:not([open])) .mine-qty { margin: -42px 0 0; margin-inline-start: auto; }   /* beside "Not this one?" */
+}
 
 /* ---------- 2026-12-25 (2): easier for guests ---------- */
 /* what was already given: folded under the gifts that are still open */

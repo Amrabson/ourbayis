@@ -352,9 +352,10 @@ def _scored(text, idx):
         own = 0 if named and named in e["own"] else 1                # an "oven" before a toaster oven
         # a "measuring cup" is one by name, not a blender that comes with one
         aside = sum(1 for alts, _w in units if not any(set(a) <= e["called"] for a in alts))
+        gone = e["avail"] == 2                                        # no store has it now: one that can be bought comes first
         # tie-break: a word typed exactly as it appears in the product's own name ("meicham" ->
         # "Shabbos urn (meicham)") wins over the standard-tier preference between equal scores
-        found.append(((own, -s, aside, 0 if e["group"] else 1, 0 if typed & e["name_toks"] else 1, e["label_len"], e["tier"],
+        found.append(((own, -s, aside, gone, 0 if e["group"] else 1, 0 if typed & e["name_toks"] else 1, e["label_len"], e["tier"],
                        e["avail"], e["featured"], e["name_len"], e["id"]), s, e, aside < len(units)))
     found.sort(key=lambda f: f[0])
     return [f[1:] for f in found]
@@ -370,8 +371,8 @@ def _lookup(text, idx):
 
 
 def match(line, catalog, lang="en"):
-    """Match one pasted line. `catalog` is an Index or the active catalog rows. Ties prefer a comparison
-    group's 'standard' tier, then in-stock, then featured. Returns the best item and up to 2 alternatives
+    """Match one pasted line. `catalog` is an Index or the active catalog rows. Ties prefer what a store has now, then a
+    comparison group's 'standard' tier, then featured. Returns the best item and up to 2 alternatives
     (other groups first, then other tiers of the same group); `best` is None below the threshold."""
     idx = catalog if isinstance(catalog, Index) else Index(catalog)
     scored = _lookup(line if isinstance(line, str) else line.get("text", ""), idx)

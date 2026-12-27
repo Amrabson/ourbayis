@@ -133,7 +133,7 @@ def _confirm_data(html, **override):
     data = {"csrf_token": get_csrf(html), "n": re.search(r'name="n" value="(\d+)"', html).group(1)}
     for m in re.finditer(r'<input type="hidden" name="(text_\d+)" value="([^"]*)"', html):
         data[m.group(1)] = m.group(2)
-    for m in re.finditer(r'<select id="choice-(\d+)" name="choice_\d+">\s*<option value="([^"]+)" selected', html):
+    for m in re.finditer(r'type="radio" name="choice_(\d+)" value="([^"]+)" checked', html):
         data["choice_" + m.group(1)] = m.group(2)
     for m in re.finditer(r'name="(qty_\d+)" type="number" min="1" max="10" value="(\d+)"', html):
         data[m.group(1)] = m.group(2)
@@ -146,7 +146,7 @@ def test_paste_review_confirm_adds_with_db_prices(client):
     r = _paste(client, "plata\n2x towels\nxylophone lessons\nמיחם")
     assert r.status_code == 200
     html = r.get_data(as_text=True)
-    assert html.count("<h1") == 1 and "paste-row" in html and "Closest match" in html
+    assert html.count("<h1") == 1 and "paste-row" in html and "Not this one?" in html
     assert "No match in the catalog" in html
     data = _confirm_data(html)
     assert data["n"] == "4" and data["choice_2"] == "idea" and data["choice_0"].startswith("c:")
@@ -166,6 +166,43 @@ def test_paste_review_confirm_adds_with_db_prices(client):
     assert idea["name"] == "xylophone lessons" and idea["kind"] == "idea" and idea["catalog_id"] is None
     assert rows[3]["catalog_id"] is not None
     assert "Added 4 gifts" in client.get("/registry/items").get_data(as_text=True)
+
+
+@pytest.mark.parametrize("lang,more", [("en", "Not this one?"), ("he", "לא זה?")])
+def test_each_line_shows_the_gift_and_what_else_it_could_be(client, lang, more):
+    """The other gifts were names cut off in a drop-down; now each has its picture, price and store, folded under the first."""
+    _setup(client)
+    client.get("/lang/" + lang, headers={"Referer": "http://localhost/"})
+    page = _paste(client, "plata\nkugel maker").get_data(as_text=True)
+    first, second = [r.split("</li>")[0] for r in page.split('<li class="paste-row')[1:]]
+    shown, folded = first.split('<details class="paste-more">')
+    assert shown.count('type="radio"') == 1 and " checked" in shown and "plata" in shown.split("</legend>")[0]
+    assert more in folded and " checked" not in folded and folded.count('value="c:') == 2
+    assert 'value="idea"' in folded and 'value="skip"' in folded
+    for row in (shown + folded).split('value="c:')[1:]:
+        assert "starter-price" in row and "₪" in row and "starter-thumb-ill" in row      # the drawing, for when the store's picture is gone
+    assert "<select" not in first and 'value="idea" checked' in second and "<details" not in second
+
+
+def test_what_can_be_bought_comes_first_and_the_rest_says_so(client):
+    _setup(client)
+    db = _db()
+    first = re.search(r'value="c:(\d+)" checked', _paste(client, "plata").get_data(as_text=True)).group(1)
+    db.execute("UPDATE catalog_items SET availability='unavailable' WHERE id=?", (first,))
+    db.commit()
+    page = _paste(client, "plata").get_data(as_text=True)
+    assert re.search(r'value="c:(\d+)" checked', page).group(1) != first
+    db.execute("UPDATE catalog_items SET availability='unavailable'")
+    db.commit()
+    assert "Out of stock at last check" in _paste(client, "plata").get_data(as_text=True).split('class="paste-more"')[0]
+
+
+def test_another_choice_is_what_goes_on_the_registry(client):
+    _setup(client)
+    html = _paste(client, "plata").get_data(as_text=True)
+    other = re.search(r'<details class="paste-more">.*?value="c:(\d+)"', html, re.S).group(1)
+    client.post("/registry/items/paste/confirm", data=_confirm_data(html, choice_0="c:" + other))
+    assert [str(r["catalog_id"]) for r in _db().execute("SELECT catalog_id FROM registry_items")] == [other]
 
 
 def test_hebrew_page_and_quantity_cap(client):
