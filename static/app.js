@@ -40,12 +40,18 @@
     return out;
   }
   function findParts(q, syn) {
-    q = findNorm(q);
-    return q ? q.split(" ").map(function (w) {
+    var words = findNorm(q).split(" ").filter(Boolean), parts = [], w, n;
+    function known(s) { return syn[s]; }
+    for (var i = 0; i < words.length; i += n) {
+      for (n = Math.min(4, words.length - i); n > 0; n--) {      // a phrase the list knows is one word ("garbage can")
+        w = words.slice(i, i + n).join(" ");
+        if (n === 1 || known(w) || findSingular(w).some(known)) break;
+      }
       var vs = [w].concat(syn[w] || []);
       findSingular(w).forEach(function (s) { vs.push(s); vs = vs.concat(syn[s] || []); });
-      return vs;
-    }) : [];
+      parts.push(vs);
+    }
+    return parts;
   }
   function findHas(text, v) {
     var whole = FIND_WHOLE.indexOf(v) !== -1;

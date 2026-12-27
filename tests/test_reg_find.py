@@ -48,7 +48,7 @@ def test_find_box_on_a_long_registry(client, app_module):
     assert all(c == c.lower() and c.strip() for c in cards)
     syn = json.loads(unescape(re.search(r"data-syn='([^']*)'", box).group(1)))
     assert syn["shabbat"] == ["shabbos"] and "plata" in syn
-    assert all(" " not in k for k in syn)       # the box splits what is typed on spaces
+    assert syn["garbage can"] == ["bin"]        # phrases too: the box takes one the list knows as one word (findParts)
 
 
 def test_find_box_in_hebrew(client, app_module):

@@ -198,9 +198,9 @@ def word_variants(word):
 
 
 def page_find_map():
-    """The one-word SYNONYMS for the in-page find boxes (app.js `findParts`), which split what is typed on spaces.
-    app.js folds plurals itself, by the same rules as `_singular`."""
-    return {k: list(v) for k, v in SYNONYMS.items() if " " not in k}
+    """SYNONYMS for the in-page find boxes. app.js `findParts` splits what is typed as `terms` does, and folds plurals itself, by the
+    same rules as `_singular`."""
+    return {k: list(v) for k, v in SYNONYMS.items()}
 
 
 def strong_variants(word):

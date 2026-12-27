@@ -182,7 +182,8 @@ function ok(text, q) { return findMatch(findNorm(text), findParts(q, syn)); }
 console.log(JSON.stringify([
   ok("Pedal bin 30 L", "garbage"), ok("Bedside table white", "nightstand"), ok("Shas full set", "gemara"), ok("מזרן 160×200", "מזרון"),
   ok("Shas full set", "shas"), ok("Dinnerware set", "dishes"), ok("Towel set", "tow"), ok("סט תה", "תה"),
-  ok("Pedal bins", "bin"), !ok("Shabbos hot plate", "shas"), !ok("Shoe cabinet", "bin"), !ok("Dishwasher 60 cm", "dishes"), !ok("תהילים", "תה"),
+  ok("Pedal bin 30 L", "garbage cans"), ok("Netilas yadayim cup", "negel vasser"), ok("Bedside table white", "white night stand"),
+  !ok("Can opener", "garbage can"), ok("Pedal bins", "bin"), !ok("Shabbos hot plate", "shas"), !ok("Shoe cabinet", "bin"), !ok("Dishwasher 60 cm", "dishes"), !ok("תהילים", "תה"),
 ]));""" % json.dumps(page_find_map())
     r = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
-    assert json.loads(r.stdout) == [True] * 13, r.stdout
+    assert json.loads(r.stdout) == [True] * 17, r.stdout
