@@ -109,7 +109,7 @@ After setting up, `/admin/setup` shows what's still missing, whether the daily t
 
 ## 4c. "We'll order it for you" (concierge requests)
 Three optional settings in `instance/ob.env` (all have defaults): `OB_CONCIERGE=1` (set `0` to hide the buttons and switch the
-routes off), `OB_CONCIERGE_FEE_PCT=8`, `OB_CONCIERGE_FEE_MIN=35` (shekels), `OB_CONCIERGE_FEE_HOME=20` (each further home when one gift goes to several), and optionally `OB_CONCIERGE_TO` (where new requests
+routes off), `OB_CONCIERGE_FEE_PCT=8`, `OB_CONCIERGE_FEE_MIN=35` (shekels), `OB_CONCIERGE_FEE_HOME=20` (each further home when one gift goes to several), `OB_CONCIERGE_PAY_NOW=1500` (orders up to that many shekels get the PayPal.me link at once; off when missing, and it needs `OB_CONCIERGE_PAYPALME`), and optionally `OB_CONCIERGE_TO` (where new requests
 are mailed; defaults to `OB_NOTIFY_EMAIL`). Two more optional settings set the delivery estimate used when a store's charge
 isn't known: `OB_DELIVERY_ESTIMATE_SMALL=40` and `OB_DELIVERY_ESTIMATE_LARGE=250` (shekels; furniture and big appliances). The site only takes the request; the owner does the rest by hand:
 1. A request arrives by email and at `/admin/concierge` (status `new`).

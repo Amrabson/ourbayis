@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-27, "Have us order it": quicker to send and to pay for (owner: "do another round of major improvements")
+- **The payment link right away** (`OB_CONCIERGE_PAY_NOW`, off until the owner sets it). A guest who sent an order waited up to a working day for a link. With the setting on, an order
+  up to that amount gets it on the next page and in its one email, when we're sure of the total: catalog gifts, in stock, price checked in the last month, the store's own delivery
+  charge. Anything else waits for the owner as before, and so does an order with a date, for a couple with no address, or on Shabbos and Yom Tov. The form says which it will be.
+- **"I've paid"** on the order's page. PayPal doesn't tell the site, so an order nobody marked was cancelled at its date even if the money had come. Now the guest says so, the owner is
+  emailed, it's first in the to-do list, and it isn't cancelled while that stands. "Nothing came in" on the admin side puts the payment button back.
+- **"Needed by"**, an optional date on every order form, with "We can't promise a date" beside it. It's in the emails, on the order, and in the to-do list, soonest first. If the store's
+  date is later, the owner is told to write to the guest. (Proposal of run 2.)
+- **The address again.** When an order is marked as paid and the couple still gave no address, they get one more email asking for it. (Half of run 4's proposal; a guest can't type one.)
+- **A shorter form.** Phone and country are folded, the total is repeated above the button. The page after it lost its three numbered steps. "Write to us" on the order is folded.
+- **The same gift to someone else**, from the page of an order that's paid for: the form opens with the guest's own details filled in.
+- **The couple's gifts on a phone.** Each gift is one short row with its number and star; an arrow opens quantity, most wanted, edit and remove. A wide screen is as it was.
+  The overview has one link and "More" under the title. "On your registry" in the menu is "All gifts", so its row fits on one line.
+- Fixed: with the site in Hebrew, the admin side (English only) was laid out right to left and its sentences came out scrambled. It's always left to right now.
+- The quote email says "If the store's price goes up before we order, we'll ask you first", which is true before and after paying.
+- Migration 72 (`concierge_requests.need_by`, `paid_said`). The orders' spreadsheet has a new last column, needed_by. Tests: new `test_pay_now.py`.
+- Built on scheduled runs 2 to 5 (pull request 11), merged first.
+
 ## 2026-12-27, scheduled run 5 (auto-improve)
 - Checked: the full suite before any change (1949 passed, 3 skipped). Read run 4's diff as a reviewer. Then looked at what happens around the pages: how emails leave the
   site on the host it's made for, what a guest sees after the browser was closed or with cookies off, and an order from the request to the delivery on a phone.

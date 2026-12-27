@@ -2982,7 +2982,7 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .packet-update-title { font-weight: 700; }
 .packet-update textarea { background: #fff; }
 .conc-flag { display: inline-block; margin-top: 4px; font-size: .8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f2f2f2; color: var(--ink-soft); white-space: nowrap; }
-.conc-flag-order { background: var(--green-soft); color: var(--green); }
+.conc-flag-order, .conc-flag-paid { background: var(--green-soft); color: var(--green); }
 .conc-flag-price, .conc-flag-quote { background: var(--gold-soft); color: var(--gold); }
 .conc-row-order td { background: #f6fbf7; }
 .conc-row-price td { background: #fffaf0; }
@@ -4567,3 +4567,31 @@ img[style*="none"] + .pic-alt { display: block; }
   .hx-feature-flip .hx-shot { order: 0; }
   .hx-shot { min-height: 260px; }
 }
+
+/* ---- ordering for a guest: a shorter form, paying right away; the couple's gifts folded on a phone (2026-12-27) ---- */
+.conc-more { margin: 4px 0 10px; }
+.conc-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; width: fit-content; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.conc-total-again { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 18px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.conc-total-again strong { font-size: 1.35rem; }
+details.track-msg > summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+details.track-msg > summary::-webkit-details-marker { display: none; }
+details.track-msg > summary::after { content: "+"; font-size: 1.5rem; font-weight: 400; }
+details.track-msg[open] > summary::after { content: "−"; }
+.track-pay-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.track-pay-go form { margin: 0; }
+.track-again { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 20px 0; }
+.mine-open, .mine-short { display: none; }
+@media (max-width: 640px) {
+  .is-live .mine-open:not([hidden]) {
+    display: grid; place-items: center; flex: none; order: 1; width: 44px; height: 44px; margin-inline-start: auto; padding: 0;
+    border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer;
+  }
+  .mine-open svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  .mine-row.is-open .mine-open svg { transform: rotate(180deg); }
+  .items-page .is-live .mine-info { flex: 1 1 calc(100% - 180px); }
+  .items-page .is-live .mine-row:not(.is-open) :is(.mine-qty, .check-label, .mine-actions) { display: none; }
+  .is-live .mine-row:not(.is-open) .mine-short { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+  .mine-short .ic-sm { display: none; width: 16px; height: 16px; color: var(--accent-deep); }
+  .mine-row:has(input[name="priority"]:checked) .mine-short .ic-sm { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .mine-open svg { transition: none; } }

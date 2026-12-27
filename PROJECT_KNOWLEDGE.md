@@ -12,6 +12,17 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+## Ordering for a guest: paying right away, "I've paid", needed by (2026-12-27, migration 72)
+- `_pay_now_ok(items, exact, total, reg)` is the one rule for when a payment link may go out with nobody looking (used by the forms for their promise, `pay_now`, and after sending).
+  `_pay_now(db, row, reg)` applies it from `_concierge_mails` / `_concierge_mails_many`, so every way of ordering has it; then the guest gets the quote instead of "we received your request".
+  Off unless `OB_CONCIERGE_PAY_NOW` (the most shekels) and `OB_CONCIERGE_PAYPALME` are set. The site still takes no payment: it's the owner's own PayPal.me link.
+- `_concierge_quote_out` sends a quote and moves its rows to 'quoted'; the admin's "Send the quote" uses it too.
+- `paid_said` (`/o/<token>/paid`): the guest's word only. Flag "paid" in `concierge_flag`; `cancel_unpaid_orders` leaves it alone; a new quote or "Nothing came in" clears it.
+- `need_by`: read from the form in `_concierge_insert` through `_need_by()` (None = a date that can't be; every order route checks it). An order with a date never gets the link by itself.
+- `_ask_address_paid`: once per order (log kind 'mail:address'), when it's marked paid. `_again_details`: `?again=<order token>` fills in the guest's own details, never the other family's.
+- `current_lang()` is always English under /admin.
+- `_mine_row.html`: on a phone with JS (`.is-live`) the controls are folded until `.is-open`.
+
 ## Several homes, remembering a simcha, the Setup page (2026-12-26, migration 71)
 - **One gift to several homes** (`/send/several`, `/send/several/<slug>`): the same gift to 2-40 homes. Step 1 the homes (typed or pasted; `ob_homes.parse` reads commas
   or a spreadsheet's tabs), step 2 the total and who it's from. Nothing is stored between the steps: the list travels in a hidden field (`pack`/`unpack`).

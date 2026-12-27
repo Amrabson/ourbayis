@@ -48,6 +48,14 @@
   </div>
   {% endif %}
   {% if hold_gone %}<div class="packet-warn"><p><strong>The reservation ran out</strong> and the couple's gift isn't free any more: someone else is giving it, or it's off the registry. Write to the guest before you take payment or order it.</p></div>{% endif %}
+  {% if row['paid_said'] and row['status'] in ('new', 'quoted') %}
+  <div class="packet-warn"><p><strong>The guest says they paid</strong> ({{ row['paid_said'][:16] }}). {% if row['status'] == 'new' %}The total has changed since, so look at how much came in.{% else %}Look for ₪{{ due_total }}, then mark it as paid.{% endif %} It isn't cancelled while this stands.</p>
+    <form method="post" action="{{ url_for('admin_concierge_not_paid', req_id=row['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-ghost btn-sm" type="submit">Nothing came in</button>
+    </form></div>
+  {% endif %}
+  {% if row['need_by'] and row['status'] not in ('delivered', 'cancelled') %}<div class="packet-warn"><p><strong>Needed by {{ need_by }}.</strong> {% if row['status'] in ('new', 'quoted') %}Check at the store that it can be there. If not, tell the guest before they pay.{% elif row['eta_date'] and row['eta_date'] > row['need_by'] %}The store says {{ eta }}, which is later: write to the guest.{% endif %}</p></div>{% endif %}
   {% if eta_late %}<div class="packet-warn"><p><strong>Late:</strong> the store said it would arrive by {{ eta }}. Check the store's tracking and let the guest know.</p></div>{% endif %}
   {% set pk = packet %}{% set unit = row['item_price_nis'] // row['qty'] %}
   {# before the money is in there's nothing to order: the quote comes first and the packet is folded. A changed price is settled in the packet. #}
@@ -269,8 +277,8 @@
   {% endset %}
   {% if row['status'] == 'quoted' %}
   <section class="adm-now adm-now-first">
-    <h2 class="item-h">Waiting for the payment</h2>
-    {% if row['status'] == 'quoted' and row['pay_by'] %}<p>To be paid by {{ pay_by }}. After that it's cancelled by itself and the guest is told, unless you mark it paid. Sending the quote again gives them at least another week.</p>{% endif %}
+    <h2 class="item-h">{{ 'Did the payment come in?' if row['paid_said'] else 'Waiting for the payment' }}</h2>
+    {% if row['pay_by'] and not row['paid_said'] %}<p>To be paid by {{ pay_by }}. After that it's cancelled by itself and the guest is told, unless you mark it paid. Sending the quote again gives them at least another week.</p>{% endif %}
     <form method="post" action="{{ url_for('admin_concierge_status', req_id=row['id']) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="status" value="paid">

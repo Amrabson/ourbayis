@@ -22,15 +22,13 @@
       {% if not am['delivery_exact'] %}<p class="hint">{{ t('conc_deliv_hint') }}</p>{% endif %}
       {% if foreign %}<p class="hint">{{ t('conc_deliv_foreign') }}</p>{% endif %}
     </section>
-    <p>{{ t('conc_thanks_b') }}</p>
-    <h2 class="item-h">{{ t('conc_next_h') }}</h2>
-    <ol class="gift-steps">
-      {% for n in (1, 2, 3) %}
-      <li><div class="gift-step-body"><p>{{ t('conc_many_next_3') if _many and n == 3 else t('conc_next_' ~ n) }}</p></div></li>
-      {% endfor %}
-    </ol>
-    <p class="conc-promise"><strong>{{ t('conc_nocard') }}</strong></p>
-    <p><a class="btn btn-ghost" href="{{ track_url }}">{{ t('conc_track_btn') }}</a></p>
+    {% if pay_link %}
+    {% set said, due_n, due_total = row['paid_said'], 1, '' %}{% include "_concierge_pay.html" %}
+    <p>{{ t('conc_thanks_pay') }}</p>
+    {% else %}
+    <p>{{ t('conc_thanks_b') }} {{ t('conc_next_1') }} {{ t('conc_many_next_3') if _many else t('conc_next_3') }}</p>
+    {% endif %}
+    <p><a class="{{ 'link-arrow' if pay_link else 'btn btn-ghost' }}" href="{{ track_url }}">{{ t('conc_track_btn') }}</a></p>
     {% if keep.reg %}<p class="hint" data-kept hidden>{{ t('yours_kept') }}</p>{% endif %}
     {% if rest_url %}
     <section class="notice-panel notice-stack">

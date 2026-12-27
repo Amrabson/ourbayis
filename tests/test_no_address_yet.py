@@ -123,7 +123,7 @@ def test_after_ordering_the_guest_goes_back_to_the_couple(shop, lang, back):  # 
         guest_email="dan@example.com", currency="USD", consent="1"))
     assert r.status_code == 302
     page = guest.get("/concierge/thanks").get_data(as_text=True)
-    links = page.split("conc-promise")[1].split("</section>")[0]
+    links = page.split("conc-sum-total")[1].split("</section>", 1)[1].split("</section>")[0]
     assert f'href="/r/{slug}"' in links and back in links and "/catalog/t-kettle" not in links
     assert 'class="cat-bar' not in page
     assert links.index("→" if lang == "he" else "←") < links.index(back)

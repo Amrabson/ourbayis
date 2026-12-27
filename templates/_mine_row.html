@@ -7,6 +7,7 @@
   {% if m['image'] %}<img class="mine-thumb" src="{{ m['image'] | thumb }}" data-full="{{ m['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% else %}<svg class="mine-thumb mine-thumb-ill" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(m) }}"/></svg>{% endif %}
   <div class="mine-info">
     <strong>{{ pick(m, 'name') }}</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note>{% if m['qty_wanted'] > 1 %}×{{ m['qty_wanted'] }}{% endif %}</bdi></span>
     <span class="gift-meta bdi">{% if m['price_nis'] %}₪{{ '{:,}'.format(m['price_nis']) }}{% endif %}{% if m['store'] %} · {{ m['store'] }}{% endif %}
     {% if st.committed %}
       {%- set _parts = [] -%}
@@ -46,4 +47,6 @@
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="{{ t('remove') }} — {{ pick(m, 'name') }}" formnovalidate
             {%- if st.committed %} data-confirm="{{ t('remove_claimed_confirm') }}"{% endif %}>{{ t('remove') }}</button>
   </div>
+  {# on a phone the row's controls open with this; app.js shows it #}
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="{{ t('mine_change') }} — {{ pick(m, 'name') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>

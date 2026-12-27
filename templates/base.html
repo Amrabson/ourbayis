@@ -179,7 +179,7 @@
       {% elif currencies | length > 1 %}
       <a class="lang-toggle cur-toggle" href="{{ url_for('set_currency', code=('ILS' if display_currency != 'ILS' else currencies[1])) }}" title="{{ t('currency_toggle_title') }}"><bdi>{{ display_currency }}</bdi></a>
       {% endif %}
-      <a class="lang-toggle" href="{{ url_for('set_lang', code=('en' if rtl else 'he')) }}">{{ 'English' if rtl else 'עברית' }}</a>
+      {% if not request.path.startswith('/admin') %}<a class="lang-toggle" href="{{ url_for('set_lang', code=('en' if rtl else 'he')) }}">{{ 'English' if rtl else 'עברית' }}</a>{% endif %}
       <button class="hamburger" id="hamburger" aria-label="{{ t('menu') }}" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>

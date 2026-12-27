@@ -24,6 +24,14 @@
 - [ ] Fluent Hebrew read: the names in `_CITY_EN` and `_CITY_HE` (`ob_packet.py`), and whether English pages should say "Yerushalayim" or "Jerusalem" for a couple
       that typed ירושלים (now "Yerushalayim").
 
+## Ordering for a guest, quicker (2026-12-27)
+- [ ] Owner: after a deploy, Reload (migration 72 runs on start).
+- [ ] Owner, to let guests pay right away: put `OB_CONCIERGE_PAY_NOW=1500` (the most shekels an order may come to) and `OB_CONCIERGE_PAYPALME` in instance/ob.env, then Reload.
+      It's off until then. The risk: if a store's price went up since the last check (a month at most), you ask the guest for the difference or give the money back.
+- [ ] Owner: read `conc_promise_now`, `conc_f_need_hint` and `mail_order_paid_body` once: they say what guests and couples are promised.
+- [ ] Fluent Hebrew read: `conc_promise_now`, `conc_many_promise_now`, `conc_thanks_pay`, `conc_paid_*`, `conc_f_need*`, `conc_err_need`, `conc_need_*`, `conc_more_about`, `conc_again*`,
+      `mail_order_paid_*`, `mine_change`.
+
 ## Giving with friends, a gift that's gone (2026-12-27)
 - [ ] Fluent Hebrew read: `tog_no_pay`, `tog_back`, `tog_give_back`.
 
@@ -157,13 +165,13 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
-- [ ] Owner decision (2026-12-27, run 4): a couple that doesn't answer isn't asked for the address again. They get one email when the guest asks us to order, and it's their next step on
+- [x] The first half built 2026-12-27 (asked once more when it's paid for; a guest still can't type an address). Owner decision (2026-12-27, run 4): a couple that doesn't answer isn't asked for the address again. They get one email when the guest asks us to order, and it's their next step on
       their page; after that the order waits. Proposal: ask once more when the guest has paid ("Your gift is paid for, and we don't know where to send it"), and
       let the guest type an address if they know it. It changes who gives us the address and what guests are told, so it isn't built.
 - [ ] Owner decision (2026-12-27, run 3), legal text: the privacy page says there is "one session cookie". With "Stay logged in" ticked, it stays up to 60 days after the last visit (the box
       itself says so). Suggested sentence after the first one in `privacy_cookies_b`: "It ends when you close the browser, or 60 days after your last visit if you asked to stay logged
       in." / "היא נמחקת כשסוגרים את הדפדפן, או 60 יום אחרי הביקור האחרון אם ביקשתם להישאר מחוברים."
-- [ ] Owner decision (2026-12-27, run 2): "Have us order it" doesn't ask by when the gift is needed, and for a bris or sheva brachos that's the first thing to know. Proposal: an
+- [x] Built 2026-12-27. Owner decision (2026-12-27, run 2): "Have us order it" doesn't ask by when the gift is needed, and for a bris or sheva brachos that's the first thing to know. Proposal: an
       optional date on the order form ("Is there a date it has to be there by?"), shown on the order and in the to-do list, with "We can't promise a date. If the store can't make
       it, we'll tell you before you pay." It changes what guests are told, so it isn't built.
 - [ ] Owner decision (2026-12-27, run 2), legal text: the privacy page doesn't say that product pictures come straight from the stores' servers, so a store sees the address

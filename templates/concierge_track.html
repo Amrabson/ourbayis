@@ -15,6 +15,7 @@
         <p class="track-name" dir="auto">{{ pick(item, 'name') if item else '' }}{% if row['qty'] > 1 %} <span class="left-x bdi">×{{ row['qty'] }}</span>{% endif %}</p>
         <p class="track-meta" dir="auto">{{ to }}</p>
         <p class="track-meta"><span class="bdi">{{ tf('conc_track_total', total=am['total']) }}</span></p>
+        {% if row['need_by'] and not cancelled and row['status'] != 'delivered' %}<p class="track-meta">{{ tf('conc_need_line', date=fmt_date(row['need_by'])) }}</p>{% endif %}
         {% if due_n > 1 and row['status'] in ('new', 'quoted') and not pay_link and not price_q %}<p class="track-meta"><span class="bdi">{{ tf('conc_track_total_all', n=due_n, total=due_total) }}</span></p>{% endif %}
       </div>
     </div>
@@ -49,12 +50,7 @@
     {% endif %}
 
     {% if pay_link %}
-    <div class="track-pay">
-      <p><strong>{{ t('conc_track_pay_h') }}</strong></p>
-      {% if due_n > 1 %}<p>{{ tf('conc_track_total_all', n=due_n, total=due_total) }}</p>{% endif %}
-      <p><a class="btn btn-primary" href="{{ pay_link }}" target="_blank" rel="noopener noreferrer">{{ t('conc_pay_btn') }}</a></p>
-      {% if pay_line %}<p class="hint">{{ pay_line }}</p>{% endif %}
-    </div>
+    {% set said = row['paid_said'] %}{% include "_concierge_pay.html" %}
     {% endif %}
 
     {% if pay_line and not pay_link %}<p class="track-pay">{{ pay_line }}</p>{% endif %}
@@ -76,12 +72,12 @@
       {% endfor %}
     </ol>
     {% if eta_late %}<p class="track-next">{{ tf('conc_track_eta_late', date=eta) }}</p>
-    {% elif next_key and not price_q %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
+    {% elif next_key and not price_q and not (pay_link and row['paid_said']) %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
     {% endif %}
 
     {% if not cancelled %}
-    <section class="track-msg" id="message" aria-labelledby="msg-h">
-      <h2 class="item-h" id="msg-h">{{ t('conc_track_msg_h') }}</h2>
+    <details class="track-msg" id="message"{% if conv %} open{% endif %}>
+      <summary>{{ t('conc_track_msg_h') }}</summary>
       <p class="hint">{{ t('conc_track_msg_p') }}</p>
       {% if conv %}
       <ol class="conc-conv" aria-label="{{ t('conc_conv_h') }}">
@@ -94,10 +90,14 @@
         <label>{{ t('conc_track_msg_label') }}<textarea name="message" rows="3" maxlength="1000" required dir="auto"></textarea></label>
         <button class="btn btn-ghost" type="submit">{{ t('conc_track_msg_btn') }}</button>
       </form>
-    </section>
+    </details>
     {% endif %}
 
-    {% if row['status'] in ('new', 'quoted') %}
+    {% if again %}
+    <p class="track-again"><a class="btn btn-ghost" href="{{ again }}">{{ t('conc_again') }}</a> <a class="link-arrow" href="{{ url_for('send_page') }}">{{ t('conc_again_other') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>
+    {% endif %}
+
+    {% if row['status'] in ('new', 'quoted') and not row['paid_said'] %}
     <section class="track-cancel" aria-labelledby="cancel-h">
       <h2 class="item-h" id="cancel-h">{{ t('conc_track_cancel_h') }}</h2>
       <p class="hint">{{ t('conc_track_cancel_p' if not others else 'homes_cancel_p' if row['homes'] else 'conc_one_cancel_p') }}</p>

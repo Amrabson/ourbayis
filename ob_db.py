@@ -1304,6 +1304,12 @@ def _m071_homes_dates_jobs(db):
         db.execute(sql)
 
 
+def _m072_order_dates(db):
+    """2026-12-27: by when a gift we order has to be there, and when the guest told us they paid."""
+    for col in ("need_by", "paid_said"):
+        _add_column(db, "concierge_requests", col + " TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1376,6 +1382,7 @@ MIGRATIONS = [
     _m069_pay_by,
     _m070_team_and_together,
     _m071_homes_dates_jobs,
+    _m072_order_dates,
 ]
 
 

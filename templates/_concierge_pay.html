@@ -1,0 +1,19 @@
+{# Paying for an order: on the page after the form and on the order's own page. Needs pay_link, pay_line, due_n, due_total,
+   token and said (they told us they paid). #}
+<div class="track-pay">
+  {% if said %}
+  <p><strong>{{ t('conc_paid_wait') }}</strong></p>
+  <p><a href="{{ pay_link }}" target="_blank" rel="noopener noreferrer">{{ t('conc_paid_not') }}</a></p>
+  {% else %}
+  <p><strong>{{ t('conc_track_pay_h') }}</strong></p>
+  {% if due_n > 1 %}<p>{{ tf('conc_track_total_all', n=due_n, total=due_total) }}</p>{% endif %}
+  <div class="track-pay-go">
+    <a class="btn btn-primary" href="{{ pay_link }}" target="_blank" rel="noopener noreferrer">{{ t('conc_pay_btn') }}</a>
+    <form method="post" action="{{ url_for('concierge_track_paid', token=token) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-ghost" type="submit">{{ t('conc_paid_btn') }}</button>
+    </form>
+  </div>
+  {% if pay_line %}<p class="hint">{{ pay_line }}</p>{% endif %}
+  {% endif %}
+</div>

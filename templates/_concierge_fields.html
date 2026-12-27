@@ -2,15 +2,16 @@
           <h2 class="item-h">{{ t('conc_about_h') }}</h2>
           <label>{{ t('conc_f_name') }} *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value="{{ form.get('guest_name', '') }}"></label>
           <label>{{ t('conc_f_email') }} *<input name="guest_email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ form.get('guest_email', '') }}"></label>
-          <div class="form-2col">
-            <label>{{ t('conc_f_phone') }}<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value="{{ form.get('guest_phone', '') }}"></label>
-            <label>{{ t('conc_f_country') }}<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value="{{ form.get('guest_country', '') }}"></label>
-          </div>
           <label>{{ t('conc_f_cur') }}
             <select name="currency" id="conc-cur">
               {% for c in currencies %}<option value="{{ c }}" data-est="{{ ests[c] }}" {% if c == cur0 %}selected{% endif %}>{{ c }}</option>{% endfor %}
             </select>
           </label>
+          <details class="conc-more"{% if form.get('guest_phone') or form.get('guest_country') %} open{% endif %}>
+            <summary>{{ t('conc_more_about') }}</summary>
+            <label>{{ t('conc_f_phone') }}<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value="{{ form.get('guest_phone', '') }}"></label>
+            <label>{{ t('conc_f_country') }}<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value="{{ form.get('guest_country', '') }}"></label>
+          </details>
 
           <h2 class="item-h">{{ t('conc_where_h') }}</h2>
           {% if homes %}
@@ -28,4 +29,6 @@
           </div>
           <label>{{ t('send_f_phone') }}<input name="recipient_phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value="{{ form.get('recipient_phone', '') }}"></label>
           {% endif %}
+          <label>{{ t('conc_f_need') }}<input name="need_by" type="date" min="{{ need_min }}" max="{{ need_max }}" value="{{ request.form.get('need_by', '') }}" aria-describedby="need-hint"></label>
+          <p class="hint" id="need-hint">{{ t('conc_f_need_hint') }}</p>
           <label>{{ t('left_order_note') if own else t('send_f_note') }}<textarea name="note" rows="3" maxlength="1000" dir="auto">{{ note0 }}</textarea></label>

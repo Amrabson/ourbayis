@@ -1316,7 +1316,7 @@
     if (hint) hint.hidden = n < 2 || finding;
     rows().forEach(function (r) {
       r.querySelector("[data-grip]").hidden = n < 2 || finding;   // a filtered list has no order to set
-      r.querySelectorAll("[data-step]").forEach(function (b) { b.hidden = false; });
+      r.querySelectorAll("[data-step], [data-mine-open]").forEach(function (b) { b.hidden = false; });
       stepState(r);
     });
   }
@@ -1327,6 +1327,8 @@
       var stop = b.getAttribute("data-step") < 0 ? v <= +q.min : v >= +q.max;
       b.setAttribute("aria-disabled", stop ? "true" : "false");
     });
+    var note = row.querySelector("[data-qty-note]");
+    if (note) note.textContent = v > 1 ? "×" + v : "";
   }
   function remember(row) {
     row._saved = { qty: row.elements.qty_wanted.value, priority: row.elements.priority.checked };
@@ -1388,6 +1390,14 @@
     stepState(row);
     clearTimeout(row._timer);
     row._timer = setTimeout(function () { save(row); }, 450);   // several taps, one save
+  });
+  // on a phone a gift's controls are folded: the arrow, or the gift itself, opens them
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mine-open]"), row = e.target.closest(".mine-row");
+    if (!row || (!b && (!e.target.closest(".mine-info, .mine-thumb") || e.target.closest("a, button")))) return;
+    b = row.querySelector("[data-mine-open]");
+    if (!b || !b.offsetParent) return;                       // a wide screen shows them all
+    b.setAttribute("aria-expanded", row.classList.toggle("is-open") ? "true" : "false");
   });
   window.addEventListener("pagehide", function () {
     rows().forEach(function (r) { if (r._timer) save(r); });
