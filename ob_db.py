@@ -1400,6 +1400,9 @@ def migrate(db):
         if i in applied:
             continue
         with write_txn(db):
+            # read again with the lock held: after a Reload every web worker starts at once, and another may have just done it
+            if db.execute("SELECT 1 FROM schema_migrations WHERE version=?", (i,)).fetchone():
+                continue
             fn(db)
             db.execute("INSERT INTO schema_migrations (version) VALUES (?)", (i,))
 

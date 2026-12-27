@@ -2734,12 +2734,8 @@ def _concierge_registry(db, item, src):
 def _concierge_reg_lookup(db, src):
     """(registry, registry item) named by reg=/ri=: a store gift (not chip-in, has a link) on a registry that can
     still take a reservation, else (None, None)."""
-    slug = (src.get("reg") or "").strip()[:80]
-    try:
-        ri = int(src.get("ri") or 0)
-    except ValueError:
-        return None, None
-    if not slug or ri <= 0:
+    slug, ri = (src.get("reg") or "").strip()[:80], _row_id(src.get("ri"))
+    if not slug or not ri:
         return None, None
     reg = db.execute("SELECT * FROM registries WHERE slug=?", (current_slug(db, slug),)).fetchone()
     if not reg or reg["visibility"] == "draft" or reg["closed_at"]:
@@ -5035,7 +5031,7 @@ def admin_concierge_delivery(req_id):
     """The operator's correction of the delivery charge once the store has said what it charges: recomputes the
     total (it is always item + delivery + fee) and marks the amount as no longer an estimate."""
     raw = (request.form.get("delivery_nis") or "").strip()
-    if not raw.isdigit() or len(raw) > 5:
+    if not re.fullmatch(r"[0-9]{1,5}", raw):
         flash("Enter the delivery charge as a whole number of shekels (0 for free).", "err")
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
     db = get_db()
@@ -5688,12 +5684,8 @@ def registry(slug):
     done = sum(min(claimed.get(i["id"], 0), i["qty_wanted"]) for i in items)
     bought_item = None
     if request.args.get("bought"):
-        try:
-            bought_item = db.execute(
-                "SELECT * FROM registry_items WHERE id=? AND registry_id=?",
-                (int(request.args["bought"]), reg["id"])).fetchone()
-        except ValueError:
-            pass
+        bought_item = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=?",
+                                 (_row_id(request.args["bought"]), reg["id"])).fetchone()
     remind = None   # "remind me before the simcha": only an open, non-draft registry with a date 3+ days away
     if reg["visibility"] != "draft" and not reg["closed_at"]:
         today, ev = _today(), _event_day(reg["event_date"])
@@ -9073,7 +9065,7 @@ def hdate_form(form, reg, lang):
         was = "|".join(shown) if any(shown) else ""
     this_year = ob_hebcal.to_hebrew(date.today())[0]
     years = list(range(this_year - 1, this_year + 4))
-    if shown[2].isdigit() and int(shown[2]) not in years:
+    if re.fullmatch(r"[0-9]{4}", shown[2]) and int(shown[2]) not in years:
         years.append(int(shown[2]))
         years.sort()
     return dict(day=shown[0], month=shown[1], year=shown[2], was=was,
