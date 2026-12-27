@@ -103,7 +103,7 @@ def test_private_pages_say_what_the_device_should_remember(client, app_module):
     g.post(path + "/cancel", data=dict(csrf_token=get_csrf(html)))
     assert "data-gone" in g.get(path).get_data(as_text=True)
     js = (BASE / "static" / "app.js").read_text(encoding="utf-8")
-    assert r"/^\/[gbqo]\/[\w.-]{20,}$/.test(g.u)" in js
+    assert r"/^\/(?:[gbqo]|together(?:\/mine)?)\/[\w.-]{20,}$/.test(g.u)" in js
     assert re.match(r"^/[gbqo]/[\w.-]{20,}$", path)     # the script only keeps links of this shape
 
 

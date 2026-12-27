@@ -1,5 +1,10 @@
 # TODO
 
+## Giving with friends, better (2026-12-28)
+- [ ] Owner: after a deploy, Reload (migration 74 runs on start). The existing `daily` task sends the new emails.
+- [ ] Owner: read `mail_pool_news/by/over_body` and the changed `privacy_tog_b` once, and the guide `giving-a-gift-as-a-group`.
+- [ ] Fluent Hebrew read: the `tog_*` and `mail_pool_*` strings of 2026-12-28, `guide_cta_together`, and the new guide.
+
 ## Scheduled run 1 (2026-12-28)
 - [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
 - [ ] Owner: if a guest pressed "I've paid" and the couple cancelled that gift before this update, the order shows as cancelled. Look at your PayPal for the money and write to the guest.

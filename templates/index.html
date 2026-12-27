@@ -248,6 +248,7 @@
       <h2 class="hx-h2">{{ t('home_tools_fund_t') }}</h2>
       <p>{{ t('give_cash_4') }}</p>
       <a class="btn btn-primary" href="{{ url_for('sample') }}">{{ t('cta_sample') }}</a>
+      {% if concierge_link_url() %}<a class="btn btn-ghost" href="{{ url_for('together_index') }}">{{ t('tog_nav') }}</a>{% endif %}
     </div>
   </div>
 </section>

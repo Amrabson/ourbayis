@@ -85,6 +85,10 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   The goal is today's full price with delivery and fee, in the pool's currency. "Have us order it" sends name, email and a signed note on with a 307 (`_concierge_typed`,
   as from a gift's window), and `_pool_ordered` in `_concierge_insert` ties the order to the page through `session["pool"]`. A cancelled order opens it again.
   Friends see names, never amounts or the order's page. Emails (made / enough) go to the organizer only and hold nothing anyone typed. Rows go after `POOL_DAYS` (180).
+  2026-12-28 (m74): a friend's part goes in -> `said` (they sent it) -> `paid` (the organizer has it; from then only the organizer changes it). `_pool_changed` after any amount
+  changes: "enough" by email right away, otherwise `news=1` for the daily `pool_mails` (`mailed` = "by"/"over" already sent). Amounts are capped by what's left. `_pool_instead` = other gifts
+  when theirs is taken or gone. `pay` is a link to a known service, `how` is plain text (no links) that friends see after joining. `/together` = `together_gifts`, filtered in app.js.
+  `pools_collecting(db, reg_id)` = registry gifts friends are collecting for: guests see a line, the couple doesn't.
   A gift on a registry is NOT held while friends collect; the page says when someone else gave it. The couple's own chip-in (`chip_in`) is separate: that money goes to them.
 - States `taken` and `gone` (it can't be given any more): neither page may ask anyone to pay, and both say to sort out money already sent. In `ordered`/`delivered` a friend can still
   pay their part, since the organizer has paid for everyone.

@@ -7,6 +7,10 @@
   {% if goods | length > 1 %}<p class="hint">{% for g in goods %}<bdi>{{ pick(g, 'name') }}</bdi>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 </div>
 {% endmacro %}
+{# amounts to tap, for the box with this id #}
+{% macro tog_quick(box) %}
+<p class="tog-quick">{% for typed_, minor in quick %}<button class="chip" type="button" data-fill="{{ box }}" data-fill-value="{{ typed_ }}"><span class="bdi">{{ tf('tog_quick_rest', amount=money(minor)) if loop.last and quick | length > 1 else money(minor) }}</span></button>{% endfor %}</p>
+{% endmacro %}
 {% macro tog_progress() %}
 <div class="chip-progress tog-progress">
   <div class="chip-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="{{ tf('chip_aria', pct=pct) }}"><span class="chip-fill" style="width: {{ pct }}%"></span></div>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ t('tog_idx_h') }} — {{ brand }}{% endblock %}
+{% block meta_desc %}{{ t('tog_idx_meta') }}{% endblock %}
+{% block head_extra %}{{ preconnect_links(gifts | map(attribute='item') | list) }}{% endblock %}
+{% block content %}
+{% set arrow = '←' if rtl else '→' %}
+<div class="home send-page">
+<section class="sheet-page catalog-head tog-head">
+  <div class="sec-inner">
+    <h1 class="section-title catalog-title">{{ t('tog_idx_h') }}</h1>
+    <p class="page-sub">{{ t('tog_idx_sub') }}</p>
+    <form class="tog-row tog-find" method="get" action="{{ url_for('together_index') }}" data-tog-find data-symbol="{{ symbol }}">
+      <label>{{ t('tog_idx_n') }}<input name="n" type="number" inputmode="numeric" min="2" max="{{ people_max }}" value="{{ n }}"></label>
+      <label>{{ tf('tog_idx_each', symbol=symbol) }}<input name="each" type="number" inputmode="numeric" min="5" max="5000" value="{{ each }}"></label>
+      <button class="btn btn-primary" type="submit">{{ t('tog_idx_show') }}</button>
+    </form>
+  </div>
+</section>
+<div class="wrap section catalog-body" id="tog-gifts">
+  <ul class="send-grid">
+    {% for g in gifts %}{% set c = g['item'] %}
+    <li class="hx-pcard send-card" data-goal="{{ g['goal'] }}"{% if not g['fits'] %} hidden{% endif %}>
+      <div class="hx-pcard-img">
+        <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="260" height="260">
+        <svg class="send-ill ill-fallback" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
+      </div>
+      <p class="hx-pcard-brand">{{ c['brand'] or c['store'] }}</p>
+      <a class="hx-pcard-name" href="{{ url_for('together_new', gift=c['seed_key'] or 'item-%d' % c['id']) }}"><span class="bdi">{{ pick(c, 'name') }}</span></a>
+      <p class="hx-pcard-price">₪{{ '{:,}'.format(c['price_nis']) }} <span data-each="{{ t('tog_idx_card') }}">{{ tf('tog_idx_card', amount=g['each']) }}</span></p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="empty-note" id="tog-none" role="status"{% if some %} hidden{% endif %}>{{ t('tog_idx_none') }}</p>
+  <p class="hint">{{ t('tog_goal_hint') }}{% set _n = estimate_note() %}{% if _n and cur != 'ILS' %} {{ _n }}{% endif %}</p>
+  <p class="send-more"><a class="link-arrow" href="{{ url_for('find') }}">{{ t('nav_find') }} <span aria-hidden="true">{{ arrow }}</span></a> <span class="hint">{{ t('tog_idx_reg') }}</span></p>
+  <p class="send-more"><a class="link-arrow" href="{{ url_for('sets_index') }}">{{ t('sets_all') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
+</div>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

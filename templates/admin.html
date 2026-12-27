@@ -34,7 +34,7 @@
 
   {% if owner %}
   <h2 class="item-h">This week</h2>
-  <p>{{ week.regs }} new {{ 'registry' if week.regs == 1 else 'registries' }}, {{ week.claims }} {{ 'gift' if week.claims == 1 else 'gifts' }} reserved, {{ week.orders }} {{ 'order' if week.orders == 1 else 'orders' }} for us. <a href="{{ url_for('admin_insights') }}">All the numbers</a></p>
+  <p>{{ week.regs }} new {{ 'registry' if week.regs == 1 else 'registries' }}, {{ week.claims }} {{ 'gift' if week.claims == 1 else 'gifts' }} reserved, {{ week.orders }} {{ 'order' if week.orders == 1 else 'orders' }} for us.{% if week.pools %} {{ week.pools }} {{ 'group of friends is' if week.pools == 1 else 'groups of friends are' }} collecting for a gift now.{% endif %} <a href="{{ url_for('admin_insights') }}">All the numbers</a></p>
   {% if recent %}
   <ul class="adm-list">
     {% for r in recent %}

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-28, giving with friends, better (owner: "try improve the system of give it with friends")
+- **A friend** taps an amount or "the rest", can change it, and says "I've sent it"; the page then stops asking them to pay and the organizer sees "Says it's sent" with "I got it".
+  Nobody can put in more than is still needed (one typo used to close the page for everyone).
+- **The organizer** can add someone who told them in person, set a day to order by (friends see it), change the payment link later, write another way to pay (Zelle, Venmo, Bit), and send
+  one reminder on WhatsApp. They see how much has reached them, and can order before everything is in and pay the rest.
+- **When the gift is given by someone else**, they're told by email and the page offers up to four others near that price. Everyone stays on the page with their amounts.
+- **Other guests on the registry see "Friends are collecting for this"**, without names. The gift isn't held.
+- **Emails to the organizer**, one a day at most: friends joined or sent their part, time to order, the gift is gone. New job `pool-mails`, part of `daily`.
+- **`/together`**: how many are you, about how much each? Shows the gifts that fit, with the price per person. Linked from the footer (in place of "One gift, several homes", which is
+  on the Send a gift page), Send a gift and the homepage's row about big gifts. `/together/new` without a gift goes there.
+- An expensive gift on a registry says what it comes to for six. The link in WhatsApp shows the gift's picture. Both pages are kept under "Your gifts" on the device.
+- New guide: "Giving a gift as a group". Admin home: how many groups are collecting now.
+- Migration 74 (`pools.how/by_date/mailed/news`, `pool_people.said`). Scheduled run 1 of 2026-12-28 (PR 12) is included.
+
 ## 2026-12-28, scheduled run 1 (auto-improve)
 - Checked: the full suite before any change (2039 passed, 3 skipped). Read the owner's last two rounds as a reviewer, which no run had read yet (paying right away and "I've paid"; reminders, money, links,
   emails to couples who stopped). Then ordered gifts as a guest, looked at them as the couple and handled them on the admin side, in Chromium on a phone's screen. Guest and couple pages in both

@@ -1745,13 +1745,13 @@
 
 // 2026-12-24 (v10): a guest's own gifts, remembered on their device. The private page (/g/..., /b/...) saves its own
 // link in localStorage; the couple's registry, /find and the "page not found" page list what was kept. Nothing is sent.
-// A question (/q/...) and an order we place for them (/o/...) are kept the same way.
+// A question (/q/...), an order we place for them (/o/...) and a gift with friends (/together/...) are kept the same way.
 (function () {
   var KEY = "ob_mine", MAX = 40;
   function load() {
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/[gbqo]\/[\w.-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
+      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/(?:[gbqo]|together(?:\/mine)?)\/[\w.-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
     } catch (e) { return []; }
   }
   function save(list) {
@@ -2036,5 +2036,27 @@ document.addEventListener("DOMContentLoaded", function () {
     if (amount) { amount.hidden = left !== 0; amount.querySelector("input").required = left === 0; }
   }
   sel.addEventListener("change", fit);
+  fit();
+})();
+
+// giving with friends: gifts that fit how many they are and about how much each gives, dearest first
+(function () {
+  var form = document.querySelector("[data-tog-find]"), box = document.getElementById("tog-gifts");
+  if (!form || !box) return;
+  var cards = box.querySelectorAll("[data-goal]"), none = document.getElementById("tog-none"), symbol = form.getAttribute("data-symbol");
+  form.querySelector("button").hidden = true;
+  function fit() {
+    var n = Math.max(2, parseInt(form.elements.n.value, 10) || 0), each = Math.max(0, parseFloat(form.elements.each.value) || 0), shown = 0;
+    if (!each) return;
+    cards.forEach(function (card) {
+      var goal = +card.getAttribute("data-goal"), line = card.querySelector("[data-each]");
+      card.hidden = goal > n * each * 100;
+      if (!card.hidden) shown++;
+      line.textContent = line.getAttribute("data-each").replace("{amount}", symbol + Math.ceil(goal / (n * 100)).toLocaleString("en"));
+    });
+    none.hidden = shown > 0;
+  }
+  form.addEventListener("input", fit);
+  form.addEventListener("submit", function (e) { e.preventDefault(); fit(); });
   fit();
 })();

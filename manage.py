@@ -4,7 +4,7 @@
 setup-server   -- first run on the server: asks for the domain + Gmail details and writes
                   instance/ob.env (random secret key included); safe to run again
 daily          -- every daily job in one go (one scheduled task): cancel-unpaid, remind-unpaid, expire-claims,
-                  remind-claims, remind-ending, remind-guests, weekly-summary, nudge-couples, send-mail, fetch-rates, backup; keeps going past a failure
+                  remind-claims, remind-ending, remind-guests, weekly-summary, nudge-couples, pool-mails, send-mail, fetch-rates, backup; keeps going past a failure
 create-admin   -- interactively (or via OB_ADMIN_PASSWORD) create an admin user
 backup         -- online backup of the live DB with an integrity check
 send-mail      -- flush the mail outbox (run this on a schedule if SMTP is set)
@@ -220,6 +220,7 @@ def cmd_daily(args):
             ("remind-dates", cmd_remind_dates, {}),
             ("weekly-summary", cmd_weekly_summary, {}),
             ("nudge-couples", cmd_nudge_couples, {}),
+            ("pool-mails", cmd_pool_mails, {}),
             ("concierge-digest", cmd_concierge_digest, {}),
             ("send-mail", cmd_send_mail, {"limit": 200}),
             ("fetch-rates", cmd_fetch_rates, {}),
@@ -288,6 +289,11 @@ def cmd_remind_unpaid(args):
 def cmd_nudge_couples(args):
     """A short email to couples who signed up and stopped halfway (app.nudge_couples). Daily."""
     return _mail_job("nudge_couples", "Queued %d email(s) to couples who stopped halfway.")
+
+
+def cmd_pool_mails(args):
+    """News for people collecting for a gift with friends (app.pool_mails). Daily."""
+    return _mail_job("pool_mails", "Queued %d email(s) about giving with friends.")
 
 
 def _mail_job(name, said):
@@ -874,6 +880,9 @@ def main():
 
     sp = sub.add_parser("nudge-couples", help="email couples who signed up and stopped halfway (schedule daily)")
     sp.set_defaults(fn=cmd_nudge_couples)
+
+    sp = sub.add_parser("pool-mails", help="email people collecting for a gift with friends: who joined, time to order (schedule daily)")
+    sp.set_defaults(fn=cmd_pool_mails)
 
     sp = sub.add_parser("expire-claims")
     sp.set_defaults(fn=cmd_expire_claims)

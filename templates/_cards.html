@@ -191,6 +191,7 @@
       {%- if st and st.chip and mode in ('registry', 'sample') %}{{ chip_progress(st) }}{% endif -%}
 
       {%- if mode == 'registry' -%}
+        {%- if item['id'] in (collecting or ()) and st.left > 0 %}<p class="gift-tog">{{ t('tog_reg_card') }}</p>{% endif -%}
         {%- if st.left > 0 -%}
           {%- if item['url'] or pay_links or cash_ok -%}
           <div class="gift-cta">

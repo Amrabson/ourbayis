@@ -176,6 +176,7 @@
             {{ price_line(item, cls='gift-price modal-price') }}
           </div>
         </div>
+        {% if item['id'] in (collecting or ()) %}<p class="tog-note">{{ t('tog_reg_note') }}</p>{% endif %}
         {% if item['variant'] %}<p class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ item['variant'] }}</span></p>{% endif %}
         {% if item['availability'] == 'unavailable' %}<p class="gift-tags"><span class="badge badge-plain badge-warn">{{ t('availability_unavailable_tag') }}</span></p>{% endif %}
         <details class="modal-about">
@@ -228,7 +229,7 @@
             <span><strong>{{ t('claim_order_opt') }}</strong> <em class="give-tag">{{ t('claim_order_tag') }}</em><small>{{ t('claim_order_note') }}</small></span></label>
           {% endif %}
         </fieldset>
-        {% if _conc and '/link' not in _conc %}<p class="tog-ask"><a href="{{ url_for('together_new', gift=_conc.split('?')[0].rsplit('/', 1)[1], reg=reg['slug'], ri=item['id']) }}">{{ t('tog_link') }}</a></p>{% endif %}
+        {% if _conc and '/link' not in _conc and item['id'] not in (collecting or ()) %}<p class="tog-ask"><a href="{{ url_for('together_new', gift=_conc.split('?')[0].rsplit('/', 1)[1], reg=reg['slug'], ri=item['id']) }}">{{ t('tog_link') }}</a>{% if (item['price_nis'] or 0) >= 500 %} <span class="hint">{{ tf('tog_ask_big', each=fmt_money(((item['price_nis'] / 60) | round(0, 'ceil') | int) * 1000, 'ILS')) }}</span>{% endif %}</p>{% endif %}
         {% elif item['url'] %}
         <p class="route-note"><strong>{{ t('claim_buy_opt') }}</strong> — {{ tf('claim_buy_opt_note', store=item['store'] or t('the_store')) }}</p>
         {% else %}

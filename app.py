@@ -6240,6 +6240,7 @@ def registry(slug):
                            bracha_sent=request.args.get("bracha") == "sent",
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
                            asked=shown_questions(db, reg), fit_rate=display_rate(),
+                           collecting=set() if is_owner else pools_collecting(db, reg["id"]),
                            reg_find_min=REG_FIND_MIN, noindex=(reg["visibility"] != "public"))
 
 
@@ -6798,11 +6799,81 @@ def _pool_view(db, pool):
             state = "taken"
     goal, got = _pool_goal(goods, cur) if goods else 0, sum(p["amount_minor"] for p in people)
     money = lambda minor: ob_money.fmt_minor(minor, cur, lang)  # noqa: E731
+    left = goal - got if goal - got >= 100 else 0   # (less than the smallest amount anyone can give is nothing)
     return dict(pool=pool, goods=goods, reg=reg, people=people, req=req, state=state, cur=cur, money=money, goal=goal, got=got,
-                left=max(goal - got, 0), pct=min(100, got * 100 // goal) if goal else 0,
+                left=left, pct=min(100, got * 100 // goal) if goal else 0,
+                came=sum(p["amount_minor"] for p in people if p["paid"]), quick=_pool_quick(left, cur),
                 couple=(pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg else "",
+                names={x: pick(ob_sets.BY_SLUG[pool["set_slug"]], "name", x) if pool["set_slug"] in ob_sets.BY_SLUG else
+                       pick(goods[0], "name", x) if goods else "" for x in ("en", "he")},
+                pic=next((r["image"] for r in goods if (r["image"] or "").startswith("https://")), ""),
                 what=pick(ob_sets.BY_SLUG[pool["set_slug"]], "name", lang) if pool["set_slug"] in ob_sets.BY_SLUG else pick(goods[0], "name", lang) if goods else "",
                 symbol=ob_money.CURRENCY_SYMBOLS.get(cur, cur), noindex=True)
+
+
+def _pool_quick(left, cur):
+    """Amounts to tap: [(what goes in the box, minor units)], round ones first and then all that's left."""
+    out = [(str(x), x * 100) for x in ((50, 100, 180, 360) if cur == "ILS" else (18, 36, 54, 100)) if x * 100 < left]
+    return out + [("%d.%02d" % divmod(left, 100) if left % 100 else str(left // 100), left)] if left else []
+
+
+def _pool_by_date(raw):
+    """The day they'd like to order, as an ISO date: "" when left empty, None when it isn't a day we can keep the page for."""
+    raw = (raw or "").strip()
+    if not raw:
+        return ""
+    try:
+        day = date.fromisoformat(raw)
+    except ValueError:
+        return None
+    return day.isoformat() if 0 <= (day - _today()).days <= POOL_DAYS - 10 else None
+
+
+def _pool_pay(raw):
+    """A typed payment link as we keep it ("" for none). Raises ValueError with the message's key."""
+    raw = (raw or "").strip()
+    return ob_security.classify_pay_url(raw)[1] if raw else ""
+
+
+def _pool_how(raw):
+    """How else friends can pay them ("Zelle 555-0100"), "" for nothing, None when it holds a link: those go in the box for one,
+    which takes only payment services we know."""
+    raw = " ".join((raw or "").split())[:120]
+    return None if "/" in raw or "www." in raw.lower() else raw
+
+
+def pools_collecting(db, reg_id):
+    """The gifts on a registry friends are collecting for right now (their ids), so other guests can pick something else. It's only
+    said, never held: a page nobody joined stops counting after three days, any page after a month or once its day has passed."""
+    return {r[0] for r in db.execute(
+        "SELECT p.ritem_id FROM pools p WHERE p.registry_id=? AND p.ritem_id IS NOT NULL AND p.created_at >= datetime('now', '-30 days')"
+        " AND (p.by_date='' OR p.by_date >= ?) AND (p.created_at >= datetime('now', '-3 days')"
+        "  OR (SELECT COUNT(*) FROM pool_people WHERE pool_id=p.id) > 1)"
+        " AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.id=p.req_id AND q.status != 'cancelled')",
+        (reg_id, (_today() - timedelta(days=2)).isoformat()))}
+
+
+def _pool_instead(db, v):
+    """Up to four other gifts for a page whose gift can't be given any more, nearest in price first: [dict(item, ri)]. What's still
+    open on the couple's registry, otherwise the same kind of gift from the catalog."""
+    if v["state"] not in ("taken", "gone") or not v["goods"]:
+        return []
+    reg, was, price = v["reg"], {r["id"] for r in v["goods"]}, sum(r["price_nis"] or 0 for r in v["goods"])
+    near, out = (lambda o: abs((o["item"]["price_nis"] or 0) - price)), []
+    if reg is not None and not reg["closed_at"] and reg["visibility"] != "draft":
+        held, given = pools_collecting(db, reg["id"]), item_claim_breakdown(reg["id"])
+        for r in db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL"
+                            " AND COALESCE(chip_in,0)=0", (reg["id"],)).fetchall():
+            item = db.execute("SELECT * FROM catalog_items WHERE id=?", (r["catalog_id"],)).fetchone()
+            if (item is not None and item["id"] not in was and r["id"] not in held and concierge_ok(item)
+                    and (given.get(r["id"]) or _blank_breakdown())["committed"] < r["qty_wanted"]):
+                out.append(dict(item=item, ri=r["id"]))
+    if not out and (reg is None or else_ok(reg)):
+        off = _else_taken(db, reg["id"]) if reg is not None else set()
+        out = [dict(item=r, ri=0) for r in db.execute(
+            "SELECT * FROM catalog_items WHERE active=1 AND category=? AND image != ''", (v["goods"][0]["category"],)).fetchall()
+            if r["id"] not in was | off and concierge_ok(r)]
+    return sorted(out, key=near)[:4]
 
 
 def _join_names(names, lang):
@@ -6828,6 +6899,40 @@ def _pool_mail(db, pool, key):
               html=mail_html(lang, body, button=(_t("mail_pool_btn", lang), link)))
 
 
+def _pool_changed(db, pool):
+    """Something happened on the page: said once a day (pool_mails), or right away when there's enough for the gift."""
+    if not _pool_view(db, pool)["left"] and db.execute("UPDATE pools SET told=1, news=0 WHERE id=? AND told=0", (pool["id"],)).rowcount:
+        _pool_mail(db, pool, "pool_full")
+    else:
+        db.execute("UPDATE pools SET news=1 WHERE id=?", (pool["id"],))
+
+
+def pool_mails(db):
+    """One email at most a day to whoever started a page for friends: the gift can't be given any more; it's time to order (the day
+    before the day they chose, or a week without one); or friends joined or paid. The first two once each. Not on Shabbos or Yom
+    Tov. `manage.py pool-mails`, part of `daily`. Returns how many."""
+    if il_rest_day(il_now().date()):
+        return 0
+    today, n = _today(), 0
+    for pool in db.execute("SELECT * FROM pools WHERE created_at >= datetime('now', ?) ORDER BY id", ("-%d days" % POOL_DAYS,)).fetchall():
+        v = _pool_view(db, pool)
+        had, key = pool["mailed"].split(), ""
+        if v["state"] in ("taken", "gone"):
+            key = "" if "over" in had else "over"
+        elif v["state"] == "open":
+            by = _event_day(pool["by_date"])
+            due = 0 <= (today - by).days + 1 <= 4 if by else 7 <= _days_since(pool["created_at"]) <= 21 and len(v["people"]) > 1
+            key = "by" if due and "by" not in had else "news" if pool["news"] else ""
+        if not key:
+            continue
+        with ob_db.write_txn(db):
+            db.execute("UPDATE pools SET news=0, mailed=? WHERE id=?",
+                       (" ".join(had + [key]) if key != "news" else pool["mailed"], pool["id"]))
+            _pool_mail(db, pool, "pool_" + key)
+        n += 1
+    return n
+
+
 def _pool_ordered(db, row, req_id):
     """The person who pressed "have us order it" on their page has now sent the order: friends see it there. Not when they
     ordered the same thing for someone else in between."""
@@ -6847,16 +6952,50 @@ def _pool_add(db, pool, name, amount, paid=0):
                           (pool["id"], name, amount, paid)).lastrowid
 
 
+TOGETHER_PRICES, TOGETHER_MAX = (250, 4000), 60   # shekels; how many gifts the page has to choose from
+
+
+def together_gifts(db, cur):
+    """[(gift, all of it in `cur`)] worth giving with friends, dearest first: gifts of every kind, no more than three of one."""
+    rows = [r for r in db.execute(
+        "SELECT * FROM catalog_items WHERE active=1 AND image != '' AND price_nis BETWEEN ? AND ?"
+        " ORDER BY featured DESC, clicks DESC, id", TOGETHER_PRICES).fetchall() if concierge_ok(r)]
+    kinds, turns = {}, []
+    for r in rows:
+        kind = (r["category"], ob_types.type_of(r))
+        kinds[kind] = kinds.get(kind, 0) + 1
+        if kinds[kind] <= 3:
+            turns.append((kinds[kind], len(turns), r))
+    picked = [r for _turn, _n, r in sorted(turns, key=lambda x: x[:2])[:TOGETHER_MAX]]
+    return sorted(((r, _pool_goal([r], cur)) for r in picked), key=lambda x: -x[1])
+
+
+@app.route("/together")
+def together_index():
+    """Gifts that suit a few friends, by how many they are and about how much each gives. The script does it as they type."""
+    if not CONCIERGE_ON:   # (a guide links here)
+        return redirect(url_for("send_page"))
+    db, cur = get_db(), _concierge_default_currency()
+    n = min(max(_row_id(request.args.get("n")) or 6, 2), POOL_PEOPLE_MAX)
+    each = min(max(_row_id(request.args.get("each")) or (180 if cur == "ILS" else 54), 5), 5000)
+    gifts = [dict(item=r, goal=goal, each=ob_money.fmt_minor(-(-goal // (n * 100)) * 100, cur, current_lang()), fits=goal <= n * each * 100)
+             for r, goal in together_gifts(db, cur)]
+    return render_template("together_index.html", gifts=gifts, n=n, each=each, cur=cur, symbol=ob_money.CURRENCY_SYMBOLS.get(cur, cur),
+                           some=any(x["fits"] for x in gifts), people_max=POOL_PEOPLE_MAX)
+
+
 @app.route("/together/new", methods=["GET", "POST"])
 def together_new():
     """Start a page for giving a gift or a set together."""
     if not CONCIERGE_ON:
         abort(404)
     db, lang, f = get_db(), current_lang(), request.values
+    if not f.get("gift") and not f.get("set"):   # no gift yet
+        return redirect(url_for("together_index"))
     what = _pool_what(db, f)
     if what is None:
         flash(_t("tog_gone", lang), "err")
-        return redirect(url_for("sets_index"))
+        return redirect(url_for("together_index"))
     form_key = (request.form.get("form_key") or "").strip()[:80]
     if form_key and (session.get("claim_tokens") or {}).get(form_key):
         return redirect(url_for("together_mine", token=session["claim_tokens"][form_key]))   # the same form sent twice
@@ -6866,17 +7005,23 @@ def together_new():
             return redirect(url_for("index"))
         name = " ".join((f.get("name") or "").split())[:60]
         email = (f.get("email") or "").strip()[:200]
-        pay, bad = (f.get("pay") or "").strip(), ""
-        mine = _pool_amount(f.get("mine")) if (f.get("mine") or "").strip() else 0
+        pay, bad, by, how = "", "", _pool_by_date(f.get("by_date")), _pool_how(f.get("how"))
+        mine, goal = _pool_amount(f.get("mine")) if (f.get("mine") or "").strip() else 0, _pool_goal(what["goods"], cur)
         if not name:
             bad = "form_error"
         elif not ob_security.valid_email(email):
             bad = "conc_err_email"
         elif mine is None:
             bad = "tog_err_amount"
-        elif pay:
+        elif mine > goal:
+            bad = "tog_err_over"
+        elif by is None:
+            bad = "tog_err_by"
+        elif how is None:
+            bad = "tog_err_how"
+        else:
             try:
-                pay = ob_security.classify_pay_url(pay)[1]
+                pay = _pool_pay(f.get("pay"))
             except ValueError as e:
                 bad = str(e)
         if not bad:
@@ -6884,9 +7029,9 @@ def together_new():
                 abort(429)
             forget_old(db)
             pool_id = db.execute(
-                "INSERT INTO pools (name, email, pay, currency, goods, set_slug, registry_id, ritem_id, lang)"
-                " VALUES (?,?,?,?,?,?,?,?,?)",
-                (name, email, pay, cur, ",".join(str(r["id"]) for r in what["goods"]), what["s"]["slug"] if what["s"] else "",
+                "INSERT INTO pools (name, email, pay, how, currency, by_date, goods, set_slug, registry_id, ritem_id, lang)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (name, email, pay, how, cur, by, ",".join(str(r["id"]) for r in what["goods"]), what["s"]["slug"] if what["s"] else "",
                  what["reg"]["id"] if what["reg"] else None, what["ritem"]["id"] if what["ritem"] else None, lang)).lastrowid
             pool = db.execute("SELECT * FROM pools WHERE id=?", (pool_id,)).fetchone()
             if mine:
@@ -6896,10 +7041,11 @@ def together_new():
             token = _pool_token(pool_id, mine=True)
             _remember_claim_token(form_key, token)
             return redirect(url_for("together_mine", token=token))
-        flash(_t(bad, lang), "err")
+        flash(tf(bad, lang, left=ob_money.fmt_minor(goal, cur, lang)), "err")
         status = 400
     reg = what["reg"]
     return render_template("together_new.html", what=what, reg=reg, typed=request.form, cur=cur, noindex=True,
+                           by_min=_today().isoformat(), by_max=(_today() + timedelta(days=POOL_DAYS - 10)).isoformat(),
                            currencies=_concierge_currencies(), goals={c: ob_money.fmt_minor(_pool_goal(what["goods"], c), c, lang)
                                                                       for c in _concierge_currencies()},
                            couple=(pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg else "",
@@ -6927,19 +7073,36 @@ def together_page(token):
     if request.method == "POST":
         if is_spam():
             return here
-        if rate_limited("together_join", limit=12, per=600):
+        if rate_limited("together_join", limit=40, per=600):   # (a whole yeshiva can be behind one address)
             abort(429)
-        if request.form.get("do") == "leave":
-            if mine and not mine["paid"]:
-                db.execute("DELETE FROM pool_people WHERE id=?", (mine["id"],))
-            return here
+        do = request.form.get("do")
         v = _pool_view(db, pool)
+        if do in ("leave", "sent", "unsent", "change"):   # their own part, until the organizer has it
+            if not mine or mine["paid"]:
+                return here
+            if do == "leave":
+                db.execute("DELETE FROM pool_people WHERE id=?", (mine["id"],))
+            elif do == "change":
+                amount, most = _pool_amount(request.form.get("amount")), v["left"] + mine["amount_minor"]
+                if v["state"] != "open" or mine["said"]:
+                    return here
+                if amount is None or amount > most:
+                    flash(tf("tog_err_over", lang, left=v["money"](most)) if amount else _t("tog_err_amount", lang), "err")
+                    return here
+                db.execute("UPDATE pool_people SET amount_minor=? WHERE id=?", (amount, mine["id"]))
+                _pool_changed(db, pool)
+            elif do == "unsent" or v["state"] not in ("taken", "gone"):
+                db.execute("UPDATE pool_people SET said=CASE WHEN ? THEN datetime('now') ELSE '' END WHERE id=?", (do == "sent", mine["id"]))
+                if do == "sent":
+                    db.execute("UPDATE pools SET news=1 WHERE id=?", (pool["id"],))
+            return here
         name = " ".join((request.form.get("name") or "").split())[:60]
         amount = _pool_amount(request.form.get("amount"))
         if mine or v["state"] != "open" or not v["left"]:
             return here   # sent twice, or it's over: the page says so
-        if not name or amount is None:
-            flash(_t("tog_err_amount" if name else "form_error", lang), "err")
+        bad = "form_error" if not name else "tog_err_amount" if amount is None else "tog_err_over" if amount > v["left"] else ""
+        if bad:
+            flash(tf(bad, lang, left=v["money"](v["left"])), "err")
             return render_template("together.html", token=token, mine=None, typed=request.form, **v), 400
         row_id = _pool_add(db, pool, name, amount)
         if row_id is None:
@@ -6947,8 +7110,7 @@ def together_page(token):
             return here
         ins = dict(list(ins.items())[-9:], **{str(pool["id"]): row_id})
         session["pool_in"] = ins
-        if v["got"] + amount >= v["goal"] and db.execute("UPDATE pools SET told=1 WHERE id=? AND told=0", (pool["id"],)).rowcount:
-            _pool_mail(db, pool, "pool_full")
+        _pool_changed(db, pool)
         track("pool_join")
         return here
     v = _pool_view(db, pool)
@@ -6968,6 +7130,40 @@ def together_mine(token):
             db.execute("UPDATE pool_people SET paid=1-paid WHERE id=? AND pool_id=?", (who, pool["id"]))
         elif do == "remove":
             db.execute("DELETE FROM pool_people WHERE id=? AND pool_id=?", (who, pool["id"]))
+        elif do == "add":   # someone who told them, or paid them, without the page
+            v = _pool_view(db, pool)
+            name, amount = " ".join((request.form.get("name") or "").split())[:60], _pool_amount(request.form.get("amount"))
+            bad = "form_error" if not name else "tog_err_amount" if amount is None else "tog_err_over" if amount > v["left"] else ""
+            if v["state"] == "open" and bad:
+                flash(tf(bad, lang, left=v["money"](v["left"])), "err")
+            elif v["state"] == "open" and _pool_add(db, pool, name, amount, paid=1 if request.form.get("paid") else 0) is None:
+                flash(_t("tog_err_many", lang), "err")
+            return redirect(url_for("together_mine", token=token, _anchor="who"))
+        elif do == "edit":
+            by, how = _pool_by_date(request.form.get("by_date")), _pool_how(request.form.get("how"))
+            try:
+                pay = _pool_pay(request.form.get("pay"))
+                if how is None:
+                    raise ValueError("tog_err_how")
+                if by is None and (request.form.get("by_date") or "") != pool["by_date"]:   # (their old day may have passed)
+                    raise ValueError("tog_err_by")
+            except ValueError as e:
+                flash(_t(str(e), lang), "err")
+                return redirect(url_for("together_mine", token=token))
+            if by is not None and by != pool["by_date"]:   # another day: remind them of that one
+                db.execute("UPDATE pools SET by_date=?, mailed=? WHERE id=?",
+                           (by, " ".join(x for x in pool["mailed"].split() if x != "by"), pool["id"]))
+            db.execute("UPDATE pools SET pay=?, how=? WHERE id=?", (pay, how, pool["id"]))
+            flash(_t("tog_saved", lang), "ok")
+        elif do == "instead":   # the same friends, another gift
+            pick_ = (_row_id(request.form.get("gift")), _row_id(request.form.get("ri")))
+            with ob_db.write_txn(db):
+                new = next((o for o in _pool_instead(db, _pool_view(db, pool)) if (o["item"]["id"], o["ri"]) == pick_), None)
+                if new:
+                    db.execute("UPDATE pools SET goods=?, set_slug='', ritem_id=?, told=0, mailed='' WHERE id=?",
+                               (str(new["item"]["id"]), new["ri"] or None, pool["id"]))
+            if new:
+                flash(_t("tog_instead_done", lang), "ok")
         elif do == "close":
             db.execute("DELETE FROM pools WHERE id=?", (pool["id"],))
             flash(_t("tog_closed", lang), "ok")
@@ -6983,7 +7179,11 @@ def together_mine(token):
     names = [p["name"] for p in v["people"]] or [pool["name"]]
     signed = tf("tog_signed", lang, names=_join_names(names, lang))
     msg = tf("tog_msg" if v["couple"] else "tog_msg_any", lang, couple=v["couple"], item=v["what"], link=link)
+    again = tf("tog_remind_msg" if v["couple"] else "tog_remind_msg_any", lang, couple=v["couple"], item=v["what"], link=link)
     return render_template("together_mine.html", token=token, link=link, wa="https://wa.me/?text=" + quote(msg), signed=signed,
+                           wa_again="https://wa.me/?text=" + quote(again) if any(not p["paid"] and not p["said"] for p in v["people"]) else "",
+                           instead=_pool_instead(db, v), by_min=_today().isoformat(),
+                           by_max=(_today() + timedelta(days=POOL_DAYS - 10)).isoformat(),
                            mailed=ob_mail.configured(), own=mail_url("together_mine", lang, token=token),
                            track_url=url_for("concierge_track", token=concierge_track_token(v["req"]["id"])) if v["req"] else "", **v)
 
@@ -12790,7 +12990,9 @@ def admin_home():
         no_mail=owner and not ob_mail.configured(),
         week=dict(regs=n("SELECT COUNT(*) FROM registries WHERE created_at >= " + week),
                   claims=n("SELECT COUNT(*) FROM claims WHERE status != 'cancelled' AND created_at >= " + week),
-                  orders=n("SELECT COUNT(*) FROM concierge_requests WHERE created_at >= " + week)) if owner else None,
+                  orders=n("SELECT COUNT(*) FROM concierge_requests WHERE created_at >= " + week),
+                  pools=n("SELECT COUNT(*) FROM pools p WHERE req_id=0 AND created_at >= datetime('now', '-60 days')"
+                          " AND (SELECT COUNT(*) FROM pool_people WHERE pool_id=p.id) > 1")) if owner else None,
         recent=db.execute("SELECT r.*, u.name AS owner_name, u.email AS owner_email FROM registries r JOIN users u"
                           " ON u.id = r.user_id ORDER BY r.created_at DESC LIMIT 6").fetchall() if owner else [])
 
@@ -13431,7 +13633,7 @@ INSIGHT_ENDPOINT_NAMES = {
     "setup_cost": "Setup cost calculator", "checklist_page": "New home checklist", "list_quiz": "Build my list quiz",
     "compare_index": "Compare index", "compare_group": "Comparison pages",
     "search_page": "Search", "card_page": "Card maker",
-    "send_page": "Send a gift (landing)", "send_item": "Send a gift (item pages)",
+    "together_index": "Give with friends (landing)", "send_page": "Send a gift (landing)", "send_item": "Send a gift (item pages)",
     "collections_index": "Collections index", "collection_page": "Collection pages",
 }
 
@@ -13849,7 +14051,7 @@ def sitemap():
               "advertise", "guides", "gift_ideas", "checklist_page", "list_quiz", "send_page", "card_page", "remember")]
     if CONCIERGE_ON:
         pages += [ext_url("sets_index")] + [ext_url("gift_set", slug=s["slug"]) for s in gift_sets(get_db())]
-        pages.append(ext_url("homes_page"))
+        pages += [ext_url("homes_page"), ext_url("together_index")]
     pages += [ext_url("send_page", occ=o) for o in SEND_OCCASIONS]
     pages += [ext_url("gift_ideas", band=slug) for slug in IDEAS_BANDS]
     pages += [ext_url("gift_category", cat_slug=slug) for slug in GIFT_CATS]

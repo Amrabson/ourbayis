@@ -31,6 +31,7 @@ _CTAS = {
     "send_wedding": ("send_page", "guide_cta_send_wedding", {"occ": "wedding"}),
     "pesach_collection": ("collection_page", "guide_cta_pesach", {"slug": "pesach-kitchen"}),
     "find": ("find", "nav_find"),
+    "together": ("together_index", "guide_cta_together"),
     "send_girl": ("send_page", "guide_cta_send_girl", {"occ": "girl"}),
     "checklist": ("checklist_page", "guide_cta_checklist"),  # 2026-12-11; also used by one section (guide.html)
 }
@@ -1728,6 +1729,92 @@ GUIDES = [
         "cta": "catalog",
     },
     {
+        "slug": "giving-a-gift-as-a-group",
+        "icon": "i-gift",
+        "updated": "2026-12-28",
+        "title": "Giving a gift as a group: friends, an office or a shiur",
+        "title_he": "מתנה מקבוצה: חברים, משרד או שיעור",
+        "summary": "One bigger gift instead of six small ones: who collects, how much to ask for, how to "
+                   "remind people nicely, and what to do when there's too little or too much.",
+        "summary_he": "מתנה אחת גדולה במקום שש קטנות: מי אוסף את הכסף, כמה לבקש, איך להזכיר בעדינות, "
+                      "ומה עושים כשחסר או כשנשאר.",
+        "sections": [
+            {
+                "h": "One person collects",
+                "h_he": "אדם אחד אוסף",
+                "p": ["A group gift works when one person takes it on. That person chooses the gift, "
+                      "sends the message, keeps track of the money and orders. When two people share "
+                      "it, each one thinks the other has done it.",
+                      "Whoever collects should be someone everyone in the group knows, because the "
+                      "money goes to them first."],
+                "p_he": ["מתנה מקבוצה מצליחה כשאדם אחד לוקח את זה על עצמו: בוחר את המתנה, שולח את "
+                         "ההודעה, עוקב אחרי הכסף ומזמין. כששניים מתחלקים, כל אחד חושב שהשני כבר טיפל.",
+                         "כדאי שמי שאוסף יהיה מישהו שכולם בקבוצה מכירים, כי הכסף עובר קודם אליו."],
+            },
+            {
+                "h": "Choose the gift first, then ask",
+                "h_he": "קודם בוחרים מתנה, ואז מבקשים",
+                "p": ["“We're giving them a mixer, want to join?” gets more answers than "
+                      "“should we get them something?”. People can picture the gift, and they "
+                      "know when it's covered.",
+                      "If the couple has a registry, start there. The bigger things on it are usually "
+                      "the last to be given, and those are the ones a group can manage."],
+                "p_he": ["על „אנחנו נותנים להם מיקסר, רוצים להצטרף?” עונים יותר מאשר על „אולי ניתן להם "
+                         "משהו?”. ככה יודעים מה המתנה, ויודעים מתי יש מספיק.",
+                         "אם לזוג יש רשימה, כדאי להתחיל ממנה. הדברים הגדולים נשארים בדרך כלל לסוף, "
+                         "ודווקא אותם קבוצה יכולה לתת."],
+            },
+            {
+                "h": "How much to ask for",
+                "h_he": "כמה לבקש",
+                "p": ["Divide the full price, with delivery, by fewer people than you're asking. If "
+                      "ten people get the message, plan on six or seven.",
+                      "Let everyone choose their own amount, and don't tell the group who gave what. "
+                      "Some can give more and some less, and nobody should have to explain."],
+                "p_he": ["חלקו את המחיר המלא, כולל משלוח, בפחות אנשים ממה שאתם פונים אליהם. אם עשרה "
+                         "מקבלים את ההודעה, תכננו על שישה או שבעה.",
+                         "תנו לכל אחד לבחור סכום בעצמו, ואל תספרו לקבוצה כמה כל אחד נתן. יש מי שיכול "
+                         "יותר ויש מי שפחות, ואף אחד לא צריך להסביר."],
+            },
+            {
+                "h": "Give it a day, and remind once",
+                "h_he": "קובעים תאריך, ומזכירים פעם אחת",
+                "p": ["Say in the first message when you're ordering. Leave a week for people to "
+                      "answer, and time for the store to deliver: big appliances and furniture in "
+                      "Israel can take two weeks or more.",
+                      "One reminder to the whole group, a day or two before, is enough. Write to a "
+                      "person privately only if they said they're in."],
+                "p_he": ["כתבו כבר בהודעה הראשונה מתי מזמינים. השאירו שבוע לתשובות, וגם זמן למשלוח: "
+                         "מוצרי חשמל גדולים ורהיטים יכולים לקחת שבועיים ויותר.",
+                         "תזכורת אחת לכל הקבוצה, יום או יומיים לפני, מספיקה. בפרטי כותבים רק למי שכבר "
+                         "אמר שהוא משתתף."],
+            },
+            {
+                "h": "Too little, or too much",
+                "h_he": "חסר, או נשאר",
+                "p": ["If it falls short, whoever collects can add the difference, or choose something "
+                      "that costs a little less. If there's money left over, add a small second gift, "
+                      "or give it to the couple with the card. Tell the group which it was."],
+                "p_he": ["אם חסר, מי שאוסף יכול להשלים את ההפרש, או לבחור משהו קצת פחות יקר. אם נשאר, "
+                         "אפשר להוסיף מתנה קטנה או לתת את הסכום לזוג עם הכרטיס. ספרו לקבוצה מה עשיתם."],
+            },
+            {
+                "h": "Put every name on it",
+                "h_he": "כותבים את כל השמות",
+                "p": ["Write everyone who gave on the card, in any order and without amounts. The "
+                      "couple will want to thank each of them.",
+                      "On OurBayis you can make one page for all of this: friends open your link, say "
+                      "how much they're in for and pay you directly, and when you're ready we order "
+                      "the gift and have it delivered, for a small service fee."],
+                "p_he": ["כתבו על הכרטיס את כל מי שנתן, בכל סדר ובלי סכומים. הזוג ירצה להודות לכל אחד.",
+                         "ב-OurBayis אפשר לפתוח עמוד אחד לכל זה: החברים פותחים את הקישור שלכם, כותבים "
+                         "בכמה הם משתתפים ומשלמים לכם ישירות. כשאתם מוכנים, אנחנו מזמינים את המתנה "
+                         "ודואגים למשלוח, תמורת עמלת שירות קטנה."],
+            },
+        ],
+        "cta": "together",
+    },
+    {
         "slug": "chanukas-habayis-and-aliyah-gifts",
         "icon": "i-candles",
         "updated": "2026-11-12",
@@ -2808,6 +2895,7 @@ GUIDE_COMPARE = {
     "first-home-on-a-kollel-budget": ("fridge", "washing-machine", "platta", "shabbos-urn", "mattress", "pots-set"),
     "gifts-for-the-chassan-and-kallah": ("shas-set", "siddur-ashkenaz", "tallis-tefillin-bags", "kiddush-cup",
                                          "candlesticks", "havdalah-set"),
+    "giving-a-gift-as-a-group": ("washing-machine", "dining-set", "shas-set", "couch", "platta", "stroller"),
     "sheva-brachos-gifts": ("kiddush-cup", "candlesticks", "challah-board", "shabbos-urn", "platta", "havdalah-set"),
     "a-first-seforim-shelf": ("siddur-ashkenaz", "tehillim", "mishnayos", "shas-set", "mikraos-gedolos", "bookcase"),
     "a-first-pesach-kitchen": ("pots-set", "dinnerware-fleishig", "cutlery", "seder-cover", "cutting-board",
@@ -2833,7 +2921,7 @@ TOPICS = (
     ("shabbos", ("shabbos-kitchen-equipment-buying-guide", "first-yom-tov-year-in-a-new-home", "a-first-pesach-kitchen",
                  "a-first-seforim-shelf")),
     ("gifts", ("wedding-gifts-israel-guests-from-abroad", "giving-from-abroad", "sending-a-cash-gift-to-israel-from-abroad",
-               "sheva-brachos-gifts", "gifts-for-the-chassan-and-kallah", "chanukas-habayis-and-aliyah-gifts",
+               "giving-a-gift-as-a-group", "sheva-brachos-gifts", "gifts-for-the-chassan-and-kallah", "chanukas-habayis-and-aliyah-gifts",
                "bar-mitzvah-gifts-that-last", "gifts-for-a-bris-in-israel", "gifts-for-a-new-baby-girl")),
     ("registry", ("building-your-registry", "how-to-tell-guests-about-a-registry",
                   "registry-when-you-already-have-hand-me-downs", "baby-registry-checklist-israel",

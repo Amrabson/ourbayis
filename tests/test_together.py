@@ -86,7 +86,10 @@ def test_from_the_link_to_the_order(shop, app_module):  # noqa: F811
 def test_the_emails_repeat_nothing_anyone_typed_and_enough_is_said_once(shop, app_module):  # noqa: F811
     org = app_module.app.test_client()
     mine, friends = _links(org, _start(org))
-    for name, amount in (("Sara Bad.example", "5000"), ("Late", "5")):
+    _c, r = _in(app_module, friends, "Typo", "5000")               # far more than the gift costs
+    assert r.status_code == 400 and "is still needed" in r.get_data(as_text=True) and not _run("SELECT 1 FROM pool_people")
+    rest = re.findall(r'data-fill-value="([\d.]+)"', _html(org, friends))[-1]
+    for name, amount in (("Sara Bad.example", rest), ("Late", "5")):
         _in(app_module, friends, name, amount)
     mails = _run("SELECT * FROM mail_outbox WHERE to_addr='dovid@example.com' ORDER BY id")
     assert len(mails) == 2 and all(mine.rsplit("/", 1)[1] in x["body"] for x in mails)
@@ -211,7 +214,7 @@ def test_nobody_is_told_to_pay_for_a_gift_that_can_not_be_given(shop, app_module
     assert t["tog_" + why] in unescape(preview) and t["tog_sub"].format(name="Dovid") not in unescape(preview)   # where the link is pasted
     page = _main(paid, friends, lang)
     assert t["tog_back"].format(name="Dovid") in page and t["tog_got_yours"].format(name="Dovid") not in page
-    assert t["tog_give_back"] in _main(org, mine, lang)
+    assert t["tog_give_back_or"] in _main(org, mine, lang) or t["tog_give_back"] in _main(org, mine, lang)
 
 
 def test_once_it_is_ordered_a_friend_can_still_pay_their_part(shop, app_module):  # noqa: F811
@@ -261,3 +264,163 @@ def test_another_order_for_the_same_gift_is_not_the_friends_one(shop, app_module
 def test_both_languages():
     new = [k for k in i18n.T_EN if k.startswith(("tog_", "mail_pool_", "privacy_tog_"))]
     assert len(new) > 50 and all(i18n.T_HE.get(k) and i18n.T_HE[k] != i18n.T_EN[k] for k in new)
+
+
+def _post(c, url, **kw):
+    return c.post(url, data=dict(csrf_token=get_csrf(_html(c, url)), **kw))
+
+
+def test_a_friend_says_they_sent_it_or_changes_the_amount(shop, app_module):  # noqa: F811
+    org = app_module.app.test_client()
+    mine, friends = _links(org, _start(org))
+    c, _r = _in(app_module, friends, "Sara", "18")
+    _post(c, friends, do="change", amount="36")
+    assert "paypal.me/dovidexample/36USD" in _html(c, friends)
+    _post(c, friends, do="change", amount="99999")
+    assert _run("SELECT amount_minor FROM pool_people")[0][0] == 3600
+    _post(c, friends, do="sent")
+    page = _main(c, friends, "en")
+    assert "You sent $36" in page and "paypal.me" not in page
+    _post(c, friends, do="change", amount="5")                     # they said it's on its way: the amount stands
+    assert _run("SELECT amount_minor FROM pool_people")[0][0] == 3600
+    assert "Says it's sent" in _main(org, mine, "en") and "Remind them" not in _main(org, mine, "en")
+    _post(c, friends, do="unsent")
+    assert "paypal.me/dovidexample/36USD" in _html(c, friends) and "Remind them" in _main(org, mine, "en")
+    _post(c, friends, do="sent")
+    _post(org, mine, do="paid", who=_run("SELECT id FROM pool_people")[0]["id"])
+    assert "Dovid has your part" in _html(c, friends)
+    for do in ("unsent", "leave", "change"):                       # Dovid has it: only he changes anything now
+        _post(c, friends, do=do, amount="5")
+    assert [tuple(r) for r in _run("SELECT amount_minor, paid FROM pool_people")] == [(3600, 1)]
+
+
+def test_the_organizer_adds_someone_and_changes_the_link_and_the_day(shop, app_module):  # noqa: F811
+    from datetime import timedelta
+    org, today = app_module.app.test_client(), app_module._today()
+    mine, friends = _links(org, _start(org))
+    _post(org, mine, do="add", name="Zaidy", amount="20", paid="1")
+    _post(org, mine, do="add", name="", amount="20")
+    _post(org, mine, do="add", name="Typo", amount="9999")
+    assert [tuple(r) for r in _run("SELECT name, amount_minor, paid FROM pool_people")] == [("Zaidy", 2000, 1)]
+    day = (today + timedelta(days=9)).isoformat()
+    _post(org, mine, do="edit", pay="paypal.me/another", by_date=day)
+    _post(org, mine, do="edit", pay="https://evil.example/x", by_date=day)
+    _post(org, mine, do="edit", pay="paypal.me/another", by_date="2020-01-01")
+    row = _run("SELECT pay, by_date FROM pools")[0]
+    assert "another" in row["pay"] and row["by_date"] == day
+    assert app_module.format_date(day, "en") in _main(app_module.app.test_client(), friends, "en")
+    assert _start(org, by_date="2020-01-01").status_code == 400
+
+
+def _mails(m, day=None):
+    with m.app.test_request_context("/", base_url="https://example.org"):
+        db = _db()
+        m.g.db = db
+        return m.pool_mails(db)
+
+
+def test_one_email_a_day_and_each_reminder_once(shop, app_module, monkeypatch):  # noqa: F811
+    from datetime import timedelta
+    m, org = app_module, app_module.app.test_client()
+    monkeypatch.setattr(m, "il_rest_day", lambda d: False)
+    today = m._today()
+    mine, friends = _links(org, _start(org, mine="10", by_date=(today + timedelta(days=5)).isoformat()))
+    assert _mails(m) == 0                                          # nothing happened yet
+    _in(m, friends, "Sara", "10")
+    _in(m, friends, "Rivka", "10")
+    assert (_mails(m), _mails(m)) == (1, 0)
+    monkeypatch.setattr(m, "_today", lambda: today + timedelta(days=4))
+    assert (_mails(m), _mails(m)) == (1, 0)                        # the day before the one they chose
+    _run("UPDATE catalog_items SET availability='unavailable'")
+    assert (_mails(m), _mails(m)) == (1, 0)                        # it can't be ordered any more
+    subjects = [r["subject"] for r in _run("SELECT subject, body FROM mail_outbox ORDER BY id")]
+    assert subjects[1:] == [i18n.T_EN["mail_pool_%s_subj" % k] for k in ("news", "by", "over")]
+    assert not any("Sara" in r["body"] or "Dovid" in r["body"] for r in _run("SELECT body FROM mail_outbox"))
+    monkeypatch.setattr(m, "il_rest_day", lambda d: True)
+    _run("UPDATE pools SET mailed=''")
+    assert _mails(m) == 0                                          # Shabbos
+
+
+def test_other_guests_hear_that_friends_are_collecting(shop, app_module):  # noqa: F811
+    guest, slug, ids = shop
+    said = i18n.T_EN["tog_reg_card"]
+    assert said not in _html(guest, f"/r/{slug}")
+    c = app_module.app.test_client()
+    mine, friends = _links(c, _start(c, f"/together/new?gift=t-kettle&reg={slug}&ri={ids['Kettle']}"))
+    page = _html(guest, f"/r/{slug}")
+    assert page.count(said) == 1 and "dovidexample" not in page and f'id="claim-{ids["Kettle"]}"' in page      # said, not held
+    assert f"&amp;ri={ids['Kettle']}" not in page.split(f'id="claim-{ids["Kettle"]}"')[1].split("</dialog>")[0].split("tog-ask")[-1]
+    _run("UPDATE pools SET created_at=datetime('now', '-4 days')")                                       # nobody joined
+    assert said not in _html(guest, f"/r/{slug}")
+    for name in ("Sara", "Rivka"):
+        _in(app_module, friends, name, "1")
+    assert said in _html(guest, f"/r/{slug}")
+    _post(c, mine, do="close")
+    assert said not in _html(guest, f"/r/{slug}")
+
+
+def test_another_gift_instead_when_theirs_is_taken(shop, app_module):  # noqa: F811
+    _guest, slug, ids = shop
+    c = app_module.app.test_client()
+    mine, friends = _links(c, _start(c, f"/together/new?gift=t-kettle&reg={slug}&ri={ids['Kettle']}", mine="5"))
+    page = _html(c, mine)
+    assert 'value="instead"' not in page
+    _post(c, mine, do="instead", gift="1", ri="1")                 # not while theirs can still be given
+    before = _run("SELECT goods, ritem_id FROM pools")[0]
+    _run("INSERT INTO claims (registry_id, item_id, kind, qty, status, guest_name) SELECT registry_id, id, 'item', qty_wanted,"
+         " 'reported', 'Someone' FROM registry_items WHERE id=?", ids["Kettle"])
+    page = _html(c, mine)
+    gift, ri = re.search(r'name="gift" value="(\d+)"><input type="hidden" name="ri" value="(\d+)"', page).groups()
+    assert gift != before["goods"]
+    _post(c, mine, do="instead", gift="999999", ri=ri)             # only one of those offered
+    assert _run("SELECT goods FROM pools")[0]["goods"] == before["goods"]
+    _post(c, mine, do="instead", gift=gift, ri=ri)
+    row = _run("SELECT * FROM pools")[0]
+    assert row["goods"] == gift and (row["ritem_id"] or 0) == int(ri) and len(_run("SELECT 1 FROM pool_people")) == 1
+    assert "Have us order it" in _main(c, mine, "en") and "Someone else has given" not in _main(c, friends, "en")
+
+
+@pytest.mark.parametrize("lang", ["en", "he"])
+def test_finding_a_gift_by_how_many_you_are(shop, app_module, lang):  # noqa: F811
+    c = app_module.app.test_client()
+    page = _html(c, f"/together?lang={lang}&n=10&each=5000")
+    assert dict(en=i18n.T_EN, he=i18n.T_HE)[lang]["tog_idx_h"] in unescape(page)
+    cards = re.findall(r'data-goal="(\d+)"( hidden)?', page)
+    assert len(cards) > 5 and not any(h for _g, h in cards)
+    goals = [int(g_) for g_, _h in cards]
+    assert goals == sorted(goals, reverse=True)
+    page = _html(c, f"/together?n=2&each=5&lang={lang}")
+    assert all(h for _g, h in re.findall(r'data-goal="(\d+)"( hidden)?', page))
+    assert c.get("/together?n=abc&each=-4").status_code == 200
+    r = c.get("/together/new")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/together")
+    slug = re.search(r"/together/new\?gift=([\w-]+)", page).group(1)
+    assert c.get("/together/new?gift=" + slug).status_code == 200
+    assert "/together" in _html(c, "/sitemap.xml")
+
+
+def test_paying_by_zelle_and_the_like(shop, app_module):  # noqa: F811
+    org = app_module.app.test_client()
+    assert _start(org, how="see evil.example/pay").status_code == 400
+    mine, friends = _links(org, _start(org, how="Zelle 555-0100"))
+    c = app_module.app.test_client()
+    assert "555-0100" not in _html(c, friends)                     # only once they're in
+    c, _r = _in(app_module, friends, "Sara", "18")
+    page = _main(c, friends, "en")
+    assert "Or pay Dovid another way: Zelle 555-0100" in re.sub(r"<[^>]+>", "", page) and "paypal.me/dovidexample/18USD" in page
+    _post(org, mine, do="edit", pay="", how="Bit 050-0000000")
+    page = re.sub(r"<[^>]+>", "", _main(c, friends, "en"))
+    assert "Pay Dovid $18: Bit 050-0000000" in page and "will tell you how to pay" not in page
+    _post(org, mine, do="edit", pay="", how="www.evil.example")
+    assert _run("SELECT how FROM pools")[0]["how"] == "Bit 050-0000000"
+
+
+def test_the_device_remembers_the_pages_and_the_link_shows_the_gift(shop, app_module):  # noqa: F811
+    org = app_module.app.test_client()
+    mine, friends = _links(org, _start(org))
+    assert f'data-my-gift="{mine}" data-key="pm1"' in _html(org, mine)
+    assert "data-my-gift" not in _html(org, friends)               # looking isn't being in
+    c, _r = _in(app_module, friends, "Sara", "18")
+    assert 'data-key="p1"' in _html(c, friends)
+    pic = _run("SELECT image FROM catalog_items WHERE id=?", int(_run("SELECT goods FROM pools")[0]["goods"].split(",")[0]))[0]["image"]
+    assert not pic or f'property="og:image" content="{pic}"' in unescape(_html(c, friends))

@@ -419,12 +419,15 @@ def tour(A, st, lang):
     pages["/together/new"] = "demo/together"
     items = re.findall(r'name="item" value="(\d+)"', form)
     mine = g.post("/together/new", form, set="baking", item=items, to=SLUG, name="Rivka", email="rivka@example.com",
-                  currency="USD", mine="36", pay=FRIEND_PAY).headers["Location"]
+                  currency="USD", mine="36", pay=FRIEND_PAY, how="Zelle 555-0100",
+                  by_date=(date.today() + timedelta(days=12)).isoformat()).headers["Location"]
     nexts["/together/new"] = "demo/together/mine"
     friends = re.search(r'data-copy="https?://[^"]*?(/together/[^"?]+)', g.get(mine, lang)).group(1)
     for name, amount in (("Devorah", "25"), ("Shira", "18")):
         f = Person(A)
         f.post(friends, f.get(friends, lang), name=name, amount=amount)
+        if name == "Devorah":
+            f.post(friends, f.get(friends, lang), do="sent")
     f = Person(A)
     show(guest, friends, "demo/together/friends", f.get(friends, lang))
     f.post(friends, f.get(friends, lang), name="Naomi", amount="36")

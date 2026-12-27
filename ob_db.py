@@ -1324,6 +1324,16 @@ def _m073_sources_income_nudges(db):
     _add_column(db, "concierge_requests", "src INTEGER NOT NULL DEFAULT 0")
 
 
+def _m074_pool_dates(db):
+    """2026-12-28: friends giving together: by when they'd like to order, what the organizer was already emailed about (`mailed`:
+    "by", "over") and whether something happened since the last email (`news`); and when a friend said they sent their part."""
+    _add_column(db, "pools", "how TEXT NOT NULL DEFAULT ''")   # another way to pay them: Zelle, Venmo, Bit
+    _add_column(db, "pools", "by_date TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "pools", "mailed TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "pools", "news INTEGER NOT NULL DEFAULT 0")
+    _add_column(db, "pool_people", "said TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1398,6 +1408,7 @@ MIGRATIONS = [
     _m071_homes_dates_jobs,
     _m072_order_dates,
     _m073_sources_income_nudges,
+    _m074_pool_dates,
 ]
 
 

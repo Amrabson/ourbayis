@@ -74,6 +74,7 @@ PAGES = {  # url -> output dir (relative)
     "/checklist": "checklist",
     "/send": "send",
     "/send/several": "send/several",
+    "/together": "together",
     "/remember": "remember",
     "/card": "card",
     "/build-my-list": "build-my-list",

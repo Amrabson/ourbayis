@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% from "_together.html" import tog_gift, tog_progress with context %}
+{% from "_cards.html" import gift_media with context %}
 {% block title %}{{ what }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {% block content %}
-<div class="wrap section ask-page tog-page">
+<div class="wrap section ask-page tog-page" data-my-gift="{{ url_for('together_mine', token=token) }}" data-key="pm{{ pool['id'] }}" data-reg="{{ pool['registry_id'] or '' }}" data-name="{{ t_en('tog_mine_tag') }}: {{ names.en }}" data-name-he="{{ t_he('tog_mine_tag') }}: {{ names.he }}" data-couple="{{ couple }}">
   <h1 class="section-title">{{ tf('tog_h', couple=couple) if couple else t('tog_h_any') }}</h1>
   {{ tog_gift(goods, what) }}
   {% if state == 'open' %}
   {{ tog_progress() }}
+  {% if pool['by_date'] and left %}<p class="hint">{{ tf('tog_by', date=fmt_date(pool['by_date'])) }}</p>{% endif %}
   <div class="tog-send">
     <h2 class="item-h">{{ t('tog_send_h') }}</h2>
     <div class="share-link-row">
@@ -17,10 +19,23 @@
     </div>
   </div>
   {% else %}<p class="tog-state"><strong>{{ t('tog_' ~ state) }}</strong>{% if track_url %} <a href="{{ track_url }}">{{ t('tog_follow') }}</a>{% endif %}</p>
-  {% if state in ('taken', 'gone') and people %}<p>{{ t('tog_give_back') }}</p>{% endif %}{% endif %}
+  {% if state in ('taken', 'gone') and people %}<p>{{ t('tog_give_back_or' if instead else 'tog_give_back') }}</p>{% endif %}
+  {% if instead %}
+  <h2 class="item-h">{{ t('tog_instead_h') }}</h2>
+  <p class="hint">{{ t('tog_instead_sub') }}</p>
+  <ul class="tog-instead">
+    {% for o in instead %}
+    <li>{{ gift_media(o['item'], small=True) }}
+      <span class="tog-name"><bdi>{{ pick(o['item'], 'name') }}</bdi> <span class="bdi">₪{{ '{:,}'.format(o['item']['price_nis'] or 0) }}</span></span>
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="gift" value="{{ o['item']['id'] }}"><input type="hidden" name="ri" value="{{ o['ri'] }}">
+        <button class="btn btn-ghost btn-sm" type="submit" name="do" value="instead" aria-label="{{ t('tog_instead_btn') }}: {{ pick(o['item'], 'name') }}">{{ t('tog_instead_btn') }}</button></form></li>
+    {% endfor %}
+  </ul>
+  {% endif %}{% endif %}
 
   <h2 class="item-h" id="who">{{ t('tog_who') }}</h2>
   {% if people %}
+  {% if came and came != got %}<p>{{ tf('tog_came', got=money(came)) }}</p>{% endif %}
   <ul class="tog-people">
     {% for p in people %}
     <li>
@@ -28,20 +43,45 @@
       <form method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="who" value="{{ p['id'] }}">
         {% if p['paid'] %}<span class="tog-paid"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('tog_paid') }}</span> <button class="link-btn" type="submit" name="do" value="paid">{{ t('tog_unmark') }}</button>
-        {% else %}<button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">{{ t('tog_mark') }}</button>
+        {% else %}{% if p['said'] %}<span class="hint">{{ t('tog_says') }}</span> {% endif %}<button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">{{ t('tog_came_in' if p['said'] else 'tog_mark') }}</button>
         <button class="link-btn" type="submit" name="do" value="remove" aria-label="{{ tf('tog_remove_who', name=p['name']) }}">{{ t('tog_remove') }}</button>{% endif %}
       </form>
     </li>
     {% endfor %}
   </ul>
   {% else %}<p>{{ t('tog_none') }}</p>{% endif %}
+  {% if state == 'open' or (wa_again and state in ('ordered', 'delivered')) %}
+  <div class="tog-manage">
+    {% if wa_again %}<p><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="{{ wa_again }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('tog_again') }}</a></p>{% endif %}
+    {% if state == 'open' and left %}
+    <details class="tog-more"><summary>{{ t('tog_add_h') }}</summary>
+      <form method="post" class="tog-row"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="do" value="add">
+        <label>{{ t('tog_add_name') }}<input name="name" required maxlength="60" autocomplete="off" dir="auto"></label>
+        <label>{{ t('tog_add_amount') }} ({{ symbol }})<input name="amount" required inputmode="decimal" maxlength="9" autocomplete="off" dir="ltr"></label>
+        <label class="check"><input type="checkbox" name="paid" value="1"> {{ t('tog_add_paid') }}</label>
+        <button class="btn btn-ghost" type="submit">{{ t('tog_add_btn') }}</button>
+      </form>
+    </details>
+    {% endif %}
+    {% if state == 'open' %}
+    <details class="tog-more"><summary>{{ t('tog_edit_h') }}</summary>
+      <form method="post" class="tog-row"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="do" value="edit">
+        <label>{{ t('tog_f_pay') }}<input name="pay" inputmode="url" maxlength="300" autocomplete="off" dir="ltr" placeholder="paypal.me/..." value="{{ pool['pay'] }}"></label>
+        <label>{{ t('tog_f_how') }}<input name="how" maxlength="120" autocomplete="off" dir="auto" placeholder="Zelle 555-0100" value="{{ pool['how'] }}"></label>
+        <label>{{ t('tog_f_by') }}<input name="by_date" type="date" min="{{ by_min }}" max="{{ by_max }}" value="{{ pool['by_date'] }}"></label>
+        <button class="btn btn-ghost" type="submit">{{ t('save') }}</button>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+  {% endif %}
 
   {% if state == 'open' %}
   <form method="post" class="tog-order" action="{{ url_for('together_mine', token=token) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="give" value="order">
-    <input type="hidden" name="guest_name" value="{{ pool['name'] }}"><input type="hidden" name="guest_email" value="{{ pool['email'] }}"><input type="hidden" name="message" value="{{ signed }}">
+    <input type="hidden" name="guest_name" value="{{ pool['name'] }}"><input type="hidden" name="guest_email" value="{{ pool['email'] }}"><input type="hidden" name="currency" value="{{ cur }}"><input type="hidden" name="message" value="{{ signed }}">
     <button class="btn btn-lg {{ 'btn-ghost' if left else 'btn-primary' }}" type="submit">{{ t('conc_box_btn') }}</button>
-    <p class="hint">{{ t('tog_order_sub') }}</p>
+    <p class="hint">{% if left and people %}{{ tf('tog_short', left=money(left)) }} {% endif %}{{ t('tog_order_sub') }}</p>
   </form>
   {% endif %}
 
