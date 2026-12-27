@@ -4610,6 +4610,38 @@ details.track-msg[open] > summary::after { content: "−"; }
 .footer-own { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 10px; }
 .footer-own a { padding: 6px 0; font-size: .95rem; }
 
+/* 2026-12-28: the dots of the registry's date line never end a line (as .dash-meta); room under an order's message box */
+.reg-hero-when { display: flex; flex-wrap: wrap; margin-inline-start: -20px; clip-path: inset(0 0 0 20px); }
+[dir="rtl"] .reg-hero-when { clip-path: inset(0 20px 0 0); }
+.reg-hero-when > span { position: relative; margin-inline-start: 20px; }
+.reg-hero-when > span::before { content: "\00b7"; position: absolute; inset-inline-start: -20px; width: 20px; text-align: center; }
+details.track-msg { margin-bottom: 28px; }
+
+/* 2026-12-28: giving with friends: amounts to tap, their own part, the organizer's folds, another gift instead, finding one */
+.tog-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.tog-progress .chip-track { height: 10px; }
+.tog-page .tog-do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.tog-more { margin-top: 14px; }
+.tog-more summary { cursor: pointer; font-weight: 600; width: fit-content; padding-block: 6px; }
+.tog-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-top: 10px; }
+.tog-row label { flex: 1 1 200px; max-width: 320px; }
+.tog-row label.check { flex: 1 1 100%; max-width: none; }
+.tog-manage { margin-top: 18px; }
+.tog-instead { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.tog-instead li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tog-instead .gift-ph { flex: 0 0 auto; width: 72px; height: 72px; margin: 0; border-radius: 12px; }
+.tog-instead .tog-name { flex: 1 1 auto; min-width: 0; }
+.tog-instead .tog-name bdi { display: block; }
+.gift-tog { margin: 8px 0 0; font-size: .9rem; font-weight: 600; }
+.tog-note { margin: 12px 0; padding: 12px 16px; border-radius: 14px; background: var(--peach); }
+.tog-head { background: var(--sky); }
+.tog-find { margin-top: 18px; }
+.tog-find label { max-width: 240px; }
+@media (max-width: 560px) { .tog-find label { flex: 1 1 130px; } .tog-instead li { display: grid; grid-template-columns: 72px 1fr; } .tog-instead form { grid-column: 2; } }
+.send-grid > [hidden], .tog-find [hidden] { display: none; }
+.tog-you .tog-how { overflow-wrap: anywhere; }
+.tog-ask .hint { margin-inline-start: 6px; }
+
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }
 .demo-bar p { margin: 0; }

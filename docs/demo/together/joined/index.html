@@ -25,7 +25,7 @@
 
 <link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b9722cce">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b9d5fc32">
 
 
 
@@ -160,7 +160,7 @@
 <main id="main" tabindex="-1">
 
 
-<div class="wrap section ask-page tog-page">
+<div class="wrap section ask-page tog-page" data-my-gift="../../../demo/together/friends/" data-key="p1" data-reg="1" data-name="With friends: Baking for Shabbos" data-name-he="ביחד עם חברים: אופים לשבת" data-couple="Chana &amp; Moshe">
   <h1 class="section-title">A gift for Chana &amp; Moshe</h1>
   <p class="page-sub">Rivka is collecting for it.</p>
   
@@ -190,7 +190,7 @@
   <div class="chip-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="89" aria-label="89% given so far"><span class="chip-fill" style="width: 89%"></span></div>
   <p class="tog-line"><strong class="bdi">$115 of $128</strong> <span class="bdi">$13 to go</span></p>
 </div>
-
+<p class="hint">We&#39;d like to order it by 9 January 2027.</p>
   <p>In so far: <bdi>Rivka</bdi>, <bdi>Devorah</bdi>, <bdi>Shira</bdi>, <bdi>Naomi</bdi></p>
 
   
@@ -200,9 +200,21 @@
     <p><strong>You&#39;re in for $36.</strong></p>
     <p><a class="btn btn-primary btn-lg" href="#" data-demo-pay="friend" target="_blank" rel="nofollow noopener">Pay Rivka $36<span class="sr-only"> (opens in a new tab)</span></a></p>
     
+    <p class="tog-how">Or pay Rivka another way: <strong><bdi>Zelle 555-0100</bdi></strong> <button class="link-btn" type="button" data-copy="Zelle 555-0100" data-copied-label="Copied!">Copy</button></p>
     <p class="hint">The money goes to Rivka, not to us. Pay only if you know who that is.</p>
     
-    <form method="post" action="#"><button class="link-btn" type="submit" name="do" value="leave">Take me off</button></form>
+    <form method="post" class="tog-do" action="#">
+      <button class="btn btn-ghost" type="submit" name="do" value="sent">I&#39;ve sent it</button>
+      <button class="link-btn" type="submit" name="do" value="leave">Take me off</button>
+    </form>
+    
+    <details class="tog-more"><summary>Change the amount</summary>
+      <form method="post" class="tog-row" action="#"><input type="hidden" name="do" value="change">
+        <label>How much are you giving? ($)<input name="amount" required inputmode="decimal" maxlength="9" autocomplete="off" dir="ltr"></label>
+        <button class="btn btn-ghost" type="submit">Save</button>
+      </form>
+    </details>
+    
     
   </div>
   
@@ -240,7 +252,7 @@
       <strong>For guests</strong>
       <a href="../../../find/">Find a registry</a>
       <a href="../../../send/">Send a gift</a>
-      <a href="../../../send/several/">One gift, several homes</a>
+      <a href="../../../together/">Give with friends</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
       <a href="../../../card/">Make a card</a>
       <a href="../../../remember/">Remember a simcha</a>
@@ -263,7 +275,7 @@
 
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9d742ba"></script>
 
 </body>
 </html>

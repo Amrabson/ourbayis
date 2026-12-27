@@ -25,7 +25,7 @@
 
 <link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b9722cce">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b9d5fc32">
 
 
 
@@ -159,7 +159,7 @@
 
 <main id="main" tabindex="-1">
 
-<div class="wrap section ask-page tog-page">
+<div class="wrap section ask-page tog-page" data-my-gift="../../../demo/together/mine/" data-key="pm1" data-reg="1" data-name="With friends: Baking for Shabbos" data-name-he="ביחד עם חברים: אופים לשבת" data-couple="Chana &amp; Moshe">
   <h1 class="section-title">A gift for Chana &amp; Moshe</h1>
   
 <div class="tog-gift tog-set">
@@ -190,6 +190,7 @@
   <p class="tog-line"><strong class="bdi">$115 of $128</strong> <span class="bdi">$13 to go</span></p>
 </div>
 
+  <p class="hint">We&#39;d like to order it by 9 January 2027.</p>
   <div class="tog-send">
     <h2 class="item-h">Send this to your friends</h2>
     <div class="share-link-row">
@@ -202,6 +203,7 @@
 
   <h2 class="item-h" id="who">Who&#39;s in</h2>
   
+  <p>$36 has reached you.</p>
   <ul class="tog-people">
     
     <li>
@@ -215,7 +217,7 @@
     <li>
       <span class="tog-name"><bdi>Devorah</bdi> <span class="bdi">$25</span></span>
       <form method="post" action="#"><input type="hidden" name="who" value="2">
-        <button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">Mark as paid</button>
+        <span class="hint">Says it&#39;s sent</span> <button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">I got it</button>
         <button class="link-btn" type="submit" name="do" value="remove" aria-label="Remove Devorah">Remove</button>
       </form>
     </li>
@@ -238,12 +240,37 @@
     
   </ul>
   
+  
+  <div class="tog-manage">
+    <p><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=Our%20gift%20for%20Chana%20%26%20Moshe%3A%20if%20you%20haven%27t%20sent%20your%20part%20yet%2C%20here%27s%20the%20page.%0Ahttps%3A//amrabson.github.io/ourbayis/demo/together/friends/"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> Remind them</a></p>
+    
+    <details class="tog-more"><summary>Add someone yourself</summary>
+      <form method="post" class="tog-row" action="#"><input type="hidden" name="do" value="add">
+        <label>Name<input name="name" required maxlength="60" autocomplete="off" dir="auto"></label>
+        <label>How much? ($)<input name="amount" required inputmode="decimal" maxlength="9" autocomplete="off" dir="ltr"></label>
+        <label class="check"><input type="checkbox" name="paid" value="1"> I already have their money</label>
+        <button class="btn btn-ghost" type="submit">Add</button>
+      </form>
+    </details>
+    
+    
+    <details class="tog-more"><summary>Change the payment link or the day</summary>
+      <form method="post" class="tog-row" action="#"><input type="hidden" name="do" value="edit">
+        <label>Your payment link<input name="pay" inputmode="url" maxlength="300" autocomplete="off" dir="ltr" placeholder="paypal.me/..." value="https://paypal.me/ourbayis-example-friend"></label>
+        <label>Or another way<input name="how" maxlength="120" autocomplete="off" dir="auto" placeholder="Zelle 555-0100" value="Zelle 555-0100"></label>
+        <label>Order it by<input name="by_date" type="date" min="2026-12-28" max="2027-06-16" value="2027-01-09"></label>
+        <button class="btn btn-ghost" type="submit">Save</button>
+      </form>
+    </details>
+    
+  </div>
+  
 
   
   <form method="post" class="tog-order" action="#" data-demo-next="{&quot;&quot;: &quot;../../../demo/together/order/&quot;}"><input type="hidden" name="give" value="order">
-    <input type="hidden" name="guest_name" value="Rivka"><input type="hidden" name="guest_email" value="rivka@example.com"><input type="hidden" name="message" value="With love from Rivka, Devorah, Shira and Naomi">
+    <input type="hidden" name="guest_name" value="Rivka"><input type="hidden" name="guest_email" value="rivka@example.com"><input type="hidden" name="currency" value="USD"><input type="hidden" name="message" value="With love from Rivka, Devorah, Shira and Naomi">
     <button class="btn btn-lg btn-ghost" type="submit">Have us order it</button>
-    <p class="hint">Next you see the full price. We email you the total with a payment link.</p>
+    <p class="hint">There&#39;s $13 to go. You can order now and pay that part yourself. Next you see the full price. We email you the total with a payment link.</p>
   </form>
   
 
@@ -286,7 +313,7 @@
       <strong>For guests</strong>
       <a href="../../../find/">Find a registry</a>
       <a href="../../../send/">Send a gift</a>
-      <a href="../../../send/several/">One gift, several homes</a>
+      <a href="../../../together/">Give with friends</a>
       <a href="../../../gift-ideas/">Gift ideas</a>
       <a href="../../../card/">Make a card</a>
       <a href="../../../remember/">Remember a simcha</a>
@@ -309,7 +336,7 @@
 
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9d742ba"></script>
 
 </body>
 </html>

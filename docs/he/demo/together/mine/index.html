@@ -25,7 +25,7 @@
 
 <link rel="preload" href="../../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../../static/style.css?v=1a2b9722cce">
+<link rel="stylesheet" href="../../../../static/style.css?v=1a2b9d5fc32">
 
 
 
@@ -159,7 +159,7 @@
 
 <main id="main" tabindex="-1">
 
-<div class="wrap section ask-page tog-page">
+<div class="wrap section ask-page tog-page" data-my-gift="../../../../he/demo/together/mine/" data-key="pm1" data-reg="1" data-name="With friends: Baking for Shabbos" data-name-he="ביחד עם חברים: אופים לשבת" data-couple="חנה ומשה">
   <h1 class="section-title">מתנה בשביל חנה ומשה</h1>
   
 <div class="tog-gift tog-set">
@@ -190,6 +190,7 @@
   <p class="tog-line"><strong class="bdi">$115 מתוך $128</strong> <span class="bdi">נשארו $13</span></p>
 </div>
 
+  <p class="hint">רוצים להזמין עד 9 בינואר 2027.</p>
   <div class="tog-send">
     <h2 class="item-h">שלחו את זה לחברים</h2>
     <div class="share-link-row">
@@ -202,6 +203,7 @@
 
   <h2 class="item-h" id="who">מי משתתף</h2>
   
+  <p>הגיעו אליכם $36.</p>
   <ul class="tog-people">
     
     <li>
@@ -215,7 +217,7 @@
     <li>
       <span class="tog-name"><bdi>Devorah</bdi> <span class="bdi">$25</span></span>
       <form method="post" action="#"><input type="hidden" name="who" value="2">
-        <button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">סימון ששולם</button>
+        <span class="hint">סימנו ששלחו</span> <button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">קיבלתי</button>
         <button class="link-btn" type="submit" name="do" value="remove" aria-label="הסרה: Devorah">הסרה</button>
       </form>
     </li>
@@ -238,12 +240,37 @@
     
   </ul>
   
+  
+  <div class="tog-manage">
+    <p><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=%D7%94%D7%9E%D7%AA%D7%A0%D7%94%20%D7%94%D7%9E%D7%A9%D7%95%D7%AA%D7%A4%D7%AA%20%D7%91%D7%A9%D7%91%D7%99%D7%9C%20%D7%97%D7%A0%D7%94%20%D7%95%D7%9E%D7%A9%D7%94%0A%D7%9E%D7%99%20%D7%A9%D7%A2%D7%95%D7%93%20%D7%9C%D7%90%20%D7%A9%D7%9C%D7%97%20%D7%90%D7%AA%20%D7%94%D7%97%D7%9C%D7%A7%20%D7%A9%D7%9C%D7%95%2C%20%D7%96%D7%94%20%D7%94%D7%A2%D7%9E%D7%95%D7%93%3A%0Ahttps%3A//amrabson.github.io/ourbayis/he/demo/together/friends/"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> תזכורת לחברים</a></p>
+    
+    <details class="tog-more"><summary>הוספת משתתף בעצמכם</summary>
+      <form method="post" class="tog-row" action="#"><input type="hidden" name="do" value="add">
+        <label>שם<input name="name" required maxlength="60" autocomplete="off" dir="auto"></label>
+        <label>כמה? ($)<input name="amount" required inputmode="decimal" maxlength="9" autocomplete="off" dir="ltr"></label>
+        <label class="check"><input type="checkbox" name="paid" value="1"> הכסף כבר אצלי</label>
+        <button class="btn btn-ghost" type="submit">הוספה</button>
+      </form>
+    </details>
+    
+    
+    <details class="tog-more"><summary>שינוי קישור התשלום או התאריך</summary>
+      <form method="post" class="tog-row" action="#"><input type="hidden" name="do" value="edit">
+        <label>קישור התשלום שלכם<input name="pay" inputmode="url" maxlength="300" autocomplete="off" dir="ltr" placeholder="paypal.me/..." value="https://paypal.me/ourbayis-example-friend"></label>
+        <label>או בדרך אחרת<input name="how" maxlength="120" autocomplete="off" dir="auto" placeholder="Zelle 555-0100" value="Zelle 555-0100"></label>
+        <label>להזמין עד<input name="by_date" type="date" min="2026-12-28" max="2027-06-16" value="2027-01-09"></label>
+        <button class="btn btn-ghost" type="submit">שמירה</button>
+      </form>
+    </details>
+    
+  </div>
+  
 
   
   <form method="post" class="tog-order" action="#" data-demo-next="{&quot;&quot;: &quot;../../../../he/demo/together/order/&quot;}"><input type="hidden" name="give" value="order">
-    <input type="hidden" name="guest_name" value="Rivka"><input type="hidden" name="guest_email" value="rivka@example.com"><input type="hidden" name="message" value="באהבה, Rivka, Devorah, Shira, Naomi">
+    <input type="hidden" name="guest_name" value="Rivka"><input type="hidden" name="guest_email" value="rivka@example.com"><input type="hidden" name="currency" value="USD"><input type="hidden" name="message" value="באהבה, Rivka, Devorah, Shira, Naomi">
     <button class="btn btn-lg btn-ghost" type="submit">שנזמין בשבילכם</button>
-    <p class="hint">בעמוד הבא תראו את המחיר המלא. נשלח לכם במייל את הסכום עם קישור לתשלום.</p>
+    <p class="hint">נשארו $13. אפשר להזמין כבר עכשיו ולשלם את החלק הזה בעצמכם. בעמוד הבא תראו את המחיר המלא. נשלח לכם במייל את הסכום עם קישור לתשלום.</p>
   </form>
   
 
@@ -286,7 +313,7 @@
       <strong>לאורחים</strong>
       <a href="../../../../he/find/">חיפוש רשימה</a>
       <a href="../../../../he/send/">שליחת מתנה</a>
-      <a href="../../../../he/send/several/">מתנה אחת, כמה בתים</a>
+      <a href="../../../../he/together/">מתנה עם חברים</a>
       <a href="../../../../he/gift-ideas/">רעיונות למתנות</a>
       <a href="../../../../he/card/">הכנת כרטיס ברכה</a>
       <a href="../../../../he/remember/">לזכור שמחה</a>
@@ -309,7 +336,7 @@
 
 
 
-<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b9462d7a"></script>
+<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b9d742ba"></script>
 
 </body>
 </html>
