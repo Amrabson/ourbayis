@@ -3156,6 +3156,46 @@ def _pay_now(db, row, reg):
     return True
 
 
+# ---- what the guest is asked for on the payment page (2026-12-28): $62, while everything here is in shekels
+_ASKS_RE = re.compile(r"https://(?:www\.)?paypal\.me/[A-Za-z0-9]{1,40}/([0-9]{1,6}(?:\.[0-9]{1,2})?)([A-Za-z]{3})/?")
+
+
+def link_asks(link):
+    """(minor units, currency) a payment link opens with, when the link itself says so (PayPal.me with an amount, as
+    concierge_paypalme_link makes them), else None."""
+    m = _ASKS_RE.fullmatch(link or "")
+    cur = m.group(2).upper() if m else ""
+    return (ob_money.to_minor(m.group(1), cur), cur) if cur in CONCIERGE_CURRENCIES else None
+
+
+def _asks_text(link, lang):
+    """"$62", for a link that opens with an amount in another currency than ours; "" for any other."""
+    asks = link_asks(link)
+    return ob_money.fmt_minor(*asks, lang) if asks and asks[1] != "ILS" else ""
+
+
+def _asks_or_total(due):
+    """What to look for when these are paid for, in the operator's words: "$62 (₪229)", or "₪229"."""
+    total, asks = "₪" + _concierge_money(_concierge_total(_concierge_sum(due))), _asks_text(due[0]["pay_link"], "en")
+    return "%s (%s)" % (asks, total) if asks else total
+
+
+def _note_paid(db, rows):
+    """The payment for these came in: write down how much, when their link says it, so nobody has to type it for
+    /admin/money. One payment for several gifts is shared out by what each comes to. What was typed in already stays.
+    Inside the caller's write transaction. Returns "$62", or ""."""
+    asks, total = link_asks(rows[0]["pay_link"]), sum(_concierge_total(r) for r in rows)
+    if not asks or not total or any(r["paid_minor"] for r in rows):
+        return ""
+    (minor, cur), left = asks, asks[0]
+    for r in rows:
+        part = left if r is rows[-1] else minor * _concierge_total(r) // total
+        left -= part
+        db.execute("UPDATE concierge_requests SET paid_minor=?, paid_currency=? WHERE id=?", (part, cur, r["id"]))
+        _concierge_log(db, r["id"], "money", "Money: guest paid %s, by the payment link" % ob_money.fmt_minor(part, cur, "en"))
+    return ob_money.fmt_minor(minor, cur, "en")
+
+
 def _concierge_quote_out(db, row, link, note="", where=""):
     """Email the quote with its payment link, and move everything it pays for to 'quoted'. Inside the caller's write
     transaction."""
@@ -3169,7 +3209,7 @@ def _concierge_quote_out(db, row, link, note="", where=""):
                         ". " + note if note else ""),
                     button=(_t("conc_pay_btn", lang), link))
     for r in due:   # asked for together: the one link pays for all of them
-        db.execute("UPDATE concierge_requests SET pay_link=?, paid_said='' WHERE id=?", (link, r["id"]))
+        db.execute("UPDATE concierge_requests SET pay_link=?, paid_said='', paid_minor=0, paid_currency='' WHERE id=?", (link, r["id"]))
         if r["id"] != row["id"]:
             _concierge_log(db, r["id"], "mail:quote", "Quote sent together with #%d" % row["id"])
         if r["status"] == "new":
@@ -3569,17 +3609,19 @@ def _concierge_quote(db, row, pay_link="[PAYMENT LINK]", where=""):
     lang = row["lang"] if row["lang"] in ("en", "he") else "en"
     due = _concierge_due(db, row)
     by = "\n\n" + _concierge_pay_line(db, due, _concierge_pay_by(due), lang) + ("\n\n" + where if where else "")
+    asks = _asks_text(pay_link, lang)
+    asks = tf("conc_mail_asks", lang, amount=asks) if asks else ""   # takes the place of "about $62"
     if len(due) > 1:   # asked for together: one total, one link
         am = _concierge_amounts_text(_concierge_sum(due), lang, _concierge_a_foreign_store(db, due))
         kw = dict(name=row["guest_name"], price=am["price"], delivery=am["delivery"], fee=am["fee"], total=am["total"],
-                  approx=am["approx"], extra=am["extra"], pay_link=pay_link, by=by)
+                  approx=asks or am["approx"], extra=am["extra"], pay_link=pay_link, by=by)
         return dict(subject=tf("conc_quote_subj", lang, item=_concierge_name(db, due, lang)),
                     body=tf("conc_many_quote_body", lang, items=_concierge_lines(db, due, lang), **kw))
     cat = _concierge_item_row(db, row)
     item = _concierge_item_name(row, cat, lang)
     am = _concierge_amounts_text(row, lang, (cat["store"] if cat else "") or "")
     kw = dict(name=row["guest_name"], item=item, price=am["price"], delivery=am["delivery"], fee=am["fee"],
-              total=am["total"], approx=am["approx"], extra=am["extra"], pay_link=pay_link, by=by)
+              total=am["total"], approx=asks or am["approx"], extra=am["extra"], pay_link=pay_link, by=by)
     return dict(subject=tf("conc_quote_subj", lang, **kw), body=tf("conc_quote_body", lang, **kw))
 
 
@@ -3966,6 +4008,7 @@ def concierge_thanks():
                            just_done=request.args.get("done") == "1", keep=_concierge_keep(db, row), token=concierge_track_token(row["id"]),
                            pay_link=row["pay_link"] if row["status"] == "quoted" and not _concierge_stuck(db, _concierge_due(db, row), current_lang()) else "",
                            pay_line=_concierge_pay_line(db, _concierge_due(db, row), row["pay_by"], current_lang()),
+                           pay_asks=_asks_text(row["pay_link"], current_lang()),
                            track_url=url_for("concierge_track", token=concierge_track_token(row["id"])))
 
 
@@ -4187,8 +4230,8 @@ def concierge_track_paid(token):
             _concierge_log(db, req_id, "guest:paid", "Guest says they paid ₪%s" % _concierge_money(_concierge_total(_concierge_sum(due))))
     if first:
         _tell_operator("Concierge #%d: %s says they paid" % (req_id, row["guest_name"]),
-                       "Check that ₪%s came in for %s, then mark it as paid and order it.\n\n%s" % (
-                           _concierge_money(_concierge_total(_concierge_sum(due))), _concierge_name(db, due, "en"),
+                       "Check that %s came in for %s, then mark it as paid and order it.\n\n%s" % (
+                           _asks_or_total(due), _concierge_name(db, due, "en"),
                            ext_url("admin_concierge_detail", req_id=req_id)), reply_to=row["guest_email"])
         track("concierge_guest_paid")
         flash(_t("conc_paid_done", lang), "ok")
@@ -4436,6 +4479,7 @@ def concierge_track(token):
                            eta_late=row["status"] == "ordered" and _eta_passed(row),
                            pay_link=row["pay_link"] if row["status"] == "quoted" and not stuck else "",
                            pay_line=_concierge_pay_line(db, due, row["pay_by"], lang) if row["status"] == "quoted" and not stuck else "",
+                           pay_asks=_asks_text(row["pay_link"], lang),
                            again=_concierge_again(row, item, token),
                            thanks_note=claim["thanks_note"] if claim is not None and claim["thanked"] else "",
                            keep=_concierge_keep(db, row),
@@ -4550,6 +4594,14 @@ def concierge_money_view(row):
                 recorded=bool(paid and store))
 
 
+def _store_charge(raw):
+    """What a store charged, as typed, in whole shekels ("1,194.90" is 1195); 0 for nothing. Raises ValueError."""
+    nis = (ob_money.to_minor((raw or "").strip().replace(",", "") or "0") + 50) // 100
+    if nis > 10 ** 7:
+        raise ValueError("too much")
+    return nis
+
+
 @app.route("/admin/concierge/<int:req_id>/money", methods=["POST"])
 @admin_required
 def admin_concierge_money(req_id):
@@ -4558,11 +4610,9 @@ def admin_concierge_money(req_id):
     back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#money")
     try:
         paid = ob_money.to_minor((request.form.get("paid_amount") or "0").strip() or "0", cur or "ILS")
-        store = int((request.form.get("store_paid_nis") or "0").strip() or "0")
-        if store < 0 or store > 10 ** 7:
-            raise ValueError
+        store = _store_charge(request.form.get("store_paid_nis"))
     except ValueError:
-        flash("Enter the amounts as plain numbers (store charge in whole shekels).", "err")
+        flash("Enter the amounts as plain numbers.", "err")
         return back
     if paid and cur not in CONCIERGE_CURRENCIES:
         flash("Choose the currency the guest paid in.", "err")
@@ -4585,13 +4635,14 @@ def admin_concierge_money(req_id):
 def admin_concierge_owed_received(req_id):
     db = get_db()
     with ob_db.write_txn(db):
-        row = db.execute("SELECT owed_nis FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        row = db.execute("SELECT owed_nis, paid_minor FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
         if not row:
             abort(404)
         if row["owed_nis"]:
             db.execute("UPDATE concierge_requests SET owed_nis=0, updated_at=datetime('now') WHERE id=?", (req_id,))
             _concierge_log(db, req_id, "owed", "Difference of ₪%s received" % _concierge_money(row["owed_nis"]))
-    flash("Difference marked as received: ready to order.", "ok")
+    flash("Difference marked as received: ready to order.%s" % (
+        " Add it to what the guest paid, under Money." if row["owed_nis"] and row["paid_minor"] else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
 
 
@@ -4965,6 +5016,7 @@ def admin_concierge_detail(req_id):
                            is_link=concierge_is_link(row), link_max=CONCIERGE_LINK_MAX_NIS, statuses=CONCIERGE_STATUSES,
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row), due_n=len(_concierge_due(db, row)),
                            due_total=_concierge_money(_concierge_total(_concierge_sum(_concierge_due(db, row)))),
+                           due_asks=_asks_or_total(_concierge_due(db, row)),
                            hold_gone=row["status"] in ("new", "quoted", "paid") and _concierge_hold_gone(db, row),
                            homes=[r for r in concierge_together(db, row)] if row["homes"] else [],
                            together=[dict(id=r["id"], status=r["status"], name=_concierge_one_name(db, r, "en"),
@@ -5323,7 +5375,8 @@ def _concierge_updates(row, item, now_price):
             and not _concierge_stuck(get_db(), due, lang)):   # (nobody pays then: see there)
         by = _concierge_pay_line(get_db(), due, row["pay_by"], lang)
         k = dict(kw, item=_concierge_name(get_db(), due, lang), pay_link=row["pay_link"], by="\n\n" + by if by else "",
-                 total=_concierge_money(_concierge_total(_concierge_sum(due))))
+                 total=_concierge_money(_concierge_total(_concierge_sum(due)))
+                 + (tf("conc_mail_asks", lang, amount=_asks_text(row["pay_link"], lang)) if _asks_text(row["pay_link"], lang) else ""))
         out.append(dict(key="remind", title="Payment reminder", subject=tf("conc_upd_remind_subj", lang, **k),
                         body=tf("conc_upd_remind_body", lang, **k)))
     if row["status"] == "ordered":
@@ -5389,10 +5442,16 @@ def admin_concierge_take(req_id):
 @app.route("/admin/concierge/<int:req_id>/ordered", methods=["POST"])
 @admin_required
 def admin_concierge_ordered(req_id):
-    """The packet's last step: save the store's order number and mark the request ordered, in one go."""
+    """The packet's last step: save the store's order number, and what it charged when that's typed in, and mark the
+    request ordered, in one go. The charge for several homes in one order is shared out evenly."""
     ref = (request.form.get("store_order_ref") or "").strip()[:200]
     if not ref:
         flash("Enter the store's order number first.", "err")
+        return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+    try:
+        cost = _store_charge(request.form.get("store_paid_nis"))
+    except ValueError:
+        flash("Type what the store charged as a plain number, or leave it empty.", "err")
         return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
     db = get_db()
     with ob_db.write_txn(db):
@@ -5405,9 +5464,13 @@ def admin_concierge_ordered(req_id):
         eta = parse_eta(request.form.get("eta_date"))
         waiting = [r["id"] for r in concierge_together(db, row) if r["status"] == "paid" and r["id"] != req_id] if row["homes"] else []
         ids = [req_id] + (waiting if request.form.get("all") else [])   # one order at the store for every home
-        for i in ids:
+        for n, i in enumerate(ids):
             db.execute("UPDATE concierge_requests SET store_order_ref=?, eta_date=?, status='ordered',"
                        " updated_at=datetime('now') WHERE id=?", (ref, eta, i))
+            if cost and (len(ids) > 1 or cost != row["store_paid_nis"]):
+                each = cost // len(ids) + (1 if n < cost % len(ids) else 0)
+                db.execute("UPDATE concierge_requests SET store_paid_nis=? WHERE id=?", (each, i))
+                _concierge_log(db, i, "money", "Money: store charged ₪%s" % _concierge_money(each))
             _concierge_log(db, i, "status:ordered", "Ordered at the store (order %s%s)" % (
                 ref, ", expected by " + eta_text(eta) if eta else ""))
             _concierge_claim_ordered(db, i)
@@ -5442,6 +5505,7 @@ def admin_concierge_status(req_id):
         db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, req_id))
         gone = [r["id"] for r in [row] + with_it if _concierge_hold_paid(db, r)] if status == "paid" else []
         asked = status == "paid" and row["status"] in CONCIERGE_UNPAID and _ask_address_paid(db, [row] + with_it)
+        noted = _note_paid(db, [row] + with_it) if status == "paid" and row["status"] in CONCIERGE_UNPAID else ""
         if status == "quoted" and row["status"] in ("new", "quoted"):   # they sent the quote themselves
             _concierge_quoted(db, _concierge_due(db, row))
         if status != row["status"]:
@@ -5460,9 +5524,10 @@ def admin_concierge_status(req_id):
         elif status == "delivered" and row["record_id"]:   # on their "Receipts and warranties" from today
             db.execute("UPDATE home_records SET got_on=? WHERE id=?", (il_now().date().isoformat(), row["record_id"]))
         left = _concierge_one_left(db, row) if status == "cancelled" else []
-    flash("Status: %s.%s%s%s" % (
+    flash("Status: %s.%s%s%s%s" % (
         status, " Also %s, %s together." % (", ".join("#%d" % r["id"] for r in with_it),
                                             "paid for" if status == "paid" else "quoted") if with_it else "",
+        " Written down: the guest paid %s." % noted if noted else "",
         " The reservation of %s had run out and the gift isn't free any more: write to the guest before you order." % (
             ", ".join("#%d" % i for i in gone)) if gone else "",
         " Send a new quote for %s: the old payment link was for all of them." % ", ".join("#%d" % i for i in left)

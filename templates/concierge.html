@@ -36,7 +36,7 @@
           {% include "_concierge_fields.html" %}
 
           <label class="check"><input type="checkbox" name="consent" value="1" required {% if form.get('consent') %}checked{% endif %}> <span>{{ t('conc_consent') }} *</span></label>
-          <p class="conc-total-again"><span>{{ t('conc_sum_total') }}</span> <strong class="bdi">₪{{ '{:,}'.format(total) }}</strong></p>
+          <p class="conc-total-again"><span>{{ t('conc_sum_total_exact' if pay_now else 'conc_sum_total') }}</span> <strong class="bdi">₪{{ '{:,}'.format(total) }}</strong></p>
           <button class="btn btn-primary btn-lg" type="submit">{{ t('conc_submit') }}</button>
           <p class="hint">{{ t('conc_nocard') }}</p>
           <p class="hint"><a href="{{ url_for('concierge_find') }}">{{ t('conc_find_link') }}</a></p>

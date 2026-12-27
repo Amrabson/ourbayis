@@ -6,7 +6,7 @@
     <div><dt>{% if many %}{{ t('border_sum_gifts') }}{% else %}{{ t('conc_sum_item') }}{% if qty > 1 %} <span class="bdi">({{ qty }} × ₪{{ '{:,}'.format(price // qty) }})</span>{% endif %}{% endif %}</dt><dd class="bdi">₪{{ '{:,}'.format(price) }}</dd></div>
     <div><dt>{% if not deliv_exact %}{{ t('conc_sum_deliv_est') }}{% elif sum_store %}{{ tf('conc_sum_deliv', store=sum_store) }}{% else %}{{ t('border_sum_deliv') }}{% endif %}</dt><dd class="bdi">{% if deliv_exact and not deliv %}{{ t('conc_deliv_free') }}{% elif deliv_exact %}₪{{ '{:,}'.format(deliv) }}{% else %}{{ tf('conc_sum_about', n='{:,}'.format(deliv)) }}{% endif %}</dd></div>
     <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ '{:,}'.format(fee) }}</dd></div>
-    <div class="conc-sum-total"><dt>{{ t('conc_sum_total') }}</dt><dd class="bdi">₪{{ '{:,}'.format(total) }}</dd></div>
+    <div class="conc-sum-total"><dt>{{ t('conc_sum_total_exact' if pay_now else 'conc_sum_total') }}</dt><dd class="bdi">₪{{ '{:,}'.format(total) }}</dd></div>
   </dl>
   {% if not deliv_exact %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_hint') }}</p>{% endif %}
   {% if foreign %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_foreign') }}</p>{% endif %}
