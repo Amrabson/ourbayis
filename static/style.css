@@ -4609,3 +4609,10 @@ details.track-msg[open] > summary::after { content: "−"; }
 .item-send .link-btn { padding-inline-start: 0; }
 .footer-own { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 10px; }
 .footer-own a { padding: 6px 0; font-size: .95rem; }
+
+/* 2026-12-28: the dots of the registry's date line never end a line (as .dash-meta); room under an order's message box */
+.reg-hero-when { display: flex; flex-wrap: wrap; margin-inline-start: -20px; clip-path: inset(0 0 0 20px); }
+[dir="rtl"] .reg-hero-when { clip-path: inset(0 20px 0 0); }
+.reg-hero-when > span { position: relative; margin-inline-start: 20px; }
+.reg-hero-when > span::before { content: "\00b7"; position: absolute; inset-inline-start: -20px; width: 20px; text-align: center; }
+details.track-msg { margin-bottom: 28px; }

@@ -13,7 +13,7 @@
     {% if q %}<a class="link-btn" href="{{ url_for('admin_concierge', status=status) if status else url_for('admin_concierge') }}">Clear</a>{% endif %}
     {% if admin_owner() %}<a class="btn btn-ghost btn-sm conc-csv" href="{{ url_for('admin_concierge_csv') }}">Download CSV</a>{% endif %}
   </form>
-  <div class="chips" role="navigation" aria-label="Status">
+  <div class="chip-row" role="navigation" aria-label="Status">
     <a class="chip {% if todo %}active{% endif %}" href="{{ url_for('admin_concierge', todo=1) }}">To do ({{ todo_n }})</a>
     {% if team %}<a class="chip {% if mine %}active{% endif %}" href="{{ url_for('admin_concierge', mine=1) }}">Mine ({{ mine_n }})</a>{% endif %}
     <a class="chip {% if not status and not todo and not mine %}active{% endif %}" href="{{ url_for('admin_concierge') }}">All</a>
