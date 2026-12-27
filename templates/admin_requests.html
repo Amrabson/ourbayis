@@ -7,7 +7,7 @@
   </div>
   {% if not rows %}<p class="empty-note">Nothing yet. Visitors can ask from /catalog, /send and the category pages.</p>{% endif %}
   <table class="admin-table">
-    <thead><tr><th>when</th><th>what they are looking for</th><th>link</th><th>email</th><th>lang</th><th>status</th><th></th></tr></thead>
+    <thead><tr><th>when</th><th>what they are looking for</th><th>link</th><th>email</th><th>lang</th><th>status</th><th><span class="sr-only">what to do</span></th></tr></thead>
     <tbody>
       {% for r in rows %}
       <tr>

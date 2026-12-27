@@ -2,7 +2,7 @@
 {% from "_together.html" import tog_gift, tog_progress with context %}
 {% block title %}{{ tf('tog_h', couple=couple) if couple else t('tog_h_any') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
-{% block meta_desc %}{{ what }}. {{ tf('tog_sub', name=pool['name']) }}{% endblock %}
+{% block meta_desc %}{{ what }}. {{ tf('tog_sub', name=pool['name']) if state not in ('taken', 'gone') else t('tog_' ~ state) }}{% endblock %}
 {% block content %}
 {% set over = state in ('taken', 'gone') %}{# it can't be given any more: nobody may be told to pay #}
 <div class="wrap section ask-page tog-page">

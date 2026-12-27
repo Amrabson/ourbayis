@@ -48,7 +48,7 @@
         </div>
         <p class="left-cost bdi">{% if r.cost %}₪{{ '{:,}'.format(r.cost) }}{% endif %}</p>
         <div class="left-row-do no-print">
-          {% if m['url'] %}<a class="btn btn-ghost btn-sm" href="{{ go_url(m) }}"{{ go_attrs(m) }} target="_blank" rel="nofollow sponsored noopener" aria-label="{{ tf('item_view_at', store=grp.store) if grp.store else t('view_store_page') }} — {{ pick(m, 'name') }} {{ t('new_tab_sr') }}">{{ t('left_open') }}</a>{% endif %}
+          {% if m['url'] %}<a class="btn btn-ghost btn-sm" href="{{ go_url(m) }}"{{ go_attrs(m) }} target="_blank" rel="nofollow sponsored noopener" aria-label="{{ t('left_open') }} — {{ pick(m, 'name') }} {{ t('new_tab_sr') }}">{{ t('left_open') }}</a>{% endif %}
           <form method="post" action="{{ url_for('item_bought', item_id=m['id']) }}"{% if r.chip and r.chip.count %} data-confirm="{{ t('remove_claimed_confirm') }}"{% endif %}>
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="link-btn" type="submit" aria-label="{{ t('left_btn') }} — {{ pick(m, 'name') }}">{{ t('left_btn') }}</button>

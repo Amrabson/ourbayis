@@ -207,6 +207,8 @@ def test_nobody_is_told_to_pay_for_a_gift_that_can_not_be_given(shop, app_module
     page = _main(owes, friends, lang)
     assert t["tog_" + why] in page and t["tog_no_pay"].format(name="Dovid") in page
     assert not [a for a in ask if a in page] and t["tog_leave"] in page
+    preview = re.search(r'<meta name="description" content="([^"]*)"', _html(owes, f"{friends}?lang={lang}")).group(1)
+    assert t["tog_" + why] in unescape(preview) and t["tog_sub"].format(name="Dovid") not in unescape(preview)   # where the link is pasted
     page = _main(paid, friends, lang)
     assert t["tog_back"].format(name="Dovid") in page and t["tog_got_yours"].format(name="Dovid") not in page
     assert t["tog_give_back"] in _main(org, mine, lang)

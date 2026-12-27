@@ -133,7 +133,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    {% if request.endpoint != 'search_page' %}<form class="hdr-find" id="hdr-find" method="get" action="{{ url_for('search_page') }}" role="search" data-suggest="{{ url_for('search_suggest') }}">
+    {% if request.endpoint != 'search_page' %}<form class="hdr-find" id="hdr-find" method="get" action="{{ url_for('search_page') }}" role="search" data-suggest="{{ url_for('search_suggest') }}" aria-label="{{ t('hdr_find_ph') }}">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="{{ t('hdr_find_ph') }}" aria-label="{{ t('hdr_find_ph') }}">
     </form>{% endif %}
     <nav class="main-nav" id="main-nav" aria-label="{{ t('menu') }}">

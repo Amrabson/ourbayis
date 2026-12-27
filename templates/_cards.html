@@ -177,7 +177,7 @@
       {%- if mode in ('catalog', 'link') -%}
         {%- set _on = option_count(item) -%}
         {%- if _on -%}
-        <p class="gift-options">{% if _page and mode == 'catalog' %}<a href="{{ _page }}#options" aria-label="{{ tf('opt_count_aria', n=_on) }}">{{ tf('opt_count', n=_on) }}</a>{% else %}{{ tf('opt_count', n=_on) }}{% endif %}</p>
+        <p class="gift-options">{% if _page and mode == 'catalog' %}<a href="{{ _page }}#options" aria-label="{{ tf('opt_count', n=_on) }} — {{ pick(item, 'name') }}">{{ tf('opt_count', n=_on) }}</a>{% else %}{{ tf('opt_count', n=_on) }}{% endif %}</p>
         {%- endif -%}
       {%- endif -%}
       {%- if mode in ('registry', 'sample') -%}

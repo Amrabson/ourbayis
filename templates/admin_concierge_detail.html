@@ -309,7 +309,7 @@
   <p class="hint">Paste into your own email, replace [PAYMENT LINK] with the link from your registered business.</p>
   {% endif %}
   <p><strong>Subject:</strong> <span dir="auto">{{ quote['subject'] }}</span></p>
-  <textarea readonly rows="14" class="conc-quote" dir="auto">{{ quote['body'] }}</textarea>
+  <textarea readonly rows="14" class="conc-quote" aria-label="The email with the quote" dir="auto">{{ quote['body'] }}</textarea>
   <p><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ quote['subject'] }}&#10;&#10;{{ quote['body'] }}" data-copied-label="Copied">Copy subject and text</button>
      <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}">Open mail</a></p>
   {% if row['rating'] %}

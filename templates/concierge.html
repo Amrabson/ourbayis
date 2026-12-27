@@ -6,7 +6,6 @@
 {# someone giving to a couple stays with that couple: no shop menu #}
 {% block cat_bar %}{% if not reg %}{{ super() }}{% endif %}{% endblock %}
 {% block content %}
-{% set arrow = '←' if rtl else '→' %}
 {% set store = item['store'] or t('the_store') %}
 <article class="home item-page send-item-page conc-page">
   <header class="sec-inner item-head">
@@ -24,7 +23,7 @@
         <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}{% if qty > 1 %} <span class="left-x bdi">×{{ qty }}</span>{% endif %}</h1>
         {{ price_line(item, 'item-price') }}
         {{ gift_facts(item) }}
-        {% if not reg %}<p><a class="link-arrow" href="{{ item_url(item) }}">{{ t('conc_back_item') }} <span aria-hidden="true">{{ arrow }}</span></a></p>{% endif %}
+        {% if not reg %}<p><a class="link-arrow" href="{{ item_url(item) }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('conc_back_item') }}</a></p>{% endif %}
         {% set many, sum_store = false, store %}{% include "_concierge_sum.html" %}
       </div>
       <div class="item-main">
