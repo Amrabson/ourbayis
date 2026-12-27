@@ -22,6 +22,7 @@
         <label>{{ t('password') }} *<input name="password" id="signup-pw" type="password" required minlength="8" autocomplete="new-password" aria-describedby="pw-hint">
           <span class="hint" id="pw-hint">{{ t('pw_hint') }}</span></label>
         <label class="check-label show-pw"><input type="checkbox" data-show-password="signup-pw"> {{ t('show_password') }}</label>
+        <label class="check-label stay-in"><input type="checkbox" name="stay" value="1"{% if request.form.get('stay') %} checked{% endif %}> <span>{{ t('stay_in') }}<small class="hint">{{ tf('stay_in_hint', n=stay_days) }}</small></span></label>
         <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('signup_btn') }}</button>
         <p class="hint signup-terms">{{ t('signup_terms_pre') }} <a href="{{ url_for('terms') }}">{{ t('nav_terms') }}</a>
           {{ t('signup_terms_mid') }} <a href="{{ url_for('privacy') }}">{{ t('signup_privacy_link') }}</a>{{ t('signup_terms_post') }}</p>

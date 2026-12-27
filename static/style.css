@@ -285,7 +285,10 @@ input:focus, select:focus, textarea:focus {
 }
 textarea { resize: vertical; }
 .check-label { display: flex; align-items: center; gap: 9px; }
-.check-label input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.check-label input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.check-label:has(small) { align-items: flex-start; }
+.check-label:has(small) input { min-height: 0; margin-top: 3px; }   /* beside the first line; the whole label is the button */
+.check-label small.hint { display: block; margin-top: 2px; font-weight: 400; line-height: 1.45; }
 .form-panel {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 32px; box-shadow: var(--shadow); margin-top: 18px;

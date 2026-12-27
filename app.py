@@ -137,8 +137,11 @@ if not _secret:
         _secret = secrets.token_hex(32)
         _secret_file.write_text(_secret, encoding="utf-8")
 
+STAY_DAYS = 60  # how long "Stay logged in" lasts after the last visit
 app.config.update(
     SECRET_KEY=_secret,
+    PERMANENT_SESSION_LIFETIME=timedelta(days=STAY_DAYS),
+    SESSION_REFRESH_EACH_REQUEST=False,   # keep_logged_in() does it once a day, and never on a static file
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=ob_security.env_bool("OB_SECURE_COOKIES"),
@@ -273,6 +276,20 @@ def remember_owner_lang():
     lang = request.args.get("lang")
     if lang in ("en", "he") and session.get("uid"):
         get_db().execute("UPDATE users SET lang=? WHERE id=? AND lang IS NOT ?", (lang, session["uid"], lang))
+
+
+def _stay_if_asked():
+    """The "Stay logged in" box of the login and sign-up forms: the cookie outlives the browser. For a couple only, never for the admin side."""
+    if request.form.get("stay") == "1":
+        session.permanent = True
+        session["stay"] = _today().isoformat()
+
+
+@app.before_request
+def keep_logged_in():
+    """The first page of each day starts the STAY_DAYS again."""
+    if request.endpoint != "static" and session.permanent and session.get("stay") != _today().isoformat():
+        session["stay"] = _today().isoformat()
 
 
 def current_slug(db, slug):
@@ -1575,6 +1592,7 @@ def inject_globals():
         rtl=(lang == "he"),
         t=lambda key: _t(key, lang),
         tf=lambda key, **kw: tf(key, lang, **kw),
+        stay_days=STAY_DAYS,
         registry_share_url=registry_share_url,
         pick=lambda row, field: pick(row, field, lang),
         city_name=lambda city: ob_packet.city_shown(city, lang),
@@ -8319,6 +8337,7 @@ def signup():
                 _fresh_session("pending_add", "pending_qty", "pending_join", "pending_link")
                 session["uid"] = cur.lastrowid
                 session["sv"] = 1
+                _stay_if_asked()
                 db.execute("UPDATE users SET lang=? WHERE id=?", (current_lang(), cur.lastrowid))
                 track("signup")
                 if session.get("pending_join"):  # came from an invite: back to it, not a registry of their own
@@ -8369,6 +8388,7 @@ def login():
             _fresh_session("pending_join", "pending_link", "pending_add", "pending_qty")
             session["uid"] = row["id"]
             session["sv"] = row["session_ver"]
+            _stay_if_asked()
             _save_picks(db)
             get_db().execute("UPDATE users SET lang=? WHERE id=?", (current_lang(), row["id"]))
             if not nxt and session.get("pending_join"):
