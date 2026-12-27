@@ -121,6 +121,7 @@ def test_a_day_without_a_mail_server_loses_nothing(app_module, post, error, give
 
 
 def test_a_command_sends_what_it_queued(app_module, post, monkeypatch, capsys):
+    sys.modules.pop("manage", None)      # one from an earlier test holds that test's ob_mail
     import manage
 
     def remind(args):
