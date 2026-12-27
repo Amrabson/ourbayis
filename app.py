@@ -444,6 +444,7 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
         words = dict(kw)
         if isinstance(words.get("note"), dict):  # {"en": ..., "he": ...}: each reader gets their language
             words["note"] = words["note"].get(lang, "")
+        words.setdefault("note", "")
         words.setdefault("title", (reg["title_he"] if he and reg["title_he"] else reg["title"]))
         words["msg"] = (_t("mail_reserved_msg", lang).format(msg=kw["guest_message"])
                         if kw.get("guest_message") else "")
@@ -3293,12 +3294,17 @@ def _concierge_registry_gone(db, uid):
                        ext_url("admin_concierge_detail", req_id=r["id"])) for r in rows))
 
 
+def _ask_address(reg):
+    """The end of the couple's email about a gift we're to order: without a delivery address we can't, so it asks for one."""
+    return {lg: "" if reg_address(reg, lg) else tf("mail_reserved_order_address", lg, link=mail_url("registry_edit", lg, _anchor="delivery"))
+            for lg in ("en", "he")}
+
+
 def _mail_order_reserved(db, reg, item, name, lang, qty=1, other=False):
     """The couple's email when a guest reserves a gift and asks us to order it. The guest's message comes with "it's on
-    its way". Without a delivery address we can't order, so it asks for one."""
-    note = {lg: "" if reg_address(reg, lg) else tf("mail_reserved_order_address", lg, link=mail_url("registry_edit", lg, _anchor="delivery"))
-            for lg in ("en", "he")}
-    notify_owner(db, reg, "mail_other_order" if other else "mail_reserved_order", lang, to_helpers=True, item=item, qty=qty, name=name, note=note)
+    its way"."""
+    notify_owner(db, reg, "mail_other_order" if other else "mail_reserved_order", lang, to_helpers=True, item=item, qty=qty, name=name,
+                 note=_ask_address(reg))
 
 
 def order_line(order, status, lang):
@@ -3343,7 +3349,7 @@ def _concierge_where(db, row, lang):
     if row["registry_id"]:
         reg = db.execute("SELECT * FROM registries WHERE id=?", (row["registry_id"],)).fetchone()
         couple = (pick(reg, "couple_names", lang) if reg else "") or _t("the_couple", lang)
-        return tf("conc_mail_where_reg", lang, couple=couple)
+        return tf("conc_mail_where_reg" if reg and reg_address(reg, lang) else "conc_mail_where_none", lang, couple=couple)
     return tf("conc_mail_where_addr", lang, address=_concierge_address(row))
 
 
@@ -3415,7 +3421,8 @@ def _concierge_mails(db, row_id, item, reg):
 def _concierge_where_owner(row, reg):
     """Where it goes, for the owner's email (English)."""
     if reg:
-        return "Registry: %s (delivery note on the admin page)" % (reg["couple_names"] or reg["slug"])
+        return "Registry: %s (%s)" % (reg["couple_names"] or reg["slug"], "delivery note on the admin page" if reg_address(reg, "en")
+                                      else "no delivery address yet; the couple's email about this gift asks them for it")
     return ("The couple is ordering this for their own home; it is off their registry.\n" if row["record_id"] else "") + (
         "Deliver to: %s, %s %s, %s, phone %s" % (row["recipient_name"], row["street"], row["apt"], row["city"],
                                                  row["recipient_phone"] or "-"))
@@ -3430,7 +3437,7 @@ def _concierge_mails_many(db, first_id, reg):
     am = _concierge_amounts_text(total, lang, foreign)
     links = any(concierge_is_link(r) for r in rows)
     body = tf("conc_many_guest_body", lang, name=row["guest_name"], items=_concierge_lines(db, rows, lang),
-              where=tf("conc_many_where", lang, couple=pick(reg, "couple_names", lang) or _t("the_couple", lang)) if reg
+              where=tf("conc_many_where" if reg_address(reg, lang) else "conc_many_where_none", lang, couple=pick(reg, "couple_names", lang) or _t("the_couple", lang)) if reg
               else tf("homes_where", lang, n=len(rows)) if row["homes"] else tf("conc_many_where_addr", lang, address=_concierge_address(row)),
               price=am["price"], delivery=am["delivery"], fee=am["fee"], total=am["total"], approx=am["approx"],
               extra=am["extra"], promise=_t("conc_many_promise", lang), nocard=_t("conc_nocard", lang))
@@ -4152,7 +4159,7 @@ def admin_concierge():
     status, mine = request.args.get("status", ""), request.args.get("mine") == "1"
     sql = ("SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.seed_key AS item_seed,"
            " c.price_nis * r.qty AS price_now,"
-           " g.slug AS reg_slug, g.couple_names AS couple,"
+           " g.slug AS reg_slug, g.couple_names AS couple, " + NO_ADDRESS + " AS no_address,"
            " julianday('now') - julianday(r.created_at) AS age_days,"
            " julianday('now') - julianday(r.updated_at) AS stage_days"
            " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
@@ -4386,9 +4393,13 @@ CONCIERGE_QUOTE_DAYS = 1
 CONCIERGE_TRACK_DAYS = 7
 
 
+# reg_address() in SQL, for a request r joined to its registry g: it goes to a couple that hasn't given one
+NO_ADDRESS = "(g.id IS NOT NULL AND TRIM(COALESCE(g.delivery_note, '') || COALESCE(g.delivery_note_he, '')) = '')"
+
+
 def concierge_flag(r):
     """(key, label) for the request's next action, or None when nothing is due. `r` needs status, price_now,
-    item_price_nis, age_days and stage_days (see admin_concierge's query)."""
+    item_price_nis, age_days, stage_days and no_address (see admin_concierge's query)."""
     st = r["status"]
     if st in CONCIERGE_CLOSED:
         return None
@@ -4406,6 +4417,12 @@ def concierge_flag(r):
         owed = 0
     if st == "paid" and owed > 0:
         return ("owed", "₪%s more to collect before ordering" % _concierge_money(owed))
+    try:
+        no_address = r["no_address"]
+    except (KeyError, IndexError):
+        no_address = 0
+    if st == "paid" and no_address:
+        return ("order", "paid, but the couple gave no address: ask them")
     if st == "paid":
         return ("order", "paid: order it")
     if st == "new" and _quote_overdue(r):
@@ -4451,9 +4468,9 @@ def concierge_todo_rows(db):
     """Open requests that need something now, most urgent first, each with its `flag`."""
     rows = db.execute(
         "SELECT r.*, COALESCE(c.name, NULLIF(r.link_name, '')) AS item_name, c.price_nis * r.qty AS price_now,"
-        " julianday('now') - julianday(r.created_at) AS age_days,"
+        " julianday('now') - julianday(r.created_at) AS age_days, " + NO_ADDRESS + " AS no_address,"
         " julianday('now') - julianday(r.updated_at) AS stage_days"
-        " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id"
+        " FROM concierge_requests r LEFT JOIN catalog_items c ON c.id=r.catalog_id LEFT JOIN registries g ON g.id=r.registry_id"
         " WHERE r.status NOT IN ('delivered', 'cancelled') ORDER BY r.id").fetchall()
     return _concierge_todo([dict(r, flag=concierge_flag(r)) for r in rows])
 
@@ -5951,10 +5968,8 @@ def _mail_set_reserved(db, reg, rows, name, lang):
     """The couple's one email about a set a guest gave them, as _mail_order_reserved for a single gift."""
     if len(rows) == 1:
         return _mail_order_reserved(db, reg, rows[0]["item"], name, lang, other=True)
-    note = {lg: "" if reg_address(reg, lg) else tf("mail_reserved_order_address", lg, link=mail_url("registry_edit", lg, _anchor="delivery"))
-            for lg in ("en", "he")}
     notify_owner(db, reg, "mail_other_set", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg), n=len(rows),
-                 name=name, note=note)
+                 name=name, note=_ask_address(reg))
 
 
 # ---------------------------------------------------------------- one gift to several homes (2026-12-26)
@@ -8117,7 +8132,7 @@ def _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, f
         _mail_order_reserved(db, reg, rows[0]["item"], name, lang, rows[0]["claim"]["qty"] or 1)
     else:
         notify_owner(db, reg, "mail_reserved_many", lang, to_helpers=True, items=lambda lg: _basket_list(rows, lg),
-                     n=len(rows), name=name, guest_message=msg)
+                     n=len(rows), name=name, guest_message=msg, note=_ask_address(reg))
     session.pop("conc_rest", None)
     if group is not None:
         send_basket_link(db, group, token, _guest_email(), lang)

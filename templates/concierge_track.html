@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t('conc_track_title') }}{% endblock %}
+{# a gift to a couple isn't shopping: no shop menu, as on the order form #}
+{% block cat_bar %}{% if not row['registry_id'] %}{{ super() }}{% endif %}{% endblock %}
 {% block content %}
 {% from "_your_gifts.html" import keep_order with context %}
 <article class="home conc-page">

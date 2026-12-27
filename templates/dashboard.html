@@ -93,10 +93,18 @@
       </p>
       {# the one thing to do now, under the title (the full checklist stays further down) #}
       {% set start = not (stats['items'] or gifts or stats['brachos'] or reg['closed_at']) %}{# nothing on it yet: only what puts something there #}
+      {% set _no_address = (gifts or []) | selectattr('order_address') | list %}
       {% set _next = (checklist or []) | rejectattr('1') | map(attribute='0') | first %}
       {% if start %}
       <h2 class="dash-start-h">{{ t('start_h') }}</h2>
       {% include "_add_box.html" %}
+      {% elif _no_address %}{# before anything else: a guest's order waits for it #}
+      <div class="dash-next">
+        <p class="kicker">{{ t('next_kicker') }}</p>
+        <h2>{{ t('next_address_t') }}</h2>
+        <p>{% if _no_address | length > 1 %}{{ tf('next_address_b_many', n=_no_address | length) }}{% else %}{{ tf('next_address_b', name=_no_address[0]['guest_name'], item=pick(_no_address[0], 'item_name')) }}{% endif %}</p>
+        <p class="dash-next-actions"><a class="btn btn-gold" href="{{ url_for('registry_edit', _anchor='delivery') }}">{{ t('next_address_btn') }}</a></p>
+      </div>
       {% elif _next and not reg['closed_at'] %}
       {% set _next_url = {
           'details': url_for('registry_edit'),
