@@ -12378,28 +12378,34 @@ def send_digests(db, now=None):
 
 
 NUDGE_GAP = timedelta(days=7)
-NUDGE_PAGES = {"start": "registry_new", "gifts": "items_manage", "share": "registry_share"}
+# the words of each short email and the page it leads to. `none` and `draft` are `gifts` and `share` for a registry with nothing
+# on it, and for one only the couple can open
+NUDGES = {"start": ("registry_new", None), "gifts": ("items_manage", None), "none": ("items_manage", None),
+          "share": ("registry_share", None), "draft": ("registry_edit", "rf-visibility")}
 
 
 def nudge_for(db, user):
     """Which short email would help this person on, or "": no registry two days after signing up; fewer than five gifts after
-    three days; five or more and nobody ever saw it. Never while they're at it, and never long after."""
+    three days; five or more and nobody ever saw it. Never while they're at it, and never long after. Returns (kind, its
+    words in NUDGES)."""
     had = user["nudged"].split(",")
     reg = db.execute("SELECT * FROM registries WHERE user_id=? ORDER BY id DESC LIMIT 1", (user["id"],)).fetchone()
     if reg is None:
         helps = db.execute("SELECT 1 FROM registry_members WHERE user_id=?", (user["id"],)).fetchone()
-        return "start" if not helps and 2 <= _days_since(user["created_at"]) <= 14 and "start" not in had else ""
+        return ("start", "start") if not helps and 2 <= _days_since(user["created_at"]) <= 14 and "start" not in had else ("", "")
     day, age = _event_day(reg["event_date"]), _days_since(reg["created_at"])
     if reg["closed_at"] or (day and day <= _today()) or not 3 <= age <= 45:
-        return ""
+        return "", ""
     n, last = db.execute("SELECT COUNT(*), MAX(created_at) FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)).fetchone()
     if last and _days_since(last) < 2:
-        return ""
+        return "", ""
     if n < 5:
-        kind = "gifts"
+        kind, words = "gifts", "gifts" if n else "none"
+    elif reg["visibility"] == "draft":
+        kind, words = "share", "draft"
     else:
-        kind = "" if (reg["views"] or 0) > 0 or _prefs(reg).get("shared_at") else "share"
-    return kind if kind not in had else ""
+        kind = words = "" if (reg["views"] or 0) > 0 or _prefs(reg).get("shared_at") else "share"
+    return (kind, words) if kind not in had else ("", "")
 
 
 def nudge_couples(db):
@@ -12410,18 +12416,19 @@ def nudge_couples(db):
     sent = 0
     for user in db.execute("SELECT * FROM users WHERE digest=1 AND email != '' AND created_at >= datetime('now', '-60 days')"
                            " AND (nudged_at='' OR nudged_at <= ?)", (_utc_stamp(-NUDGE_GAP),)).fetchall():
-        kind = nudge_for(db, user)
+        kind, words = nudge_for(db, user)
         if not kind:
             continue
         lang = user["lang"] if user["lang"] in ("en", "he") else "en"
-        link = mail_url(NUDGE_PAGES[kind], lang)
+        page, part = NUDGES[words]
+        link = mail_url(page, lang, _anchor=part)
         off = tf("nudge_off", lang, link=mail_url("digest_off", lang, token=_digest_signer().dumps(user["id"])))
-        body = tf("nudge_%s_body" % kind, lang, name=user["name"], link=link) + "\n\n" + off
+        body = tf("nudge_%s_body" % words, lang, name=user["name"], link=link) + "\n\n" + off
         with ob_db.write_txn(db):
             db.execute("UPDATE users SET nudged=?, nudged_at=? WHERE id=?",
                        (",".join(filter(None, [user["nudged"], kind])), _utc_stamp(), user["id"]))
-            ob_mail.enqueue(db, user["email"], _t("nudge_%s_subj" % kind, lang), body,
-                            html=mail_html(lang, body, button=(_t("nudge_%s_btn" % kind, lang), link), footer=off, typed=(user["name"],)))
+            ob_mail.enqueue(db, user["email"], _t("nudge_%s_subj" % words, lang), body,
+                            html=mail_html(lang, body, button=(_t("nudge_%s_btn" % words, lang), link), footer=off, typed=(user["name"],)))
         sent += 1
     return sent
 

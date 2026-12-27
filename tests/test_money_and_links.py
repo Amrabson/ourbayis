@@ -230,6 +230,41 @@ def test_few_gifts_then_nobody_saw_it(client, nudge):
     assert nudge() == 0
 
 
+@pytest.mark.parametrize("lang", ["en", "he"])
+def test_a_registry_with_nothing_on_it(client, nudge, lang):
+    """"Your registry has only a few gifts so far" isn't true of one that's empty."""
+    words = i18n.T_EN if lang == "en" else i18n.T_HE
+    signup(client)
+    create_registry(client)
+    _made(3)
+    _run("UPDATE users SET lang=?", lang)
+    assert nudge() == 1
+    mail = _mails()[-1]
+    assert mail["subject"] == words["nudge_none_subj"] and "/registry/items" in mail["body"]
+    add_item(client, "Kettle", "200", "https://ksp.co.il/web/item/1")
+    _made(12)
+    _run("UPDATE users SET nudged_at=datetime('now', '-9 days')")
+    assert nudge() == 0                                     # the same email with other words: not a second time
+
+
+@pytest.mark.parametrize("lang", ["en", "he"])
+def test_a_draft_isnt_ready_to_send(client, nudge, lang):
+    """Nobody can open a draft, so "send the link to your parents" led them to a page that isn't there."""
+    words = i18n.T_EN if lang == "en" else i18n.T_HE
+    signup(client)
+    create_registry(client)
+    for n in range(5):
+        add_item(client, "Gift %d" % n, "100", "https://ksp.co.il/web/item/%d" % (n + 2))
+    _made(5)
+    _run("UPDATE users SET lang=?", lang)
+    _run("UPDATE registries SET visibility='draft'")
+    assert nudge() == 1
+    mail = _mails()[-1]
+    assert mail["subject"] == words["nudge_draft_subj"] and "/registry/share" not in mail["body"]
+    link = re.search(r"https://ourbayis\.example(/registry/edit\S*)", mail["body"]).group(1)
+    assert link.endswith("#rf-visibility") and 'id="rf-visibility"' in client.get(link.split("#")[0]).get_data(as_text=True)
+
+
 @pytest.mark.parametrize("why", ["off", "seen", "busy", "over", "closed"])
 def test_no_email_when_there_is_nothing_to_say(client, nudge, why):
     signup(client)
