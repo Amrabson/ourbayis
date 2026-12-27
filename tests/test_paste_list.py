@@ -277,3 +277,55 @@ def test_catalog_search_falls_back_to_the_matcher(client):
     assert cards("sheets 160x200") >= 3  # a size after the word
     assert cards("meicham") >= 3         # a transliteration the word search knew only once
     assert cards("xylophone") == 0       # nothing invented
+
+
+MEANT = {   # the start of the name that has to come first, and the lines a couple writes for it
+    # the words people use for a thing were read both ways, so a "bedside table" was added as a coffee table (both are an "end table")
+    "Bedside table": "bedside table, nightstand", "Wall shelf": "wall shelf, מדף קיר", "Water jug": "water jug", "Laundry hamper": "laundry hamper",
+    # and a gift that only mentions the words won: a frying pan fit for a gas hob, a blender that comes with a measuring cup
+    "Gas hob": "gas hob, stovetop", "Portable induction hob": "induction hob", "Measuring cups": "measuring cups", "Oven —": "oven, תנור",
+    # one word that is part of other names too
+    "Dinnerware": "plates, new plates, צלחות, dishes", "Glassware": "glasses, cups, כוסות", "Stainless pot set": "pots, סירים", "Knife set": "knives, סכינים",
+    "Dining table": "table, שולחן", "Dining chair": "chairs, כיסאות", "Curtains": "curtains, וילונות", "Winter blankets": "blankets, שמיכות",
+    "Serving tray": "trays, מגשים", "Vacuum cleaner": "vacuum, שואב אבק", "Bed frame": "beds, מיטה, מיטות", "Sheet set": "linen, sheets, מצעים",
+    "Seder plate": "seder plate", "Kiddush cup": "kiddush cups, גביע", "Wine glasses": "wine glasses", "Coffee table": "coffee table",
+    # what the search knew and this didn't
+    "Bookcase": "bookshelf, book shelf", "Slow cooker": "crockpot, cholent pot", "Winter-weight duvet": "quilt", "Coffee machine": "coffee maker",
+    "Pedal bin": "garbage can, פח, פחים", "Mezuzah": "mezuzahs, מזוזות", "Serving bowl": "serving dishes",
+}
+
+
+@pytest.mark.parametrize("want", MEANT)
+def test_a_line_is_the_thing_it_names(om, catalog, want):
+    index = om.build_index(catalog)
+    for line in MEANT[want].split(", "):
+        best = _best(om, catalog, line)
+        assert best and best["name"].startswith(want), (line, best and best["name"])
+        others = [a["id"] for a in om.match(line, index)["alternatives"]]
+        assert len(others) == len(set(others)) and best["id"] not in others
+
+
+def test_what_only_mentions_the_words_is_not_offered_beside_the_thing(om, catalog):
+    """A couch whose cover goes in the washing machine isn't another washing machine."""
+    names = {r["id"]: r["name"] for r in catalog}
+    for line in ("washing machine", "מכונת כביסה", "מקרר"):
+        res = om.match(line, catalog)
+        assert res["alternatives"] and not any(names[a["id"]].startswith(("Couch", "Duvet", "Pillow")) for a in res["alternatives"]), line
+
+
+def test_every_gift_is_found_by_its_own_name(om, catalog):
+    """The name as the catalog has it, up to the dash, pasted as a line: that gift, another of its kind, or one of the same name."""
+    index = om.build_index(catalog)
+    by_id = {r["id"]: r for r in catalog}
+
+    def words(name):
+        return set(om.tokens(name.split(" — ")[0])) - set(om.tokens("set סט"))
+    wrong = []
+    for r in catalog:
+        for field in ("name", "name_he"):
+            name = (r[field] or "").split(" — ")[0]
+            best = om.match(name, index)["best"] if name else None
+            found = by_id[best["id"]] if best else None
+            if name and not (found and (words(found[field]) == words(name) or r["option_group"] and found["option_group"] == r["option_group"])):
+                wrong.append((name, found and found[field]))
+    assert not wrong

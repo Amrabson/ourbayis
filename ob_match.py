@@ -7,8 +7,9 @@ match(line, rows_or_index)   -> {"best": {"id", "score"} | None, "alternatives":
 
 A line is matched to catalog items by token overlap with the item's name, name_he, model, model_he, brand,
 its comparison group (slug words and the group's EN/HE name) and, weakly, its category label. English is
-lower-cased and plural-folded; Hebrew loses niqqud, quote marks and the ה/ו/ל/ב prefixes. Sizes such as
-160x200 / 160×200 are normalised and only add to the score (a sheet set without that size still matches).
+lower-cased and plural-folded; Hebrew loses niqqud, quote marks, the ה/ו/ל/ב prefixes and the ים/ות/ה/ת endings.
+Sizes such as 160x200 / 160×200 are normalised and only add to the score (a sheet set without that size still
+matches). A gift whose own name is the line comes first, and one that only mentions the words after the ones named so.
 """
 import re
 import unicodedata
@@ -113,16 +114,21 @@ _HEB_RE = re.compile("[֐-׿]")
 _FINALS = str.maketrans("ךםןףץ", "כמנפצ")
 
 
+_ODD = {"knives": "knife", "shelves": "shelf"}
+
+
 def _stem(tok):
     if _HEB_RE.search(tok):
         for _ in range(2):
             if len(tok) >= 4 and tok[0] in "הולב":
                 tok = tok[1:]
-        for suf in ("ים", "ות"):
-            if tok.endswith(suf) and len(tok) - 2 >= 3:
-                tok = tok[:-2]
+        for suf in ("ים", "ות", "ה", "ת"):       # מזוזה, מזוזת and מזוזות are one word
+            if tok.endswith(suf) and len(tok) - len(suf) >= 3:
+                tok = tok[:-len(suf)]
                 break
         return tok.translate(_FINALS)
+    if tok in _ODD:
+        return _ODD[tok]
     if tok.endswith("ies") and len(tok) > 4:
         return tok[:-3] + "y"
     if tok.endswith(("shes", "ches", "xes", "sses")) and len(tok) > 4:
@@ -185,7 +191,7 @@ _FAMILIES = [
     ["siddur", "prayer book", "סידור"],
     ["stroller", "pram", "buggy", "עגלה", "עגלת תינוק"],
     ["crib", "cot", "baby bed", "מיטת תינוק"],
-] + [list(typed + ours) for typed, ours in ob_search.WORDS]
+]
 
 
 def _build_synonyms():
@@ -202,10 +208,29 @@ def _build_synonyms():
                 if other not in table[alt]:
                     table[alt].append(other)
             longest = max(longest, len(alt))
+    # What the search knows, for words the families don't have. It goes one way: an "end table" may be a coffee table or a bedside
+    # table, but a bedside table is only itself.
+    ours = {}
+    for phrase, words in ob_search.SYNONYMS.items():
+        ours.setdefault(tuple(tokens(phrase)), []).extend(tuple(tokens(w)) for w in words)
+    for alt, others in ours.items():
+        if alt not in table:
+            table[alt] = list(dict.fromkeys([alt] + others))
+            longest = max(longest, len(alt))
     return table, longest
 
 
 SYNONYMS, _SYN_LONGEST = _build_synonyms()
+
+# A line that is only one of these means the ordinary one: "plates" isn't the hot plate, "glasses" aren't glass boxes, and "cups"
+# aren't a kiddush cup. Next to other words ("seder plate") they are read as written. A "|" is for a second kind, offered after the first.
+_BY_ITSELF = {
+    ("plates",): "dinnerware", ("glasses", "כוסות"): "glassware|wine glasses", ("cups",): "glassware", ("pots", "סירים"): "stainless pot set",
+    ("knives", "סכינים"): "knife set", ("table", "שולחן"): "dining table", ("chairs", "כיסאות", "כסאות"): "dining chair",
+    ("linen", "bedding"): "sheet set", ("blankets", "שמיכות"): "winter blankets|throw blanket", ("vacuum",): "vacuum cleaner",
+    ("curtains", "וילונות"): "curtains 2 rooms|blackout curtains", ("trays", "מגשים"): "serving tray",
+}
+_BY_ITSELF = {tuple(tokens(w)): v.split("|") for words, v in _BY_ITSELF.items() for w in words}
 
 
 def _units(line):
@@ -258,14 +283,16 @@ class Index:
                 lab = set(tokens(en.get("cmp_name_" + grp, "")) + tokens(he.get("cmp_name_" + grp, "")))
                 label_cache[grp] = (lab, len(tokens(en.get("cmp_name_" + grp, "")) or [0]))
             labels, label_len = label_cache[grp] if grp else (set(), 0)
-            core_text = " ".join(str(_get(r, f)) for f in ("name", "name_he", "model", "model_he", "brand"))
-            core = set(tokens(core_text))
-            if grp:
-                core |= set(tokens(grp.replace("-", " "))) | labels
+            core = set(tokens(" ".join(str(_get(r, f)) for f in ("name", "name_he", "model", "model_he", "brand"))))
+            called = [set(tokens(str(_get(r, f)).split(" — ")[0])) for f in ("name", "name_he")]     # up to the dash
+            grp_toks = set(tokens(grp.replace("-", " "))) | labels if grp else set()
+            core |= grp_toks
             c = cats.get(_get(r, "category"))
             cat = set(tokens(" ".join(c[1:]))) if c else set()
             self.entries.append({
                 "id": _get(r, "id"), "group": grp, "core": core, "cat": cat - core, "labels": labels,
+                "own": [c - _STOP - _WEAK for c in called],
+                "called": called[0] | called[1] | grp_toks | set(tokens(str(_get(r, "brand")))),
                 "sizes": {t for t in core if _SIZE_TOKEN_RE.match(t)},
                 "label_len": label_len, "name_len": len(tokens(str(_get(r, "name")))),
                 "name_toks": {t for t in tokens(str(_get(r, "name"))) if t.isascii()},
@@ -303,38 +330,57 @@ def build_index(rows):
     return Index(rows)
 
 
+def _scored(text, idx):
+    """[(score, entry, by name)] of what matches `text`, best first. `by name`: a word of the line is in the name, not only in what
+    is written about the gift."""
+    units, sizes = _units(text)
+    if not units:
+        return []
+    typed_all = set(tokens(text))
+    # only Latin-script words: a transliterated term ("meicham") points at the product that uses it, while a
+    # generic Hebrew word ("עגלה") would just favour whichever product's Hebrew name happens to use that form
+    typed = {t for t in typed_all if t.isascii()}
+    named = {t for t in typed_all if not _SIZE_TOKEN_RE.match(t)} - _STOP - _WEAK
+    found = []
+    for e in idx.entries:
+        s = _score(units, sizes, e)
+        if s is None:
+            continue
+        # "mattress" should find a mattress before a mattress protector, "plata" a platta before its cover
+        if e["accessory"] - typed_all:
+            s = round(s - 0.25, 2)
+        own = 0 if named and named in e["own"] else 1                # an "oven" before a toaster oven
+        # a "measuring cup" is one by name, not a blender that comes with one
+        aside = sum(1 for alts, _w in units if not any(set(a) <= e["called"] for a in alts))
+        # tie-break: a word typed exactly as it appears in the product's own name ("meicham" ->
+        # "Shabbos urn (meicham)") wins over the standard-tier preference between equal scores
+        found.append(((own, -s, aside, 0 if e["group"] else 1, 0 if typed & e["name_toks"] else 1, e["label_len"], e["tier"],
+                       e["avail"], e["featured"], e["name_len"], e["id"]), s, e, aside < len(units)))
+    found.sort(key=lambda f: f[0])
+    return [f[1:] for f in found]
+
+
+def _lookup(text, idx):
+    """`_scored`, for the line as it's meant (`_BY_ITSELF`)."""
+    found = {}
+    for kind in _BY_ITSELF.get(tuple(t for t in tokens(text) if t not in _STOP and t not in _WEAK), (text,)):
+        for f in _scored(kind, idx):
+            found.setdefault(f[1]["id"], f)
+    return list(found.values())
+
+
 def match(line, catalog, lang="en"):
     """Match one pasted line. `catalog` is an Index or the active catalog rows. Ties prefer a comparison
     group's 'standard' tier, then in-stock, then featured. Returns the best item and up to 2 alternatives
     (other groups first, then other tiers of the same group); `best` is None below the threshold."""
     idx = catalog if isinstance(catalog, Index) else Index(catalog)
-    text = line if isinstance(line, str) else line.get("text", "")
-    units, sizes = _units(text)
-    # only Latin-script words: a transliterated term ("meicham") points at the product that uses it, while a
-    # generic Hebrew word ("עגלה") would just favour whichever product's Hebrew name happens to use that form
-    typed_all = set(tokens(text))
-    typed = {t for t in typed_all if t.isascii()}
-    scored = []
-    if units:
-        for e in idx.entries:
-            s = _score(units, sizes, e)
-            if s is not None:
-                # "mattress" should find a mattress before a mattress protector, "plata" a platta before its cover
-                if e["accessory"] - typed_all:
-                    s = round(s - 0.25, 2)
-                # tie-break: a word typed exactly as it appears in the product's own name ("meicham" ->
-                # "Shabbos urn (meicham)") wins over the standard-tier preference between equal scores
-                scored.append((s, e, 0 if typed & e["name_toks"] else 1))
+    scored = _lookup(line if isinstance(line, str) else line.get("text", ""), idx)
     if not scored:
         return {"best": None, "alternatives": []}
-    scored.sort(key=lambda se: (-se[0], 0 if se[1]["group"] else 1, se[2], se[1]["label_len"], se[1]["tier"],
-                                se[1]["avail"], se[1]["featured"], se[1]["name_len"], se[1]["id"]))
-    scored = [(sc, e) for sc, e, _lit in scored]
-    best_s, best = scored[0]
-    rest = scored[1:]
+    best_s, best, named = scored[0]
     seen_groups = {best["group"]} if best["group"] else set()
     alts = []
-    rest = [(s, e) for s, e in rest if s >= best_s - ALT_MARGIN]
+    rest = [(s, e) for s, e, by_name in scored[1:] if s >= best_s - ALT_MARGIN and (by_name or not named)]
     for s, e in rest:
         if len(alts) >= MAX_ALTERNATIVES:
             break
@@ -355,19 +401,4 @@ def ranked(line, catalog, limit=24):
     """Catalog ids that match `line`, best first (the same scoring and tie-breaks as `match`, without grouping
     alternatives). Used by the catalog search as a fallback when its word search finds little."""
     idx = catalog if isinstance(catalog, Index) else Index(catalog)
-    units, sizes = _units(line or "")
-    if not units:
-        return []
-    typed_all = set(tokens(line))
-    typed = {t for t in typed_all if t.isascii()}
-    scored = []
-    for e in idx.entries:
-        s = _score(units, sizes, e)
-        if s is None:
-            continue
-        if e["accessory"] - typed_all:
-            s = round(s - 0.25, 2)
-        scored.append((s, e, 0 if typed & e["name_toks"] else 1))
-    scored.sort(key=lambda se: (-se[0], 0 if se[1]["group"] else 1, se[2], se[1]["label_len"], se[1]["tier"],
-                                se[1]["avail"], se[1]["featured"], se[1]["name_len"], se[1]["id"]))
-    return [e["id"] for _s, e, _l in scored[:limit]]
+    return [e["id"] for _s, e, _n in _lookup(line or "", idx)[:limit]]
