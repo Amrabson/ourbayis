@@ -4605,7 +4605,7 @@ def admin_concierge_link_price(req_id):
     """A link request's price as the store really shows it (the guest typed theirs): the fee follows, and so does a
     known store's delivery charge unless the operator set it by hand. Only before payment; once quoted, send the
     quote again so the guest has the right total."""
-    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#quote")
     try:
         price = int(request.form.get("price") or 0)
     except ValueError:
@@ -4644,7 +4644,7 @@ def admin_concierge_link_price(req_id):
             _concierge_money(price), _concierge_money(row["item_price_nis"]),
             ", delivery ₪%s (was ₪%s)" % (_concierge_money(deliv), _concierge_money(row["delivery_nis"])) if moved else ""))
         left = _concierge_new_total(db, req_id, was)
-    flash("Price set to ₪%s%s; the fee and quote below follow it.%s" % (
+    flash("Price set to ₪%s%s; the fee and the quote follow it.%s" % (
         _concierge_money(price), (", delivery now ₪%s%s" % (_concierge_money(deliv), "" if exact else " (an estimate)")
                                   if moved else ""),
         REQUOTE_NOTE if left else ""), "ok")
@@ -4658,7 +4658,7 @@ def admin_concierge_read_link(req_id):
     name, price and stock the page shows go next to what the guest typed, so a wrong product or a changed price
     shows up before the quote. The page's picture is kept when the request has none. Nothing else changes until
     the operator uses the price. Many stores (KSP) refuse to be read; then open the link by hand."""
-    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+    back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#quote")
     db = get_db()
     row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
     if not row:
@@ -4995,7 +4995,7 @@ def admin_concierge_reprice(req_id):
             now += price - (r["item_price_nis"] or 0) + _concierge_refee(r, price) - (r["fee_nis"] or 0)
         left = _concierge_new_total(db, req_id, was)
         owed = _concierge_settle(db, row, was, now)
-    flash("The request now uses the new price (₪%s); the quote below is updated.%s" % (
+    flash("The request now uses the new price (₪%s); the quote is updated.%s" % (
         _concierge_money(price), REQUOTE_NOTE if left else " " + owed if owed else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
 

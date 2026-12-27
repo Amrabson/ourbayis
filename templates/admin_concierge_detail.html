@@ -50,6 +50,9 @@
   {% if hold_gone %}<div class="packet-warn"><p><strong>The reservation ran out</strong> and the couple's gift isn't free any more: someone else is giving it, or it's off the registry. Write to the guest before you take payment or order it.</p></div>{% endif %}
   {% if eta_late %}<div class="packet-warn"><p><strong>Late:</strong> the store said it would arrive by {{ eta }}. Check the store's tracking and let the guest know.</p></div>{% endif %}
   {% set pk = packet %}{% set unit = row['item_price_nis'] // row['qty'] %}
+  {# before the money is in there's nothing to order: the quote comes first and the packet is folded. A changed price is settled in the packet. #}
+  {% set early = row['status'] in ('new', 'quoted') and not pk['price_changed'] %}
+  {% set packet_part %}
   <section class="packet{% if pk['ready'] %} packet-ready{% endif %}" id="packet" aria-labelledby="packet-h" data-packet="{{ row['id'] }}">
     <div class="packet-head">
       <h2 class="item-h" id="packet-h">Order packet</h2>
@@ -60,24 +63,6 @@
       {% else %}<span class="packet-state packet-state-wait">Waiting for payment: order only after the guest has paid</span>{% endif %}
     </div>
 
-    {% if is_link and row['status'] in ('new', 'quoted') %}
-    <div class="packet-warn conc-link-check">
-      <p><strong>Not from the catalog:</strong> {{ 'the couple put this on their registry' if row['registry_id'] else 'the guest pasted this link' }} and the price ₪{{ '{:,}'.format(unit) }} is {{ 'theirs' if row['registry_id'] else 'what the guest typed' }}. Open it, check it's the right product (size, colour) and in stock, then set the store's real price and correct the delivery charge below before you quote.</p>
-      {% if reading %}
-      <p class="conc-read">The store's page shows: <span dir="auto">{{ reading['name'] }}</span>{% if reading['price'] %}, ₪{{ '{:,}'.format(reading['price']) }}{% if reading['converted'] %} ({{ reading['converted'] }}){% endif %}{% else %}, no price on it{% endif %}{% if reading['stock'] == 'in_stock' %}, in stock{% elif reading['stock'] == 'out_of_stock' %}, <strong>out of stock</strong>{% endif %}.{% if reading['price'] and reading['price'] != unit %} Not the same as the request: the guest typed ₪{{ '{:,}'.format(unit) }}.{% endif %}</p>
-      {% endif %}
-      <form method="post" action="{{ url_for('admin_concierge_read_link', req_id=row['id']) }}" class="inline-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button class="btn btn-ghost btn-sm" type="submit">Read the store's page</button>
-        <span class="hint">Fills in the name, price and picture when the store allows it (KSP doesn't).</span>
-      </form>
-      <form method="post" action="{{ url_for('admin_concierge_link_price', req_id=row['id']) }}" class="inline-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <label>Store's price{{ ' for one' if row['qty'] > 1 else '' }} (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ reading['price'] if reading and reading['price'] and reading['price'] <= link_max else unit }}"></label>
-        <button class="btn btn-ghost btn-sm" type="submit">Use this price</button>
-      </form>
-    </div>
-    {% endif %}
     {% if pk['owed'] and not pk['closed'] %}
     <div class="packet-warn packet-owed">
       <p>The guest agreed to the store's higher price after paying: collect ₪{{ '{:,}'.format(pk['owed']) }} more before you order. Send them a payment link for the difference from your own payment account.</p>
@@ -209,7 +194,7 @@
         <p class="packet-update-title">{{ u['title'] }}{% if sent.get('mail:' ~ u['key']) %} <span class="packet-sent">sent {{ sent['mail:' ~ u['key']][:16] }}</span>{% endif %}</p>
         <p><strong>Subject:</strong> <span dir="auto">{{ u['subject'] }}</span></p>
         <textarea readonly rows="7" class="conc-quote" dir="auto" aria-label="{{ u['title'] }} email">{{ u['body'] }}</textarea>
-        <p class="packet-actions">
+        <div class="packet-actions">
           <form method="post" action="{{ url_for('admin_concierge_send_update', req_id=row['id'], key=u['key']) }}" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:' ~ u['key']) %} data-confirm="Already sent on {{ sent['mail:' ~ u['key']][:16] }}. Send again?"{% endif %}>{{ 'Send again' if sent.get('mail:' ~ u['key']) else 'Send to ' ~ row['guest_email'] }}</button>
@@ -220,18 +205,102 @@
           </form>{% endif %}
           <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ u['subject'] }}&#10;&#10;{{ u['body'] }}" data-copied-label="Copied">Copy subject and text</button>
           <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ u['subject']|urlencode }}&amp;body={{ u['body']|urlencode }}">Open in mail</a>
-        </p>
+        </div>
       </div>
       {% endfor %}
     </div>
     {% endif %}
   </section>
+  {% endset %}
+  {% set quote_mail %}
+  <details class="adm-done">
+    <summary>Quote email ({{ row['lang'] }})</summary>
+  <p><strong>Subject:</strong> <span dir="auto">{{ quote['subject'] }}</span></p>
+  <textarea readonly rows="14" class="conc-quote" aria-label="The email with the quote" dir="auto">{{ quote['body'] }}</textarea>
+  <p><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ quote['subject'] }}&#10;&#10;{{ quote['body'] }}" data-copied-label="Copied">Copy subject and text</button>
+     <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}">Open mail</a></p>
+  </details>
+  {% endset %}
+  {% set quote_part %}
+  <section class="adm-now" id="quote" aria-labelledby="quote-h">
+  <h2 class="item-h" id="quote-h">{{ 'Send the quote' if row['status'] == 'new' else 'The quote' }}</h2>
+  <p>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = <strong>₪{{ am['total'] }}</strong>{% if due_n > 1 %}. All {{ due_n }} together: <strong>₪{{ due_total }}</strong>{% endif %}</p>
+  {% if sent.get('mail:quote') %}<p class="packet-sent">Quote sent {{ sent['mail:quote'][:16] }}.</p>{% endif %}
+  {% if is_link and row['status'] in ('new', 'quoted') %}
+  <div class="packet-warn conc-link-check">
+    <p><strong>Not from the catalog:</strong> {{ 'the couple put this on their registry' if row['registry_id'] else 'the guest pasted this link' }} and the price ₪{{ '{:,}'.format(unit) }} is {{ 'theirs' if row['registry_id'] else 'what the guest typed' }}. Open it, check it's the right product (size, colour) and in stock, then set the store's real price and correct the delivery charge before you quote.</p>
+    {% if reading %}
+    <p class="conc-read">The store's page shows: <span dir="auto">{{ reading['name'] }}</span>{% if reading['price'] %}, ₪{{ '{:,}'.format(reading['price']) }}{% if reading['converted'] %} ({{ reading['converted'] }}){% endif %}{% else %}, no price on it{% endif %}{% if reading['stock'] == 'in_stock' %}, in stock{% elif reading['stock'] == 'out_of_stock' %}, <strong>out of stock</strong>{% endif %}.{% if reading['price'] and reading['price'] != unit %} Not the same as the request: the guest typed ₪{{ '{:,}'.format(unit) }}.{% endif %}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_concierge_read_link', req_id=row['id']) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-ghost btn-sm" type="submit">Read the store's page</button>
+      <span class="hint">Fills in the name, price and picture when the store allows it (KSP doesn't).</span>
+    </form>
+    <form method="post" action="{{ url_for('admin_concierge_link_price', req_id=row['id']) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Store's price{{ ' for one' if row['qty'] > 1 else '' }} (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ reading['price'] if reading and reading['price'] and reading['price'] <= link_max else unit }}"></label>
+      <button class="btn btn-ghost btn-sm" type="submit">Use this price</button>
+    </form>
+  </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('admin_concierge_delivery', req_id=row['id']) }}" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Delivery charge from the store (shekels, 0 for free){% if not row['delivery_exact'] %} <strong>(still an estimate)</strong>{% endif %}<input name="delivery_nis" type="number" min="0" max="99999" step="1" required value="{{ row['delivery_nis'] }}"></label>
+    <p class="hint">Saving recomputes the total and the quote, and marks the delivery as confirmed.</p>
+    <button class="btn btn-ghost btn-sm" type="submit">Save delivery</button>
+  </form>
+  <form method="post" action="{{ url_for('admin_concierge_send_quote', req_id=row['id']) }}" class="packet-done conc-send-quote">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Payment link for ₪{{ due_total }}{% if due_n > 1 %} ({{ due_n }} gifts){% endif %}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off" value="{{ ppm_link }}"></label>
+    <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:quote') %} data-confirm="A quote was already sent on {{ sent['mail:quote'][:16] }}. Send another?"{% endif %}>{{ 'Send the quote again' if sent.get('mail:quote') else 'Send the quote' }}</button>
+  </form>
+  {% if wa_ok %}
+  <form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key='quote') }}" target="_blank" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn btn-ghost btn-sm conc-wa" type="submit">Send the quote on WhatsApp</button>
+    <span class="hint">to {{ row['guest_phone'] }}{% if not row['pay_link'] and not ppm_link %}; replace [PAYMENT LINK] in WhatsApp before sending{% endif %}</span>
+  </form>
+  {% endif %}
+  {% if ppm_link %}<p class="hint">Filled in from your PayPal.me for ₪{{ due_total }}{% if row['currency'] != 'ILS' %} in {{ row['currency'] }}, at today's rate rounded up{% endif %}: check the amount before sending.</p>{% endif %}
+  <p class="hint">Make the payment link in your own payment account; the site only emails it to {{ row['guest_email'] }} (their replies come to you) and marks the request quoted. Or copy it from "Quote email" into your own email and replace [PAYMENT LINK].</p>
+  {{ quote_mail }}
+  </section>
+  {% endset %}
+  {% if row['status'] == 'quoted' %}
+  <section class="adm-now adm-now-first">
+    <h2 class="item-h">Waiting for the payment</h2>
+    {% if row['status'] == 'quoted' and row['pay_by'] %}<p>To be paid by {{ pay_by }}. After that it's cancelled by itself and the guest is told, unless you mark it paid. Sending the quote again gives them at least another week.</p>{% endif %}
+    <form method="post" action="{{ url_for('admin_concierge_status', req_id=row['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="status" value="paid">
+      <button class="btn btn-primary" type="submit">₪{{ due_total }} came in: mark {{ 'all %d' % due_n if due_n > 1 else 'it' }} as paid</button>
+    </form>
+    {% for u in pk['updates'] if u['key'] == 'remind' %}<p><a href="#update-remind">Send a payment reminder</a>{% if sent.get('mail:remind') %} (the last one went {{ sent['mail:remind'][:16] }}){% endif %}</p>{% endfor %}
+  </section>
+  {% elif row['status'] == 'ordered' %}
+  <section class="adm-now adm-now-first">
+    <h2 class="item-h">On its way</h2>
+    <p>{% if row['store_order_ref'] %}Store order {{ row['store_order_ref'] }}{% if eta %}, expected {{ eta }}{% endif %}.{% elif eta %}Expected {{ eta }}.{% endif %} The address is deleted once it's delivered.</p>
+    {% for u in pk['updates'] if not sent.get('mail:' ~ u['key']) %}<p><a href="#update-{{ u['key'] }}">The guest hasn't been told yet: {{ u['title'] }}</a></p>{% endfor %}
+    <form method="post" action="{{ url_for('admin_concierge_status', req_id=row['id']) }}" data-confirm="Mark as delivered? The recipient's address is deleted when a request is delivered.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="status" value="delivered">
+      <button class="btn btn-primary" type="submit">It arrived: mark as delivered</button>
+    </form>
+  </section>
+  {% endif %}
+  {% if early %}
+  {{ quote_part }}
+  {% else %}
+  {{ packet_part }}
+  {% endif %}
 
-  <table class="admin-table">
+  <table class="admin-table adm-facts">
     <tbody>
       <tr><th>Item</th><td>{% if is_link %}<a href="{{ item['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}) <span class="badge badge-plain">from a link</span>{% elif item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}{% if row['qty'] > 1 %} × {{ row['qty'] }}{% endif %}</td></tr>
       <tr><th>Price at request</th><td>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = ₪{{ am['total'] }}</td></tr>
-      <tr><th>Guest</th><td dir="auto">{{ row['guest_name'] }} &lt;{{ row['guest_email'] }}&gt;</td></tr>
+      <tr><th>Guest</th><td><bdi>{{ row['guest_name'] }}</bdi> &lt;{{ row['guest_email'] }}&gt;</td></tr>
       <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}</td></tr>
       <tr><th>Country</th><td>{{ row['guest_country'] or '—' }}</td></tr>
       <tr><th>Payment link currency</th><td>{{ row['currency'] }}</td></tr>
@@ -250,12 +319,16 @@
     </tbody>
   </table>
 
+  {% if not early %}
+  {% if row['status'] in ('new', 'quoted') %}{{ quote_part }}{% else %}
   <form method="post" action="{{ url_for('admin_concierge_delivery', req_id=row['id']) }}" class="stack-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label>Delivery charge from the store (shekels, 0 for free){% if not row['delivery_exact'] %} <strong>(still an estimate)</strong>{% endif %}<input name="delivery_nis" type="number" min="0" max="99999" step="1" required value="{{ row['delivery_nis'] }}"></label>
-    <p class="hint">Saving recomputes the total and the quote email below, and marks the delivery as confirmed.</p>
+    <p class="hint">Saving recomputes the total and the quote, and marks the delivery as confirmed.</p>
     <button class="btn btn-ghost btn-sm" type="submit">Save delivery</button>
   </form>
+  {% endif %}
+  {% endif %}
 
   <h2 class="item-h" id="money">Money</h2>
   <form method="post" action="{{ url_for('admin_concierge_money', req_id=row['id']) }}" class="packet-done conc-money">
@@ -287,31 +360,12 @@
     <button class="btn btn-primary" type="submit">Save</button>
   </form>
 
-  <h2 class="item-h" id="quote">Quote email ({{ row['lang'] }})</h2>
-  {% if sent.get('mail:quote') %}<p class="packet-sent">Quote sent {{ sent['mail:quote'][:16] }}.</p>{% endif %}
-  {% if row['status'] == 'quoted' and row['pay_by'] %}<p class="hint">To be paid by {{ pay_by }}. After that it's cancelled by itself and the guest is told, unless you mark it paid. Sending the quote again gives them at least another week.</p>{% endif %}
-  {% if row['status'] in ('new', 'quoted') %}
-  <form method="post" action="{{ url_for('admin_concierge_send_quote', req_id=row['id']) }}" class="packet-done conc-send-quote">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label>Payment link for ₪{{ due_total }}{% if due_n > 1 %} ({{ due_n }} gifts){% endif %}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off" value="{{ ppm_link }}"></label>
-    <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:quote') %} data-confirm="A quote was already sent on {{ sent['mail:quote'][:16] }}. Send another?"{% endif %}>{{ 'Send the quote again' if sent.get('mail:quote') else 'Send the quote' }}</button>
-  </form>
-  {% if wa_ok %}
-  <form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key='quote') }}" target="_blank" class="inline-form">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button class="btn btn-ghost btn-sm conc-wa" type="submit">Send the quote on WhatsApp</button>
-    <span class="hint">to {{ row['guest_phone'] }}{% if not row['pay_link'] and not ppm_link %}; replace [PAYMENT LINK] in WhatsApp before sending{% endif %}</span>
-  </form>
-  {% endif %}
-  {% if ppm_link %}<p class="hint">Filled in from your PayPal.me for ₪{{ due_total }}{% if row['currency'] != 'ILS' %} in {{ row['currency'] }}, at today's rate rounded up{% endif %}: check the amount before sending.</p>{% endif %}
-  <p class="hint">Make the payment link in your own payment account; the site only emails it to {{ row['guest_email'] }} (their replies come to you) and marks the request quoted. Or copy the text below into your own email and replace [PAYMENT LINK].</p>
-  {% else %}
-  <p class="hint">Paste into your own email, replace [PAYMENT LINK] with the link from your registered business.</p>
-  {% endif %}
-  <p><strong>Subject:</strong> <span dir="auto">{{ quote['subject'] }}</span></p>
-  <textarea readonly rows="14" class="conc-quote" aria-label="The email with the quote" dir="auto">{{ quote['body'] }}</textarea>
-  <p><button class="btn btn-ghost btn-sm" type="button" data-copy="{{ quote['subject'] }}&#10;&#10;{{ quote['body'] }}" data-copied-label="Copied">Copy subject and text</button>
-     <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}">Open mail</a></p>
+  {% if early %}
+  <details class="adm-done packet-later">
+    <summary>What you'll need to order it, once it's paid</summary>
+    {{ packet_part }}
+  </details>
+  {% elif row['status'] not in ('new', 'quoted') %}{{ quote_mail }}{% endif %}
   {% if row['rating'] %}
   <h2 class="item-h">Guest's feedback</h2>
   <p><strong>{{ row['rating'] }}/5</strong> on {{ row['feedback_at'][:10] }}{% if row['feedback_public'] %} · <span class="packet-sent">may be quoted on the site</span>{% endif %}</p>

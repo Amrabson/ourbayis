@@ -4272,6 +4272,7 @@ img[style*="none"] + .pic-alt { display: block; }
 .starter-page .paste-row .mine-qty { margin-inline-start: 34px; }
 @supports selector(:has(a)) {
   .paste-row:has(input[value="skip"]:checked) .mine-qty { display: none; }
+  .paste-more[open]:has(input:checked) > summary { display: none; }   /* what was chosen in it can't be folded out of sight */
   .starter-page .paste-row:has(.paste-more:not([open])) .mine-qty { margin: -42px 0 0; margin-inline-start: auto; }   /* beside "Not this one?" */
 }
 
@@ -4427,7 +4428,19 @@ img[style*="none"] + .pic-alt { display: block; }
   .admin .admin-table thead { display: none; }
   .admin .admin-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .admin .admin-table td { display: block; padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+  .admin .adm-facts tr { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; padding: 8px 0; }
+  .admin .adm-facts th { padding: 2px 0; border: 0; background: none; font-size: .88rem; font-weight: 500; color: var(--ink-soft); }
 }
+/* an order: what to do now, before everything else on its page (2026-12-27) */
+.adm-now { margin: 18px 0 28px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; scroll-margin-top: 20px; }
+.adm-now .item-h { margin: 0 0 8px; }
+.adm-now .stack-form { margin: 0 0 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.adm-now .stack-form input { display: block; max-width: 220px; }
+.adm-now .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.adm-now > .adm-done { margin-top: 10px; }
+.adm-now-first form { margin: 12px 0 10px; }
+.admin .dash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.packet-later > .packet { margin-top: 6px; }
 
 /* friends give one gift together (2026-12-26) */
 .tog-gift { margin: 0 0 20px; }
