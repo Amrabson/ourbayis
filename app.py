@@ -147,8 +147,8 @@ app.config.update(
 
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com; "
+    "style-src 'self' 'unsafe-inline'; "
+    "font-src 'self'; "
     "script-src 'self'; "
     "img-src 'self' https: data:; "
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
@@ -320,8 +320,10 @@ def set_security_headers(resp):
         resp.headers["Strict-Transport-Security"] = "max-age=31536000"
     if request.endpoint in NO_STORE_ENDPOINTS or (request.path.startswith(PRIVATE_PATHS)):
         resp.headers["Cache-Control"] = "no-store"
-    elif request.endpoint == "static" and request.args.get("v") and resp.status_code == 200:
-        # versioned URL (see static_cache_bust) — a new file gets a new URL, so cache for good
+    elif (request.endpoint == "static" and resp.status_code == 200
+          and (request.args.get("v") or request.path.endswith(".woff2"))):
+        # versioned URL (see static_cache_bust) — a new file gets a new URL, so cache for good. The fonts are asked for by
+        # their plain address (from style.css too): a new one needs a new name.
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     if resp.mimetype == "text/html":
         resp.vary.add("Accept-Language")     # current_lang() falls back to it on a first visit

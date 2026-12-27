@@ -6,7 +6,7 @@
 writes static/og-home-en.png, og-home-he.png (homepage and every page without its own card) and
 static/og-registry-en.png, og-registry-he.png (any couple's registry link). Since the 2026-11-30
 redesign the card is the homepage's product table (HERO_KEYS) beside the headline, styled by static/style.css. Needs
-Chrome or Edge (like tools/screenshots.py) and network for the Google Fonts; no pip dependencies.
+Chrome or Edge (like tools/screenshots.py) and network for the store pictures; no pip dependencies.
 Rerun after changing the plan drawing or these words (i18n `og_*`).
 """
 import os
@@ -32,7 +32,6 @@ FILLS = {"salon": dict(done=5, total=8, pct=.62), "kitchen": dict(done=4, total=
 
 PAGE = """<!doctype html>
 <html lang="{{ lang }}" dir="{{ 'rtl' if rtl else 'ltr' }}"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ css }}">
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fff; }

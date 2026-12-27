@@ -62,10 +62,6 @@ def _preconnects(html):
     return re.findall(r'<link rel="preconnect" href="(https://[^"]+)"[^>]*>', html)
 
 
-def _picture_preconnects(html):
-    return [h for h in _preconnects(html) if "fonts.g" not in h]
-
-
 def _table(html):
     m = re.search(r'<table class="cmp-table".*?</table>', html, re.S)
     return m.group(0) if m else ""
@@ -222,16 +218,15 @@ def test_preconnect_hosts_limited_ordered_and_without_crossorigin(client):
         _add("zzcmp-x" + host, "Zzcmp X " + host, 500, group="zzcmp-many",
              image="https://cdn.%s-host.example/p.jpg" % host)
     html = client.get("/compare/zzcmp-pillow").get_data(as_text=True)
-    pre = _picture_preconnects(html)
+    pre = _preconnects(html)
     assert pre == ["https://ksp.co.il", "https://www.heichal.co.il"]      # most frequent first
     for tag in re.findall(r'<link rel="preconnect"[^>]*>', html):
-        if "fonts.gstatic" not in tag:
-            assert "crossorigin" not in tag
+        assert "crossorigin" not in tag
     many = client.get("/catalog").get_data(as_text=True)
-    assert len(_picture_preconnects(many)) <= 4
+    assert len(_preconnects(many)) <= 4
     assert "ksp.co.il" in many
     no_img = client.get("/compare/zzcmp-many").get_data(as_text=True)
-    assert len(_picture_preconnects(no_img)) == 4
+    assert len(_preconnects(no_img)) == 4
 
 
 def test_item_page_main_picture_is_high_priority_others_lazy(client):

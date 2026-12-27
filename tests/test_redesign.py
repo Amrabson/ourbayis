@@ -63,7 +63,9 @@ def test_no_old_paper_props_on_the_homepage(client):
 
 def test_one_sans_face_is_loaded(client):
     home = client.get("/").get_data(as_text=True)
-    assert "family=Heebo" in home and "Fraunces" not in home
+    css = open(os.path.join(ROOT, "static", "style.css"), encoding="utf-8").read()
+    assert "fonts/heebo-latin.woff2" in home and "Fraunces" not in home       # our own file since 2026-12-27 (test_own_font.py)
+    assert set(re.findall(r'@font-face \{\s*font-family: "([^"]+)"', css)) == {"Heebo"}
 
 
 def test_guest_forms_remember_name_and_email_in_this_browser_only():
