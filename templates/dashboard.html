@@ -87,7 +87,7 @@
       <p class="dash-meta">
         <span>{{ t('event_' ~ reg['event_type']) }}</span>
         {% if reg['event_date'] %}<span>{{ simcha_date(reg['event_date']) }}</span>{% endif %}
-        {% if reg['city'] %}<span><bdi>{{ reg['city'] }}</bdi></span>{% endif %}
+        {% if reg['city'] %}<span><bdi>{{ city_name(reg['city']) }}</bdi></span>{% endif %}
         <span class="dash-vis dash-vis-{{ reg['visibility'] }}">{{ t('visibility_' ~ reg['visibility']) }}</span>
         {% if helping_owner %}<span class="dash-helping">{{ tf('dash_helping', owner=helping_owner['name']) }}</span>{% endif %}
       </p>

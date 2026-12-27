@@ -19,7 +19,7 @@
     <ul class="search-rows">
       {% for r in found.couples %}
       <li><a href="{{ url_for('registry', slug=r['slug']) }}"><strong>{{ pick(r, 'couple_names') or r['couple_names'] }}</strong>
-        <span>{{ t('event_' ~ r['event_type']) }}{% if r['event_date'] %} · {{ simcha_date(r['event_date']) }}{% endif %}{% if r['city'] %} · {{ r['city'] }}{% endif %}</span></a></li>
+        <span>{{ t('event_' ~ r['event_type']) }}{% if r['event_date'] %} · {{ simcha_date(r['event_date']) }}{% endif %}{% if r['city'] %} · {{ city_name(r['city']) }}{% endif %}</span></a></li>
       {% endfor %}
     </ul>
     <p><a class="link-arrow" href="{{ url_for('find', q=q) }}">{{ t('search_couples_all') }} <span aria-hidden="true">{{ arrow }}</span></a></p>

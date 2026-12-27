@@ -1099,12 +1099,12 @@ def test_couple_and_guest_text_keeps_its_own_direction(client, app_module):
     same for an English guest message on a Hebrew dashboard."""
     reg, items = _couple_with_catalog_items(client, app_module, ["electric-kettle"])
     db = _db()
-    db.execute("UPDATE registries SET message=?, city=? WHERE id=?", ("Thank you!", "Yerushalayim", reg["id"]))
+    db.execute("UPDATE registries SET message=?, city=? WHERE id=?", ("Thank you!", "Lakewood, NJ", reg["id"]))   # a city in Israel would be written in Hebrew there
     db.commit(); db.close()
     _claim(app_module, reg["slug"], next(iter(items.values()))["id"], name="Sarah K.", message="Mazel tov!")
     html = app_module.app.test_client().get(f"/r/{reg['slug']}?lang=he").get_data(as_text=True)
     assert '<p class="reg-message" dir="auto">' in html and '<h1 dir="auto">' in html
-    assert "<bdi>Yerushalayim</bdi>" in html
+    assert "<bdi>Lakewood, NJ</bdi>" in html
     assert '<h3 dir="auto">' in html
     dash = client.get("/dashboard?lang=he").get_data(as_text=True)
     assert '<p class="gift-msg" dir="auto">“Mazel tov!”</p>' in dash

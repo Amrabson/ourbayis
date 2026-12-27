@@ -89,6 +89,38 @@ def city_he(city):
     return _CITY_INDEX.get(_city_key(raw), "")
 
 
+# The same cities on the site's own pages: how people write them, not how a store's list does. An area people name on its
+# own keeps its name.
+_CITY_EN = {
+    "ירושלים": "Yerushalayim", "בית שמש": "Beit Shemesh", "רמת בית שמש": "Ramat Beit Shemesh", "בני ברק": "Bnei Brak",
+    "מודיעין עילית": "Modiin Illit", "קרית ספר": "Kiryat Sefer", "מודיעין": "Modiin", "מודיעין-מכבים-רעות": "Modiin",
+    "ביתר עילית": "Beitar Illit", "ביתר": "Beitar", "אלעד": "Elad", "תל אביב": "Tel Aviv", "תל אביב-יפו": "Tel Aviv",
+    "חיפה": "Haifa", "פתח תקווה": "Petach Tikva", "רמת גן": "Ramat Gan", "גבעתיים": "Givatayim", "רעננה": "Raanana",
+    "כפר סבא": "Kfar Saba", "הרצליה": "Herzliya", "נתניה": "Netanya", "אשדוד": "Ashdod", "אשקלון": "Ashkelon",
+    "רחובות": "Rechovot", "ראשון לציון": "Rishon LeZion", "חולון": "Holon", "בת ים": "Bat Yam", "באר שבע": "Beer Sheva",
+    "צפת": "Tzfat", "טבריה": "Teveria", "עפולה": "Afula", "חדרה": "Hadera", "רמלה": "Ramla", "לוד": "Lod", "אפרת": "Efrat",
+    "מעלה אדומים": "Maale Adumim", "גבעת זאב": "Givat Zeev", "קרית גת": "Kiryat Gat", "קרית מלאכי": "Kiryat Malachi",
+    "קרית אתא": "Kiryat Ata", "קרית ביאליק": "Kiryat Bialik", "קרית שמונה": "Kiryat Shmona", "קרית יערים": "Kiryat Yearim",
+    "אור יהודה": "Or Yehuda", "יבנה": "Yavne", "נס ציונה": "Nes Ziona", "הוד השרון": "Hod Hasharon", "כרמיאל": "Karmiel",
+    "נהריה": "Nahariya", "עכו": "Akko", "אילת": "Eilat", "דימונה": "Dimona", "שוהם": "Shoham", "גבעת שמואל": "Givat Shmuel",
+    "קצרין": "Katzrin", "עמנואל": "Emmanuel", "חשמונאים": "Chashmonaim", "גני תקווה": "Ganei Tikva",
+    "זכרון יעקב": "Zichron Yaakov", "קרית ארבע": "Kiryat Arba",
+}
+_CITY_HE = {"ramatbeitshemesh": "רמת בית שמש", "rbs": "רמת בית שמש", "kiryatsefer": "קרית ספר", "modiin": "מודיעין",
+            "telaviv": "תל אביב", "telavivyafo": "תל אביב", "telavivjaffa": "תל אביב", "tlv": "תל אביב"}
+
+
+def city_shown(city, lang):
+    """A couple's city for a reader of `lang`: typed once, in either script, and shown in the page's own when it's a city we
+    know. Anything else ("Lakewood, NJ") stays as they typed it."""
+    typed = (city or "").strip()
+    if bool(re.search("[א-ת]", typed)) == (lang == "he"):
+        return typed
+    if lang == "he":
+        return _CITY_HE.get(_city_key(typed)) or city_he(typed) or typed
+    return _CITY_EN.get(re.sub(r"\s+", " ", typed).replace("קריית", "קרית"), typed)
+
+
 _STREET_WORDS = r"(?:rechov|rehov|st|st\.|street|rd|rd\.|road|ave|ave\.|avenue|blvd|boulevard|רח'|רחוב|שד'|שדרות)"
 
 

@@ -1577,6 +1577,7 @@ def inject_globals():
         tf=lambda key, **kw: tf(key, lang, **kw),
         registry_share_url=registry_share_url,
         pick=lambda row, field: pick(row, field, lang),
+        city_name=lambda city: ob_packet.city_shown(city, lang),
         cat_label=lambda slug: cat_label(slug, lang),
         categories=CATEGORIES,
         event_types=EVENT_TYPES,
