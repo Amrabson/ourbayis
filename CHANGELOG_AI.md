@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27, two tests that failed on some days (scheduled run 1, after pull request 10 was merged)
+- The test of a simcha by its Hebrew date would have failed in the few days before each date it uses, when a single date is too near to be reminded of. It has a
+  set day now, and there is a test of those few days.
+- A full run that passed midnight failed the price tests that kept the date it started on. Each test gets the day it runs on (`tests/conftest.py`).
+- Nothing changed on the site. Full suite: 1822 passed, 3 skipped.
+
 ## 2026-12-27, giving with friends: nobody is told to pay for a gift that can't be given (found in an outside review)
 - A friend who was in before the gift was taken or went out of stock still got the button (or the line) to pay. Now their page says not to pay, and to ask for it back if they did.
   A friend marked as paid is told to ask for it back, and the person who started the page is asked to return what was sent. Once the gift is ordered, friends can still pay their part.

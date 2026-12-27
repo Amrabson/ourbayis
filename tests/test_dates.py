@@ -85,9 +85,10 @@ def test_the_thirtieth_falls_back_when_the_month_is_short(app_module):
 
 
 @pytest.mark.parametrize("day,month", [("14", "adar"), ("14", "adar1"), ("14", "adar2"), ("30", "8"), ("5", "3"), ("30", "adar1")])
-def test_a_hebrew_day_and_month_are_enough(client, app_module, day, month):
+def test_a_hebrew_day_and_month_are_enough(client, app_module, monkeypatch, day, month):
     """Many know a birthday only by its Hebrew date. Adar: a plain one and Adar II are Purim's month, Adar I the first of two."""
-    m, today = app_module, date.today()
+    m, today = app_module, date(2026, 12, 27)                           # (a set day: a few days before one of these there's no time left)
+    monkeypatch.setattr(m, "_today", lambda: today)
     assert _ask(client, kind="birthday", on_date="", hd_day=day, hd_month=month).status_code == 302
     assert _ask(client, kind="wedding", on_date="2020-01-01", hd_day=day, hd_month=month, who="Dovid").status_code == 302  # it goes first
     birthday, wedding = _run("SELECT * FROM simcha_dates ORDER BY id")
@@ -102,6 +103,14 @@ def test_a_hebrew_day_and_month_are_enough(client, app_module, day, month):
         assert wedding["next_on"] == birthday["next_on"]
     page = _html(client, _mine(m))
     assert "Chana and Moshe" in page and "Dovid" in page
+
+
+def test_a_hebrew_date_a_few_days_away(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "_today", lambda: date(2027, 3, 20))  # 14 Adar II is on the 23rd
+    r = _ask(client, kind="wedding", on_date="", hd_day="14", hd_month="adar2")
+    assert r.status_code == 400 and "less than 5 days" in r.get_data(as_text=True)
+    assert _ask(client, kind="birthday", on_date="", hd_day="14", hd_month="adar2").status_code == 302
+    assert _run("SELECT next_on FROM simcha_dates")[0]["next_on"] == "2028-03-12"   # next year's: one Adar
 
 
 def test_a_hebrew_date_that_is_not_one(client):

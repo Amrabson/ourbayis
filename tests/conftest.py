@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,14 @@ def _ready_db(tmp_path_factory):
     con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     con.close()
     return path
+
+
+@pytest.fixture(autouse=True)
+def _today_is_today(request, monkeypatch):
+    """Some test files keep the date as TODAY, set when the run starts. The whole run takes a quarter of an hour, so one that
+    passes midnight failed the ones after it: each test gets the day it runs on."""
+    if isinstance(getattr(request.module, "TODAY", None), str):
+        monkeypatch.setattr(request.module, "TODAY", date.today().isoformat())
 
 
 @pytest.fixture
