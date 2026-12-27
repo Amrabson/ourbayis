@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 3 (2026-12-27)
+- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner, for the catalog: everyday things people may look for that we don't have. Mugs, an apron, placemats, a trivet, a napkin holder, a sugar bowl, a muffin tin, a lunch box, a
+      French press, a bathroom scale, a toilet brush, a toilet paper holder, a picture frame, an armchair, blinds, an umbrella, suitcases, a first-aid kit, a
+      baby monitor, an air purifier, a sheitel stand.
+- [ ] Fluent Hebrew read: `stay_in`, `stay_in_hint`, `mail_last_gift`, and the Hebrew words in `ob_search.WORDS` (what else do people call these things?).
+
 ## Scheduled run 2 (2026-12-27)
 - [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
 - [ ] Fluent Hebrew read: the names in `_CITY_EN` and `_CITY_HE` (`ob_packet.py`), and whether English pages should say "Yerushalayim" or "Jerusalem" for a couple
@@ -138,6 +145,9 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-27, run 3), legal text: the privacy page says there is "one session cookie". With "Stay logged in" ticked, it stays up to 60 days after the last visit (the box
+      itself says so). Suggested sentence after the first one in `privacy_cookies_b`: "It ends when you close the browser, or 60 days after your last visit if you asked to stay logged
+      in." / "היא נמחקת כשסוגרים את הדפדפן, או 60 יום אחרי הביקור האחרון אם ביקשתם להישאר מחוברים."
 - [ ] Owner decision (2026-12-27, run 2): "Have us order it" doesn't ask by when the gift is needed, and for a bris or sheva brachos that's the first thing to know. Proposal: an
       optional date on the order form ("Is there a date it has to be there by?"), shown on the order and in the to-do list, with "We can't promise a date. If the store can't make
       it, we'll tell you before you pay." It changes what guests are told, so it isn't built.

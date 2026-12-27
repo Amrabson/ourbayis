@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-27, scheduled run 3 (auto-improve)
+- Checked: the full suite before any change (1862 passed, 3 skipped). Read run 2's diff as a reviewer and found nothing to fix in it. Then used the site by its words: searched
+  for about 1000 everyday things in English and Hebrew, looked at a registry with no gifts, with all of them taken, closed, and after the simcha, and timed the main pages (a registry
+  of 120 gifts shows in 0.7 seconds on a slow phone).
+- Improved, **search knows the words people use**. "Garbage can", "nightstand", "dresser", "gemara", "negel vasser", "תהלים", "ארון ספרים" and "פומפיה" found nothing, though we have
+  them all. "מזרון" found a travel cot. Now they find the thing: in the search, in the couple's box for adding a gift, in a pasted list and in the find box on a registry. What still
+  finds nothing isn't in the catalog, and the search says so as before. Makers are found when written in Hebrew ("בוש", "קנווד").
+- Fixed: "shas" found everything with Shabbos in its name, hot plates first. "Bin" found cabinets, "dishes" dishwashers, "espresso" coffee tables, "בוש" drying racks and "תה" Tehillim.
+- Fixed: "mattress" began with mattress protectors and "platta" with the cover. The thing itself comes first.
+- Improved, **stay logged in**. A couple comes back for months, mostly from our emails, and typed the password again each time the browser had been closed. There's a box for it
+  now when logging in and when opening an account, for 60 days after the last visit. It's empty unless they tick it, since many share a computer. Never for the admin side.
+- Improved, **a registry with nothing left to give**. The email about the last gift tells the couple so, with a link to add more; until now they found out only by opening their
+  overview. A guest gets two buttons, a gift from our catalog or a cash gift, in place of filters and a budget helper over an empty list. The same on a registry with no gifts yet.
+- Fixed: on a phone, "Only gifts from our registry" in the settings had its explanation run into it, and a squeezed box.
+- No migration. Tests: 32 new, in `test_search_words.py`, `test_stay_logged_in.py` and `test_nothing_left.py`. Full suite: 1894 passed, 3 skipped.
+
 ## 2026-12-27, scheduled run 2 (auto-improve)
 - Checked: the full suite before any change (1822 passed, 3 skipped). Read the previous run and the two rounds of the owner's that no run had read yet (most-wanted
   gifts, giving with friends). Sent every kind of form with values that make no sense, as a guest, a couple and the admin, and opened every page with such values in its address.

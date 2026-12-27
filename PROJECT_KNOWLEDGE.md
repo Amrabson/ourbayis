@@ -54,6 +54,9 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 ## Easier for guests (2026-12-25, migration 67)
 - **Registry page**: open gifts in the first `.gift-grid`, given ones in `<details id="reg-taken">` (`taken_n`; open when nothing else is left). A card
   carries `state-reserved/reported/received`. app.js `regCards()` reads both grids; a search opens the fold when the match is in it.
+- **Nothing left to give** (`open_n` = 0: all taken, or no gifts yet; 2026-12-27): `.reg-none` with "Choose a gift" (something else) and "Send a cash gift"; no filters, budget
+  helper, rooms or second "something else" under it. The couple is told in the email about the last gift: `notify_owner` adds `mail_last_gift` to the
+  emails in `TAKEN_MAILS` when `_nothing_left(db, reg)` (not when closed, nor after the simcha). A new email about a gift being taken goes in `TAKEN_MAILS`.
 - **Basket**: with 2+ gifts that have a choice, `give_all` (buy/cash/order/each) is read before each `give_<id>` (`_basket_lines`, `BASKET_WAYS`).
   `_basket_all(lines)` decides which one is checked. A gift we can't order keeps its own way (`.only-if-order` note).
 - **Ask the couple for their link**: `/find/ask` (`find_ask`) -> `link_asks` [m67], matched by `_couples_by_name` (needs two names; public or
@@ -229,7 +232,12 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
   word must match name/name_he/brand in some spelling (plural folding EN/HE, `SYNONYMS` such as
   shabbat→shabbos, plata→platta, refrigerator→fridge, פלטה→פלטת) or the model line as typed;
   LIKE wildcards escaped, ≤8 words. `rank_expr(q)` orders /catalog results (default sort only):
-  name starts with the word → name contains it or a synonym → the rest. Add new everyday words to `SYNONYMS` when a search comes up empty.
+  name starts with the word → name contains it or a synonym → the rest; what is only for the thing (`FOR_THE_THING`: a cover, a protector) goes last.
+  **When a search comes up empty for something we have, add a line to `WORDS`** (2026-12-27): what people type, and the catalog's words, in either
+  language. Phrases are fine ("garbage can"): `terms(q)` takes a known phrase as one word. The one list serves the search, the add box, pasted lists
+  (`ob_match._FAMILIES` includes it) and the find boxes on a page (`page_find_map` → app.js `findParts`). Never a word for something we don't sell.
+  `WHOLE` = words also found inside others ("shas" in Shabbos, "bin" in cabinet, "תה" in תהילים): matched only as a word by themselves; app.js
+  `FIND_WHOLE` is the same list (a test compares them). Other English words of up to three letters have to open a word. `tests/test_search_words.py`.
 - `ob_security.py` — `env_bool`, `safe_next` (open-redirect guard for login `next`),
   `same_origin_referrer` (for `/lang`, `/currency`), `validate_url`, `classify_pay_url` (exact-host
   allowlist for PayPal/Stripe/Bit/PayBox, raises `ValueError('pay_url_bad...')`), token helpers,
@@ -412,6 +420,9 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
   edit). Several registries per account (m43; max 10 owned, any number helped; active one = `session["rid"]`, see `user_registry()` / `user_registries()` / `/registry/switch/<id>`). Password reset: `password_resets` table, single-use token (hash
   stored), 2h expiry, invalidates sibling tokens, bumps `session_ver`. Without SMTP configured,
   `/forgot` explains that and points to `/contact`.
+- **Stay logged in** (2026-12-27): the login ends with the browser unless the box on `/login` or `/signup` is ticked (`stay=1` → `_stay_if_asked`,
+  a permanent session of `STAY_DAYS` = 60). `keep_logged_in` starts the count again on the first page of a day, never on a static file (others may keep a copy
+  of it, cookie and all). Logging out, a changed password (`session_ver`) and logging in as admin end it. Not offered on the admin side.
 - Account page (2026-12-24): name; password (current one asked, `session_ver+1`, this session kept, reset links voided); email. A new email waits in
   `users.new_email*` [m66] until `/account/email/<token>` is opened while signed in to that account, so a typing mistake can't hand the account
   over; without outgoing mail it changes at once. The old address is told (never the new address in that email).
