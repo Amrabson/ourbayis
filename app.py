@@ -4413,12 +4413,17 @@ def _concierge_again(row, item, token):
 
 
 def _again_details(db):
-    """Who the guest of the order named by ?again= is, for a new order's form. The link is theirs alone, as its page is."""
+    """Who the guest of the order named by ?again= is, for a new order's form: only in the browser that sent that order. Its page
+    is made to be shared ("anyone with this link"), and shows no email or phone number; elsewhere app.js fills in the name and
+    email this device remembers."""
     try:
         row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (int(_track_signer().loads(request.args.get("again") or "")),)).fetchone()
     except (BadSignature, TypeError, ValueError):
         return {}
-    return {k: row[k] for k in ("guest_name", "guest_email", "guest_phone", "guest_country", "currency")} if row else {}
+    if not row:
+        return {}
+    own = ("guest_name", "guest_email", "guest_phone", "guest_country") if session.get("conc_done") == row["id"] else ()
+    return {k: row[k] for k in own + ("currency",)}
 
 
 @app.route("/o/<token>")

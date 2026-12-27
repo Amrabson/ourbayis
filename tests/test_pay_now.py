@@ -215,9 +215,13 @@ def test_sending_it_again_fills_in_who_you_are_and_nobody_else(now, app_module):
     assert "again=" not in _html(guest, page)                         # not before it's paid for
     _status(_admin(app_module), row["id"], "paid")
     url = unescape(re.search(r'href="([^"]*again=[^"]*)"', _html(guest, page)).group(1))
-    form = app_module.app.test_client().get(url).get_data(as_text=True)
+    form = guest.get(url).get_data(as_text=True)
     assert 'value="Aunt Rivka"' in form and GUEST in form and "718 555 0100" in form
     assert "Sorotzkin" not in form and "Levi" not in form
+    # the order's page says it can be shared: whoever opens it elsewhere learns neither email nor phone number from the button
+    r = app_module.app.test_client().get(url)
+    theirs = r.get_data(as_text=True)
+    assert r.status_code == 200 and not any(x in theirs for x in ("Aunt Rivka", GUEST, "718 555 0100", "Sorotzkin", "Levi"))
     bad = app_module.app.test_client().get("/concierge/t-kettle?again=nonsense")
     assert bad.status_code == 200 and "Aunt Rivka" not in bad.get_data(as_text=True)
 
