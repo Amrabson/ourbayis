@@ -13,6 +13,8 @@ lower-cased and plural-folded; Hebrew loses niqqud, quote marks and the ה/ו/ל
 import re
 import unicodedata
 
+import ob_search
+
 MAX_CHARS = 4000
 MAX_LINES = 80
 MAX_QTY = 10
@@ -183,7 +185,7 @@ _FAMILIES = [
     ["siddur", "prayer book", "סידור"],
     ["stroller", "pram", "buggy", "עגלה", "עגלת תינוק"],
     ["crib", "cot", "baby bed", "מיטת תינוק"],
-]
+] + [list(typed + ours) for typed, ours in ob_search.WORDS]
 
 
 def _build_synonyms():

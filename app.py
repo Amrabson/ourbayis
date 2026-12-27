@@ -5554,7 +5554,7 @@ def _gift_matches(db, q, limit):
 def _text_matcher(q):
     """A test for guides and comparisons: every word of `q` starts a word of the text, in some spelling."""
     words = [[re.compile(r"(?<!\w)" + re.escape(v.lower())) for v in ob_search.word_variants(w)]
-             for w in re.split(r"[\s,/]+", q.lower()) if w]
+             for w in ob_search.terms(q)]
     return lambda text: bool(words) and all(any(v.search(text) for v in vs) for vs in words)
 
 

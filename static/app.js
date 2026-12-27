@@ -13,11 +13,13 @@
   // in-page find (the couple's own gifts on /registry/items, a guest on a registry). Every typed word must appear in
   // the row's data-find in some spelling: as typed, without its plural ending (the rules of ob_search._singular), or
   // one of the other words in data-syn (ob_search.page_find_map: shabbat -> shabbos, plata -> platta). Niqqud and
-  // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches.
+  // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches. The words in FIND_WHOLE (the
+  // list ob_search.WHOLE) are also found inside others ("bin" in cabinet), so they have to stand by themselves.
   function findNorm(s) {
     return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
       .replace(/\s+/g, " ").trim();
   }
+  var FIND_WHOLE = ["shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", "שס"];
   function findSynonyms(raw) {
     var out = {};
     Object.keys(raw || {}).forEach(function (k) { out[findNorm(k)] = (raw[k] || []).map(findNorm); });
@@ -25,6 +27,7 @@
   }
   function findSingular(w) {
     var out = [];
+    if (FIND_WHOLE.indexOf(w) !== -1) return out;
     if (/[\u0590-\u05ff]/.test(w)) {
       if (w.length > 5 && /(ות|ים)$/.test(w)) out.push(w.slice(0, -2));
       if (w.length > 2 && /ה$/.test(w)) out.push(w.slice(0, -1) + "ת");
@@ -44,8 +47,13 @@
       return vs;
     }) : [];
   }
+  function findHas(text, v) {
+    var whole = FIND_WHOLE.indexOf(v) !== -1;
+    if (!whole && !/^[a-z]{1,3}$/.test(v)) return text.indexOf(v) !== -1;   // three letters or fewer open a word
+    return new RegExp("(^|[^a-zא-ת])" + v + (whole ? "s?($|[^a-zא-ת])" : "")).test(text);
+  }
   function findMatch(text, parts) {
-    return parts.every(function (vs) { return vs.some(function (v) { return text.indexOf(v) !== -1; }); });
+    return parts.every(function (vs) { return vs.some(function (v) { return findHas(text, v); }); });
   }
   function findSynFrom(el) {
     try { return findSynonyms(JSON.parse(el.getAttribute("data-syn") || "{}")); } catch (e) { return {}; }
