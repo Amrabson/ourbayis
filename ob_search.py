@@ -152,7 +152,7 @@ for _typed, _ours in WORDS:
 # a word by themselves, and lose no plural ending. app.js FIND_WHOLE is the same list.
 WHOLE = {"shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "robe", "hammer", "פן", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", 'ש"ס'}
 # A name with one of these before its " — " is something for the thing, not the thing: it comes after, unless it's what was typed.
-FOR_THE_THING = ("cover", "protector", "organizer", "sharpener")
+FOR_THE_THING = ("cover", "protector", "organizer", "sharpener", "flask")     # a vacuum flask isn't a vacuum
 
 _HE = re.compile(r"[֐-׿]")
 _EDGE = "[^a-zא-ת]"     # beside a word: anything that isn't a letter

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """The words people use for a thing, where the catalog has another (2026-12-27). "Garbage can", "nightstand", "gemara" and "מזרון" found
 nothing, or something else, while the gift itself was in the catalog."""
+import html
 import json
 import re
 import subprocess
@@ -9,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from conftest import create_registry, signup
+from test_p2 import _db
 
 BASE = Path(__file__).resolve().parent.parent
 
@@ -214,3 +216,26 @@ console.log(JSON.stringify([
 ]));""" % json.dumps(page_find_map())
     r = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
     assert json.loads(r.stdout) == [True] * 17, r.stdout
+
+
+@pytest.mark.parametrize("q", ["plata", "couch", "cutlery", "פלטה", "ספה"])
+def test_what_no_store_can_sell_now_comes_after_the_rest(client, q):
+    """As in the catalog: the search and the box while typing opened with a hot plate that was out of stock."""
+    db = _db()
+
+    def names():
+        return [r["label"] for r in client.get("/search/suggest", query_string={"q": q}).get_json()["rows"] if r["kind"] == "gift"]
+    db.execute("UPDATE catalog_items SET availability='in_stock'")
+    db.commit()
+    first = names()[0]
+    db.execute("UPDATE catalog_items SET availability='unavailable' WHERE name=? OR name_he=?", (first, first))
+    db.commit()
+    assert names()[0] != first
+    page = client.get("/search", query_string={"q": q}).get_data(as_text=True)
+    assert page.index(html.escape(names()[0])) < (page + html.escape(first)).index(html.escape(first))
+
+
+def test_a_vacuum_flask_is_not_a_vacuum(client):
+    names = [r["label"] for r in client.get("/search/suggest", query_string={"q": "vacuum"}).get_json()["rows"] if r["kind"] == "gift"]
+    assert "flask" not in " ".join(names[:3])
+    assert "flask" in client.get("/search/suggest", query_string={"q": "vacuum flask"}).get_json()["rows"][0]["label"]

@@ -5594,7 +5594,7 @@ def _gift_matches(db, q, limit):
     base = "FROM catalog_items WHERE active=1" + clause
     total = db.execute("SELECT COUNT(*) " + base, params).fetchone()[0]
     rank, rank_params = ob_search.rank_expr(q)
-    rows = db.execute("SELECT * " + base + f" ORDER BY {rank + ', ' if rank else ''}category, sort LIMIT ?",
+    rows = db.execute("SELECT * " + base + f" ORDER BY {rank + ', ' if rank else ''}{CATALOG_SORTS['']} LIMIT ?",
                       params + rank_params + [limit]).fetchall()
     if total < 3:
         pool = db.execute("SELECT * FROM catalog_items WHERE active=1").fetchall()
