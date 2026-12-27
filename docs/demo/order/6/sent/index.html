@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../../static/style.css?v=1a2b94cfc9d">
 
 
 
@@ -125,7 +125,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -148,14 +148,7 @@
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
-  <nav class="cat-bar" aria-label="Shop by room">
-    <div class="wrap cat-bar-inner">
-      <a href="../../../../gifts/kitchen/">Kitchen</a><a href="../../../../gifts/appliances/">Appliances</a><a href="../../../../gifts/shabbos-table/">Dining &amp; Shabbos table</a><a href="../../../../gifts/bedding-and-bath/">Bedding &amp; Bath</a><a href="../../../../gifts/judaica/">Judaica</a><a href="../../../../gifts/home-essentials/">Home Essentials</a><a href="../../../../gifts/baby-and-bris/">Baby &amp; bris</a>
-      <a href="../../../../gift-ideas/">Gift ideas</a>
-      <a class="cat-send" href="../../../../send/">Send a gift</a>
-      <a href="../../../../guides/">Guides</a>
-    </div>
-  </nav>
+  
 </header>
 
 
@@ -184,22 +177,13 @@
       <p class="hint">We check the exact delivery charge with the store and tell you before you pay.</p>
       
     </section>
-    <p>Thank you. We&#39;ll write to the email address you gave us.</p>
-    <h2 class="item-h">What happens next</h2>
-    <ol class="gift-steps">
-      
-      <li><div class="gift-step-body"><p>We email you the total and a payment link within one working day.</p></div></li>
-      
-      <li><div class="gift-step-body"><p>You pay through that link. Nothing is charged before then.</p></div></li>
-      
-      <li><div class="gift-step-body"><p>We order the gift and have it delivered.</p></div></li>
-      
-    </ol>
-    <p class="conc-promise"><strong>This site never takes payment and has no card fields.</strong></p>
+    
+    <p>Thank you. We&#39;ll write to the email address you gave us. We email you the total and a payment link within one working day. We order the gift and have it delivered.</p>
+    
     <p><a class="btn btn-ghost" href="../../../../demo/order/6/sent/track-3/">Follow your order</a></p>
     <p class="hint" data-kept hidden>This device remembers it too: you&#39;ll find it on the couple&#39;s registry page.</p>
     
-    <p><a class="link-arrow" href="../../../../demo/registry/">Back to the registry <span aria-hidden="true">→</span></a></p>
+    <p><a class="link-arrow" href="../../../../demo/registry/"><span aria-hidden="true">←</span> Back to the registry</a></p>
     <p><a class="link-arrow" href="../../../../remember/">Remind me of a simcha <span aria-hidden="true">→</span></a> <span class="hint">We&#39;ll email you in time to send something.</span></p>
   </section>
 </article>
@@ -260,7 +244,7 @@
 
 
 
-<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

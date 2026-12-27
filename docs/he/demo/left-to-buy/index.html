@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b94cfc9d">
 
 
 
@@ -126,7 +126,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="חיפוש מתנה או שם של זוג" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
@@ -157,7 +157,7 @@
       <a href="../../../he/demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>ראשי</span> <span class="couple-n">5<span class="sr-only"> מחכים לכם</span></span></a><a href="../../../he/demo/manage/" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>מתנות</span></a><a href="../../../he/demo/thank-yous/"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>תודות</span> <span class="couple-n">7<span class="sr-only"> מחכים לכם</span></span></a><a href="../../../he/demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>שיתוף</span></a><a href="../../../he/demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>הגדרות</span></a>
     </div>
     <div class="wrap couple-pages">
-      <a href="../../../he/demo/manage/">ברשימה שלכם</a><a href="../../../he/demo/left-to-buy/" aria-current="page">מה נשאר</a><a href="../../../he/demo/keilim/">כלים</a><a href="../../../he/demo/receipts/">קבלות</a>
+      <a href="../../../he/demo/manage/">כל המתנות</a><a href="../../../he/demo/left-to-buy/" aria-current="page">מה נשאר</a><a href="../../../he/demo/keilim/">כלים</a><a href="../../../he/demo/receipts/">קבלות</a>
     </div>
   </nav>
 </header>
@@ -244,7 +244,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪398</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-%D7%A6%D7%9C%D7%97%D7%95%D7%AA-18-%D7%97%D7%9C%D7%A7%D7%99%D7%9D-%D7%98%D7%95%D7%A8%D7%A7%D7%99%D7%96-%D7%9C%D7%95%D7%9E%D7%99%D7%A0%D7%90%D7%A8%D7%A7" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Hakol LaBait — סט כלי אוכל — בשרי (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-%D7%A6%D7%9C%D7%97%D7%95%D7%AA-18-%D7%97%D7%9C%D7%A7%D7%99%D7%9D-%D7%98%D7%95%D7%A8%D7%A7%D7%99%D7%96-%D7%9C%D7%95%D7%9E%D7%99%D7%A0%D7%90%D7%A8%D7%A7" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — סט כלי אוכל — בשרי (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — סט כלי אוכל — בשרי">קנינו בעצמנו</button>
           </form>
@@ -264,7 +264,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪280</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%99%D7%A8-%D7%9C%D7%97%D7%9D-%D7%99%D7%A6%D7%99%D7%A7%D7%AA-%D7%91%D7%A8%D7%96%D7%9C-26-%D7%A1%D7%9E-heritage-%D7%9C%D7%91%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Hakol LaBait — סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%99%D7%A8-%D7%9C%D7%97%D7%9D-%D7%99%D7%A6%D7%99%D7%A7%D7%AA-%D7%91%D7%A8%D7%96%D7%9C-26-%D7%A1%D7%9E-heritage-%D7%9C%D7%91%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן">קנינו בעצמנו</button>
           </form>
@@ -284,7 +284,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪620</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-4-%D7%A1%D7%99%D7%A8%D7%99%D7%9D-%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94-%D7%A1%D7%93%D7%A8%D7%AA-%D7%90%D7%9C%D7%95%D7%9F" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Hakol LaBait — סט 4 סירי נירוסטה עם מכסים (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-4-%D7%A1%D7%99%D7%A8%D7%99%D7%9D-%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94-%D7%A1%D7%93%D7%A8%D7%AA-%D7%90%D7%9C%D7%95%D7%9F" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — סט 4 סירי נירוסטה עם מכסים (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — סט 4 סירי נירוסטה עם מכסים">קנינו בעצמנו</button>
           </form>
@@ -315,7 +315,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪200</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3191106" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Vardinon — סט מצעים — 160×200, כותנה פרקל (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3191106" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — סט מצעים — 160×200, כותנה פרקל (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — סט מצעים — 160×200, כותנה פרקל">קנינו בעצמנו</button>
           </form>
@@ -335,7 +335,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪350</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3172136" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Vardinon — שמיכת פוך זוגית — הולופייבר (סינתטית פרימיום) (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3172136" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — שמיכת פוך זוגית — הולופייבר (סינתטית פרימיום) (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — שמיכת פוך זוגית — הולופייבר (סינתטית פרימיום)">קנינו בעצמנו</button>
           </form>
@@ -366,7 +366,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪449</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.bug.co.il/%D7%9E%D7%99%D7%A7%D7%A1%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-5-%D7%9C%D7%99%D7%98%D7%A8-kenwood-95685967" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Bug — מיקסר עומד — 5 ל׳ (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.bug.co.il/%D7%9E%D7%99%D7%A7%D7%A1%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-5-%D7%9C%D7%99%D7%98%D7%A8-kenwood-95685967" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — מיקסר עומד — 5 ל׳ (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" data-confirm="אורח כבר שריין או נתן את הפריט הזה. הסרה תסתיר אותו מהרשימה, אבל המתנה שלו תישאר בלוח הבקרה. להסיר?" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — מיקסר עומד — 5 ל׳">קנינו בעצמנו</button>
           </form>
@@ -397,7 +397,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪110</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%9B%D7%99%D7%A1%D7%95%D7%99_%D7%97%D7%9C%D7%94_%D7%9E%D7%94%D7%95%D7%93%D7%A8_%D7%93%D7%9E%D7%95%D7%99_%D7%A2%D7%95%D7%A8_42x52_%D7%A1%D7%9E_PVC%2B/4657" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Heichal Menachem — כיסוי חלה — דמוי עור, 42×52 ס״מ (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%9B%D7%99%D7%A1%D7%95%D7%99_%D7%97%D7%9C%D7%94_%D7%9E%D7%94%D7%95%D7%93%D7%A8_%D7%93%D7%9E%D7%95%D7%99_%D7%A2%D7%95%D7%A8_42x52_%D7%A1%D7%9E_PVC%2B/4657" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — כיסוי חלה — דמוי עור, 42×52 ס״מ (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — כיסוי חלה — דמוי עור, 42×52 ס״מ">קנינו בעצמנו</button>
           </form>
@@ -417,7 +417,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪220</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A1%D7%98_%D7%9C%D7%94%D7%91%D7%93%D7%9C%D7%94_%D7%9E%D7%95%D7%9B%D7%A1%D7%A3/3478" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Heichal Menachem — סט הבדלה — מוכסף (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A1%D7%98_%D7%9C%D7%94%D7%91%D7%93%D7%9C%D7%94_%D7%9E%D7%95%D7%9B%D7%A1%D7%A3/3478" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — סט הבדלה — מוכסף (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — סט הבדלה — מוכסף">קנינו בעצמנו</button>
           </form>
@@ -437,7 +437,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪90</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A0%D7%98%D7%9C%D7%94_%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94_%D7%A9%D7%99%D7%A9_%D7%90%D7%A4%D7%95%D7%A8_%D7%95%D7%9B%D7%A1%D7%A3_13_%D7%A1%D7%9E/4930" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Heichal Menachem — נטלה — נירוסטה, 13 ס״מ (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A0%D7%98%D7%9C%D7%94_%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94_%D7%A9%D7%99%D7%A9_%D7%90%D7%A4%D7%95%D7%A8_%D7%95%D7%9B%D7%A1%D7%A3_13_%D7%A1%D7%9E/4930" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — נטלה — נירוסטה, 13 ס״מ (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — נטלה — נירוסטה, 13 ס״מ">קנינו בעצמנו</button>
           </form>
@@ -468,7 +468,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪178</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.homestyle.co.il/products/2053-213" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Homestyle — סט מגבות — 4 חלקים, Homestyle ברצלונה (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.homestyle.co.il/products/2053-213" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — סט מגבות — 4 חלקים, Homestyle ברצלונה (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — סט מגבות — 4 חלקים, Homestyle ברצלונה">קנינו בעצמנו</button>
           </form>
@@ -499,7 +499,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪69</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/genomsnitt-scales-40480154/" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-IKEA — משקל מטבח דיגיטלי — עד 3 ק״ג (IKEA GENOMSNITT) (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/genomsnitt-scales-40480154/" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — משקל מטבח דיגיטלי — עד 3 ק״ג (IKEA GENOMSNITT) (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — משקל מטבח דיגיטלי — עד 3 ק״ג (IKEA GENOMSNITT)">קנינו בעצמנו</button>
           </form>
@@ -519,7 +519,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪79</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/ikea-365-frying-pan-stainless-steel-non-stick-coating-70580703/" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-IKEA — מחבת קרמית — 28 ס״מ, IKEA 365+ נירוסטה, ציפוי קרמי (סול-ג׳ל) (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/ikea-365-frying-pan-stainless-steel-non-stick-coating-70580703/" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — מחבת קרמית — 28 ס״מ, IKEA 365+ נירוסטה, ציפוי קרמי (סול-ג׳ל) (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — מחבת קרמית — 28 ס״מ, IKEA 365+ נירוסטה, ציפוי קרמי (סול-ג׳ל)">קנינו בעצמנו</button>
           </form>
@@ -550,7 +550,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪129</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://ksp.co.il/web/item/124966" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-KSP — סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט) (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://ksp.co.il/web/item/124966" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט) (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — סיר בישול איטי 6.5 ליטר, Gold Line ATL-066 (לצ׳ולנט)">קנינו בעצמנו</button>
           </form>
@@ -581,7 +581,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪128</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.homecenter.co.il/products/1747685036002" target="_blank" rel="nofollow sponsored noopener" aria-label="לצפייה ב-Home Center — שולחן מתקפל לאורחי שבת (180 ס״מ) (נפתח בכרטיסייה חדשה)">לחנות</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.homecenter.co.il/products/1747685036002" target="_blank" rel="nofollow sponsored noopener" aria-label="לחנות — שולחן מתקפל לאורחי שבת (180 ס״מ) (נפתח בכרטיסייה חדשה)">לחנות</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="קנינו בעצמנו — שולחן מתקפל לאורחי שבת (180 ס״מ)">קנינו בעצמנו</button>
           </form>
@@ -682,7 +682,7 @@ Home Center
 
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

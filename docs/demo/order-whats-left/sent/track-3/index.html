@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../../static/style.css?v=1a2b94cfc9d">
 
 
 
@@ -125,7 +125,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -181,6 +181,7 @@
         <p class="track-name" dir="auto">Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white</p>
         <p class="track-meta" dir="auto">Going to Chana &amp; Moshe, Jerusalem</p>
         <p class="track-meta"><span class="bdi">Total: ₪355</span></p>
+        
         <p class="track-meta"><span class="bdi">Total for both gifts: ₪740</span></p>
       </div>
     </div>
@@ -208,7 +209,7 @@
         <span class="track-dot" aria-hidden="true"></span>
         <div>
           <p class="track-label">Request received <span class="track-now">Now</span></p>
-          <p class="track-date"><time datetime="2026-12-26">26 December 2026</time></p>
+          <p class="track-date"><time datetime="2026-12-27">27 December 2026</time></p>
           
           
         </div>
@@ -259,8 +260,8 @@
     
 
     
-    <section class="track-msg" id="message" aria-labelledby="msg-h">
-      <h2 class="item-h" id="msg-h">Write to us</h2>
+    <details class="track-msg" id="message">
+      <summary>Write to us</summary>
       <p class="hint">A change to the delivery, a question, anything: it comes straight to the person handling your order, and we answer by email.</p>
       
       <form method="post" class="send-form" action="#">
@@ -268,7 +269,9 @@
         <label>Your message<textarea name="message" rows="3" maxlength="1000" required dir="auto"></textarea></label>
         <button class="btn btn-ghost" type="submit">Send</button>
       </form>
-    </section>
+    </details>
+    
+
     
 
     
@@ -342,7 +345,7 @@
 
 
 
-<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

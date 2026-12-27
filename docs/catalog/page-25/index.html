@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://cookshop.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
@@ -129,7 +129,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -255,7 +255,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Swivel peeler — OXO Good Grips"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/vegetable-peeler-oxo-swivel-cookshop/">Swivel peeler — OXO Good Grips</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/vegetable-peeler-oxo-swivel-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/vegetable-peeler-oxo-swivel-cookshop/#options" aria-label="1 of 2 options — Swivel peeler — OXO Good Grips">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">OXO</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -272,7 +272,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Rotating vegetable peeler — West Mark, German stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/vegetable-peeler-west-mark-rotating-cookshop/">Rotating vegetable peeler — West Mark, German stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪74</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../item/vegetable-peeler-west-mark-rotating-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪74</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../item/vegetable-peeler-west-mark-rotating-cookshop/#options" aria-label="1 of 2 options — Rotating vegetable peeler — West Mark, German stainless steel">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -289,7 +289,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Silicone cooking utensils — Soltam, set of 12 with stand"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/silicone-utensil-set-12-soltam-cookshop/">Silicone cooking utensils — Soltam, set of 12 with stand</a></h3>
-      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/silicone-utensil-set-12-soltam-cookshop/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪99</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/silicone-utensil-set-12-soltam-cookshop/#options" aria-label="1 of 2 options — Silicone cooking utensils — Soltam, set of 12 with stand">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -306,7 +306,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pressure cooker — 7 L stainless steel, Arcosteel Genius"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pressure-cooker-arcosteel-genius-7l/">Pressure cooker — 7 L stainless steel, Arcosteel Genius</a></h3>
-      <p class="gift-price bdi"><strong>₪649</strong> <span class="usd bdi">≈ $209</span></p><p class="gift-options"><a href="../../item/pressure-cooker-arcosteel-genius-7l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪649</strong> <span class="usd bdi">≈ $209</span></p><p class="gift-options"><a href="../../item/pressure-cooker-arcosteel-genius-7l/#options" aria-label="1 of 3 options — Pressure cooker — 7 L stainless steel, Arcosteel Genius">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -323,7 +323,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pressure cooker — 6 L, 22 cm, Naaman Fast Cook"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pressure-cooker-naaman-fast-cook-6l/">Pressure cooker — 6 L, 22 cm, Naaman Fast Cook</a></h3>
-      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../item/pressure-cooker-naaman-fast-cook-6l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../item/pressure-cooker-naaman-fast-cook-6l/#options" aria-label="1 of 3 options — Pressure cooker — 6 L, 22 cm, Naaman Fast Cook">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Naaman</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -340,7 +340,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pressure cooker — WMF Perfect One Pot, 6.5 L + 3 L with one lid"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pressure-cooker-wmf-perfect-one-pot/">Pressure cooker — WMF Perfect One Pot, 6.5 L + 3 L with one lid</a></h3>
-      <p class="gift-price bdi"><strong>₪1,190</strong> <span class="usd bdi">≈ $384</span></p><p class="gift-options"><a href="../../item/pressure-cooker-wmf-perfect-one-pot/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,190</strong> <span class="usd bdi">≈ $384</span></p><p class="gift-options"><a href="../../item/pressure-cooker-wmf-perfect-one-pot/#options" aria-label="1 of 3 options — Pressure cooker — WMF Perfect One Pot, 6.5 L + 3 L with one lid">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -357,7 +357,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wine bottle opener — Food Appeal winged corkscrew, stainless steel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/corkscrew-food-appeal-winged/">Wine bottle opener — Food Appeal winged corkscrew, stainless steel</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/corkscrew-food-appeal-winged/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/corkscrew-food-appeal-winged/#options" aria-label="1 of 2 options — Wine bottle opener — Food Appeal winged corkscrew, stainless steel">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -374,7 +374,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wine bottle opener — WEST MARK, made in Germany, metal and plastic"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/corkscrew-west-mark-germany/">Wine bottle opener — WEST MARK, made in Germany, metal and plastic</a></h3>
-      <p class="gift-price bdi"><strong>₪104</strong> <span class="usd bdi">≈ $34</span></p><p class="gift-options"><a href="../../item/corkscrew-west-mark-germany/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪104</strong> <span class="usd bdi">≈ $34</span></p><p class="gift-options"><a href="../../item/corkscrew-west-mark-germany/#options" aria-label="1 of 2 options — Wine bottle opener — WEST MARK, made in Germany, metal and plastic">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">West Mark</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -391,7 +391,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Spice mill set — 2 pieces, 16 cm, black/beige, IKEA SPJUTLILJA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/spice-mill-ikea-spjutlilja-set-2/">Spice mill set — 2 pieces, 16 cm, black/beige, IKEA SPJUTLILJA</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/spice-mill-ikea-spjutlilja-set-2/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/spice-mill-ikea-spjutlilja-set-2/#options" aria-label="1 of 3 options — Spice mill set — 2 pieces, 16 cm, black/beige, IKEA SPJUTLILJA">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
@@ -408,7 +408,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Spice mills — 2 pieces, 19 cm, glass/brown, IKEA HALVTOM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/spice-mill-ikea-halvtom-glass/">Spice mills — 2 pieces, 19 cm, glass/brown, IKEA HALVTOM</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/spice-mill-ikea-halvtom-glass/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/spice-mill-ikea-halvtom-glass/#options" aria-label="1 of 3 options — Spice mills — 2 pieces, 19 cm, glass/brown, IKEA HALVTOM">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
@@ -425,7 +425,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Spice mill — 27 cm, solid acacia, IKEA INTRESSANT"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/spice-mill-ikea-intressant-acacia/">Spice mill — 27 cm, solid acacia, IKEA INTRESSANT</a></h3>
-      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../item/spice-mill-ikea-intressant-acacia/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪69</strong> <span class="usd bdi">≈ $22</span></p><p class="gift-options"><a href="../../item/spice-mill-ikea-intressant-acacia/#options" aria-label="1 of 3 options — Spice mill — 27 cm, solid acacia, IKEA INTRESSANT">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
@@ -442,7 +442,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kitchen-scissors-arcos-19-5/">Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/kitchen-scissors-arcos-19-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/kitchen-scissors-arcos-19-5/#options" aria-label="1 of 3 options — Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arcos</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -459,7 +459,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Poultry shears — ArcoSteel 25 cm, curved blades, spring-loaded"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/poultry-shears-arcosteel-25/">Poultry shears — ArcoSteel 25 cm, curved blades, spring-loaded</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/poultry-shears-arcosteel-25/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/poultry-shears-arcosteel-25/#options" aria-label="1 of 3 options — Poultry shears — ArcoSteel 25 cm, curved blades, spring-loaded">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arcosteel</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -476,7 +476,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Poultry and fish shears — Soltam stainless steel, professional"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/poultry-shears-soltam-stainless/">Poultry and fish shears — Soltam stainless steel, professional</a></h3>
-      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/poultry-shears-soltam-stainless/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪124</strong> <span class="usd bdi">≈ $40</span></p><p class="gift-options"><a href="../../item/poultry-shears-soltam-stainless/#options" aria-label="1 of 3 options — Poultry and fish shears — Soltam stainless steel, professional">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -493,7 +493,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge storage boxes — set of 6 with lids, clear, IKEA KLIPPKAKTUS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/fridge-organizer-ikea-klippkaktus-set-6/">Fridge storage boxes — set of 6 with lids, clear, IKEA KLIPPKAKTUS</a></h3>
-      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../item/fridge-organizer-ikea-klippkaktus-set-6/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪110</strong> <span class="usd bdi">≈ $35</span></p><p class="gift-options"><a href="../../item/fridge-organizer-ikea-klippkaktus-set-6/#options" aria-label="1 of 2 options — Fridge storage boxes — set of 6 with lids, clear, IKEA KLIPPKAKTUS">1 of 2 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
@@ -510,7 +510,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge turntable — rotating storage tray, clear, IKEA SNURRAD"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/fridge-organizer-ikea-snurrad-turntable/">Fridge turntable — rotating storage tray, clear, IKEA SNURRAD</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../item/fridge-organizer-ikea-snurrad-turntable/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../item/fridge-organizer-ikea-snurrad-turntable/#options" aria-label="1 of 2 options — Fridge turntable — rotating storage tray, clear, IKEA SNURRAD">1 of 2 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
@@ -527,7 +527,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos hot plate (platta)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shabbos-hot-plate-platta/">Shabbos hot plate (platta)</a></h3>
-      <p class="gift-price bdi"><strong>₪144</strong> <span class="usd bdi">≈ $46</span></p><p class="gift-options"><a href="../../item/shabbos-hot-plate-platta/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪144</strong> <span class="usd bdi">≈ $46</span></p><p class="gift-options"><a href="../../item/shabbos-hot-plate-platta/#options" aria-label="1 of 4 options — Shabbos hot plate (platta)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -544,7 +544,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Vacuum cleaner"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/vacuum-cleaner/">Vacuum cleaner</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/vacuum-cleaner/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/vacuum-cleaner/#options" aria-label="1 of 3 options — Vacuum cleaner">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -561,7 +561,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos urn — 40 cup"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shabbos-urn-40-cup/">Shabbos urn — 40 cup</a></h3>
-      <p class="gift-price bdi"><strong>₪416</strong> <span class="usd bdi">≈ $134</span></p><p class="gift-options"><a href="../../item/shabbos-urn-40-cup/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p>
+      <p class="gift-price bdi"><strong>₪416</strong> <span class="usd bdi">≈ $134</span></p><p class="gift-options"><a href="../../item/shabbos-urn-40-cup/#options" aria-label="1 of 7 options — Shabbos urn — 40 cup">1 of 7 options</a></p>
       <p class="gift-sub"><span class="item-brand">Hidurit</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -578,7 +578,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Food processor — 2.3 L, Bosch MultiTalent 3 MCM3110W"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/food-processor/">Food processor — 2.3 L, Bosch MultiTalent 3 MCM3110W</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/food-processor/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/food-processor/#options" aria-label="1 of 3 options — Food processor — 2.3 L, Bosch MultiTalent 3 MCM3110W">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -595,7 +595,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Robot vacuum"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/robot-vacuum/">Robot vacuum</a></h3>
-      <p class="gift-price bdi"><strong>₪775</strong> <span class="usd bdi">≈ $250</span></p><p class="gift-options"><a href="../../item/robot-vacuum/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪775</strong> <span class="usd bdi">≈ $250</span></p><p class="gift-options"><a href="../../item/robot-vacuum/#options" aria-label="1 of 3 options — Robot vacuum">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Xiaomi</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -612,7 +612,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos urn — 40 cups (8 L), Universe NR508"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shabbos-urn-universe-nr508-8l/">Shabbos urn — 40 cups (8 L), Universe NR508</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/shabbos-urn-universe-nr508-8l/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../item/shabbos-urn-universe-nr508-8l/#options" aria-label="1 of 7 options — Shabbos urn — 40 cups (8 L), Universe NR508">1 of 7 options</a></p>
       <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -629,7 +629,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos kettle — 1.8 L, Universe NRI5020"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shabbos-kettle-universe-nri5020/">Shabbos kettle — 1.8 L, Universe NRI5020</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../item/shabbos-kettle-universe-nri5020/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../item/shabbos-kettle-universe-nri5020/#options" aria-label="1 of 7 options — Shabbos kettle — 1.8 L, Universe NRI5020">1 of 7 options</a></p>
       <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -646,7 +646,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet sets (x2)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-sets-x2/">Sheet sets (x2)</a></h3>
-      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../item/sheet-sets-x2/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../item/sheet-sets-x2/#options" aria-label="1 of 4 options — Sheet sets (x2)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article>
     
@@ -760,7 +760,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

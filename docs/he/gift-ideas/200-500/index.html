@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
@@ -130,7 +130,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="חיפוש מתנה או שם של זוג" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
@@ -213,7 +213,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר ברזל יצוק עם מכסה — 3 ליטר, 22 ס״מ, IKEA Vardagen מצופה אמייל, אפור-ירוק כהה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/dutch-oven-ikea-vardagen-3l-22cm/">סיר ברזל יצוק עם מכסה — 3 ליטר, 22 ס״מ, IKEA Vardagen מצופה אמייל, אפור-ירוק כהה</a></h3>
-      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../../he/item/dutch-oven-ikea-vardagen-3l-22cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../../he/item/dutch-oven-ikea-vardagen-3l-22cm/#options" aria-label="אחת מתוך 3 אפשרויות — סיר ברזל יצוק עם מכסה — 3 ליטר, 22 ס״מ, IKEA Vardagen מצופה אמייל, אפור-ירוק כהה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -228,7 +228,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קנקן מסנן מים — 2.4 ליטר, Brita Maxtra עם 4 פילטרים"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-filter-pitcher-brita-maxtra-4-filters-hakol/">קנקן מסנן מים — 2.4 ליטר, Brita Maxtra עם 4 פילטרים</a></h3>
-      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-maxtra-4-filters-hakol/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-maxtra-4-filters-hakol/#options" aria-label="אחת מתוך 3 אפשרויות — קנקן מסנן מים — 2.4 ליטר, Brita Maxtra עם 4 פילטרים">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -243,7 +243,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתקן ייבוש כלים — Food Appeal ELEGANT XL, אלומיניום ונירוסטה, 51×38 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/dish-drying-rack-elegant-xl-ace/">מתקן ייבוש כלים — Food Appeal ELEGANT XL, אלומיניום ונירוסטה, 51×38 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/dish-drying-rack-elegant-xl-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/dish-drying-rack-elegant-xl-ace/#options" aria-label="אחת מתוך 3 אפשרויות — מתקן ייבוש כלים — Food Appeal ELEGANT XL, אלומיניום ונירוסטה, 51×38 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">ACE</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -258,7 +258,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: עגלת מטבח — עגלת אחסון, אורן מלא, 38×38×82 ס״מ (IKEA LOSHULT)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitchen-trolley-ikea-loshult-pine-38x38x82/">עגלת מטבח — עגלת אחסון, אורן מלא, 38×38×82 ס״מ (IKEA LOSHULT)</a></h3>
-      <p class="gift-price bdi"><strong>₪275</strong> <span class="usd bdi">≈ $89</span></p><p class="gift-options"><a href="../../../he/item/kitchen-trolley-ikea-loshult-pine-38x38x82/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪275</strong> <span class="usd bdi">≈ $89</span></p><p class="gift-options"><a href="../../../he/item/kitchen-trolley-ikea-loshult-pine-38x38x82/#options" aria-label="אחת מתוך 3 אפשרויות — עגלת מטבח — עגלת אחסון, אורן מלא, 38×38×82 ס״מ (IKEA LOSHULT)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -273,7 +273,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/cast-iron-pot-dutch-oven-26cm/">סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן</a></h3>
-      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="אחת מתוך 3 אפשרויות — סיר ברזל יצוק עם מכסה — 26 ס״מ, Food Appeal Heritage, לבן">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -288,7 +288,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קנקן מסנן מים — Brita Glass, סודהסטרים ישראל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/water-filter-pitcher-brita-glass-sodastream/">קנקן מסנן מים — Brita Glass, סודהסטרים ישראל</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-glass-sodastream/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/water-filter-pitcher-brita-glass-sodastream/#options" aria-label="אחת מתוך 3 אפשרויות — קנקן מסנן מים — Brita Glass, סודהסטרים ישראל">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">SodaStream Israel</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -303,7 +303,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ווק עם מכסה זכוכית — 32 ס״מ, 4.5 ליטר, אלומיניום נון-סטיק, Tramontina מונקו"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/wok-tramontina-monaco-32cm-cookshop/">ווק עם מכסה זכוכית — 32 ס״מ, 4.5 ליטר, אלומיניום נון-סטיק, Tramontina מונקו</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/wok-tramontina-monaco-32cm-cookshop/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/wok-tramontina-monaco-32cm-cookshop/#options" aria-label="אחת מתוך 3 אפשרויות — ווק עם מכסה זכוכית — 32 ס״מ, 4.5 ליטר, אלומיניום נון-סטיק, Tramontina מונקו">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Tramontina</span> · <span class="bdi">Cookshop</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -318,7 +318,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר גדול — 14 ליטר, 36 ס״מ, יציקה שחורה עם ציפוי נון-סטיק, נעמן Midnight"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/stockpot-naaman-midnight-14l-36cm-ace/">סיר גדול — 14 ליטר, 36 ס״מ, יציקה שחורה עם ציפוי נון-סטיק, נעמן Midnight</a></h3>
-      <p class="gift-price bdi"><strong>₪319</strong> <span class="usd bdi">≈ $103</span></p><p class="gift-options"><a href="../../../he/item/stockpot-naaman-midnight-14l-36cm-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪319</strong> <span class="usd bdi">≈ $103</span></p><p class="gift-options"><a href="../../../he/item/stockpot-naaman-midnight-14l-36cm-ace/#options" aria-label="אחת מתוך 3 אפשרויות — סיר גדול — 14 ליטר, 36 ס״מ, יציקה שחורה עם ציפוי נון-סטיק, נעמן Midnight">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Naaman</span> · <span class="bdi">ACE</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -348,7 +348,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט סירים ומחבתות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pots-pans-starter-set/">סט סירים ומחבתות</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/pots-pans-starter-set/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/pots-pans-starter-set/#options" aria-label="אחת מתוך 3 אפשרויות — סט סירים ומחבתות">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -363,7 +363,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סכין שף — 20 ס״מ (Global G-2)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/chef-knife-global-g2-20cm/">סכין שף — 20 ס״מ (Global G-2)</a></h3>
-      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/chef-knife-global-g2-20cm/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/chef-knife-global-g2-20cm/#options" aria-label="אחת מתוך 2 אפשרויות — סכין שף — 20 ס״מ (Global G-2)">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Global</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -378,7 +378,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מחבת — 28 ס״מ, WMF Durado עמוקה, נירוסטה עם ציפוי נון-סטיק"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/frying-pan-wmf-durado-deep-28/">מחבת — 28 ס״מ, WMF Durado עמוקה, נירוסטה עם ציפוי נון-סטיק</a></h3>
-      <p class="gift-price bdi"><strong>₪450</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/frying-pan-wmf-durado-deep-28/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪450</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/frying-pan-wmf-durado-deep-28/#options" aria-label="אחת מתוך 3 אפשרויות — מחבת — 28 ס״מ, WMF Durado עמוקה, נירוסטה עם ציפוי נון-סטיק">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Cookshop</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -393,7 +393,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט סכינים עם בלוק — 5 סכינים על מעמד שקוף, ARCOS Niza"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/knife-block-arcos-niza-5-knives/">סט סכינים עם בלוק — 5 סכינים על מעמד שקוף, ARCOS Niza</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/knife-block-arcos-niza-5-knives/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/knife-block-arcos-niza-5-knives/#options" aria-label="אחת מתוך 3 אפשרויות — סט סכינים עם בלוק — 5 סכינים על מעמד שקוף, ARCOS Niza">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">ARCOS</span> · <span class="bdi">Cookshop</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -408,7 +408,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ווק עם מכסה — 30 ס״מ, נירוסטה היברידית, Food Appeal"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/wok-food-appeal-hybrid-30cm-cookshop/">ווק עם מכסה — 30 ס״מ, נירוסטה היברידית, Food Appeal</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/wok-food-appeal-hybrid-30cm-cookshop/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/wok-food-appeal-hybrid-30cm-cookshop/#options" aria-label="אחת מתוך 3 אפשרויות — ווק עם מכסה — 30 ס״מ, נירוסטה היברידית, Food Appeal">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
       </div>
@@ -430,7 +430,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיחם מים לשבת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-urn-meicham/">מיחם מים לשבת</a></h3>
-      <p class="gift-price bdi"><strong>₪462</strong> <span class="usd bdi">≈ $149</span></p><p class="gift-options"><a href="../../../he/item/shabbos-urn-meicham/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪462</strong> <span class="usd bdi">≈ $149</span></p><p class="gift-options"><a href="../../../he/item/shabbos-urn-meicham/#options" aria-label="אחת מתוך 7 אפשרויות — מיחם מים לשבת">אחת מתוך 7 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Hidurit</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -445,7 +445,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מייבש שיער — 2100W קרמי עם יונים, בייביליס BA-D580DE/ILE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hair-dryer-babyliss-ba-d580de/">מייבש שיער — 2100W קרמי עם יונים, בייביליס BA-D580DE/ILE</a></h3>
-      <p class="gift-price bdi"><strong>₪214</strong> <span class="usd bdi">≈ $69</span></p><p class="gift-options"><a href="../../../he/item/hair-dryer-babyliss-ba-d580de/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪214</strong> <span class="usd bdi">≈ $69</span></p><p class="gift-options"><a href="../../../he/item/hair-dryer-babyliss-ba-d580de/#options" aria-label="אחת מתוך 3 אפשרויות — מייבש שיער — 2100W קרמי עם יונים, בייביליס BA-D580DE/ILE">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">BaByliss</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -460,7 +460,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קומקום שבת (מיחם שבת, 1.8 ל׳)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-kettle-topson/">קומקום שבת (מיחם שבת, 1.8 ל׳)</a></h3>
-      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/shabbos-kettle-topson/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/shabbos-kettle-topson/#options" aria-label="אחת מתוך 7 אפשרויות — קומקום שבת (מיחם שבת, 1.8 ל׳)">אחת מתוך 7 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Topson</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -475,7 +475,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סיר בישול איטי 6.5 ליטר עם סיר קרמי, Morphy Richards Rose Gold 461016"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/slow-cooker-morphy-richards-rose-gold-461016/">סיר בישול איטי 6.5 ליטר עם סיר קרמי, Morphy Richards Rose Gold 461016</a></h3>
-      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/slow-cooker-morphy-richards-rose-gold-461016/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/slow-cooker-morphy-richards-rose-gold-461016/#options" aria-label="אחת מתוך 3 אפשרויות — סיר בישול איטי 6.5 ליטר עם סיר קרמי, Morphy Richards Rose Gold 461016">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -490,7 +490,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: טוסטר אובן 30 ליטר, Hyundai HATO-300B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/toaster-oven/">טוסטר אובן 30 ליטר, Hyundai HATO-300B</a></h3>
-      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/toaster-oven/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/toaster-oven/#options" aria-label="אחת מתוך 3 אפשרויות — טוסטר אובן 30 ליטר, Hyundai HATO-300B">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -505,7 +505,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מצנם — חריץ ארוך וחלון זכוכית, מורפי ריצ׳רדס CrystalSteel 222401"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/toaster-morphy-richards-crystalsteel-222401-payngo/">מצנם — חריץ ארוך וחלון זכוכית, מורפי ריצ׳רדס CrystalSteel 222401</a></h3>
-      <p class="gift-price bdi"><strong>₪239</strong> <span class="usd bdi">≈ $77</span></p><p class="gift-options"><a href="../../../he/item/toaster-morphy-richards-crystalsteel-222401-payngo/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪239</strong> <span class="usd bdi">≈ $77</span></p><p class="gift-options"><a href="../../../he/item/toaster-morphy-richards-crystalsteel-222401-payngo/#options" aria-label="אחת מתוך 3 אפשרויות — מצנם — חריץ ארוך וחלון זכוכית, מורפי ריצ׳רדס CrystalSteel 222401">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -520,7 +520,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מאוורר מגדל — דיגיטלי עם שלט, 60 וואט, Electro Hanan EL-3650"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/fan-tower-electro-hanan-el-3650-bug/">מאוורר מגדל — דיגיטלי עם שלט, 60 וואט, Electro Hanan EL-3650</a></h3>
-      <p class="gift-price bdi"><strong>₪248</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/fan-tower-electro-hanan-el-3650-bug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪248</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/fan-tower-electro-hanan-el-3650-bug/#options" aria-label="אחת מתוך 3 אפשרויות — מאוורר מגדל — דיגיטלי עם שלט, 60 וואט, Electro Hanan EL-3650">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Electro Hanan</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -535,7 +535,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מעבד מזון 3.5 ליטר, Gold Line ATL-685"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/food-processor-gold-line-atl-685-35l/">מעבד מזון 3.5 ליטר, Gold Line ATL-685</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/food-processor-gold-line-atl-685-35l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/food-processor-gold-line-atl-685-35l/#options" aria-label="אחת מתוך 3 אפשרויות — מעבד מזון 3.5 ליטר, Gold Line ATL-685">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -550,7 +550,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קומקום שבת 1.8 ליטר, Universe NRI5020"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-kettle-universe-nri5020/">קומקום שבת 1.8 ליטר, Universe NRI5020</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/shabbos-kettle-universe-nri5020/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/shabbos-kettle-universe-nri5020/#options" aria-label="אחת מתוך 7 אפשרויות — קומקום שבת 1.8 ליטר, Universe NRI5020">אחת מתוך 7 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -565,7 +565,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקסר עומד — 5 ליטר, 1000 וואט, Normande MK37"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/stand-mixer-normande-mk37-5l-bug/">מיקסר עומד — 5 ליטר, 1000 וואט, Normande MK37</a></h3>
-      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/stand-mixer-normande-mk37-5l-bug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪249</strong> <span class="usd bdi">≈ $80</span></p><p class="gift-options"><a href="../../../he/item/stand-mixer-normande-mk37-5l-bug/#options" aria-label="אחת מתוך 3 אפשרויות — מיקסר עומד — 5 ליטר, 1000 וואט, Normande MK37">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Normande</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -610,7 +610,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מייבש שיער — 2300 וואט מנוע AC, BaByliss Super Pro 2300 BA-6714ILE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hair-dryer-babyliss-super-pro-2300-ba-6714ile-bug/">מייבש שיער — 2300 וואט מנוע AC, BaByliss Super Pro 2300 BA-6714ILE</a></h3>
-      <p class="gift-price bdi"><strong>₪266</strong> <span class="usd bdi">≈ $86</span></p><p class="gift-options"><a href="../../../he/item/hair-dryer-babyliss-super-pro-2300-ba-6714ile-bug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪266</strong> <span class="usd bdi">≈ $86</span></p><p class="gift-options"><a href="../../../he/item/hair-dryer-babyliss-super-pro-2300-ba-6714ile-bug/#options" aria-label="אחת מתוך 3 אפשרויות — מייבש שיער — 2300 וואט מנוע AC, BaByliss Super Pro 2300 BA-6714ILE">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">BaByliss</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -625,7 +625,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קומקום חשמלי — נירוסטה פרימיום"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/electric-kettle-premium-stainless/">קומקום חשמלי — נירוסטה פרימיום</a></h3>
-      <p class="gift-price bdi"><strong>₪277</strong> <span class="usd bdi">≈ $89</span></p><p class="gift-options"><a href="../../../he/item/electric-kettle-premium-stainless/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪277</strong> <span class="usd bdi">≈ $89</span></p><p class="gift-options"><a href="../../../he/item/electric-kettle-premium-stainless/#options" aria-label="אחת מתוך 3 אפשרויות — קומקום חשמלי — נירוסטה פרימיום">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -640,7 +640,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מכשיר סודה — SodaStream TERRA ידני, לבן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/soda-maker-sodastream-terra-bug/">מכשיר סודה — SodaStream TERRA ידני, לבן</a></h3>
-      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/soda-maker-sodastream-terra-bug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪279</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/soda-maker-sodastream-terra-bug/#options" aria-label="אחת מתוך 3 אפשרויות — מכשיר סודה — SodaStream TERRA ידני, לבן">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -655,7 +655,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שואב אבק"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/vacuum-cleaner/">שואב אבק</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/vacuum-cleaner/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/vacuum-cleaner/#options" aria-label="אחת מתוך 3 אפשרויות — שואב אבק">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -685,7 +685,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקסר יד 500 וואט, Bosch MFQ40302"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hand-mixer-bosch-mfq40302/">מיקסר יד 500 וואט, Bosch MFQ40302</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/hand-mixer-bosch-mfq40302/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/hand-mixer-bosch-mfq40302/#options" aria-label="אחת מתוך 3 אפשרויות — מיקסר יד 500 וואט, Bosch MFQ40302">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -715,7 +715,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מכשיר סודה — SodaStream ART ידני עם ידית, כחול"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/soda-maker-sodastream-art-bug/">מכשיר סודה — SodaStream ART ידני עם ידית, כחול</a></h3>
-      <p class="gift-price bdi"><strong>₪379</strong> <span class="usd bdi">≈ $122</span></p><p class="gift-options"><a href="../../../he/item/soda-maker-sodastream-art-bug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪379</strong> <span class="usd bdi">≈ $122</span></p><p class="gift-options"><a href="../../../he/item/soda-maker-sodastream-art-bug/#options" aria-label="אחת מתוך 3 אפשרויות — מכשיר סודה — SodaStream ART ידני עם ידית, כחול">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -730,7 +730,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מעבד מזון 2.3 ליטר, Bosch MultiTalent 3 MCM3110W"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/food-processor/">מעבד מזון 2.3 ליטר, Bosch MultiTalent 3 MCM3110W</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/food-processor/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/food-processor/#options" aria-label="אחת מתוך 3 אפשרויות — מעבד מזון 2.3 ליטר, Bosch MultiTalent 3 MCM3110W">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -745,7 +745,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיחם שבת 40 כוסות (8 ליטר), Universe NR508"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-urn-universe-nr508-8l/">מיחם שבת 40 כוסות (8 ליטר), Universe NR508</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/shabbos-urn-universe-nr508-8l/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/shabbos-urn-universe-nr508-8l/#options" aria-label="אחת מתוך 7 אפשרויות — מיחם שבת 40 כוסות (8 ליטר), Universe NR508">אחת מתוך 7 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -760,7 +760,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מפזר חום — עומד PTC עם צג דיגיטלי וטיימר, 2000 וואט, Mira MPTCH810"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/room-heater-mira-mptch810-bug/">מפזר חום — עומד PTC עם צג דיגיטלי וטיימר, 2000 וואט, Mira MPTCH810</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/room-heater-mira-mptch810-bug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/room-heater-mira-mptch810-bug/#options" aria-label="אחת מתוך 3 אפשרויות — מפזר חום — עומד PTC עם צג דיגיטלי וטיימר, 2000 וואט, Mira MPTCH810">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Mira</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -775,7 +775,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיחם 40 כוסות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-urn-40-cup/">מיחם 40 כוסות</a></h3>
-      <p class="gift-price bdi"><strong>₪416</strong> <span class="usd bdi">≈ $134</span></p><p class="gift-options"><a href="../../../he/item/shabbos-urn-40-cup/#options" aria-label="לכל 7 האפשרויות למתנה הזו">אחת מתוך 7 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪416</strong> <span class="usd bdi">≈ $134</span></p><p class="gift-options"><a href="../../../he/item/shabbos-urn-40-cup/#options" aria-label="אחת מתוך 7 אפשרויות — מיחם 40 כוסות">אחת מתוך 7 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Hidurit</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -790,7 +790,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: טוסטר אובן 55 ליטר, Gold Line ATL-6655"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/toaster-oven-gold-line-atl-6655-55l/">טוסטר אובן 55 ליטר, Gold Line ATL-6655</a></h3>
-      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../he/item/toaster-oven-gold-line-atl-6655-55l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../he/item/toaster-oven-gold-line-atl-6655-55l/#options" aria-label="אחת מתוך 3 אפשרויות — טוסטר אובן 55 ליטר, Gold Line ATL-6655">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -805,7 +805,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגהץ קיטור — לחץ, קומפקטי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/steam-iron-pressurised-tefal-sv611/">מגהץ קיטור — לחץ, קומפקטי</a></h3>
-      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/steam-iron-pressurised-tefal-sv611/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/steam-iron-pressurised-tefal-sv611/#options" aria-label="אחת מתוך 3 אפשרויות — מגהץ קיטור — לחץ, קומפקטי">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Tefal</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -820,7 +820,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פלטת שבת זכוכית 40×77 ס״מ, Universe NRI856"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-platta-universe-nri856/">פלטת שבת זכוכית 40×77 ס״מ, Universe NRI856</a></h3>
-      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/shabbos-platta-universe-nri856/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/shabbos-platta-universe-nri856/#options" aria-label="אחת מתוך 4 אפשרויות — פלטת שבת זכוכית 40×77 ס״מ, Universe NRI856">אחת מתוך 4 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Universe</span> · <span class="bdi">Avi Sofer</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -850,7 +850,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר מוט 1000 וואט עם אביזרים, Bosch MSM4B623"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/immersion-blender-bosch-msm4b623/">בלנדר מוט 1000 וואט עם אביזרים, Bosch MSM4B623</a></h3>
-      <p class="gift-price bdi"><strong>₪455</strong> <span class="usd bdi">≈ $147</span></p><p class="gift-options"><a href="../../../he/item/immersion-blender-bosch-msm4b623/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪455</strong> <span class="usd bdi">≈ $147</span></p><p class="gift-options"><a href="../../../he/item/immersion-blender-bosch-msm4b623/#options" aria-label="אחת מתוך 3 אפשרויות — בלנדר מוט 1000 וואט עם אביזרים, Bosch MSM4B623">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -865,7 +865,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: בלנדר 1.5 ליטר 1200 וואט, Bosch VitaPower Serie 4 MMB6176B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/blender-bosch-vitapower-mmb6176b/">בלנדר 1.5 ליטר 1200 וואט, Bosch VitaPower Serie 4 MMB6176B</a></h3>
-      <p class="gift-price bdi"><strong>₪459</strong> <span class="usd bdi">≈ $148</span></p><p class="gift-options"><a href="../../../he/item/blender-bosch-vitapower-mmb6176b/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪459</strong> <span class="usd bdi">≈ $148</span></p><p class="gift-options"><a href="../../../he/item/blender-bosch-vitapower-mmb6176b/#options" aria-label="אחת מתוך 3 אפשרויות — בלנדר 1.5 ליטר 1200 וואט, Bosch VitaPower Serie 4 MMB6176B">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -880,7 +880,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיקרוגל דיגיטלי 23 ליטר, Sharp R-703Z(K)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/microwave/">מיקרוגל דיגיטלי 23 ליטר, Sharp R-703Z(K)</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/microwave/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/microwave/#options" aria-label="אחת מתוך 3 אפשרויות — מיקרוגל דיגיטלי 23 ליטר, Sharp R-703Z(K)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Sharp</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -910,7 +910,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מסחטת מיצים איטית — אלקטרה פרו HGM-925BM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/juicer-slow-electra-pro-hgm-925bm-payngo/">מסחטת מיצים איטית — אלקטרה פרו HGM-925BM</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/juicer-slow-electra-pro-hgm-925bm-payngo/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/juicer-slow-electra-pro-hgm-925bm-payngo/#options" aria-label="אחת מתוך 3 אפשרויות — מסחטת מיצים איטית — אלקטרה פרו HGM-925BM">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Electra</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -925,7 +925,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מכשיר סודה — SodaStream E-TERRA חשמלי, לבן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/soda-maker-sodastream-e-terra-bug/">מכשיר סודה — SodaStream E-TERRA חשמלי, לבן</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/soda-maker-sodastream-e-terra-bug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/soda-maker-sodastream-e-terra-bug/#options" aria-label="אחת מתוך 3 אפשרויות — מכשיר סודה — SodaStream E-TERRA חשמלי, לבן">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">SodaStream</span> · <span class="bdi">Bug</span></p></div>
   </article>
       </div>
@@ -1007,7 +1007,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט בון צ&#39;יינה — חלבי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/porcelain-dinnerware-premium-milchig/">סט בון צ&#39;יינה — חלבי</a></h3>
-      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/porcelain-dinnerware-premium-milchig/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/porcelain-dinnerware-premium-milchig/#options" aria-label="אחת מתוך 2 אפשרויות — סט בון צ&#39;יינה — חלבי">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1022,7 +1022,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי סכו״ם — חלבי ובשרי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/cutlery-sets-milchig-fleishig/">סטי סכו״ם — חלבי ובשרי</a></h3>
-      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/cutlery-sets-milchig-fleishig/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/cutlery-sets-milchig-fleishig/#options" aria-label="אחת מתוך 3 אפשרויות — סטי סכו״ם — חלבי ובשרי">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Soltam</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1037,7 +1037,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט בון צ&#39;יינה — בשרי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/porcelain-dinnerware-premium-fleishig/">סט בון צ&#39;יינה — בשרי</a></h3>
-      <p class="gift-price bdi"><strong>₪319</strong> <span class="usd bdi">≈ $103</span></p><p class="gift-options"><a href="../../../he/item/porcelain-dinnerware-premium-fleishig/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪319</strong> <span class="usd bdi">≈ $103</span></p><p class="gift-options"><a href="../../../he/item/porcelain-dinnerware-premium-fleishig/#options" aria-label="אחת מתוך 2 אפשרויות — סט בון צ&#39;יינה — בשרי">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1052,7 +1052,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסא אוכל — פורניר אשוח ליבנה, מושב מרופד, איקאה LISABO"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/dining-chair-ikea-lisabo-ash-tallmyra/">כיסא אוכל — פורניר אשוח ליבנה, מושב מרופד, איקאה LISABO</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/dining-chair-ikea-lisabo-ash-tallmyra/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/dining-chair-ikea-lisabo-ash-tallmyra/#options" aria-label="אחת מתוך 3 אפשרויות — כיסא אוכל — פורניר אשוח ליבנה, מושב מרופד, איקאה LISABO">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
       </div>
@@ -1089,7 +1089,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מצעים — 160×200, כותנה פרקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-set-160x200-cotton-percale/">סט מצעים — 160×200, כותנה פרקל</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-percale/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-percale/#options" aria-label="אחת מתוך 4 אפשרויות — סט מצעים — 160×200, כותנה פרקל">אחת מתוך 4 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1104,7 +1104,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגן מזרן קווילט — כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mattress-protector-quilted-vardinon/">מגן מזרן קווילט — כותנה</a></h3>
-      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../../he/item/mattress-protector-quilted-vardinon/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../../he/item/mattress-protector-quilted-vardinon/#options" aria-label="אחת מתוך 2 אפשרויות — מגן מזרן קווילט — כותנה">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1119,7 +1119,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי מצעים (2)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-sets-x2/">סטי מצעים (2)</a></h3>
-      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-x2/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪218</strong> <span class="usd bdi">≈ $70</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-x2/#options" aria-label="אחת מתוך 4 אפשרויות — סטי מצעים (2)">אחת מתוך 4 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1134,7 +1134,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת פוך חורפית"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/winter-weight-duvet/">שמיכת פוך חורפית</a></h3>
-      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/winter-weight-duvet/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/winter-weight-duvet/#options" aria-label="אחת מתוך 4 אפשרויות — שמיכת פוך חורפית">אחת מתוך 4 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1149,7 +1149,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי מיטה — זוגי, כותנה לבנה דו-צדדי, 230×250 ס״מ, איקאה PELARTUJA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bedspread-ikea-pelartuja-white-230x250/">כיסוי מיטה — זוגי, כותנה לבנה דו-צדדי, 230×250 ס״מ, איקאה PELARTUJA</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="אחת מתוך 3 אפשרויות — כיסוי מיטה — זוגי, כותנה לבנה דו-צדדי, 230×250 ס״מ, איקאה PELARTUJA">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1179,7 +1179,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כרית — רכה (פלומה ונוצות טבעיות)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pillow-soft-natural-down/">כרית — רכה (פלומה ונוצות טבעיות)</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../he/item/pillow-soft-natural-down/#options" aria-label="לכל 5 האפשרויות למתנה הזו">אחת מתוך 5 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../he/item/pillow-soft-natural-down/#options" aria-label="אחת מתוך 5 אפשרויות — כרית — רכה (פלומה ונוצות טבעיות)">אחת מתוך 5 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1194,7 +1194,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מצעים סאטן — פרימיום"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-set-premium-sateen/">סט מצעים סאטן — פרימיום</a></h3>
-      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-premium-sateen/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-premium-sateen/#options" aria-label="אחת מתוך 4 אפשרויות — סט מצעים סאטן — פרימיום">אחת מתוך 4 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1209,7 +1209,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מסגרת למיטת יחיד 90×200, IKEA NEIDEN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bed-frame-single-neiden-pine-90x200/">מסגרת למיטת יחיד 90×200, IKEA NEIDEN</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/bed-frame-single-neiden-pine-90x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/bed-frame-single-neiden-pine-90x200/#options" aria-label="אחת מתוך 3 אפשרויות — מסגרת למיטת יחיד 90×200, IKEA NEIDEN">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1224,7 +1224,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי מצעים — שתי מיטות יחיד 90×200, כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-sets-two-singles-90x200-cotton/">סטי מצעים — שתי מיטות יחיד 90×200, כותנה</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="אחת מתוך 3 אפשרויות — סטי מצעים — שתי מיטות יחיד 90×200, כותנה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1239,7 +1239,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטי מצעים — שתי מיטות יחיד 90×200, כותנה פרקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-sets-two-singles-90x200-cotton-percale/">סטי מצעים — שתי מיטות יחיד 90×200, כותנה פרקל</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="אחת מתוך 3 אפשרויות — סטי מצעים — שתי מיטות יחיד 90×200, כותנה פרקל">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1254,7 +1254,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מתקן לייבוש כביסה — וילדה, פלסטיק מתקפל, 20 מ׳ שטח תלייה, 55×125 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/drying-rack-vileda-foldable-ace/">מתקן לייבוש כביסה — וילדה, פלסטיק מתקפל, 20 מ׳ שטח תלייה, 55×125 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/drying-rack-vileda-foldable-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪309</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/drying-rack-vileda-foldable-ace/#options" aria-label="אחת מתוך 3 אפשרויות — מתקן לייבוש כביסה — וילדה, פלסטיק מתקפל, 20 מ׳ שטח תלייה, 55×125 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vileda</span> · <span class="bdi">ACE</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1269,7 +1269,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת פוך — יחיד 150×200 ס״מ, חמימות בינונית (TOG 4), פוך ונוצות ברווז, איקאה FJÄLLBRÄCKA"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/duvet-single-ikea-fjaellbraecka-150x200/">שמיכת פוך — יחיד 150×200 ס״מ, חמימות בינונית (TOG 4), פוך ונוצות ברווז, איקאה FJÄLLBRÄCKA</a></h3>
-      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../he/item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../he/item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="אחת מתוך 3 אפשרויות — שמיכת פוך — יחיד 150×200 ס״מ, חמימות בינונית (TOG 4), פוך ונוצות ברווז, איקאה FJÄLLBRÄCKA">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1284,7 +1284,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט מצעים — 160×200, סאטן כותנה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sheet-set-160x200-cotton-sateen/">סט מצעים — 160×200, סאטן כותנה</a></h3>
-      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-sateen/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../../he/item/sheet-set-160x200-cotton-sateen/#options" aria-label="אחת מתוך 4 אפשרויות — סט מצעים — 160×200, סאטן כותנה">אחת מתוך 4 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1299,7 +1299,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזרן יחיד 90×200, IKEA ÅGOTNES"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mattress-single-agotnes-foam-90x200/">מזרן יחיד 90×200, IKEA ÅGOTNES</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/mattress-single-agotnes-foam-90x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/mattress-single-agotnes-foam-90x200/#options" aria-label="אחת מתוך 3 אפשרויות — מזרן יחיד 90×200, IKEA ÅGOTNES">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1314,7 +1314,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי מיטה — זוגי רחב, כותנה ג׳קארד כחולה, 260×250 ס״מ, איקאה SKOGSKOVALL"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bedspread-ikea-skogskovall-blue-260x250/">כיסוי מיטה — זוגי רחב, כותנה ג׳קארד כחולה, 260×250 ס״מ, איקאה SKOGSKOVALL</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="אחת מתוך 3 אפשרויות — כיסוי מיטה — זוגי רחב, כותנה ג׳קארד כחולה, 260×250 ס״מ, איקאה SKOGSKOVALL">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1329,7 +1329,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שמיכת פוך זוגית — הולופייבר (סינתטית פרימיום)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/duvet-double-hollofibre-premium/">שמיכת פוך זוגית — הולופייבר (סינתטית פרימיום)</a></h3>
-      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/duvet-double-hollofibre-premium/#options" aria-label="לכל 4 האפשרויות למתנה הזו">אחת מתוך 4 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/duvet-double-hollofibre-premium/#options" aria-label="אחת מתוך 4 אפשרויות — שמיכת פוך זוגית — הולופייבר (סינתטית פרימיום)">אחת מתוך 4 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1344,7 +1344,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזרן יחיד 90×200, IKEA ÅFJÄLL"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mattress-single-afjaell-foam-90x200/">מזרן יחיד 90×200, IKEA ÅFJÄLL</a></h3>
-      <p class="gift-price bdi"><strong>₪495</strong> <span class="usd bdi">≈ $160</span></p><p class="gift-options"><a href="../../../he/item/mattress-single-afjaell-foam-90x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪495</strong> <span class="usd bdi">≈ $160</span></p><p class="gift-options"><a href="../../../he/item/mattress-single-afjaell-foam-90x200/#options" aria-label="אחת מתוך 3 אפשרויות — מזרן יחיד 90×200, IKEA ÅFJÄLL">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
       </div>
@@ -1366,7 +1366,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פמוטי שבת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-candlesticks/">פמוטי שבת</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/shabbos-candlesticks/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/shabbos-candlesticks/#options" aria-label="אחת מתוך 3 אפשרויות — פמוטי שבת">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1381,7 +1381,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסוי למצות — בד אימפלה, עם חלוקה לכהן, לוי וישראל, כחול / לבן / חום"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/seder-cover-impala-kohen-levi-yisrael-770893/">כיסוי למצות — בד אימפלה, עם חלוקה לכהן, לוי וישראל, כחול / לבן / חום</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/seder-cover-impala-kohen-levi-yisrael-770893/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/seder-cover-impala-kohen-levi-yisrael-770893/#options" aria-label="אחת מתוך 3 אפשרויות — כיסוי למצות — בד אימפלה, עם חלוקה לכהן, לוי וישראל, כחול / לבן / חום">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1396,7 +1396,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט תיקי טלית ותפילין — כחול, עם תיקי רש״י ור״ת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tallis-tefillin-bags-blue-rashi-rt-771016/">סט תיקי טלית ותפילין — כחול, עם תיקי רש״י ור״ת</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/tallis-tefillin-bags-blue-rashi-rt-771016/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/tallis-tefillin-bags-blue-rashi-rt-771016/#options" aria-label="אחת מתוך 2 אפשרויות — סט תיקי טלית ותפילין — כחול, עם תיקי רש״י ור״ת">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1411,7 +1411,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגש לנרות — מצופה כסף, אובלי מעוטר, 24×16.3 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/candle-tray-acrylic-glass-holders-25cm/">מגש לנרות — מצופה כסף, אובלי מעוטר, 24×16.3 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪209</strong> <span class="usd bdi">≈ $67</span></p><p class="gift-options"><a href="../../../he/item/candle-tray-acrylic-glass-holders-25cm/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪209</strong> <span class="usd bdi">≈ $67</span></p><p class="gift-options"><a href="../../../he/item/candle-tray-acrylic-glass-holders-25cm/#options" aria-label="אחת מתוך 2 אפשרויות — מגש לנרות — מצופה כסף, אובלי מעוטר, 24×16.3 ס״מ">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1426,7 +1426,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט חומשים — ארטסקרול מהדורת סטון, עברית/אנגלית, כרך אחד"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/chumash-artscroll-stone-edition-full-size-pomeranz/">סט חומשים — ארטסקרול מהדורת סטון, עברית/אנגלית, כרך אחד</a></h3>
-      <p class="gift-price bdi"><strong>₪211</strong> <span class="usd bdi">≈ $68</span></p><p class="gift-options"><a href="../../../he/item/chumash-artscroll-stone-edition-full-size-pomeranz/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪211</strong> <span class="usd bdi">≈ $68</span></p><p class="gift-options"><a href="../../../he/item/chumash-artscroll-stone-edition-full-size-pomeranz/#options" aria-label="אחת מתוך 2 אפשרויות — סט חומשים — ארטסקרול מהדורת סטון, עברית/אנגלית, כרך אחד">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1441,7 +1441,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזרקת קידוש — מצופה כסף, דגם ירושלים, 6 כוסות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kiddush-fountain-aluminium-marble-8-cups-21cm/">מזרקת קידוש — מצופה כסף, דגם ירושלים, 6 כוסות</a></h3>
-      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/kiddush-fountain-aluminium-marble-8-cups-21cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/kiddush-fountain-aluminium-marble-8-cups-21cm/#options" aria-label="אחת מתוך 3 אפשרויות — מזרקת קידוש — מצופה כסף, דגם ירושלים, 6 כוסות">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1456,7 +1456,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שלט ברכת הבית — זכוכית מחוסמת, 30x45 ס״מ, רקע לבן וכיתוב שחור"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/birkas-habayis-glass-30x45-kdusha/">שלט ברכת הבית — זכוכית מחוסמת, 30x45 ס״מ, רקע לבן וכיתוב שחור</a></h3>
-      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/birkas-habayis-glass-30x45-kdusha/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪219</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/birkas-habayis-glass-30x45-kdusha/#options" aria-label="אחת מתוך 3 אפשרויות — שלט ברכת הבית — זכוכית מחוסמת, 30x45 ס״מ, רקע לבן וכיתוב שחור">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Kdusha</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1486,7 +1486,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט הבדלה — מוכסף"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/havdalah-set/">סט הבדלה — מוכסף</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/havdalah-set/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/havdalah-set/#options" aria-label="אחת מתוך 3 אפשרויות — סט הבדלה — מוכסף">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1516,7 +1516,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חומש מקראות גדולות — יפה עיניים, כריכה קשה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mikraos-gedolos-chumash-yafeh-einayim-5/">חומש מקראות גדולות — יפה עיניים, כריכה קשה</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-yafeh-einayim-5/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-yafeh-einayim-5/#options" aria-label="אחת מתוך 3 אפשרויות — חומש מקראות גדולות — יפה עיניים, כריכה קשה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Yafeh Nof</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1531,7 +1531,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: נטלה — מוכספת, דגם ירושלים, 14 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/netilas-yadayim-cup-polyresin-14cm-771984/">נטלה — מוכספת, דגם ירושלים, 14 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/netilas-yadayim-cup-polyresin-14cm-771984/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../he/item/netilas-yadayim-cup-polyresin-14cm-771984/#options" aria-label="אחת מתוך 3 אפשרויות — נטלה — מוכספת, דגם ירושלים, 14 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1561,7 +1561,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קופסת אתרוג — דמוי עור עם פלקטה, ידית ומנעול, 12×19×12 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/esrog-box-faux-leather-plaque-lock-12x19x12/">קופסת אתרוג — דמוי עור עם פלקטה, ידית ומנעול, 12×19×12 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../he/item/esrog-box-faux-leather-plaque-lock-12x19x12/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../he/item/esrog-box-faux-leather-plaque-lock-12x19x12/#options" aria-label="אחת מתוך 3 אפשרויות — קופסת אתרוג — דמוי עור עם פלקטה, ידית ומנעול, 12×19×12 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1591,7 +1591,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חנוכייה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/menorah-chanukah/">חנוכייה</a></h3>
-      <p class="gift-price bdi"><strong>₪255</strong> <span class="usd bdi">≈ $82</span></p><p class="gift-options"><a href="../../../he/item/menorah-chanukah/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪255</strong> <span class="usd bdi">≈ $82</span></p><p class="gift-options"><a href="../../../he/item/menorah-chanukah/#options" aria-label="אחת מתוך 3 אפשרויות — חנוכייה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1606,7 +1606,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט תיקי טלית ותפילין מהודר — בד אימפלה שחור, דגם סידור"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tallis-tefillin-bags-impala-black-siddur-3682/">סט תיקי טלית ותפילין מהודר — בד אימפלה שחור, דגם סידור</a></h3>
-      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/tallis-tefillin-bags-impala-black-siddur-3682/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/tallis-tefillin-bags-impala-black-siddur-3682/#options" aria-label="אחת מתוך 2 אפשרויות — סט תיקי טלית ותפילין מהודר — בד אימפלה שחור, דגם סידור">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1621,7 +1621,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כלי לבשמים — מבחנת זכוכית על בסיס מצופה כסף, 22 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/besamim-glass-silver-plated-22cm-hazorfim/">כלי לבשמים — מבחנת זכוכית על בסיס מצופה כסף, 22 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/besamim-glass-silver-plated-22cm-hazorfim/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪260</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/besamim-glass-silver-plated-22cm-hazorfim/#options" aria-label="אחת מתוך 3 אפשרויות — כלי לבשמים — מבחנת זכוכית על בסיס מצופה כסף, 22 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Hazorfim</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1636,7 +1636,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סידור — ארטסקרול השלם, נוסח אשכנז, גודל מלא, עור בדוגמת תנין"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/siddur-artscroll-ashkenaz-full-alligator-leather-49521/">סידור — ארטסקרול השלם, נוסח אשכנז, גודל מלא, עור בדוגמת תנין</a></h3>
-      <p class="gift-price bdi"><strong>₪261</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/siddur-artscroll-ashkenaz-full-alligator-leather-49521/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪261</strong> <span class="usd bdi">≈ $84</span></p><p class="gift-options"><a href="../../../he/item/siddur-artscroll-ashkenaz-full-alligator-leather-49521/#options" aria-label="אחת מתוך 3 אפשרויות — סידור — ארטסקרול השלם, נוסח אשכנז, גודל מלא, עור בדוגמת תנין">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1666,7 +1666,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזרקת קידוש — מצופה כסף, דגם ירושלים, 8 כוסות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kiddush-fountain-set/">מזרקת קידוש — מצופה כסף, דגם ירושלים, 8 כוסות</a></h3>
-      <p class="gift-price bdi"><strong>₪290</strong> <span class="usd bdi">≈ $94</span></p><p class="gift-options"><a href="../../../he/item/kiddush-fountain-set/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪290</strong> <span class="usd bdi">≈ $94</span></p><p class="gift-options"><a href="../../../he/item/kiddush-fountain-set/#options" aria-label="אחת מתוך 3 אפשרויות — מזרקת קידוש — מצופה כסף, דגם ירושלים, 8 כוסות">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1681,7 +1681,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט הבדלה — 3 חלקים, &#34;בורא&#34;"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/havdalah-set-borei-3-piece/">סט הבדלה — 3 חלקים, &#34;בורא&#34;</a></h3>
-      <p class="gift-price bdi"><strong>₪296</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/havdalah-set-borei-3-piece/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪296</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/havdalah-set-borei-3-piece/#options" aria-label="אחת מתוך 3 אפשרויות — סט הבדלה — 3 חלקים, &#34;בורא&#34;">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1696,7 +1696,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שלט ברכת הבית — פרספקס, אותיות מחוברות בולטות, מגודל 40x60 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/birkas-habayis-perspex-connected-letters-kdusha/">שלט ברכת הבית — פרספקס, אותיות מחוברות בולטות, מגודל 40x60 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/birkas-habayis-perspex-connected-letters-kdusha/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/birkas-habayis-perspex-connected-letters-kdusha/#options" aria-label="אחת מתוך 3 אפשרויות — שלט ברכת הבית — פרספקס, אותיות מחוברות בולטות, מגודל 40x60 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Kdusha</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1726,7 +1726,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט שבת — גביע קידוש וזוג פמוטים מקריסטל מט (סט שבת מהודר חלבי, קדושה)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-set-kdusha-frosted-crystal/">סט שבת — גביע קידוש וזוג פמוטים מקריסטל מט (סט שבת מהודר חלבי, קדושה)</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/shabbos-set-kdusha-frosted-crystal/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/shabbos-set-kdusha-frosted-crystal/#options" aria-label="אחת מתוך 3 אפשרויות — סט שבת — גביע קידוש וזוג פמוטים מקריסטל מט (סט שבת מהודר חלבי, קדושה)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Kdusha</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1741,7 +1741,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: רמב״ם — משנה תורה, 8 כרכים, גודל קטן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/rambam-mishneh-torah-8-vols-small-shai-lamorah/">רמב״ם — משנה תורה, 8 כרכים, גודל קטן</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/rambam-mishneh-torah-8-vols-small-shai-lamorah/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/rambam-mishneh-torah-8-vols-small-shai-lamorah/#options" aria-label="אחת מתוך 2 אפשרויות — רמב״ם — משנה תורה, 8 כרכים, גודל קטן">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Shai LaMorah</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1756,7 +1756,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קרש חלה מעץ מנגו עם סכין בידית שיש"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/challah-board-mango-wood-marble-knife/">קרש חלה מעץ מנגו עם סכין בידית שיש</a></h3>
-      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/challah-board-mango-wood-marble-knife/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../../he/item/challah-board-mango-wood-marble-knife/#options" aria-label="אחת מתוך 3 אפשרויות — קרש חלה מעץ מנגו עם סכין בידית שיש">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1786,7 +1786,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קופת צדקה — עור ועץ לתליה על קיר XL, 27×18×9 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tzedakah-box-leather-wood-wall-xl/">קופת צדקה — עור ועץ לתליה על קיר XL, 27×18×9 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../he/item/tzedakah-box-leather-wood-wall-xl/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../he/item/tzedakah-box-leather-wood-wall-xl/#options" aria-label="אחת מתוך 3 אפשרויות — קופת צדקה — עור ועץ לתליה על קיר XL, 27×18×9 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1801,7 +1801,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטנדר — עץ מהגוני עם פלקטה דמוי עור, ״שער וילנה״, 35×40 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shtender-mahogany-vilna-gate-plaque-35x40/">סטנדר — עץ מהגוני עם פלקטה דמוי עור, ״שער וילנה״, 35×40 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪339</strong> <span class="usd bdi">≈ $109</span></p><p class="gift-options"><a href="../../../he/item/shtender-mahogany-vilna-gate-plaque-35x40/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪339</strong> <span class="usd bdi">≈ $109</span></p><p class="gift-options"><a href="../../../he/item/shtender-mahogany-vilna-gate-plaque-35x40/#options" aria-label="אחת מתוך 3 אפשרויות — סטנדר — עץ מהגוני עם פלקטה דמוי עור, ״שער וילנה״, 35×40 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1816,7 +1816,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מים אחרונים — ״פנינה״, 18 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mayim-achronim-pearl-18cm/">מים אחרונים — ״פנינה״, 18 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪340</strong> <span class="usd bdi">≈ $110</span></p><p class="gift-options"><a href="../../../he/item/mayim-achronim-pearl-18cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪340</strong> <span class="usd bdi">≈ $110</span></p><p class="gift-options"><a href="../../../he/item/mayim-achronim-pearl-18cm/#options" aria-label="אחת מתוך 3 אפשרויות — מים אחרונים — ״פנינה״, 18 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1861,7 +1861,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קיצור שולחן ערוך — עברית ואנגלית, סט 3 כרכים בכריכה קשה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitzur-shulchan-aruch-hebrew-english-3-vol-56193/">קיצור שולחן ערוך — עברית ואנגלית, סט 3 כרכים בכריכה קשה</a></h3>
-      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-hebrew-english-3-vol-56193/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-hebrew-english-3-vol-56193/#options" aria-label="אחת מתוך 3 אפשרויות — קיצור שולחן ערוך — עברית ואנגלית, סט 3 כרכים בכריכה קשה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Moznaim</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1876,7 +1876,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סוכה מתקפלת (3×3 מ׳) — סוכות הדר, בד PE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sukkah-hadar-pe-fabric-3x3-homecenter/">סוכה מתקפלת (3×3 מ׳) — סוכות הדר, בד PE</a></h3>
-      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/sukkah-hadar-pe-fabric-3x3-homecenter/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../he/item/sukkah-hadar-pe-fabric-3x3-homecenter/#options" aria-label="אחת מתוך 2 אפשרויות — סוכה מתקפלת (3×3 מ׳) — סוכות הדר, בד PE">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Sukkot Hadar</span> · <span class="bdi">Home Center</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1891,7 +1891,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט הבדלה — קריסטל, 20 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/havdalah-set-crystal-20cm/">סט הבדלה — קריסטל, 20 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪370</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../he/item/havdalah-set-crystal-20cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪370</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../he/item/havdalah-set-crystal-20cm/#options" aria-label="אחת מתוך 3 אפשרויות — סט הבדלה — קריסטל, 20 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1906,7 +1906,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטנדר — עץ עם דמוי עור, 38×29 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shtender-wood-faux-leather-38x29-772397/">סטנדר — עץ עם דמוי עור, 38×29 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪375</strong> <span class="usd bdi">≈ $121</span></p><p class="gift-options"><a href="../../../he/item/shtender-wood-faux-leather-38x29-772397/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪375</strong> <span class="usd bdi">≈ $121</span></p><p class="gift-options"><a href="../../../he/item/shtender-wood-faux-leather-38x29-772397/#options" aria-label="אחת מתוך 3 אפשרויות — סטנדר — עץ עם דמוי עור, 38×29 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1921,7 +1921,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סוכה מתקפלת (3×3 מ׳)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pop-up-sukkah/">סוכה מתקפלת (3×3 מ׳)</a></h3>
-      <p class="gift-price bdi"><strong>₪400</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/pop-up-sukkah/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪400</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/pop-up-sukkah/#options" aria-label="אחת מתוך 2 אפשרויות — סוכה מתקפלת (3×3 מ׳)">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Sukkot Hadar</span> · <span class="bdi">Home Center</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1936,7 +1936,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט שבת — כוס קידוש קריסטל, זוג פמוטים וזוג מלחיות, זהב ולבן (קדושה)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shabbos-set-kdusha-gold-white/">סט שבת — כוס קידוש קריסטל, זוג פמוטים וזוג מלחיות, זהב ולבן (קדושה)</a></h3>
-      <p class="gift-price bdi"><strong>₪419</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../he/item/shabbos-set-kdusha-gold-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪419</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../he/item/shabbos-set-kdusha-gold-white/#options" aria-label="אחת מתוך 3 אפשרויות — סט שבת — כוס קידוש קריסטל, זוג פמוטים וזוג מלחיות, זהב ולבן (קדושה)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Kdusha</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1951,7 +1951,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תנ״ך — קורן מהדורת ישראל, כריכת עור, 25 על 18 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tanach-koren-israel-edition-leather-25x18/">תנ״ך — קורן מהדורת ישראל, כריכת עור, 25 על 18 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪420</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../he/item/tanach-koren-israel-edition-leather-25x18/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪420</strong> <span class="usd bdi">≈ $135</span></p><p class="gift-options"><a href="../../../he/item/tanach-koren-israel-edition-leather-25x18/#options" aria-label="אחת מתוך 2 אפשרויות — תנ״ך — קורן מהדורת ישראל, כריכת עור, 25 על 18 ס״מ">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1966,7 +1966,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: קיצור שולחן ערוך — מהדורת קליינמן, כיס, סט 10 כרכים בקופסה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/">קיצור שולחן ערוך — מהדורת קליינמן, כיס, סט 10 כרכים בקופסה</a></h3>
-      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../../he/item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="אחת מתוך 3 אפשרויות — קיצור שולחן ערוך — מהדורת קליינמן, כיס, סט 10 כרכים בקופסה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1981,7 +1981,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מזרקת קידוש — קריסטל, בצבע זהב, 8 כוסיות, 23×24 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kiddush-fountain-crystal-gold-8-cups-23x24cm/">מזרקת קידוש — קריסטל, בצבע זהב, 8 כוסיות, 23×24 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/kiddush-fountain-crystal-gold-8-cups-23x24cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/kiddush-fountain-crystal-gold-8-cups-23x24cm/#options" aria-label="אחת מתוך 3 אפשרויות — מזרקת קידוש — קריסטל, בצבע זהב, 8 כוסיות, 23×24 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1996,7 +1996,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ש״ס — תלמודו רכה, 20 כרכים, 17 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shas-talmudo-rakha-20-vols-17cm/">ש״ס — תלמודו רכה, 20 כרכים, 17 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="אחת מתוך 3 אפשרויות — ש״ס — תלמודו רכה, 20 כרכים, 17 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2011,7 +2011,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: גביע קידוש כסף טהור"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/kiddush-cup-sterling-silver/">גביע קידוש כסף טהור</a></h3>
-      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../he/item/kiddush-cup-sterling-silver/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../he/item/kiddush-cup-sterling-silver/#options" aria-label="אחת מתוך 3 אפשרויות — גביע קידוש כסף טהור">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2026,7 +2026,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגש חלה וסכין — עץ מנגו טבעי עם אפוקסי, 41 על 27 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/challah-board-mango-wood-epoxy-knife-41x27/">מגש חלה וסכין — עץ מנגו טבעי עם אפוקסי, 41 על 27 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪440</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../he/item/challah-board-mango-wood-epoxy-knife-41x27/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪440</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../../he/item/challah-board-mango-wood-epoxy-knife-41x27/#options" aria-label="אחת מתוך 3 אפשרויות — מגש חלה וסכין — עץ מנגו טבעי עם אפוקסי, 41 על 27 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2056,7 +2056,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: טלית גדול צמר — פסים כחולים, סגנון אשכנז"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tallis-wool-blue-ashkenaz-4033/">טלית גדול צמר — פסים כחולים, סגנון אשכנז</a></h3>
-      <p class="gift-price bdi"><strong>₪470</strong> <span class="usd bdi">≈ $152</span></p><p class="gift-options"><a href="../../../he/item/tallis-wool-blue-ashkenaz-4033/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪470</strong> <span class="usd bdi">≈ $152</span></p><p class="gift-options"><a href="../../../he/item/tallis-wool-blue-ashkenaz-4033/#options" aria-label="אחת מתוך 3 אפשרויות — טלית גדול צמר — פסים כחולים, סגנון אשכנז">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2086,7 +2086,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חומש מקראות גדולות — המאור, גדול, 5 כרכים, 24 על 16 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/mikraos-gedolos-chumash-hamaor-large-5-vols/">חומש מקראות גדולות — המאור, גדול, 5 כרכים, 24 על 16 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="אחת מתוך 3 אפשרויות — חומש מקראות גדולות — המאור, גדול, 5 כרכים, 24 על 16 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2101,7 +2101,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט פסח מפואר — 4 חלקים: כיסוי, כיסוי אפיקומן, כרית הסבה ומגבת"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/seder-set-4-pieces-cover-afikoman-cushion-towel-771926/">סט פסח מפואר — 4 חלקים: כיסוי, כיסוי אפיקומן, כרית הסבה ומגבת</a></h3>
-      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../../he/item/seder-set-4-pieces-cover-afikoman-cushion-towel-771926/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../../he/item/seder-set-4-pieces-cover-afikoman-cushion-towel-771926/#options" aria-label="אחת מתוך 3 אפשרויות — סט פסח מפואר — 4 חלקים: כיסוי, כיסוי אפיקומן, כרית הסבה ומגבת">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2116,7 +2116,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תנ״ך — קורן, דו־לשוני עברית־אנגלית, 24 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/tanach-koren-bilingual-hebrew-english-24cm/">תנ״ך — קורן, דו־לשוני עברית־אנגלית, 24 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../../he/item/tanach-koren-bilingual-hebrew-english-24cm/#options" aria-label="לכל 2 האפשרויות למתנה הזו">אחת מתוך 2 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪490</strong> <span class="usd bdi">≈ $158</span></p><p class="gift-options"><a href="../../../he/item/tanach-koren-bilingual-hebrew-english-24cm/#options" aria-label="אחת מתוך 2 אפשרויות — תנ״ך — קורן, דו־לשוני עברית־אנגלית, 24 ס״מ">אחת מתוך 2 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Koren</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2131,7 +2131,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: חנוכייה מהודרת ״יהלום״ — 36 ס״מ, צבע כסף"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/menorah-chanukah-diamond-36cm-silver-colour/">חנוכייה מהודרת ״יהלום״ — 36 ס״מ, צבע כסף</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/menorah-chanukah-diamond-36cm-silver-colour/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/menorah-chanukah-diamond-36cm-silver-colour/#options" aria-label="אחת מתוך 3 אפשרויות — חנוכייה מהודרת ״יהלום״ — 36 ס״מ, צבע כסף">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
       </div>
@@ -2168,7 +2168,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מגהץ וקרש גיהוץ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/iron-ironing-board/">מגהץ וקרש גיהוץ</a></h3>
-      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/iron-ironing-board/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪220</strong> <span class="usd bdi">≈ $71</span></p><p class="gift-options"><a href="../../../he/item/iron-ironing-board/#options" aria-label="אחת מתוך 3 אפשרויות — מגהץ וקרש גיהוץ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2213,7 +2213,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סל כביסה — ראטן עם בטנה לכביסה, 80 ליטר, איקאה BRANÄS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/laundry-basket-ikea-branaes-rattan-80l/">סל כביסה — ראטן עם בטנה לכביסה, 80 ליטר, איקאה BRANÄS</a></h3>
-      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../../he/item/laundry-basket-ikea-branaes-rattan-80l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../../he/item/laundry-basket-ikea-branaes-rattan-80l/#options" aria-label="אחת מתוך 3 אפשרויות — סל כביסה — ראטן עם בטנה לכביסה, 80 ליטר, איקאה BRANÄS">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2228,7 +2228,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שולחן סלון 118×78 ס״מ, IKEA Lack שחור-חום"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/coffee-table-ikea-lack-118x78/">שולחן סלון 118×78 ס״מ, IKEA Lack שחור-חום</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/coffee-table-ikea-lack-118x78/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/coffee-table-ikea-lack-118x78/#options" aria-label="אחת מתוך 3 אפשרויות — שולחן סלון 118×78 ס״מ, IKEA Lack שחור-חום">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2243,7 +2243,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שעון קיר — שחור, 59 ס״מ, איקאה BRAVUR"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/wall-clock-ikea-bravur-59cm/">שעון קיר — שחור, 59 ס״מ, איקאה BRAVUR</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/wall-clock-ikea-bravur-59cm/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/wall-clock-ikea-bravur-59cm/#options" aria-label="אחת מתוך 3 אפשרויות — שעון קיר — שחור, 59 ס״מ, איקאה BRAVUR">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2258,7 +2258,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שולחן כתיבה — 120×60 ס״מ, לבן, IKEA LAGKAPTEN / ADILS"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/desk-ikea-lagkapten-adils-white-120x60/">שולחן כתיבה — 120×60 ס״מ, לבן, IKEA LAGKAPTEN / ADILS</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/desk-ikea-lagkapten-adils-white-120x60/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/desk-ikea-lagkapten-adils-white-120x60/#options" aria-label="אחת מתוך 3 אפשרויות — שולחן כתיבה — 120×60 ס״מ, לבן, IKEA LAGKAPTEN / ADILS">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2273,7 +2273,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסא משרדי — מסתובב, לבן, IKEA LOBERGET / MÅLSKÄR"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/desk-chair-ikea-loberget-malskaer-white/">כיסא משרדי — מסתובב, לבן, IKEA LOBERGET / MÅLSKÄR</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/desk-chair-ikea-loberget-malskaer-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/desk-chair-ikea-loberget-malskaer-white/#options" aria-label="אחת מתוך 3 אפשרויות — כיסא משרדי — מסתובב, לבן, IKEA LOBERGET / MÅLSKÄR">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2288,7 +2288,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מנורת עמידה — בוק/לבן, 154 ס״מ (IKEA ÖKENSAND)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/lamp-ikea-oekensand-floor-beech-white-154/">מנורת עמידה — בוק/לבן, 154 ס״מ (IKEA ÖKENSAND)</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/lamp-ikea-oekensand-floor-beech-white-154/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../he/item/lamp-ikea-oekensand-floor-beech-white-154/#options" aria-label="אחת מתוך 3 אפשרויות — מנורת עמידה — בוק/לבן, 154 ס״מ (IKEA ÖKENSAND)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2303,7 +2303,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שטיח — 120×170 ס״מ, Buona Casa Royal Isfahan"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/area-rug/">שטיח — 120×170 ס״מ, Buona Casa Royal Isfahan</a></h3>
-      <p class="gift-price bdi"><strong>₪269</strong> <span class="usd bdi">≈ $87</span></p><p class="gift-options"><a href="../../../he/item/area-rug/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪269</strong> <span class="usd bdi">≈ $87</span></p><p class="gift-options"><a href="../../../he/item/area-rug/#options" aria-label="אחת מתוך 3 אפשרויות — שטיח — 120×170 ס״מ, Buona Casa Royal Isfahan">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Buona Casa</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2318,7 +2318,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סולם מדרגות — אלומיניום מתקפל 3 שלבים, סוזוקי, גובה 66 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/step-ladder-suzuki-3-step-homecenter/">סולם מדרגות — אלומיניום מתקפל 3 שלבים, סוזוקי, גובה 66 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/step-ladder-suzuki-3-step-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../he/item/step-ladder-suzuki-3-step-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סולם מדרגות — אלומיניום מתקפל 3 שלבים, סוזוקי, גובה 66 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2333,7 +2333,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מראה עומדת — לבן, 48×160 ס״מ (IKEA KNAPPER)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/standing-mirror-knapper-white-48x160/">מראה עומדת — לבן, 48×160 ס״מ (IKEA KNAPPER)</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/standing-mirror-knapper-white-48x160/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/standing-mirror-knapper-white-48x160/#options" aria-label="אחת מתוך 3 אפשרויות — מראה עומדת — לבן, 48×160 ס״מ (IKEA KNAPPER)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2363,7 +2363,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ארון נעליים — 3 תאים, לבן, IKEA Bissa 49×28×135 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shoe-cabinet-ikea-bissa-3-compartments-white/">ארון נעליים — 3 תאים, לבן, IKEA Bissa 49×28×135 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/shoe-cabinet-ikea-bissa-3-compartments-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/shoe-cabinet-ikea-bissa-3-compartments-white/#options" aria-label="אחת מתוך 3 אפשרויות — ארון נעליים — 3 תאים, לבן, IKEA Bissa 49×28×135 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2378,7 +2378,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/chest-of-drawers-ikea-gursken/">שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN</a></h3>
-      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-gursken/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪295</strong> <span class="usd bdi">≈ $95</span></p><p class="gift-options"><a href="../../../he/item/chest-of-drawers-ikea-gursken/#options" aria-label="אחת מתוך 3 אפשרויות — שידת מגירות — 3 מגירות, 69×67 ס״מ, בז׳ בהיר, IKEA GURSKEN">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2408,7 +2408,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סופח לחות קטן עם מיכל 1 ליטר, Star Pure Dry STP-1L"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/dehumidifier-star-pure-dry-stp-1l/">סופח לחות קטן עם מיכל 1 ליטר, Star Pure Dry STP-1L</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/dehumidifier-star-pure-dry-stp-1l/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../../he/item/dehumidifier-star-pure-dry-stp-1l/#options" aria-label="אחת מתוך 3 אפשרויות — סופח לחות קטן עם מיכל 1 ליטר, Star Pure Dry STP-1L">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Star Pure</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2423,7 +2423,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי יד — 168 חלקים במזוודה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/hand-tool-set-168-piece-case-homecenter/">סט כלי יד — 168 חלקים במזוודה</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סט כלי יד — 168 חלקים במזוודה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2453,7 +2453,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סולם מדרגות — אלומיניום מתקפל 4 שלבים, סוזוקי, גובה 87 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/step-ladder-suzuki-4-step-homecenter/">סולם מדרגות — אלומיניום מתקפל 4 שלבים, סוזוקי, גובה 87 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../../he/item/step-ladder-suzuki-4-step-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../../he/item/step-ladder-suzuki-4-step-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סולם מדרגות — אלומיניום מתקפל 4 שלבים, סוזוקי, גובה 87 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2468,7 +2468,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bedside-table-ikea-vikhammer-white/">שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-vikhammer-white/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../he/item/bedside-table-ikea-vikhammer-white/#options" aria-label="אחת מתוך 3 אפשרויות — שידת לילה — 40×39 ס״מ, לבן עם מגירה, IKEA VIKHAMMER">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2483,7 +2483,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/pedal-bin-30l-ariane-silver-ace/">פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE</a></h3>
-      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="אחת מתוך 3 אפשרויות — פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2498,7 +2498,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ארון אמבטיה — ארון עליון עם דלת, לבן, 60×32×75 ס״מ (IKEA ENHET)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bathroom-cabinet-ikea-enhet-white-60x32x75/">ארון אמבטיה — ארון עליון עם דלת, לבן, 60×32×75 ס״מ (IKEA ENHET)</a></h3>
-      <p class="gift-price bdi"><strong>₪375</strong> <span class="usd bdi">≈ $121</span></p><p class="gift-options"><a href="../../../he/item/bathroom-cabinet-ikea-enhet-white-60x32x75/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪375</strong> <span class="usd bdi">≈ $121</span></p><p class="gift-options"><a href="../../../he/item/bathroom-cabinet-ikea-enhet-white-60x32x75/#options" aria-label="אחת מתוך 3 אפשרויות — ארון אמבטיה — ארון עליון עם דלת, לבן, 60×32×75 ס״מ (IKEA ENHET)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2513,7 +2513,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסא משרדי — עם משענת רשת, שחור, IKEA FLINTAN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/desk-chair-ikea-flintan-black/">כיסא משרדי — עם משענת רשת, שחור, IKEA FLINTAN</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/desk-chair-ikea-flintan-black/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/desk-chair-ikea-flintan-black/#options" aria-label="אחת מתוך 3 אפשרויות — כיסא משרדי — עם משענת רשת, שחור, IKEA FLINTAN">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2528,7 +2528,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מנורת עמידה — LED עם מנורת קריאה, ניתן לעמעום, 180 ס״מ (IKEA ISJAKT)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/lamp-ikea-isjakt-led-floor-reading-180/">מנורת עמידה — LED עם מנורת קריאה, ניתן לעמעום, 180 ס״מ (IKEA ISJAKT)</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/lamp-ikea-isjakt-led-floor-reading-180/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/lamp-ikea-isjakt-led-floor-reading-180/#options" aria-label="אחת מתוך 3 אפשרויות — מנורת עמידה — LED עם מנורת קריאה, ניתן לעמעום, 180 ס״מ (IKEA ISJAKT)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2543,7 +2543,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סולם מדרגות — אלומיניום מתקפל 6 שלבים, סוזוקי, גובה 130 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/step-ladder-suzuki-6-step-homecenter/">סולם מדרגות — אלומיניום מתקפל 6 שלבים, סוזוקי, גובה 130 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/step-ladder-suzuki-6-step-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../he/item/step-ladder-suzuki-6-step-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סולם מדרגות — אלומיניום מתקפל 6 שלבים, סוזוקי, גובה 130 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2558,7 +2558,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ספרייה לספרי קודש — 5 מדפים, 80×28×202 ס״מ, IKEA Billy לבן"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bookcase-ikea-billy-80x202/">ספרייה לספרי קודש — 5 מדפים, 80×28×202 ס״מ, IKEA Billy לבן</a></h3>
-      <p class="gift-price bdi"><strong>₪445</strong> <span class="usd bdi">≈ $144</span></p><p class="gift-options"><a href="../../../he/item/bookcase-ikea-billy-80x202/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪445</strong> <span class="usd bdi">≈ $144</span></p><p class="gift-options"><a href="../../../he/item/bookcase-ikea-billy-80x202/#options" aria-label="אחת מתוך 3 אפשרויות — ספרייה לספרי קודש — 5 מדפים, 80×28×202 ס״מ, IKEA Billy לבן">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2573,7 +2573,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מראה עומדת — 60×170 ס״מ, IKEA Lindbyn, מסגרת אלומיניום שחורה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/standing-mirror-ikea-lindbyn-60x170/">מראה עומדת — 60×170 ס״מ, IKEA Lindbyn, מסגרת אלומיניום שחורה</a></h3>
-      <p class="gift-price bdi"><strong>₪450</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/standing-mirror-ikea-lindbyn-60x170/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪450</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../../he/item/standing-mirror-ikea-lindbyn-60x170/#options" aria-label="אחת מתוך 3 אפשרויות — מראה עומדת — 60×170 ס״מ, IKEA Lindbyn, מסגרת אלומיניום שחורה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2588,7 +2588,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: שולחן סלון דו משטחי, Ramos סלוניקי"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/coffee-table/">שולחן סלון דו משטחי, Ramos סלוניקי</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/coffee-table/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../../he/item/coffee-table/#options" aria-label="אחת מתוך 3 אפשרויות — שולחן סלון דו משטחי, Ramos סלוניקי">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Ramos</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2603,7 +2603,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ארון נעליים — 3 תאים, לבן (IKEA BRUSALI)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/shoe-cabinet-brusali-3-compartments/">ארון נעליים — 3 תאים, לבן (IKEA BRUSALI)</a></h3>
-      <p class="gift-price bdi"><strong>₪495</strong> <span class="usd bdi">≈ $160</span></p><p class="gift-options"><a href="../../../he/item/shoe-cabinet-brusali-3-compartments/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪495</strong> <span class="usd bdi">≈ $160</span></p><p class="gift-options"><a href="../../../he/item/shoe-cabinet-brusali-3-compartments/#options" aria-label="אחת מתוך 3 אפשרויות — ארון נעליים — 3 תאים, לבן (IKEA BRUSALI)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2618,7 +2618,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: תנור חימום — רדיאטור שמן 9 צלעות, Morphy Richards 62609"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/oil-radiator-morphy-richards-62609-9-fins/">תנור חימום — רדיאטור שמן 9 צלעות, Morphy Richards 62609</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/oil-radiator-morphy-richards-62609-9-fins/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../../he/item/oil-radiator-morphy-richards-62609-9-fins/#options" aria-label="אחת מתוך 3 אפשרויות — תנור חימום — רדיאטור שמן 9 צלעות, Morphy Richards 62609">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Morphy Richards</span> · <span class="bdi">Bug</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">חסר במלאי בבדיקה האחרונה</span></p></div>
   </article>
       </div>
@@ -2640,7 +2640,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כרית לברית מילה מהודרת — דגם חדש, סטן עם רקמת כסף"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bris-pillow-mehudar-new-model-silver/">כרית לברית מילה מהודרת — דגם חדש, סטן עם רקמת כסף</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/bris-pillow-mehudar-new-model-silver/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../../he/item/bris-pillow-mehudar-new-model-silver/#options" aria-label="אחת מתוך 3 אפשרויות — כרית לברית מילה מהודרת — דגם חדש, סטן עם רקמת כסף">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2700,7 +2700,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סטריליזטור לבקבוקים — פיליפס אוונט למיקרוגל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/sterilizer-avent-microwave-baby-star/">סטריליזטור לבקבוקים — פיליפס אוונט למיקרוגל</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sterilizer-avent-microwave-baby-star/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../he/item/sterilizer-avent-microwave-baby-star/#options" aria-label="אחת מתוך 3 אפשרויות — סטריליזטור לבקבוקים — פיליפס אוונט למיקרוגל">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Philips Avent</span> · <span class="bdi">Baby Star</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2715,7 +2715,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כרית לברית מילה מהודרת — דמוי עור, 74×50 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bris-pillow-faux-leather-74x50/">כרית לברית מילה מהודרת — דמוי עור, 74×50 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../../he/item/bris-pillow-faux-leather-74x50/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../../he/item/bris-pillow-faux-leather-74x50/#options" aria-label="אחת מתוך 3 אפשרויות — כרית לברית מילה מהודרת — דמוי עור, 74×50 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2730,7 +2730,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיטת תינוק — איקאה SNIGLAR, עץ בוק, 60x120 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/baby-crib-ikea-sniglar-beech/">מיטת תינוק — איקאה SNIGLAR, עץ בוק, 60x120 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/baby-crib-ikea-sniglar-beech/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/baby-crib-ikea-sniglar-beech/#options" aria-label="אחת מתוך 3 אפשרויות — מיטת תינוק — איקאה SNIGLAR, עץ בוק, 60x120 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2745,7 +2745,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כיסא אוכל לתינוק — איקאה BLÅMES, עם מגש, שחור"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/high-chair-ikea-blames-black/">כיסא אוכל לתינוק — איקאה BLÅMES, עם מגש, שחור</a></h3>
-      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/high-chair-ikea-blames-black/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪395</strong> <span class="usd bdi">≈ $127</span></p><p class="gift-options"><a href="../../../he/item/high-chair-ikea-blames-black/#options" aria-label="אחת מתוך 3 אפשרויות — כיסא אוכל לתינוק — איקאה BLÅMES, עם מגש, שחור">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2790,7 +2790,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: אמבטיה לתינוק — בבה-ז׳ו LUMA, אמבטיה מעוצבת, כחול"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/baby-bath-bebe-jou-luma-blue-shilav/">אמבטיה לתינוק — בבה-ז׳ו LUMA, אמבטיה מעוצבת, כחול</a></h3>
-      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/baby-bath-bebe-jou-luma-blue-shilav/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪399</strong> <span class="usd bdi">≈ $129</span></p><p class="gift-options"><a href="../../../he/item/baby-bath-bebe-jou-luma-blue-shilav/#options" aria-label="אחת מתוך 3 אפשרויות — אמבטיה לתינוק — בבה-ז׳ו LUMA, אמבטיה מעוצבת, כחול">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Bebe-jou</span> · <span class="bdi">Shilav</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -2907,7 +2907,7 @@
 </div>
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

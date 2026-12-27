@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 
 
 
@@ -125,7 +125,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -156,7 +156,7 @@
       <a href="../../demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span> <span class="couple-n">5<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>Gifts</span></a><a href="../../demo/thank-yous/"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Thank-yous</span> <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Share</span></a><a href="../../demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
     </div>
     <div class="wrap couple-pages">
-      <a href="../../demo/manage/" aria-current="page">On your registry</a><a href="../../demo/left-to-buy/">What&#39;s left</a><a href="../../demo/keilim/">Keilim</a><a href="../../demo/receipts/">Receipts</a>
+      <a href="../../demo/manage/" aria-current="page">All gifts</a><a href="../../demo/left-to-buy/">What&#39;s left</a><a href="../../demo/keilim/">Keilim</a><a href="../../demo/receipts/">Receipts</a>
     </div>
   </nav>
 </header>
@@ -276,7 +276,7 @@
   
   
   
-  <div class="mine-find" data-mine-find hidden data-syn='{"ac": ["fan"], "airfryer": ["air fryer"], "becher": ["kiddush"], "bedding": ["sheet", "duvet", "pillow", "blanket", "bedspread"], "bencher": ["bentcher"], "bentscher": ["bentcher"], "blech": ["hot plate", "platta"], "books": ["bookcase", "sefarim"], "bookshelf": ["bookcase"], "candle": ["candlestick", "candle"], "carpet": ["rug"], "chala": ["challah"], "challa": ["challah"], "chanukiah": ["menorah"], "china": ["porcelain", "dinnerware"], "cholent": ["slow cooker", "cholent"], "chumash": ["chumashim"], "comforter": ["duvet"], "crockpot": ["slow cooker"], "cups": ["cup", "glass"], "dish": ["dinnerware", "dish"], "espresso": ["coffee"], "etrog": ["esrog"], "flatware": ["cutlery"], "fork": ["cutlery"], "frig": ["fridge"], "glasses": ["glass"], "goblet": ["kiddush"], "hallah": ["challah"], "hanukiah": ["menorah"], "hanukkah": ["chanukah", "menorah"], "havdala": ["havdalah"], "heater": ["heater"], "hotplate": ["hot plate", "platta"], "laundry": ["washing", "laundry", "dryer"], "leichter": ["candlestick"], "linen": ["linen", "sheet", "duvet"], "mechem": ["meicham"], "mezuza": ["mezuzah"], "mezuzos": ["mezuzah"], "mezuzot": ["mezuzah"], "mop": ["sponja"], "nespresso": ["coffee"], "netilat": ["netilas"], "pan": ["pan", "pots"], "plata": ["platta", "hot plate"], "plates": ["dinnerware", "platter"], "pot": ["pots", "pot"], "quilt": ["duvet", "quilted"], "radiator": ["heater"], "refrigerator": ["fridge"], "sabbath": ["shabbos"], "seforim": ["sefarim"], "settee": ["couch"], "sforim": ["sefarim"], "shabbas": ["shabbos"], "shabbat": ["shabbos"], "shabbes": ["shabbos"], "siddur": ["siddurim"], "silverware": ["cutlery"], "skillet": ["frying pan"], "sofa": ["couch"], "sponga": ["sponja"], "spoon": ["cutlery", "spoon"], "squeegee": ["sponja"], "urn": ["meicham", "urn"], "utensil": ["cutlery"], "warming": ["hot plate", "platta"], "washer": ["washing", "washer"], "\u05d2\u05d1\u05d9\u05e2": ["\u05d2\u05d1\u05d9\u05e2"], "\u05d7\u05e0\u05d5\u05db\u05d9\u05d4": ["\u05d7\u05e0\u05d5\u05db\u05d9\u05d9\u05d4"], "\u05db\u05d5\u05e1": ["\u05db\u05d5\u05e1", "\u05d2\u05d1\u05d9\u05e2"], "\u05db\u05dc\u05d9\u05dd": ["\u05db\u05dc\u05d9 \u05d0\u05d5\u05db\u05dc", "\u05db\u05dc\u05d9\u05dd"], "\u05de\u05d9\u05d7\u05dd": ["\u05de\u05d9\u05d7\u05dd"], "\u05de\u05e6\u05e2\u05d9\u05dd": ["\u05de\u05e6\u05e2\u05d9\u05dd"], "\u05de\u05e7\u05e8\u05e8": ["\u05de\u05e7\u05e8\u05e8"], "\u05e1\u05db\u05d5\"\u05dd": ["\u05e1\u05db\u05d5\u05f4\u05dd"], "\u05e1\u05db\u05d5\u05dd": ["\u05e1\u05db\u05d5\u05f4\u05dd"], "\u05e1\u05e4\u05d5\u05e0\u05d2\u0027\u05d4": ["\u05e1\u05e4\u05d5\u05e0\u05d2\u05f3\u05d4"], "\u05e1\u05e4\u05d5\u05e0\u05d2\u05d4": ["\u05e1\u05e4\u05d5\u05e0\u05d2\u05f3\u05d4"], "\u05e1\u05e4\u05e8\u05d9\u05dd": ["\u05e1\u05e4\u05e8\u05d9", "\u05e1\u05e4\u05e8\u05d9\u05d9\u05d4"], "\u05e4\u05dc\u05d0\u05d8\u05d4": ["\u05e4\u05dc\u05d8\u05ea"], "\u05e4\u05dc\u05d8\u05d4": ["\u05e4\u05dc\u05d8\u05ea"], "\u05e4\u05de\u05d5\u05d8\u05d9\u05dd": ["\u05e4\u05de\u05d5\u05d8"], "\u05e6\u05dc\u05d7\u05d5\u05ea": ["\u05db\u05dc\u05d9 \u05d0\u05d5\u05db\u05dc", "\u05e4\u05d5\u05e8\u05e6\u05dc\u05df"], "\u05e9\u05d1\u05ea": ["\u05e9\u05d1\u05ea", "\u05dc\u05e9\u05d1\u05ea"], "\u05e9\u05de\u05d9\u05db\u05d4": ["\u05e9\u05de\u05d9\u05db"]}'>
+  <div class="mine-find" data-mine-find hidden data-syn='{"ac": ["air conditioner"], "ac unit": ["air conditioner"], "air con": ["air conditioner"], "aircon": ["air conditioner"], "airfryer": ["air fryer"], "armoire": ["wardrobe"], "baby clothes": ["bodysuits"], "bassinet": ["baby crib"], "bath rug": ["bath mat"], "bathroom rug": ["bath mat"], "becher": ["kiddush"], "bed sheets": ["sheet set"], "bedding": ["sheet", "duvet", "pillow", "blanket", "bedspread"], "bedside cabinet": ["bedside table"], "bedside lamp": ["table lamp", "\u05de\u05e0\u05d5\u05e8\u05ea \u05e9\u05d5\u05dc\u05d7\u05df"], "bencher": ["bentcher"], "bentscher": ["bentcher"], "besamim box": ["besamim holder"], "birchas habayis": ["birkas habayis"], "birkat habayit": ["birkas habayis"], "birkon": ["bentcher"], "blech": ["hot plate", "platta"], "blow dryer": ["hair dryer"], "book shelf": ["bookcase"], "books": ["bookcase", "sefarim"], "bookshelf": ["bookcase"], "bread board": ["cutting board"], "bread machine": ["bread maker"], "burp cloth": ["muslin"], "cake plate": ["cake stand", "cake dome"], "candle": ["candlestick", "candle"], "carpet": ["rug"], "chala": ["challah"], "challa": ["challah"], "chanukiah": ["menorah"], "chanukiya": ["menorah"], "cheese grater": ["box grater"], "china": ["porcelain", "dinnerware"], "cholent": ["slow cooker", "cholent"], "chumash": ["chumashim"], "chumashim": ["chumash"], "closet": ["wardrobe"], "clothes horse": ["clothes drying rack"], "clothesline": ["clothes drying rack"], "coffee maker": ["coffee machine"], "comforter": ["duvet"], "cookie jar": ["glass storage jar"], "cooktop": ["gas hob", "induction hob"], "cradle": ["baby crib"], "crib sheet": ["crib bedding"], "crock pot": ["slow cooker"], "crockpot": ["slow cooker"], "cups": ["cup", "glass"], "dairy pots": ["pots \u0026 pans", "pot set", "stockpot"], "desk lamp": ["table lamp", "\u05de\u05e0\u05d5\u05e8\u05ea \u05e9\u05d5\u05dc\u05d7\u05df"], "dinner set": ["dinnerware"], "dish": ["dinnerware", "dish"], "dish set": ["dinnerware"], "dish towels": ["kitchen towel"], "dishes": ["dinnerware"], "dishes set": ["dinnerware"], "doormat": ["door mat"], "double bed": ["bed frame \u2014 160", "bed frame with storage \u2014 160"], "double mattress": ["mattress \u2014 160"], "dresser": ["chest of drawers"], "dressing gown": ["bathrobe"], "drinking glasses": ["glassware"], "dustbin": ["bin"], "end table": ["coffee table", "bedside table"], "espresso": ["coffee machine"], "espresso machine": ["coffee machine"], "etrog": ["esrog"], "fitted sheet": ["sheet set"], "flat sheet": ["sheet set"], "flatware": ["cutlery"], "fleishig pots": ["pots \u0026 pans", "pot set", "stockpot"], "food containers": ["food storage container"], "footstool": ["ottoman"], "fork": ["cutlery"], "frig": ["fridge"], "fruit bowl": ["serving bowl"], "full length mirror": ["standing mirror"], "garbage": ["bin"], "garbage can": ["bin"], "gas range": ["gas hob", "induction hob"], "gemara": ["shas"], "glasses": ["glassware"], "goblet": ["kiddush"], "hairdryer": ["hair dryer"], "hallah": ["challah"], "hand blender": ["immersion blender"], "hanukiah": ["menorah"], "hanukkah": ["chanukah", "menorah"], "havdala": ["havdalah"], "heater": ["heater"], "home blessing": ["birkas habayis"], "hot water": ["urn", "meicham", "pump pot"], "hotplate": ["hot plate", "platta"], "kitchen aid": ["kitchenaid"], "kitchen table": ["dining table"], "lasagna pan": ["kugel pans", "glass baking dishes"], "laundry": ["washing", "laundry", "dryer"], "laundry bin": ["laundry basket", "laundry hamper"], "laundry rack": ["clothes drying rack"], "lectern": ["shtender"], "leichter": ["candlestick"], "licht": ["candlestick"], "lichter": ["candlestick"], "linen": ["linen", "sheet", "duvet"], "linens": ["linen", "sheet", "duvet"], "matress": ["mattress"], "mattres": ["mattress"], "meat pots": ["pots \u0026 pans", "pot set", "stockpot"], "mechem": ["meicham"], "meichem": ["meicham"], "mezuza": ["mezuzah"], "mezuzah cover": ["mezuzah case"], "mezuzos": ["mezuzah"], "mezuzot": ["mezuzah"], "milchig pots": ["pots \u0026 pans", "pot set", "stockpot"], "mishna berurah": ["mishna berura"], "mishna brura": ["mishna berura"], "mishnah berura": ["mishna berura"], "mishnah berurah": ["mishna berura"], "mishnah brurah": ["mishna berura"], "mishnayos": ["mishnayos"], "mishnayot": ["mishnayos"], "mop": ["sponja"], "negel vaser": ["netilas yadayim"], "negel vasser": ["netilas yadayim"], "neggel vasser": ["netilas yadayim"], "nespresso": ["coffee machine"], "netilat": ["netilas"], "night stand": ["bedside table"], "night table": ["bedside table"], "nightstand": ["bedside table"], "onesie": ["bodysuits"], "onesies": ["bodysuits"], "oven gloves": ["oven mitts"], "pack and play": ["playpen"], "pack n play": ["playpen"], "pan": ["pan", "pots", "saucepan"], "pepper grinder": ["spice mill"], "pepper mill": ["spice mill"], "plata": ["platta", "hot plate"], "plate set": ["dinnerware"], "plates": ["dinnerware", "platter"], "pot": ["pots", "pot", "stockpot"], "pot holder": ["oven mitts"], "potholder": ["oven mitts"], "pouf": ["ottoman"], "queen bed": ["bed frame \u2014 160", "bed frame with storage \u2014 160"], "queen mattress": ["mattress \u2014 160"], "quilt": ["duvet", "quilted"], "radiator": ["heater"], "refridgerator": ["fridge"], "refrigerator": ["fridge"], "refrigirator": ["fridge"], "robe": ["bathrobe"], "rubbish bin": ["bin"], "sabbath": ["shabbos"], "salt and pepper mill": ["spice mill"], "sefarim shelf": ["bookcase"], "seforim": ["sefarim"], "seforim shelf": ["bookcase"], "serving dish": ["serving platter", "serving bowl", "serving plate"], "set of dishes": ["dinnerware"], "settee": ["couch"], "sforim": ["sefarim"], "shabbas": ["shabbos"], "shabbat": ["shabbos"], "shabbat clock": ["shabbos timer"], "shabbes": ["shabbos"], "shabbos clock": ["shabbos timer"], "shelving": ["wall shelf", "bookcase"], "shoe shelf": ["shoe rack", "shoe cabinet"], "shtander": ["shtender"], "siddur": ["siddurim"], "sieve": ["colander"], "silverware": ["cutlery"], "skillet": ["frying pan"], "sofa": ["couch"], "soup pot": ["stockpot"], "spice box": ["besamim holder"], "spice rack": ["spice jars"], "sponga": ["sponja"], "spoon": ["cutlery", "spoon"], "squeegee": ["sponja"], "standing fan": ["pedestal fan"], "steam mop": ["steam floor cleaner"], "stick blender": ["immersion blender"], "stock pot": ["stockpot"], "stove": ["gas hob", "induction hob"], "stove top": ["gas hob", "induction hob"], "stovetop": ["gas hob", "induction hob"], "strainer": ["colander"], "succah": ["sukkah"], "sukah": ["sukkah"], "surge protector": ["power strip"], "talmud": ["shas"], "tami 4": ["water bar"], "tami4": ["water bar"], "tea pot": ["teapot"], "tea towels": ["kitchen towel"], "tehilim": ["tehillim"], "tool box": ["tool set"], "tool kit": ["tool set"], "toolbox": ["tool set"], "torch": ["flashlight"], "trash": ["bin"], "trash can": ["bin"], "travel crib": ["playpen"], "tupperware": ["food storage container"], "urn": ["meicham", "urn"], "utensil": ["cutlery"], "vaccum": ["vacuum"], "vaccuum": ["vacuum"], "vacum": ["vacuum"], "warming": ["hot plate", "platta"], "wash cup": ["netilas yadayim"], "washer": ["washing", "washer"], "washing bowl": ["netilas yadayim"], "washing cup": ["netilas"], "wastebasket": ["bin"], "water dispenser": ["water bar"], "water pitcher": ["pitchers \u0026 carafes", "water jug"], "welcome mat": ["door mat"], "zemirot": ["zemiros"], "zmiros": ["zemiros"], "zmirot": ["zemiros"], "\u05d0\u05d9\u05e7\u05d0\u05d4": ["ikea"], "\u05d0\u05e1\u05e4\u05e8\u05e1\u05d5": ["coffee machine"], "\u05d0\u05e8\u05d2\u05d6 \u05db\u05dc\u05d9\u05dd": ["tool set"], "\u05d0\u05e8\u05d5\u05df \u05dc\u05e1\u05e4\u05e8\u05d9\u05dd": ["bookcase"], "\u05d0\u05e8\u05d5\u05df \u05e1\u05e4\u05e8\u05d9\u05dd": ["bookcase"], "\u05d0\u05e8\u05e7\u05d5\u05e1\u05d8\u05d9\u05dc": ["arcosteel"], "\u05d1\u05d5\u05e9": ["bosch"], "\u05d1\u05dc\u05da": ["platta"], "\u05d1\u05dc\u05e0\u05d3\u05e8 \u05d9\u05d3": ["immersion blender"], "\u05d1\u05dc\u05e2\u05da": ["platta"], "\u05d1\u05e0\u05d8\u05e9\u05e2\u05e8": ["bentcher"], "\u05d1\u05e8\u05d9\u05d8\u05d4": ["brita"], "\u05d2\u05d1\u05d9\u05e2": ["\u05d2\u05d1\u05d9\u05e2"], "\u05d2\u05de\u05e8\u05d0": ["shas"], "\u05d2\u05de\u05e8\u05d5\u05ea": ["shas"], "\u05d3\u05dc\u05d5\u05e0\u05d2\u05d9": ["delonghi"], "\u05d4\u05d9\u05d5\u05e0\u05d3\u05d0\u05d9": ["hyundai"], "\u05d5\u05e8\u05d3\u05d9\u05e0\u05d5\u05df": ["vardinon"], "\u05d7\u05d9\u05ea\u05d5\u05dc\u05d9 \u05d1\u05d3": ["muslin"], "\u05d7\u05d9\u05ea\u05d5\u05dc\u05d9 \u05d8\u05d8\u05e8\u05d4": ["muslin"], "\u05d7\u05dc\u05d5\u05e7 \u05e8\u05d7\u05e6\u05d4": ["bathrobe"], "\u05d7\u05de\u05d9\u05df": ["slow cooker"], "\u05d7\u05e0\u05d5\u05db\u05d9\u05d4": ["\u05d7\u05e0\u05d5\u05db\u05d9\u05d9\u05d4"], "\u05d8\u05e4\u05d0\u05dc": ["tefal"], "\u05d9\u05d5\u05e0\u05d3\u05d0\u05d9": ["hyundai"], "\u05d9\u05d5\u05e0\u05d9\u05d1\u05e8\u05e1": ["universe"], "\u05d9\u05e2\u05d4 \u05d5\u05de\u05d8\u05d0\u05d8\u05d0": ["dustpan"], "\u05db\u05d5\u05e1": ["\u05db\u05d5\u05e1", "\u05d2\u05d1\u05d9\u05e2"], "\u05db\u05d5\u05e1 \u05e0\u05d8\u05d9\u05dc\u05d4": ["netilas yadayim"], "\u05db\u05d5\u05e1 \u05e0\u05d8\u05d9\u05dc\u05ea \u05d9\u05d3\u05d9\u05d9\u05dd": ["netilas yadayim"], "\u05db\u05d5\u05e1 \u05e0\u05d8\u05d9\u05dc\u05ea \u05d9\u05d3\u05d9\u05dd": ["netilas yadayim"], "\u05db\u05d5\u05e1\u05d5\u05ea \u05e9\u05ea\u05d9\u05d4": ["glassware"], "\u05db\u05d5\u05e1\u05d5\u05ea \u05e9\u05ea\u05d9\u05d9\u05d4": ["glassware"], "\u05db\u05d9\u05e1\u05d0 \u05de\u05d7\u05e9\u05d1": ["desk chair"], "\u05db\u05dc\u05d9 \u05de\u05d9\u05d8\u05d4": ["sheet set"], "\u05db\u05dc\u05d9 \u05e2\u05d1\u05d5\u05d3\u05d4": ["tool set"], "\u05db\u05dc\u05d9\u05dd": ["\u05db\u05dc\u05d9 \u05d0\u05d5\u05db\u05dc", "\u05db\u05dc\u05d9\u05dd"], "\u05db\u05e1\u05d0": ["\u05db\u05d9\u05e1\u05d0"], "\u05db\u05e1\u05d0 \u05dc\u05e9\u05d5\u05dc\u05d7\u05df \u05db\u05ea\u05d9\u05d1\u05d4": ["desk chair"], "\u05db\u05e1\u05d0 \u05de\u05d7\u05e9\u05d1": ["desk chair"], "\u05db\u05e1\u05d0 \u05de\u05e9\u05e8\u05d3\u05d9": ["desk chair"], "\u05db\u05e1\u05d0\u05d5\u05ea": ["\u05db\u05d9\u05e1\u05d0\u05d5\u05ea"], "\u05db\u05e4\u05e4\u05d5\u05ea \u05d0\u05e4\u05d9\u05d9\u05d4": ["oven mitts"], "\u05dc\u05d5\u05d7 \u05d7\u05d9\u05ea\u05d5\u05da": ["cutting board"], "\u05de\u05d2\u0027\u05d9\u05de\u05d9\u05e7\u05e1": ["magimix"], "\u05de\u05d2\u05d1\u05ea \u05de\u05d8\u05d1\u05d7": ["kitchen towel"], "\u05de\u05d2\u05d9\u05de\u05d9\u05e7\u05e1": ["magimix"], "\u05de\u05d2\u05e8\u05e8\u05ea": ["box grater"], "\u05de\u05d2\u05e9 \u05e2\u05d5\u05d2\u05d5\u05ea": ["cake stand", "cake dome"], "\u05de\u05d3\u05e3 \u05e0\u05e2\u05dc\u05d9\u05d9\u05dd": ["shoe rack", "shoe cabinet"], "\u05de\u05d3\u05e3 \u05e1\u05e4\u05e8\u05d9\u05dd": ["bookcase"], "\u05de\u05d6\u05e8\u05d5\u05df": ["\u05de\u05d6\u05e8\u05df"], "\u05de\u05d6\u05e8\u05d5\u05df \u05d6\u05d5\u05d2\u05d9": ["mattress \u2014 160"], "\u05de\u05d6\u05e8\u05df \u05d6\u05d5\u05d2\u05d9": ["mattress \u2014 160"], "\u05de\u05d8\u05d0\u05d8\u05d0 \u05d5\u05d9\u05e2\u05d4": ["dustpan"], "\u05de\u05d8\u05d2\u05df \u05dc\u05dc\u05d0 \u05e9\u05de\u05df": ["air fryer"], "\u05de\u05d8\u05d7\u05e0\u05ea \u05e4\u05dc\u05e4\u05dc": ["spice mill"], "\u05de\u05d9\u05d7\u05dd": ["\u05de\u05d9\u05d7\u05dd"], "\u05de\u05d9\u05d8\u05d4 \u05d6\u05d5\u05d2\u05d9\u05ea": ["bed frame \u2014 160", "bed frame with storage \u2014 160"], "\u05de\u05d9\u05d9\u05d7\u05dd": ["meicham"], "\u05de\u05db\u05d5\u05e0\u05ea \u05d0\u05e1\u05e4\u05e8\u05e1\u05d5": ["coffee machine"], "\u05de\u05db\u05d5\u05e0\u05ea \u05dc\u05d7\u05dd": ["bread maker"], "\u05de\u05db\u05ea\u05d1\u05d4": ["\u05e9\u05d5\u05dc\u05d7\u05df \u05db\u05ea\u05d9\u05d1\u05d4"], "\u05de\u05e0\u05d5\u05e8\u05ea \u05dc\u05d9\u05dc\u05d4": ["table lamp", "\u05de\u05e0\u05d5\u05e8\u05ea \u05e9\u05d5\u05dc\u05d7\u05df"], "\u05de\u05e2\u05e8\u05db\u05ea \u05d0\u05d5\u05db\u05dc": ["dinnerware"], "\u05de\u05e4\u05d4 \u05dc\u05e9\u05d1\u05ea": ["shabbos tablecloth"], "\u05de\u05e4\u05e6\u05dc": ["power strip"], "\u05de\u05e4\u05e6\u05dc \u05d7\u05e9\u05de\u05dc": ["power strip"], "\u05de\u05e6\u05e2\u05d9\u05dd": ["\u05de\u05e6\u05e2\u05d9\u05dd"], "\u05de\u05e7\u05e8\u05e8": ["\u05de\u05e7\u05e8\u05e8"], "\u05de\u05ea\u05dc\u05d4 \u05db\u05d1\u05d9\u05e1\u05d4": ["clothes drying rack"], "\u05de\u05ea\u05dc\u05d4 \u05dc\u05db\u05d1\u05d9\u05e1\u05d4": ["clothes drying rack"], "\u05de\u05ea\u05e7\u05df \u05dc\u05e0\u05e2\u05dc\u05d9\u05d9\u05dd": ["shoe rack", "shoe cabinet"], "\u05de\u05ea\u05e7\u05df \u05e0\u05e2\u05dc\u05d9\u05d9\u05dd": ["shoe rack", "shoe cabinet"], "\u05e0\u05d9\u05e0\u05d2\u0027\u05d4": ["ninja"], "\u05e0\u05d9\u05e0\u05d2\u05d4": ["ninja"], "\u05e0\u05e1\u05e4\u05e8\u05e1\u05d5": ["coffee machine"], "\u05e0\u05e2\u05de\u05df": ["naaman"], "\u05e0\u05e8\u05ea\u05d9\u05e7": ["tallis bag", "tallis and tefillin bags"], "\u05e0\u05e8\u05ea\u05d9\u05e7 \u05d8\u05dc\u05d9\u05ea": ["tallis bag", "tallis and tefillin bags"], "\u05e0\u05e8\u05ea\u05d9\u05e7 \u05dc\u05d8\u05dc\u05d9\u05ea": ["tallis bag", "tallis and tefillin bags"], "\u05e0\u05e8\u05ea\u05d9\u05e7 \u05dc\u05de\u05d6\u05d5\u05d6\u05d4": ["mezuzah case"], "\u05e0\u05e8\u05ea\u05d9\u05e7 \u05de\u05d6\u05d5\u05d6\u05d4": ["mezuzah case"], "\u05e1\u05d1\u05d5\u05e0\u05d9\u05d4": ["soap dispenser"], "\u05e1\u05d3\u05d9\u05e0\u05d9\u05dd \u05dc\u05de\u05d9\u05d8\u05ea \u05ea\u05d9\u05e0\u05d5\u05e7": ["crib bedding"], "\u05e1\u05d5\u05dc\u05ea\u05dd": ["soltam"], "\u05e1\u05d8 \u05d0\u05e8\u05d5\u05d7\u05d4": ["dinnerware"], "\u05e1\u05d8 \u05e6\u05dc\u05d7\u05d5\u05ea": ["dinnerware"], "\u05e1\u05d8\u05e2\u05e0\u05d3\u05e2\u05e8": ["shtender"], "\u05e1\u05d9\u05e8 \u05d7\u05de\u05d9\u05df": ["slow cooker"], "\u05e1\u05d9\u05e8 \u05d8\u05d9\u05d2\u05d5\u05df \u05dc\u05dc\u05d0 \u05e9\u05de\u05df": ["air fryer"], "\u05e1\u05d9\u05e8 \u05de\u05e8\u05e7": ["stockpot"], "\u05e1\u05d9\u05e8\u05d9\u05dd \u05d1\u05e9\u05e8\u05d9\u05d9\u05dd": ["pots \u0026 pans", "pot set", "stockpot"], "\u05e1\u05d9\u05e8\u05d9\u05dd \u05d7\u05dc\u05d1\u05d9\u05d9\u05dd": ["pots \u0026 pans", "pot set", "stockpot"], "\u05e1\u05db\u05d5\"\u05dd": ["\u05e1\u05db\u05d5\u05f4\u05dd"], "\u05e1\u05db\u05d5\u05dd": ["\u05e1\u05db\u05d5\u05f4\u05dd"], "\u05e1\u05dc\u05d8\u05d9\u05d4": ["salad bowl"], "\u05e1\u05dc\u05d8\u05d9\u05d9\u05d4": ["salad bowl"], "\u05e1\u05de\u05e1\u05d5\u05e0\u05d2": ["samsung"], "\u05e1\u05e4\u05d5\u05e0\u05d2\u0027\u05d4": ["\u05e1\u05e4\u05d5\u05e0\u05d2\u05f3\u05d4"], "\u05e1\u05e4\u05d5\u05e0\u05d2\u05d4": ["\u05e1\u05e4\u05d5\u05e0\u05d2\u05f3\u05d4"], "\u05e1\u05e4\u05e8\u05d9\u05d4": ["bookcase"], "\u05e1\u05e4\u05e8\u05d9\u05dd": ["\u05e1\u05e4\u05e8\u05d9", "\u05e1\u05e4\u05e8\u05d9\u05d9\u05d4"], "\u05e4\u05d5\u05de\u05e4\u05d9\u05d4": ["box grater"], "\u05e4\u05d5\u05e3": ["ottoman"], "\u05e4\u05d7 \u05d0\u05e9\u05e4\u05d4": ["bin"], "\u05e4\u05d7 \u05d6\u05d1\u05dc": ["bin"], "\u05e4\u05d7 \u05dc\u05db\u05d1\u05d9\u05e1\u05d4": ["laundry basket", "laundry hamper"], "\u05e4\u05d7\u05d9\u05dd": ["bin"], "\u05e4\u05d9\u05dc\u05d9\u05e4\u05e1": ["philips"], "\u05e4\u05dc\u05d0\u05d8\u05d4": ["\u05e4\u05dc\u05d8\u05ea"], "\u05e4\u05dc\u05d8\u05d4": ["\u05e4\u05dc\u05d8\u05ea"], "\u05e4\u05de\u05d5\u05d8\u05d9\u05dd": ["\u05e4\u05de\u05d5\u05d8"], "\u05e4\u05de\u05d5\u05d8\u05d9\u05dd \u05de\u05db\u05e1\u05e3": ["\u05e4\u05de\u05d5\u05d8\u05d9 \u05db\u05e1\u05e3"], "\u05e4\u05df": ["hair dryer"], "\u05e6\u05dc\u05d7\u05d5\u05ea": ["\u05db\u05dc\u05d9 \u05d0\u05d5\u05db\u05dc", "\u05e4\u05d5\u05e8\u05e6\u05dc\u05df"], "\u05e6\u05e0\u05e6\u05e0\u05ea \u05e2\u05d5\u05d2\u05d9\u05d5\u05ea": ["glass storage jar"], "\u05e7\u05d5\u05de\u05d5\u05d3\u05d4": ["chest of drawers"], "\u05e7\u05d5\u05de\u05e7\u05d5\u05dd \u05ea\u05d4": ["teapot"], "\u05e7\u05d5\u05e4\u05e1\u05d0\u05d5\u05ea \u05d0\u05d5\u05db\u05dc": ["food storage container"], "\u05e7\u05d5\u05e4\u05e1\u05ea \u05d1\u05e9\u05de\u05d9\u05dd": ["besamim holder"], "\u05e7\u05d9\u05d8\u05e9\u05df \u05d0\u05d9\u05d9\u05d3": ["kitchenaid"], "\u05e7\u05d9\u05d8\u05e9\u05e0\u05d0\u05d9\u05d9\u05d3": ["kitchenaid"], "\u05e7\u05d9\u05e6\u0027\u05e0\u05d0\u05d9\u05d9\u05d3": ["kitchenaid"], "\u05e7\u05e0\u05d5\u05d5\u05d3": ["kenwood"], "\u05e7\u05e8\u05d0\u05e4\u05d4": ["pitchers \u0026 carafes", "water jug"], "\u05e9\"\u05e1": ["shas"], "\u05e9\u05d1\u05ea": ["\u05e9\u05d1\u05ea", "\u05dc\u05e9\u05d1\u05ea"], "\u05e9\u05d5\u05dc\u05d7\u05df \u05de\u05d8\u05d1\u05d7": ["dining table"], "\u05e9\u05d5\u05dc\u05d7\u05df \u05e6\u05d3": ["coffee table", "bedside table"], "\u05e9\u05d8\u05d9\u05d7 \u05db\u05e0\u05d9\u05e1\u05d4": ["door mat"], "\u05e9\u05d8\u05e2\u05e0\u05d3\u05e2\u05e8": ["shtender"], "\u05e9\u05de\u05d9\u05db\u05d4": ["\u05e9\u05de\u05d9\u05db"], "\u05ea\u05d1\u05e0\u05d9\u05ea \u05e4\u05e9\u05d8\u05d9\u05d3\u05d4": ["kugel pans", "glass baking dishes"], "\u05ea\u05d1\u05e0\u05d9\u05ea \u05e7\u05d5\u05d2\u05dc": ["kugel pans", "glass baking dishes"], "\u05ea\u05d4\u05dc\u05d9\u05dd": ["tehillim"], "\u05ea\u05d9\u05d5\u05df": ["teapot"], "\u05ea\u05de\u05d9 4": ["water bar"], "\u05ea\u05de\u05d94": ["water bar"], "\u05ea\u05e0\u05d5\u05e8 \u05d1\u05d9\u05dc\u05d3 \u05d0\u05d9\u05df": ["oven \u2014 built-in"], "\u05ea\u05e0\u05d5\u05e8 \u05de\u05e9\u05d5\u05dc\u05d1": ["oven \u2014 built-in"]}'>
     <label for="mine-find-q">Find a gift on your registry</label>
     <input type="search" id="mine-find-q" autocomplete="off" aria-describedby="mine-find-status">
     <p class="mine-show" role="group" aria-label="Which gifts to show">
@@ -302,6 +302,7 @@
   <img class="mine-thumb" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/4/6/4600_116-1787069435212168.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-bedding"/></svg>
   <div class="mine-info">
     <strong>Sheet set — 160×200, cotton percale</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note>×2</bdi></span>
     <span class="gift-meta bdi">₪200 · Vardinon
      · <em class="claimed-note">1 reserved</em>
     
@@ -326,6 +327,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Sheet set — 160×200, cotton percale">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Sheet set — 160×200, cotton percale" formnovalidate data-confirm="A guest has already reserved or given this. Removing it hides it from your registry, but their gift stays on your dashboard. Remove it?">Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Sheet set — 160×200, cotton percale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -335,6 +338,7 @@
   <img class="mine-thumb" src="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" data-full="https://www.hakolabait.co.il/images/itempics/0883314783216_13122021142710.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-dinnerware"/></svg>
   <div class="mine-info">
     <strong>Dinnerware set — fleishig</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note>×2</bdi></span>
     <span class="gift-meta bdi">₪199 · Hakol LaBait
     
     
@@ -359,6 +363,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Dinnerware set — fleishig">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Dinnerware set — fleishig" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Dinnerware set — fleishig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -368,6 +374,7 @@
   <img class="mine-thumb" src="https://www.lastprice.co.il/uploadimages/11(1559).jpg" data-full="https://www.lastprice.co.il/uploadimages/11(1559).jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-mixer"/></svg>
   <div class="mine-info">
     <strong>Stand mixer — 5 L</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪999 · Bug
     
      · <em class="claimed-note">₪550 of ₪999 chipped in</em>
@@ -392,6 +399,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Stand mixer — 5 L">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Stand mixer — 5 L" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Stand mixer — 5 L"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -401,6 +410,7 @@
   <img class="mine-thumb" src="https://ksp.co.il/shop/items/512/117602.jpg" data-full="https://ksp.co.il/shop/items/512/117602.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-urn"/></svg>
   <div class="mine-info">
     <strong>Shabbos urn (meicham)</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪462 · KSP
      · <em class="claimed-note">1 received</em>
     
@@ -425,6 +435,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Shabbos urn (meicham)">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Shabbos urn (meicham)" formnovalidate data-confirm="A guest has already reserved or given this. Removing it hides it from your registry, but their gift stays on your dashboard. Remove it?">Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Shabbos urn (meicham)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -434,6 +446,7 @@
   <img class="mine-thumb" src="https://ksp.co.il/shop/items/512/124966.jpg" data-full="https://ksp.co.il/shop/items/512/124966.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-slowcooker"/></svg>
   <div class="mine-info">
     <strong>Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪129 · KSP
     
     
@@ -458,6 +471,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -467,6 +482,7 @@
   <img class="mine-thumb" src="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg?width=600" data-full="https://www.homestyle.co.il/cdn/shop/files/7297425699848.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-towel"/></svg>
   <div class="mine-info">
     <strong>Towel set — 4 pieces, Homestyle Barcelona</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note>×3</bdi></span>
     <span class="gift-meta bdi">₪89 · Homestyle
      · <em class="claimed-note">1 received</em>
     
@@ -491,6 +507,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Towel set — 4 pieces, Homestyle Barcelona">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Towel set — 4 pieces, Homestyle Barcelona" formnovalidate data-confirm="A guest has already reserved or given this. Removing it hides it from your registry, but their gift stays on your dashboard. Remove it?">Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Towel set — 4 pieces, Homestyle Barcelona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -500,6 +518,7 @@
   <img class="mine-thumb" src="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/6/6/6684_101-1732527420113077.jpg" data-full="https://www.vardinon.co.il/pub/media/catalog/product/cache/07c27feb0b57ff821c444b41a5827060/6/6/6684_101-1732527420113077.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-bedding"/></svg>
   <div class="mine-info">
     <strong>Duvet — double, hollofibre (premium synthetic)</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪350 · Vardinon
     
     
@@ -524,6 +543,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Duvet — double, hollofibre (premium synthetic)">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Duvet — double, hollofibre (premium synthetic)" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Duvet — double, hollofibre (premium synthetic)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -533,6 +554,7 @@
   <img class="mine-thumb" src="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506&amp;width=600" data-full="https://cdn.shopify.com/s/files/1/0671/9979/5447/files/1747685036002-3_f8dacad2-76c8-4168-914e-0e2ceb7cd1df.jpg?v=1777367506" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-table"/></svg>
   <div class="mine-info">
     <strong>Folding table for Shabbos guests (180 cm)</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪128 · Home Center
     
     
@@ -557,6 +579,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Folding table for Shabbos guests (180 cm)">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Folding table for Shabbos guests (180 cm)" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Folding table for Shabbos guests (180 cm)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -566,6 +590,7 @@
   <img class="mine-thumb" src="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4268/1646848678_707254387.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-candlesticks"/></svg>
   <div class="mine-info">
     <strong>Shabbos candlesticks</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪300 · Heichal Menachem
      · <em class="claimed-note">1 received</em>
     
@@ -590,6 +615,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Shabbos candlesticks">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Shabbos candlesticks" formnovalidate data-confirm="A guest has already reserved or given this. Removing it hides it from your registry, but their gift stays on your dashboard. Remove it?">Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Shabbos candlesticks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -599,6 +626,7 @@
   <img class="mine-thumb" src="https://www.heichal.co.il/th/420x420/pics/770889/1995671679_1991926144.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/770889/1995671679_1991926144.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-challah"/></svg>
   <div class="mine-info">
     <strong>Challah board &amp; knife</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪179 · Heichal Menachem
      · <em class="claimed-note">1 on the way</em>
     
@@ -623,6 +651,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Challah board &amp; knife">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Challah board &amp; knife" formnovalidate data-confirm="A guest has already reserved or given this. Removing it hides it from your registry, but their gift stays on your dashboard. Remove it?">Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Challah board &amp; knife"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -632,6 +662,7 @@
   <img class="mine-thumb" src="https://www.heichal.co.il/th/420x420/pics/4657/1962744210_1317616285.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4657/1962744210_1317616285.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-challah"/></svg>
   <div class="mine-info">
     <strong>Challah cover — leather-look, 42×52 cm</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪110 · Heichal Menachem
     
     
@@ -656,6 +687,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Challah cover — leather-look, 42×52 cm">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Challah cover — leather-look, 42×52 cm" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Challah cover — leather-look, 42×52 cm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -665,6 +698,7 @@
   <img class="mine-thumb" src="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/3478/1577699216_9332655.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-havdalah"/></svg>
   <div class="mine-info">
     <strong>Havdalah set — silver-plated</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪220 · Heichal Menachem
     
     
@@ -689,6 +723,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Havdalah set — silver-plated">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Havdalah set — silver-plated" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Havdalah set — silver-plated"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -698,6 +734,7 @@
   <img class="mine-thumb" src="https://www.heichal.co.il/th/420x420/pics/4930/559141882_506231875.jpg" data-full="https://www.heichal.co.il/th/420x420/pics/4930/559141882_506231875.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-netilas"/></svg>
   <div class="mine-info">
     <strong>Netilas yadayim cup — stainless steel, 13 cm</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪90 · Heichal Menachem
     
     
@@ -722,6 +759,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Netilas yadayim cup — stainless steel, 13 cm">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Netilas yadayim cup — stainless steel, 13 cm" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Netilas yadayim cup — stainless steel, 13 cm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -731,6 +770,7 @@
   <img class="mine-thumb" src="https://www.hakolabait.co.il/images/itempics/7290119837243_20052025112613.jpg" data-full="https://www.hakolabait.co.il/images/itempics/7290119837243_20052025112613.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-pots"/></svg>
   <div class="mine-info">
     <strong>Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪280 · Hakol LaBait
     
     
@@ -755,6 +795,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -764,6 +806,7 @@
   <img class="mine-thumb" src="https://www.hakolabait.co.il/images/itempics/165006.jpg" data-full="https://www.hakolabait.co.il/images/itempics/165006.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-pots"/></svg>
   <div class="mine-info">
     <strong>Stainless pot set — 4 pots with lids</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪620 · Hakol LaBait
     
     
@@ -788,6 +831,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Stainless pot set — 4 pots with lids">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Stainless pot set — 4 pots with lids" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Stainless pot set — 4 pots with lids"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -797,6 +842,7 @@
   <img class="mine-thumb" src="https://www.ikea.com/il/he/images/products/genomsnitt-scales__0987700_pe817635_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/genomsnitt-scales__0987700_pe817635_s5.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-measure"/></svg>
   <div class="mine-info">
     <strong>Kitchen scale — digital, 3 kg (IKEA GENOMSNITT)</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪69 · IKEA
     
     
@@ -821,6 +867,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Kitchen scale — digital, 3 kg (IKEA GENOMSNITT)">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Kitchen scale — digital, 3 kg (IKEA GENOMSNITT)" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Kitchen scale — digital, 3 kg (IKEA GENOMSNITT)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
     
@@ -830,6 +878,7 @@
   <img class="mine-thumb" src="https://www.ikea.com/il/he/images/products/ikea-365-frying-pan-stainless-steel-non-stick-coating__1275978_pe930770_s5.jpg?f=s" data-full="https://www.ikea.com/il/he/images/products/ikea-365-frying-pan-stainless-steel-non-stick-coating__1275978_pe930770_s5.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"><svg class="mine-thumb mine-thumb-ill mine-thumb-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-pots"/></svg>
   <div class="mine-info">
     <strong>Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick</strong>
+    <span class="mine-short" aria-hidden="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg><bdi data-qty-note></bdi></span>
     <span class="gift-meta bdi">₪79 · IKEA
     
     
@@ -854,6 +903,8 @@
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="Save — Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick">Save</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="Remove — Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick" formnovalidate>Remove</button>
   </div>
+  
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="Change — Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>
     
   </div>
@@ -931,7 +982,7 @@
 
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

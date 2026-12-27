@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 
 
 
@@ -126,7 +126,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -157,7 +157,7 @@
       <a href="../../demo/dashboard/"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Overview</span> <span class="couple-n">5<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/manage/" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>Gifts</span></a><a href="../../demo/thank-yous/"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Thank-yous</span> <span class="couple-n">7<span class="sr-only"> waiting for you</span></span></a><a href="../../demo/share/"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Share</span></a><a href="../../demo/edit-registry/"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
     </div>
     <div class="wrap couple-pages">
-      <a href="../../demo/manage/">On your registry</a><a href="../../demo/left-to-buy/" aria-current="page">What&#39;s left</a><a href="../../demo/keilim/">Keilim</a><a href="../../demo/receipts/">Receipts</a>
+      <a href="../../demo/manage/">All gifts</a><a href="../../demo/left-to-buy/" aria-current="page">What&#39;s left</a><a href="../../demo/keilim/">Keilim</a><a href="../../demo/receipts/">Receipts</a>
     </div>
   </nav>
 </header>
@@ -244,7 +244,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪398</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-%D7%A6%D7%9C%D7%97%D7%95%D7%AA-18-%D7%97%D7%9C%D7%A7%D7%99%D7%9D-%D7%98%D7%95%D7%A8%D7%A7%D7%99%D7%96-%D7%9C%D7%95%D7%9E%D7%99%D7%A0%D7%90%D7%A8%D7%A7" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Hakol LaBait — Dinnerware set — fleishig (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-%D7%A6%D7%9C%D7%97%D7%95%D7%AA-18-%D7%97%D7%9C%D7%A7%D7%99%D7%9D-%D7%98%D7%95%D7%A8%D7%A7%D7%99%D7%96-%D7%9C%D7%95%D7%9E%D7%99%D7%A0%D7%90%D7%A8%D7%A7" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Dinnerware set — fleishig (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Dinnerware set — fleishig">We bought it</button>
           </form>
@@ -264,7 +264,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪280</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%99%D7%A8-%D7%9C%D7%97%D7%9D-%D7%99%D7%A6%D7%99%D7%A7%D7%AA-%D7%91%D7%A8%D7%96%D7%9C-26-%D7%A1%D7%9E-heritage-%D7%9C%D7%91%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Hakol LaBait — Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%99%D7%A8-%D7%9C%D7%97%D7%9D-%D7%99%D7%A6%D7%99%D7%A7%D7%AA-%D7%91%D7%A8%D7%96%D7%9C-26-%D7%A1%D7%9E-heritage-%D7%9C%D7%91%D7%9F-%D7%A4%D7%95%D7%93-%D7%90%D7%A4%D7%99%D7%9C" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white">We bought it</button>
           </form>
@@ -284,7 +284,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪620</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-4-%D7%A1%D7%99%D7%A8%D7%99%D7%9D-%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94-%D7%A1%D7%93%D7%A8%D7%AA-%D7%90%D7%9C%D7%95%D7%9F" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Hakol LaBait — Stainless pot set — 4 pots with lids (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.hakolabait.co.il/product/%D7%A1%D7%98-4-%D7%A1%D7%99%D7%A8%D7%99%D7%9D-%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94-%D7%A1%D7%93%D7%A8%D7%AA-%D7%90%D7%9C%D7%95%D7%9F" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Stainless pot set — 4 pots with lids (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Stainless pot set — 4 pots with lids">We bought it</button>
           </form>
@@ -315,7 +315,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪200</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3191106" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Vardinon — Sheet set — 160×200, cotton percale (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3191106" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Sheet set — 160×200, cotton percale (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Sheet set — 160×200, cotton percale">We bought it</button>
           </form>
@@ -335,7 +335,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪350</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3172136" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Vardinon — Duvet — double, hollofibre (premium synthetic) (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.vardinon.co.il/3172136" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Duvet — double, hollofibre (premium synthetic) (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Duvet — double, hollofibre (premium synthetic)">We bought it</button>
           </form>
@@ -366,7 +366,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪449</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.bug.co.il/%D7%9E%D7%99%D7%A7%D7%A1%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-5-%D7%9C%D7%99%D7%98%D7%A8-kenwood-95685967" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Bug — Stand mixer — 5 L (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.bug.co.il/%D7%9E%D7%99%D7%A7%D7%A1%D7%A8-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99-5-%D7%9C%D7%99%D7%98%D7%A8-kenwood-95685967" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Stand mixer — 5 L (opens in a new tab)">Open in store</a>
           <form method="post" data-confirm="A guest has already reserved or given this. Removing it hides it from your registry, but their gift stays on your dashboard. Remove it?" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Stand mixer — 5 L">We bought it</button>
           </form>
@@ -397,7 +397,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪110</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%9B%D7%99%D7%A1%D7%95%D7%99_%D7%97%D7%9C%D7%94_%D7%9E%D7%94%D7%95%D7%93%D7%A8_%D7%93%D7%9E%D7%95%D7%99_%D7%A2%D7%95%D7%A8_42x52_%D7%A1%D7%9E_PVC%2B/4657" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Heichal Menachem — Challah cover — leather-look, 42×52 cm (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%9B%D7%99%D7%A1%D7%95%D7%99_%D7%97%D7%9C%D7%94_%D7%9E%D7%94%D7%95%D7%93%D7%A8_%D7%93%D7%9E%D7%95%D7%99_%D7%A2%D7%95%D7%A8_42x52_%D7%A1%D7%9E_PVC%2B/4657" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Challah cover — leather-look, 42×52 cm (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Challah cover — leather-look, 42×52 cm">We bought it</button>
           </form>
@@ -417,7 +417,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪220</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A1%D7%98_%D7%9C%D7%94%D7%91%D7%93%D7%9C%D7%94_%D7%9E%D7%95%D7%9B%D7%A1%D7%A3/3478" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Heichal Menachem — Havdalah set — silver-plated (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A1%D7%98_%D7%9C%D7%94%D7%91%D7%93%D7%9C%D7%94_%D7%9E%D7%95%D7%9B%D7%A1%D7%A3/3478" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Havdalah set — silver-plated (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Havdalah set — silver-plated">We bought it</button>
           </form>
@@ -437,7 +437,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪90</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A0%D7%98%D7%9C%D7%94_%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94_%D7%A9%D7%99%D7%A9_%D7%90%D7%A4%D7%95%D7%A8_%D7%95%D7%9B%D7%A1%D7%A3_13_%D7%A1%D7%9E/4930" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Heichal Menachem — Netilas yadayim cup — stainless steel, 13 cm (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.heichal.co.il/products/%D7%A0%D7%98%D7%9C%D7%94_%D7%A0%D7%99%D7%A8%D7%95%D7%A1%D7%98%D7%94_%D7%A9%D7%99%D7%A9_%D7%90%D7%A4%D7%95%D7%A8_%D7%95%D7%9B%D7%A1%D7%A3_13_%D7%A1%D7%9E/4930" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Netilas yadayim cup — stainless steel, 13 cm (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Netilas yadayim cup — stainless steel, 13 cm">We bought it</button>
           </form>
@@ -468,7 +468,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪178</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.homestyle.co.il/products/2053-213" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Homestyle — Towel set — 4 pieces, Homestyle Barcelona (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.homestyle.co.il/products/2053-213" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Towel set — 4 pieces, Homestyle Barcelona (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Towel set — 4 pieces, Homestyle Barcelona">We bought it</button>
           </form>
@@ -499,7 +499,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪69</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/genomsnitt-scales-40480154/" target="_blank" rel="nofollow sponsored noopener" aria-label="View at IKEA — Kitchen scale — digital, 3 kg (IKEA GENOMSNITT) (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/genomsnitt-scales-40480154/" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Kitchen scale — digital, 3 kg (IKEA GENOMSNITT) (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Kitchen scale — digital, 3 kg (IKEA GENOMSNITT)">We bought it</button>
           </form>
@@ -519,7 +519,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪79</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/ikea-365-frying-pan-stainless-steel-non-stick-coating-70580703/" target="_blank" rel="nofollow sponsored noopener" aria-label="View at IKEA — Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.ikea.com/il/he/p/ikea-365-frying-pan-stainless-steel-non-stick-coating-70580703/" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick">We bought it</button>
           </form>
@@ -550,7 +550,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪129</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://ksp.co.il/web/item/124966" target="_blank" rel="nofollow sponsored noopener" aria-label="View at KSP — Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent) (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://ksp.co.il/web/item/124966" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent) (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)">We bought it</button>
           </form>
@@ -581,7 +581,7 @@ Home Center
         </div>
         <p class="left-cost bdi">₪128</p>
         <div class="left-row-do no-print">
-          <a class="btn btn-ghost btn-sm" href="https://www.homecenter.co.il/products/1747685036002" target="_blank" rel="nofollow sponsored noopener" aria-label="View at Home Center — Folding table for Shabbos guests (180 cm) (opens in a new tab)">Open in store</a>
+          <a class="btn btn-ghost btn-sm" href="https://www.homecenter.co.il/products/1747685036002" target="_blank" rel="nofollow sponsored noopener" aria-label="Open in store — Folding table for Shabbos guests (180 cm) (opens in a new tab)">Open in store</a>
           <form method="post" action="#">
             <button class="link-btn" type="submit" aria-label="We bought it — Folding table for Shabbos guests (180 cm)">We bought it</button>
           </form>
@@ -682,7 +682,7 @@ Home Center
 
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

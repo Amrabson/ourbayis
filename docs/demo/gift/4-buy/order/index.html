@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../../static/style.css?v=1a2b94cfc9d">
 
 
 
@@ -125,7 +125,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -211,21 +211,24 @@
           <h2 class="item-h">About you</h2>
           <label>Your name *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value="Rivka"></label>
           <label>Your email *<input name="guest_email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="rivka@example.com"></label>
-          <div class="form-2col">
-            <label>Phone or WhatsApp (optional)<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value=""></label>
-            <label>Country (optional)<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value=""></label>
-          </div>
           <label>Currency for your payment link
             <select name="currency" id="conc-cur">
               <option value="USD" data-est="$48" selected>USD</option><option value="ILS" data-est="" >ILS</option>
             </select>
           </label>
+          <details class="conc-more">
+            <summary>Add a phone number or country</summary>
+            <label>Phone or WhatsApp (optional)<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value=""></label>
+            <label>Country (optional)<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value=""></label>
+          </details>
 
           <h2 class="item-h">Where it goes</h2>
           
           <p class="conc-dest">Delivered to Chana &amp; Moshe, at the address they gave us.</p>
           <p class="hint">You don&#39;t need to type an address.</p>
           
+          <label>Needed by (optional)<input name="need_by" type="date" min="2026-12-28" max="2027-12-28" value="" aria-describedby="need-hint"></label>
+          <p class="hint" id="need-hint">We can&#39;t promise a date. We ask the store, and if it can&#39;t make it we tell you before you pay.</p>
           <label>Note for the card<textarea name="note" rows="3" maxlength="1000" dir="auto">Mazel tov! So happy for you both.</textarea></label>
       <label class="check"><input type="checkbox" name="consent" value="1" required> <span>I understand the service fee and that OurBayis orders the gift on my behalf. *</span></label>
       <button class="btn btn-primary btn-block" type="submit">Send my request</button>
@@ -287,7 +290,7 @@
 
 
 
-<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

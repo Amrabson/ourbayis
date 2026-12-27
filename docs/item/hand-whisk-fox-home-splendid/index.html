@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.foxhome.co.il">
 <link rel="preconnect" href="https://cookshop.co.il">
@@ -162,7 +162,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -300,7 +300,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kitchen-scissors-arcos-19-5/">Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/kitchen-scissors-arcos-19-5/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/kitchen-scissors-arcos-19-5/#options" aria-label="1 of 3 options — Kitchen scissors — Arcos 19.5 cm, plastic handle, detachable blades">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arcos</span> · <span class="bdi">Cookshop</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -439,7 +439,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

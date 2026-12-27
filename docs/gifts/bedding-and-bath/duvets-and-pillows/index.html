@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.vardinon.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
@@ -199,7 +199,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -274,7 +274,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress protectors"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mattress-protectors/">Mattress protectors</a></h3>
-      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../item/mattress-protectors/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪45</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../item/mattress-protectors/#options" aria-label="1 of 2 options — Mattress protectors">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p><p class="gift-tags"><span class="badge badge-plain badge-warn">Out of stock at last check</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -289,7 +289,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillows (×2) — medium (hollowfibre)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/sleeping-pillows-2/">Pillows (×2) — medium (hollowfibre)</a></h3>
-      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../item/sleeping-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../../item/sleeping-pillows-2/#options" aria-label="1 of 5 options — Pillows (×2) — medium (hollowfibre)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -304,7 +304,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Summer duvet (double)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/summer-duvet/">Summer duvet (double)</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/summer-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/summer-duvet/#options" aria-label="1 of 4 options — Summer duvet (double)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -319,7 +319,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — single 150×200 cm, medium warmth (TOG 4), polyester, IKEA Säfferot"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/duvet-single-ikea-saefferot-150x200/">Duvet — single 150×200 cm, medium warmth (TOG 4), polyester, IKEA Säfferot</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-saefferot-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-saefferot-150x200/#options" aria-label="1 of 3 options — Duvet — single 150×200 cm, medium warmth (TOG 4), polyester, IKEA Säfferot">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -334,7 +334,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Throw blanket — off-white, 130×170 cm, polyester, IKEA Hornmal"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/throw-blanket-ikea-hornmal-130x170/">Throw blanket — off-white, 130×170 cm, polyester, IKEA Hornmal</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-hornmal-130x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-hornmal-130x170/#options" aria-label="1 of 3 options — Throw blanket — off-white, 130×170 cm, polyester, IKEA Hornmal">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -349,7 +349,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — soft (down-like)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/pillow-soft-down-like/">Pillow — soft (down-like)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../../item/pillow-soft-down-like/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../../item/pillow-soft-down-like/#options" aria-label="1 of 5 options — Pillow — soft (down-like)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -364,7 +364,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Throw blanket — off-white muslin cotton, 150×200 cm, IKEA Vallkrassing"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/throw-blanket-ikea-vallkrassing-150x200/">Throw blanket — off-white muslin cotton, 150×200 cm, IKEA Vallkrassing</a></h3>
-      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-vallkrassing-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪95</strong> <span class="usd bdi">≈ $31</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-vallkrassing-150x200/#options" aria-label="1 of 3 options — Throw blanket — off-white muslin cotton, 150×200 cm, IKEA Vallkrassing">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -394,7 +394,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedspread — double, white fleece, 230×250 cm, IKEA Gullstråle"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bedspread-ikea-gullstraale-white-230x250/">Bedspread — double, white fleece, 230×250 cm, IKEA Gullstråle</a></h3>
-      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-gullstraale-white-230x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪145</strong> <span class="usd bdi">≈ $47</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-gullstraale-white-230x250/#options" aria-label="1 of 3 options — Bedspread — double, white fleece, 230×250 cm, IKEA Gullstråle">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -409,7 +409,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — medium-firm (memory-foam flakes)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/pillow-medium-firm-memory-foam-flakes/">Pillow — medium-firm (memory-foam flakes)</a></h3>
-      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../../item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../../item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="1 of 5 options — Pillow — medium-firm (memory-foam flakes)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -439,7 +439,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — single 150×200 cm, medium warmth (TOG 4), lyocell blend, IKEA Skogsfräken"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/duvet-single-ikea-skogsfraeken-150x200/">Duvet — single 150×200 cm, medium warmth (TOG 4), lyocell blend, IKEA Skogsfräken</a></h3>
-      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-skogsfraeken-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪175</strong> <span class="usd bdi">≈ $56</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-skogsfraeken-150x200/#options" aria-label="1 of 3 options — Duvet — single 150×200 cm, medium warmth (TOG 4), lyocell blend, IKEA Skogsfräken">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -454,7 +454,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Throw blanket — light grey wool, 130×170 cm, IKEA Myrull"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/throw-blanket-ikea-myrull-wool-130x170/">Throw blanket — light grey wool, 130×170 cm, IKEA Myrull</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-myrull-wool-130x170/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../item/throw-blanket-ikea-myrull-wool-130x170/#options" aria-label="1 of 3 options — Throw blanket — light grey wool, 130×170 cm, IKEA Myrull">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -484,7 +484,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress protector — quilted cotton"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/mattress-protector-quilted-vardinon/">Mattress protector — quilted cotton</a></h3>
-      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../../item/mattress-protector-quilted-vardinon/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../../item/mattress-protector-quilted-vardinon/#options" aria-label="1 of 2 options — Mattress protector — quilted cotton">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -499,7 +499,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Winter-weight duvet"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/winter-weight-duvet/">Winter-weight duvet</a></h3>
-      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../item/winter-weight-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../../item/winter-weight-duvet/#options" aria-label="1 of 4 options — Winter-weight duvet">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -514,7 +514,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedspread — double, white cotton, reversible, 230×250 cm, IKEA Pelartuja"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bedspread-ikea-pelartuja-white-230x250/">Bedspread — double, white cotton, reversible, 230×250 cm, IKEA Pelartuja</a></h3>
-      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪245</strong> <span class="usd bdi">≈ $79</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-pelartuja-white-230x250/#options" aria-label="1 of 3 options — Bedspread — double, white cotton, reversible, 230×250 cm, IKEA Pelartuja">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -529,7 +529,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — soft (natural down &amp; feather)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/pillow-soft-natural-down/">Pillow — soft (natural down &amp; feather)</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../item/pillow-soft-natural-down/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../../item/pillow-soft-natural-down/#options" aria-label="1 of 5 options — Pillow — soft (natural down &amp; feather)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -544,7 +544,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — single 150×200 cm, medium warmth (TOG 4), duck down &amp; feather, IKEA Fjällbräcka"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/duvet-single-ikea-fjaellbraecka-150x200/">Duvet — single 150×200 cm, medium warmth (TOG 4), duck down &amp; feather, IKEA Fjällbräcka</a></h3>
-      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../../item/duvet-single-ikea-fjaellbraecka-150x200/#options" aria-label="1 of 3 options — Duvet — single 150×200 cm, medium warmth (TOG 4), duck down &amp; feather, IKEA Fjällbräcka">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -559,7 +559,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bedspread — large double, blue jacquard cotton, 260×250 cm, IKEA Skogskovall"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/bedspread-ikea-skogskovall-blue-260x250/">Bedspread — large double, blue jacquard cotton, 260×250 cm, IKEA Skogskovall</a></h3>
-      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪345</strong> <span class="usd bdi">≈ $111</span></p><p class="gift-options"><a href="../../../item/bedspread-ikea-skogskovall-blue-260x250/#options" aria-label="1 of 3 options — Bedspread — large double, blue jacquard cotton, 260×250 cm, IKEA Skogskovall">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -574,7 +574,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — double, hollofibre (premium synthetic)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/duvet-double-hollofibre-premium/">Duvet — double, hollofibre (premium synthetic)</a></h3>
-      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../item/duvet-double-hollofibre-premium/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../../item/duvet-double-hollofibre-premium/#options" aria-label="1 of 4 options — Duvet — double, hollofibre (premium synthetic)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -589,7 +589,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillows (×2) — firm (memory foam)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/memory-foam-pillows-2/">Pillows (×2) — firm (memory foam)</a></h3>
-      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../../item/memory-foam-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../../item/memory-foam-pillows-2/#options" aria-label="1 of 5 options — Pillows (×2) — firm (memory foam)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Dr. Gav</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -604,7 +604,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — double, natural down (60% down)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/duvet-double-natural-down-60/">Duvet — double, natural down (60% down)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,000</strong> <span class="usd bdi">≈ $323</span></p><p class="gift-options"><a href="../../../item/duvet-double-natural-down-60/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,000</strong> <span class="usd bdi">≈ $323</span></p><p class="gift-options"><a href="../../../item/duvet-double-natural-down-60/#options" aria-label="1 of 4 options — Duvet — double, natural down (60% down)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     </div>
@@ -683,7 +683,7 @@
 </div>
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

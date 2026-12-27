@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://ksp.co.il">
 
 
@@ -126,7 +126,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="חיפוש מתנה או שם של זוג" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
@@ -168,7 +168,6 @@
 <main id="main" tabindex="-1">
 
 
-
 <article class="home item-page send-item-page conc-page">
   <header class="sec-inner item-head">
     <nav class="item-crumbs" aria-label="נתיב ניווט">
@@ -186,7 +185,7 @@
         <h1 class="item-title send-title" dir="auto">שמיכת פוך חורפית</h1>
         <p class="item-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p>
         <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p><p class="gift-model bdi">Vardinon Benjamin — שמיכת חורף, זוגית 200×220</p><p class="gift-tags"><span class="badge badge-plain">המחיר נבדק ב-26 בנובמבר 2026</span></p>
-        <p><a class="link-arrow" href="../../../he/item/winter-weight-duvet/">חזרה לפריט <span aria-hidden="true">←</span></a></p>
+        <p><a class="link-arrow" href="../../../he/item/winter-weight-duvet/"><span aria-hidden="true">→</span> חזרה לפריט</a></p>
         
 <section class="conc-sum" aria-labelledby="conc-sum-h">
   <h2 class="item-h" id="conc-sum-h">כמה זה יוצא</h2>
@@ -212,15 +211,16 @@
           <h2 class="item-h">הפרטים שלכם</h2>
           <label>השם שלכם *<input name="guest_name" required maxlength="120" autocomplete="name" dir="auto" value=""></label>
           <label>האימייל שלכם *<input name="guest_email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value=""></label>
-          <div class="form-2col">
-            <label>טלפון או וואטסאפ (אפשר להשאיר ריק)<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value=""></label>
-            <label>מדינה (אפשר להשאיר ריק)<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value=""></label>
-          </div>
           <label>מטבע לקישור התשלום
             <select name="currency" id="conc-cur">
               <option value="USD" data-est="$96" selected>USD</option><option value="ILS" data-est="" >ILS</option>
             </select>
           </label>
+          <details class="conc-more">
+            <summary>להוסיף טלפון או מדינה</summary>
+            <label>טלפון או וואטסאפ (אפשר להשאיר ריק)<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value=""></label>
+            <label>מדינה (אפשר להשאיר ריק)<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value=""></label>
+          </details>
 
           <h2 class="item-h">לאן זה מגיע</h2>
           
@@ -232,11 +232,14 @@
           </div>
           <label>טלפון לשליח (אפשר להשאיר ריק)<input name="recipient_phone" type="tel" maxlength="40" autocomplete="off" dir="ltr" value=""></label>
           
+          <label>צריך להגיע עד (לא חובה)<input name="need_by" type="date" min="2026-12-28" max="2027-12-28" value="" aria-describedby="need-hint"></label>
+          <p class="hint" id="need-hint">אנחנו לא יכולים להתחייב לתאריך. נשאל בחנות, ואם זה לא אפשרי נעדכן אתכם לפני התשלום.</p>
           <label>ברכה לכרטיס<textarea name="note" rows="3" maxlength="1000" dir="auto"></textarea></label>
 
           <label class="check"><input type="checkbox" name="consent" value="1" required > <span>אני מבין/ה את עמלת השירות, ושאתם מזמינים את המתנה בשמי. *</span></label>
-          <p class="hint">האתר לא גובה תשלום ואין בו שדות לכרטיס אשראי.</p>
+          <p class="conc-total-again"><span>סך הכול, בערך</span> <strong class="bdi">₪299</strong></p>
           <button class="btn btn-primary btn-lg" type="submit">שליחת הבקשה</button>
+          <p class="hint">האתר לא גובה תשלום ואין בו שדות לכרטיס אשראי.</p>
           <p class="hint"><a href="../../../he/order/find/">כבר ביקשתם שנזמין מתנה? לאיתור ההזמנה</a></p>
           <p class="hint"><a href="../../../he/demo/homes/">אותה מתנה לכמה בתים</a></p>
           <p class="hint"><a href="../../../he/order/link/">ראיתם את המתנה בחנות ישראלית אחרת? שלחו לנו קישור</a></p>
@@ -302,7 +305,7 @@
 
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

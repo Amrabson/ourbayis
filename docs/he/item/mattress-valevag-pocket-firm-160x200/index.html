@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://www.ikea.com">
 
 <script type="application/ld+json">
@@ -161,7 +161,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="חיפוש מתנה או שם של זוג" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
@@ -365,7 +365,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיטת אורחים — מיטה מתרחבת עם אחסון, אורן, 80-160×200 ס״מ (IKEA GLAMBERGET)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/">מיטת אורחים — מיטה מתרחבת עם אחסון, אורן, 80-160×200 ס״מ (IKEA GLAMBERGET)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../../he/item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../../he/item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="אחת מתוך 3 אפשרויות — מיטת אורחים — מיטה מתרחבת עם אחסון, אורן, 80-160×200 ס״מ (IKEA GLAMBERGET)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -380,7 +380,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיטת אורחים — מסגרת מיטה יחידה עם מיטת חבר, לבן, 80×200 ס״מ (IKEA VIHALS)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/guest-bed-ikea-vihals-trundle-white-80x200/">מיטת אורחים — מסגרת מיטה יחידה עם מיטת חבר, לבן, 80×200 ס״מ (IKEA VIHALS)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../he/item/guest-bed-ikea-vihals-trundle-white-80x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪1,290</strong> <span class="usd bdi">≈ $416</span></p><p class="gift-options"><a href="../../../he/item/guest-bed-ikea-vihals-trundle-white-80x200/#options" aria-label="אחת מתוך 3 אפשרויות — מיטת אורחים — מסגרת מיטה יחידה עם מיטת חבר, לבן, 80×200 ס״מ (IKEA VIHALS)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -395,7 +395,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מיטה עם אחסון 160×200, IKEA MALM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bed-malm-ottoman-white-160x200/">מיטה עם אחסון 160×200, IKEA MALM</a></h3>
-      <p class="gift-price bdi"><strong>₪2,950</strong> <span class="usd bdi">≈ $952</span></p><p class="gift-options"><a href="../../../he/item/bed-malm-ottoman-white-160x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪2,950</strong> <span class="usd bdi">≈ $952</span></p><p class="gift-options"><a href="../../../he/item/bed-malm-ottoman-white-160x200/#options" aria-label="אחת מתוך 3 אפשרויות — מיטה עם אחסון 160×200, IKEA MALM">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -410,7 +410,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: מסגרת למיטת יחיד 90×200, IKEA GULLABERG"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../he/item/bed-frame-single-gullaberg-white-90x200/">מסגרת למיטת יחיד 90×200, IKEA GULLABERG</a></h3>
-      <p class="gift-price bdi"><strong>₪1,150</strong> <span class="usd bdi">≈ $371</span></p><p class="gift-options"><a href="../../../he/item/bed-frame-single-gullaberg-white-90x200/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪1,150</strong> <span class="usd bdi">≈ $371</span></p><p class="gift-options"><a href="../../../he/item/bed-frame-single-gullaberg-white-90x200/#options" aria-label="אחת מתוך 3 אפשרויות — מסגרת למיטת יחיד 90×200, IKEA GULLABERG">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     </div>
@@ -504,7 +504,7 @@
 </div>
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://www.lastprice.co.il">
@@ -130,7 +130,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -228,7 +228,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water bar — Afikim Noam 1 (Shabbos mode, hot and cold)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-bar-afikim-noam-1-silver/">Water bar — Afikim Noam 1 (Shabbos mode, hot and cold)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,349</strong> <span class="usd bdi">≈ $758</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-noam-1-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,349</strong> <span class="usd bdi">≈ $758</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-noam-1-silver/#options" aria-label="1 of 3 options — Water bar — Afikim Noam 1 (Shabbos mode, hot and cold)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p></div>
   </article>
       </div>
@@ -249,7 +249,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Stand mixer"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/stand-mixer/">Stand mixer</a></h3>
-      <p class="gift-price bdi"><strong>₪2,290</strong> <span class="usd bdi">≈ $739</span></p><p class="gift-options"><a href="../../item/stand-mixer/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,290</strong> <span class="usd bdi">≈ $739</span></p><p class="gift-options"><a href="../../item/stand-mixer/#options" aria-label="1 of 3 options — Stand mixer">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">KitchenAid</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -264,7 +264,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Capsule coffee machine — steam wand &amp; milk jug"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/coffee-machine-capsule-nespresso-creatista/">Capsule coffee machine — steam wand &amp; milk jug</a></h3>
-      <p class="gift-price bdi"><strong>₪1,629</strong> <span class="usd bdi">≈ $525</span></p><p class="gift-options"><a href="../../item/coffee-machine-capsule-nespresso-creatista/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,629</strong> <span class="usd bdi">≈ $525</span></p><p class="gift-options"><a href="../../item/coffee-machine-capsule-nespresso-creatista/#options" aria-label="1 of 3 options — Capsule coffee machine — steam wand &amp; milk jug">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Nespresso</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -279,7 +279,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 8 kg heat-pump, Midea"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dryer-midea-md110h80/">Clothes dryer — 8 kg heat-pump, Midea</a></h3>
-      <p class="gift-price bdi"><strong>₪1,790</strong> <span class="usd bdi">≈ $577</span></p><p class="gift-options"><a href="../../item/dryer-midea-md110h80/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,790</strong> <span class="usd bdi">≈ $577</span></p><p class="gift-options"><a href="../../item/dryer-midea-md110h80/#options" aria-label="1 of 3 options — Clothes dryer — 8 kg heat-pump, Midea">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -294,7 +294,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 8 kg, LG"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/washing-machine/">Washing machine — 8 kg, LG</a></h3>
-      <p class="gift-price bdi"><strong>₪1,850</strong> <span class="usd bdi">≈ $597</span></p><p class="gift-options"><a href="../../item/washing-machine/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,850</strong> <span class="usd bdi">≈ $597</span></p><p class="gift-options"><a href="../../item/washing-machine/#options" aria-label="1 of 3 options — Washing machine — 8 kg, LG">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">LG</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -309,7 +309,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air conditioner — 18,080 BTU inverter, Tadiran Sfera (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/air-conditioner-tadiran-sfera-inverter-21-ng/">Air conditioner — 18,080 BTU inverter, Tadiran Sfera (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,190</strong> <span class="usd bdi">≈ $706</span></p><p class="gift-options"><a href="../../item/air-conditioner-tadiran-sfera-inverter-21-ng/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,190</strong> <span class="usd bdi">≈ $706</span></p><p class="gift-options"><a href="../../item/air-conditioner-tadiran-sfera-inverter-21-ng/#options" aria-label="1 of 3 options — Air conditioner — 18,080 BTU inverter, Tadiran Sfera (Shabbos mode)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Tadiran</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -324,7 +324,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 8 kg, Bosch Serie 4"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/washing-machine-bosch-serie-4-wan24001il/">Washing machine — 8 kg, Bosch Serie 4</a></h3>
-      <p class="gift-price bdi"><strong>₪2,289</strong> <span class="usd bdi">≈ $738</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-4-wan24001il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,289</strong> <span class="usd bdi">≈ $738</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-4-wan24001il/#options" aria-label="1 of 3 options — Washing machine — 8 kg, Bosch Serie 4">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -339,7 +339,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Oven — built-in 71 L, AEG (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/oven/">Oven — built-in 71 L, AEG (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,299</strong> <span class="usd bdi">≈ $742</span></p><p class="gift-options"><a href="../../item/oven/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,299</strong> <span class="usd bdi">≈ $742</span></p><p class="gift-options"><a href="../../item/oven/#options" aria-label="1 of 3 options — Oven — built-in 71 L, AEG (Shabbos mode)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">AEG</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -354,7 +354,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge — 436 L top-freezer, Electrolux (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/fridge-electrolux-etm4302sc-436l/">Fridge — 436 L top-freezer, Electrolux (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,451</strong> <span class="usd bdi">≈ $791</span></p><p class="gift-options"><a href="../../item/fridge-electrolux-etm4302sc-436l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,451</strong> <span class="usd bdi">≈ $791</span></p><p class="gift-options"><a href="../../item/fridge-electrolux-etm4302sc-436l/#options" aria-label="1 of 3 options — Fridge — 436 L top-freezer, Electrolux (Shabbos mode)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Electrolux</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -369,7 +369,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/small-freezer-beko-rfne298l31wn-260l/">Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN</a></h3>
-      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="1 of 3 options — Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Beko</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -384,7 +384,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Bosch Serie 4 (13 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dishwasher-bosch-serie-4-sms4hki08e/">Dishwasher — 60 cm, Bosch Serie 4 (13 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,647</strong> <span class="usd bdi">≈ $854</span></p><p class="gift-options"><a href="../../item/dishwasher-bosch-serie-4-sms4hki08e/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,647</strong> <span class="usd bdi">≈ $854</span></p><p class="gift-options"><a href="../../item/dishwasher-bosch-serie-4-sms4hki08e/#options" aria-label="1 of 3 options — Dishwasher — 60 cm, Bosch Serie 4 (13 settings)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -399,7 +399,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Oven — built-in pyrolytic 71 L, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/oven-bosch-serie-6-hbg578ew3/">Oven — built-in pyrolytic 71 L, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪2,899</strong> <span class="usd bdi">≈ $935</span></p><p class="gift-options"><a href="../../item/oven-bosch-serie-6-hbg578ew3/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,899</strong> <span class="usd bdi">≈ $935</span></p><p class="gift-options"><a href="../../item/oven-bosch-serie-6-hbg578ew3/#options" aria-label="1 of 3 options — Oven — built-in pyrolytic 71 L, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -414,7 +414,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 8 kg heat-pump, Bosch Serie 4"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/clothes-dryer/">Clothes dryer — 8 kg heat-pump, Bosch Serie 4</a></h3>
-      <p class="gift-price bdi"><strong>₪3,370</strong> <span class="usd bdi">≈ $1,087</span></p><p class="gift-options"><a href="../../item/clothes-dryer/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,370</strong> <span class="usd bdi">≈ $1,087</span></p><p class="gift-options"><a href="../../item/clothes-dryer/#options" aria-label="1 of 3 options — Clothes dryer — 8 kg heat-pump, Bosch Serie 4">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -429,7 +429,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge — 421 L 4-door, Sharp"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/fridge-large-family-size/">Fridge — 421 L 4-door, Sharp</a></h3>
-      <p class="gift-price bdi"><strong>₪3,570</strong> <span class="usd bdi">≈ $1,152</span></p><p class="gift-options"><a href="../../item/fridge-large-family-size/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,570</strong> <span class="usd bdi">≈ $1,152</span></p><p class="gift-options"><a href="../../item/fridge-large-family-size/#options" aria-label="1 of 3 options — Fridge — 421 L 4-door, Sharp">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Sharp</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -444,7 +444,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 9 kg heat-pump, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dryer-bosch-serie-6-wqg2328il/">Clothes dryer — 9 kg heat-pump, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪3,749</strong> <span class="usd bdi">≈ $1,209</span></p><p class="gift-options"><a href="../../item/dryer-bosch-serie-6-wqg2328il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,749</strong> <span class="usd bdi">≈ $1,209</span></p><p class="gift-options"><a href="../../item/dryer-bosch-serie-6-wqg2328il/#options" aria-label="1 of 3 options — Clothes dryer — 9 kg heat-pump, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -459,7 +459,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Bosch Serie 4 (14 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dishwasher-bosch-serie-4-sms4eci28e/">Dishwasher — 60 cm, Bosch Serie 4 (14 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪3,787</strong> <span class="usd bdi">≈ $1,222</span></p><p class="gift-options"><a href="../../item/dishwasher-bosch-serie-4-sms4eci28e/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,787</strong> <span class="usd bdi">≈ $1,222</span></p><p class="gift-options"><a href="../../item/dishwasher-bosch-serie-4-sms4eci28e/#options" aria-label="1 of 3 options — Dishwasher — 60 cm, Bosch Serie 4 (14 settings)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -474,7 +474,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 9 kg, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/washing-machine-bosch-serie-6-wgg24200il/">Washing machine — 9 kg, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪4,547</strong> <span class="usd bdi">≈ $1,467</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-6-wgg24200il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪4,547</strong> <span class="usd bdi">≈ $1,467</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-6-wgg24200il/#options" aria-label="1 of 3 options — Washing machine — 9 kg, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -489,7 +489,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge — 530 L top-freezer, Samsung (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/fridge-samsung-rt53dg7a14ww-530l/">Fridge — 530 L top-freezer, Samsung (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪4,690</strong> <span class="usd bdi">≈ $1,513</span></p><p class="gift-options"><a href="../../item/fridge-samsung-rt53dg7a14ww-530l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪4,690</strong> <span class="usd bdi">≈ $1,513</span></p><p class="gift-options"><a href="../../item/fridge-samsung-rt53dg7a14ww-530l/#options" aria-label="1 of 3 options — Fridge — 530 L top-freezer, Samsung (Shabbos mode)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">Bug</span></p></div>
   </article>
       </div>
@@ -511,7 +511,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress — 160×200, IKEA VESTERÖY"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mattress-vesteroey-pocket-firm-160x200/">Mattress — 160×200, IKEA VESTERÖY</a></h3>
-      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../item/mattress-vesteroey-pocket-firm-160x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../item/mattress-vesteroey-pocket-firm-160x200/#options" aria-label="1 of 3 options — Mattress — 160×200, IKEA VESTERÖY">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -526,7 +526,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Guest bed — extendable bed with storage, pine, 80–160×200 cm (IKEA GLAMBERGET)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/">Guest bed — extendable bed with storage, pine, 80–160×200 cm (IKEA GLAMBERGET)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,795</strong> <span class="usd bdi">≈ $579</span></p><p class="gift-options"><a href="../../item/guest-bed-ikea-glamberget-extendable-pine-80-160x200/#options" aria-label="1 of 3 options — Guest bed — extendable bed with storage, pine, 80–160×200 cm (IKEA GLAMBERGET)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -541,7 +541,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress — 160×200, IKEA VALEVÅG"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mattress-valevag-pocket-firm-160x200/">Mattress — 160×200, IKEA VALEVÅG</a></h3>
-      <p class="gift-price bdi"><strong>₪2,100</strong> <span class="usd bdi">≈ $677</span></p><p class="gift-options"><a href="../../item/mattress-valevag-pocket-firm-160x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,100</strong> <span class="usd bdi">≈ $677</span></p><p class="gift-options"><a href="../../item/mattress-valevag-pocket-firm-160x200/#options" aria-label="1 of 3 options — Mattress — 160×200, IKEA VALEVÅG">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -556,7 +556,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Bed frame with storage — 160×200, IKEA MALM"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bed-malm-ottoman-white-160x200/">Bed frame with storage — 160×200, IKEA MALM</a></h3>
-      <p class="gift-price bdi"><strong>₪2,950</strong> <span class="usd bdi">≈ $952</span></p><p class="gift-options"><a href="../../item/bed-malm-ottoman-white-160x200/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,950</strong> <span class="usd bdi">≈ $952</span></p><p class="gift-options"><a href="../../item/bed-malm-ottoman-white-160x200/#options" aria-label="1 of 3 options — Bed frame with storage — 160×200, IKEA MALM">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
       </div>
@@ -578,7 +578,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Candlesticks — sterling silver"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/candlesticks-sterling-silver/">Candlesticks — sterling silver</a></h3>
-      <p class="gift-price bdi"><strong>₪2,211</strong> <span class="usd bdi">≈ $713</span></p><p class="gift-options"><a href="../../item/candlesticks-sterling-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,211</strong> <span class="usd bdi">≈ $713</span></p><p class="gift-options"><a href="../../item/candlesticks-sterling-silver/#options" aria-label="1 of 3 options — Candlesticks — sterling silver">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Hazorfim</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -593,7 +593,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/">Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,400</strong> <span class="usd bdi">≈ $774</span></p><p class="gift-options"><a href="../../item/shas-new-vilna-mesorat-hashas-20-vols-31cm/#options" aria-label="1 of 3 options — Shas — new Vilna, Mesorat HaShas, 20 volumes, 31 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Mesorat HaShas</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -630,7 +630,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Wardrobe — 4 doors, 200×201 cm, IKEA PAX / FORSAND"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/wardrobe-pax-forsand-white-200x201/">Wardrobe — 4 doors, 200×201 cm, IKEA PAX / FORSAND</a></h3>
-      <p class="gift-price bdi"><strong>₪2,180</strong> <span class="usd bdi">≈ $703</span></p><p class="gift-options"><a href="../../item/wardrobe-pax-forsand-white-200x201/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,180</strong> <span class="usd bdi">≈ $703</span></p><p class="gift-options"><a href="../../item/wardrobe-pax-forsand-white-200x201/#options" aria-label="1 of 3 options — Wardrobe — 4 doors, 200×201 cm, IKEA PAX / FORSAND">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -645,7 +645,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dining table &amp; chairs — table + 4 chairs, 140×78 cm, IKEA Lisabo ash"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dining-ikea-lisabo-table-4-chairs-140/">Dining table &amp; chairs — table + 4 chairs, 140×78 cm, IKEA Lisabo ash</a></h3>
-      <p class="gift-price bdi"><strong>₪2,475</strong> <span class="usd bdi">≈ $798</span></p><p class="gift-options"><a href="../../item/dining-ikea-lisabo-table-4-chairs-140/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,475</strong> <span class="usd bdi">≈ $798</span></p><p class="gift-options"><a href="../../item/dining-ikea-lisabo-table-4-chairs-140/#options" aria-label="1 of 3 options — Dining table &amp; chairs — table + 4 chairs, 140×78 cm, IKEA Lisabo ash">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -660,7 +660,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Couch — 3-seat sofa, IKEA Ektorp, Kilanda light beige"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/couch-ikea-ektorp-3-seat-kilanda/">Couch — 3-seat sofa, IKEA Ektorp, Kilanda light beige</a></h3>
-      <p class="gift-price bdi"><strong>₪2,545</strong> <span class="usd bdi">≈ $821</span></p><p class="gift-options"><a href="../../item/couch-ikea-ektorp-3-seat-kilanda/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,545</strong> <span class="usd bdi">≈ $821</span></p><p class="gift-options"><a href="../../item/couch-ikea-ektorp-3-seat-kilanda/#options" aria-label="1 of 3 options — Couch — 3-seat sofa, IKEA Ektorp, Kilanda light beige">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -675,7 +675,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Couch — 3-seat sofa, IKEA Stockholm 2025, Sundhamn beige"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/couch-ikea-stockholm-2025-3-seat-sundhamn/">Couch — 3-seat sofa, IKEA Stockholm 2025, Sundhamn beige</a></h3>
-      <p class="gift-price bdi"><strong>₪5,495</strong> <span class="usd bdi">≈ $1,773</span></p><p class="gift-options"><a href="../../item/couch-ikea-stockholm-2025-3-seat-sundhamn/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪5,495</strong> <span class="usd bdi">≈ $1,773</span></p><p class="gift-options"><a href="../../item/couch-ikea-stockholm-2025-3-seat-sundhamn/#options" aria-label="1 of 3 options — Couch — 3-seat sofa, IKEA Stockholm 2025, Sundhamn beige">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
       </div>
@@ -697,7 +697,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Baby carrier — Ergobaby Omni Deluxe mesh, 4 carry positions"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/baby-carrier-ergobaby-omni-deluxe-baby-star/">Baby carrier — Ergobaby Omni Deluxe mesh, 4 carry positions</a></h3>
-      <p class="gift-price bdi"><strong>₪1,500</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../item/baby-carrier-ergobaby-omni-deluxe-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,500</strong> <span class="usd bdi">≈ $484</span></p><p class="gift-options"><a href="../../item/baby-carrier-ergobaby-omni-deluxe-baby-star/#options" aria-label="1 of 3 options — Baby carrier — Ergobaby Omni Deluxe mesh, 4 carry positions">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Ergobaby</span> · <span class="bdi">Baby Star</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -712,7 +712,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Stroller — Anex IQ Pro modular set (two seat units + carrycot)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/stroller-anex-iq-pro-baby-star/">Stroller — Anex IQ Pro modular set (two seat units + carrycot)</a></h3>
-      <p class="gift-price bdi"><strong>₪6,099</strong> <span class="usd bdi">≈ $1,967</span></p><p class="gift-options"><a href="../../item/stroller-anex-iq-pro-baby-star/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪6,099</strong> <span class="usd bdi">≈ $1,967</span></p><p class="gift-options"><a href="../../item/stroller-anex-iq-pro-baby-star/#options" aria-label="1 of 3 options — Stroller — Anex IQ Pro modular set (two seat units + carrycot)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Anex</span> · <span class="bdi">Baby Star</span></p></div>
   </article>
       </div>
@@ -814,7 +814,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

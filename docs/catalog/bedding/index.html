@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://www.vardinon.co.il">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.homestyle.co.il">
@@ -129,7 +129,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -258,7 +258,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillows (×2) — medium (hollowfibre)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sleeping-pillows-2/">Pillows (×2) — medium (hollowfibre)</a></h3>
-      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/sleeping-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪48</strong> <span class="usd bdi">≈ $15</span></p><p class="gift-options"><a href="../../item/sleeping-pillows-2/#options" aria-label="1 of 5 options — Pillows (×2) — medium (hollowfibre)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -275,7 +275,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Summer duvet (double)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/summer-duvet/">Summer duvet (double)</a></h3>
-      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/summer-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪59</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/summer-duvet/#options" aria-label="1 of 4 options — Summer duvet (double)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Arige Gad</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -292,7 +292,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Towel set — 4 pieces, Homestyle Barcelona"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/towel-set/">Towel set — 4 pieces, Homestyle Barcelona</a></h3>
-      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/towel-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪89</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/towel-set/#options" aria-label="1 of 3 options — Towel set — 4 pieces, Homestyle Barcelona">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">Homestyle</span></p></div>
   </article>
     
@@ -343,7 +343,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Non-slip bath mat"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/bath-mat-non-slip/">Non-slip bath mat</a></h3>
-      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/bath-mat-non-slip/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪49</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../item/bath-mat-non-slip/#options" aria-label="1 of 3 options — Non-slip bath mat">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Nino</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -360,7 +360,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet set — premium sateen"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-set-premium-sateen/">Sheet set — premium sateen</a></h3>
-      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../item/sheet-set-premium-sateen/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪287</strong> <span class="usd bdi">≈ $93</span></p><p class="gift-options"><a href="../../item/sheet-set-premium-sateen/#options" aria-label="1 of 4 options — Sheet set — premium sateen">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -377,7 +377,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Towel set — 4 pieces, Vardinon Cecile (550 g/m²)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/towel-set-luxury-8-piece/">Towel set — 4 pieces, Vardinon Cecile (550 g/m²)</a></h3>
-      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../item/towel-set-luxury-8-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪600</strong> <span class="usd bdi">≈ $194</span></p><p class="gift-options"><a href="../../item/towel-set-luxury-8-piece/#options" aria-label="1 of 3 options — Towel set — 4 pieces, Vardinon Cecile (550 g/m²)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Homestyle</span> · <span class="bdi">Vardinon</span></p></div>
   </article>
     
@@ -394,7 +394,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Winter-weight duvet"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/winter-weight-duvet/">Winter-weight duvet</a></h3>
-      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/winter-weight-duvet/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/winter-weight-duvet/#options" aria-label="1 of 4 options — Winter-weight duvet">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -411,7 +411,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillows (×2) — firm (memory foam)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/memory-foam-pillows-2/">Pillows (×2) — firm (memory foam)</a></h3>
-      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../item/memory-foam-pillows-2/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪758</strong> <span class="usd bdi">≈ $245</span></p><p class="gift-options"><a href="../../item/memory-foam-pillows-2/#options" aria-label="1 of 5 options — Pillows (×2) — firm (memory foam)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Dr. Gav</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -479,7 +479,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — soft (down-like)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pillow-soft-down-like/">Pillow — soft (down-like)</a></h3>
-      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../item/pillow-soft-down-like/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪75</strong> <span class="usd bdi">≈ $24</span></p><p class="gift-options"><a href="../../item/pillow-soft-down-like/#options" aria-label="1 of 5 options — Pillow — soft (down-like)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -496,7 +496,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — soft (natural down &amp; feather)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pillow-soft-natural-down/">Pillow — soft (natural down &amp; feather)</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../item/pillow-soft-natural-down/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../item/pillow-soft-natural-down/#options" aria-label="1 of 5 options — Pillow — soft (natural down &amp; feather)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -513,7 +513,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Pillow — medium-firm (memory-foam flakes)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/pillow-medium-firm-memory-foam-flakes/">Pillow — medium-firm (memory-foam flakes)</a></h3>
-      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="See all 5 options for this gift">1 of 5 options</a></p>
+      <p class="gift-price bdi"><strong>₪152</strong> <span class="usd bdi">≈ $49</span></p><p class="gift-options"><a href="../../item/pillow-medium-firm-memory-foam-flakes/#options" aria-label="1 of 5 options — Pillow — medium-firm (memory-foam flakes)">1 of 5 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -530,7 +530,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mattress protector — quilted cotton"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mattress-protector-quilted-vardinon/">Mattress protector — quilted cotton</a></h3>
-      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../item/mattress-protector-quilted-vardinon/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪205</strong> <span class="usd bdi">≈ $66</span></p><p class="gift-options"><a href="../../item/mattress-protector-quilted-vardinon/#options" aria-label="1 of 2 options — Mattress protector — quilted cotton">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -547,7 +547,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet set — 160×200, cotton percale"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-set-160x200-cotton-percale/">Sheet set — 160×200, cotton percale</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-percale/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-percale/#options" aria-label="1 of 4 options — Sheet set — 160×200, cotton percale">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -564,7 +564,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet set — 160×200, cotton sateen"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-set-160x200-cotton-sateen/">Sheet set — 160×200, cotton sateen</a></h3>
-      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-sateen/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪336</strong> <span class="usd bdi">≈ $108</span></p><p class="gift-options"><a href="../../item/sheet-set-160x200-cotton-sateen/#options" aria-label="1 of 4 options — Sheet set — 160×200, cotton sateen">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -581,7 +581,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet sets — two singles 90×200, cotton"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-sets-two-singles-90x200-cotton/">Sheet sets — two singles 90×200, cotton</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton/#options" aria-label="1 of 3 options — Sheet sets — two singles 90×200, cotton">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -598,7 +598,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet sets — two singles 90×200, cotton percale"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-sets-two-singles-90x200-cotton-percale/">Sheet sets — two singles 90×200, cotton percale</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton-percale/#options" aria-label="1 of 3 options — Sheet sets — two singles 90×200, cotton percale">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -615,7 +615,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Sheet sets — two singles 90×200, cotton sateen"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/sheet-sets-two-singles-90x200-cotton-sateen/">Sheet sets — two singles 90×200, cotton sateen</a></h3>
-      <p class="gift-price bdi"><strong>₪520</strong> <span class="usd bdi">≈ $168</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton-sateen/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪520</strong> <span class="usd bdi">≈ $168</span></p><p class="gift-options"><a href="../../item/sheet-sets-two-singles-90x200-cotton-sateen/#options" aria-label="1 of 3 options — Sheet sets — two singles 90×200, cotton sateen">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -632,7 +632,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — double, hollofibre (premium synthetic)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/duvet-double-hollofibre-premium/">Duvet — double, hollofibre (premium synthetic)</a></h3>
-      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../item/duvet-double-hollofibre-premium/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪350</strong> <span class="usd bdi">≈ $113</span></p><p class="gift-options"><a href="../../item/duvet-double-hollofibre-premium/#options" aria-label="1 of 4 options — Duvet — double, hollofibre (premium synthetic)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -649,7 +649,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Duvet — double, natural down (60% down)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/duvet-double-natural-down-60/">Duvet — double, natural down (60% down)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,000</strong> <span class="usd bdi">≈ $323</span></p><p class="gift-options"><a href="../../item/duvet-double-natural-down-60/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,000</strong> <span class="usd bdi">≈ $323</span></p><p class="gift-options"><a href="../../item/duvet-double-natural-down-60/#options" aria-label="1 of 4 options — Duvet — double, natural down (60% down)">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Vardinon</span></p></div>
   </article>
     
@@ -763,7 +763,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

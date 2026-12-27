@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://www.ikea.com">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.hakolabait.co.il">
@@ -129,7 +129,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -306,7 +306,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water filter pitcher — 2.4 L, Brita Style Essential with Maxtra Pro filter"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-filter-pitcher/">Water filter pitcher — 2.4 L, Brita Style Essential with Maxtra Pro filter</a></h3>
-      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪149</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher/#options" aria-label="1 of 3 options — Water filter pitcher — 2.4 L, Brita Style Essential with Maxtra Pro filter">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -323,7 +323,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Stainless pot set — 4 pots with lids"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/stainless-pot-set-alon-4-piece/">Stainless pot set — 4 pots with lids</a></h3>
-      <p class="gift-price bdi"><strong>₪620</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../item/stainless-pot-set-alon-4-piece/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪620</strong> <span class="usd bdi">≈ $200</span></p><p class="gift-options"><a href="../../item/stainless-pot-set-alon-4-piece/#options" aria-label="1 of 3 options — Stainless pot set — 4 pots with lids">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Alon</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
@@ -340,7 +340,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/cast-iron-pot-dutch-oven-26cm/">Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white</a></h3>
-      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../item/cast-iron-pot-dutch-oven-26cm/#options" aria-label="1 of 3 options — Cast-iron pot with lid — 26 cm, Food Appeal Heritage, white">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Food Appeal</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
@@ -357,7 +357,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chef&#39;s knife — 20 cm (Global G-2)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/chef-knife-global-g2-20cm/">Chef&#39;s knife — 20 cm (Global G-2)</a></h3>
-      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../item/chef-knife-global-g2-20cm/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪449</strong> <span class="usd bdi">≈ $145</span></p><p class="gift-options"><a href="../../item/chef-knife-global-g2-20cm/#options" aria-label="1 of 2 options — Chef&#39;s knife — 20 cm (Global G-2)">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">Global</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
@@ -459,7 +459,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water bar — Afikim Olympic mini bar (Shabbos mode, cold water)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-bar-afikim-olympic-mini-bar-silver/">Water bar — Afikim Olympic mini bar (Shabbos mode, cold water)</a></h3>
-      <p class="gift-price bdi"><strong>₪849</strong> <span class="usd bdi">≈ $274</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-olympic-mini-bar-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪849</strong> <span class="usd bdi">≈ $274</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-olympic-mini-bar-silver/#options" aria-label="1 of 3 options — Water bar — Afikim Olympic mini bar (Shabbos mode, cold water)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -476,7 +476,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water bar — Afikim Tokyo mechanical (Shabbos mode, cold water)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-bar-afikim-tokyo-mechanical-cold-grey/">Water bar — Afikim Tokyo mechanical (Shabbos mode, cold water)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,199</strong> <span class="usd bdi">≈ $387</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-tokyo-mechanical-cold-grey/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,199</strong> <span class="usd bdi">≈ $387</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-tokyo-mechanical-cold-grey/#options" aria-label="1 of 3 options — Water bar — Afikim Tokyo mechanical (Shabbos mode, cold water)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -493,7 +493,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water bar — Afikim Noam 1 (Shabbos mode, hot and cold)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-bar-afikim-noam-1-silver/">Water bar — Afikim Noam 1 (Shabbos mode, hot and cold)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,349</strong> <span class="usd bdi">≈ $758</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-noam-1-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,349</strong> <span class="usd bdi">≈ $758</span></p><p class="gift-options"><a href="../../item/water-bar-afikim-noam-1-silver/#options" aria-label="1 of 3 options — Water bar — Afikim Noam 1 (Shabbos mode, hot and cold)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Afikim</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -510,7 +510,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/frying-pan-ikea-365-ceramic-28/">Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick</a></h3>
-      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../item/frying-pan-ikea-365-ceramic-28/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪79</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../item/frying-pan-ikea-365-ceramic-28/#options" aria-label="1 of 3 options — Ceramic frying pan — 28 cm, IKEA 365+ stainless steel, sol-gel ceramic non-stick">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
@@ -527,7 +527,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife set with block — 5 knives on a clear stand, ARCOS Niza"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/knife-block-arcos-niza-5-knives/">Knife set with block — 5 knives on a clear stand, ARCOS Niza</a></h3>
-      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../item/knife-block-arcos-niza-5-knives/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪499</strong> <span class="usd bdi">≈ $161</span></p><p class="gift-options"><a href="../../item/knife-block-arcos-niza-5-knives/#options" aria-label="1 of 3 options — Knife set with block — 5 knives on a clear stand, ARCOS Niza">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">ARCOS</span> · <span class="bdi">Cookshop</span></p></div>
   </article>
     
@@ -544,7 +544,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Knife set with block — 5 knives in a wood block, WMF Classic"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/knife-block-wmf-classic-5-knives-classica/">Knife set with block — 5 knives in a wood block, WMF Classic</a></h3>
-      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../item/knife-block-wmf-classic-5-knives-classica/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪699</strong> <span class="usd bdi">≈ $225</span></p><p class="gift-options"><a href="../../item/knife-block-wmf-classic-5-knives-classica/#options" aria-label="1 of 3 options — Knife set with block — 5 knives in a wood block, WMF Classic">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">WMF</span> · <span class="bdi">Classica Asher</span></p></div>
   </article>
     
@@ -561,7 +561,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cast-iron pot with lid — 3 L, 22 cm, IKEA Vardagen enamelled, dark grey-green"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dutch-oven-ikea-vardagen-3l-22cm/">Cast-iron pot with lid — 3 L, 22 cm, IKEA Vardagen enamelled, dark grey-green</a></h3>
-      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../item/dutch-oven-ikea-vardagen-3l-22cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪225</strong> <span class="usd bdi">≈ $73</span></p><p class="gift-options"><a href="../../item/dutch-oven-ikea-vardagen-3l-22cm/#options" aria-label="1 of 3 options — Cast-iron pot with lid — 3 L, 22 cm, IKEA Vardagen enamelled, dark grey-green">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">IKEA</span></p></div>
   </article>
     
@@ -578,7 +578,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Cast-iron pot with lid — 5.2 L, 26 cm, enamelled, Overmont"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dutch-oven-overmont-enamel-26cm/">Cast-iron pot with lid — 5.2 L, 26 cm, enamelled, Overmont</a></h3>
-      <p class="gift-price bdi"><strong>₪709</strong> <span class="usd bdi">≈ $229</span></p><p class="gift-options"><a href="../../item/dutch-oven-overmont-enamel-26cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪709</strong> <span class="usd bdi">≈ $229</span></p><p class="gift-options"><a href="../../item/dutch-oven-overmont-enamel-26cm/#options" aria-label="1 of 3 options — Cast-iron pot with lid — 5.2 L, 26 cm, enamelled, Overmont">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Overmont</span> · <span class="bdi">Culinartica</span></p></div>
   </article>
     
@@ -595,7 +595,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water filter pitcher — 2.4 L, Brita Maxtra with 4 filters"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-filter-pitcher-brita-maxtra-4-filters-hakol/">Water filter pitcher — 2.4 L, Brita Maxtra with 4 filters</a></h3>
-      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher-brita-maxtra-4-filters-hakol/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪230</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher-brita-maxtra-4-filters-hakol/#options" aria-label="1 of 3 options — Water filter pitcher — 2.4 L, Brita Maxtra with 4 filters">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">Hakol LaBait</span></p></div>
   </article>
     
@@ -612,7 +612,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Water filter pitcher — Brita Glass, SodaStream Israel"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/water-filter-pitcher-brita-glass-sodastream/">Water filter pitcher — Brita Glass, SodaStream Israel</a></h3>
-      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher-brita-glass-sodastream/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪299</strong> <span class="usd bdi">≈ $96</span></p><p class="gift-options"><a href="../../item/water-filter-pitcher-brita-glass-sodastream/#options" aria-label="1 of 3 options — Water filter pitcher — Brita Glass, SodaStream Israel">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Brita</span> · <span class="bdi">SodaStream Israel</span></p></div>
   </article>
     
@@ -646,7 +646,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dish drying rack — foldable bamboo, 42×33 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dish-drying-rack-bamboo-foldable-ace/">Dish drying rack — foldable bamboo, 42×33 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../item/dish-drying-rack-bamboo-foldable-ace/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../item/dish-drying-rack-bamboo-foldable-ace/#options" aria-label="1 of 3 options — Dish drying rack — foldable bamboo, 42×33 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
@@ -760,7 +760,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

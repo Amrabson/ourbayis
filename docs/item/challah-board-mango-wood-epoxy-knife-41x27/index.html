@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://pomeranzbooks.co.il">
 
@@ -161,7 +161,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -365,7 +365,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kiddush cup — sterling silver"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kiddush-cup-sterling-silver/">Kiddush cup — sterling silver</a></h3>
-      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../item/kiddush-cup-sterling-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪439</strong> <span class="usd bdi">≈ $142</span></p><p class="gift-options"><a href="../../item/kiddush-cup-sterling-silver/#options" aria-label="1 of 3 options — Kiddush cup — sterling silver">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -380,7 +380,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kiddush fountain — crystal, gold colour, 8 cups, 23×24 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kiddush-fountain-crystal-gold-8-cups-23x24cm/">Kiddush fountain — crystal, gold colour, 8 cups, 23×24 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../item/kiddush-fountain-crystal-gold-8-cups-23x24cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../item/kiddush-fountain-crystal-gold-8-cups-23x24cm/#options" aria-label="1 of 3 options — Kiddush fountain — crystal, gold colour, 8 cups, 23×24 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -395,7 +395,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shas — Talmudo Rakha, 20 volumes, 17 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shas-talmudo-rakha-20-vols-17cm/">Shas — Talmudo Rakha, 20 volumes, 17 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../item/shas-talmudo-rakha-20-vols-17cm/#options" aria-label="1 of 3 options — Shas — Talmudo Rakha, 20 volumes, 17 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Oz Vehadar</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -410,7 +410,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Kitzur Shulchan Aruch — Kleinman Edition, pocket size, 10-volume slipcased set"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/">Kitzur Shulchan Aruch — Kleinman Edition, pocket size, 10-volume slipcased set</a></h3>
-      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪422</strong> <span class="usd bdi">≈ $136</span></p><p class="gift-options"><a href="../../item/kitzur-shulchan-aruch-kleinman-pocket-10-vol-51701/#options" aria-label="1 of 3 options — Kitzur Shulchan Aruch — Kleinman Edition, pocket size, 10-volume slipcased set">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article>
     </div>
@@ -504,7 +504,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

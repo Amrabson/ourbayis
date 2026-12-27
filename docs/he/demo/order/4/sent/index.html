@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../../../static/style.css?v=1a2b94cfc9d">
 
 
 
@@ -125,7 +125,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="חיפוש מתנה או שם של זוג" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
@@ -148,14 +148,7 @@
       <button class="hamburger" id="hamburger" aria-label="תפריט" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
     </div>
   </div>
-  <nav class="cat-bar" aria-label="קנייה לפי חדר">
-    <div class="wrap cat-bar-inner">
-      <a href="../../../../../he/gifts/kitchen/">מטבח</a><a href="../../../../../he/gifts/appliances/">מוצרי חשמל</a><a href="../../../../../he/gifts/shabbos-table/">שולחן שבת ואירוח</a><a href="../../../../../he/gifts/bedding-and-bath/">מצעים ואמבטיה</a><a href="../../../../../he/gifts/judaica/">יודאיקה ותשמישי קדושה</a><a href="../../../../../he/gifts/home-essentials/">ציוד לבית</a><a href="../../../../../he/gifts/baby-and-bris/">תינוקות וברית</a>
-      <a href="../../../../../he/gift-ideas/">רעיונות למתנות</a>
-      <a class="cat-send" href="../../../../../he/send/">שליחת מתנה</a>
-      <a href="../../../../../he/guides/">מדריכים</a>
-    </div>
-  </nav>
+  
 </header>
 
 
@@ -184,22 +177,13 @@
       
       
     </section>
-    <p>תודה. נכתוב לכתובת האימייל שמסרתם.</p>
-    <h2 class="item-h">מה קורה עכשיו</h2>
-    <ol class="gift-steps">
-      
-      <li><div class="gift-step-body"><p>נשלח לכם במייל את הסכום וקישור לתשלום בתוך יום עבודה אחד.</p></div></li>
-      
-      <li><div class="gift-step-body"><p>אתם משלמים דרך הקישור. עד אז לא מחייבים אתכם בכלום.</p></div></li>
-      
-      <li><div class="gift-step-body"><p>אנחנו מזמינים את המתנה ומסדרים שתגיע.</p></div></li>
-      
-    </ol>
-    <p class="conc-promise"><strong>האתר לא גובה תשלום ואין בו שדות לכרטיס אשראי.</strong></p>
+    
+    <p>תודה. נכתוב לכתובת האימייל שמסרתם. נשלח לכם במייל את הסכום וקישור לתשלום בתוך יום עבודה אחד. אנחנו מזמינים את המתנה ומסדרים שתגיע.</p>
+    
     <p><a class="btn btn-ghost" href="../../../../../he/demo/order/4/sent/track-3/">מעקב אחרי ההזמנה</a></p>
     <p class="hint" data-kept hidden>גם המכשיר הזה זוכר: תמצאו את זה בעמוד הרשימה של הזוג.</p>
     
-    <p><a class="link-arrow" href="../../../../../he/demo/registry/">חזרה לרשימה <span aria-hidden="true">←</span></a></p>
+    <p><a class="link-arrow" href="../../../../../he/demo/registry/"><span aria-hidden="true">→</span> חזרה לרשימה</a></p>
     <p><a class="link-arrow" href="../../../../../he/remember/">להזכיר לי שמחה <span aria-hidden="true">←</span></a> <span class="hint">נשלח לכם אימייל בזמן לשלוח משהו.</span></p>
   </section>
 </article>
@@ -260,7 +244,7 @@
 
 
 
-<script src="../../../../../demo.js"></script><script src="../../../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../../../demo.js"></script><script src="../../../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

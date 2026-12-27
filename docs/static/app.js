@@ -13,11 +13,13 @@
   // in-page find (the couple's own gifts on /registry/items, a guest on a registry). Every typed word must appear in
   // the row's data-find in some spelling: as typed, without its plural ending (the rules of ob_search._singular), or
   // one of the other words in data-syn (ob_search.page_find_map: shabbat -> shabbos, plata -> platta). Niqqud and
-  // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches.
+  // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches. The words in FIND_WHOLE (the
+  // list ob_search.WHOLE) are also found inside others ("bin" in cabinet), so they have to stand by themselves.
   function findNorm(s) {
     return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
       .replace(/\s+/g, " ").trim();
   }
+  var FIND_WHOLE = ["shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "robe", "hammer", "פן", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", "שס"];
   function findSynonyms(raw) {
     var out = {};
     Object.keys(raw || {}).forEach(function (k) { out[findNorm(k)] = (raw[k] || []).map(findNorm); });
@@ -25,6 +27,7 @@
   }
   function findSingular(w) {
     var out = [];
+    if (FIND_WHOLE.indexOf(w) !== -1) return out;
     if (/[\u0590-\u05ff]/.test(w)) {
       if (w.length > 5 && /(ות|ים)$/.test(w)) out.push(w.slice(0, -2));
       if (w.length > 2 && /ה$/.test(w)) out.push(w.slice(0, -1) + "ת");
@@ -37,15 +40,26 @@
     return out;
   }
   function findParts(q, syn) {
-    q = findNorm(q);
-    return q ? q.split(" ").map(function (w) {
+    var words = findNorm(q).split(" ").filter(Boolean), parts = [], w, n;
+    function known(s) { return syn[s]; }
+    for (var i = 0; i < words.length; i += n) {
+      for (n = Math.min(4, words.length - i); n > 0; n--) {      // a phrase the list knows is one word ("garbage can")
+        w = words.slice(i, i + n).join(" ");
+        if (n === 1 || known(w) || findSingular(w).some(known)) break;
+      }
       var vs = [w].concat(syn[w] || []);
       findSingular(w).forEach(function (s) { vs.push(s); vs = vs.concat(syn[s] || []); });
-      return vs;
-    }) : [];
+      parts.push(vs);
+    }
+    return parts;
+  }
+  function findHas(text, v) {
+    var whole = FIND_WHOLE.indexOf(v) !== -1;
+    if (!whole && !/^[a-z]{1,3}$/.test(v)) return text.indexOf(v) !== -1;   // three letters or fewer open a word
+    return new RegExp("(^|[^a-zא-ת])" + v + (whole ? "s?($|[^a-zא-ת])" : "")).test(text);
   }
   function findMatch(text, parts) {
-    return parts.every(function (vs) { return vs.some(function (v) { return text.indexOf(v) !== -1; }); });
+    return parts.every(function (vs) { return vs.some(function (v) { return findHas(text, v); }); });
   }
   function findSynFrom(el) {
     try { return findSynonyms(JSON.parse(el.getAttribute("data-syn") || "{}")); } catch (e) { return {}; }
@@ -1302,7 +1316,7 @@
     if (hint) hint.hidden = n < 2 || finding;
     rows().forEach(function (r) {
       r.querySelector("[data-grip]").hidden = n < 2 || finding;   // a filtered list has no order to set
-      r.querySelectorAll("[data-step]").forEach(function (b) { b.hidden = false; });
+      r.querySelectorAll("[data-step], [data-mine-open]").forEach(function (b) { b.hidden = false; });
       stepState(r);
     });
   }
@@ -1313,6 +1327,8 @@
       var stop = b.getAttribute("data-step") < 0 ? v <= +q.min : v >= +q.max;
       b.setAttribute("aria-disabled", stop ? "true" : "false");
     });
+    var note = row.querySelector("[data-qty-note]");
+    if (note) note.textContent = v > 1 ? "×" + v : "";
   }
   function remember(row) {
     row._saved = { qty: row.elements.qty_wanted.value, priority: row.elements.priority.checked };
@@ -1374,6 +1390,14 @@
     stepState(row);
     clearTimeout(row._timer);
     row._timer = setTimeout(function () { save(row); }, 450);   // several taps, one save
+  });
+  // on a phone a gift's controls are folded: the arrow, or the gift itself, opens them
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mine-open]"), row = e.target.closest(".mine-row");
+    if (!row || (!b && (!e.target.closest(".mine-info, .mine-thumb") || e.target.closest("a, button")))) return;
+    b = row.querySelector("[data-mine-open]");
+    if (!b || !b.offsetParent) return;                       // a wide screen shows them all
+    b.setAttribute("aria-expanded", row.classList.toggle("is-open") ? "true" : "false");
   });
   window.addEventListener("pagehide", function () {
     rows().forEach(function (r) { if (r._timer) save(r); });

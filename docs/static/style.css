@@ -244,6 +244,9 @@ img, svg { vertical-align: middle; }
 .empty-note { color: var(--ink-soft); background: var(--paper-deep); padding: 18px 22px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
 .empty-note p { margin: 0 0 8px; }
 .empty-note p:last-child { margin-bottom: 0; }
+.reg-none { margin-top: 10px; }
+.reg-none strong { color: var(--ink); }
+.reg-none-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
 /* ---------------- modal ---------------- */
 .modal {
@@ -285,7 +288,10 @@ input:focus, select:focus, textarea:focus {
 }
 textarea { resize: vertical; }
 .check-label { display: flex; align-items: center; gap: 9px; }
-.check-label input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.check-label input { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.check-label:has(small) { align-items: flex-start; }
+.check-label:has(small) input { min-height: 0; margin-top: 3px; }   /* beside the first line; the whole label is the button */
+.check-label small.hint { display: block; margin-top: 2px; font-weight: 400; line-height: 1.45; }
 .form-panel {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 32px; box-shadow: var(--shadow); margin-top: 18px;
@@ -1201,8 +1207,11 @@ html[dir="rtl"] .stamp-inline { transform: rotate(4deg); }
   padding: clamp(32px, 5vw, 64px) 0 clamp(36px, 5vw, 64px);
 }
 .dash-title { font-size: clamp(2.3rem, 5vw, 4rem); line-height: .98; letter-spacing: -.03em; color: var(--navy); margin: 0 0 14px; }
-.dash-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0 0 24px; color: var(--ink-soft); font-size: .95rem; }
-.dash-meta > span:not(:last-child)::after { content: "\00b7"; padding-inline: 10px; color: var(--gold-bright); }
+/* the dot stands before each part; the one that opens a line falls in the strip that's cut off */
+.dash-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0 0 24px -20px; clip-path: inset(0 0 0 20px); color: var(--ink-soft); font-size: .95rem; }
+[dir="rtl"] .dash-meta { margin: 0 -20px 24px 0; clip-path: inset(0 20px 0 0); }
+.dash-meta > span { position: relative; margin-inline-start: 20px; }
+.dash-meta > span::before { content: "\00b7"; position: absolute; inset-inline-start: -20px; top: 50%; width: 20px; transform: translateY(-50%); text-align: center; line-height: 1; color: var(--gold-bright); }
 .dash-vis { font: 700 .68rem/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; border: 1px solid currentColor; }
 .dash-vis-draft { color: var(--danger); }
 .dash-vis-unlisted { color: var(--gold); }
@@ -2177,6 +2186,23 @@ main:focus { outline: none; }
    decoration (glass, grid paper, tape, stamps, double frames, serif italics) without
    deleting the earlier layers.
    ===================================================================================== */
+/* Heebo 3.100, from the site itself (2026-12-27; static/fonts, SIL Open Font License). Each file has every weight, and a
+   browser fetches one only when the page has a letter from its range. */
+@font-face {
+  font-family: "Heebo"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("fonts/heebo-hebrew.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-200F, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("fonts/heebo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F;
+}
+@font-face {
+  font-family: "Heebo"; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url("fonts/heebo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2010-206F, U+20AC, U+2122, U+2212, U+2215;
+}
 :root, .home, html[dir="rtl"] .home {
   --paper: #ffffff;
   --paper-deep: #f5f4f1;
@@ -2842,9 +2868,6 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 /* paste your list (2026-12-11): the review page, one card per pasted line */
 .paste-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .paste-wrote { margin: 0 0 8px; }
-.paste-controls { display: grid; gap: 6px; margin-top: 10px; }
-.paste-controls select { width: 100%; }
-.paste-best .starter-thumb { margin-top: 2px; }
 
 /* ---------- new home checklist (/checklist, 2026-12-11) ---------- */
 .ck-head { background: var(--peach); padding: clamp(28px, 4vw, 52px) 0 clamp(22px, 3vw, 36px); }
@@ -2959,7 +2982,7 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .packet-update-title { font-weight: 700; }
 .packet-update textarea { background: #fff; }
 .conc-flag { display: inline-block; margin-top: 4px; font-size: .8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f2f2f2; color: var(--ink-soft); white-space: nowrap; }
-.conc-flag-order { background: var(--green-soft); color: var(--green); }
+.conc-flag-order, .conc-flag-paid { background: var(--green-soft); color: var(--green); }
 .conc-flag-price, .conc-flag-quote { background: var(--gold-soft); color: var(--gold); }
 .conc-row-order td { background: #f6fbf7; }
 .conc-row-price td { background: #fffaf0; }
@@ -3321,6 +3344,7 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 .home.catalog-page .catalog-title { font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 6px; }
 .catalog-page .catalog-head .page-sub { max-width: none; font-size: 1rem; }
 .catalog-page .filter-bar { padding-top: 12px; border-bottom: 0; box-shadow: none; }
+@media (max-width: 520px) { .catalog-page .filter-bar { margin-inline: -16px; padding-inline: 16px; } }  /* as .section there */
 .catalog-page .catalog-controls { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; position: relative; }
 .catalog-page .catalog-controls .ctl { flex: 1 1 0; min-width: 0; }
 .catalog-page .catalog-controls .ctl-search { flex: 2 1 0; order: -2; }
@@ -3378,7 +3402,7 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
   .plus-form { top: 6px; inset-inline-end: 6px; }
 
   /* home: brands scroll sideways instead of stacking eight pictures */
-  .hx-brand-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding: 0 20px 8px; scrollbar-width: none; }
+  .hx-brand-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; --side: clamp(16px, 4vw, 40px); margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 8px; scrollbar-width: none; }  /* as .hx-wrap */
   .hx-brand-list li { flex: 0 0 150px; scroll-snap-align: center; }
   
 }
@@ -4115,6 +4139,7 @@ img[style*="none"] + .pic-alt { display: block; }
 .paper-box { width: 18px; height: 18px; margin-top: 3px; border: 1.5px solid #141414; border-radius: 3px; }
 .paper-what > span { display: block; font-size: 1rem; }
 .paper-price { font-weight: 700; }
+.paper-foot bdi { min-width: 0; overflow-wrap: anywhere; }
 .paper-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 24px; font-size: .95rem; }
 @media (max-width: 640px) { .paper-sheet { padding: 22px 18px; } .paper-names { font-size: 1.6rem; } }
 @media print {
@@ -4231,8 +4256,25 @@ img[style*="none"] + .pic-alt { display: block; }
 .dash-line a { color: var(--ink); font-weight: 700; text-underline-offset: 4px; }
 .rform-page details.rform-sec, .pay-way, .rform-page label[id] { scroll-margin-top: 20px; }
 .rform-page details.rform-close { margin-top: 26px; }
-/* a pasted list: a picture and a name, no tick box */
-.starter-page .starter-card-top.paste-best { grid-template-columns: 52px minmax(0, 1fr); }
+/* a pasted list: what each line became, and under it what else it could be */
+.paste-rows { max-width: 760px; }
+.starter-page .paste-row { padding: 16px 0; }
+.paste-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+.paste-pick legend { padding: 0; }
+.paste-pick .starter-card-top { padding: 6px 0; min-height: 44px; cursor: pointer; }
+.paste-pick .starter-card-top input[type="radio"] { width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--ink); }
+.starter-page .paste-pick .paste-other { grid-template-columns: 24px minmax(0, 1fr); }
+.paste-more { margin-inline-start: 34px; }
+.paste-more > summary { display: inline-flex; align-items: center; min-height: 44px; font-size: .92rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.paste-more > summary::-webkit-details-marker { display: none; }
+.paste-more[open] { margin-inline-start: 0; }
+.paste-more[open] > summary { margin-inline-start: 34px; }
+.starter-page .paste-row .mine-qty { margin-inline-start: 34px; }
+@supports selector(:has(a)) {
+  .paste-row:has(input[value="skip"]:checked) .mine-qty { display: none; }
+  .paste-more[open]:has(input:checked) > summary { display: none; }   /* what was chosen in it can't be folded out of sight */
+  .starter-page .paste-row:has(.paste-more:not([open])) .mine-qty { margin: -42px 0 0; margin-inline-start: auto; }   /* beside "Not this one?" */
+}
 
 /* ---------- 2026-12-25 (2): easier for guests ---------- */
 /* what was already given: folded under the gifts that are still open */
@@ -4386,7 +4428,19 @@ img[style*="none"] + .pic-alt { display: block; }
   .admin .admin-table thead { display: none; }
   .admin .admin-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .admin .admin-table td { display: block; padding: 2px 0; border: 0; overflow-wrap: anywhere; }
+  .admin .adm-facts tr { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; padding: 8px 0; }
+  .admin .adm-facts th { padding: 2px 0; border: 0; background: none; font-size: .88rem; font-weight: 500; color: var(--ink-soft); }
 }
+/* an order: what to do now, before everything else on its page (2026-12-27) */
+.adm-now { margin: 18px 0 28px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; scroll-margin-top: 20px; }
+.adm-now .item-h { margin: 0 0 8px; }
+.adm-now .stack-form { margin: 0 0 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.adm-now .stack-form input { display: block; max-width: 220px; }
+.adm-now .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.adm-now > .adm-done { margin-top: 10px; }
+.adm-now-first form { margin: 12px 0 10px; }
+.admin .dash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.packet-later > .packet { margin-top: 6px; }
 
 /* friends give one gift together (2026-12-26) */
 .tog-gift { margin: 0 0 20px; }
@@ -4513,6 +4567,34 @@ img[style*="none"] + .pic-alt { display: block; }
   .hx-feature-flip .hx-shot { order: 0; }
   .hx-shot { min-height: 260px; }
 }
+
+/* ---- ordering for a guest: a shorter form, paying right away; the couple's gifts folded on a phone (2026-12-27) ---- */
+.conc-more { margin: 4px 0 10px; }
+.conc-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; width: fit-content; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.conc-total-again { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 18px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.conc-total-again strong { font-size: 1.35rem; }
+details.track-msg > summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+details.track-msg > summary::-webkit-details-marker { display: none; }
+details.track-msg > summary::after { content: "+"; font-size: 1.5rem; font-weight: 400; }
+details.track-msg[open] > summary::after { content: "−"; }
+.track-pay-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.track-pay-go form { margin: 0; }
+.track-again { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 20px 0; }
+.mine-open, .mine-short { display: none; }
+@media (max-width: 640px) {
+  .is-live .mine-open:not([hidden]) {
+    display: grid; place-items: center; flex: none; order: 1; width: 44px; height: 44px; margin-inline-start: auto; padding: 0;
+    border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer;
+  }
+  .mine-open svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  .mine-row.is-open .mine-open svg { transform: rotate(180deg); }
+  .items-page .is-live .mine-info { flex: 1 1 calc(100% - 180px); }
+  .items-page .is-live .mine-row:not(.is-open) :is(.mine-qty, .check-label, .mine-actions) { display: none; }
+  .is-live .mine-row:not(.is-open) .mine-short { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+  .mine-short .ic-sm { display: none; width: 16px; height: 16px; color: var(--accent-deep); }
+  .mine-row:has(input[name="priority"]:checked) .mine-short .ic-sm { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .mine-open svg { transition: none; } }
 
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }

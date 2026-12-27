@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link rel="preconnect" href="https://www.ace.co.il">
 <link rel="preconnect" href="https://www.ikea.com">
@@ -129,7 +129,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="חיפוש מתנה או שם של זוג" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="חיפוש מתנה או שם של זוג" aria-label="חיפוש מתנה או שם של זוג">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="תפריט">
@@ -258,7 +258,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ארון אמבטיה — ארון עליון עם דלת זכוכית, שחור, 36×18×44 ס״מ (IKEA MOSSJÖN)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bathroom-cabinet-ikea-mossjoen-glass-door-36x44/">ארון אמבטיה — ארון עליון עם דלת זכוכית, שחור, 36×18×44 ס״מ (IKEA MOSSJÖN)</a></h3>
-      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../../he/item/bathroom-cabinet-ikea-mossjoen-glass-door-36x44/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪195</strong> <span class="usd bdi">≈ $63</span></p><p class="gift-options"><a href="../../../../he/item/bathroom-cabinet-ikea-mossjoen-glass-door-36x44/#options" aria-label="אחת מתוך 3 אפשרויות — ארון אמבטיה — ארון עליון עם דלת זכוכית, שחור, 36×18×44 ס״מ (IKEA MOSSJÖN)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
@@ -275,7 +275,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ארון אמבטיה — ארון עליון עם דלת, לבן, 60×32×75 ס״מ (IKEA ENHET)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/bathroom-cabinet-ikea-enhet-white-60x32x75/">ארון אמבטיה — ארון עליון עם דלת, לבן, 60×32×75 ס״מ (IKEA ENHET)</a></h3>
-      <p class="gift-price bdi"><strong>₪375</strong> <span class="usd bdi">≈ $121</span></p><p class="gift-options"><a href="../../../../he/item/bathroom-cabinet-ikea-enhet-white-60x32x75/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪375</strong> <span class="usd bdi">≈ $121</span></p><p class="gift-options"><a href="../../../../he/item/bathroom-cabinet-ikea-enhet-white-60x32x75/#options" aria-label="אחת מתוך 3 אפשרויות — ארון אמבטיה — ארון עליון עם דלת, לבן, 60×32×75 ס״מ (IKEA ENHET)">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">IKEA</span></p></div>
   </article>
     
@@ -309,7 +309,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סולם מדרגות — אלומיניום מתקפל 3 שלבים, סוזוקי, גובה 66 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/step-ladder-suzuki-3-step-homecenter/">סולם מדרגות — אלומיניום מתקפל 3 שלבים, סוזוקי, גובה 66 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../../he/item/step-ladder-suzuki-3-step-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪280</strong> <span class="usd bdi">≈ $90</span></p><p class="gift-options"><a href="../../../../he/item/step-ladder-suzuki-3-step-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סולם מדרגות — אלומיניום מתקפל 3 שלבים, סוזוקי, גובה 66 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -326,7 +326,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סולם מדרגות — אלומיניום מתקפל 4 שלבים, סוזוקי, גובה 87 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/step-ladder-suzuki-4-step-homecenter/">סולם מדרגות — אלומיניום מתקפל 4 שלבים, סוזוקי, גובה 87 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../../../he/item/step-ladder-suzuki-4-step-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪330</strong> <span class="usd bdi">≈ $106</span></p><p class="gift-options"><a href="../../../../he/item/step-ladder-suzuki-4-step-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סולם מדרגות — אלומיניום מתקפל 4 שלבים, סוזוקי, גובה 87 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -343,7 +343,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סולם מדרגות — אלומיניום מתקפל 6 שלבים, סוזוקי, גובה 130 ס״מ"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/step-ladder-suzuki-6-step-homecenter/">סולם מדרגות — אלומיניום מתקפל 6 שלבים, סוזוקי, גובה 130 ס״מ</a></h3>
-      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../../he/item/step-ladder-suzuki-6-step-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪430</strong> <span class="usd bdi">≈ $139</span></p><p class="gift-options"><a href="../../../../he/item/step-ladder-suzuki-6-step-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סולם מדרגות — אלומיניום מתקפל 6 שלבים, סוזוקי, גובה 130 ס״מ">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Suzuki</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -360,7 +360,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כבל מאריך — 3 מטר, לבן, נישקו"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/extension-cord-nisko-3m-homecenter/">כבל מאריך — 3 מטר, לבן, נישקו</a></h3>
-      <p class="gift-price bdi"><strong>₪40</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-options"><a href="../../../../he/item/extension-cord-nisko-3m-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪40</strong> <span class="usd bdi">≈ $13</span></p><p class="gift-options"><a href="../../../../he/item/extension-cord-nisko-3m-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — כבל מאריך — 3 מטר, לבן, נישקו">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -377,7 +377,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כבל מאריך — 5 מטר, לבן, נישקו"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/extension-cord-nisko-5m-homecenter/">כבל מאריך — 5 מטר, לבן, נישקו</a></h3>
-      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../../he/item/extension-cord-nisko-5m-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../../../he/item/extension-cord-nisko-5m-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — כבל מאריך — 5 מטר, לבן, נישקו">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -394,7 +394,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: כבל מאריך — תוף חשמל 4 שקעים, 10 מטר, נישקו"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/extension-reel-nisko-4-socket-10m-homecenter/">כבל מאריך — תוף חשמל 4 שקעים, 10 מטר, נישקו</a></h3>
-      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../../he/item/extension-reel-nisko-4-socket-10m-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../../he/item/extension-reel-nisko-4-socket-10m-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — כבל מאריך — תוף חשמל 4 שקעים, 10 מטר, נישקו">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Nisko</span> · <span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -411,7 +411,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ראש מקלחת — 3 מצבים, גימור ניקל, דגם SH 3-2"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/shower-head-3-modes-nickel-sh-3-2-homecenter/">ראש מקלחת — 3 מצבים, גימור ניקל, דגם SH 3-2</a></h3>
-      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../../he/item/shower-head-3-modes-nickel-sh-3-2-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪50</strong> <span class="usd bdi">≈ $16</span></p><p class="gift-options"><a href="../../../../he/item/shower-head-3-modes-nickel-sh-3-2-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — ראש מקלחת — 3 מצבים, גימור ניקל, דגם SH 3-2">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -428,7 +428,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ראש מקלחת — 5 מצבים, מיורקה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/shower-head-5-modes-mayorka-homecenter/">ראש מקלחת — 5 מצבים, מיורקה</a></h3>
-      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../../he/item/shower-head-5-modes-mayorka-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪70</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../../he/item/shower-head-5-modes-mayorka-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — ראש מקלחת — 5 מצבים, מיורקה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -445,7 +445,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: ראש מקלחת — גשם עגול 20 ס״מ, נירוסטה, שחור מט"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/shower-head-rain-round-20cm-stainless-black-homecenter/">ראש מקלחת — גשם עגול 20 ס״מ, נירוסטה, שחור מט</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../../he/item/shower-head-rain-round-20cm-stainless-black-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../../../he/item/shower-head-rain-round-20cm-stainless-black-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — ראש מקלחת — גשם עגול 20 ס״מ, נירוסטה, שחור מט">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -462,7 +462,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי יד — 19 חלקים לעבודות בית יומיומיות"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/hand-tool-set-19-piece-homecenter/">סט כלי יד — 19 חלקים לעבודות בית יומיומיות</a></h3>
-      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../../he/item/hand-tool-set-19-piece-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪80</strong> <span class="usd bdi">≈ $26</span></p><p class="gift-options"><a href="../../../../he/item/hand-tool-set-19-piece-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סט כלי יד — 19 חלקים לעבודות בית יומיומיות">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -479,7 +479,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי יד — 23 חלקים במארז קשיח"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/hand-tool-set-23-piece-case-homecenter/">סט כלי יד — 23 חלקים במארז קשיח</a></h3>
-      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../../he/item/hand-tool-set-23-piece-case-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪150</strong> <span class="usd bdi">≈ $48</span></p><p class="gift-options"><a href="../../../../he/item/hand-tool-set-23-piece-case-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סט כלי יד — 23 חלקים במארז קשיח">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -496,7 +496,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: סט כלי יד — 168 חלקים במזוודה"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/hand-tool-set-168-piece-case-homecenter/">סט כלי יד — 168 חלקים במזוודה</a></h3>
-      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../../he/item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪300</strong> <span class="usd bdi">≈ $97</span></p><p class="gift-options"><a href="../../../../he/item/hand-tool-set-168-piece-case-homecenter/#options" aria-label="אחת מתוך 3 אפשרויות — סט כלי יד — 168 חלקים במזוודה">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">Home Center</span></p></div>
   </article>
     
@@ -581,7 +581,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/pedal-bin-21l-hobby-life-ace/">פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE</a></h3>
-      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-21l-hobby-life-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪72</strong> <span class="usd bdi">≈ $23</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-21l-hobby-life-ace/#options" aria-label="אחת מתוך 3 אפשרויות — פח דוושה — 21 ליטר פלסטיק, HOBBY LIFE">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Hobby Life</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
@@ -598,7 +598,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/pedal-bin-50l-nickel-ace/">פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל</a></h3>
-      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪164</strong> <span class="usd bdi">≈ $53</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-50l-nickel-ace/#options" aria-label="אחת מתוך 3 אפשרויות — פח דוושה — 50 ליטר, 45×45×54 ס״מ, גימור ניקל">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="bdi">ACE</span></p></div>
   </article>
     
@@ -615,7 +615,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="הוספה לרשימה שלכם: פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../../he/item/pedal-bin-30l-ariane-silver-ace/">פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE</a></h3>
-      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="לכל 3 האפשרויות למתנה הזו">אחת מתוך 3 אפשרויות</a></p>
+      <p class="gift-price bdi"><strong>₪369</strong> <span class="usd bdi">≈ $119</span></p><p class="gift-options"><a href="../../../../he/item/pedal-bin-30l-ariane-silver-ace/#options" aria-label="אחת מתוך 3 אפשרויות — פח דוושה — 30 ליטר כסוף, סגירה שקטה ופח פנימי נשלף, ARIANE">אחת מתוך 3 אפשרויות</a></p>
       <p class="gift-sub"><span class="item-brand">Ariane</span> · <span class="bdi">ACE</span></p></div>
   </article>
     
@@ -763,7 +763,7 @@
 </div>
 
 
-<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../../demo.js"></script><script src="../../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

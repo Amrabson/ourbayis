@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://ksp.co.il">
 <link rel="preconnect" href="https://www.lastprice.co.il">
 
@@ -190,7 +190,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -267,7 +267,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Small freezer — 97 L, 3 drawers, Galanz"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/small-freezer/">Small freezer — 97 L, 3 drawers, Galanz</a></h3>
-      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../item/small-freezer/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪799</strong> <span class="usd bdi">≈ $258</span></p><p class="gift-options"><a href="../../../item/small-freezer/#options" aria-label="1 of 3 options — Small freezer — 97 L, 3 drawers, Galanz">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Galanz</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -282,7 +282,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Oven — built-in 70 L, Midea"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/oven-midea-65m90d2-bk/">Oven — built-in 70 L, Midea</a></h3>
-      <p class="gift-price bdi"><strong>₪989</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../item/oven-midea-65m90d2-bk/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪989</strong> <span class="usd bdi">≈ $319</span></p><p class="gift-options"><a href="../../../item/oven-midea-65m90d2-bk/#options" aria-label="1 of 3 options — Oven — built-in 70 L, Midea">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -297,7 +297,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Small freezer — 162 L, 6 drawers, Premier PF162W"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/small-freezer-premier-pf162w-162l/">Small freezer — 162 L, 6 drawers, Premier PF162W</a></h3>
-      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../../item/small-freezer-premier-pf162w-162l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../../item/small-freezer-premier-pf162w-162l/#options" aria-label="1 of 3 options — Small freezer — 162 L, 6 drawers, Premier PF162W">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Premier</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -312,7 +312,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Midea (14 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dishwasher/">Dishwasher — 60 cm, Midea (14 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,271</strong> <span class="usd bdi">≈ $410</span></p><p class="gift-options"><a href="../../../item/dishwasher/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,271</strong> <span class="usd bdi">≈ $410</span></p><p class="gift-options"><a href="../../../item/dishwasher/#options" aria-label="1 of 3 options — Dishwasher — 60 cm, Midea (14 settings)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -342,7 +342,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 8 kg heat-pump, Midea"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dryer-midea-md110h80/">Clothes dryer — 8 kg heat-pump, Midea</a></h3>
-      <p class="gift-price bdi"><strong>₪1,790</strong> <span class="usd bdi">≈ $577</span></p><p class="gift-options"><a href="../../../item/dryer-midea-md110h80/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,790</strong> <span class="usd bdi">≈ $577</span></p><p class="gift-options"><a href="../../../item/dryer-midea-md110h80/#options" aria-label="1 of 3 options — Clothes dryer — 8 kg heat-pump, Midea">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -357,7 +357,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 8 kg, LG"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/washing-machine/">Washing machine — 8 kg, LG</a></h3>
-      <p class="gift-price bdi"><strong>₪1,850</strong> <span class="usd bdi">≈ $597</span></p><p class="gift-options"><a href="../../../item/washing-machine/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,850</strong> <span class="usd bdi">≈ $597</span></p><p class="gift-options"><a href="../../../item/washing-machine/#options" aria-label="1 of 3 options — Washing machine — 8 kg, LG">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">LG</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -372,7 +372,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 8 kg, Bosch Serie 4"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/washing-machine-bosch-serie-4-wan24001il/">Washing machine — 8 kg, Bosch Serie 4</a></h3>
-      <p class="gift-price bdi"><strong>₪2,289</strong> <span class="usd bdi">≈ $738</span></p><p class="gift-options"><a href="../../../item/washing-machine-bosch-serie-4-wan24001il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,289</strong> <span class="usd bdi">≈ $738</span></p><p class="gift-options"><a href="../../../item/washing-machine-bosch-serie-4-wan24001il/#options" aria-label="1 of 3 options — Washing machine — 8 kg, Bosch Serie 4">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -387,7 +387,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Oven — built-in 71 L, AEG (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/oven/">Oven — built-in 71 L, AEG (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,299</strong> <span class="usd bdi">≈ $742</span></p><p class="gift-options"><a href="../../../item/oven/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,299</strong> <span class="usd bdi">≈ $742</span></p><p class="gift-options"><a href="../../../item/oven/#options" aria-label="1 of 3 options — Oven — built-in 71 L, AEG (Shabbos mode)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">AEG</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -402,7 +402,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge — 436 L top-freezer, Electrolux (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/fridge-electrolux-etm4302sc-436l/">Fridge — 436 L top-freezer, Electrolux (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,451</strong> <span class="usd bdi">≈ $791</span></p><p class="gift-options"><a href="../../../item/fridge-electrolux-etm4302sc-436l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,451</strong> <span class="usd bdi">≈ $791</span></p><p class="gift-options"><a href="../../../item/fridge-electrolux-etm4302sc-436l/#options" aria-label="1 of 3 options — Fridge — 436 L top-freezer, Electrolux (Shabbos mode)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Electrolux</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -417,7 +417,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/small-freezer-beko-rfne298l31wn-260l/">Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN</a></h3>
-      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../../item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,590</strong> <span class="usd bdi">≈ $835</span></p><p class="gift-options"><a href="../../../item/small-freezer-beko-rfne298l31wn-260l/#options" aria-label="1 of 3 options — Small freezer — 260 L no-frost, 7 drawers, Beko RFNE298L31WN">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Beko</span> · <span class="bdi">Bug</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -432,7 +432,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Bosch Serie 4 (13 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dishwasher-bosch-serie-4-sms4hki08e/">Dishwasher — 60 cm, Bosch Serie 4 (13 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,647</strong> <span class="usd bdi">≈ $854</span></p><p class="gift-options"><a href="../../../item/dishwasher-bosch-serie-4-sms4hki08e/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,647</strong> <span class="usd bdi">≈ $854</span></p><p class="gift-options"><a href="../../../item/dishwasher-bosch-serie-4-sms4hki08e/#options" aria-label="1 of 3 options — Dishwasher — 60 cm, Bosch Serie 4 (13 settings)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -447,7 +447,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Oven — built-in pyrolytic 71 L, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/oven-bosch-serie-6-hbg578ew3/">Oven — built-in pyrolytic 71 L, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪2,899</strong> <span class="usd bdi">≈ $935</span></p><p class="gift-options"><a href="../../../item/oven-bosch-serie-6-hbg578ew3/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,899</strong> <span class="usd bdi">≈ $935</span></p><p class="gift-options"><a href="../../../item/oven-bosch-serie-6-hbg578ew3/#options" aria-label="1 of 3 options — Oven — built-in pyrolytic 71 L, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -462,7 +462,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 8 kg heat-pump, Bosch Serie 4"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/clothes-dryer/">Clothes dryer — 8 kg heat-pump, Bosch Serie 4</a></h3>
-      <p class="gift-price bdi"><strong>₪3,370</strong> <span class="usd bdi">≈ $1,087</span></p><p class="gift-options"><a href="../../../item/clothes-dryer/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,370</strong> <span class="usd bdi">≈ $1,087</span></p><p class="gift-options"><a href="../../../item/clothes-dryer/#options" aria-label="1 of 3 options — Clothes dryer — 8 kg heat-pump, Bosch Serie 4">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -477,7 +477,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge — 421 L 4-door, Sharp"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/fridge-large-family-size/">Fridge — 421 L 4-door, Sharp</a></h3>
-      <p class="gift-price bdi"><strong>₪3,570</strong> <span class="usd bdi">≈ $1,152</span></p><p class="gift-options"><a href="../../../item/fridge-large-family-size/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,570</strong> <span class="usd bdi">≈ $1,152</span></p><p class="gift-options"><a href="../../../item/fridge-large-family-size/#options" aria-label="1 of 3 options — Fridge — 421 L 4-door, Sharp">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Sharp</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -492,7 +492,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 9 kg heat-pump, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dryer-bosch-serie-6-wqg2328il/">Clothes dryer — 9 kg heat-pump, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪3,749</strong> <span class="usd bdi">≈ $1,209</span></p><p class="gift-options"><a href="../../../item/dryer-bosch-serie-6-wqg2328il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,749</strong> <span class="usd bdi">≈ $1,209</span></p><p class="gift-options"><a href="../../../item/dryer-bosch-serie-6-wqg2328il/#options" aria-label="1 of 3 options — Clothes dryer — 9 kg heat-pump, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -507,7 +507,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Bosch Serie 4 (14 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/dishwasher-bosch-serie-4-sms4eci28e/">Dishwasher — 60 cm, Bosch Serie 4 (14 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪3,787</strong> <span class="usd bdi">≈ $1,222</span></p><p class="gift-options"><a href="../../../item/dishwasher-bosch-serie-4-sms4eci28e/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,787</strong> <span class="usd bdi">≈ $1,222</span></p><p class="gift-options"><a href="../../../item/dishwasher-bosch-serie-4-sms4eci28e/#options" aria-label="1 of 3 options — Dishwasher — 60 cm, Bosch Serie 4 (14 settings)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -522,7 +522,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 9 kg, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/washing-machine-bosch-serie-6-wgg24200il/">Washing machine — 9 kg, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪4,547</strong> <span class="usd bdi">≈ $1,467</span></p><p class="gift-options"><a href="../../../item/washing-machine-bosch-serie-6-wgg24200il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪4,547</strong> <span class="usd bdi">≈ $1,467</span></p><p class="gift-options"><a href="../../../item/washing-machine-bosch-serie-6-wgg24200il/#options" aria-label="1 of 3 options — Washing machine — 9 kg, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -537,7 +537,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Fridge — 530 L top-freezer, Samsung (Shabbos mode)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../../item/fridge-samsung-rt53dg7a14ww-530l/">Fridge — 530 L top-freezer, Samsung (Shabbos mode)</a></h3>
-      <p class="gift-price bdi"><strong>₪4,690</strong> <span class="usd bdi">≈ $1,513</span></p><p class="gift-options"><a href="../../../item/fridge-samsung-rt53dg7a14ww-530l/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪4,690</strong> <span class="usd bdi">≈ $1,513</span></p><p class="gift-options"><a href="../../../item/fridge-samsung-rt53dg7a14ww-530l/#options" aria-label="1 of 3 options — Fridge — 530 L top-freezer, Samsung (Shabbos mode)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Samsung</span> · <span class="bdi">Bug</span></p></div>
   </article>
     </div>
@@ -616,7 +616,7 @@
 </div>
 
 
-<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../../demo.js"></script><script src="../../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://ksp.co.il">
 
 
@@ -126,7 +126,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -255,7 +255,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Electric kettle"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/electric-kettle/">Electric kettle</a></h3>
-      <p class="gift-price bdi"><strong>₪61</strong> <span class="usd bdi">≈ $20</span></p><p class="gift-options"><a href="../../item/electric-kettle/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪61</strong> <span class="usd bdi">≈ $20</span></p><p class="gift-options"><a href="../../item/electric-kettle/#options" aria-label="1 of 3 options — Electric kettle">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -272,7 +272,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos urn (meicham)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shabbos-urn-meicham/">Shabbos urn (meicham)</a></h3>
-      <p class="gift-price bdi"><strong>₪462</strong> <span class="usd bdi">≈ $149</span></p><p class="gift-options"><a href="../../item/shabbos-urn-meicham/#options" aria-label="See all 7 options for this gift">1 of 7 options</a></p>
+      <p class="gift-price bdi"><strong>₪462</strong> <span class="usd bdi">≈ $149</span></p><p class="gift-options"><a href="../../item/shabbos-urn-meicham/#options" aria-label="1 of 7 options — Shabbos urn (meicham)">1 of 7 options</a></p>
       <p class="gift-sub"><span class="item-brand">Hidurit</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -289,7 +289,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Toaster oven — 30 L, Hyundai HATO-300B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/toaster-oven/">Toaster oven — 30 L, Hyundai HATO-300B</a></h3>
-      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/toaster-oven/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪229</strong> <span class="usd bdi">≈ $74</span></p><p class="gift-options"><a href="../../item/toaster-oven/#options" aria-label="1 of 3 options — Toaster oven — 30 L, Hyundai HATO-300B">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -306,7 +306,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Hand mixer — Bosch CleverMixx MFQ22100"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/hand-mixer/">Hand mixer — Bosch CleverMixx MFQ22100</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../item/hand-mixer/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../item/hand-mixer/#options" aria-label="1 of 3 options — Hand mixer — Bosch CleverMixx MFQ22100">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -322,7 +322,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Stand mixer"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/stand-mixer/">Stand mixer</a></h3>
-      <p class="gift-price bdi"><strong>₪2,290</strong> <span class="usd bdi">≈ $739</span></p><p class="gift-options"><a href="../../item/stand-mixer/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,290</strong> <span class="usd bdi">≈ $739</span></p><p class="gift-options"><a href="../../item/stand-mixer/#options" aria-label="1 of 3 options — Stand mixer">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">KitchenAid</span> · <span class="bdi">Machsanei Chashmal</span></p></div>
   </article>
     
@@ -339,7 +339,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Immersion blender — 600 W stainless, Bosch CleverMixx MSM2610B"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/immersion-blender/">Immersion blender — 600 W stainless, Bosch CleverMixx MSM2610B</a></h3>
-      <p class="gift-price bdi"><strong>₪189</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../item/immersion-blender/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪189</strong> <span class="usd bdi">≈ $61</span></p><p class="gift-options"><a href="../../item/immersion-blender/#options" aria-label="1 of 3 options — Immersion blender — 600 W stainless, Bosch CleverMixx MSM2610B">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -356,7 +356,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/slow-cooker-for-cholent/">Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)</a></h3>
-      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../item/slow-cooker-for-cholent/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪129</strong> <span class="usd bdi">≈ $42</span></p><p class="gift-options"><a href="../../item/slow-cooker-for-cholent/#options" aria-label="1 of 3 options — Slow cooker — 6.5 L, Gold Line ATL-066 (for cholent)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Gold Line</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -390,7 +390,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Microwave — 23 L digital, Sharp R-703Z(K)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/microwave/">Microwave — 23 L digital, Sharp R-703Z(K)</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/microwave/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/microwave/#options" aria-label="1 of 3 options — Microwave — 23 L digital, Sharp R-703Z(K)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Sharp</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -407,7 +407,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 8 kg, LG"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/washing-machine/">Washing machine — 8 kg, LG</a></h3>
-      <p class="gift-price bdi"><strong>₪1,850</strong> <span class="usd bdi">≈ $597</span></p><p class="gift-options"><a href="../../item/washing-machine/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,850</strong> <span class="usd bdi">≈ $597</span></p><p class="gift-options"><a href="../../item/washing-machine/#options" aria-label="1 of 3 options — Washing machine — 8 kg, LG">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">LG</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -424,7 +424,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 8 kg, Bosch Serie 4"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/washing-machine-bosch-serie-4-wan24001il/">Washing machine — 8 kg, Bosch Serie 4</a></h3>
-      <p class="gift-price bdi"><strong>₪2,289</strong> <span class="usd bdi">≈ $738</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-4-wan24001il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,289</strong> <span class="usd bdi">≈ $738</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-4-wan24001il/#options" aria-label="1 of 3 options — Washing machine — 8 kg, Bosch Serie 4">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -441,7 +441,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Washing machine — 9 kg, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/washing-machine-bosch-serie-6-wgg24200il/">Washing machine — 9 kg, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪4,547</strong> <span class="usd bdi">≈ $1,467</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-6-wgg24200il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪4,547</strong> <span class="usd bdi">≈ $1,467</span></p><p class="gift-options"><a href="../../item/washing-machine-bosch-serie-6-wgg24200il/#options" aria-label="1 of 3 options — Washing machine — 9 kg, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -458,7 +458,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Electric kettle — premium stainless"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/electric-kettle-premium-stainless/">Electric kettle — premium stainless</a></h3>
-      <p class="gift-price bdi"><strong>₪277</strong> <span class="usd bdi">≈ $89</span></p><p class="gift-options"><a href="../../item/electric-kettle-premium-stainless/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪277</strong> <span class="usd bdi">≈ $89</span></p><p class="gift-options"><a href="../../item/electric-kettle-premium-stainless/#options" aria-label="1 of 3 options — Electric kettle — premium stainless">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -475,7 +475,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Shabbos hot plate — large family size"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/shabbos-hot-plate-large-family-size/">Shabbos hot plate — large family size</a></h3>
-      <p class="gift-price bdi"><strong>₪114</strong> <span class="usd bdi">≈ $37</span></p><p class="gift-options"><a href="../../item/shabbos-hot-plate-large-family-size/#options" aria-label="See all 4 options for this gift">1 of 4 options</a></p>
+      <p class="gift-price bdi"><strong>₪114</strong> <span class="usd bdi">≈ $37</span></p><p class="gift-options"><a href="../../item/shabbos-hot-plate-large-family-size/#options" aria-label="1 of 4 options — Shabbos hot plate — large family size">1 of 4 options</a></p>
       <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -492,7 +492,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Coffee machine"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/coffee-machine/">Coffee machine</a></h3>
-      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../item/coffee-machine/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,089</strong> <span class="usd bdi">≈ $351</span></p><p class="gift-options"><a href="../../item/coffee-machine/#options" aria-label="1 of 3 options — Coffee machine">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Philips</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -526,7 +526,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Air fryer"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/air-fryer/">Air fryer</a></h3>
-      <p class="gift-price bdi"><strong>₪668</strong> <span class="usd bdi">≈ $215</span></p><p class="gift-options"><a href="../../item/air-fryer/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪668</strong> <span class="usd bdi">≈ $215</span></p><p class="gift-options"><a href="../../item/air-fryer/#options" aria-label="1 of 2 options — Air fryer">1 of 2 options</a></p>
       <p class="gift-sub"><span class="item-brand">Ninja</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -543,7 +543,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Blender — 1.5 L countertop, Hyundai HABT-8270"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/blender-full-size/">Blender — 1.5 L countertop, Hyundai HABT-8270</a></h3>
-      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../item/blender-full-size/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪159</strong> <span class="usd bdi">≈ $51</span></p><p class="gift-options"><a href="../../item/blender-full-size/#options" aria-label="1 of 3 options — Blender — 1.5 L countertop, Hyundai HABT-8270">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Hyundai</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -577,7 +577,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 8 kg heat-pump, Bosch Serie 4"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/clothes-dryer/">Clothes dryer — 8 kg heat-pump, Bosch Serie 4</a></h3>
-      <p class="gift-price bdi"><strong>₪3,370</strong> <span class="usd bdi">≈ $1,087</span></p><p class="gift-options"><a href="../../item/clothes-dryer/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,370</strong> <span class="usd bdi">≈ $1,087</span></p><p class="gift-options"><a href="../../item/clothes-dryer/#options" aria-label="1 of 3 options — Clothes dryer — 8 kg heat-pump, Bosch Serie 4">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -594,7 +594,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 8 kg heat-pump, Midea"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dryer-midea-md110h80/">Clothes dryer — 8 kg heat-pump, Midea</a></h3>
-      <p class="gift-price bdi"><strong>₪1,790</strong> <span class="usd bdi">≈ $577</span></p><p class="gift-options"><a href="../../item/dryer-midea-md110h80/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,790</strong> <span class="usd bdi">≈ $577</span></p><p class="gift-options"><a href="../../item/dryer-midea-md110h80/#options" aria-label="1 of 3 options — Clothes dryer — 8 kg heat-pump, Midea">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -611,7 +611,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Clothes dryer — 9 kg heat-pump, Bosch Serie 6"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dryer-bosch-serie-6-wqg2328il/">Clothes dryer — 9 kg heat-pump, Bosch Serie 6</a></h3>
-      <p class="gift-price bdi"><strong>₪3,749</strong> <span class="usd bdi">≈ $1,209</span></p><p class="gift-options"><a href="../../item/dryer-bosch-serie-6-wqg2328il/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪3,749</strong> <span class="usd bdi">≈ $1,209</span></p><p class="gift-options"><a href="../../item/dryer-bosch-serie-6-wqg2328il/#options" aria-label="1 of 3 options — Clothes dryer — 9 kg heat-pump, Bosch Serie 6">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -628,7 +628,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Midea (14 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dishwasher/">Dishwasher — 60 cm, Midea (14 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪1,271</strong> <span class="usd bdi">≈ $410</span></p><p class="gift-options"><a href="../../item/dishwasher/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪1,271</strong> <span class="usd bdi">≈ $410</span></p><p class="gift-options"><a href="../../item/dishwasher/#options" aria-label="1 of 3 options — Dishwasher — 60 cm, Midea (14 settings)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Midea</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -645,7 +645,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Dishwasher — 60 cm, Bosch Serie 4 (13 settings)"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/dishwasher-bosch-serie-4-sms4hki08e/">Dishwasher — 60 cm, Bosch Serie 4 (13 settings)</a></h3>
-      <p class="gift-price bdi"><strong>₪2,647</strong> <span class="usd bdi">≈ $854</span></p><p class="gift-options"><a href="../../item/dishwasher-bosch-serie-4-sms4hki08e/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,647</strong> <span class="usd bdi">≈ $854</span></p><p class="gift-options"><a href="../../item/dishwasher-bosch-serie-4-sms4hki08e/#options" aria-label="1 of 3 options — Dishwasher — 60 cm, Bosch Serie 4 (13 settings)">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Bosch</span> · <span class="bdi">KSP</span></p></div>
   </article>
     
@@ -759,7 +759,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>

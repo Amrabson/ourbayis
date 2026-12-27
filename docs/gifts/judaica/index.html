@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="../../static/apple-touch-icon.png?v=1a29a301d12">
 <link rel="manifest" href="../../static/manifest.webmanifest?v=1a2a52fb16b">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../static/style.css?v=1a2b4c073d4">
+
+<link rel="preload" href="../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../static/style.css?v=1a2b94cfc9d">
 <link rel="preconnect" href="https://www.heichal.co.il">
 <link rel="preconnect" href="https://pomeranzbooks.co.il">
 <link rel="preconnect" href="https://www.kdusha.co.il">
@@ -392,7 +392,7 @@
       <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg></span>
       <span class="brand-name">Our<em>Bayis</em></span>
     </a>
-    <form class="hdr-find" id="hdr-find" method="get" role="search" action="#">
+    <form class="hdr-find" id="hdr-find" method="get" role="search" aria-label="Search gifts or a couple&#39;s name" action="#">
       <input type="search" name="q" maxlength="80" autocomplete="off" placeholder="Search gifts or a couple&#39;s name" aria-label="Search gifts or a couple&#39;s name">
     </form>
     <nav class="main-nav" id="main-nav" aria-label="Menu">
@@ -489,7 +489,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Challah board &amp; knife"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/challah-board-knife/">Challah board &amp; knife</a></h3>
-      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/challah-board-knife/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪179</strong> <span class="usd bdi">≈ $58</span></p><p class="gift-options"><a href="../../item/challah-board-knife/#options" aria-label="1 of 3 options — Challah board &amp; knife">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -504,7 +504,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Challah board — mango wood with marble-handle knife"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/challah-board-mango-wood-marble-knife/">Challah board — mango wood with marble-handle knife</a></h3>
-      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../item/challah-board-mango-wood-marble-knife/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪310</strong> <span class="usd bdi">≈ $100</span></p><p class="gift-options"><a href="../../item/challah-board-mango-wood-marble-knife/#options" aria-label="1 of 3 options — Challah board — mango wood with marble-handle knife">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -519,7 +519,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Candlesticks — sterling silver"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/candlesticks-sterling-silver/">Candlesticks — sterling silver</a></h3>
-      <p class="gift-price bdi"><strong>₪2,211</strong> <span class="usd bdi">≈ $713</span></p><p class="gift-options"><a href="../../item/candlesticks-sterling-silver/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪2,211</strong> <span class="usd bdi">≈ $713</span></p><p class="gift-options"><a href="../../item/candlesticks-sterling-silver/#options" aria-label="1 of 3 options — Candlesticks — sterling silver">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Hazorfim</span></p></div>
   </article>
       </div>
@@ -542,7 +542,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Netilas yadayim cup — plastic, silver colour, 13 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/netilas-yadayim-cup-plastic-silver-13cm/">Netilas yadayim cup — plastic, silver colour, 13 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪38</strong> <span class="usd bdi">≈ $12</span></p><p class="gift-options"><a href="../../item/netilas-yadayim-cup-plastic-silver-13cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪38</strong> <span class="usd bdi">≈ $12</span></p><p class="gift-options"><a href="../../item/netilas-yadayim-cup-plastic-silver-13cm/#options" aria-label="1 of 3 options — Netilas yadayim cup — plastic, silver colour, 13 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -557,7 +557,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Netilas yadayim cup — stainless steel, 13 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/netilas-yadayim-cup-basin/">Netilas yadayim cup — stainless steel, 13 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/netilas-yadayim-cup-basin/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪90</strong> <span class="usd bdi">≈ $29</span></p><p class="gift-options"><a href="../../item/netilas-yadayim-cup-basin/#options" aria-label="1 of 3 options — Netilas yadayim cup — stainless steel, 13 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -572,7 +572,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mayim achronim — silver-plated, Jerusalem design"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mayim-achronim-set/">Mayim achronim — silver-plated, Jerusalem design</a></h3>
-      <p class="gift-price bdi"><strong>₪170</strong> <span class="usd bdi">≈ $55</span></p><p class="gift-options"><a href="../../item/mayim-achronim-set/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪170</strong> <span class="usd bdi">≈ $55</span></p><p class="gift-options"><a href="../../item/mayim-achronim-set/#options" aria-label="1 of 3 options — Mayim achronim — silver-plated, Jerusalem design">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -587,7 +587,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mayim achronim — &#39;Pearl&#39;, 18 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mayim-achronim-pearl-18cm/">Mayim achronim — &#39;Pearl&#39;, 18 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪340</strong> <span class="usd bdi">≈ $110</span></p><p class="gift-options"><a href="../../item/mayim-achronim-pearl-18cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪340</strong> <span class="usd bdi">≈ $110</span></p><p class="gift-options"><a href="../../item/mayim-achronim-pearl-18cm/#options" aria-label="1 of 3 options — Mayim achronim — &#39;Pearl&#39;, 18 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article>
       </div>
@@ -610,7 +610,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Mezuzah cases (set of 5) — clear, 12 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mezuzah-cases-set-of-5-clear-12cm/">Mezuzah cases (set of 5) — clear, 12 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/mezuzah-cases-set-of-5-clear-12cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪60</strong> <span class="usd bdi">≈ $19</span></p><p class="gift-options"><a href="../../item/mezuzah-cases-set-of-5-clear-12cm/#options" aria-label="1 of 3 options — Mezuzah cases (set of 5) — clear, 12 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -625,7 +625,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tzedakah box — white wood with &#39;Gate&#39; plaque, 11×18 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tzedakah-box-white-wood-gate-plaque-11x18cm/">Tzedakah box — white wood with &#39;Gate&#39; plaque, 11×18 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪155</strong> <span class="usd bdi">≈ $50</span></p><p class="gift-options"><a href="../../item/tzedakah-box-white-wood-gate-plaque-11x18cm/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪155</strong> <span class="usd bdi">≈ $50</span></p><p class="gift-options"><a href="../../item/tzedakah-box-white-wood-gate-plaque-11x18cm/#options" aria-label="1 of 3 options — Tzedakah box — white wood with &#39;Gate&#39; plaque, 11×18 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -640,7 +640,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tzedakah box — leather and wood, wall-hung XL, 27×18×9 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tzedakah-box-leather-wood-wall-xl/">Tzedakah box — leather and wood, wall-hung XL, 27×18×9 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../item/tzedakah-box-leather-wood-wall-xl/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪325</strong> <span class="usd bdi">≈ $105</span></p><p class="gift-options"><a href="../../item/tzedakah-box-leather-wood-wall-xl/#options" aria-label="1 of 3 options — Tzedakah box — leather and wood, wall-hung XL, 27×18×9 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -655,7 +655,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Birkas Habayis plaque — acrylic (Perspex), separate raised letters, from 50x90 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/birkas-habayis-perspex-separate-letters-kdusha/">Birkas Habayis plaque — acrylic (Perspex), separate raised letters, from 50x90 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../item/birkas-habayis-perspex-separate-letters-kdusha/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪549</strong> <span class="usd bdi">≈ $177</span></p><p class="gift-options"><a href="../../item/birkas-habayis-perspex-separate-letters-kdusha/#options" aria-label="1 of 3 options — Birkas Habayis plaque — acrylic (Perspex), separate raised letters, from 50x90 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">Kdusha</span></p></div>
   </article>
       </div>
@@ -693,7 +693,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Esrog box — wood with branch design, 11.5×20×10 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/esrog-box-wood-branches-11-5x20x10/">Esrog box — wood with branch design, 11.5×20×10 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/esrog-box-wood-branches-11-5x20x10/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪100</strong> <span class="usd bdi">≈ $32</span></p><p class="gift-options"><a href="../../item/esrog-box-wood-branches-11-5x20x10/#options" aria-label="1 of 3 options — Esrog box — wood with branch design, 11.5×20×10 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -708,7 +708,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Esrog box — faux leather with plaque, handle and lock, 12×19×12 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/esrog-box-faux-leather-plaque-lock-12x19x12/">Esrog box — faux leather with plaque, handle and lock, 12×19×12 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../item/esrog-box-faux-leather-plaque-lock-12x19x12/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪250</strong> <span class="usd bdi">≈ $81</span></p><p class="gift-options"><a href="../../item/esrog-box-faux-leather-plaque-lock-12x19x12/#options" aria-label="1 of 3 options — Esrog box — faux leather with plaque, handle and lock, 12×19×12 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Judaica Gifts</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -761,7 +761,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tallis and tefillin bags set — blue, with Rashi and Rabbeinu Tam bags"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tallis-tefillin-bags-blue-rashi-rt-771016/">Tallis and tefillin bags set — blue, with Rashi and Rabbeinu Tam bags</a></h3>
-      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/tallis-tefillin-bags-blue-rashi-rt-771016/#options" aria-label="See all 2 options for this gift">1 of 2 options</a></p>
+      <p class="gift-price bdi"><strong>₪200</strong> <span class="usd bdi">≈ $65</span></p><p class="gift-options"><a href="../../item/tallis-tefillin-bags-blue-rashi-rt-771016/#options" aria-label="1 of 2 options — Tallis and tefillin bags set — blue, with Rashi and Rabbeinu Tam bags">1 of 2 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -776,7 +776,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tallis — large wool, blue stripes, Ashkenaz style"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tallis-wool-blue-ashkenaz-4033/">Tallis — large wool, blue stripes, Ashkenaz style</a></h3>
-      <p class="gift-price bdi"><strong>₪470</strong> <span class="usd bdi">≈ $152</span></p><p class="gift-options"><a href="../../item/tallis-wool-blue-ashkenaz-4033/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪470</strong> <span class="usd bdi">≈ $152</span></p><p class="gift-options"><a href="../../item/tallis-wool-blue-ashkenaz-4033/#options" aria-label="1 of 3 options — Tallis — large wool, blue stripes, Ashkenaz style">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -791,7 +791,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tallis — premium wool Malchut, white velvet atarah, gold embroidery"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tallis-wool-malchut-white-velvet-atarah-kdusha/">Tallis — premium wool Malchut, white velvet atarah, gold embroidery</a></h3>
-      <p class="gift-price bdi"><strong>₪889</strong> <span class="usd bdi">≈ $287</span></p><p class="gift-options"><a href="../../item/tallis-wool-malchut-white-velvet-atarah-kdusha/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪889</strong> <span class="usd bdi">≈ $287</span></p><p class="gift-options"><a href="../../item/tallis-wool-malchut-white-velvet-atarah-kdusha/#options" aria-label="1 of 3 options — Tallis — premium wool Malchut, white velvet atarah, gold embroidery">1 of 3 options</a></p>
       <p class="gift-sub"><span class="bdi">Kdusha</span></p></div>
   </article>
       </div>
@@ -814,7 +814,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Tehillim — ArtScroll, pocket size, soft cover, Hebrew/English"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/tehillim-artscroll-pocket-soft-49532/">Tehillim — ArtScroll, pocket size, soft cover, Hebrew/English</a></h3>
-      <p class="gift-price bdi"><strong>₪77</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../item/tehillim-artscroll-pocket-soft-49532/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪77</strong> <span class="usd bdi">≈ $25</span></p><p class="gift-options"><a href="../../item/tehillim-artscroll-pocket-soft-49532/#options" aria-label="1 of 3 options — Tehillim — ArtScroll, pocket size, soft cover, Hebrew/English">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">ArtScroll / Mesorah</span> · <span class="bdi">Pomeranz Books</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -844,7 +844,7 @@
     <button class="plus-add" type="submit" aria-pressed="false" aria-label="Add to your registry: Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm"><svg class="ic plus-off" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic plus-on" aria-hidden="true"><use href="#i-check"/></svg></button>
   </form>
     <div class="gift-body"><h3 dir="auto"><a class="gift-name-link" href="../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/">Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm</a></h3>
-      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="See all 3 options for this gift">1 of 3 options</a></p>
+      <p class="gift-price bdi"><strong>₪479</strong> <span class="usd bdi">≈ $155</span></p><p class="gift-options"><a href="../../item/mikraos-gedolos-chumash-hamaor-large-5-vols/#options" aria-label="1 of 3 options — Chumash Mikraos Gedolos — HaMaor, large, 5 volumes, 24 x 16 cm">1 of 3 options</a></p>
       <p class="gift-sub"><span class="item-brand">HaMaor</span> · <span class="bdi">Heichal Menachem</span></p></div>
   </article><article class="gift-card  gift-card-shop"
     
@@ -1005,7 +1005,7 @@
 </div>
 
 
-<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b4c073c6"></script>
+<script src="../../demo.js"></script><script src="../../static/app.js?v=1a2b9462d7a"></script>
 
 </body>
 </html>
