@@ -94,6 +94,19 @@ def test_the_couple_says_it_arrived(said, client):
     assert i18n.T_EN["conc_paid_changed"] in shown and i18n.T_EN["conc_track_taken_arrived"] not in shown
 
 
+def test_a_new_price_on_another_gift_of_the_order(now, app_module):  # noqa: F811
+    """The guest has a question to answer there, so this gift's page doesn't tell them to wait for us."""
+    guest, slug, ids = now
+    _send(guest, slug, [ids["Kettle"], ids["Platta"]], ["order", "order"])
+    first, second = ("/o/" + app_module.concierge_track_token(r["id"]) for r in _reqs())
+    _post(guest, first + "/paid", first)
+    _run("UPDATE catalog_items SET price_nis=1100 WHERE seed_key='t-platta'")
+    page = unescape(_html(guest, first))
+    assert i18n.T_EN["conc_track_asking"] in page and i18n.T_EN["conc_paid_changed"] not in page and "paypal.me/ourbayis" not in page
+    page = unescape(_html(guest, second))
+    assert 'value="yes"' in page and i18n.T_EN["conc_paid_changed"] not in page
+
+
 def test_an_order_nobody_says_is_paid_for_is_cancelled_as_before(now, client):  # noqa: F811
     guest, slug, ids = now
     _send(guest, slug, [ids["Kettle"]], ["order"])

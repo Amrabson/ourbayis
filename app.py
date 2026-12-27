@@ -4477,7 +4477,7 @@ def concierge_track(token):
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled and not stuck else "",
                            token=token, price_q=_concierge_price_question(row, item, lang) if why == "price" else None,
                            said_changed=bool(row["paid_said"] and row["status"] in CONCIERGE_UNPAID and why != "price"
-                                             and (row["status"] == "new" or stuck)),
+                                             and (row["status"] == "new" or set(stuck.values()) - {"price"})),
                            taken={"gone": "conc_track_taken", "arrived": "conc_track_taken_arrived"}.get(why, ""),
                            eta=format_date(row["eta_date"], lang) if row["status"] == "ordered" else "",
                            conv=concierge_conversation(db, req_id),
