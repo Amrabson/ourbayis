@@ -3,7 +3,9 @@
 **Read this first instead of re-scanning the repo.** Keep this file, CHANGELOG_AI.md, and TODO_AI.md updated when making changes.
 
 ## Look (v5, 2026-11-30)
-Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds. Homepage = templates/index.html (hx-* classes): product-table hero (HERO_KEYS), inline sign-up + find cards (#hx-start), stores, steps (`route-sec`), feature rows, tools (`tools-sec`, 5 links, tested order), rooms (`rooms-sec`), Shana band, FAQ, close. Guest name/email are remembered in localStorage (`ob_guest`, app.js). v5.1 (same day) added The Knot store's rows: black `.cat-bar`
+Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds. The font is our own copy
+(2026-12-27): `static/fonts/heebo-*.woff2`, one variable file per script, declared at the top of the v5 layer and preloaded in base.html. Nothing on a page may wait for another company's
+server: when Google's didn't answer (a filter, a bad line), the page stayed blank. A changed font file needs a new name (it's cached for a year by its plain address). Homepage = templates/index.html (hx-* classes): product-table hero (HERO_KEYS), inline sign-up + find cards (#hx-start), stores, steps (`route-sec`), feature rows, tools (`tools-sec`, 5 links, tested order), rooms (`rooms-sec`), Shana band, FAQ, close. Guest name/email are remembered in localStorage (`ob_guest`, app.js). v5.1 (same day) added The Knot store's rows: black `.cat-bar`
 under the header + `.hdr-find` search, most-wanted carousel (`#hx-mw-track`), round room pictures, brands
 (`brand_tiles`, Universe first), room mosaic, pastel tokens `--peach/--sky/--sage/--blush`, product thumbnails on
 the couple's starter and items pages and in the gift dialog. Share cards: tools/make_og_cards.py. v5.2: the couple's
@@ -122,7 +124,11 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   one claim. Both pages draw it with `_gift_from.html`. `split_offer` = the ready messages, only while the hold lasts; they carry the
   registry's link, never the private `/g/` one.
 - `picks_page`: `session["pending_add"]`; `?g=12-45` shows someone else's shortlist (catalog ids only).
-- Ids out of a form or a link go through `_row_id(raw)` (0 for junk). `isdigit()` accepts "²", which `int()` doesn't.
+- Ids out of a form or a link go through `_row_id(raw)` (0 for junk). A `try` around `int()` isn't enough: 25 digits are a number to Python and an error to SQLite. `isdigit()` accepts "²",
+  which `int()` doesn't: use `re.fullmatch(r"[0-9]{1,5}", raw)`. `tests/test_odd_input.py`.
+- The couple's city is typed once. Pages show it with `city_name(city)` (`ob_packet.city_shown`): Hebrew on a Hebrew page and English on an English one when we know the city, else as typed.
+  `city_he` is another thing, the name in a store's list ("תל אביב-יפו"), for orders.
+- An `aria-label` on a link or button holds the words seen on it, with what it's about after them ("Open in store — Kettle"). `test_a11y.py` checks.
 - `home_rows` = received claims (not cash or chip-in) left-joined to `home_records`, plus records of their own. `item_bought` adds one
   with how many they bought (`qty`, m61), putting the gift back removes it when nothing was written on it. `warranties_ending` feeds the dashboard and `digest_lines`.
 
@@ -216,7 +222,7 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
 - `app.py` — routes, admin, CSRF (session token + form field), context processor. DB `ourbayis.db`
   (or `OB_DB_PATH` if set) lives next to app.py, auto-migrated + seeded on first run via `init_db()`.
 - `ob_db.py` — `connect(path)` (Row factory, `isolation_level=None`/autocommit, FK on, 10s busy
-  timeout), `MIGRATIONS` list + `migrate(db)` (tracked in `schema_migrations`, each migration
+  timeout), `MIGRATIONS` list + `migrate(db)` (tracked in `schema_migrations` and looked up again under the lock, since all web workers start at once after a Reload; each migration
   idempotent via `has_column`/`IF NOT EXISTS`), `write_txn(db)` (BEGIN IMMEDIATE + bounded retry
   on SQLITE_BUSY, reentrant-safe so a route can call `track()` from inside its own txn), `backup()`.
 - `ob_search.py` — `search_clause(q)` for the catalog and the couple's add-gifts list: every typed
@@ -1042,7 +1048,7 @@ shows only counts.
 **Add a whole collection (2026-12-09).** `/collections/<slug>/pick` (`collection_pick`, login + registry required) lists a collection's gifts as a starter-style checklist (shared macro `_starter_card.html`, same `#starter-form` JS). Pre-ticked: one buyable item per option_group (the "standard" tier, else the cheapest; none if the group already has a member on the registry) plus every buyable ungrouped item; unavailable items are never pre-ticked; items already on the registry are disabled. POST adds the checked ones (qty 1..99, skips duplicates, only this collection's gifts) and redirects to `/registry/items#mine`.
 
 ## Security headers (2026-12-11)
-Every response gets, from `set_security_headers` in app.py: a CSP (`default-src 'self'`; `script-src 'self'` with no inline scripts; styles `'self' 'unsafe-inline'` + Google Fonts; `img-src 'self' https: data:` because product pictures hot-link many store CDNs; `connect-src 'self'`; `frame-ancestors 'none'`; `object-src 'none'`; `form-action 'self'`; `base-uri 'self'`), nosniff, X-Frame-Options DENY, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, and HSTS only when `OB_SECURE_COOKIES` is on. Never add an inline `<script>` or `on*=` handler (use `data-*` in static/app.js). Private pages are listed in `NO_STORE_ENDPOINTS`. Password-reset mail is only sent when `OB_BASE_URL` or `OB_ALLOWED_HOSTS` is set on the live (https) setup. Full audit table: CHANGELOG_AI.md 2026-12-11.
+Every response gets, from `set_security_headers` in app.py: a CSP (`default-src 'self'`; `script-src 'self'` with no inline scripts; styles `'self' 'unsafe-inline'`; fonts `'self'`; `img-src 'self' https: data:` because product pictures hot-link many store CDNs; `connect-src 'self'`; `frame-ancestors 'none'`; `object-src 'none'`; `form-action 'self'`; `base-uri 'self'`), nosniff, X-Frame-Options DENY, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, and HSTS only when `OB_SECURE_COOKIES` is on. Never add an inline `<script>` or `on*=` handler (use `data-*` in static/app.js). Private pages are listed in `NO_STORE_ENDPOINTS`. Password-reset mail is only sent when `OB_BASE_URL` or `OB_ALLOWED_HOSTS` is set on the live (https) setup. Full audit table: CHANGELOG_AI.md 2026-12-11.
 - **Link and picture check (2026-12-11, migration 45 `link_checks`):** `manage.py check-links [--limit N] [--host H] [--apply]` via `ob_linkcheck.py` (injectable fetch/validate/clock; real fetcher reuses `ob_linkinfo`'s pinned connections and `check_url` on every redirect hop). Never requests `ob_pricecheck.NO_FETCH_HOSTS` (url or image). Statuses ok/moved/broken/refused/error; 403/429 = refused, never retried. `--apply` clears only broken `image` values; store URLs are never rewritten. One row per (item, kind). Results at `/admin/links` (read-only, English) + broken count on `/admin`. Weekly task in DEPLOY_AI.md; `daily` unchanged.
 
 ## The preview's example couple (2026-12-24)

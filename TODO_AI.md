@@ -1,5 +1,10 @@
 # TODO
 
+## Scheduled run 2 (2026-12-27)
+- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Fluent Hebrew read: the names in `_CITY_EN` and `_CITY_HE` (`ob_packet.py`), and whether English pages should say "Yerushalayim" or "Jerusalem" for a couple
+      that typed ירושלים (now "Yerushalayim").
+
 ## Giving with friends, a gift that's gone (2026-12-27)
 - [ ] Fluent Hebrew read: `tog_no_pay`, `tog_back`, `tog_give_back`.
 
@@ -77,7 +82,7 @@
 ## v8: search, cards, browsing pages (2026-12-24)
 - [x] Re-run `tools/export_static.py` (2026-12-24): the public preview shows v8.
 - [ ] Native Hebrew read of the `card_*`, `search_*`, `guides_t_*` and `cmp_find*` strings.
-- [ ] Optional: host the Heebo font ourselves (one connection fewer on a first visit).
+- [x] Host the Heebo font ourselves (2026-12-27: `static/fonts`).
 
 ## US transfers (2026-12-21)
 - [ ] Owner: join the Wise and Remitly affiliate programmes, then add a rule for wise.com and remitly.com in the admin's
@@ -133,6 +138,11 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-27, run 2): "Have us order it" doesn't ask by when the gift is needed, and for a bris or sheva brachos that's the first thing to know. Proposal: an
+      optional date on the order form ("Is there a date it has to be there by?"), shown on the order and in the to-do list, with "We can't promise a date. If the store can't make
+      it, we'll tell you before you pay." It changes what guests are told, so it isn't built.
+- [ ] Owner decision (2026-12-27, run 2), legal text: the privacy page doesn't say that product pictures come straight from the stores' servers, so a store sees the address
+      of whoever opens the page. One sentence would do. (Google no longer gets it: the font is ours now.)
 - [x] Built 2026-12-25 (owner agreed). Owner decision (2026-12-24, run 5): an unpaid order has no end. The gift goes back on the registry after 30 days, but the request stays open and its payment
       link works until someone else takes the gift. Proposal: cancel a request that's unpaid when its 30 days are over, tell the guest, and say so in the quote
       email ("we hold it until 23 January"). It changes what guests are told, so it isn't built.

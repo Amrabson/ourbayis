@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-27, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (1822 passed, 3 skipped). Read the previous run and the two rounds of the owner's that no run had read yet (most-wanted
+  gifts, giving with friends). Sent every kind of form with values that make no sense, as a guest, a couple and the admin, and opened every page with such values in its address.
+  Opened 80 pages in Chromium in both languages with an accessibility checker, and at 320, 360 and 375px.
+- Fixed: five places answered with an error 500. "²" as a Hebrew year in the registry's settings or as a delivery charge in the admin, and an id of 25 digits in the address
+  of a registry, an order form or a page for giving with friends.
+- Fixed (updates): when two processes of the site start together on a new version, the second one could fail on the migration the first had just done, and not start.
+- Fixed (giving with friends): the preview of the link in WhatsApp still said the friend was collecting, after the gift was taken or gone.
+- Fixed: "1 of 3 options" and "Open in store" were announced with other words than the ones seen, so someone who steers by voice couldn't press them. A test checks
+  this on the main pages. The search box in the header, the quote on an order's admin page and two columns in the admin had no name at all.
+- Fixed: the homepage and the catalog were a few pixels wider than a phone's screen. The registry's link on the paper list was cut off at 320px. "Back to the item" had its
+  arrow the wrong way.
+- Improved, **the font comes from our own site**. Every page waited for a stylesheet from Google before anything showed. In a test where Google took 300 ms, the homepage
+  showed after 0.4 seconds and now after 0.1. Where Google didn't answer at all, the page was still blank after 6 seconds, and now it makes no difference. Visitors' addresses no longer go to Google either.
+  It's the same Heebo, 41KB for both languages. Security headers no longer allow Google's font servers.
+- Improved, **the city in the reader's language**. A couple types "Yerushalayim" once; the Hebrew page says ירושלים, and the other way round. On the registry, its
+  preview in WhatsApp, the search pages and the dashboard. 58 names; one we don't know stays as typed.
+- Improved: the line under the title of the couple's overview no longer leaves a dot hanging at the end of a line on a phone.
+- No migration. Tests: 40 new, in `test_odd_input.py`, `test_own_font.py`, `test_city_shown.py` and `test_a11y.py`. Full suite: 1862 passed, 3 skipped.
+
 ## 2026-12-27, two tests that failed on some days (scheduled run 1, after pull request 10 was merged)
 - The test of a simcha by its Hebrew date would have failed in the few days before each date it uses, when a single date is too near to be reminded of. It has a
   set day now, and there is a test of those few days.
