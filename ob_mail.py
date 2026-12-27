@@ -1,20 +1,26 @@
 # -*- coding: utf-8 -*-
 """OurBayis mail outbox — persistent queue backed by `mail_outbox`, so a send
 survives a process restart and is visible even without SMTP configured.
-See SPEC_V3.md "Module layout" / ob_mail.py. Never logs message bodies."""
+See SPEC_V3.md "Module layout" / ob_mail.py. Never logs message bodies.
+Nothing here starts a thread: the host (PythonAnywhere) runs none in a web app, so an email given to one never left."""
+import logging
 import os
 import smtplib
-import threading
+import time
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
-from email.utils import formataddr
+from email.utils import formataddr, formatdate, make_msgid
 
 import ob_db
 import ob_security
 
 BACKOFF_MINUTES = [1, 5, 30, 120, 720]  # 1m, 5m, 30m, 2h, 12h
 MAX_ATTEMPTS = 6
+DOWN_DAYS = 3       # while the mail server itself is the trouble, an email is tried this long, every two hours at least
 LEASE_MINUTES = 10  # how long one sender holds a row before another may retry it
+REST_SECONDS = 60   # after the mail server didn't answer: until then no page of the site waits for it again
+_rest_until = 0.0
+queued = 0          # emails put in the outbox by this process (manage.py sends them when a command ends)
 
 
 def _smtp_config():
@@ -39,6 +45,9 @@ def build_message(sender, to, subject, body, reply_to="", html=None):
     msg["From"] = formataddr((os.environ.get("OB_MAIL_FROM_NAME", "OurBayis"), sender))
     msg["To"] = to
     msg["Subject"] = subject
+    msg["Date"] = formatdate()
+    msg["Message-ID"] = make_msgid(domain=sender.partition("@")[2] or "localhost")
+    msg["Auto-Submitted"] = "auto-generated"     # an "I'm away" reply isn't sent to it
     if reply_to and ob_security.valid_email(reply_to):
         msg["Reply-To"] = reply_to
     msg.set_content(body)
@@ -69,11 +78,11 @@ def _now_iso():
     return datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def enqueue(db, to, subject, body, db_path=None, reply_to="", html=None):
-    """Insert a queued row and, if SMTP is configured, kick off a best-effort
-    background attempt on its own connection. Returns the row id (None if `to`
-    isn't one valid address). `reply_to` is kept only if it's one valid address. `html` is the
-    optional designed version, stored in `body_html` and sent beside the text."""
+def enqueue(db, to, subject, body, reply_to="", html=None):
+    """Insert a queued row. It goes out right after the page that queued it (`send_waiting`), or at the end of a manage.py
+    command. Returns the row id (None if `to` isn't one valid address). `reply_to` is kept only if it's one valid address.
+    `html` is the optional designed version, stored in `body_html` and sent beside the text."""
+    global queued
     to = (to or "").strip()
     if not ob_security.valid_email(to):
         return None  # empty, or not exactly one address — never queue a multi-recipient send
@@ -87,29 +96,29 @@ def enqueue(db, to, subject, body, db_path=None, reply_to="", html=None):
             " VALUES (?,?,?, 'queued', ?, ?, ?)",
             (to, subject, body, _now_iso(), reply_to, html or None))
         row_id = cur.lastrowid
-    host, port, user, pw = _smtp_config()
-    if host and user and pw:
-        path = db_path or db.execute("PRAGMA database_list").fetchone()[2]
-
-        def _bg():
-            conn = ob_db.connect(path)
-            try:
-                attempt(conn, row_id)
-            finally:
-                conn.close()
-        threading.Thread(target=_bg, daemon=True).start()
+    queued += 1
     return row_id
+
+
+def _server_down(e):
+    """Is it the mail server (no answer, a wrong password, today's limit reached), not this one email?"""
+    if isinstance(e, smtplib.SMTPRecipientsRefused):
+        return False
+    if isinstance(e, smtplib.SMTPDataError):
+        return 400 <= e.smtp_code < 500 or "5.4.5" in str(e.smtp_error)    # 5.4.5 is Gmail's daily limit
+    return isinstance(e, OSError)      # smtplib's own errors are OSErrors too
 
 
 def attempt(db, row_id):
     """Try to send one queued row now. Marks sent on success; on failure bumps
     attempts, schedules the next try with backoff, records last_error (never
-    the body), and marks 'failed' after MAX_ATTEMPTS."""
+    the body), and marks 'failed' after MAX_ATTEMPTS. Returns "down" when the mail server is the
+    trouble, so the next email would fare the same; that isn't held against this one for DOWN_DAYS."""
     host, port, user, pw = _smtp_config()
     if not (host and user and pw):
         return  # stays queued — nothing to do without SMTP
-    # Take a lease first: the background thread from enqueue() and `manage.py send-mail` can
-    # reach the same row at once; only the one that moves next_attempt_at forward sends it.
+    # Take a lease first: two pages, or a page and `manage.py send-mail`, can reach the same
+    # row at once; only the one that moves next_attempt_at forward sends it.
     # If this process dies mid-send the lease simply runs out and the row is retried.
     now = _now_iso()
     lease = (datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=LEASE_MINUTES)).strftime("%Y-%m-%d %H:%M:%S")
@@ -128,26 +137,58 @@ def attempt(db, row_id):
             db.execute("UPDATE mail_outbox SET status='sent', sent_at=?, last_error='' WHERE id=?",
                        (_now_iso(), row_id))
     except Exception as e:  # noqa: BLE001 — smtplib/socket errors of many types
-        attempts = row["attempts"] + 1
-        status = "failed" if attempts >= MAX_ATTEMPTS else "queued"
-        idx = min(attempts - 1, len(BACKOFF_MINUTES) - 1)
+        attempts, down = row["attempts"] + 1, _server_down(e)
+        over = db.execute("SELECT ? < datetime('now', ?)", (row["created_at"], "-%d days" % DOWN_DAYS)).fetchone()[0]
+        status = "failed" if attempts >= MAX_ATTEMPTS and (over or not down) else "queued"
+        idx = min(attempts - 1, len(BACKOFF_MINUTES) - (2 if down else 1))
         next_at = (datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=BACKOFF_MINUTES[idx])).strftime("%Y-%m-%d %H:%M:%S")
         err = type(e).__name__  # error class only — never body content, and no secrets
         with ob_db.write_txn(db):
             db.execute(
                 "UPDATE mail_outbox SET attempts=?, status=?, next_attempt_at=?, last_error=? WHERE id=?",
                 (attempts, status, next_at, err, row_id))
+        if down:
+            return "down"
 
 
-def flush(db, limit=50):
-    """Process every due queued row synchronously — used by `manage.py send-mail`
-    (a scheduled task) since there's no SMTP daemon thread without SMTP config."""
+def due(db):
+    """Is an email waiting that can be tried now?"""
+    return time.monotonic() >= _rest_until and db.execute(
+        "SELECT 1 FROM mail_outbox WHERE status='queued' AND next_attempt_at<=? LIMIT 1", (_now_iso(),)).fetchone() is not None
+
+
+def flush(db, limit=50, newest=False):
+    """Send every due queued row, the longest waiting first (or the `newest`). Stops when the mail server is down: the rest
+    stay due. Used by `manage.py send-mail` (a scheduled task) and by `send_waiting`."""
+    global _rest_until
     rows = db.execute(
         "SELECT id FROM mail_outbox WHERE status='queued' AND next_attempt_at<=?"
-        " ORDER BY next_attempt_at LIMIT ?", (_now_iso(), limit)).fetchall()
-    for r in rows:
-        attempt(db, r["id"])
+        " ORDER BY " + ("attempts, id DESC" if newest else "next_attempt_at") + " LIMIT ?", (_now_iso(), limit)).fetchall()
+    for n, r in enumerate(rows, 1):
+        if attempt(db, r["id"]) == "down":
+            _rest_until = time.monotonic() + REST_SECONDS
+            return n
     return len(rows)
+
+
+def send_waiting(path, limit=10):
+    """Send what's due from the web process, once the page it answered has gone out (app.send_waiting_mail). The newest first:
+    someone is looking at their inbox for it. Never raises; an email that stays behind goes with a later page."""
+    try:
+        db = ob_db.connect(path)
+        try:
+            flush(db, limit, newest=True)
+        finally:
+            db.close()
+    except Exception as e:  # noqa: BLE001 — the page is already with the reader
+        logging.getLogger(__name__).warning("emails left waiting: %s", type(e).__name__)
+
+
+def waiting_long(db, hours=1):
+    """(how many emails were tried and are still waiting after this long, an error one of them got)."""
+    row = db.execute("SELECT COUNT(*), MAX(last_error) FROM mail_outbox WHERE status='queued' AND attempts > 0 AND created_at < datetime('now', ?)",
+                     ("-%d hours" % hours,)).fetchone()
+    return row[0], row[1] or ""
 
 
 def outbox_counts(db):

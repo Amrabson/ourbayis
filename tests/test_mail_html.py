@@ -186,7 +186,6 @@ def test_password_reset_mail(app_module, monkeypatch):
     monkeypatch.setenv("OB_SMTP_HOST", "smtp.example.com")
     monkeypatch.setenv("OB_SMTP_USER", "site@example.com")
     monkeypatch.setenv("OB_SMTP_PASS", "x")
-    monkeypatch.setattr(app_module.ob_mail.threading, "Thread", lambda **kw: type("T", (), {"start": lambda s: None})())
     client = app_module.app.test_client()
     signup(client, email="reset@b.com")
     tok = get_csrf(client.get("/forgot").get_data(as_text=True))

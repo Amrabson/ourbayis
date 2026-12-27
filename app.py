@@ -264,6 +264,15 @@ def count_page_views(resp):
     return resp
 
 
+@app.after_request
+def send_waiting_mail(resp):
+    """Emails go out once the page has: the reader has it, and this worker sends them before it takes the next one. The host runs no
+    threads in a web app. What couldn't be sent earlier and is due another try goes too."""
+    if request.endpoint != "static" and ob_mail.configured() and ob_mail.due(get_db()):
+        resp.call_on_close(lambda: ob_mail.send_waiting(DB_PATH))
+    return resp
+
+
 @app.before_request
 def refresh_rates():
     ob_money.ensure_fresh()  # picks up instance/rates.json written by `manage.py fetch-rates`
@@ -383,7 +392,7 @@ def rate_limited(bucket, limit=20, per=600):
 
 
 def send_mail(to, subject, body, reply_to="", html=None):
-    return ob_mail.enqueue(get_db(), to, subject, body, db_path=DB_PATH, reply_to=reply_to, html=html)
+    return ob_mail.enqueue(get_db(), to, subject, body, reply_to=reply_to, html=html)
 
 
 def mail_html(lang, body, button=None, item=None, footer=None, typed=(), also=None):
@@ -12253,6 +12262,7 @@ def admin_home():
             (n("SELECT COUNT(*) FROM catalog_items WHERE active=1 AND " + STALE_PRICE_SQL), "price is due for a check",
              "prices are due for a check", "admin_prices", {}),
             (int(_job_late(db, "daily")), "daily task has stopped running", "", "admin_setup", {}),
+            (ob_mail.waiting_long(db)[0], "email has waited for over an hour", "emails have waited for over an hour", "admin_setup", {}),
             (ob_mail.outbox_counts(db).get("failed", 0), "email couldn't be sent", "emails couldn't be sent", "admin_outbox", {})]
     week = "datetime('now', '-7 days')"
     return render_template(
@@ -12309,8 +12319,13 @@ def setup_rows(db):
         "Logins and private links are signed with it.", "Run setup-server: it makes a random one.")
     row(app.config.get("SESSION_COOKIE_SECURE"), True, "Logins over https only", "On.", "Off. setup-server turns it on.")
     sent = db.execute("SELECT MAX(sent_at) FROM mail_outbox WHERE status='sent'").fetchone()[0]
-    row(ob_mail.configured(), True, "Sending emails", "Set up. %s" % ("The last one went out on %s." % sent[:10] if sent else "None has gone out yet: send yourself a test below."),
-        "Couples and guests get no emails until this is set up. setup-server asks for the details.", "admin_outbox")
+    waiting, why = ob_mail.waiting_long(db)
+    row(ob_mail.configured() and not waiting, True, "Sending emails", "Set up. %s" % ("The last one went out on %s." % sent[:10] if sent else "None has gone out yet: send yourself a test below."),
+        "Couples and guests get no emails until this is set up. setup-server asks for the details." if not ob_mail.configured() else
+        "%s waited for over an hour. %s The site keeps trying. When you've fixed it, send yourself a test below." % (
+            "One email has" if waiting == 1 else "%d emails have" % waiting,
+            "The mail server doesn't accept the password: give setup-server a new one." if why == "SMTPAuthenticationError"
+            else "The mail server doesn't take them (%s)." % why), "admin_outbox")
     row(ob_security.valid_email(CONCIERGE_TO or NOTIFY_EMAIL), True, "Emails to you", "Orders and messages are emailed to you.",
         "Orders and messages show here, but nobody emails you about them. Give setup-server your address.")
     daily, bad = _job(db, "daily"), [r["name"] for r in db.execute("SELECT name FROM job_runs WHERE ok=0 AND name != 'daily' ORDER BY name")]

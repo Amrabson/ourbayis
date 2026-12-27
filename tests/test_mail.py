@@ -51,13 +51,12 @@ def test_enqueue_refuses_bad_recipient_and_flattens_subject(app_module):
 
 
 def test_two_senders_never_deliver_the_same_row_twice(app_module, monkeypatch):
-    """enqueue()'s background thread and `manage.py send-mail` can reach one row at once."""
+    """Two pages, or a page and `manage.py send-mail`, can reach one row at once."""
     import ob_db
     import ob_mail
     monkeypatch.setenv("OB_SMTP_HOST", "smtp.example.com")
     monkeypatch.setenv("OB_SMTP_USER", "u@example.com")
     monkeypatch.setenv("OB_SMTP_PASS", "x")
-    monkeypatch.setattr(ob_mail.threading, "Thread", lambda **kw: type("T", (), {"start": lambda s: None})())
     sent = []
     path = os.environ["OB_DB_PATH"]
 
@@ -85,7 +84,6 @@ def test_failed_send_is_retried_after_backoff_not_lease(app_module, monkeypatch)
     monkeypatch.setenv("OB_SMTP_HOST", "smtp.example.com")
     monkeypatch.setenv("OB_SMTP_USER", "u@example.com")
     monkeypatch.setenv("OB_SMTP_PASS", "x")
-    monkeypatch.setattr(ob_mail.threading, "Thread", lambda **kw: type("T", (), {"start": lambda s: None})())
 
     def boom(*a, **kw):
         raise OSError("down")

@@ -929,7 +929,10 @@ def main():
     sp.set_defaults(fn=cmd_refresh_registry_links)
 
     args = p.parse_args()
-    sys.exit(args.fn(args) or 0)
+    code = args.fn(args) or 0
+    if ob_mail.queued and args.fn not in (cmd_daily, cmd_send_mail):   # those two send by themselves
+        cmd_send_mail(argparse.Namespace(limit=200))
+    sys.exit(code)
 
 
 if __name__ == "__main__":
