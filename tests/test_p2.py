@@ -1355,7 +1355,8 @@ def test_registry_says_when_every_gift_is_taken(client, app_module):
     assert "registry is taken" not in guest.get(f"/r/{reg['slug']}").get_data(as_text=True)
     _claim(app_module, reg["slug"], next(iter(items.values()))["id"])
     html = guest.get(f"/r/{reg['slug']}").get_data(as_text=True)
-    assert "registry is taken" in html and 'data-modal="cash-modal">You can still send' in html
+    box = html[html.index('class="empty-note reg-none"'):html.index('id="reg-taken"')]
+    assert "registry is taken" in box and 'data-modal="cash-modal">Send a cash gift<' in box     # a button since 2026-12-27
     dash = client.get("/dashboard").get_data(as_text=True)
     assert "nothing left to choose" in dash and 'href="/registry/items#add-more"' in dash
 

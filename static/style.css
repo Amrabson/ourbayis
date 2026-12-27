@@ -244,6 +244,9 @@ img, svg { vertical-align: middle; }
 .empty-note { color: var(--ink-soft); background: var(--paper-deep); padding: 18px 22px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
 .empty-note p { margin: 0 0 8px; }
 .empty-note p:last-child { margin-bottom: 0; }
+.reg-none { margin-top: 10px; }
+.reg-none strong { color: var(--ink); }
+.reg-none-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
 /* ---------------- modal ---------------- */
 .modal {

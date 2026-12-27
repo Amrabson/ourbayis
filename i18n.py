@@ -215,7 +215,6 @@ T_EN = {
     "reg_empty": "No gifts on the registry yet. Check back soon.",
     "reg_all_taken": "Every gift on this registry is taken. Thank you, everyone!",
     "dash_all_taken": "Every gift on your registry is spoken for — guests who open it now have nothing left to choose.",
-    "reg_all_taken_cash": "You can still send the couple a cash gift →",
 
     # Auth
     "signup_title": "Start your registry",
@@ -445,6 +444,7 @@ T_EN = {
     "guest_cancel_done": "Reservation cancelled.",
 
     "mail_reserved_msg": "\n\nTheir message for you: “{msg}”",
+    "mail_last_gift": "Every gift on your registry is now taken. If more guests are on the way, add a few more for them to choose from:\n{link}",
     "mail_guest_address": "Have it delivered to:\n{address}",
     "mail_guest_no_address": "The couple hasn't added a delivery address yet, so ask them (or their family) where to send it before you order.",
     "mail_reserved_item_subj": "{name} reserved {item}",
@@ -2871,7 +2871,6 @@ T_EN = {
     "else_h": "Have something else in mind?",
     "else_b": "Choose any gift from our catalog. We'll order it and have it delivered to the couple.",
     "else_go": "Choose a gift",
-    "reg_all_taken_else": "Or choose something else for them →",
     "dash_other": "Not from your registry: they picked it from our catalog.",
     "mail_other_order_subj": "{name} is giving you {item}",
     "mail_other_order_body": "{name} chose a gift for you that isn't on your registry: {item}. They asked us to order it, and we'll email you when it's on its way.{note}",
@@ -3314,7 +3313,6 @@ T_HE = {
     "reg_empty": "עוד אין מתנות ברשימה. כדאי לחזור בקרוב.",
     "reg_all_taken": "כל המתנות ברשימה נלקחו. תודה לכולם!",
     "dash_all_taken": "כל המתנות ברשימה שלכם כבר נלקחו — לאורחים שנכנסים עכשיו אין מה לבחור.",
-    "reg_all_taken_cash": "עדיין אפשר לשלוח לזוג מתנה כספית ←",
 
     "signup_title": "פתיחת רשימה",
     "signup_sub": "חינם, שתי דקות, וכל רשימת המתנות שלכם בקישור אחד לשיתוף.",
@@ -3539,6 +3537,7 @@ T_HE = {
     "guest_cancel_done": "השריון בוטל.",
 
     "mail_reserved_msg": "\n\nההודעה שלהם אליכם: “{msg}”",
+    "mail_last_gift": "כל המתנות ברשימה שלכם נלקחו. אם עוד אורחים בדרך, כדאי להוסיף כמה מתנות שיהיה להם ממה לבחור:\n{link}",
     "mail_guest_address": "לשלוח אל:\n{address}",
     "mail_guest_no_address": "הזוג עוד לא הוסיף כתובת למשלוח, אז כדאי לשאול אותם (או את המשפחה) לאן לשלוח לפני שמזמינים.",
     "mail_reserved_item_subj": "{name}: שריון של {item}",
@@ -5975,7 +5974,6 @@ T_HE = {
     "else_h": "חשבתם על משהו אחר?",
     "else_b": "בחרו כל מתנה מהקטלוג שלנו. נזמין אותה ונדאג שתגיע לזוג.",
     "else_go": "לבחירת מתנה",
-    "reg_all_taken_else": "או לבחור להם משהו אחר ←",
     "dash_other": "לא מהרשימה שלכם: המתנה נבחרה מהקטלוג שלנו.",
     "mail_other_order_subj": "מתנה בשבילכם מאת {name}: {item}",
     "mail_other_order_body": "בחרו לכם מתנה שלא מהרשימה: {item}, מאת {name}. ביקשו שאנחנו נזמין אותה, ונכתוב לכם כשהיא בדרך.{note}",

@@ -410,11 +410,27 @@ def mail_item_pic(item, lang="en"):
         return None
 
 
+# the emails to a couple about a gift someone has just taken
+TAKEN_MAILS = {"mail_reserved_item", "mail_reserved_cash", "mail_reserved_chip", "mail_reserved_many", "mail_reserved_order"}
+
+
+def _nothing_left(db, reg):
+    """Is every gift on the registry taken, with guests still to come?"""
+    day = _event_day(reg["event_date"])
+    if reg["closed_at"] or (day and day < _today()):
+        return False
+    items = db.execute("SELECT * FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)).fetchall()
+    breakdown = item_claim_breakdown(reg["id"])
+    return bool(items) and all(gift_status(i, breakdown)["left"] <= 0 for i in items)
+
+
 def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False, item_label=None, items=None, **kw):
     """`<key>_subj` / `<key>_body` to the registry owner — and, with `to_helpers` (the gift emails),
     to every helper who turned them on — each in their own language (users.lang; falls back to the
     current reader's), with the registry title / item name in that language and a dashboard link.
-    `items`: a function lang -> text, for an email about several gifts (its {items})."""
+    `items`: a function lang -> text, for an email about several gifts (its {items}).
+    When the gift was the last one, the email says so: until they add more, a guest who opens the registry finds nothing."""
+    last = key in TAKEN_MAILS and _nothing_left(db, reg)
     people = [db.execute("SELECT email, lang FROM users WHERE id=?", (reg["user_id"],)).fetchone()]
     if to_helpers:
         people += db.execute(
@@ -440,7 +456,10 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
             words["items"] = items(lang)
         dash = mail_url("dashboard", lang)
         footer = _t("mail_owner_footer", lang).format(link=dash)
-        body = _t(key + "_body", lang).format(**words) + "\n\n" + footer
+        body = _t(key + "_body", lang).format(**words)
+        if last:
+            body += "\n\n" + tf("mail_last_gift", lang, link=mail_url("items_manage", lang, _anchor="add-more"))
+        body += "\n\n" + footer
         html = mail_html(lang, body, button=(_t("mail_btn_dashboard", lang), dash), footer=footer,
                          item=item,
                          typed=(words.get("name"), kw.get("guest_message"), kw.get("message"),
