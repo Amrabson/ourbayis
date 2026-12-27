@@ -62,7 +62,15 @@ WORDS = (
     ("shelving", "wall shelf, bookcase"),
     ("shoe shelf, מתקן נעליים, מתקן לנעליים, מדף נעליים", "shoe rack, shoe cabinet"),
     ("ac, ac unit, aircon, air con", "air conditioner"),
+    ("standing fan", "pedestal fan"),
     ("torch", "flashlight"),
+    ("full length mirror", "standing mirror"),
+    ("pouf, footstool, פוף", "ottoman"),
+    ("end table, שולחן צד", "coffee table, bedside table"),
+    ("כסא משרדי, כסא מחשב, כיסא מחשב, כסא לשולחן כתיבה", "desk chair"),
+    ("מכתבה", "שולחן כתיבה"), ("כסא", "כיסא"), ("כסאות", "כיסאות"),
+    ("robe, dressing gown, חלוק רחצה", "bathrobe"),
+    ("hairdryer, blow dryer, פן", "hair dryer"),
     ("surge protector, מפצל, מפצל חשמל", "power strip"),
     ("shabbos clock, shabbat clock", "shabbos timer"),
     ("toolbox, tool box, tool kit, ארגז כלים, כלי עבודה", "tool set"),
@@ -78,11 +86,16 @@ WORDS = (
     ("soup pot, stock pot, סיר מרק", "stockpot"),
     ("fleishig pots, milchig pots, meat pots, dairy pots, סירים בשריים, סירים חלביים", "pots & pans, pot set, stockpot"),
     ("dishes, dish set, dishes set, plate set, set of dishes, dinner set, סט צלחות, מערכת אוכל, סט ארוחה", "dinnerware"),
-    ("drinking glasses", "glassware"),
+    ("drinking glasses, כוסות שתייה, כוסות שתיה", "glassware"),
+    ("water pitcher, קראפה", "pitchers & carafes, water jug"),
+    ("kitchen table, שולחן מטבח", "dining table"),
     ("sieve, strainer", "colander"),
     ("tupperware, food containers, קופסאות אוכל", "food storage container"),
     ("dish towels, tea towels, מגבת מטבח", "kitchen towel"),
-    ("לוח חיתוך", "cutting board"),
+    ("bread board, לוח חיתוך", "cutting board"),
+    ("cheese grater, פומפיה, מגררת", "box grater"),
+    ("oven gloves, potholder, pot holder, כפפות אפייה", "oven mitts"),
+    ("סיר טיגון ללא שמן, מטגן ללא שמן", "air fryer"),
     ("סלטייה, סלטיה", "salad bowl"),
     ("fruit bowl", "serving bowl"),
     ("cake plate, מגש עוגות", "cake stand, cake dome"),
@@ -96,14 +109,20 @@ WORDS = (
     ("clothes horse, clothesline, laundry rack, מתלה כביסה, מתלה לכביסה", "clothes drying rack"),
     ("laundry bin, פח לכביסה", "laundry basket, laundry hamper"),
     ("vacum, vaccum, vaccuum", "vacuum"),
-    ("מטאטא ויעה", "dustpan"),
+    ("מטאטא ויעה, יעה ומטאטא", "dustpan"),
+    ("steam mop", "steam floor cleaner"),
     # Shabbos, Yom Tov, sefarim
     ("בלעך, בלך", "platta"),
     ("מפה לשבת", "shabbos tablecloth"),
     ("נרתיק, נרתיק טלית, נרתיק לטלית", "tallis bag, tallis and tefillin bags"),
     ("meichem, מייחם", "meicham"),
     ("חמין, סיר חמין", "slow cooker"),
-    ("licht, lichter", "candlestick"),
+    ("licht, lichter", "candlestick"), ("פמוטים מכסף", "פמוטי כסף"),
+    ("besamim box, spice box, קופסת בשמים", "besamim holder"),
+    ("chanukiya", "menorah"),
+    ("mezuzah cover, נרתיק מזוזה, נרתיק למזוזה", "mezuzah case"),
+    ("birchas habayis, birkat habayit, home blessing", "birkas habayis"),
+    ("tehilim, תהלים", "tehillim"), ("chumashim", "chumash"),
     ("negel vasser, negel vaser, neggel vasser, wash cup, washing bowl, כוס נטילת ידיים, כוס נטילת ידים, כוס נטילה", "netilas yadayim"),
     ('gemara, talmud, גמרא, גמרות, ש"ס', "shas"),
     ("mishna berurah, mishnah berurah, mishnah berura, mishna brura, mishnah brurah", "mishna berura"),
@@ -116,6 +135,8 @@ WORDS = (
     ("pack n play, pack and play, travel crib", "playpen"),
     ("bassinet, cradle", "baby crib"),
     ("onesie, onesies, baby clothes", "bodysuits"),
+    ("crib sheet, סדינים למיטת תינוק", "crib bedding"),
+    ("burp cloth, חיתולי טטרה, חיתולי בד", "muslin"),
     # makers, as they're written in Hebrew
     ("kitchen aid, קיטשן אייד, קיטשנאייד, קיצ'נאייד", "kitchenaid"), ("קנווד", "kenwood"), ("בוש", "bosch"), ("נינג'ה, נינגה", "ninja"),
     ("מג'ימיקס, מגימיקס", "magimix"), ("בריטה", "brita"), ("טפאל", "tefal"), ("דלונגי", "delonghi"), ("סמסונג", "samsung"),
@@ -129,7 +150,7 @@ for _typed, _ours in WORDS:
 
 # Words that are also found inside others: "shas" in Shabbos (as a plural), "bin" in cabinet, "תה" in תהילים, "קלחת" in מקלחת. They have to be
 # a word by themselves, and lose no plural ending. app.js FIND_WHOLE is the same list.
-WHOLE = {"shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", 'ש"ס'}
+WHOLE = {"shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "robe", "hammer", "פן", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", 'ש"ס'}
 # A name with one of these before its " — " is something for the thing, not the thing: it comes after, unless it's what was typed.
 FOR_THE_THING = ("cover", "protector", "organizer", "sharpener")
 
