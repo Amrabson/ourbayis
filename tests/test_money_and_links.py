@@ -101,6 +101,21 @@ def test_the_owner_is_asked_to_follow_up_only_after_that(app_module):
     assert app_module.concierge_flag(dict(row, pay_link=""))[0] == "chase"     # sent by hand: the site has no link to remind with
 
 
+def test_reminders_by_whatsapp_count_from_any_of_the_gifts(quoted, remind, app_module):  # noqa: F811
+    """One sent from the second gift's page wasn't seen by the job, which looks at the first."""
+    _guest, admin, _tok, _urls = quoted
+    _run("UPDATE concierge_requests SET guest_phone='+1 718 555 0100'")
+    second, n = _reqs()[1]["id"], len(_to(GUEST))
+    _ago(3)
+    for _i in range(2):
+        r = admin.post("/admin/concierge/%d/whatsapp/remind" % second,
+                       data=dict(csrf_token=get_csrf(_html(admin, "/admin/concierge/%d" % second))))
+        assert r.status_code == 302 and r.headers["Location"].startswith("https://wa.me/17185550100")
+    _ago(20)
+    _pay_by(app_module, 2)
+    assert remind() == 0 and len(_to(GUEST)) == n
+
+
 # ---- money
 def test_the_money_page_adds_up_the_months(quoted, app_module):  # noqa: F811
     _guest, admin, _tok, _urls = quoted

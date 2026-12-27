@@ -33,7 +33,9 @@
     </section>
     {% endif %}
 
-    {% if taken %}
+    {% if said_changed %}
+    <div class="track-price"><p><strong>{{ t('conc_paid_changed') }}</strong></p></div>
+    {% elif taken %}
     <div class="track-price"><p><strong>{{ t(taken) }}</strong></p></div>
     {% endif %}
 
@@ -72,7 +74,7 @@
       {% endfor %}
     </ol>
     {% if eta_late %}<p class="track-next">{{ tf('conc_track_eta_late', date=eta) }}</p>
-    {% elif next_key and not price_q and not (pay_link and row['paid_said']) %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
+    {% elif next_key and not price_q and not said_changed and not (pay_link and row['paid_said']) %}<p class="track-next">{{ t(next_key) }}</p>{% endif %}
     {% endif %}
 
     {% if not cancelled %}

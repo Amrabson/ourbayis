@@ -3193,6 +3193,12 @@ def _concierge_one_left(db, row):
 CONCIERGE_UNPAID = ("new", "quoted")
 
 
+def paid_or_says(order):
+    """Is this order paid for, or does the guest say so and nobody has looked yet? Then only we cancel it: there may be money
+    to give back."""
+    return order["status"] != "cancelled" and (order["status"] not in CONCIERGE_UNPAID or bool(order["paid_said"]))
+
+
 def _tell_operator(subject, body, reply_to=""):
     to = CONCIERGE_TO or NOTIFY_EMAIL
     if to:
@@ -3201,9 +3207,11 @@ def _tell_operator(subject, body, reply_to=""):
 
 def _concierge_hold_gone(db, row):
     """Did the reservation behind an order run out, and can the couple's gift not be given any more: someone else has it
-    by now, or it's off the registry?"""
+    by now, or it's off the registry? Or did the couple delete their account, and the reservation with it?"""
     c = db.execute("SELECT * FROM claims WHERE id=?", (row["claim_id"] or 0,)).fetchone()
-    if c is None or not hold_over(c):
+    if c is None:
+        return bool(row["claim_id"])
+    if not hold_over(c):
         return False
     item = db.execute("SELECT * FROM registry_items WHERE id=?", (c["item_id"],)).fetchone()
     if item is not None and item["archived"] == 3:   # it was never on the registry: gone only if they have one by now
@@ -3448,15 +3456,15 @@ def _concierge_moved(db, reg):
 
 def _concierge_registry_gone(db, uid):
     """An account is about to be deleted with its registries: orders nobody paid for are cancelled (one email per guest's
-    order), and we hear about those and about the paid ones, which have no address any more. Inside the caller's write
-    transaction, before the delete."""
+    order), and we hear about those and about the paid ones (paid_or_says), which have no address any more. Inside the
+    caller's write transaction, before the delete."""
     rows = db.execute("SELECT q.*, r.couple_names FROM concierge_requests q JOIN registries r ON r.id=q.registry_id"
                       " WHERE r.user_id=? AND q.status NOT IN ('delivered', 'cancelled') ORDER BY q.id", (uid,)).fetchall()
     if not rows:
         return
     off = {}
     for r in rows:
-        if r["status"] in CONCIERGE_UNPAID:
+        if not paid_or_says(r):
             off.setdefault(r["together"] or -r["id"], []).append(r)
         else:
             _concierge_log(db, r["id"], "address", "The couple deleted their account: there is no address any more")
@@ -3467,10 +3475,12 @@ def _concierge_registry_gone(db, uid):
         for r in order:
             _concierge_cancel_unpaid(db, r, "The couple deleted their account: cancelled", whole=True)
     said = {"new": "is cancelled", "quoted": "is cancelled, but its payment link still works: deactivate it",
-            "paid": "is paid and not ordered yet: write to the guest", "ordered": "is ordered: ask the store where it goes"}
+            "paid": "is paid and not ordered yet: write to the guest", "ordered": "is ordered: ask the store where it goes",
+            "said": "isn't cancelled, because the guest says they paid: see if it came in, and write to them"}
     _tell_operator("Concierge: %s deleted their account" % (rows[0]["couple_names"] or "a couple"),
                    "Their registry and address are gone.\n\n" + "\n\n".join("#%d %s, from %s, %s.\n%s" % (
-                       r["id"], _concierge_name(db, [r], "en"), r["guest_name"], said[r["status"]],
+                       r["id"], _concierge_name(db, [r], "en"), r["guest_name"],
+                       said["said" if r["status"] in CONCIERGE_UNPAID and r["paid_said"] else r["status"]],
                        ext_url("admin_concierge_detail", req_id=r["id"])) for r in rows))
 
 
@@ -4120,16 +4130,20 @@ def concierge_track_answer(token):
             left = _concierge_new_total(db, req_id, q["old_total"])
             owed = _concierge_settle(db, row, q["old_total"], q["total"])
             extra = ("\n\n" + owed if owed else
+                     "\n\nThey say they already paid ₪%s with the link they had. Look for it first: if it's there, ask only for"
+                     " the difference." % _concierge_money(q["old_total"]) if left and row["paid_said"] else
                      "\n\nThe payment link you sent was for ₪%s and is off their page: send a new quote." % (
                          _concierge_money(q["old_total"])) if left else "")
             note = ("%s agreed to the new price for #%d: total ₪%s.%s\n\n%s" % (
                 row["guest_name"], req_id, _concierge_money(q["total"]), extra, admin))
-            flash(_t("conc_track_price_yes_link" if left else "conc_track_price_yes_done", lang), "ok")
+            if not (left and row["paid_said"]):   # (their page says what happens now)
+                flash(_t("conc_track_price_yes_link" if left else "conc_track_price_yes_done", lang), "ok")
         else:
-            if row["status"] == "paid":
+            if paid_or_says(row):
                 _concierge_log(db, req_id, "guest:price_no", "Guest declined the new price: refund and cancel")
-                note = ("%s declined the new price for #%d and has already paid: refund them, then mark the request"
-                        " cancelled.\n\n%s" % (row["guest_name"], req_id, admin))
+                note = ("%s declined the new price for #%d and %s, then mark the request"
+                        " cancelled.\n\n%s" % (row["guest_name"], req_id, "has already paid: refund them" if row["status"] == "paid"
+                                             else "says they paid: see if it came in, give it back", admin))
                 flash(_t("conc_track_price_no_paid", lang), "ok")
             else:
                 same = _concierge_same(db, row)
@@ -4199,8 +4213,8 @@ def admin_concierge_not_paid(req_id):
 
 @app.route("/o/<token>/cancel", methods=["POST"])
 def concierge_track_cancel(token):
-    """The guest cancels their own request, only while nothing has been paid (new or quoted). After that the
-    operator has to refund by hand, so the page offers the message box instead."""
+    """The guest cancels their own request, only while nothing has been paid (new or quoted, and they didn't say they
+    paid). After that the operator has to refund by hand, so the page offers the message box instead."""
     req_id = _track_req_id(token)
     if rate_limited("conc_cancel", limit=10, per=600):
         abort(429)
@@ -4210,7 +4224,7 @@ def concierge_track_cancel(token):
         row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
         if not row:
             abort(404)
-        if row["status"] not in ("new", "quoted"):
+        if row["status"] == "cancelled" or paid_or_says(row):
             flash(_t("conc_track_cancel_no", lang), "err")
             return redirect(url_for("concierge_track", token=token))
         left = _concierge_cancel_unpaid(db, row, "Guest cancelled from their tracking page")
@@ -4414,6 +4428,8 @@ def concierge_track(token):
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled and not stuck else "",
                            token=token, price_q=_concierge_price_question(row, item, lang) if why == "price" else None,
+                           said_changed=bool(row["paid_said"] and row["status"] in CONCIERGE_UNPAID and why != "price"
+                                             and (row["status"] == "new" or stuck)),
                            taken={"gone": "conc_track_taken", "arrived": "conc_track_taken_arrived"}.get(why, ""),
                            eta=format_date(row["eta_date"], lang) if row["status"] == "ordered" else "",
                            conv=concierge_conversation(db, req_id),
@@ -5192,6 +5208,10 @@ def admin_concierge_whatsapp(req_id, key):
         if key == "quote":
             _concierge_quoted(db, _concierge_due(db, row))   # the date in the text they're about to get
         _concierge_log(db, req_id, "wa:" + key, "WhatsApp opened: %s" % title)
+        if key == "remind":   # it's for all the gifts of one payment, as by email (_remind_now counts them)
+            for r in _concierge_due(db, row):
+                if r["id"] != req_id:
+                    _concierge_log(db, r["id"], "wa:remind", "Reminded together with #%d" % req_id)
         db.execute("UPDATE concierge_requests SET guest_msg_unread=0 WHERE id=?", (req_id,))
     return redirect("https://wa.me/%s?text=%s" % (number, quote(concierge_wa_text(row, subject, body), safe="")))
 
@@ -8931,7 +8951,7 @@ def dashboard():
         gifts = []
         breakdown = item_claim_breakdown(reg["id"])
         orders = {r["claim_id"]: r for r in db.execute(   # the gifts guests asked us to order
-            "SELECT q.claim_id, q.status, q.eta_date, q.guest_name, COALESCE(NULLIF(q.link_store, ''), k.store, '') AS store"
+            "SELECT q.claim_id, q.status, q.paid_said, q.eta_date, q.guest_name, COALESCE(NULLIF(q.link_store, ''), k.store, '') AS store"
             " FROM concierge_requests q LEFT JOIN catalog_items k ON k.id=q.catalog_id"
             " WHERE q.claim_id IN (SELECT id FROM claims WHERE registry_id=?) ORDER BY q.id", (reg["id"],))}
         for row in db.execute(
@@ -8953,6 +8973,7 @@ def dashboard():
                                and gift_over(gft, breakdown.get(gft["item_id"]) or _blank_breakdown()))
             order = orders.get(gft["id"])
             gft["order"] = order["status"] if order is not None else ""
+            gft["order_paid"] = order is not None and paid_or_says(order)
             gft["order_line"] = order_line(order, gft["status"], current_lang())
             if gft["item_archived"] == 3 and gft["order_line"]:
                 gft["order_line"] = _t("dash_other", current_lang()) + " " + gft["order_line"]
@@ -11467,8 +11488,10 @@ def claim_confirm(claim_id):
             if order is not None and order["status"] in CONCIERGE_UNPAID:
                 _concierge_log(db, order["id"], "registry", "The couple marked the gift as arrived, though it isn't paid for")
                 _tell_operator("Concierge #%d: marked as arrived" % order["id"],
-                               "The couple marked #%d as arrived, but it hasn't been paid for here. %s may have bought it"
-                               " themselves: ask before you send or chase a payment link.\n\n%s" % (
+                               ("The couple marked #%d as arrived, and we haven't ordered it. %s says they paid us for it: see if"
+                                " it came in, and write to both before you order.\n\n%s" if order["paid_said"] else
+                                "The couple marked #%d as arrived, but it hasn't been paid for here. %s may have bought it"
+                                " themselves: ask before you send or chase a payment link.\n\n%s") % (
                                    order["id"], order["guest_name"], ext_url("admin_concierge_detail", req_id=order["id"])),
                                reply_to=order["guest_email"])
             _concierge_claim_received(db, claim_id)
@@ -11532,7 +11555,7 @@ def claim_unconfirm(claim_id):
 def claim_cancel(claim_id):
     """Owner cancels/frees a claim (guest changed their mind / never bought it).
     /release is kept as an alias to this same handler. An order the guest asked us for is cancelled with it, or, once
-    it's paid for, keeps the reservation."""
+    it's paid for (or the guest says it is), keeps the reservation."""
     db = get_db()
     with ob_db.write_txn(db):
         c = _owned_claim(claim_id)
@@ -11540,11 +11563,12 @@ def claim_cancel(claim_id):
             abort(404)
         order = concierge_of_claim(db, claim_id)
         # only open claims — a stale form (second tab) must never undo a received gift
-        if c["status"] in ("reserved", "reported") and order is not None and order["status"] in CONCIERGE_UNPAID:
+        if c["status"] in ("reserved", "reported") and order is not None and paid_or_says(order):
+            flash(tf("claim_order_said", current_lang(), name=order["guest_name"]) if order["status"] in CONCIERGE_UNPAID
+                  else _t("claim_order_paid", current_lang()), "err")
+        elif c["status"] in ("reserved", "reported") and order is not None and order["status"] != "cancelled":
             _concierge_couple_off(db, c, order)
             flash(tf("claim_order_off", current_lang(), name=c["guest_name"]), "ok")
-        elif c["status"] in ("reserved", "reported") and order is not None and order["status"] != "cancelled":
-            flash(_t("claim_order_paid", current_lang()), "err")
         elif c["status"] in ("reserved", "reported"):
             _cancel_claim_row(db, claim_id, "owner")
             # without this a guest who still meant to buy it would — and the couple gets two

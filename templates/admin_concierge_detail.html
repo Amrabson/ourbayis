@@ -47,7 +47,8 @@
     </form>
   </div>
   {% endif %}
-  {% if hold_gone %}<div class="packet-warn"><p><strong>The reservation ran out</strong> and the couple's gift isn't free any more: someone else is giving it, or it's off the registry. Write to the guest before you take payment or order it.</p></div>{% endif %}
+  {% if hold_gone and not claim %}<div class="packet-warn"><p><strong>The couple deleted their account</strong>, and the reservation went with it: there's nowhere to send this. Write to the guest.</p></div>
+  {% elif hold_gone %}<div class="packet-warn"><p><strong>The reservation ran out</strong> and the couple's gift isn't free any more: someone else is giving it, or it's off the registry. Write to the guest before you take payment or order it.</p></div>{% endif %}
   {% if row['paid_said'] and row['status'] in ('new', 'quoted') %}
   <div class="packet-warn"><p><strong>The guest says they paid</strong> ({{ row['paid_said'][:16] }}). {% if row['status'] == 'new' %}The total has changed since, so look at how much came in.{% else %}Look for ₪{{ due_total }}, then mark it as paid.{% endif %} It isn't cancelled while this stands.</p>
     <form method="post" action="{{ url_for('admin_concierge_not_paid', req_id=row['id']) }}">
