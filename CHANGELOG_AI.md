@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-27, scheduled run 5 (auto-improve)
+- Checked: the full suite before any change (1949 passed, 3 skipped). Read run 4's diff as a reviewer. Then looked at what happens around the pages: how emails leave the
+  site on the host it's made for, what a guest sees after the browser was closed or with cookies off, and an order from the request to the delivery on a phone.
+- Fixed, **emails might not have gone out at all on PythonAnywhere**. Every email was handed to a thread, and PythonAnywhere's help page says web apps get no threads (not tried on the live site). It would have waited for
+  the daily task: a password link after it had expired, a guest's link and a quote a day late. Where a thread can't be started the page itself failed. The site sends them now right
+  after the page, without one. Tried on uWSGI with threads off: before, the email stayed in the outbox or the page answered 500; now the page answers in 0.03 seconds and the
+  email goes. The test email in Setup always worked, because it's sent another way.
+- Fixed: an email the mail server didn't take was meant to be tried again after 1, 5 and 30 minutes, but nothing did it before the next day. Now it goes with the pages people open. A mail server
+  that's down for a day or a wrong password loses nothing: emails are kept for three days. Setup and the admin's front page say when emails are stuck, and why.
+- Fixed: `manage.py remind-claims` and the other reminders, run alone, ended before their emails had left. Emails carry a date and an id of their own, and ask for no automatic replies.
+- Fixed, **a guest's page left open**. After the browser was closed, or with cookies off, "Gift this" answered "That page was open too long" with a button to log in, for people with
+  no account. The gift goes through now. A form from another site is refused as before, and so is a couple's page from an earlier login.
+- Fixed: with cookies off, a guest who asked us to order a gift landed in the catalog with nothing said, and could order twice. They see the order's own page.
+- Improved, **an order's page on the admin side**. It starts with what to do now: send the quote, mark it as paid, order it, mark it as delivered. For a new order the quote was five screens
+  down on a phone, under the steps for ordering at the store, which come after the payment. Those are folded until then. It says when the guest hasn't been told that it's ordered.
+- Fixed (run 4, pasted lists): a gift chosen under "Not this one?" could be folded out of sight, and nothing showed what would be added.
+- No migration. Tests: 31 new, in `test_mail_out.py`, `test_stale_page.py` and `test_order_page.py`. One old test expected the login button on the contact page and was changed. Full suite: 1980 passed, 3 skipped.
+
 ## 2026-12-27, scheduled run 4 (auto-improve)
 - Checked: the full suite before any change (1894 passed, 3 skipped). Read run 3's diff as a reviewer. Then opened a registry, pasted a list, reserved gifts and had one
   ordered, as a couple and as a guest, in Chromium on a phone's screen in both languages.

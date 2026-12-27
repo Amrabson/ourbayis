@@ -1,5 +1,11 @@
 # TODO
 
+## Scheduled run 5 (2026-12-27)
+- [ ] Owner: no migration, just Reload. If the site is already live with email set up, **deploy this one soon**: on PythonAnywhere emails may be going out only with the
+      daily task (it runs no threads in web apps). After the Reload, open `/admin/outbox`: what was waiting goes out as pages are opened, ten at a time, old reminders too.
+- [ ] Owner, on the live site: reserve a gift with your own email address and see that the email comes within a minute. The test email in Setup doesn't show this, it's sent another way.
+- [ ] The `send-mail` scheduled task isn't needed any more if you have it; `daily` is.
+
 ## Scheduled run 4 (2026-12-27)
 - [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
 - [ ] Fluent Hebrew read: `paste_page_sub`, `paste_more`, `conc_reg_dest_none`, `conc_mail_where_none`, `conc_many_where_none`, `next_address_*`.

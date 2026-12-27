@@ -98,8 +98,8 @@ don't change, and never prints the password). By hand:
 3. **Test it** — Bash console in the project folder, venv active:
    `python manage.py test-mail you@gmail.com` → prints `Sent to …`, or the exact SMTP error
    (`SMTPAuthenticationError` = wrong app password / 2-Step not on).
-4. **Reload** the web app (Web tab) so the site picks up the file, and add the `send-mail`
-   scheduled task below so anything that failed to send is retried.
+4. **Reload** the web app (Web tab) so the site picks up the file. The site sends each email itself, right after the
+   page that caused it; one that couldn't be sent is tried again as people open pages, and by the `daily` task.
 
 Gmail allows roughly 500 messages a day, plenty for launch. For mail from your own domain
 later (e.g. hello@ourbayis.com), a provider like Zoho Mail works the same way (host
@@ -135,11 +135,11 @@ It prompts for a password (12+ chars), or set `OB_ADMIN_PASSWORD` in the environ
 - [ ] If the domain is fixed, set `OB_ALLOWED_HOSTS` too, so stray Host headers get a 400 instead of serving.
 
 ## Scheduled tasks (PythonAnywhere "Tasks" tab)
-v3 phase 1 adds a mail outbox and a claim-expiry sweep; neither runs itself without SMTP configured
-or a scheduled task. Paste each command into the Tasks tab exactly as written — full paths, so they
+The one task to add is `manage.py daily`: it does everything below except the two weekly
+checks (`check-prices`, `check-links`), which are worth a task of their own if you have room. Paste each command into the Tasks tab exactly as written — full paths, so they
 work from anywhere (manage.py finds the database and `instance/ob.env` next to itself):
 ```bash
-# once a day (or more often), only useful once OB_SMTP_* is set:
+# not needed on its own: the site sends its emails, and `daily` sends what is still waiting
 /home/bashertbench/ourbayis/venv/bin/python /home/bashertbench/ourbayis/manage.py send-mail
 
 # once a day: flips reservations past their 14-day hold to 'expired'

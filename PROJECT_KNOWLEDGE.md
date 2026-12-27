@@ -42,6 +42,9 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   Templates a helper can open must not link to owner pages (`test_team.py` checks).
 - **Invites**: `admin_invites` keeps the token's hash; the link is shown once (via the session) and lives 7 days. A helper's `session_ver` starts at a random number,
   so an old cookie of a removed person can't fit a new one with the same name.
+- **An order's page** (2026-12-27, `admin_concierge_detail.html`): the parts are `{% set %}` blocks put in order by status. `early` (new or quoted, price unchanged): the quote
+  first, the packet folded at the end. Quoted and ordered have a box with the one button that comes next (`.adm-now-first`). A changed price is settled in the packet, so
+  then it stays on top. An email the operator should send next needs a link in that box, or it's out of sight.
 - **Menu**: `ADMIN_MENU` / `admin_menu()` in the shape of `couple_menu()`, drawn by the same markup in base.html. Pages opened from another go in `ADMIN_PAGES`.
   `/admin` (`admin_home`) = `concierge_todo_rows` + open messages + `lines` (counts that are zero don't show).
 - **Who**: `taken_by` (a username) on a request, for all gifts ordered together. `_concierge_log` fills `who` from the admin session. `admin_team()` = more than one admin.
@@ -226,7 +229,7 @@ Gift registry site for couples building a home in Israel (main crowd: Americans 
 
 ## Stack & layout (v3 phase 1)
 Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as BashertBench.
-- `app.py` — routes, admin, CSRF (session token + form field), context processor. DB `ourbayis.db`
+- `app.py` — routes, admin, CSRF (session token + form field; see "A page left open" below), context processor. DB `ourbayis.db`
   (or `OB_DB_PATH` if set) lives next to app.py, auto-migrated + seeded on first run via `init_db()`.
 - `ob_db.py` — `connect(path)` (Row factory, `isolation_level=None`/autocommit, FK on, 10s busy
   timeout), `MIGRATIONS` list + `migrate(db)` (tracked in `schema_migrations` and looked up again under the lock, since all web workers start at once after a Reload; each migration
@@ -247,12 +250,15 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
   `same_origin_referrer` (for `/lang`, `/currency`), `validate_url`, `classify_pay_url` (exact-host
   allowlist for PayPal/Stripe/Bit/PayBox, raises `ValueError('pay_url_bad...')`), token helpers,
   `rate_limited(db, bucket, key, limit, per)` backed by `rate_events`.
-- `ob_mail.py` — `mail_outbox` table; `enqueue()` always queues, fires a best-effort background
-  send only if SMTP env vars are set; `attempt()` handles backoff/failure; `flush()` is what
+- `ob_mail.py` — `mail_outbox` table; `enqueue()` only queues. **No threads** (2026-12-27): PythonAnywhere runs none in a web app, and
+  emails handed to one stayed in the outbox. `send_waiting_mail` (after_request) sends what's due in `call_on_close`, once the page has gone out,
+  newest first, at most 10 a page; that also makes the retry times (1 minute to 12 hours) real. A mail server that's down is left alone for a minute per
+  process (`_rest_until`), and an email isn't given up for it before `DOWN_DAYS` (3); `_server_down(e)` tells it from a refusal of one email. `manage.py` sends what a
+  command queued when it ends. `waiting_long` feeds Setup and `/admin`. `attempt()` handles backoff/failure; `flush()` is what
   `manage.py send-mail` calls. Never logs a message body. `enqueue()` drops any recipient that
   isn't exactly one address (`ob_security.valid_email`, also used by signup/guest/contact forms) and
   flattens the subject to one line; `attempt()` first takes a 10-minute lease on the row
-  (`next_attempt_at`), so the background thread and a scheduled flush never both send it.
+  (`next_attempt_at`), so two pages, or a page and a scheduled flush, never both send it.
 - `ob_money.py` — everything in integer minor units (agorot/cents). `to_minor`, `fmt_minor`,
   `parse_legacy_amount` (strict — used only for the one-time migration of old free-text amounts),
   `RATES`/`CURRENCIES` from `OB_RATES` env, `estimate()`.
@@ -440,6 +446,11 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 - Payment-link edits (`paypal_url`/`stripe_url`/`bit_url` on the registry form) require the
   couple's current password whenever any of the three actually changes — this is where guest
   money gets redirected, so it's treated like a security-sensitive change.
+- **A page left open** (2026-12-27): a guest's phone loses the session with the browser, or keeps none. `csrf_protect` lets a form without its token through when
+  the browser's own `Origin` header says it came from our page (`ob_security.same_origin_form`), nobody is logged in, and the page needs no account
+  (`login_required` / `admin_required` set `.login` on the view). With an account it's still refused, also from our own page: on a shared computer an old page of one couple
+  must not write into another's registry. A route that checks for an account in its body (like `items_add`) has to answer `_stale_page("login")` itself.
+  After an order use `_order_sent(row_id)`, never a redirect to `/concierge/thanks`: that page needs the session.
 - CSRF: session token + hidden form field, checked on every POST. Logout (both couple and admin)
   is POST-only.
 
