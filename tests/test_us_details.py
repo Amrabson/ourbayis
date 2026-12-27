@@ -79,7 +79,8 @@ def test_reveal(client, app_module):
 def test_reveal_is_guarded(client, app_module):
     slug = _setup(client, **US)
     c = app_module.app.test_client()
-    assert c.get(f"/r/{slug}/us").status_code == 405
+    r = c.get(f"/r/{slug}/us")   # a page it is not: back to the registry
+    assert r.status_code == 302 and r.headers["Location"] == f"/r/{slug}"
     c.get(f"/r/{slug}")
     assert c.post(f"/r/{slug}/us").status_code == 400           # no form token
     assert _ask(app_module, slug).status_code == 200

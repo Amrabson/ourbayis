@@ -3,8 +3,8 @@
 
 setup-server   -- first run on the server: asks for the domain + Gmail details and writes
                   instance/ob.env (random secret key included); safe to run again
-daily          -- every daily job in one go (one scheduled task): cancel-unpaid, expire-claims, remind-claims,
-                  remind-ending, remind-guests, weekly-summary, send-mail, fetch-rates, backup; keeps going past a failure
+daily          -- every daily job in one go (one scheduled task): cancel-unpaid, remind-unpaid, expire-claims,
+                  remind-claims, remind-ending, remind-guests, weekly-summary, nudge-couples, send-mail, fetch-rates, backup; keeps going past a failure
 create-admin   -- interactively (or via OB_ADMIN_PASSWORD) create an admin user
 backup         -- online backup of the live DB with an integrity check
 send-mail      -- flush the mail outbox (run this on a schedule if SMTP is set)
@@ -212,12 +212,14 @@ def cmd_daily(args):
     """One scheduled task for all the daily jobs (hosting plans limit how many tasks you get).
     Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it."""
     jobs = [("cancel-unpaid", cmd_cancel_unpaid, {}),   # first: a reservation goes with its order, before it runs out
+            ("remind-unpaid", cmd_remind_unpaid, {}),
             ("expire-claims", cmd_expire_claims, {}),
             ("remind-claims", cmd_remind_claims, {"dry_run": False}),
             ("remind-ending", cmd_remind_ending, {}),
             ("remind-guests", cmd_remind_guests, {}),
             ("remind-dates", cmd_remind_dates, {}),
             ("weekly-summary", cmd_weekly_summary, {}),
+            ("nudge-couples", cmd_nudge_couples, {}),
             ("concierge-digest", cmd_concierge_digest, {}),
             ("send-mail", cmd_send_mail, {"limit": 200}),
             ("fetch-rates", cmd_fetch_rates, {}),
@@ -275,6 +277,29 @@ def cmd_cancel_unpaid(args):
         A.g.db = db
         n = A.cancel_unpaid_orders(db)
     print(f"Cancelled {n} unpaid order(s).")
+    return 0
+
+
+def cmd_remind_unpaid(args):
+    """Remind guests whose quote is waiting for payment, twice at most (app.remind_unpaid_orders). Daily."""
+    return _mail_job("remind_unpaid_orders", "Reminded %d guest(s) about a payment.")
+
+
+def cmd_nudge_couples(args):
+    """A short email to couples who signed up and stopped halfway (app.nudge_couples). Daily."""
+    return _mail_job("nudge_couples", "Queued %d email(s) to couples who stopped halfway.")
+
+
+def _mail_job(name, said):
+    base = os.environ.get("OB_BASE_URL", "").rstrip("/")
+    if not base:
+        print("OB_BASE_URL is not set (instance/ob.env) — not queuing emails with broken links.")
+        return 1
+    import app as A
+    with A.app.test_request_context("/", base_url=base):
+        db = _open()
+        A.g.db = db
+        print(said % getattr(A, name)(db))
     return 0
 
 
@@ -843,6 +868,12 @@ def main():
 
     sp = sub.add_parser("cancel-unpaid", help="cancel orders not paid for by the date in their quote (schedule daily)")
     sp.set_defaults(fn=cmd_cancel_unpaid)
+
+    sp = sub.add_parser("remind-unpaid", help="remind guests whose quote is waiting for payment (schedule daily)")
+    sp.set_defaults(fn=cmd_remind_unpaid)
+
+    sp = sub.add_parser("nudge-couples", help="email couples who signed up and stopped halfway (schedule daily)")
+    sp.set_defaults(fn=cmd_nudge_couples)
 
     sp = sub.add_parser("expire-claims")
     sp.set_defaults(fn=cmd_expire_claims)

@@ -224,8 +224,17 @@
 {% endblock %}
 
 {% set _run = (request.endpoint or "").startswith("admin_") %}
-<footer class="site-footer{% if _run %} footer-run{% endif %}">
-  {% if not _run %}
+{% set _own = not _run and couple_menu() %}{# the couple's own pages: help and the small print, not the shop's links #}
+<footer class="site-footer{% if _run or _own %} footer-run{% endif %}">
+  {% if _own %}
+  <nav class="wrap footer-own" aria-label="{{ brand }}">
+    <a href="{{ url_for('contact') }}">{{ t('nav_contact') }}</a>
+    <a href="{{ url_for('how') }}">{{ t('nav_how') }}</a>
+    <a href="{{ url_for('privacy') }}">{{ t('nav_privacy') }}</a>
+    <a href="{{ url_for('terms') }}">{{ t('nav_terms') }}</a>
+    <a href="{{ url_for('accessibility') }}">{{ t('nav_accessibility') }}</a>
+  </nav>
+  {% elif not _run %}
   {% if not user and request.endpoint not in ('index', 'signup', 'login', 'forgot', 'reset_password', 'join_registry') %}<div class="wrap footer-signoff">
     <p class="footer-mega">{{ t('hero_title_a') }} <em>{{ t('hero_title_em') }}</em> {{ t('hero_title_b') }}</p>
     <a class="btn btn-gold" href="{{ url_for('signup') }}">{{ t('cta_start') }}</a>

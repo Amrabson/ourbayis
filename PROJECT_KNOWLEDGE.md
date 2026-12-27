@@ -12,6 +12,17 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+## Reminders to pay, money, links given out, nudges (2026-12-27, migration 73)
+- `remind_unpaid_orders(db)` -> `_remind_now` (reads concierge_log: quotes and reminders, by email or WhatsApp; two reminders per quote) -> `_concierge_remind`, shared with the admin's button.
+  `concierge_flag` "chase" waits 8 days when the order has a `pay_link` (the site reminds them), 3 without one.
+- `/admin/money`: `money_months(db)`. An order counts in the month of its first 'status:ordered' log line: `concierge_money_view().kept`, or the fee until both amounts are recorded.
+  `income` = money typed in by the owner. Both pages are owner-only (not in `HELPER_PAGES`).
+- `/admin/sources`: `?from=<code>` on any page -> `note_source()` puts `session["src"]` (first of the visit, no bots, kept through `_fresh_session`) -> `users.src`, `concierge_requests.src`.
+  An order counts for a link when the guest came through it or the couple did. "Remove" only sets `closed`.
+- `nudge_couples(db)`: `nudge_for(db, user)` is the rule, `users.nudged` the kinds already sent, `users.digest` the switch.
+- `wrong_method` (405): a GET of a button's address goes up the path to the nearest page. A new POST-only route needs nothing for it.
+- base.html: `_own` (couple_menu() isn't empty) = the short footer.
+
 ## Ordering for a guest: paying right away, "I've paid", needed by (2026-12-27, migration 72)
 - `_pay_now_ok(items, exact, total, reg)` is the one rule for when a payment link may go out with nobody looking (used by the forms for their promise, `pay_now`, and after sending).
   `_pay_now(db, row, reg)` applies it from `_concierge_mails` / `_concierge_mails_many`, so every way of ordering has it; then the guest gets the quote instead of "we received your request".

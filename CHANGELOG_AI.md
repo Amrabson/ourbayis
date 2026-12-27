@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-27, what brings in orders and couples (owner: "do another round of major improvements")
+- **Unpaid orders remind the guest by themselves**: three days after the quote, and again three days before the last day to pay. Two at most, and one the owner sends by hand
+  counts. Not on Shabbos or Yom Tov, and not when the wait is ours (they said they paid, the price changed, we're writing to each other). "No payment yet: follow up?" now waits until
+  that didn't help. New job `remind-unpaid`, part of `daily`.
+- **Money** (`/admin/money`, under More, for the owner only): what the site brought in each month. Our orders count by themselves; money from store programs, Wise or ads is typed in.
+- **Your links** (`/admin/sources`): a link (and a QR code) for a kallah teacher, a photographer or a hall, with the visits, registries, orders and fees it brought.
+- **A short email to couples who stopped halfway**: no registry after two days, few gifts after three, or a full registry nobody has seen. Each once, a week apart; the weekly summary's
+  "stop" link stops these too. New job `nudge-couples`, part of `daily`.
+- **A gift's page has one place to give it**: have us order it, order it yourself, or with friends. They were in two places below the details.
+- The address of a button opened as a page (reloaded, or sent to someone) was a bare "Method Not Allowed". It goes to the page the button is on, or to a proper message.
+- The couple's own pages have a short footer (contact, how it works, privacy, terms) and not the shop's links.
+- Privacy page: a paragraph about those links, and the account page says the summary's switch covers the new emails.
+- Migration 73 (`sources`, `income`, `users.src/nudged/nudged_at`, `concierge_requests.src`). Tests: new `test_money_and_links.py`.
+
 ## 2026-12-27, "Have us order it": quicker to send and to pay for (owner: "do another round of major improvements")
 - **The payment link right away** (`OB_CONCIERGE_PAY_NOW`, off until the owner sets it). A guest who sent an order waited up to a working day for a link. With the setting on, an order
   up to that amount gets it on the next page and in its one email, when we're sure of the total: catalog gifts, in stock, price checked in the last month, the store's own delivery

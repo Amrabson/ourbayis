@@ -24,6 +24,12 @@
 - [ ] Fluent Hebrew read: the names in `_CITY_EN` and `_CITY_HE` (`ob_packet.py`), and whether English pages should say "Yerushalayim" or "Jerusalem" for a couple
       that typed ירושלים (now "Yerushalayim").
 
+## What brings in orders and couples (2026-12-27)
+- [ ] Owner: after a deploy, Reload (migration 73 runs on start). The existing `daily` task sends the new reminders and emails; nothing to schedule.
+- [ ] Owner: open More, Your links, and make one for the first person who sends couples. If they're to get something for it, agree on that with them: the site only counts.
+- [ ] Owner: read the new privacy paragraph (`privacy_from_b`) and the three emails (`nudge_*_body`) once.
+- [ ] Fluent Hebrew read: `nudge_*`, `privacy_from_*`, `err_405_*`, `item_give_*`, `digest_hint_new`.
+
 ## Ordering for a guest, quicker (2026-12-27)
 - [ ] Owner: after a deploy, Reload (migration 72 runs on start).
 - [ ] Owner, to let guests pay right away: put `OB_CONCIERGE_PAY_NOW=1500` (the most shekels an order may come to) and `OB_CONCIERGE_PAYPALME` in instance/ob.env, then Reload.

@@ -75,7 +75,7 @@
       <section class="account-row" id="weekly-summary">
         <div>
           <h2>{{ t('digest_title') }}</h2>
-          <p class="hint">{{ t('digest_hint') }}{% if reg and not is_reg_owner(reg) %} {{ t('digest_hint_helper') }}{% endif %}</p>
+          <p class="hint">{{ t('digest_hint') }} {{ t('digest_hint_new') }}{% if reg and not is_reg_owner(reg) %} {{ t('digest_hint_helper') }}{% endif %}</p>
         </div>
         <form method="post" action="{{ url_for('account_digest') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

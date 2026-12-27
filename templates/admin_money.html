@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Money — {{ brand }}{% endblock %}
+{% macro nis(n) %}{{ '-' if n < 0 }}₪{{ '{:,}'.format(n | abs) }}{% endmacro %}
+{% block content %}
+<div class="wrap section admin">
+  <h1 class="section-title">{{ nis(year_total) }} in {{ year }}</h1>
+  <p class="page-sub">Before what PayPal takes. {% if waiting['n'] %}<a href="{{ url_for('admin_concierge', status='quoted') }}">{{ waiting['n'] }} {{ 'order is' if waiting['n'] == 1 else 'orders are' }} waiting to be paid</a>, worth {{ nis(waiting['fee']) }} to you.{% else %}No order is waiting to be paid.{% endif %}</p>
+
+  {% if months %}
+  <ul class="adm-list">
+    {% for m in months %}
+    <li><div><strong>{{ m.name }}</strong>
+      <p>{% if m.orders %}{{ m.orders }} {{ 'order' if m.orders == 1 else 'orders' }}, {{ nis(m.kept) }}{% if m.missing %} (partly by our fee){% endif %}{% endif %}{% if m.orders and m.rows %}. {% endif %}</p>
+      {% for r in m.rows %}
+      <form method="post" class="money-row" data-confirm="Take off {{ nis(r['amount_nis']) }} from {{ r['source'] }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ r['id'] }}">
+        <span dir="auto">{{ r['source'] }}</span> {{ nis(r['amount_nis']) }} <button class="link-btn" type="submit" name="do" value="remove">Remove<span class="sr-only"> {{ r['source'] }}</span></button>
+      </form>
+      {% endfor %}</div>
+      <strong class="money-sum">{{ nis(m.total) }}</strong></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty-note">Nothing yet. An order counts here once you've ordered it at the store.</p>
+  {% endif %}
+
+  {% if todo %}
+  <h2 class="item-h">What did these cost you?</h2>
+  <p>Until you fill in what the guest paid and what the store charged, they count by our fee.</p>
+  <ul class="adm-list">
+    {% for r in todo[:8] %}<li><a href="{{ url_for('admin_concierge_detail', req_id=r['id'], _anchor='money') }}">#{{ r['id'] }} <span dir="auto">{{ r['item_name'] or 'Deleted item' }}</span></a> <span>{{ nis(r['fee_nis']) }} fee</span></li>{% endfor %}
+  </ul>
+  {% if todo | length > 8 %}<p>And {{ todo | length - 8 }} more.</p>{% endif %}
+  {% endif %}
+
+  <h2 class="item-h">Money from somewhere else</h2>
+  <p>Store programs, Wise, Remitly, ads. {% if clicks %}Links that earn were opened {{ clicks }} {{ 'time' if clicks == 1 else 'times' }} this month.{% endif %}</p>
+  <form method="post" class="adm-add">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Who paid<input name="source" required maxlength="60" dir="auto"></label>
+    <label>Shekels<input name="amount" required inputmode="numeric" maxlength="9"></label>
+    <label>When<input name="on_date" type="date" required value="{{ today }}"></label>
+    <button class="btn btn-primary" type="submit">Add</button>
+  </form>
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}

@@ -1310,6 +1310,20 @@ def _m072_order_dates(db):
         _add_column(db, "concierge_requests", col + " TEXT NOT NULL DEFAULT ''")
 
 
+def _m073_sources_income_nudges(db):
+    """2026-12-27: links the owner gives to people who send couples (`sources`), money that came in from elsewhere than our
+    orders, and which short emails a couple that stopped halfway already had."""
+    for sql in """CREATE TABLE IF NOT EXISTS sources (id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL,
+          visits INTEGER NOT NULL DEFAULT 0, closed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+        CREATE TABLE IF NOT EXISTS income (id INTEGER PRIMARY KEY, on_date TEXT NOT NULL, source TEXT NOT NULL,
+          amount_nis INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))""".split(";"):
+        db.execute(sql)
+    _add_column(db, "users", "src INTEGER NOT NULL DEFAULT 0")
+    _add_column(db, "users", "nudged TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "users", "nudged_at TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "concierge_requests", "src INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1383,6 +1397,7 @@ MIGRATIONS = [
     _m070_team_and_together,
     _m071_homes_dates_jobs,
     _m072_order_dates,
+    _m073_sources_income_nudges,
 ]
 
 

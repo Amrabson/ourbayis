@@ -79,7 +79,7 @@ def test_csrf_enforced(couple, fake):
 
 
 def test_get_never_fetches(couple, fake):
-    assert couple.get("/registry/items/lookup").status_code == 405
+    assert couple.get("/registry/items/lookup").headers["Location"] == "/registry/items"
     couple.get("/registry/items")
     assert fake.calls == []
 

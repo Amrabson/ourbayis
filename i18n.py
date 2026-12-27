@@ -2075,7 +2075,6 @@ T_EN = {
     "r_deliver_from_hint": "Only if you are not in Israel yet: guests are asked to time the delivery for this date or later.",
     "deliver_from_line": "Please time the delivery for {date} or later — the couple is not in yet.",
     # ---- "We'll order it for you" (concierge requests, 2026-12-07)
-    "conc_box_h": "Buying from abroad? We'll order it for you",
     "conc_box_btn": "Have us order it",
     "conc_title": "Have us order {name} — OurBayis",
     "conc_meta": "Ask us to order {name} for you from {store}. This site never takes payment: we email you the total and a payment link.",
@@ -3135,6 +3134,24 @@ T_EN = {
     "mail_order_paid_body": "Good news: {name} has paid for {items}, a gift from your registry ({title}), and we're ready to order it for you.\n\nWe don't have an address to send it to yet. Add it here:\n{note}\n\nAs soon as it's there, we order.",
     # a gift's controls on a phone
     "mine_change": "Change",
+    # 2026-12-27: a button's address opened as a page, short emails to couples who stopped, links given out
+    "err_405_t": "This page doesn't open by itself",
+    "err_405_b": "It's the address of a button. Go back to the page it was on and press it there.",
+    "item_give_h": "Give it as a gift",
+    "item_give_self": "Order it yourself",
+    "nudge_start_subj": "Your registry is waiting to be opened",
+    "nudge_start_body": "Hi {name},\n\nYou signed up to OurBayis and didn't open a registry yet. It takes two minutes: your names, the date, and the first few gifts. You can change everything later, and nobody sees it until you send the link.\n\nOpen your registry: {link}",
+    "nudge_start_btn": "Open your registry",
+    "nudge_gifts_subj": "A few more gifts for your registry",
+    "nudge_gifts_body": "Hi {name},\n\nYour registry has only a few gifts so far. Guests give different amounts, so it helps to have some small things on it and some big ones.\n\nSearch our shop, or paste a link from any store in Israel: {link}",
+    "nudge_gifts_btn": "Add gifts",
+    "nudge_share_subj": "Your registry is ready to send",
+    "nudge_share_body": "Hi {name},\n\nYour gifts are on your registry, but nobody has opened it yet. Send the link to your parents first: relatives ask them what you need.\n\nWe wrote the messages for you, in English and in Hebrew: {link}",
+    "nudge_share_btn": "Send your registry",
+    "nudge_off": "We send a few emails like this one at most, when you've just started. To stop them and the weekly summary: {link}",
+    "digest_hint_new": "When you've just started, also an email or two about what to do next.",
+    "privacy_from_t": "If someone sent you here",
+    "privacy_from_b": "Some people, a kallah teacher for example, have a link of their own to this site. If you came through one, we note which link it was with the registry you open or the gift you ask us to order. They can't see who came, or anything about you.",
 }
 
 T_HE = {
@@ -5193,7 +5210,6 @@ T_HE = {
     "r_deliver_from_hint": "רק אם עדיין לא הגעתם לישראל: האורחים יתבקשו לתאם את המשלוח לתאריך הזה או אחריו.",
     "deliver_from_line": "נא לתאם את המשלוח ל-{date} או אחריו — הזוג עדיין לא בארץ.",
     # ---- "נזמין בשבילכם" (בקשות הזמנה לאורחים מחו״ל, 2026-12-07)
-    "conc_box_h": "קונים מחו״ל? נזמין בשבילכם",
     "conc_box_btn": "שנזמין בשבילכם",
     "conc_title": "נזמין עבורכם: {name} — OurBayis",
     "conc_meta": "בקשו שנזמין בשבילכם את {name} מ{store}. האתר לא גובה תשלום: נשלח לכם במייל את הסכום וקישור לתשלום.",
@@ -6262,6 +6278,24 @@ T_HE = {
     "mail_order_paid_body": "יש לנו חדשות טובות: קיבלנו תשלום מ{name} על מתנה מהרשימה שלכם ({title}), ואנחנו מוכנים להזמין אותה בשבילכם: {items}.\n\nעדיין אין לנו כתובת למשלוח. אפשר להוסיף אותה כאן:\n{note}\n\nברגע שתהיה כתובת, נזמין.",
     # a gift's controls on a phone
     "mine_change": "לשינוי",
+    # 2026-12-27: a button's address opened as a page, short emails to couples who stopped, links given out
+    "err_405_t": "העמוד הזה לא נפתח לבד",
+    "err_405_b": "זו הכתובת של כפתור. חזרו לעמוד שבו הוא היה ולחצו עליו שם.",
+    "item_give_h": "לתת במתנה",
+    "item_give_self": "להזמין בעצמכם",
+    "nudge_start_subj": "הרשימה שלכם מחכה שתפתחו אותה",
+    "nudge_start_body": "שלום {name},\n\nנרשמתם ל־OurBayis ועוד לא פתחתם רשימה. זה לוקח שתי דקות: השמות שלכם, התאריך וכמה מתנות ראשונות. אפשר לשנות הכול אחר כך, ואף אחד לא רואה אותה עד שתשלחו את הקישור.\n\nלפתיחת הרשימה: {link}",
+    "nudge_start_btn": "לפתיחת הרשימה",
+    "nudge_gifts_subj": "עוד כמה מתנות לרשימה שלכם",
+    "nudge_gifts_body": "שלום {name},\n\nבינתיים יש ברשימה שלכם רק מעט מתנות. כל אורח נותן סכום אחר, ולכן כדאי שיהיו בה גם דברים קטנים וגם גדולים.\n\nחפשו בחנות שלנו, או הדביקו קישור מכל חנות בישראל: {link}",
+    "nudge_gifts_btn": "להוספת מתנות",
+    "nudge_share_subj": "הרשימה שלכם מוכנה לשליחה",
+    "nudge_share_body": "שלום {name},\n\nהמתנות כבר ברשימה שלכם, אבל עוד אף אחד לא פתח אותה. שלחו את הקישור קודם להורים: הקרובים שואלים אותם מה אתם צריכים.\n\nכתבנו בשבילכם את ההודעות, בעברית ובאנגלית: {link}",
+    "nudge_share_btn": "לשליחת הרשימה",
+    "nudge_off": "אנחנו שולחים לכל היותר כמה מיילים כאלה, כשרק מתחילים. להפסקת המיילים האלה והסיכום השבועי: {link}",
+    "digest_hint_new": "כשרק התחלתם, גם מייל או שניים על הצעד הבא.",
+    "privacy_from_t": "אם מישהו שלח אתכם לכאן",
+    "privacy_from_b": "יש אנשים, למשל מדריכת כלות, שיש להם קישור משלהם לאתר. אם הגעתם דרך קישור כזה, אנחנו רושמים איזה קישור זה היה ליד הרשימה שפתחתם או המתנה שביקשתם שנזמין. הם לא יכולים לראות מי הגיע, ולא שום פרט עליכם.",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

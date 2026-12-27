@@ -305,6 +305,24 @@ def keep_logged_in():
         session["stay"] = _today().isoformat()
 
 
+SOURCE_RE = re.compile(r"[a-z0-9-]{1,40}")
+
+
+@app.before_request
+def note_source():
+    """?from=<code>: a link the owner gave someone who sends couples (/admin/sources). The first one of a visit counts, and
+    goes with a registry or an order made in it."""
+    code = (request.args.get("from") or "").lower()
+    if (not code or request.method != "GET" or session.get("src") or session.get("admin") or not SOURCE_RE.fullmatch(code)
+            or is_bot()):
+        return
+    db = get_db()
+    row = db.execute("SELECT id FROM sources WHERE code=? AND closed=0", (code,)).fetchone()
+    if row:
+        session["src"] = row["id"]
+        db.execute("UPDATE sources SET visits=visits+1 WHERE id=?", (row["id"],))
+
+
 def current_slug(db, slug):
     """The address a registry has now, for the one in a link: itself, typed in capitals, or one it had before the couple
     chose another. An address nobody has comes back as it was."""
@@ -628,7 +646,7 @@ def init_db():
 def _fresh_session(*keep):
     """session.clear() for login/signup/logout (no fixation, no leftovers) — but the reader's
     language survives, or a Hebrew couple lands on an English dashboard right after logging in."""
-    saved = {k: session[k] for k in ("lang",) + keep if k in session}
+    saved = {k: session[k] for k in ("lang", "src") + keep if k in session}
     session.clear()
     session.update(saved)
 
@@ -1582,7 +1600,7 @@ ADMIN_MENU = (   # the admin side's five places, each with its icon and its page
     ("inbox", "Messages", "link", (("Messages", "admin_messages"), ("Asked for", "admin_requests"))),
     ("shop", "Shop", "search", (("Catalog", "admin_catalog"), ("Prices", "admin_prices"), ("Store links", "admin_links"),
                                 ("Affiliates", "admin_affiliates"), ("Ads", "admin_ads"))),
-    ("more", "More", "gear", (("Numbers", "admin_insights"), ("People", "admin_people"), ("Setup", "admin_setup"), ("Emails", "admin_outbox"),
+    ("more", "More", "gear", (("Money", "admin_money"), ("Numbers", "admin_insights"), ("Your links", "admin_sources"), ("People", "admin_people"), ("Setup", "admin_setup"), ("Emails", "admin_outbox"),
                               ("Your password", "admin_password"))))
 ADMIN_PAGES = dict(admin_concierge_detail="admin_concierge", admin_catalog_edit="admin_catalog", admin_catalog_import="admin_catalog", admin_mail_preview="admin_outbox",
                    admin_mail_preview_kind="admin_outbox")
@@ -3300,6 +3318,59 @@ def cancel_unpaid_orders(db):
     return len(lines)
 
 
+CONCIERGE_REMIND_DAYS = 3   # after the quote, and again this long before the last day to pay
+
+
+def _remind_now(db, row, today):
+    """Is a payment reminder due for this order? Two at most, counting the ones the operator sent: a few days after the quote,
+    and shortly before the last day."""
+    at = {"quote": "", "remind": []}
+    for r in db.execute("SELECT kind, created_at FROM concierge_log WHERE request_id=? AND kind IN"
+                        " ('mail:quote', 'wa:quote', 'status:quoted', 'mail:remind', 'wa:remind') ORDER BY id", (row["id"],)):
+        if r["kind"].endswith("remind"):
+            at["remind"].append(r["created_at"])
+        else:
+            at.update(quote=r["created_at"], remind=[])   # a new quote starts again
+    if not at["quote"] or len(at["remind"]) > 1:
+        return False
+    if not at["remind"]:
+        return _days_since(at["quote"]) >= CONCIERGE_REMIND_DAYS
+    left = (date.fromisoformat(row["pay_by"]) - today).days
+    return left <= CONCIERGE_REMIND_DAYS and _days_since(at["remind"][-1]) > CONCIERGE_REMIND_DAYS
+
+
+def remind_unpaid_orders(db):
+    """Remind guests whose quote waits for payment (_remind_now), once for gifts asked for together. Not on Shabbos or Yom
+    Tov, nor when the wait is ours: see cancel_unpaid_orders. `manage.py remind-unpaid`, part of `daily`. Returns how many."""
+    today, n = il_now().date(), 0
+    if il_rest_day(today):
+        return 0
+    for req_id in [r["id"] for r in db.execute("SELECT id FROM concierge_requests WHERE status='quoted' AND pay_link != ''"
+                                               " AND pay_by >= ? ORDER BY id", (today.isoformat(),))]:
+        with ob_db.write_txn(db):
+            row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+            due = _concierge_due(db, row)
+            if (row["status"] != "quoted" or req_id != min(r["id"] for r in due) or any(r["paid_said"] for r in due)
+                    or not _remind_now(db, row, today) or _concierge_talking(db, due)):
+                continue
+            item = _concierge_item_row(db, row)
+            upd = next((u for u in _concierge_updates(row, item, _concierge_now(row, item)) if u["key"] == "remind"), None)
+            if upd is None:   # the price changed, or the gift is gone
+                continue
+            _concierge_remind(db, row, upd, "Payment reminder, sent by itself")
+            n += 1
+    return n
+
+
+def _concierge_remind(db, row, upd, note):
+    """Send the payment reminder, noted on every order the payment is for."""
+    lang = row["lang"] if row["lang"] in ("en", "he") else "en"
+    _concierge_send(db, row, upd["subject"], upd["body"], "remind", note, button=(_t("conc_pay_btn", lang), row["pay_link"]))
+    for r in _concierge_due(db, row):
+        if r["id"] != row["id"]:
+            _concierge_log(db, r["id"], "mail:remind", "Reminder sent together with #%d" % row["id"])
+
+
 def _concierge_talking(db, due):
     """Has the guest of these written to us, or we to them, in the last days (or is a message still waiting)?"""
     return any(r["guest_msg_unread"] or db.execute(
@@ -3664,7 +3735,7 @@ def _concierge_insert(db, item, figures, qty, form, lang, reg=None, **extra):
     link = isinstance(item, ConciergeLinkItem)
     row = dict(status="new", catalog_id=None if link else item["id"], registry_id=reg["id"] if reg else None, claim_id=None,
                occasion="any", need_by=_need_by() or "", qty=qty, item_price_nis=price, fee_nis=fee, delivery_nis=deliv, delivery_exact=1 if exact else 0,
-               currency=form["currency"], lang=lang)
+               currency=form["currency"], lang=lang, src=session.get("src") or 0)
     row.update({k: form.get(k) or "" for k in ("guest_name", "guest_email", "guest_phone", "guest_country", "note")})
     row.update({k: "" if reg else form.get(k) or "" for k in ("recipient_name", "street", "apt", "city", "recipient_phone")})
     if link:
@@ -4550,6 +4621,119 @@ def concierge_earnings(db):
                 missing=len(rows) - len(rec))
 
 
+def money_months(db):
+    """[{month, orders, kept, exact, other, total, rows}] newest first, for /admin/money. An order counts in the month it was
+    ordered at the store: what's left of the guest's payment after the store's charge, or our fee until both are typed in."""
+    out = {}
+    def of(m):
+        return out.setdefault(m, dict(month=m, orders=0, kept=0, missing=0, other=0, rows=[]))
+    for r in db.execute("SELECT r.*, COALESCE((SELECT MIN(l.created_at) FROM concierge_log l WHERE l.request_id=r.id AND"
+                        " l.kind='status:ordered'), r.updated_at, r.created_at) AS at FROM concierge_requests r"
+                        " WHERE r.status IN ('ordered', 'delivered')"):
+        m, v = of(r["at"][:7]), concierge_money_view(r)
+        m["orders"] += 1
+        m["kept"] += v["fee"] if v["kept"] is None else v["kept"]
+        m["missing"] += v["kept"] is None
+    for r in db.execute("SELECT * FROM income ORDER BY on_date DESC, id DESC"):
+        m = of(r["on_date"][:7])
+        m["other"] += r["amount_nis"]
+        m["rows"].append(r)
+    for m in out.values():
+        m["total"] = m["kept"] + m["other"]
+        m["name"] = date.fromisoformat(m["month"] + "-01").strftime("%B %Y")
+    return sorted(out.values(), key=lambda m: m["month"], reverse=True)
+
+
+@app.route("/admin/money", methods=["GET", "POST"])
+@admin_required
+def admin_money():
+    """What the site brings in, month by month: our orders by themselves, the rest (affiliate programs, ads) typed in."""
+    db = get_db()
+    if request.method == "POST":
+        if request.form.get("do") == "remove":
+            db.execute("DELETE FROM income WHERE id=?", (_row_id(request.form.get("id")),))
+            flash("Taken off.", "ok")
+            return redirect(url_for("admin_money"))
+        source = " ".join((request.form.get("source") or "").split())[:60]
+        amount = (request.form.get("amount") or "").strip().replace(",", "")
+        try:
+            on = date.fromisoformat(request.form.get("on_date") or "")
+            ok = bool(source) and amount.isascii() and amount.isdigit() and 0 < int(amount) < 10 ** 7 and 2020 < on.year < 2100
+        except ValueError:
+            ok = False
+        if ok:
+            db.execute("INSERT INTO income (on_date, source, amount_nis) VALUES (?,?,?)", (on.isoformat(), source, int(amount)))
+        flash("Added." if ok else "Fill in the date, who paid, and a whole number of shekels.", "ok" if ok else "err")
+        return redirect(url_for("admin_money"))
+    today = il_now().date()
+    months = money_months(db)
+    waiting = db.execute("SELECT COUNT(*) AS n, COALESCE(SUM(fee_nis), 0) AS fee FROM concierge_requests WHERE status='quoted'").fetchone()
+    todo = [r for r in db.execute("SELECT r.*, COALESCE(c.name, r.link_name) AS item_name FROM concierge_requests r LEFT JOIN catalog_items c"
+                                  " ON c.id=r.catalog_id WHERE r.status IN ('ordered', 'delivered') ORDER BY r.id DESC")
+            if concierge_money_view(r)["kept"] is None]
+    clicks = db.execute("SELECT COALESCE(SUM(n), 0) FROM funnel_events WHERE name='handoff_click_tagged' AND day >= ?",
+                        (today.replace(day=1).isoformat(),)).fetchone()[0]
+    return render_template("admin_money.html", months=months, waiting=waiting, todo=todo, clicks=clicks, today=today.isoformat(),
+                           year=today.year, year_total=sum(m["total"] for m in months if m["month"][:4] == str(today.year)))
+
+
+def source_rows(db):
+    """Each link still in use, with what came of it: registries opened, orders for us by those guests or for those couples,
+    and our fees on the ones that were paid for."""
+    return db.execute(
+        "SELECT s.*, (SELECT COUNT(*) FROM registries g JOIN users u ON u.id=g.user_id WHERE u.src=s.id) AS regs,"
+        " (SELECT COUNT(*) FROM concierge_requests r WHERE r.status != 'cancelled' AND (r.src=s.id OR r.registry_id IN"
+        "  (SELECT g.id FROM registries g JOIN users u ON u.id=g.user_id WHERE u.src=s.id))) AS orders,"
+        " (SELECT COALESCE(SUM(r.fee_nis), 0) FROM concierge_requests r WHERE r.status IN ('paid', 'ordered', 'delivered') AND (r.src=s.id"
+        "  OR r.registry_id IN (SELECT g.id FROM registries g JOIN users u ON u.id=g.user_id WHERE u.src=s.id))) AS fees"
+        " FROM sources s WHERE s.closed=0 ORDER BY s.id DESC").fetchall()
+
+
+def source_link(row):
+    return ext_url("index", **{"from": row["code"]})
+
+
+@app.route("/admin/sources", methods=["GET", "POST"])
+@admin_required
+def admin_sources():
+    """Links to give to people who send couples and guests, and what each one brought."""
+    db = get_db()
+    if request.method == "POST":
+        if request.form.get("do") == "remove":
+            db.execute("UPDATE sources SET closed=1 WHERE id=?", (_row_id(request.form.get("id")),))
+            flash("The link still opens the site, but it isn't counted any more.", "ok")
+            return redirect(url_for("admin_sources"))
+        name = " ".join((request.form.get("name") or "").split())[:60]
+        if not name:
+            flash("Write who the link is for.", "err")
+            return redirect(url_for("admin_sources"))
+        code = slugify(name)[:30].strip("-")
+        if code == "registry" or db.execute("SELECT 1 FROM sources WHERE code=?", (code,)).fetchone():   # a name in Hebrew, or taken
+            code = secrets.token_hex(3)
+        db.execute("INSERT INTO sources (code, name) VALUES (?,?)", (code, name))
+        flash("The link for %s is ready." % name, "ok")
+        return redirect(url_for("admin_sources"))
+    return render_template("admin_sources.html", rows=[dict(r, link=source_link(r)) for r in source_rows(db)])
+
+
+@app.route("/admin/sources/<int:source_id>/qr.svg")
+@admin_required
+def admin_source_qr(source_id):
+    row = get_db().execute("SELECT * FROM sources WHERE id=? AND closed=0", (source_id,)).fetchone()
+    if not row:
+        abort(404)
+    return qr_svg(source_link(row))
+
+
+def qr_svg(link):
+    import segno
+    buf = io.BytesIO()
+    segno.make(link, error="m").save(buf, kind="svg", scale=6, border=2, dark="#223354")
+    resp = app.response_class(buf.getvalue(), mimetype="image/svg+xml")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 def utc_to_il(naive_utc):
     """A naive UTC datetime (as SQLite's datetime('now') stores it) in Israel time, naive; UTC+2 without a tz
     database."""
@@ -4652,7 +4836,8 @@ def _concierge_flag(r):
         by = ""
     if st == "quoted" and by and by <= (il_now().date() + timedelta(days=CONCIERGE_ENDING_DAYS)).isoformat():
         return ("ending", "to be paid by %s: mark it paid if the money came in, or it's cancelled" % eta_text(by))
-    if st == "quoted" and (r["stage_days"] or 0) >= 3:
+    # with a payment link the site reminds them itself (remind_unpaid_orders), so this waits until that didn't help
+    if st == "quoted" and (r["stage_days"] or 0) >= (8 if "pay_link" in r.keys() and r["pay_link"] else 3):
         return ("chase", "no payment yet: follow up?")
     if st == "ordered" and _eta_passed(r):
         return ("late", "due %s and not delivered: chase the store" % eta_text(r["eta_date"]))
@@ -5025,13 +5210,10 @@ def admin_concierge_send_update(req_id, key):
         if upd is None:
             flash("That email doesn't apply to this request any more.", "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
-        lang = row["lang"] if row["lang"] in ("en", "he") else "en"
-        _concierge_send(db, row, upd["subject"], upd["body"], key, "Sent: %s" % upd["title"],
-                        button=(_t("conc_pay_btn", lang), row["pay_link"]) if key == "remind" else None)
         if key == "remind":   # one reminder for gifts paid for together
-            for r in _concierge_due(db, row):
-                if r["id"] != req_id:
-                    _concierge_log(db, r["id"], "mail:remind", "Reminder sent together with #%d" % req_id)
+            _concierge_remind(db, row, upd, "Sent: %s" % upd["title"])
+        else:
+            _concierge_send(db, row, upd["subject"], upd["body"], key, "Sent: %s" % upd["title"])
         if key == "ordered":
             for r in _concierge_same_box(db, row):
                 if r["id"] != req_id:
@@ -8567,8 +8749,8 @@ def signup():
             db = get_db()
             try:
                 cur = db.execute(
-                    "INSERT INTO users (email, pw_hash, name) VALUES (?,?,?)",
-                    (email, generate_password_hash(pw), name))
+                    "INSERT INTO users (email, pw_hash, name, src) VALUES (?,?,?,?)",
+                    (email, generate_password_hash(pw), name, session.get("src") or 0))
                 _fresh_session("pending_add", "pending_qty", "pending_join", "pending_link")
                 session["uid"] = cur.lastrowid
                 session["sv"] = 1
@@ -9097,13 +9279,7 @@ def dashboard_qr():
     reg = user_registry()
     if not reg:
         abort(404)
-    import segno
-    qr = segno.make(registry_share_url(reg["slug"]), error="m")
-    buf = io.BytesIO()
-    qr.save(buf, kind="svg", scale=6, border=2, dark="#223354")
-    resp = app.response_class(buf.getvalue(), mimetype="image/svg+xml")
-    resp.headers["Cache-Control"] = "no-store"
-    return resp
+    return qr_svg(registry_share_url(reg["slug"]))
 
 
 # ---------------------------------------------------------------- share kit
@@ -12177,6 +12353,55 @@ def send_digests(db, now=None):
     return sent
 
 
+NUDGE_GAP = timedelta(days=7)
+NUDGE_PAGES = {"start": "registry_new", "gifts": "items_manage", "share": "registry_share"}
+
+
+def nudge_for(db, user):
+    """Which short email would help this person on, or "": no registry two days after signing up; fewer than five gifts after
+    three days; five or more and nobody ever saw it. Never while they're at it, and never long after."""
+    had = user["nudged"].split(",")
+    reg = db.execute("SELECT * FROM registries WHERE user_id=? ORDER BY id DESC LIMIT 1", (user["id"],)).fetchone()
+    if reg is None:
+        helps = db.execute("SELECT 1 FROM registry_members WHERE user_id=?", (user["id"],)).fetchone()
+        return "start" if not helps and 2 <= _days_since(user["created_at"]) <= 14 and "start" not in had else ""
+    day, age = _event_day(reg["event_date"]), _days_since(reg["created_at"])
+    if reg["closed_at"] or (day and day <= _today()) or not 3 <= age <= 45:
+        return ""
+    n, last = db.execute("SELECT COUNT(*), MAX(created_at) FROM registry_items WHERE registry_id=? AND archived=0", (reg["id"],)).fetchone()
+    if last and _days_since(last) < 2:
+        return ""
+    if n < 5:
+        kind = "gifts"
+    else:
+        kind = "" if (reg["views"] or 0) > 0 or _prefs(reg).get("shared_at") else "share"
+    return kind if kind not in had else ""
+
+
+def nudge_couples(db):
+    """Email the people nudge_for finds, a week apart at least and each kind once. They can turn it off with the weekly summary
+    (same link). Not on Shabbos or Yom Tov. `manage.py nudge-couples`, part of `daily`. Returns how many."""
+    if il_rest_day(il_now().date()):
+        return 0
+    sent = 0
+    for user in db.execute("SELECT * FROM users WHERE digest=1 AND email != '' AND created_at >= datetime('now', '-60 days')"
+                           " AND (nudged_at='' OR nudged_at <= ?)", (_utc_stamp(-NUDGE_GAP),)).fetchall():
+        kind = nudge_for(db, user)
+        if not kind:
+            continue
+        lang = user["lang"] if user["lang"] in ("en", "he") else "en"
+        link = mail_url(NUDGE_PAGES[kind], lang)
+        off = tf("nudge_off", lang, link=mail_url("digest_off", lang, token=_digest_signer().dumps(user["id"])))
+        body = tf("nudge_%s_body" % kind, lang, name=user["name"], link=link) + "\n\n" + off
+        with ob_db.write_txn(db):
+            db.execute("UPDATE users SET nudged=?, nudged_at=? WHERE id=?",
+                       (",".join(filter(None, [user["nudged"], kind])), _utc_stamp(), user["id"]))
+            ob_mail.enqueue(db, user["email"], _t("nudge_%s_subj" % kind, lang), body,
+                            html=mail_html(lang, body, button=(_t("nudge_%s_btn" % kind, lang), link), footer=off, typed=(user["name"],)))
+        sent += 1
+    return sent
+
+
 def _reauthed(user):
     """Is the password typed with this change the account's own? Says so when it isn't."""
     if rate_limited("acct_reauth", limit=8, per=900):
@@ -13589,6 +13814,20 @@ def forbidden(_e):
 @app.errorhandler(404)
 def not_found(_e):
     return _error_page(404)
+
+
+@app.errorhandler(405)
+def wrong_method(e):
+    """The address of a button, opened as a page (reloaded, kept in the history or sent to someone): the page it's on."""
+    path = request.path
+    adapter = app.url_map.bind(request.host)
+    while request.method in ("GET", "HEAD") and path.count("/") > 1:
+        path = path.rsplit("/", 1)[0]
+        if adapter.test(path, "GET"):
+            return redirect(path)
+    resp, code = _error_page(405)
+    resp.headers["Allow"] = ", ".join(e.valid_methods or ())
+    return resp, code
 
 
 @app.errorhandler(413)

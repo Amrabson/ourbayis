@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Your links — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap section admin">
+  <h1 class="section-title">Who sends you couples</h1>
+  <p class="page-sub">Give a kallah teacher, a photographer or a hall a link of their own, and see what came of it. They see nothing about anyone.</p>
+  <form method="post" class="adm-add">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Who is it for?<input name="name" required maxlength="60" dir="auto"></label>
+    <button class="btn btn-primary" type="submit">Make a link</button>
+  </form>
+  {% if rows %}
+  <ul class="adm-list src-list">
+    {% for r in rows %}
+    <li><div><strong dir="auto">{{ r.name }}</strong>
+      <p>{{ r.visits }} {{ 'visit' if r.visits == 1 else 'visits' }}, {{ r.regs }} {{ 'registry' if r.regs == 1 else 'registries' }}, {{ r.orders }} {{ 'order' if r.orders == 1 else 'orders' }} for us{% if r.fees %}, ₪{{ '{:,}'.format(r.fees) }} in fees{% endif %}</p>
+      <p><code class="bdi">{{ r.link }}</code></p></div>
+      <div class="src-do">
+        <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ r.link }}" data-copied-label="Copied">Copy link</button>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_source_qr', source_id=r.id) }}" download="ourbayis-{{ r.code }}.svg">QR code</a>
+        <form method="post" data-confirm="Stop counting the link for {{ r.name }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ r.id }}">
+          <button class="link-btn" type="submit" name="do" value="remove">Remove</button></form>
+      </div></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}
+{% block ad %}{% endblock %}
