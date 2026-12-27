@@ -5,7 +5,7 @@
 {% block content %}
 {% from "_your_gifts.html" import keep_order with context %}
 <article class="home conc-page">
-  <section class="sec-inner conc-track" {{ keep_order(keep) }} aria-labelledby="track-h">
+  <section class="sec-inner conc-track" {{ keep_order(keep) }}{% if request.args.get('done') == '1' and row['registry_id'] %} data-basket-sync="{{ row['registry_id'] }}" data-basket-ids=""{% endif %} aria-labelledby="track-h">
     <p class="kicker">{{ t('conc_kicker') }}</p>
     <h1 class="section-title" id="track-h">{{ t('conc_track_h') }}</h1>
 

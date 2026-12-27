@@ -3627,8 +3627,7 @@ def concierge_form(slug):
                     _mail_order_reserved(db, reg, dict(ritem), form["guest_name"], lang, qty, other is not None)
                 _concierge_mails(db, row_id, item, reg)
                 track("concierge_request")
-                session["conc_done"] = row_id
-                return redirect(url_for("concierge_thanks"))
+                return _order_sent(row_id)
     else:
         track("view:concierge_page")
     total = price + deliv + fee
@@ -3716,8 +3715,7 @@ def concierge_link():
                 _mail_order_reserved(db, reg, dict(ritem), form["guest_name"], lang, qty)
             _concierge_mails(db, row_id, _concierge_item_row(db, row), reg)
             track("concierge_link_request")
-            session["conc_done"] = row_id
-            return redirect(url_for("concierge_thanks"))
+            return _order_sent(row_id)
     else:
         track("view:concierge_link")
     note0 = form.get("note") if posting or form.get("note") else (_t("send_note_" + occ, lang) if occ != "any" else "")
@@ -3733,6 +3731,15 @@ def concierge_link():
                            currencies=currencies, cur0=form.get("currency") or _concierge_default_currency(),
                            **money, form=form, note0=note0, fee_pct=CONCIERGE_FEE_PCT,
                            fee_min=CONCIERGE_FEE_MIN, max_price=CONCIERGE_LINK_MAX_NIS)
+
+
+def _order_sent(row_id, **kw):
+    """After a request: to the thanks page, which finds the order through the visitor's session. A browser that sent none may not
+    keep this one either, and would be left in the shop without a word: it goes to the order's own page."""
+    session["conc_done"] = row_id
+    if app.config["SESSION_COOKIE_NAME"] not in request.cookies:
+        return redirect(url_for("concierge_track", token=concierge_track_token(row_id), **kw))
+    return redirect(url_for("concierge_thanks", **kw))
 
 
 @app.route("/concierge/thanks")
@@ -5980,10 +5987,9 @@ def set_order(slug):
     for _ in made:
         track("concierge_request")
     track("concierge_set")
-    session["conc_done"] = made[0]
     session.pop("conc_rest", None)
     _remember_claim_token(form_key, "o:%d" % made[0])
-    return redirect(url_for("concierge_thanks"))
+    return _order_sent(made[0])
 
 
 def _mail_set_reserved(db, reg, rows, name, lang):
@@ -6077,10 +6083,9 @@ def homes_form(slug):
     _concierge_mails_many(db, made[0], None)
     track("concierge_request")
     track("concierge_homes")
-    session["conc_done"] = made[0]
     session.pop("conc_rest", None)
     _remember_claim_token(form_key, "o:%d" % made[0])
-    return redirect(url_for("concierge_thanks"))
+    return _order_sent(made[0])
 
 
 # ---------------------------------------------------------------- remember a simcha (2026-12-26)
@@ -7533,9 +7538,8 @@ def _held_order(reg_id, read, back, action):
     for _ in made:
         track("concierge_request")
     track("concierge_held_order")
-    session["conc_done"] = made[0]
     session.pop("conc_rest", None)
-    return redirect(url_for("concierge_thanks"))
+    return _order_sent(made[0])
 
 
 FIND_GIFTS_MAX = 20  # links in one "here are your gifts" email
@@ -8173,7 +8177,6 @@ def _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, f
     for _ in ordered:
         track("concierge_request")
     track("basket", owner_uid=reg["user_id"])
-    session["conc_done"] = first
     _remember_claim_token(form_key, "o:%d" % first)
     return _basket_done("o:%d" % first)
 
@@ -8182,7 +8185,7 @@ def _basket_done(remembered):
     """To the private page behind a remembered token ("b:" marks a basket's, "o:" an order sent to us). `done` tells the
     page's script to empty the basket in this browser; the link the guest keeps doesn't carry it."""
     if remembered.startswith("o:"):
-        return redirect(url_for("concierge_thanks", done=1))
+        return _order_sent(int(remembered[2:]), done=1)
     if remembered.startswith("b:"):
         return redirect(url_for("guest_basket", token=remembered[2:], done=1))
     return redirect(url_for("guest_manage", token=remembered, done=1))
@@ -10825,10 +10828,9 @@ def left_order():
     for _ in made:
         track("concierge_request")
     track("concierge_own_order")
-    session["conc_done"] = made[0]
     session.pop("conc_rest", None)
     _remember_claim_token(form_key, "o:%d" % made[0])
-    return redirect(url_for("concierge_thanks"))
+    return _order_sent(made[0])
 
 
 def _take_off(db, reg, item, n, got_on):

@@ -74,6 +74,21 @@ def test_what_belongs_to_an_account_still_needs_the_right_page(app):
     assert [r[0] for r in con.execute("SELECT title FROM registries ORDER BY id")] == ["First", "Second"]
 
 
+def test_an_order_from_a_browser_without_cookies_shows_that_it_was_taken(app):
+    """The thanks page looks in the session for the order. Without one it sent the guest to the catalog, with nothing said."""
+    guest = app.test_client(use_cookies=False)
+    form = dict(guest_name="Aunt Miriam", guest_email="miriam@example.com", guest_country="USA", currency="USD", recipient_name="Rivka Levi",
+                street="Sorotzkin 12", apt="5", city="Yerushalayim", recipient_phone="050-1234567", consent="1", occasion="any")
+    con = sqlite3.connect(os.environ["OB_DB_PATH"])
+    slug = con.execute("SELECT seed_key FROM catalog_items WHERE active=1 AND url != '' AND availability != 'unavailable' AND price_nis > 100"
+                       " AND kind='product'").fetchone()[0]
+    r = guest.post("/concierge/" + slug, data=form, headers=HERE)
+    assert r.status_code == 302 and "/o/" in r.location
+    assert "Your gift order" in guest.get(r.location).get_data(as_text=True)
+    r = app.test_client().get("/concierge/thanks")
+    assert r.location == "/catalog"
+
+
 def test_a_gift_typed_after_the_login_ended_is_not_said_to_be_kept(app):
     client = app.test_client()
     signup(client)
