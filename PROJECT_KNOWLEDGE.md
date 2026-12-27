@@ -17,20 +17,29 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   `concierge_flag` "chase" waits 8 days when the order has a `pay_link` (the site reminds them), 3 without one.
 - `/admin/money`: `money_months(db)`. An order counts in the month of its first 'status:ordered' log line: `concierge_money_view().kept`, or the fee until both amounts are recorded.
   `income` = money typed in by the owner. Both pages are owner-only (not in `HELPER_PAGES`).
+- **The amounts fill themselves in** (2026-12-28): `link_asks(link)` reads "73USD" out of a PayPal.me link. `_note_paid` writes it to `paid_minor` when an order is marked paid (one
+  payment for several gifts is shared out by their totals; a typed amount stays; `_concierge_quote_out` clears it, since a new link starts from nothing). "Save the store's order
+  number" also takes `store_paid_nis` (`_store_charge`: agorot are rounded; several homes in one order share it). With both there, `kept` takes the place of the fee.
 - `/admin/sources`: `?from=<code>` on any page -> `note_source()` puts `session["src"]` (first of the visit, no bots, kept through `_fresh_session`) -> `users.src`, `concierge_requests.src`.
   An order counts for a link when the guest came through it or the couple did. "Remove" only sets `closed`.
-- `nudge_couples(db)`: `nudge_for(db, user)` is the rule, `users.nudged` the kinds already sent, `users.digest` the switch.
+- `nudge_couples(db)`: `nudge_for(db, user)` is the rule and returns (kind, words); `NUDGES[words]` is the page it leads to. `none` and `draft` are other words for the kinds `gifts` and
+  `share` (nothing on the registry yet; nobody else can open it). `users.nudged` = the kinds already sent, `users.digest` the switch.
 - `wrong_method` (405): a GET of a button's address goes up the path to the nearest page. A new POST-only route needs nothing for it.
 - base.html: `_own` (couple_menu() isn't empty) = the short footer.
 
 ## Ordering for a guest: paying right away, "I've paid", needed by (2026-12-27, migration 72)
+- **What the payment page asks for** (2026-12-28): the guest pays in their own currency, so every text beside a payment link says it: `_asks_text(link, lang)` ("$62", "" for shekels or a
+  link that doesn't say) in `_concierge_pay.html`, the quote and the reminder; `_asks_or_total(due)` ("$62 (₪229)") for us. The total is "about" (`conc_sum_total`) only while we haven't checked it.
+- **`paid_or_says(order)`** is the rule for who may cancel: once an order is paid for, or the guest says so (`paid_said`), only we can. The couple, the guest, a "no" to a new price and a
+  deleted account all ask it. A new way of cancelling an order must too. When something changed after they said it (`said_changed`), the page says not to pay again and that we'll write.
 - `_pay_now_ok(items, exact, total, reg)` is the one rule for when a payment link may go out with nobody looking (used by the forms for their promise, `pay_now`, and after sending).
   `_pay_now(db, row, reg)` applies it from `_concierge_mails` / `_concierge_mails_many`, so every way of ordering has it; then the guest gets the quote instead of "we received your request".
   Off unless `OB_CONCIERGE_PAY_NOW` (the most shekels) and `OB_CONCIERGE_PAYPALME` are set. The site still takes no payment: it's the owner's own PayPal.me link.
 - `_concierge_quote_out` sends a quote and moves its rows to 'quoted'; the admin's "Send the quote" uses it too.
 - `paid_said` (`/o/<token>/paid`): the guest's word only. Flag "paid" in `concierge_flag`; `cancel_unpaid_orders` leaves it alone; a new quote or "Nothing came in" clears it.
 - `need_by`: read from the form in `_concierge_insert` through `_need_by()` (None = a date that can't be; every order route checks it). An order with a date never gets the link by itself.
-- `_ask_address_paid`: once per order (log kind 'mail:address'), when it's marked paid. `_again_details`: `?again=<order token>` fills in the guest's own details, never the other family's.
+- `_ask_address_paid`: once per order (log kind 'mail:address'), when it's marked paid. `_again_details`: `?again=<order token>` fills in the guest's own details, never the other family's, and
+  only in the browser that sent the order (`session["conc_done"]`): the order's page is made to be shared and shows no email or phone number. Keep it so.
 - `current_lang()` is always English under /admin.
 - `_mine_row.html`: on a phone with JS (`.is-live`) the controls are folded until `.is-open`.
 

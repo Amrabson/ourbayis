@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-28, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (2039 passed, 3 skipped). Read the owner's last two rounds as a reviewer, which no run had read yet (paying right away and "I've paid"; reminders, money, links,
+  emails to couples who stopped). Then ordered gifts as a guest, looked at them as the couple and handled them on the admin side, in Chromium on a phone's screen. Guest and couple pages in both
+  languages. Opened the address of every button as a page. An accessibility checker found nothing on 23 pages (guests' and couples' in both languages).
+- Fixed ("I've paid"): **an order could be cancelled after the guest said they paid**. The couple could do it from their overview, and the guest was told there was nothing to pay. So could a page left
+  open, a "no" to a new price, or the couple deleting their account, and our email said nothing was paid. Now only we cancel it. The couple is told that the guest says it's paid for, and to write to us.
+- Fixed ("I've paid"): when the price or something else changed after that, the guest's page promised a new payment link, or said "cancel this request below" with nothing below. It says not to pay
+  again, and that we'll check what came in and write.
+- Fixed ("Send this gift to someone else"): the order's page says it can be shared, but this button gave whoever opened it the guest's email and phone number, filled into a form. They're filled in only in
+  the browser that sent the order. The old test expected them everywhere and was changed.
+- Fixed (emails to couples who stopped): a registry with nothing on it was told it has "only a few gifts so far", and a draft, which nobody else can open, that it's "ready to send". Each has its own
+  email now, to the ready lists and to the setting of who can see it.
+- Fixed (payment reminders): one sent by WhatsApp from the second gift of an order wasn't counted, so the guest could get a third.
+- Improved, **what the guest really pays**. Everything said ₪229, and the payment page opened with $62. The payment box, the quote and the reminder say both now. The operator is told to look for $62 (₪229), not for
+  shekels that never come. When the total is certain it's "Total", not "Total, about".
+- Improved, **the money page fills itself in**. Marking an order as paid writes down what the guest paid, from the PayPal.me link. The step where the store's order number is saved also asks what the
+  store charged. Before, both had to be typed further down the page, and the month was counted by our fee until then.
+- On a phone: the dot after the date no longer hangs at the end of a line at the top of a registry, the filters over the orders don't overlap, and there's room under "Write to us".
+- No migration. Tests: 41 new, most in `test_says_paid.py` and `test_paid_amount.py`. Full suite: 2080 passed, 3 skipped.
+
 ## 2026-12-27, what brings in orders and couples (owner: "do another round of major improvements")
 - **Unpaid orders remind the guest by themselves**: three days after the quote, and again three days before the last day to pay. Two at most, and one the owner sends by hand
   counts. Not on Shabbos or Yom Tov, and not when the wait is ours (they said they paid, the price changed, we're writing to each other). "No payment yet: follow up?" now waits until

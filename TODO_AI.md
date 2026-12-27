@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 1 (2026-12-28)
+- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner: if a guest pressed "I've paid" and the couple cancelled that gift before this update, the order shows as cancelled. Look at your PayPal for the money and write to the guest.
+- [ ] Owner: when you save a store's order number, type what the store charged too, and `/admin/money` is right without going back to it. What the guest paid is taken from the PayPal.me link when
+      you mark the order as paid. If they paid another amount, correct it under "Money" on the order.
+- [ ] Fluent Hebrew read: `conc_paid_changed`, `claim_order_said`, `conc_pay_asks`, `conc_mail_asks`, `nudge_none_*`, `nudge_draft_*`.
+
 ## Scheduled run 5 (2026-12-27)
 - [ ] Owner: no migration, just Reload. If the site is already live with email set up, **deploy this one soon**: on PythonAnywhere emails may be going out only with the
       daily task (it runs no threads in web apps). After the Reload, open `/admin/outbox`: what was waiting goes out as pages are opened, ten at a time, old reminders too.
