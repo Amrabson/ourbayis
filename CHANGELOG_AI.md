@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-27, scheduled run 4 (auto-improve)
+- Checked: the full suite before any change (1894 passed, 3 skipped). Read run 3's diff as a reviewer. Then opened a registry, pasted a list, reserved gifts and had one
+  ordered, as a couple and as a guest, in Chromium on a phone's screen in both languages.
+- Fixed (from run 3, pasted lists): the words people use were read both ways, so a couple that pasted "bedside table" was offered a coffee table, "wall shelf" a bookcase, "water jug" a
+  water filter and "gas hob" a frying pan. They go one way now. A test pastes the name of every gift in the catalog, in both languages, and expects that gift:
+  42 of 354 English names and 34 of 442 Hebrew ones got another, now none do.
+- Improved, **paste your list**. "Plates" gave a hot plate, "glasses" food boxes, "cups" a kiddush cup, "table" a coffee table, "וילונות" a shower curtain, and "bookshelf", "crockpot",
+  "quilt" and "מזוזות" nothing. Each finds the ordinary thing now. A gift that can be bought comes before one that's out of stock, and one that is says so.
+- Improved, **the page where a pasted list is checked**. Each line shows the gift with its picture, price and store. The others were cut-off names in a drop-down; now they're under
+  "Not this one?" with pictures too. When a store's picture was missing, the name ran down the page one word at a time.
+- Improved, **a gift we order for a couple that gave no address**. The guest was told it goes "to the address they gave us". Now the page and the emails say there's none yet and
+  that we've asked. The couple's next step is the address, before a payment link or anything else, also once the registry is closed. After a basket with gifts for us to
+  order, their email didn't ask for the address at all; it does now. The to-do list and our own email say it too.
+- Fixed: after asking us to order a gift for a couple, the guest was sent "Back to the item" in the shop, with an arrow pointing forward. It's back to the couple's registry now,
+  and the shop's menu is off these pages, as on the order form.
+- Fixed (search): "platta", "couch", "cutlery" and "becher" opened with one that was out of stock at our last check. Those come after the rest, as in the catalog. A vacuum flask
+  came before the vacuums.
+- No migration. Tests: 55 new, in `test_paste_list.py`, `test_no_address_yet.py` and `test_search_words.py`. Full suite: 1949 passed, 3 skipped.
+
 ## 2026-12-27, scheduled run 3 (auto-improve)
 - Checked: the full suite before any change (1862 passed, 3 skipped). Read run 2's diff as a reviewer and found nothing to fix in it. Then used the site by its words: searched
   for about 1000 everyday things in English and Hebrew, looked at a registry with no gifts, with all of them taken, closed, and after the simcha, and timed the main pages (a registry

@@ -1,5 +1,11 @@
 # TODO
 
+## Scheduled run 4 (2026-12-27)
+- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Fluent Hebrew read: `paste_page_sub`, `paste_more`, `conc_reg_dest_none`, `conc_mail_where_none`, `conc_many_where_none`, `next_address_*`.
+- [ ] Owner, for the catalog: "platta", "becher", "pots", "couch" and "wine glasses" each have one that's been out of stock since the last check. The 26 that are unavailable in the seed catalog are worth
+      another look at the store (`/admin/catalog`).
+
 ## Scheduled run 3 (2026-12-27)
 - [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
 - [ ] Owner, for the catalog: everyday things people may look for that we don't have. Mugs, an apron, placemats, a trivet, a napkin holder, a sugar bowl, a muffin tin, a lunch box, a
@@ -145,6 +151,9 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-27, run 4): a couple that doesn't answer isn't asked for the address again. They get one email when the guest asks us to order, and it's their next step on
+      their page; after that the order waits. Proposal: ask once more when the guest has paid ("Your gift is paid for, and we don't know where to send it"), and
+      let the guest type an address if they know it. It changes who gives us the address and what guests are told, so it isn't built.
 - [ ] Owner decision (2026-12-27, run 3), legal text: the privacy page says there is "one session cookie". With "Stay logged in" ticked, it stays up to 60 days after the last visit (the box
       itself says so). Suggested sentence after the first one in `privacy_cookies_b`: "It ends when you close the browser, or 60 days after your last visit if you asked to stay logged
       in." / "היא נמחקת כשסוגרים את הדפדפן, או 60 יום אחרי הביקור האחרון אם ביקשתם להישאר מחוברים."
@@ -195,7 +204,7 @@
 - [ ] Watch /checklist in Search Console; add lines to `ob_checklist.LINES` for types people ask about.
 
 ## Paste your list (2026-12-11)
-- [ ] Watch what couples paste: when a common word finds nothing, add a family to `_FAMILIES` in ob_match.py.
+- [ ] Watch what couples paste: when a common word finds nothing, add a line to `WORDS` in ob_search.py (the search uses it too).
 
 ## Owner tasks: accessibility (2026-12-10)
 - [ ] Set `OB_ACCESSIBILITY_CONTACT` in instance/ob.env (free text, e.g. "Name, phone, email"), then Reload; the

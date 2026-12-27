@@ -32,6 +32,10 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - **Setup** (`/admin/setup`, owner only): `setup_rows(db)` says what's missing before opening, what's worth doing and what works. Never a setting's value. `manage.py daily`
   writes each job's last run to `job_runs`; `/admin` says so when the daily task has stopped.
 
+- **A gift to order for a couple with no address yet** (2026-12-27): `reg_address(reg, lang)` decides what's said. The guest's form and emails use `conc_*_none`
+  in place of "at the address they gave us"; every email to the couple about a gift we're to order ends with `_ask_address(reg)`; the couple's next step on the
+  dashboard is the address, before the checklist and also when the registry is closed (`order_address` on a gift). In the admin the flag of a paid order says it (`NO_ADDRESS`).
+
 ## Running the site with someone, giving with friends (2026-12-26, migration 70)
 - **Roles**: `admins.role` is `owner` (default, `manage.py create-admin`) or `helper` (joined by a link from `/admin/people`). `admin_required` lets a helper
   into the endpoints in `HELPER_PAGES` only, so a new admin page is the owner's until it's named there. `admin_owner()` (Jinja too) for parts of a page.
@@ -233,9 +237,10 @@ Flask 3 + SQLite, server-rendered Jinja2, no build step. Same architecture as Ba
   shabbat→shabbos, plata→platta, refrigerator→fridge, פלטה→פלטת) or the model line as typed;
   LIKE wildcards escaped, ≤8 words. `rank_expr(q)` orders /catalog results (default sort only):
   name starts with the word → name contains it or a synonym → the rest; what is only for the thing (`FOR_THE_THING`: a cover, a protector) goes last.
+  After the rank every search uses `CATALOG_SORTS[""]`, which puts what no store can sell now after the rest.
   **When a search comes up empty for something we have, add a line to `WORDS`** (2026-12-27): what people type, and the catalog's words, in either
   language. Phrases are fine ("garbage can"): `terms(q)` takes a known phrase as one word. The one list serves the search, the add box, pasted lists
-  (`ob_match._FAMILIES` includes it) and the find boxes on a page (`page_find_map` → app.js `findParts`). Never a word for something we don't sell.
+  (`ob_match` reads `SYNONYMS`, one way only) and the find boxes on a page (`page_find_map` → app.js `findParts`). Never a word for something we don't sell.
   `WHOLE` = words also found inside others ("shas" in Shabbos, "bin" in cabinet, "תה" in תהילים): matched only as a word by themselves; app.js
   `FIND_WHOLE` is the same list (a test compares them). Other English words of up to three letters have to open a word. `tests/test_search_words.py`.
 - `ob_security.py` — `env_bool`, `safe_next` (open-redirect guard for login `next`),
@@ -614,10 +619,14 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
   `_chip_amount_minor()` inside the claim transaction; card/dialog via `chip_progress` in `_cards.html`.
 
 ## Paste your list (2026-12-11)
-- `ob_match.py` (pure: `parse_lines`, `build_index`, `match`; synonym families in `_FAMILIES`, add a family when a
-  pasted word finds nothing). Routes `items_paste` (review page `items_paste.html`) and `items_paste_confirm` in
-  app.py, next to `items_starter`. The form on `/registry/items` is `<details id="paste-list">`. Catalog items are
+- `ob_match.py` (pure: `parse_lines`, `build_index`, `match`). Routes `items_paste` (review page `items_paste.html`) and `items_paste_confirm` in
+  app.py, next to `items_starter`; the add box sends a text of several lines there. Catalog items are
   always re-read by id on confirm; unmatched lines become `kind='idea'` rows. Nothing is stored between steps.
+- **Which gift a line is** (2026-12-27, `_scored`): one whose own name (up to the dash) is the line, then the score, then one with the words in its name before
+  one that only mentions them, then one a store has now, then the standard tier. Words: `_FAMILIES` go both ways (each word stands for all of them), the search's
+  `SYNONYMS` one way (an "end table" may be a bedside table, a bedside table isn't a coffee table), and `_BY_ITSELF` is for a line that is one word found in other names
+  too ("plates", "pots"). A pasted word that finds nothing goes in `ob_search.WORDS`. `test_every_gift_is_found_by_its_own_name` pastes the name of every gift in the catalog.
+- The review page: the gift we found as a radio button with its picture and price, the others and "own idea" / "skip" folded under "Not this one?".
 
 ## Item pages + paste a link (2026-11-11)
 - `/catalog/<slug>` → `catalog_item` (`catalog_slug(row)`, `item_url(row)`; `catalog_item.html`). Indexable, in the
