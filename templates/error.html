@@ -6,7 +6,7 @@
   {% if csrf_failed %}
   <h1 class="search-h">{{ t('err_csrf_t') }}</h1>
   <p class="page-sub">{{ t('err_csrf_b') }}</p>
-  {% if signed_out %}<p><a class="btn btn-primary" href="{{ url_for('login') }}">{{ t('err_csrf_login') }}</a></p>{% endif %}
+  {% if login %}<p><a class="btn btn-primary" href="{{ login }}">{{ t('err_csrf_login') }}</a></p>{% endif %}
   {% else %}
   <h1 class="search-h">{{ t('err_' ~ code ~ '_t') }}</h1>
   <p class="page-sub">{{ t('err_' ~ code ~ '_b') }}</p>

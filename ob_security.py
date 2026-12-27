@@ -7,7 +7,7 @@ import secrets
 import time
 from urllib.parse import urlparse, unquote
 
-from flask import request
+from flask import current_app, request
 
 
 def load_env_file(path):
@@ -96,6 +96,16 @@ def same_origin_referrer():
     if parsed.query:
         path += "?" + parsed.query
     return path
+
+
+def same_origin_form():
+    """Did the browser say that this form came from a page of ours? It writes `Origin` itself, another site can't."""
+    try:
+        origin = urlparse(request.headers.get("Origin", ""))
+    except ValueError:
+        return False
+    return bool(origin.netloc) and origin.netloc == request.host and (
+        origin.scheme == "https" or not current_app.config["SESSION_COOKIE_SECURE"])
 
 
 _PRIVATE_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "::1")

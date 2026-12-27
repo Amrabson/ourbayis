@@ -375,6 +375,14 @@ def _ensure_csrf():
     return session["_csrf"]
 
 
+def _stale_page(login=None):
+    """Almost always a page left open past a sign-out or a server restart: say that, not "something went wrong". `login` is the
+    endpoint to log in at, for what belongs to an account."""
+    abort(app.make_response((render_template(
+        "error.html", code=400, csrf_failed=True,
+        login=login and not session.get("uid") and url_for(login, next=ob_security.same_origin_referrer())), 400)))
+
+
 @app.before_request
 def csrf_protect():
     if request.method == "POST":
@@ -382,9 +390,12 @@ def csrf_protect():
         sent = request.form.get("csrf_token", "")
         # bytes: compare_digest raises TypeError (a 500) on a str with non-ASCII characters
         if not token or not secrets.compare_digest(token.encode("utf-8"), sent.encode("utf-8", "replace")):
-            # almost always a page left open past a sign-out or a server restart: say that, not "something went wrong"
-            abort(app.make_response((render_template("error.html", code=400, csrf_failed=True,
-                                                     signed_out=not session.get("uid")), 400)))
+            login = getattr(app.view_functions.get(request.endpoint), "login", None)
+            # A guest's phone forgets the token when the browser is closed, or never keeps it. The gift they're giving is the same,
+            # and there is no account here that another site could act for.
+            if not login and not session.get("uid") and not session.get("admin") and ob_security.same_origin_form():
+                return
+            _stale_page(login)
 
 
 def rate_limited(bucket, limit=20, per=600):
@@ -761,6 +772,7 @@ def login_required(f):
             current_lang()  # keeps a ?lang= from an email link: `next` carries only the path
             return redirect(url_for("login", next=request.path))
         return f(*a, **kw)
+    wrapper.login = "login"      # where to log in for it (csrf_protect)
     return wrapper
 
 
@@ -809,6 +821,7 @@ def admin_required(f):
             flash("Only the site's owner can open that page.", "err")
             return redirect(url_for("admin_home"))
         return f(*a, **kw)
+    wrapper.login = "admin_login"
     return wrapper
 
 
@@ -9782,11 +9795,12 @@ def items_add():
     if wants_json() and pick_ids() is not None:
         return _pick_json(get_db(), cat_id, off=f.get("off") == "1")
     if not user:
-        if _row_id(cat_id):
-            pending = session.get("pending_add") or []
-            if _row_id(cat_id) not in pending:
-                pending.append(_row_id(cat_id))
-            session["pending_add"] = pending[-PICK_MAX:]
+        if not _row_id(cat_id):
+            _stale_page("login")      # a gift typed on the couple's own page, after their login ended
+        pending = session.get("pending_add") or []
+        if _row_id(cat_id) not in pending:
+            pending.append(_row_id(cat_id))
+        session["pending_add"] = pending[-PICK_MAX:]
         flash(_t("pending_add_signup", current_lang()), "ok")
         return redirect(url_for("signup"))
     reg = user_registry()

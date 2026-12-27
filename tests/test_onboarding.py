@@ -6,7 +6,7 @@ import json
 import os
 import sqlite3
 
-from conftest import get_csrf
+from conftest import get_csrf, signup
 
 
 def _db():
@@ -55,7 +55,14 @@ def test_expired_form_explains_itself(client):
     html = r.get_data(as_text=True)
     assert r.status_code == 400
     assert "That page was open too long" in html and "Nothing was saved" in html
-    assert "Log in again" in html
+    assert "Log in again" not in html      # a visitor has nothing to log in to
+    signup(client)
+    page = client.get("/registry/new?lang=en").get_data(as_text=True)
+    with client.session_transaction() as s:
+        s.clear()
+    html = client.post("/registry/new?lang=en", data=dict(csrf_token=get_csrf(page)),
+                       headers={"Referer": "http://localhost/registry/new"}).get_data(as_text=True)
+    assert "Nothing was saved" in html and 'href="/login?next=/registry/new">Log in again' in html
 
 
 def test_dashboard_names_the_one_next_step(client):
