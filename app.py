@@ -12065,8 +12065,9 @@ def _mark_came_with(db, reg, gifts):
 
 
 def _can_arrive_with(status, order_status):
-    """Can this gift be marked as arrived along with others? Not one we haven't been paid to order."""
-    return status in ("reported", "reserved") and order_status not in CONCIERGE_UNPAID
+    """Can this gift be marked as arrived along with others? Not one we were asked to order and haven't yet: marking it closes
+    the order and deletes the address."""
+    return status in ("reported", "reserved") and order_status not in CONCIERGE_UNPAID + ("paid",)
 
 
 def _arrived_with(db, c, ids):
@@ -12099,15 +12100,16 @@ def claim_confirm(claim_id):
         if not c:
             abort(404)
         # 'expired' too: the gift can still arrive after the hold lapsed (guests can report late)
-        if c["status"] in ("reported", "reserved", "expired"):
-            rest = _arrived_with(db, c, {_row_id(x) for x in request.form.getlist("with")})
+        came = [c] if c["status"] in ("reported", "reserved", "expired") else []   # (marked already, on the other one's phone)
+        came += _arrived_with(db, c, {_row_id(x) for x in request.form.getlist("with")})
+        if came:
             now = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
-            for one in [c] + rest:
+            for one in came:
                 db.execute("UPDATE claims SET status='received', confirmed_at=? WHERE id=?", (now, one["id"]))
                 _log_claim_event(db, one["id"], "received", "owner", "late" if one["status"] == "expired" else "")
                 track("receipt_confirmed")
-            told = notify_guest(db, c, "mail_guest_received", more=len(rest))
-            order = concierge_of_claim(db, claim_id)
+            told = notify_guest(db, came[0], "mail_guest_received", more=len(came) - 1)
+            order = concierge_of_claim(db, came[0]["id"])
             if order is not None and order["status"] in CONCIERGE_UNPAID:
                 _concierge_log(db, order["id"], "registry", "The couple marked the gift as arrived, though it isn't paid for")
                 _tell_operator("Concierge #%d: marked as arrived" % order["id"],
@@ -12117,10 +12119,11 @@ def claim_confirm(claim_id):
                                 " themselves: ask before you send or chase a payment link.\n\n%s") % (
                                    order["id"], order["guest_name"], ext_url("admin_concierge_detail", req_id=order["id"])),
                                reply_to=order["guest_email"])
-            for one in [c] + rest:
+            for one in came:
                 _concierge_claim_received(db, one["id"])
             lang = current_lang()
-            flash(tf("claim_confirmed_told", lang, name=c["guest_name"]) if told
+            flash(tf("claim_confirmed_many" + ("_told" if told else ""), lang, n=len(came), name=c["guest_name"]) if len(came) > 1
+                  else tf("claim_confirmed_told", lang, name=c["guest_name"]) if told
                   else _t("claim_confirmed_ok", lang), "ok")
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 

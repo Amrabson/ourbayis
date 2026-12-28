@@ -112,3 +112,45 @@ def test_an_order_nobody_paid_for_does_not_go_along(shop, client):  # noqa: F811
     _send(guest, slug, [ids["Kettle"], ids["Platta"]], ("order", "order"))
     assert len(_reqs()) == 2
     assert "came-with" not in _text(client.get("/dashboard?lang=en"))
+
+
+def _all_together(client, lang="en"):
+    """(the first gift, the others its button marks too) on the overview."""
+    page = _text(client.get("/dashboard?lang=" + lang))
+    first, form = re.search(r'came-with" method="post" action="/claim/(\d+)/confirm">(.*?)</form>', page, re.S).groups()
+    return int(first), [int(i) for i in re.findall(r'name="with" value="(\d+)"', form)]
+
+
+def _arrived(client, claim, others):
+    token = get_csrf(client.get("/dashboard").get_data(as_text=True))
+    return _text(client.post(f"/claim/{claim}/confirm", data=dict(csrf_token=token, **{"with": others}), follow_redirects=True))
+
+
+def test_what_we_havent_ordered_yet_does_not_go_along(shop, client):  # noqa: F811
+    """Paid for and not ordered: marking it with the others closed the order and deleted the address, with nothing on its way."""
+    guest, slug, ids = shop
+    _send(guest, slug, [ids[n] for n in ("Kettle", "Platta", "Towels")], ("buy", "buy", "order"))
+    _run("UPDATE concierge_requests SET status='paid'")
+    first, others = _all_together(client)
+    towels = _reqs()[0]["claim_id"]
+    assert towels not in [first] + others and len(others) == 1
+    _arrived(client, first, others + [towels])
+    assert _reqs()[0]["status"] == "paid" and [c["status"] for c in _claims() if c["id"] == towels] == ["reserved"]
+
+
+def test_the_first_was_marked_on_the_other_phone(shop, client):  # noqa: F811
+    """Pressing "All 3 arrived" on a page left open did nothing at all, and said nothing."""
+    _basket(shop)
+    first, others = _all_together(client)
+    _arrived(client, first, [])
+    before = len(_mails())
+    assert "2 gifts marked as received. We emailed Aunt Rivka that they arrived." in _arrived(client, first, others)
+    assert {c["status"] for c in _claims()} == {"received"} and len(_mails()) == before + 1
+    _arrived(client, first, others)                                                         # and once more: nothing left to say
+    assert len(_mails()) == before + 1
+
+
+def test_it_says_how_many_in_hebrew(shop, client):  # noqa: F811
+    _basket(shop)
+    first, others = _all_together(client, "he")
+    assert "3 מתנות סומנו כהתקבלו. שלחנו ל-Aunt Rivka אימייל שהן הגיעו." in _arrived(client, first, others)

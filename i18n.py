@@ -2770,6 +2770,9 @@ T_EN = {
     "thanks_note_off": "The note is off {name}'s page. What you wrote is still here.",
     "thanks_already": "{name} is already marked as thanked, so this note wasn't sent. See “Already thanked” further down.",
     "thanks_note_many": "One note for the {n} gifts they gave together.",
+    # 2026-12-28, scheduled run 5: several gifts marked as arrived
+    "claim_confirmed_many": "{n} gifts marked as received.",
+    "claim_confirmed_many_told": "{n} gifts marked as received. We emailed {name} that they arrived.",
     # 2026-12-28, scheduled run 4: gifts we ordered, from one order at the store
     "mail_order_sent_subj": "{name}'s gift is on its way: {item}",
     "mail_order_sent_body": "The gift {name} asked us to order for you is on its way: {item}. {line}{note}\n\nConfirm it on your dashboard once it arrives.",
@@ -6064,6 +6067,11 @@ T_HE = {
     "thanks_already": "כבר סומן שנשלחה תודה אל {name}, ולכן המכתב הזה לא נשלח. אפשר לראות למטה, תחת „כבר קיבלו תודה”.",
     "thanks_note_many": "מכתב אחד ל-{n} המתנות שנתנו ביחד.",
     "thanks_note_many_two": "מכתב אחד לשתי המתנות שנתנו ביחד.",
+    # 2026-12-28, scheduled run 5: several gifts marked as arrived
+    "claim_confirmed_many": "{n} מתנות סומנו כהתקבלו.",
+    "claim_confirmed_many_two": "שתי המתנות סומנו כהתקבלו.",
+    "claim_confirmed_many_told": "{n} מתנות סומנו כהתקבלו. שלחנו ל{name} אימייל שהן הגיעו.",
+    "claim_confirmed_many_told_two": "שתי המתנות סומנו כהתקבלו. שלחנו ל{name} אימייל שהן הגיעו.",
     # 2026-12-28, scheduled run 4: gifts we ordered, from one order at the store
     "mail_order_sent_subj": "המתנה מאת {name} בדרך אליכם: {item}",
     "mail_order_sent_body": "המתנה שהזמנו לכם לבקשת {name} בדרך: {item}. {line}{note}\n\nכשהיא תגיע, אשרו את זה בלוח הבקרה.",
