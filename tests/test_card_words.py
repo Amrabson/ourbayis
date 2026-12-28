@@ -39,7 +39,7 @@ def test_the_words_for_the_card_go_with_the_gift_once_it_is_ordered(shop, client
     _ordered(admin, _reqs()[0]["id"])
     for path, page in _couple(client).items():
         assert page.count("bayis neeman") == 1 and page.count("— the Levis") == 1, path
-    mail = [m for m in _mails() if "reports having bought" in m["body"]][-1]["body"]
+    mail = [m for m in _mails() if "is on its way" in m["body"]][-1]["body"]
     assert '"Mazel tov!\nMay you build' in mail and '— the Levis"' in mail           # in lines, and to the end
     _ordered(admin, _reqs()[1]["id"])
     assert _couple(client)["/dashboard/keepsake"].count("bayis neeman") == 1          # the card is for both gifts, once

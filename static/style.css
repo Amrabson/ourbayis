@@ -2955,6 +2955,11 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .packet-warn { margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); font-weight: 600; }
 .packet-done { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .packet-done label { display: grid; gap: 4px; font-size: .88rem; }
+.packet-done .check-label { display: flex; font-size: .95rem; }
+.packet-with { flex-basis: 100%; min-width: 0; margin: 4px 0 8px; padding: 0; border: 0; }
+.packet-with legend { padding: 0; font-weight: 600; font-size: .95rem; }
+.packet-with .check-label { min-height: 40px; margin: 0; }
+.adm-list .btn { flex: none; white-space: nowrap; }
 @media (max-width: 560px) {
   .packet-field { grid-template-columns: 1fr auto; }
   .packet-label, .packet-hint { grid-column: 1 / -1; }

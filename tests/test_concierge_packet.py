@@ -1004,7 +1004,7 @@ def test_ordered_with_eta_then_late(client, app_module, monkeypatch):
     assert "Expected by 22 December 2026" in page
     detail = admin.get("/admin/concierge/1").get_data(as_text=True)
     assert "expected 22.12.2026" in detail and "expected by 22.12.2026" in detail  # header + history
-    assert "should arrive by 22.12.2026" in detail  # the "it's ordered" email
+    assert "should arrive by 22 December 2026" in detail  # the "it's ordered" email
     # a week later, still due in the future: no "check delivery" nag
     _sql("UPDATE concierge_requests SET updated_at=datetime('now', '-8 days')")
     d = _db()
