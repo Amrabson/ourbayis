@@ -6800,6 +6800,14 @@ def _pool_order_url(pool, goods, reg):
     return url_for("concierge_form", slug=catalog_slug(goods[0]), **to)
 
 
+def _pool_orders(db, pool):
+    """The orders of the gift on a page, without cancelled ones: one row, or one for each gift of a set."""
+    if not pool["req_id"]:
+        return []
+    return db.execute("SELECT * FROM concierge_requests WHERE (id=? OR (together=? AND ?)) AND status != 'cancelled' ORDER BY id",
+                      (pool["req_id"], pool["req_id"], pool["set_slug"] != "")).fetchall()
+
+
 def _pool_view(db, pool):
     """Everything a page about giving together shows, for friends and for the person who started it."""
     lang, cur = current_lang(), pool["currency"]
@@ -6808,10 +6816,11 @@ def _pool_view(db, pool):
     goods.sort(key=lambda r: ids.index(r["id"]))
     reg = db.execute("SELECT * FROM registries WHERE id=?", (pool["registry_id"],)).fetchone() if pool["registry_id"] else None
     people = db.execute("SELECT * FROM pool_people WHERE pool_id=? ORDER BY id", (pool["id"],)).fetchall()
-    req = db.execute("SELECT * FROM concierge_requests WHERE id=? AND status != 'cancelled'", (pool["req_id"],)).fetchone()
+    reqs = _pool_orders(db, pool)
+    on_way = [r for r in reqs if r["status"] != "delivered"]
     state = "open"
-    if req:
-        state = "delivered" if req["status"] == "delivered" else "ordered"
+    if reqs:   # "asked": we have the request, and nothing is ordered before it's paid for
+        state = "delivered" if not on_way else "ordered" if any(r["status"] in ("ordered", "delivered") for r in reqs) else "asked"
     elif len(goods) < len(ids) or not all(concierge_ok(r) for r in goods) or (
             pool["set_slug"] and pool["set_slug"] not in {s["slug"] for s in gift_sets(db)}):
         state = "gone"
@@ -6824,8 +6833,8 @@ def _pool_view(db, pool):
     goal, got = _pool_goal(goods, cur) if goods else 0, sum(p["amount_minor"] for p in people)
     money = lambda minor: ob_money.fmt_minor(minor, cur, lang)  # noqa: E731
     left = goal - got if goal - got >= 100 else 0   # (less than the smallest amount anyone can give is nothing)
-    return dict(pool=pool, goods=goods, reg=reg, people=people, req=req, state=state, cur=cur, money=money, goal=goal, got=got,
-                eta=req["eta_date"] if state == "ordered" and req["eta_date"] and not _eta_passed(req) else "",
+    return dict(pool=pool, goods=goods, reg=reg, people=people, reqs=reqs, state=state, cur=cur, money=money, goal=goal, got=got,
+                eta=max(r["eta_date"] for r in on_way) if on_way and all(r["eta_date"] and not _eta_passed(r) for r in on_way) else "",
                 left=left, pct=min(100, got * 100 // goal) if goal else 0,
                 came=sum(p["amount_minor"] for p in people if p["paid"]), quick=_pool_quick(left, cur),
                 couple=(pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg else "",
@@ -6925,7 +6934,7 @@ def _pool_mail(db, pool, key):
 
 
 def _pool_changed(db, pool):
-    """Something happened on the page: said once a day (pool_mails), or right away when there's enough for the gift."""
+    """Something changed on the page: said once a day (pool_mails), or right away when there's enough for the gift."""
     if not _pool_view(db, pool)["left"] and db.execute("UPDATE pools SET told=1, news=0 WHERE id=? AND told=0", (pool["id"],)).rowcount:
         _pool_mail(db, pool, "pool_full")
     else:
@@ -6934,8 +6943,8 @@ def _pool_changed(db, pool):
 
 def pool_mails(db):
     """One email at most a day to whoever started a page for friends: the gift can't be given any more; it's time to order (the day
-    before the day they chose, or a week without one); or friends joined or paid. The first two once each. Not on Shabbos or Yom
-    Tov. `manage.py pool-mails`, part of `daily`. Returns how many."""
+    before the day they chose, or a week without one); or friends joined, sent their part or left, also once it's ordered. The
+    first two once each. Not on Shabbos or Yom Tov. `manage.py pool-mails`, part of `daily`. Returns how many."""
     if il_rest_day(il_now().date()):
         return 0
     today, n = _today(), 0
@@ -6948,6 +6957,8 @@ def pool_mails(db):
             by = _event_day(pool["by_date"])
             due = 0 <= (today - by).days + 1 <= 4 if by else 7 <= _days_since(pool["created_at"]) <= 21 and len(v["people"]) > 1
             key = "by" if due and "by" not in had else "news" if pool["news"] else ""
+        elif pool["news"]:   # on its way: they pay for everyone and may still be waiting for some of it
+            key = "news"
         if not key:
             continue
         with ob_db.write_txn(db):
@@ -6964,7 +6975,7 @@ def _pool_ordered(db, row, req_id):
     pool = db.execute("SELECT * FROM pools WHERE id=?", (session.get("pool"),)).fetchone() if session.get("pool") else None
     if (pool and str(row["catalog_id"]) in pool["goods"].split(",") and not row.get("homes")
             and (pool["registry_id"] or None) == (row.get("registry_id") or None)):
-        db.execute("UPDATE pools SET req_id=? WHERE id=?", (req_id, pool["id"]))
+        db.execute("UPDATE pools SET req_id=?, news=0 WHERE id=?", (req_id, pool["id"]))
         session.pop("pool")
 
 
@@ -6989,8 +7000,10 @@ def _pool_card(v, names, lang):
 
 
 def pool_givers(db, claim_id):
-    """Who gave a gift friends ordered together, as names to write to: [names], or [] for any other gift."""
-    pool = db.execute("SELECT p.* FROM concierge_requests q JOIN pools p ON p.req_id=q.id WHERE q.claim_id=?", (claim_id or 0,)).fetchone()
+    """Who gave a gift friends ordered together, as names to write to: [names], or [] for any other gift. Every gift of a set
+    they gave is from all of them."""
+    pool = db.execute("SELECT p.* FROM concierge_requests q JOIN pools p ON p.req_id != 0 AND (p.req_id=q.id OR (p.req_id=q.together"
+                      " AND p.set_slug != '')) WHERE q.claim_id=?", (claim_id or 0,)).fetchone()
     names = [r["name"] for r in db.execute("SELECT name FROM pool_people WHERE pool_id=? ORDER BY id", (pool["id"],))] if pool else []
     return names if not pool or pool["name"] in names else [pool["name"]] + names
 
@@ -7118,12 +7131,34 @@ def _pool_by_token(db, token, mine=False):
     return row or abort(404)
 
 
+def _pool_join(pool_id, row_id):
+    """This browser is that person on that page, until it's closed."""
+    ins = session.get("pool_in") or {}   # {page id: this visitor's row on it}
+    ins.pop(str(pool_id), None)
+    session["pool_in"] = dict(list(ins.items())[-9:], **{str(pool_id): row_id})
+
+
+@app.route("/together/in/<token>")
+def together_in(token):
+    """A friend's own way back to their part. The cookie that knows them goes when they close the browser, so app.js keeps this
+    link on their device (with their other gifts) and follows it when they open the page again. They end up on the address
+    everybody has, so passing it on gives nothing away. It says ?in=1, or 0 when they're no longer on the page."""
+    try:
+        pool_id, row_id = (int(x) for x in _gift_signer("pool-in").loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+    there = get_db().execute("SELECT 1 FROM pool_people WHERE id=? AND pool_id=?", (row_id, pool_id)).fetchone()
+    if there:
+        _pool_join(pool_id, row_id)
+    return redirect(url_for("together_page", token=_pool_token(pool_id), **{"in": 1 if there else 0}))
+
+
 @app.route("/together/<token>", methods=["GET", "POST"])
 def together_page(token):
     """The page friends open: what the gift is, how far it is, and "I'm in"."""
     db, lang = get_db(), current_lang()
     pool = _pool_by_token(db, token)
-    ins = session.get("pool_in") or {}   # {page id: this visitor's row on it}
+    ins = session.get("pool_in") or {}
     mine = db.execute("SELECT * FROM pool_people WHERE id=? AND pool_id=?", (ins.get(str(pool["id"])), pool["id"])).fetchone()
     here = redirect(url_for("together_page", token=token))
     if request.method == "POST":
@@ -7143,6 +7178,7 @@ def together_page(token):
                 return here
             if do == "leave":
                 db.execute("DELETE FROM pool_people WHERE id=?", (mine["id"],))
+                db.execute("UPDATE pools SET news=1 WHERE id=?", (pool["id"],))
             elif do == "change":
                 amount, most = _pool_amount(request.form.get("amount")), v["left"] + mine["amount_minor"]
                 if v["state"] != "open" or mine["said"]:
@@ -7161,22 +7197,27 @@ def together_page(token):
         amount = _pool_amount(request.form.get("amount"))
         if mine or v["state"] != "open" or not v["left"]:
             return here   # sent twice, or it's over: the page says so
-        bad = "form_error" if not name else "tog_err_amount" if amount is None else "tog_err_over" if amount > v["left"] else ""
-        if bad:
-            flash(tf(bad, lang, left=v["money"](v["left"])), "err")
+        with ob_db.write_txn(db):   # two friends may press at the same moment: what's left is read with the lock held
+            v = _pool_view(db, pool)
+            bad = ("form_error" if not name else "tog_err_amount" if amount is None else "tog_err_over" if amount > v["left"] else
+                   "tog_err_name" if name.casefold() in {p["name"].casefold() for p in v["people"]} else "")
+            row_id = None if bad else _pool_add(db, pool, name, amount, words=_pool_words(request.form.get("words")))
+        if bad and v["left"]:
+            flash(tf(bad, lang, left=v["money"](v["left"]), name=name, org=pool["name"]), "err")
             return render_template("together.html", token=token, mine=None, typed=request.form, **v), 400
-        row_id = _pool_add(db, pool, name, amount, words=_pool_words(request.form.get("words")))
         if row_id is None:
-            flash(_t("tog_err_many", lang), "err")
+            if not bad:
+                flash(_t("tog_err_many", lang), "err")
             return here
-        ins = dict(list(ins.items())[-9:], **{str(pool["id"]): row_id})
-        session["pool_in"] = ins
+        _pool_join(pool["id"], row_id)
         _pool_changed(db, pool)
         track("pool_join")
         return here
     v = _pool_view(db, pool)
-    claim = db.execute("SELECT thanks_note FROM claims WHERE id=? AND thanked=1", (v["req"]["claim_id"] or 0,)).fetchone() if mine and v["req"] else None
-    return render_template("together.html", token=token, mine=mine, typed={}, thanks_note=claim["thanks_note"] if claim else "",
+    notes = [r["thanks_note"] for q in v["reqs"] if mine for r in db.execute(
+        "SELECT thanks_note FROM claims WHERE id=? AND thanked=1 AND thanks_note != ''", (q["claim_id"] or 0,))]
+    return render_template("together.html", token=token, mine=mine, typed={}, thanks_notes=list(dict.fromkeys(notes)),
+                           own=url_for("together_in", token=_gift_signer("pool-in").dumps([pool["id"], mine["id"]])) if mine else "",
                            pay=pay_url(pool["pay"], mine["amount_minor"], pool["currency"])
                            if mine and pool["pay"] and v["state"] not in ("taken", "gone") else "", **v)
 
@@ -7188,8 +7229,8 @@ def together_mine(token):
     pool = _pool_by_token(db, token, mine=True)
     if request.method == "POST":
         do, who = request.form.get("do"), _row_id(request.form.get("who"))
-        if do == "paid":
-            db.execute("UPDATE pool_people SET paid=1-paid WHERE id=? AND pool_id=?", (who, pool["id"]))
+        if do in ("paid", "unpaid"):   # (each says which: the page may be open on their phone too, or be pressed twice)
+            db.execute("UPDATE pool_people SET paid=? WHERE id=? AND pool_id=?", (do == "paid", who, pool["id"]))
         elif do == "remove":
             db.execute("DELETE FROM pool_people WHERE id=? AND pool_id=?", (who, pool["id"]))
         elif do == "add":   # someone who told them, or paid them, without the page
@@ -7250,10 +7291,11 @@ def together_mine(token):
                            wa_again="https://wa.me/?text=" + quote(again) if any(not p["paid"] and not p["said"] for p in v["people"]) else "", left_out=left_out,
                            wa_news="https://wa.me/?text=" + quote(tf("tog_msg_%s%s" % (news, "" if v["couple"] else "_any"), lang,
                                                                      couple=v["couple"], item=said, link=link)) if news else "",
-                           instead=_pool_instead(db, v), by_min=_today().isoformat(),
+                           instead=_pool_instead(db, v),
+                           by_min=min(_today().isoformat(), pool["by_date"] or "9999"),   # (a day that passed may stay)
                            by_max=(_today() + timedelta(days=POOL_DAYS - 10)).isoformat(),
                            mailed=ob_mail.configured(), own=mail_url("together_mine", lang, token=token),
-                           track_url=url_for("concierge_track", token=concierge_track_token(v["req"]["id"])) if v["req"] else "", **v)
+                           track_url=url_for("concierge_track", token=concierge_track_token(v["reqs"][0]["id"])) if v["reqs"] else "", **v)
 
 
 # ---------------------------------------------------------------- a guest asks the couple (2026-12-24)

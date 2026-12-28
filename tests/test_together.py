@@ -77,7 +77,14 @@ def test_from_the_link_to_the_order(shop, app_module):  # noqa: F811
                                guest_name="Dovid", guest_email="dovid@example.com", recipient_name="Levi", street="Herzl 1",
                                city="Jerusalem", consent="1", currency="USD", note="x"))
     assert "/concierge/thanks" in r.headers["Location"]
-    assert "The gift is ordered" in _html(c, friends) and "Follow the order" in _html(org, mine)
+    # nobody has paid for it yet, and it's cancelled if nobody does: it isn't "ordered", and there's nothing to announce
+    assert "We've been asked to order the gift" in unescape(_html(c, friends)) and "The gift is ordered" not in _html(c, friends)
+    page = unescape(_html(org, mine))
+    assert "We have your request" in page and "Follow the order" in page and "Tell your friends" not in page and "Remind them" not in page
+    _run("UPDATE concierge_requests SET status='paid'")
+    assert "The gift is ordered" not in _html(c, friends)
+    _run("UPDATE concierge_requests SET status='ordered' WHERE id=1")
+    assert "The gift is ordered" in _html(c, friends) and "Tell your friends" in _html(org, mine)
     assert "/o/" not in _html(c, friends)                          # friends don't get the order's own page
     _run("UPDATE concierge_requests SET status='cancelled'")
     assert "Have us order it" in _html(org, mine)                  # called off: it can be ordered again
@@ -498,3 +505,149 @@ def test_a_thank_you_names_the_gift_the_way_people_do(app_module):
     assert "Shabbos hot plate" in note("item", "Shabbos hot plate (platta)", "") and "(" not in note("item", "Shabbos hot plate (platta)", "")
     assert "60" not in note("item", "Wall shelf", "מדף קיר — 60×20 ס״מ", "he") and "מדף קיר" in note("item", "Wall shelf", "מדף קיר — 60×20 ס״מ", "he")
     assert "a bowl — the blue one" in note("outside", "A bowl — the blue one", None)
+
+
+def _order(org, mine):
+    """"Have us order it" on the organizer's page, and the form after it."""
+    page = _html(org, mine)
+    how = dict(csrf_token=get_csrf(page), give="order", guest_name="Dovid", guest_email="dovid@example.com", currency="USD",
+               message=unescape(re.search(r'name="message" value="([^"]*)"', page).group(1)))
+    to = org.post(mine, data=how).headers["Location"]
+    form = org.post(to, data=how).get_data(as_text=True).split("<main")[1]
+    hidden = dict(re.findall(r'type="hidden" name="(to|reg|ri|qty|occasion|form_key|step)" value="([^"]*)"', form))
+    return org.post(to, data=dict(hidden, csrf_token=get_csrf(form), item=re.findall(r'type="hidden" name="item" value="(\d+)"', form),
+                                  guest_name="Dovid", guest_email="dovid@example.com", consent="1", currency="USD", note="x",
+                                  recipient_name="Levi", street="Herzl 1", city="Jerusalem"))
+
+
+def test_a_set_is_from_all_of_them_and_arrives_when_all_of_it_does(shop, app_module):  # noqa: F811
+    """Only the first gift of the set used to count: one that was cancelled opened the page again to collect for all of it, one that
+    came was "The gift has arrived", and the couple's note for the others thanked the organizer alone."""
+    m, (_guest, slug, _ids) = app_module, shop
+    org = m.app.test_client()
+    mine, friends = _links(org, _start(org, f"/together/new?set=baking&to={slug}"))
+    sara, _r = _in(m, friends, "Sara", "36")
+    assert "/concierge/thanks" in _order(org, mine).headers["Location"]
+    rows = _run("SELECT id, claim_id FROM concierge_requests ORDER BY id")
+    assert len(rows) > 2
+    with m.app.test_request_context("/"):
+        assert all(m.pool_givers(m.get_db(), r["claim_id"]) == ["Dovid", "Sara"] for r in rows)
+    _run("UPDATE concierge_requests SET status='ordered', eta_date='2099-01-05'")
+    _run("UPDATE concierge_requests SET status='delivered', eta_date='2099-01-02' WHERE id=?", rows[0]["id"])
+    page = _main(sara, friends, "en")
+    assert "The gift is ordered." in page and "5 January 2099" in page
+    _run("UPDATE concierge_requests SET eta_date='' WHERE id=?", rows[1]["id"])
+    assert "It should arrive by" not in _main(sara, friends, "en")             # one of them has no day yet
+    _run("UPDATE concierge_requests SET status='cancelled' WHERE id=?", rows[0]["id"])
+    assert "The gift is ordered." in _main(sara, friends, "en") and 'name="give"' not in _html(org, mine)
+    r = org.get(re.search(r'href="(/o/[^"]+)"', _html(org, mine)).group(1))
+    assert r.status_code == 200
+    _run("UPDATE concierge_requests SET status='delivered' WHERE status='ordered'")
+    assert "The gift has arrived." in _main(sara, friends, "en")
+    for i, r in enumerate(rows[1:]):                                           # a note for each, or the same one twice
+        _run("UPDATE claims SET status='received', thanked=1, thanks_note=? WHERE id=?", "Thank you for the pan" if i else "We love the bowls", r["claim_id"])
+    page = _main(sara, friends, "en")
+    assert page.count("Thank you for the pan") == 1 and page.count("We love the bowls") == 1
+    _run("UPDATE concierge_requests SET status='cancelled'")
+    assert 'name="give" value="order"' in _html(org, mine)                     # none of it is coming: they can go on
+
+
+def test_another_order_in_the_same_basket_is_not_from_the_friends(shop, app_module):  # noqa: F811
+    m, (_guest, slug, ids) = app_module, shop
+    org = m.app.test_client()
+    mine, friends = _links(org, _start(org, f"/together/new?gift=t-kettle&reg={slug}&ri={ids['Kettle']}"))
+    _in(m, friends, "Sara", "18")
+    for n in (1, 2):
+        _run("INSERT INTO claims (registry_id, item_id, kind, qty, status, guest_name) SELECT registry_id, id, 'item', 1, 'reported', 'Dovid'"
+             " FROM registry_items WHERE id=?", ids["Kettle"])
+        _run("INSERT INTO concierge_requests (guest_name, guest_email, currency, status, claim_id) VALUES ('Dovid','d@example.com','USD','ordered',?)", n)
+    _run("UPDATE concierge_requests SET together=1")
+    _run("UPDATE pools SET req_id=1")
+    with m.app.test_request_context("/"):
+        assert [m.pool_givers(m.get_db(), n) for n in (1, 2)] == [["Dovid", "Sara"], []]
+
+
+def test_a_friend_finds_their_part_again_after_closing_the_browser(shop, app_module):  # noqa: F811
+    """The cookie goes with the browser. The link on their device brings them back; the address stays the one for everybody."""
+    m, org = app_module, app_module.app.test_client()
+    mine, friends = _links(org, _start(org))
+    c, _r = _in(m, friends, "Sara", "36")
+    own = re.search(r'data-my-gift="(/together/in/[^"]+)" data-key="p1"', _html(c, friends)).group(1)
+    assert "data-tog-key" not in _html(c, friends)
+    later = m.app.test_client()
+    page = _html(later, friends)
+    assert 'data-tog-key="p1"' in page and "tog-join" in page and "/together/in/" not in page
+    r = later.get(own)
+    assert r.status_code == 302 and r.headers["Location"] == friends + "?in=1"
+    assert "You're in for $36" in _main(later, friends, "en")
+    _post(later, friends, do="sent")
+    assert _run("SELECT said FROM pool_people")[0]["said"]
+    # the organizer takes them off: the link on the device leads to the ordinary page, which forgets it (?in=0)
+    _run("DELETE FROM pool_people")
+    r = m.app.test_client().get(own)
+    assert r.headers["Location"] == friends + "?in=0" and "tog-join" in _html(later, friends)
+    for bad in (friends, mine):                                    # another link's token isn't one of these
+        assert later.get("/together/in/" + bad.rsplit("/", 1)[1]).status_code == 404
+    _post(org, mine, do="close")
+    assert later.get(own, follow_redirects=True).status_code == 404
+
+
+def test_the_script_keeps_and_follows_that_link():
+    js = open("static/app.js", encoding="utf-8").read()
+    keeps = re.search(r"return g && /(.+?)/\.test\(g\.u\)", js).group(1).replace("\\/", "/")
+    for path in ("/together/", "/together/mine/", "/together/in/", "/g/"):
+        assert re.match(keeps, path + "x" * 24), path
+    assert not re.match(keeps, "/together/other/" + "x" * 24) and "data-tog-key" in js
+
+
+@pytest.mark.parametrize("lang", ["en", "he"])
+def test_the_same_name_twice(shop, app_module, lang):  # noqa: F811
+    m, org = app_module, app_module.app.test_client()
+    _mine, friends = _links(org, _start(org))
+    _in(m, friends, "Sara", "36")
+    _html(org, friends + "?lang=" + lang)
+    r = org.post(friends, data=dict(csrf_token=get_csrf(_html(org, friends)), name=" sara ", amount="18", words="Mazel tov"))
+    page = unescape(r.get_data(as_text=True))
+    assert r.status_code == 400 and dict(en=i18n.T_EN, he=i18n.T_HE)[lang]["tog_err_name"].format(name="sara", org="Dovid") in page
+    assert ">Mazel tov</textarea>" in page and len(_run("SELECT 1 FROM pool_people")) == 1
+    _in(m, friends, "Sara Levi", "18")
+    assert len(_run("SELECT 1 FROM pool_people")) == 2
+
+
+def test_the_organizer_hears_who_left_and_who_paid_after_the_order(shop, app_module, monkeypatch):  # noqa: F811
+    m, org = app_module, app_module.app.test_client()
+    monkeypatch.setattr(m, "il_rest_day", lambda d: False)
+    mine, friends = _links(org, _start(org))
+    sara, _r = _in(m, friends, "Sara", "36")
+    leah, _r = _in(m, friends, "Leah", "36")
+    assert _mails(m) == 1
+    _post(leah, friends, do="leave")
+    assert (_mails(m), _mails(m)) == (1, 0)
+    _in(m, friends, "Rivka", "18")
+    assert "/concierge/thanks" in _order(org, mine).headers["Location"]
+    assert _mails(m) == 0                                          # they were on the page a minute ago
+    _post(sara, friends, do="sent")
+    assert (_mails(m), _mails(m)) == (1, 0)
+    assert [r["subject"] for r in _run("SELECT subject FROM mail_outbox ORDER BY id DESC LIMIT 1")] == [i18n.T_EN["mail_pool_news_subj"]]
+
+
+def test_i_got_it_twice_is_still_got_it(shop, app_module):  # noqa: F811
+    """The page may be open on the organizer's phone and on their computer."""
+    org = app_module.app.test_client()
+    mine, friends = _links(org, _start(org))
+    _in(app_module, friends, "Sara", "36")
+    who = _run("SELECT id FROM pool_people")[0]["id"]
+    for do, paid in (("paid", 1), ("paid", 1), ("unpaid", 0), ("unpaid", 0)):
+        _post(org, mine, do=do, who=who)
+        assert _run("SELECT paid FROM pool_people")[0]["paid"] == paid
+    _post(org, mine, do="paid", who=who)
+    assert 'name="do" value="unpaid"' in _html(org, mine)
+
+
+def test_a_day_that_passed_does_not_hold_up_the_rest_of_the_form(shop, app_module):  # noqa: F811
+    org = app_module.app.test_client()
+    mine, _friends = _links(org, _start(org))
+    _run("UPDATE pools SET by_date='2026-01-05'")
+    assert 'min="2026-01-05"' in _html(org, mine)                  # or the browser won't send it
+    _post(org, mine, do="edit", pay="paypal.me/another", how="", by_date="2026-01-05")
+    assert [tuple(r) for r in _run("SELECT pay, by_date FROM pools")] == [("https://paypal.me/another", "2026-01-05")]

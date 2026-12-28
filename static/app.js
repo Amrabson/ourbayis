@@ -1751,7 +1751,7 @@
   function load() {
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/(?:[gbqo]|together(?:\/mine)?)\/[\w.-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
+      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/(?:[gbqo]|together(?:\/(?:mine|in))?)\/[\w.-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
     } catch (e) { return []; }
   }
   function save(list) {
@@ -1771,6 +1771,18 @@
                               h: here.getAttribute("data-name-he").slice(0, 160),
                               c: here.getAttribute("data-couple").slice(0, 160) });
     if (save(rest) && !gone) here.querySelectorAll("[data-kept]").forEach(function (p) { p.hidden = false; });
+  }
+  // friends giving together: this device knows them, but the page doesn't (the browser was closed since). Back to their part;
+  // ?in=0 is the server saying they're no longer on the page. The mark in the address goes, so a reload asks again.
+  var pool = document.querySelector("[data-tog-key]");
+  if (pool) {
+    var poolKey = pool.getAttribute("data-tog-key"), out = /[?&]in=0/.test(location.search);
+    var way = load().filter(function (g) { return g.k === poolKey && g.u.indexOf("/together/in/") === 0; })[0];
+    if (way && out) save(load().filter(function (g) { return g.k !== poolKey; }));
+    else if (way && !/[?&]in=1/.test(location.search)) location.replace(way.u);
+  }
+  if (/^\/together\/[^/]+$/.test(location.pathname) && /^\?in=[01]$/.test(location.search) && history.replaceState) {
+    history.replaceState(null, "", location.pathname);
   }
   // a link that no longer opens is not worth keeping
   var lost = document.querySelector("[data-lost-gift]");

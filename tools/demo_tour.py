@@ -433,7 +433,8 @@ def tour(A, st, lang):
     show(guest, friends, "demo/together/friends", f.get(friends, lang))
     f.post(friends, f.get(friends, lang), name="Naomi", amount="36")
     nexts[friends] = "demo/together/joined"
-    show(guest, friends + "#in", "demo/together/joined", f.get(friends, lang))
+    page = show(guest, friends + "#in", "demo/together/joined", f.get(friends, lang))
+    pages[re.search(r'data-my-gift="([^"]+)"', page).group(1)] = "demo/together/joined"
     page = show(guest, mine, "demo/together/mine", g.get(mine, lang))
     nexts[mine] = "demo/together/order"
     how = dict(give="order", guest_name="Rivka", guest_email="rivka@example.com", message=_field("message", page))
