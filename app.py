@@ -21,7 +21,7 @@ import time
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from datetime import date, datetime, timedelta, timezone
-from functools import wraps
+from functools import lru_cache, wraps
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from pathlib import Path
 
@@ -446,8 +446,7 @@ def mail_item_pic(item, lang="en"):
         image = (item["image"] or "").strip()
         if not image.startswith("https://"):
             return None
-        name = item["name_he"] if lang == "he" and item["name_he"] else item["name"]
-        return {"name": name, "image": image}
+        return {"name": pick(item, "name", lang), "image": image}
     except (KeyError, IndexError, TypeError):
         return None
 
@@ -491,7 +490,7 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
         words["msg"] = (_t("mail_reserved_msg", lang).format(msg=kw["guest_message"])
                         if kw.get("guest_message") else "")
         if item is not None:
-            name = item["name_he"] if he and item["name_he"] else item["name"]
+            name = pick(item, "name", lang)
             words["item"] = f"{name} ×{qty}" if qty > 1 else name
         elif item_label:  # a ready-made label: a general cash gift, or a chip-in ("₪180 toward Fridge")
             words["item"] = item_label
@@ -512,7 +511,7 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
 
 def chip_label(amount_minor, item_name, item_name_he, lang):
     """"₪180 toward Fridge" / "₪180 עבור מקרר": how a chip-in contribution reads in mails and lists."""
-    name = item_name_he if lang == "he" and item_name_he else item_name
+    name = he_order(item_name_he or item_name) if lang == "he" else item_name
     return tf("chip_toward", lang, amount=ob_money.fmt_minor(amount_minor or 0, "ILS", lang), item=name or "")
 
 
@@ -536,7 +535,7 @@ def notify_guest(db, claim, key, note=None, more=0, reply_to=""):
         he = lang == "he"
         kw = dict(couple=(reg["couple_names_he"] if he and reg["couple_names_he"] else reg["couple_names"]) or _t("the_couple", lang),
                   title=reg["title_he"] if he and reg["title_he"] else reg["title"],
-                  item=((item["name_he"] if he and item["name_he"] else item["name"]) if item else _t("gift_cash", lang)),
+                  item=pick(item, "name", lang) if item else _t("gift_cash", lang),
                   link=mail_url("registry", lang, slug=reg["slug"]))
         if claim["kind"] == "chip" and item:
             kw["item"] = chip_label(claim["amount_minor"], item["name"], item["name_he"], lang)
@@ -573,7 +572,7 @@ def send_guest_link(db, claim_id, token, to, lang):
     if item is not None and c["kind"] == "chip":
         item_label = chip_label(c["amount_minor"], item["name"], item["name_he"], lang)
     elif item is not None:
-        name = item["name_he"] if he and item["name_he"] else item["name"]
+        name = pick(item, "name", lang)
         item_label = f"{name} ×{c['qty']}" if (c["qty"] or 1) > 1 else name
     else:
         item_label = _t("gift_cash", lang)
@@ -906,12 +905,28 @@ def can_manage(reg):
         "SELECT 1 FROM registry_members WHERE registry_id=? AND user_id=?", (reg["id"], uid)).fetchone() is not None
 
 
+_HE_APART = re.compile(r"([A-Za-z][^\u0590-\u05FF\u200f]*?)(?=\s*[,;:·|—–(]\s*[₪$~≈×]?\d[\d.,×x/%+\s-]*[\u05D0-\u05EA])")
+
+
+_HE_PLUS = re.compile(r"([A-Za-z][^\u0590-\u05FF]*\+)(?=[\s,)]|$)")
+
+
+@lru_cache(maxsize=8192)
+def he_order(text):
+    """A Hebrew line that a browser shows in order. After a name in English letters it takes a number as part of the name, so "Midea
+    (14 מערכות)" has the 14 on the wrong side, and the plus of "IKEA 365+" goes before IKEA. A mark that isn't seen, right-to-left
+    after the name (U+200F) or left-to-right after the plus (U+200E), puts it right."""
+    return _HE_APART.sub("\\1\u200f", _HE_PLUS.sub("\\1\u200e", text)) if text and _HEBREW.search(text) else text
+
+
 def pick(row, field, lang):
     """Bilingual column: prefer the *_he variant in Hebrew, fall back to EN."""
     if lang == "he":
         he = row[field + "_he"] if (field + "_he") in row.keys() else ""
         if he:
-            return he
+            return he_order(he)
+        if isinstance(row[field], str):
+            return he_order(row[field])   # a couple's own words, in one language
     return row[field]
 
 
@@ -1683,6 +1698,7 @@ def inject_globals():
         stay_days=STAY_DAYS,
         registry_share_url=registry_share_url,
         pick=lambda row, field: pick(row, field, lang),
+        pick_he=lambda row, field: pick(row, field, "he"),   # what app.js keeps for the Hebrew pages
         city_name=lambda city: ob_packet.city_shown(city, lang),
         cat_label=lambda slug: cat_label(slug, lang),
         categories=CATEGORIES,
@@ -8374,7 +8390,7 @@ def _send_gift_links(db, email, lang):
     lines = []
     for made in list(gifts.values())[:FIND_GIFTS_MAX]:
         r = made[-1]
-        name = (r["item_name_he"] if he and r["item_name_he"] else r["item_name"]) or _t("gift_cash", lang)
+        name = pick(r, "item_name", lang) or _t("gift_cash", lang)
         if r["kind"] == "chip" and r["item_name"]:
             name = chip_label(r["amount_minor"], r["item_name"], r["item_name_he"], lang)
         if len(made) > 1:
@@ -8715,7 +8731,7 @@ def _basket_registry(db, slug):
 
 def _basket_label(claim, item, lang):
     """"Kettle ×2 — from KSP" / "Kettle — ₪300 by payment link": one line of a several-gifts email."""
-    name = item["name_he"] if lang == "he" and item["name_he"] else item["name"]
+    name = pick(item, "name", lang)
     if (claim["qty"] or 1) > 1:
         name += " ×%d" % claim["qty"]
     if claim["kind"] == "cash":
@@ -12337,7 +12353,7 @@ def home_rows(db, reg, lang):
     for r in db.execute("SELECT h.*, i.name_he, i.category, i.name AS name_en FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
                         " WHERE h.registry_id=? AND h.claim_id IS NULL AND NOT EXISTS (SELECT 1 FROM concierge_requests q"
                         " WHERE q.record_id=h.id AND q.status != 'delivered')", (reg["id"],)):
-        rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"])
+        rows.append(dict(r, name=pick(r, "name", lang)
                          + (f" ×{r['qty']}" if r["qty"] > 1 else ""), said=""))
     rows.sort(key=lambda r: (r["got_on"] or "", r["id"] or 0), reverse=True)
     return rows

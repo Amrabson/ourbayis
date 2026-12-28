@@ -16,7 +16,7 @@
   // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches. The words in FIND_WHOLE (the
   // list ob_search.WHOLE) are also found inside others ("bin" in cabinet), so they have to stand by themselves.
   function findNorm(s) {
-    return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
+    return (s || "").toLowerCase().replace(/[\u0591-\u05c7\u200e\u200f]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
       .replace(/\s+/g, " ").trim();
   }
   var FIND_WHOLE = ["shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "robe", "hammer", "פן", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", "שס"];
