@@ -41,6 +41,12 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - `_ask_address_paid`: once per order (log kind 'mail:address'), when it's marked paid. `_again_details`: `?again=<order token>` fills in the guest's own details, never the other family's, and
   only in the browser that sent the order (`session["conc_done"]`): the order's page is made to be shared and shows no email or phone number. Keep it so.
 - `current_lang()` is always English under /admin.
+- **Several gifts, one order at the store** (2026-12-28): `_concierge_one_cart(db, row)` = the gifts asked for together, from the same store, that are ready to order (paid, nothing owed, the agreed price,
+  the reservation still good). The packet lists them and ticks them under the store's order number (`with`); `admin_concierge_ordered` checks them again, shares the charge out by price (`_share_out`) and
+  `_concierge_claims_ordered(db, ids)` sends the couple one email, `mail_order_sent` / `mail_order_sent_many`, with the store and the day. `_concierge_same_box` = what one email to the guest covers,
+  for "ordered" and "delivered" (`conc_upd_*_many_*`), without what they were told before. `_concierge_came_with` = the boxes beside "It arrived", never ticked beforehand: marking as delivered deletes the
+  address. A date in an email to a guest is `format_date` ("5 January 2027"): `eta_text` ("05.01.2027") reads as May to an American and is for the admin side only.
+- `notify_owner`: any of its words can be `{"en": ..., "he": ...}`.
 - `_mine_row.html`: on a phone with JS (`.is-live`) the controls are folded until `.is-open`.
 
 ## Several homes, remembering a simcha, the Setup page (2026-12-26, migration 71)
@@ -126,7 +132,8 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   **`archived=3`** ("never on the registry, chosen by a guest"). "On the registry" is still `archived=0`; "removed by the couple" is `archived IN
   (1,2)`. Off with the preference `no_else` or when `else_ok(reg)` says no. A cancelled order frees the gift.
 - **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per note inside an `<article>`, the first open.
-- **One note for gifts that came together** (2026-12-28): `gave_together(db, reg_id)` = {claim id: key} from `claims.group_id` (a basket) or `concierge_requests.together` (a set, an order of several).
+- **One note for gifts that came together** (2026-12-28): `gave_together(db, reg_id)` = {claim id: key} from `claims.given_with` (m77: a basket with gifts the guest buys and gifts we order),
+  `claims.group_id` (a basket) or `concierge_requests.together` (a set, an order of several).
   `_thanks_gifts` makes one entry of them, the first gift with all of them in `all`; the form names the others in `with`, and `_thanked_with` checks them. The note is written on each claim, so every
   page of the guest's has it (`/b/` shows it once). `notes_to_write` is the one count of what's waiting. `do=undo` takes a thank-you back; without it the button only ever marks.
 - **The words for the card of a gift we order** (2026-12-28, m76): `concierge_requests.note` until it's ordered, then `_card_words_kept` puts them in `claims.message` too, so the overview, the
@@ -240,7 +247,8 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   with `/dashboard/qr.svg` drawn on the canvas). A new use should be a mode, not another canvas.
   `CARD_KINDS` needs every key of `EVENT_TYPES`: an unknown one opens as "other", which says "Mazal tov!" (wrong for a chessed registry).
 - Tick lists: `_starter_card.html` (`starter_card`, and `linked_row` where the name opens the gift's page). Quantity shows once ticked (CSS `:has`).
-- `.pic-alt` right after a store picture is the drawing shown when that picture fails to load.
+- `.pic-alt` right after a store picture is the drawing shown when that picture fails to load. Many guests have an internet filter that blocks the stores' pictures, so this isn't rare: a box made for a
+  picture always gets one (`test_store_pictures.py` checks the templates).
 - `guides.TOPICS` files each guide under a topic; an unfiled one lands under the first. `_band_picks` chooses the four gifts per budget.
 - A find box over any plain list: `data-list-find="#list"` on its label, `data-find` on the rows, `data-list-none` on the empty note.
 - No ornamental numbers beside headings or questions, anywhere (a test checks the templates).
@@ -804,8 +812,8 @@ links). Shows item, total, "Going to" (couple, or recipient name + city in the r
 steps (`CONCIERGE_STEPS`) dated from `concierge_log` kinds `status:<status>` (and `mail:quote`), the store order number, and the
 next step (`conc_track_*`, EN+HE); cancelled shows a note instead. noindex + no-store + robots `Disallow: /o/`. The link goes in
 the guest confirmation, every email sent from the admin page (`_concierge_send` appends `conc_track_line` + a button) and the
-thanks page. **Registry sync**: when a request becomes `ordered` (either route) `_concierge_claim_ordered()` moves its claim
-reserved/expired -> reported (actor 'owner', note 'concierge order'), emails the couple `mail_reported`, logs it; idempotent.
+thanks page. **Registry sync**: when a request becomes `ordered` (either route) `_concierge_claims_ordered()` moves its claim
+reserved/expired -> reported (actor 'owner', note 'concierge order'), emails the couple `mail_order_sent`, logs it; idempotent.
 **Money** [m49 `paid_minor`, `paid_currency`, `store_paid_nis`]: `POST .../money` (operator-typed bookkeeping; the site still
 takes no payment), `concierge_money_view()` (kept = guest paid in ₪ at today's rate - store charge), `concierge_earnings()`
 summary line on the list page over ordered/delivered requests.
@@ -836,7 +844,7 @@ Yom Tov. **WhatsApp** — `POST .../whatsapp/<quote|stage key>` (needs a guest p
 Round 8 (2026-12-17): **Find my order** `/concierge/find` (linked under the request form): POST an email (honeypot,
 rate limit `conc_find` 5/h) -> one email listing every request under that address (case-insensitive) with its tracking link;
 the page always answers the same, so it reveals nothing. **Gift note to the couple**: `notify_owner` now accepts
-`note={"en":..,"he":..}` (each reader gets their language); `_concierge_claim_ordered` passes the guest's gift note through
+`note={"en":..,"he":..}` (each reader gets their language); `_concierge_claims_ordered` passes the guest's gift note through
 `mail_reported_note`. **Feedback** [m52 `rating`, `feedback`, `feedback_public`, `feedback_at`]: once delivered, the tracking
 page asks 1-5 + optional comment + "may quote me" (public only with text); `POST /o/<token>/feedback` (delivered only, rate
 limit `conc_feedback`); shown on the admin request page; `concierge_stats()` adds the average rating and up to 5 quotable

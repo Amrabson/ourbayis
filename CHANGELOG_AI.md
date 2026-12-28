@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-28, scheduled run 4 (auto-improve)
+- Checked: the full suite before any change (2158 passed, 3 skipped). Read run 3's diff as a reviewer. Then sent a guest's basket of five gifts (four for us to order, from two stores), and as the operator marked it
+  as paid, ordered and delivered, in Chromium on a phone's screen. Opened about 40 pages with the stores' pictures blocked, as an internet filter does.
+- Fixed (from run 3, Hebrew names that came apart): the rule that puts a number back in its place took much longer on a long text with many numbers in English letters. A couple's message of 2,000 letters
+  could hold their page up for two seconds. It takes no time now. Nothing changed in what it shows.
+- Improved, **several gifts from one store are one order**. A gift set is always from one store, but each gift had to be opened and marked by itself, with the same order number typed again, and the couple and
+  the guest got an email for each. Now the packet lists what goes in the same cart, with links, and one order number marks them all. The couple gets one email and so does the guest. What the store charged is
+  shared out by price. A gift that isn't ready (more to pay, a new price, a reservation that ran out) isn't in the list. "It arrived" can mark the others of the delivery too.
+- Improved, **the couple's email about a gift we ordered**. It said the guest "reports having bought or sent" it. It says that we ordered it, from which store and by when it should arrive, and names all the
+  friends when it's from several.
+- Fixed: the guest's "it's ordered" email wrote the day as 05.01.2027, which is the first of May to an American. It's "5 January 2027", as in the other emails.
+- Improved, **one thank-you note for a mixed basket**: some gifts the guest buys, the others we order. That was two notes and two emails. (Left open by run 3.)
+- Improved, **when a store's picture doesn't load**. The gift sets were four empty grey windows, on six pages, and so were the pictures at the top of the homepage and the season's row. They show our drawings
+  now, as the gift cards do. A test looks for any new place without one.
+- On a phone, the box "The store took all the homes in this one order" was drawn too big and away from its words.
+- Migration 77 (`claims.given_with`). Tests: 18 new, in the new `test_one_cart.py`, `test_one_thanks.py`, `test_he_order.py` and `test_store_pictures.py`. Changed in old tests: the words of the couple's email
+  about a gift we ordered, and the date in the guest's. Full suite: 2176 passed, 3 skipped.
+
 ## 2026-12-28, scheduled run 3 (auto-improve)
 - Checked: the full suite before any change (2122 passed, 3 skipped). Read run 2's diff as a reviewer. Then went through the couple's side in Chromium on a phone's screen, in both languages: settings,
   gifts, helpers (invited, joined with a new account), thank-yous, receipts, a closed registry; and a guest's basket. A script read every public and private page for words and numbers that come out
