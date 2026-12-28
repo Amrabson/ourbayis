@@ -4652,6 +4652,25 @@ details.track-msg { margin-bottom: 28px; }
 }
 /* words of several lines: a card friends signed together (2026-12-28) */
 .gift-msg[dir="auto"], .thanks-quote blockquote, .keepsake-note blockquote { white-space: pre-line; overflow-wrap: anywhere; }
+/* small gifts from one store go together (2026-12-28) */
+.give-dear { margin: 0 0 12px; font-size: .95rem; }
+.give-dear a { display: inline-block; padding: 6px 0; font-weight: 600; }
+.basket-deliv span { white-space: nowrap; }
+.basket-deliv span:not(:last-child)::after { content: " · "; }
+.basket-form:has(.basket-all input:is([value="cash"], [value="order"]):checked) .basket-deliv { display: none; }
+.basket-same { margin: 26px 0 8px; }
+.basket-same h2 { margin: 0; font-size: 1.1rem; }
+.basket-same .hint { margin: 2px 0 8px; }
+.basket-same ul { list-style: none; margin: 0; padding: 0; }
+.basket-same li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.basket-same .basket-thumb { flex: 0 0 auto; width: 64px; height: 64px; }
+.basket-same img[style*="none"] + .pic-alt { display: grid; }
+.same-name { flex: 1 1 auto; min-width: 0; font-size: .95rem; }
+.same-name .gift-price { margin: 2px 0 0; }
+.basket-same .btn { flex: 0 0 auto; min-height: 44px; }
+.came-with { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.dash-gifts .came-with .link-btn { min-height: 44px; padding: 0; border: 0; font-size: .92rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.give-tag.give-tag-plain { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .28); }   /* the red one stays with "order it for me" */
 
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }
