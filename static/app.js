@@ -2080,3 +2080,19 @@ document.addEventListener("DOMContentLoaded", function () {
   var a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
   row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
 })();
+
+// A box follows the language typed in it: a Hebrew message on the English page, English names in the Hebrew settings. Otherwise the
+// full stop lands on the wrong side. Empty, or with only numbers in it, it goes with the page. A box whose direction never changes
+// (dir="ltr" on emails and links, "rtl"/"ltr" on ready texts) keeps it.
+(function () {
+  var BOX = "textarea, input:not([type]), input[type=text], input[type=search]", LETTER = /[A-Za-z\u00C0-\u024F\u0590-\u05FF]/;
+  function follow(box) {
+    if (!box.matches || !box.matches(BOX) || /^(ltr|rtl)$/.test(box.getAttribute("dir") || "")) return;
+    if (LETTER.test(box.value)) box.setAttribute("dir", "auto");
+    else box.removeAttribute("dir");
+  }
+  function all() { document.querySelectorAll(BOX).forEach(follow); }
+  document.addEventListener("input", function (e) { follow(e.target); });
+  window.addEventListener("pageshow", all);   // (coming back to a page, the browser puts back what was typed)
+  all();
+})();
