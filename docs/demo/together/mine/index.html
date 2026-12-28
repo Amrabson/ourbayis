@@ -25,7 +25,7 @@
 
 <link rel="preload" href="../../../static/fonts/heebo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../../static/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../static/style.css?v=1a2b9d5fc32">
+<link rel="stylesheet" href="../../../static/style.css?v=1a2ba2a1675">
 
 
 
@@ -215,7 +215,7 @@
     </li>
     
     <li>
-      <span class="tog-name"><bdi>Devorah</bdi> <span class="bdi">$25</span></span>
+      <span class="tog-name"><bdi>Devorah</bdi> <span class="bdi">$25</span><q class="tog-said" dir="auto">Mazal tov! Save us a piece of the first kugel.</q></span>
       <form method="post" action="#"><input type="hidden" name="who" value="2">
         <span class="hint">Says it&#39;s sent</span> <button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">I got it</button>
         <button class="link-btn" type="submit" name="do" value="remove" aria-label="Remove Devorah">Remove</button>
@@ -239,6 +239,7 @@
     </li>
     
   </ul>
+  <p class="hint">Everyone&#39;s words go on the card when you order. You can change it on the order form.</p>
   
   
   <div class="tog-manage">
@@ -268,7 +269,9 @@
 
   
   <form method="post" class="tog-order" action="#" data-demo-next="{&quot;&quot;: &quot;../../../demo/together/order/&quot;}"><input type="hidden" name="give" value="order">
-    <input type="hidden" name="guest_name" value="Rivka"><input type="hidden" name="guest_email" value="rivka@example.com"><input type="hidden" name="currency" value="USD"><input type="hidden" name="message" value="With love from Rivka, Devorah, Shira and Naomi">
+    <input type="hidden" name="guest_name" value="Rivka"><input type="hidden" name="guest_email" value="rivka@example.com"><input type="hidden" name="currency" value="USD"><input type="hidden" name="message" value="Mazal tov! Save us a piece of the first kugel. — Devorah
+
+With love from Rivka, Devorah, Shira and Naomi">
     <button class="btn btn-lg btn-ghost" type="submit">Have us order it</button>
     <p class="hint">There&#39;s $13 to go. You can order now and pay that part yourself. Next you see the full price. We email you the total with a payment link.</p>
   </form>

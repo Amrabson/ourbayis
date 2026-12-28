@@ -4641,6 +4641,9 @@ details.track-msg { margin-bottom: 28px; }
 .send-grid > [hidden], .tog-find [hidden] { display: none; }
 .tog-you .tog-how { overflow-wrap: anywhere; }
 .tog-ask .hint { margin-inline-start: 6px; }
+.tog-said { display: block; margin-top: 4px; color: var(--ink-soft, var(--muted)); font-weight: 400; overflow-wrap: anywhere; }
+.tog-said::before, .tog-said::after { content: ""; }
+.tog-row .tog-words { flex: 1 1 100%; max-width: 520px; }
 
 /* the static preview's own bar, notice and list of pages (tools/export_static.py adds this to the exported style.css) */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 22px; padding: 6px 16px; background: #fff4d6; color: #3d2f00; font-size: .9rem; line-height: 1.4; }
