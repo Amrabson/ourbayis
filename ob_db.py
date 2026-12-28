@@ -1358,6 +1358,11 @@ def _m077_given_with(db):
     _add_column(db, "claims", "given_with INTEGER")
 
 
+def _m078_unsubscribe(db):
+    """2026-12-29: where one press stops emails like this one, for the mail program's own "Unsubscribe" (weekly summary, nudges)."""
+    _add_column(db, "mail_outbox", "unsub TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1436,6 +1441,7 @@ MIGRATIONS = [
     _m075_pool_words,
     _m076_card_words,
     _m077_given_with,
+    _m078_unsubscribe,
 ]
 
 

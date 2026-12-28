@@ -123,3 +123,56 @@ def test_manage_command_queues_with_full_links(client, app_module, monkeypatch):
     assert manage.cmd_weekly_summary(None) == 0
     body = _mails()[-1]["body"]
     assert "https://ourbayis.example/dashboard" in body and "https://ourbayis.example/digest/off/" in body
+
+
+# ------------------------------------------------------------------ "Unsubscribe" beside our name in Gmail (2026-12-29)
+def _headers(app_module, monkeypatch, row):
+    """The headers of an email from the outbox, as the mail server gets them."""
+    import email
+    monkeypatch.setenv("OB_SMTP_HOST", "smtp.example.com")
+    monkeypatch.setenv("OB_SMTP_USER", "site@example.com")
+    monkeypatch.setenv("OB_SMTP_PASS", "x")
+    raw = []
+
+    class FakeSMTP:
+        def __init__(self, *a, **k): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self): pass
+        def login(self, *a): pass
+        def send_message(self, msg): raw.append(msg.as_bytes())
+
+    monkeypatch.setattr(app_module.ob_mail.smtplib, "SMTP", FakeSMTP)
+    db = _db()
+    db.execute("UPDATE mail_outbox SET next_attempt_at='2000-01-01 00:00:00'")
+    db.commit()
+    app_module.ob_mail.attempt(db, row["id"])
+    return email.message_from_bytes(raw[-1])
+
+
+def test_one_press_in_the_mail_program_stops_the_summary(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "BASE_URL", "https://ourbayis.example")
+    signup(client)
+    create_registry(client)
+    _gift("reported")
+    assert _run(app_module) == 1
+    row = _mails()[-1]
+    head = _headers(app_module, monkeypatch, row)
+    link = re.fullmatch(r"<(https://ourbayis\.example/digest/off/[^\s>]+)>", head["List-Unsubscribe"]).group(1)   # whole, not folded
+    assert link in row["body"] and head["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
+    # Gmail's own server presses it: no cookies, no page opened before, no form token
+    path, gmail = link.split("ourbayis.example")[1], app_module.app.test_client()
+    assert gmail.post(path, data={"nothing": "1"}).status_code == 400 and _db().execute("SELECT digest FROM users").fetchone()[0] == 1
+    assert gmail.post(path, data={"List-Unsubscribe": "One-Click"}).status_code == 200
+    assert _db().execute("SELECT digest FROM users").fetchone()[0] == 0
+    # it's for that address only: anywhere else a form needs its token as before
+    assert gmail.post("/contact", data={"List-Unsubscribe": "One-Click", "body": "x"}).status_code == 400
+    assert gmail.post(path + "x", data={"List-Unsubscribe": "One-Click"}).status_code == 404
+
+
+def test_an_email_someone_waits_for_has_no_unsubscribe(client, app_module, monkeypatch):
+    page = client.get("/contact").get_data(as_text=True)
+    monkeypatch.setattr(app_module, "NOTIFY_EMAIL", "owner@example.com")
+    client.post("/contact", data=dict(csrf_token=get_csrf(page), name="Rivka", email="rivka@example.com", body="Hello there"))
+    row = _db().execute("SELECT * FROM mail_outbox ORDER BY id DESC").fetchone()
+    assert _headers(app_module, monkeypatch, row)["List-Unsubscribe"] is None

@@ -412,6 +412,8 @@ def csrf_protect():
         sent = request.form.get("csrf_token", "")
         # bytes: compare_digest raises TypeError (a 500) on a str with non-ASCII characters
         if not token or not secrets.compare_digest(token.encode("utf-8"), sent.encode("utf-8", "replace")):
+            if request.endpoint == "digest_off" and request.form.get("List-Unsubscribe") == "One-Click":
+                return   # "Unsubscribe" pressed in a mail program, whose server sends this; the signed address says who it is
             login = getattr(app.view_functions.get(request.endpoint), "login", None)
             # A guest's phone forgets the token when the browser is closed, or never keeps it. The gift they're giving is the same,
             # and there is no account here that another site could act for.
@@ -12972,6 +12974,11 @@ def _digest_signer():
     return URLSafeSerializer(app.secret_key, salt="digest-off")
 
 
+def digest_off_url(uid, lang):
+    """The signed link that turns off an account's weekly summary and nudges."""
+    return mail_url("digest_off", lang, token=_digest_signer().dumps(uid))
+
+
 def digest_lines(db, reg, lang, since):
     """The weekly summary's bullet lines for one registry, in `lang` — [] when there's nothing to say.
     New gifts and brachos since `since`; gifts to confirm and to thank; and, close to the event, guest
@@ -13049,7 +13056,7 @@ def digest_mail(db, user, regs, now):
             sec_head = title + (" — " + days_text(days) if soon(days) else "")
             blocks.append(sec_head + "\n" + "\n".join("• " + ln for ln in lines))
     dash, thanks = ext_url("dashboard") + q, ext_url("dashboard_thanks") + q
-    off = tf("digest_off", lang, link=ext_url("digest_off", token=_digest_signer().dumps(user["id"])) + q)
+    off = tf("digest_off", lang, link=digest_off_url(user["id"], lang))
     body = "\n".join([head, ""] + ["\n\n".join(blocks)] + [
         "", tf("digest_links", lang, dashboard=dash, thanks=thanks), "", off])
     # the two "Your dashboard / Thank-you notes" links become the buttons, so the paragraphs skip that block
@@ -13083,7 +13090,7 @@ def send_digests(db, now=None):
             continue
         with ob_db.write_txn(db):  # mark first, then queue: a crash loses one summary, never repeats it
             db.execute("UPDATE users SET digest_at=? WHERE id=?", (now.strftime("%Y-%m-%d %H:%M:%S"), person["id"]))
-            ob_mail.enqueue(db, person["email"], mail[0], mail[1], html=mail[2])
+            ob_mail.enqueue(db, person["email"], mail[0], mail[1], html=mail[2], unsub=digest_off_url(person["id"], ""))
         sent += 1
     return sent
 
@@ -13133,13 +13140,14 @@ def nudge_couples(db):
         lang = user["lang"] if user["lang"] in ("en", "he") else "en"
         page, part = NUDGES[words]
         link = mail_url(page, lang, _anchor=part)
-        off = tf("nudge_off", lang, link=mail_url("digest_off", lang, token=_digest_signer().dumps(user["id"])))
+        off = tf("nudge_off", lang, link=digest_off_url(user["id"], lang))
         body = tf("nudge_%s_body" % words, lang, name=user["name"], link=link) + "\n\n" + off
         with ob_db.write_txn(db):
             db.execute("UPDATE users SET nudged=?, nudged_at=? WHERE id=?",
                        (",".join(filter(None, [user["nudged"], kind])), _utc_stamp(), user["id"]))
             ob_mail.enqueue(db, user["email"], _t("nudge_%s_subj" % words, lang), body,
-                            html=mail_html(lang, body, button=(_t("nudge_%s_btn" % words, lang), link), footer=off, typed=(user["name"],)))
+                            html=mail_html(lang, body, button=(_t("nudge_%s_btn" % words, lang), link), footer=off, typed=(user["name"],)),
+                            unsub=digest_off_url(user["id"], ""))
         sent += 1
     return sent
 
