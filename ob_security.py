@@ -154,7 +154,12 @@ _PAY_HOSTS = {
 }
 
 
-def classify_pay_url(u):
+# where a friend's own payment link may lead, besides those: Venmo works only between people in the US, so a couple in
+# Israel isn't offered it
+_FRIEND_HOSTS = {"venmo": {"venmo.com", "www.venmo.com", "account.venmo.com"}}
+
+
+def classify_pay_url(u, friends=False):
     """Classify a couple-entered payment link into a known provider by exact
     host match (never substring — blocks paypal.me.evil.com / evil.com/paypal.me).
     Returns (provider, url). Raises ValueError('pay_url_bad_<provider-guess>')
@@ -169,7 +174,7 @@ def classify_pay_url(u):
     if p.scheme not in ("http", "https"):
         raise ValueError("pay_url_bad")
     host = (p.hostname or "").lower().rstrip(".")
-    for provider, hosts in _PAY_HOSTS.items():
+    for provider, hosts in dict(_PAY_HOSTS, **(_FRIEND_HOSTS if friends else {})).items():
         if host in hosts:
             if provider == "paypal" and host in ("paypal.com", "www.paypal.com"):
                 if not p.path.lower().startswith("/paypalme/"):

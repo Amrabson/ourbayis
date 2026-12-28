@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-28, one card from all the friends
+- **Each friend can write a few words** when they join, or later until it's ordered. All of them go on the gift's card with their names, and the organizer can change the card on the
+  order form. If there's more than fits (1,000 characters) the page says so. Whoever orders while there's money to go is on the card too.
+- **The couple's thank-you is for all of them**: it starts "Dear Dovid, Sara and Yossi", and everyone who joined can read it on the friends' page. The couple is told so.
+- **"Tell your friends"**: a WhatsApp message when the gift is ordered and when it has arrived. The page also says when the store expects to deliver it.
+- **Venmo links** work on a page for friends, with the amount filled in for dollars. Not for a couple's own link: it only works between people in the US.
+- Thank-you notes name a gift the way people do: "the wall shelf", not "the wall shelf — 60x20 cm, solid oak, IKEA".
+- A product with no picture no longer comes up near the top of its shelf in the catalog.
+- Migration 75 (`pool_people.words`).
+
 ## 2026-12-28, giving with friends, better (owner: "try improve the system of give it with friends")
 - **A friend** taps an amount or "the rest", can change it, and says "I've sent it"; the page then stops asking them to pay and the organizer sees "Says it's sent" with "I got it".
   Nobody can put in more than is still needed (one typo used to close the page for everyone).

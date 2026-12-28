@@ -33,7 +33,7 @@ def _form(c, url):
 
 
 def _start(c, url="/together/new?set=baking", **kw):
-    d = dict(_form(c, url), name="Dovid", email="dovid@example.com", currency="USD", pay="paypal.me/dovidexample", **kw)
+    d = dict(_form(c, url), name="Dovid", email="dovid@example.com", currency="USD", **dict(dict(pay="paypal.me/dovidexample"), **kw))
     return c.post("/together/new", data=d)
 
 
@@ -424,3 +424,77 @@ def test_the_device_remembers_the_pages_and_the_link_shows_the_gift(shop, app_mo
     assert 'data-key="p1"' in _html(c, friends)
     pic = _run("SELECT image FROM catalog_items WHERE id=?", int(_run("SELECT goods FROM pools")[0]["goods"].split(",")[0]))[0]["image"]
     assert not pic or f'property="og:image" content="{pic}"' in unescape(_html(c, friends))
+
+
+def test_everyones_words_go_on_the_card(shop, app_module):  # noqa: F811
+    org = app_module.app.test_client()
+    mine, friends = _links(org, _start(org, mine=""))
+    sara, _r = _in(app_module, friends, "Sara", "18", words="  Mazal tov \n and  bracha ")
+    _in(app_module, friends, "Yossi", "18")
+    page = unescape(_html(org, mine))
+    assert ">Mazal tov and bracha</q>" in page
+    assert "Mazal tov and bracha — Sara\n\nWith love from Dovid, Sara and Yossi" in page   # there's more to go, so Dovid pays too
+    _post(sara, friends, do="words", words="Only good things")
+    assert _run("SELECT words FROM pool_people WHERE name='Sara'")[0]["words"] == "Only good things"
+    _post(app_module.app.test_client(), friends, do="words", words="Not in it")
+    assert not _run("SELECT 1 FROM pool_people WHERE words='Not in it'")
+    for n in range(6):
+        _in(app_module, friends, f"Friend {n}", "1", words="x" * 250)
+    page = unescape(_html(org, mine))
+    card = re.search(r'name="message" value="([^"]*)"', page).group(1)
+    assert len(card) <= app_module.CONCIERGE_NOTE_MAX and card.endswith("Friend 4 and Friend 5")
+    assert i18n.T_EN["tog_words_out"] in page and max(len(r["words"]) for r in _run("SELECT words FROM pool_people")) == 200
+
+
+def test_friends_hear_it_is_ordered_and_read_the_couples_thanks(shop, app_module):  # noqa: F811
+    _guest, slug, ids = shop
+    org = app_module.app.test_client()
+    mine, friends = _links(org, _start(org, f"/together/new?gift=t-kettle&reg={slug}&ri={ids['Kettle']}"))
+    c, _r = _in(app_module, friends, "Sara", "18")
+    assert "Tell your friends" not in _html(org, mine)
+    reg = _run("SELECT * FROM registries WHERE slug=?", slug)[0]
+    _run("INSERT INTO claims (registry_id, item_id, kind, qty, status, guest_name, thanked, thanks_note) VALUES (?,?,'item',1,'received','Dovid',0,'Dear all, thank you')",
+         reg["id"], ids["Kettle"])
+    claim = _run("SELECT MAX(id) AS id FROM claims")[0]["id"]
+    _run("INSERT INTO concierge_requests (guest_name, guest_email, currency, status, claim_id, registry_id, eta_date) VALUES ('Dovid','d@example.com','USD','ordered',?,?,'2099-01-05')",
+         claim, reg["id"])
+    _run("UPDATE pools SET req_id=(SELECT MAX(id) FROM concierge_requests)")
+    page = _main(c, friends, "en")
+    assert "The gift is ordered." in page and "5 January 2099" in page and "Dear all" not in page
+    assert "is%20ordered" in _main(org, mine, "en")
+    _run("UPDATE claims SET thanked=1 WHERE id=?", claim)
+    _run("UPDATE concierge_requests SET status='delivered'")
+    assert "Dear all, thank you" in _main(c, friends, "en")
+    assert "Dear all" not in _html(app_module.app.test_client(), friends)      # only for those who gave
+    assert "has%20arrived" in _main(org, mine, "en")
+    with app_module.app.test_request_context("/"):
+        assert app_module.pool_givers(app_module.get_db(), claim) == ["Dovid", "Sara"]
+        assert app_module.pool_givers(app_module.get_db(), None) == []
+        assert app_module._givers_text(list("abcdef"), "en") == "a and friends"
+
+
+def test_a_venmo_link_opens_with_the_amount(shop, app_module):  # noqa: F811
+    m = app_module
+    assert m.pay_url("https://venmo.com/u/dovid-example", 1850, "USD") == "https://venmo.com/dovid-example?txn=pay&amount=18.50"
+    assert m.pay_url("https://venmo.com/u/dovid-example", 1850, "ILS") == "https://venmo.com/u/dovid-example"
+    assert m.pay_url("https://venmo.com/code?user_id=1", 1850, "USD") == "https://venmo.com/code?user_id=1"
+    with pytest.raises(ValueError):
+        m.ob_security.classify_pay_url("venmo.com/u/dovid-example")            # a couple's own link: not in Israel
+    for bad in ("venmo.com.evil.example/u/x", "evil.example/venmo.com"):
+        with pytest.raises(ValueError):
+            m.ob_security.classify_pay_url(bad, friends=True)
+    org = m.app.test_client()
+    _mine, friends = _links(org, _start(org, pay="venmo.com/u/dovid-example"))
+    c, _r = _in(m, friends, "Sara", "18")
+    assert "https://venmo.com/dovid-example?txn=pay&amount=18.00" in unescape(_html(c, friends))
+
+
+def test_a_thank_you_names_the_gift_the_way_people_do(app_module):
+    note = lambda kind, name, he, lang="en": app_module._thanks_note(  # noqa: E731
+        {"couple_names": "Chana & Moshe", "couple_names_he": ""},
+        dict(kind=kind, item_name=name, item_name_he=he, guest_name="Dovid", givers=["Dovid", "Sara"]), lang)["body"]
+    assert "Dear Dovid and Sara" in note("item", "Wall shelf — 60×20 cm, solid oak (IKEA)", "")
+    assert "for the wall shelf" in note("item", "Wall shelf — 60×20 cm, solid oak (IKEA)", "") and "60" not in note("item", "Wall shelf — 60×20 cm", "")
+    assert "Shabbos hot plate" in note("item", "Shabbos hot plate (platta)", "") and "(" not in note("item", "Shabbos hot plate (platta)", "")
+    assert "60" not in note("item", "Wall shelf", "מדף קיר — 60×20 ס״מ", "he") and "מדף קיר" in note("item", "Wall shelf", "מדף קיר — 60×20 ס״מ", "he")
+    assert "a bowl — the blue one" in note("outside", "A bowl — the blue one", None)

@@ -1,5 +1,11 @@
 # TODO
 
+## One card from all the friends (2026-12-28)
+- [ ] Owner: after a deploy, Reload (migrations 74 and 75 run on start).
+- [ ] Owner, on a real phone: open a page for friends with a Venmo link and check that Venmo opens with the amount filled in. If it doesn't, the link still opens the person's page.
+- [ ] Owner: a picture for `stand-mixer` (KitchenAid, Machsanei Chashmal), the one product without.
+- [ ] Fluent Hebrew read: `tog_words*`, `tog_eta`, `tog_tell`, `tog_msg_ordered*`, `tog_msg_arrived*`, `tog_and_friends`, `thanks_note_all`.
+
 ## Giving with friends, better (2026-12-28)
 - [ ] Owner: after a deploy, Reload (migration 74 runs on start). The existing `daily` task sends the new emails.
 - [ ] Owner: read `mail_pool_news/by/over_body` and the changed `privacy_tog_b` once, and the guide `giving-a-gift-as-a-group`.

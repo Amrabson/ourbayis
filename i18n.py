@@ -2943,7 +2943,7 @@ T_EN = {
     "tog_f_email": "Your email",
     "tog_f_email_hint": "We send you the link to your own page.",
     "tog_f_pay": "Your payment link",
-    "tog_f_pay_hint": "PayPal.me, Bit or PayBox, so friends can pay you with a tap. No link? They'll ask you how.",
+    "tog_f_pay_hint": "PayPal.me, Venmo, Bit or PayBox, so friends can pay you with a tap. No link? They'll ask you how.",
     "tog_go": "Make the page",
     "tog_h": "A gift for {couple}",
     "tog_h_any": "A gift from all of us",
@@ -2991,7 +2991,7 @@ T_EN = {
     "mail_pool_full_subj": "There's enough for the gift",
     "mail_pool_full_body": "The amounts on your page now cover the whole gift. When everyone has paid you, open the page and have us order it.\n\n{link}",
     "privacy_tog_t": "Giving a gift with friends",
-    "privacy_tog_b": "If you start a page for giving a gift with friends, we keep your name, email and how friends can pay you, and the name and amount each friend writes. Anyone with the link sees the names; only you see who gave what. If the gift is on a couple's registry, other guests see that friends are collecting for it, without names. The page is deleted after 180 days, or when you delete it. Friends pay you directly, so the money never comes to us.",
+    "privacy_tog_b": "If you start a page for giving a gift with friends, we keep your name, email and how friends can pay you, and the name, amount and words for the card each friend writes. Anyone with the link sees the names; only you see who gave what. If the gift is on a couple's registry, other guests see that friends are collecting for it, without names. The page is deleted after 180 days, or when you delete it. Friends pay you directly, so the money never comes to us.",
     # 
     "tog_goal_hint": "The price with delivery and our fee.",
     # one gift to several homes (2026-12-26)
@@ -3214,13 +3214,29 @@ T_EN = {
     "mail_pool_over_body": "The gift on your page can't be ordered now: someone else gave it, or it isn't available. The page tells your friends not to pay. Open it to see what you can do.\n\n{link}",
     # 2026-12-28: paying a friend by Zelle, Venmo and the like; what this device remembers; expensive gifts
     "tog_f_how": "Or another way",
-    "tog_f_how_hint": "Zelle, Venmo, Bit: write the name and the number or address. Friends see it after they join.",
+    "tog_f_how_hint": "Zelle, for example: write the name and the number or address. Friends see it after they join.",
     "tog_err_how": "Put a link in the payment link box. The other box is for a name and a number.",
     "tog_how": "Or pay {name} another way:",
     "tog_how_only": "Pay {name} {amount}:",
     "tog_mine_tag": "With friends",
     "tog_ask_big": "About {each} each for six of you.",
     "guide_cta_together": "Find a gift to give together",
+    # 2026-12-28: words for the card, telling friends it's ordered, the couple's thanks to all of them
+    "tog_words": "A few words to go with the gift",
+    "tog_words_hint": "Optional. They go on the card, with your name.",
+    "tog_words_btn": "Write a few words for the card",
+    "tog_words_change": "Change your words for the card",
+    "tog_words_saved": "Saved.",
+    "tog_words_out": "Everyone's words go on the card when you order. There are more than fit, so the last ones are left out. You can change the card on the order form.",
+    "tog_words_in": "Everyone's words go on the card when you order. You can change it on the order form.",
+    "tog_eta": "It should arrive by {date}.",
+    "tog_tell": "Tell your friends",
+    "tog_msg_ordered": "Our gift for {couple} is ordered: {item}. You can see how it's going here:\n{link}",
+    "tog_msg_ordered_any": "Our gift is ordered: {item}. You can see how it's going here:\n{link}",
+    "tog_msg_arrived": "Our gift for {couple} has arrived: {item}. Thank you for giving it together!\n{link}",
+    "tog_msg_arrived_any": "Our gift has arrived: {item}. Thank you for giving it together!\n{link}",
+    "tog_and_friends": "{name} and friends",
+    "thanks_note_all": "They gave it together, so everyone who joined in can read this note.",
 }
 
 T_HE = {
@@ -6156,7 +6172,7 @@ T_HE = {
     "tog_f_email": "האימייל שלכם",
     "tog_f_email_hint": "נשלח לשם את הקישור לעמוד שלכם.",
     "tog_f_pay": "קישור התשלום שלכם",
-    "tog_f_pay_hint": "PayPal.me, ביט או פייבוקס, כדי שחברים ישלמו לכם בלחיצה. אין קישור? הם ישאלו אתכם איך.",
+    "tog_f_pay_hint": "PayPal.me, Venmo, ביט או פייבוקס, כדי שחברים ישלמו לכם בלחיצה. אין קישור? הם ישאלו אתכם איך.",
     "tog_go": "יצירת העמוד",
     "tog_h": "מתנה בשביל {couple}",
     "tog_h_any": "מתנה מכולנו",
@@ -6204,7 +6220,7 @@ T_HE = {
     "mail_pool_full_subj": "יש מספיק למתנה",
     "mail_pool_full_body": "הסכומים בעמוד שלכם מכסים עכשיו את כל המתנה. אחרי שכולם שילמו לכם, פתחו את העמוד ובקשו מאיתנו להזמין אותה.\n\n{link}",
     "privacy_tog_t": "מתנה משותפת עם חברים",
-    "privacy_tog_b": "אם פתחתם עמוד למתנה משותפת, אנחנו שומרים את השם, האימייל ודרך התשלום שכתבתם, ואת השם והסכום שכל חבר כותב. מי שיש לו את הקישור רואה את השמות; רק אתם רואים כמה כל אחד נתן. אם המתנה נמצאת ברשימה של זוג, אורחים אחרים רואים שחברים אוספים לה, בלי שמות. העמוד נמחק אחרי 180 ימים, או כשתמחקו אותו. החברים משלמים לכם ישירות, כך שהכסף אף פעם לא עובר דרכנו.",
+    "privacy_tog_b": "אם פתחתם עמוד למתנה משותפת, אנחנו שומרים את השם, האימייל ודרך התשלום שכתבתם, ואת השם, הסכום והמילים לכרטיס שכל חבר כותב. מי שיש לו את הקישור רואה את השמות; רק אתם רואים כמה כל אחד נתן. אם המתנה נמצאת ברשימה של זוג, אורחים אחרים רואים שחברים אוספים לה, בלי שמות. העמוד נמחק אחרי 180 ימים, או כשתמחקו אותו. החברים משלמים לכם ישירות, כך שהכסף אף פעם לא עובר דרכנו.",
     # 
     "tog_goal_hint": "המחיר כולל משלוח ועמלת השירות.",
     # one gift to several homes (2026-12-26)
@@ -6427,13 +6443,29 @@ T_HE = {
     "mail_pool_over_body": "אי אפשר להזמין עכשיו את המתנה שבעמוד שלכם: מישהו אחר נתן אותה, או שהיא לא זמינה. בעמוד כתוב לחברים לא לשלם. פתחו אותו כדי לראות מה אפשר לעשות.\n\n{link}",
     # 2026-12-28: paying a friend by Zelle, Venmo and the like; what this device remembers; expensive gifts
     "tog_f_how": "או בדרך אחרת",
-    "tog_f_how_hint": "Zelle, Venmo או ביט: כתבו את השם ואת המספר או הכתובת. החברים רואים את זה אחרי שהצטרפו.",
+    "tog_f_how_hint": "למשל Zelle: כתבו את השם ואת המספר או הכתובת. החברים רואים את זה אחרי שהצטרפו.",
     "tog_err_how": "קישור כותבים בשדה של קישור התשלום. השדה השני מיועד לשם ולמספר.",
     "tog_how": "אפשר גם בדרך אחרת:",
     "tog_how_only": "תשלום אל {name}, {amount}:",
     "tog_mine_tag": "ביחד עם חברים",
     "tog_ask_big": "בערך {each} לכל אחד, אם אתם שישה.",
     "guide_cta_together": "למציאת מתנה משותפת",
+    # 2026-12-28: words for the card, telling friends it's ordered, the couple's thanks to all of them
+    "tog_words": "כמה מילים לצרף למתנה",
+    "tog_words_hint": "לא חובה. המילים יופיעו על הכרטיס, עם השם שלכם.",
+    "tog_words_btn": "לכתוב כמה מילים לכרטיס",
+    "tog_words_change": "לשנות את המילים לכרטיס",
+    "tog_words_saved": "נשמר.",
+    "tog_words_out": "המילים של כולם נכנסות לכרטיס כשמזמינים. יש יותר ממה שנכנס, ולכן האחרונות לא יופיעו. אפשר לשנות את הכרטיס בטופס ההזמנה.",
+    "tog_words_in": "המילים של כולם נכנסות לכרטיס כשמזמינים. אפשר לשנות אותו בטופס ההזמנה.",
+    "tog_eta": "המתנה צפויה להגיע עד {date}.",
+    "tog_tell": "לספר לחברים",
+    "tog_msg_ordered": "המתנה שלנו בשביל {couple} הוזמנה: {item}. אפשר לראות כאן מה קורה איתה:\n{link}",
+    "tog_msg_ordered_any": "המתנה שלנו הוזמנה: {item}. אפשר לראות כאן מה קורה איתה:\n{link}",
+    "tog_msg_arrived": "המתנה שלנו בשביל {couple} הגיעה: {item}. תודה שנתתם איתנו ביחד!\n{link}",
+    "tog_msg_arrived_any": "המתנה שלנו הגיעה: {item}. תודה שנתתם איתנו ביחד!\n{link}",
+    "tog_and_friends": "{name} וכל החברים",
+    "thanks_note_all": "נתנו את המתנה ביחד, ולכן כל מי שהשתתף יכול לקרוא את המכתב הזה.",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

@@ -4641,3 +4641,6 @@ details.track-msg { margin-bottom: 28px; }
 .send-grid > [hidden], .tog-find [hidden] { display: none; }
 .tog-you .tog-how { overflow-wrap: anywhere; }
 .tog-ask .hint { margin-inline-start: 6px; }
+.tog-said { display: block; margin-top: 4px; color: var(--ink-soft, var(--muted)); font-weight: 400; overflow-wrap: anywhere; }
+.tog-said::before, .tog-said::after { content: ""; }
+.tog-row .tog-words { flex: 1 1 100%; max-width: 520px; }

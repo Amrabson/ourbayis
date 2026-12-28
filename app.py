@@ -1005,9 +1005,13 @@ PAYPAL_CURRENCIES = ("ILS", "USD", "EUR", "GBP", "CAD", "AUD", "CHF")
 
 
 def pay_url(url, minor=None, currency="ILS"):
-    """The couple's own payment link, opening with the amount already filled in where the provider allows it (PayPal).
+    """The couple's own payment link, opening with the amount already filled in where the provider allows it (PayPal,
+    and Venmo on a page for friends).
     The money still goes from the guest straight to the couple."""
     base = paypal_base(url)
+    venmo = re.match(r"^https?://(?:www\.|account\.)?venmo\.com/(?:u/)?([\w-]{3,40})/?$", url or "", re.I | re.A)
+    if venmo and minor and currency == "USD" and venmo.group(1).lower() != "code":   # (/code is a QR code's link: as it is)
+        return "https://venmo.com/%s?txn=pay&amount=%d.%02d" % ((venmo.group(1),) + divmod(int(minor), 100))
     if not base or not minor or currency not in PAYPAL_CURRENCIES:
         return url
     whole, rest = divmod(int(minor), 100)
@@ -5785,7 +5789,7 @@ CATALOG_PRICE_BANDS = {  # key -> (min inclusive, max exclusive) in NIS
     "1500plus": (1500, None),
 }
 CATALOG_SORTS = {
-    "": "COALESCE(availability, '') = 'unavailable', category, sort",   # what no store can sell now comes last
+    "": "COALESCE(availability, '') = 'unavailable', category, image = '', sort",   # what no store can sell now comes last
     "price_asc": "price_nis, sort",
     "price_desc": "price_nis DESC, sort",
     "name": "name COLLATE NOCASE",
@@ -6738,7 +6742,7 @@ def send_simcha_dates(db, today=None):
 # ---------------------------------------------------------------- friends give one gift together (2026-12-26)
 # One of them starts a page for a gift or a set and sends friends its link. Each says how much they're in for and pays that
 # person directly, as friends do; when there's enough, that person has us order it. No money for it ever comes to us.
-POOL_DAYS, POOL_PEOPLE_MAX, POOL_MAX = 180, 60, 100000
+POOL_DAYS, POOL_PEOPLE_MAX, POOL_MAX, POOL_WORDS_MAX = 180, 60, 100000, 200
 
 
 def _pool_what(db, src):
@@ -6801,6 +6805,7 @@ def _pool_view(db, pool):
     money = lambda minor: ob_money.fmt_minor(minor, cur, lang)  # noqa: E731
     left = goal - got if goal - got >= 100 else 0   # (less than the smallest amount anyone can give is nothing)
     return dict(pool=pool, goods=goods, reg=reg, people=people, req=req, state=state, cur=cur, money=money, goal=goal, got=got,
+                eta=req["eta_date"] if state == "ordered" and req["eta_date"] and not _eta_passed(req) else "",
                 left=left, pct=min(100, got * 100 // goal) if goal else 0,
                 came=sum(p["amount_minor"] for p in people if p["paid"]), quick=_pool_quick(left, cur),
                 couple=(pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg else "",
@@ -6832,7 +6837,7 @@ def _pool_by_date(raw):
 def _pool_pay(raw):
     """A typed payment link as we keep it ("" for none). Raises ValueError with the message's key."""
     raw = (raw or "").strip()
-    return ob_security.classify_pay_url(raw)[1] if raw else ""
+    return ob_security.classify_pay_url(raw, friends=True)[1] if raw else ""
 
 
 def _pool_how(raw):
@@ -6943,13 +6948,44 @@ def _pool_ordered(db, row, req_id):
         session.pop("pool")
 
 
-def _pool_add(db, pool, name, amount, paid=0):
+def _pool_words(raw):
+    return " ".join((raw or "").split())[:POOL_WORDS_MAX]
+
+
+def _pool_card(v, names, lang):
+    """What goes on the card: each friend's words with their name, then everyone's names. (text, whether some didn't fit)."""
+    end, out, left_out = tf("tog_signed", lang, names=_join_names(names, lang)), [], False
+    end = end[:CONCIERGE_NOTE_MAX]
+    room = CONCIERGE_NOTE_MAX - len(end)
+    for p in v["people"]:
+        line = "%s — %s\n" % (p["words"], p["name"]) if p["words"] else ""
+        if len(line) + 1 > room:   # (+1: the empty line before the names)
+            left_out = True
+            continue
+        out.append(line)
+        room -= len(line)
+    words = "".join(out)
+    return words + ("\n" if words else "") + end, left_out
+
+
+def pool_givers(db, claim_id):
+    """Who gave a gift friends ordered together, as names to write to: [names], or [] for any other gift."""
+    pool = db.execute("SELECT p.* FROM concierge_requests q JOIN pools p ON p.req_id=q.id WHERE q.claim_id=?", (claim_id or 0,)).fetchone()
+    names = [r["name"] for r in db.execute("SELECT name FROM pool_people WHERE pool_id=? ORDER BY id", (pool["id"],))] if pool else []
+    return names if not pool or pool["name"] in names else [pool["name"]] + names
+
+
+def _givers_text(names, lang):
+    return _join_names(names, lang) if len(names) <= 5 else tf("tog_and_friends", lang, name=names[0])
+
+
+def _pool_add(db, pool, name, amount, paid=0, words=""):
     """Puts someone on a page and returns their row id, None when it's full."""
     with ob_db.write_txn(db):
         if db.execute("SELECT COUNT(*) FROM pool_people WHERE pool_id=?", (pool["id"],)).fetchone()[0] >= POOL_PEOPLE_MAX:
             return None
-        return db.execute("INSERT INTO pool_people (pool_id, name, amount_minor, paid) VALUES (?,?,?,?)",
-                          (pool["id"], name, amount, paid)).lastrowid
+        return db.execute("INSERT INTO pool_people (pool_id, name, amount_minor, paid, words) VALUES (?,?,?,?,?)",
+                          (pool["id"], name, amount, paid, words)).lastrowid
 
 
 TOGETHER_PRICES, TOGETHER_MAX = (250, 4000), 60   # shekels; how many gifts the page has to choose from
@@ -7077,6 +7113,11 @@ def together_page(token):
             abort(429)
         do = request.form.get("do")
         v = _pool_view(db, pool)
+        if do == "words":   # for the card: until it's ordered
+            if mine and v["state"] == "open":
+                db.execute("UPDATE pool_people SET words=? WHERE id=?", (_pool_words(request.form.get("words")), mine["id"]))
+                flash(_t("tog_words_saved", lang), "ok")
+            return here
         if do in ("leave", "sent", "unsent", "change"):   # their own part, until the organizer has it
             if not mine or mine["paid"]:
                 return here
@@ -7104,7 +7145,7 @@ def together_page(token):
         if bad:
             flash(tf(bad, lang, left=v["money"](v["left"])), "err")
             return render_template("together.html", token=token, mine=None, typed=request.form, **v), 400
-        row_id = _pool_add(db, pool, name, amount)
+        row_id = _pool_add(db, pool, name, amount, words=_pool_words(request.form.get("words")))
         if row_id is None:
             flash(_t("tog_err_many", lang), "err")
             return here
@@ -7114,7 +7155,8 @@ def together_page(token):
         track("pool_join")
         return here
     v = _pool_view(db, pool)
-    return render_template("together.html", token=token, mine=mine, typed={},
+    claim = db.execute("SELECT thanks_note FROM claims WHERE id=? AND thanked=1", (v["req"]["claim_id"] or 0,)).fetchone() if mine and v["req"] else None
+    return render_template("together.html", token=token, mine=mine, typed={}, thanks_note=claim["thanks_note"] if claim else "",
                            pay=pay_url(pool["pay"], mine["amount_minor"], pool["currency"])
                            if mine and pool["pay"] and v["state"] not in ("taken", "gone") else "", **v)
 
@@ -7176,12 +7218,18 @@ def together_mine(token):
         return redirect(url_for("together_mine", token=token, _anchor="who" if who else None))
     v = _pool_view(db, pool)
     link = mail_url("together_page", pool["lang"], token=_pool_token(pool["id"]))
-    names = [p["name"] for p in v["people"]] or [pool["name"]]
-    signed = tf("tog_signed", lang, names=_join_names(names, lang))
-    msg = tf("tog_msg" if v["couple"] else "tog_msg_any", lang, couple=v["couple"], item=v["what"], link=link)
-    again = tf("tog_remind_msg" if v["couple"] else "tog_remind_msg_any", lang, couple=v["couple"], item=v["what"], link=link)
+    names = [p["name"] for p in v["people"]]
+    if pool["name"] not in names and (v["left"] or not names):   # whoever orders it now pays the rest: it's from them too
+        names.insert(0, pool["name"])
+    signed, left_out = _pool_card(v, names, lang)
+    news = "ordered" if v["state"] == "ordered" else "arrived" if v["state"] == "delivered" else ""   # for the friends' group
+    said = _said_name(v["what"])
+    msg = tf("tog_msg" if v["couple"] else "tog_msg_any", lang, couple=v["couple"], item=said, link=link)
+    again = tf("tog_remind_msg" if v["couple"] else "tog_remind_msg_any", lang, couple=v["couple"], item=said, link=link)
     return render_template("together_mine.html", token=token, link=link, wa="https://wa.me/?text=" + quote(msg), signed=signed,
-                           wa_again="https://wa.me/?text=" + quote(again) if any(not p["paid"] and not p["said"] for p in v["people"]) else "",
+                           wa_again="https://wa.me/?text=" + quote(again) if any(not p["paid"] and not p["said"] for p in v["people"]) else "", left_out=left_out,
+                           wa_news="https://wa.me/?text=" + quote(tf("tog_msg_%s%s" % (news, "" if v["couple"] else "_any"), lang,
+                                                                     couple=v["couple"], item=said, link=link)) if news else "",
                            instead=_pool_instead(db, v), by_min=_today().isoformat(),
                            by_max=(_today() + timedelta(days=POOL_DAYS - 10)).isoformat(),
                            mailed=ob_mail.configured(), own=mail_url("together_mine", lang, token=token),
@@ -7900,13 +7948,13 @@ def thanks_card_page(anchor):
                          " LEFT JOIN registry_items ri ON ri.id = c.item_id"
                          " WHERE c.id=? AND c.registry_id=? AND c.status IN ('reported', 'received')",
                          (int(m[2]), reg["id"])).fetchone()
-        gift = row and dict(row)
+        gift = row and dict(row, givers=pool_givers(db, row["id"]))
     if not gift:
         abort(404)
     lang = gift["lang"] if gift["lang"] in ("en", "he") else current_lang()
     # the note without its greeting and signature: the card has its own lines for those
     words = "\n\n".join(_thanks_note(reg, gift, lang)["body"].split("\n\n")[1:-1])
-    return _card_page(to=gift["guest_name"] or "", sender=pick(reg, "couple_names", lang), text=words, kind="thanks",
+    return _card_page(to=_givers_text(gift["givers"], lang) if gift.get("givers") else gift["guest_name"] or "", sender=pick(reg, "couple_names", lang), text=words, kind="thanks",
                       head=_t("card_head_thanks", lang), mode="thanks", design=ob_covers.cover_of(reg),
                       back=url_for("dashboard_thanks", _anchor=f"thanks-{anchor}"))
 
@@ -11898,9 +11946,14 @@ _KEEP_CAPS = ("Shabbos", "Kiddush", "Havdalah", "Pesach", "Chanukah", "Sukkos", 
               "Netilas", "Challah")
 
 
+def _said_name(name):
+    """A gift the way people say it: "Wall shelf — 60×20 cm, solid oak (IKEA)" is "Wall shelf"."""
+    return re.sub(r"\s*\([^()]*\)\s*$", "", (name or "").split(" — ")[0]).strip() or (name or "")
+
+
 def _thank_item(gift, lang):
     """What a thank-you note thanks a chip-in guest for: "chipping in toward the fridge"."""
-    name = (gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"]) or ""
+    name = _said_name(gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"])
     if lang == "en":
         keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
         name = "the " + (name if keep else name[:1].lower() + name[1:])
@@ -11911,6 +11964,8 @@ def _thanks_note(reg, gift, lang):
     """A thank-you note already started for one gift, in `lang`: {subject, body}. The couple edits
     it, then puts it on the guest's own gift page or sends it themselves (copy / WhatsApp / their own mail app)."""
     name = (gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"]) or ""
+    if gift["kind"] != "outside":   # (that one's in the couple's own words)
+        name = _said_name(name)
     if gift["kind"] == "cash" or not name:
         item = _t("dash_thank_item_cash", lang)
     elif gift["kind"] == "chip":
@@ -11922,7 +11977,7 @@ def _thanks_note(reg, gift, lang):
     else:  # "Thank you so much for the electric kettle" (keep "KitchenAid" / "LED" / "Shabbos" as written)
         keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
         item = "the " + (name if keep else name[:1].lower() + name[1:])
-    who = gift["guest_name"] or ""
+    who = _givers_text(gift["givers"], lang) if gift.get("givers") else gift["guest_name"] or ""
     if lang == "en" and who[:4].lower() == "the " and len(who) > 4:
         who = who[4:]  # "Dear Friedman family", not "Dear The Friedman family"
     return dict(subject=tf("dash_thank_mail_subj", lang, item=item),
@@ -11948,6 +12003,7 @@ def dashboard_thanks():
         gft = dict(row, anchor=str(row["id"]), toggle_url=url_for("claim_thanked", claim_id=row["id"]))
         gft["amount_label"] = (ob_money.fmt_minor(gft["amount_minor"], gft["currency"] or "ILS", ui)
                                if gft["amount_minor"] is not None and gft["kind"] == "cash" else "")
+        gft["givers"] = pool_givers(db, row["id"])
         if gft["kind"] == "chip":
             gft["chip_label"] = chip_label(gft["amount_minor"], gft["item_name"], gft["item_name_he"], ui)
         gifts.append(gft)

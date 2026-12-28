@@ -1334,6 +1334,11 @@ def _m074_pool_dates(db):
     _add_column(db, "pool_people", "said TEXT NOT NULL DEFAULT ''")
 
 
+def _m075_pool_words(db):
+    """2026-12-28: a few words from each friend, for the card that goes with a gift given together."""
+    _add_column(db, "pool_people", "words TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1409,6 +1414,7 @@ MIGRATIONS = [
     _m072_order_dates,
     _m073_sources_income_nudges,
     _m074_pool_dates,
+    _m075_pool_words,
 ]
 
 

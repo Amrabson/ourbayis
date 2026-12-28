@@ -423,9 +423,10 @@ def tour(A, st, lang):
                   by_date=(date.today() + timedelta(days=12)).isoformat()).headers["Location"]
     nexts["/together/new"] = "demo/together/mine"
     friends = re.search(r'data-copy="https?://[^"]*?(/together/[^"?]+)', g.get(mine, lang)).group(1)
-    for name, amount in (("Devorah", "25"), ("Shira", "18")):
+    for name, amount, words in (("Devorah", "25", {"en": "Mazal tov! Save us a piece of the first kugel.",
+                                                  "he": "מזל טוב! שמרו לנו חתיכה מהקוגל הראשון."}[lang]), ("Shira", "18", "")):
         f = Person(A)
-        f.post(friends, f.get(friends, lang), name=name, amount=amount)
+        f.post(friends, f.get(friends, lang), name=name, amount=amount, words=words)
         if name == "Devorah":
             f.post(friends, f.get(friends, lang), do="sent")
     f = Person(A)

@@ -8,13 +8,19 @@
 {% set over = state in ('taken', 'gone') %}{# it can't be given any more: nobody may be told to pay #}
 <div class="wrap section ask-page tog-page"{% if mine %} data-my-gift="{{ url_for('together_page', token=token) }}" data-key="p{{ pool['id'] }}" data-reg="{{ pool['registry_id'] or '' }}" data-name="{{ t_en('tog_mine_tag') }}: {{ names.en }}" data-name-he="{{ t_he('tog_mine_tag') }}: {{ names.he }}" data-couple="{{ couple }}"{% endif %}>
   <h1 class="section-title">{{ tf('tog_h', couple=couple) if couple else t('tog_h_any') }}</h1>
-  {% if not over %}<p class="page-sub">{{ tf('tog_sub', name=pool['name']) }}</p>{% endif %}
+  {% if state == 'open' %}<p class="page-sub">{{ tf('tog_sub', name=pool['name']) }}</p>{% endif %}
   {{ tog_gift(goods, what) }}
-  {% if state in ('ordered', 'delivered') %}<p class="tog-state"><strong>{{ t('tog_' ~ state) }}</strong></p>
+  {% if state in ('ordered', 'delivered') %}<p class="tog-state"><strong>{{ t('tog_' ~ state) }}</strong>{% if eta %} {{ tf('tog_eta', date=fmt_date(eta)) }}{% endif %}</p>
   {% elif state != 'open' %}<p class="tog-state">{{ t('tog_' ~ state) }}</p>
   {% else %}{{ tog_progress() }}{% if pool['by_date'] and left %}<p class="hint">{{ tf('tog_by', date=fmt_date(pool['by_date'])) }}</p>{% endif %}{% endif %}
   {% if people %}<p>{{ t('tog_in') }} {% for p in people %}<bdi>{{ p['name'] }}</bdi>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
+  {% if thanks_note %}
+  <section class="thanks-got" aria-labelledby="thanks-got-h">
+    <h2 id="thanks-got-h">{{ tf('thanks_got_h', couple=couple or t('the_couple')) }}</h2>
+    <p dir="auto">{{ thanks_note }}</p>
+  </section>
+  {% endif %}
   {% if mine %}
   <div class="tog-you">
     {% if mine['paid'] %}<p><strong>{{ tf('tog_back' if over else 'tog_got_yours', name=pool['name']) }}</strong></p>
@@ -43,6 +49,14 @@
     </details>
     {% endif %}
     {% endif %}
+    {% if state == 'open' %}
+    <details class="tog-more"><summary>{{ t('tog_words_change' if mine['words'] else 'tog_words_btn') }}</summary>
+      <form method="post" class="tog-row"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="do" value="words">
+        <label class="tog-words">{{ t('tog_words') }}<textarea name="words" rows="2" maxlength="200" dir="auto">{{ mine['words'] }}</textarea></label>
+        <button class="btn btn-ghost" type="submit">{{ t('save') }}</button>
+      </form>
+    </details>
+    {% endif %}
   </div>
   {% elif state == 'open' and left %}
   <form method="post" class="ask-form tog-join" action="{{ url_for('together_page', token=token) }}">
@@ -53,6 +67,7 @@
       <label>{{ t('tog_amount') }} ({{ symbol }}) *<input name="amount" id="tog-amount" required inputmode="decimal" maxlength="9" autocomplete="off" dir="ltr" value="{{ typed.get('amount', '') }}"></label>
     </div>
     {{ tog_quick('tog-amount') }}
+    <label>{{ t('tog_words') }}<textarea name="words" rows="2" maxlength="200" dir="auto">{{ typed.get('words', '') }}</textarea><small class="hint">{{ t('tog_words_hint') }}</small></label>
     <p class="ask-do"><button class="btn btn-primary btn-lg" type="submit">{{ t('tog_join') }}</button></p>
   </form>
   {% endif %}

@@ -89,6 +89,8 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   changes: "enough" by email right away, otherwise `news=1` for the daily `pool_mails` (`mailed` = "by"/"over" already sent). Amounts are capped by what's left. `_pool_instead` = other gifts
   when theirs is taken or gone. `pay` is a link to a known service, `how` is plain text (no links) that friends see after joining. `/together` = `together_gifts`, filtered in app.js.
   `pools_collecting(db, reg_id)` = registry gifts friends are collecting for: guests see a line, the couple doesn't.
+  m75: `pool_people.words` -> `_pool_card` puts them on the card (the order form's note, at most CONCIERGE_NOTE_MAX). `pool_givers(db, claim_id)` = everyone who gave a claim that came from
+  such a page; the thank-you note greets them all and friends who joined read `claims.thanks_note` on their page. `_said_name` = a gift's name without its measurements, for notes and messages.
   A gift on a registry is NOT held while friends collect; the page says when someone else gave it. The couple's own chip-in (`chip_in`) is separate: that money goes to them.
 - States `taken` and `gone` (it can't be given any more): neither page may ask anyone to pay, and both say to sort out money already sent. In `ordered`/`delivered` a friend can still
   pay their part, since the organizer has paid for everyone.
