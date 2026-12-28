@@ -9,6 +9,7 @@
   would like, one press to add. Works without JavaScript; what was typed stays.
 - The couple's check of their registry says it too while they have no payment link.
 - The couple's overview: gifts someone gave together get one "Both arrived" / "All 3 arrived", and the guest one email about all of them.
+- The public preview's basket shows it as well (tools/demo.js builds "Also from IKEA" from the gifts not picked; `data-store` on `.basket-line`).
 - Tests: tests/test_small_gifts.py.
 
 ## 2026-12-28, scheduled runs 2 to 4 merged, the public preview rebuilt (owner: "merge all the runs to live preview")

@@ -48,7 +48,7 @@
       <ul class="basket-list">
         {% for ln in lines %}
         {% set item = ln.item %}
-        <li class="basket-line" data-price="{{ item['price_nis'] or 0 }}">
+        <li class="basket-line" data-price="{{ item['price_nis'] or 0 }}" data-store="{{ (item['store'] or '') | trim }}">
           <input type="hidden" name="item" value="{{ item['id'] }}">
           {{ basket_thumb(item) }}
           <div class="basket-line-body">
