@@ -8839,7 +8839,7 @@ def _basket_same(db, reg, lines):
     store that charges the most for it. What they want most is first, then the least expensive."""
     if not lines or len(lines) >= BASKET_MAX:
         return None
-    here = [ln["item"]["id"] for ln in lines]
+    here = [ln["item"]["id"] for ln in lines] + _basket_ids([request.form.get("remove") or ""])   # not the one just taken out
     stores = [s for s, _n in _basket_delivery(lines)]
     pay_links, cash_ok, breakdown = reg_pay_links(reg), reg_cash_ok(reg), item_claim_breakdown(reg["id"])
     for store in stores:

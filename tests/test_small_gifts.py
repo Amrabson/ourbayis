@@ -52,7 +52,7 @@ def test_the_basket_adds_one_from_the_same_store(shop):  # noqa: F811
     guest, slug, ids = shop
     url = f"/r/{slug}/basket"
     page = _text(guest.get(f"{url}?items={ids['Towels']}&lang=en"))
-    assert "Delivery, if you buy it yourself:" in page and "₪290" in page and "basket-same" not in page
+    assert "Delivery, if you buy from the store yourself:" in page and "₪290" in page and "basket-same" not in page
     _second_ikea()
     page = _text(guest.get(f"{url}?items={ids['Towels']},{ids['Kettle']}"))
     assert "Also from IKEA" in page and f'name="add" value="{ids["Lamp"]}"' in page and "Also from KSP" not in page
@@ -66,6 +66,8 @@ def test_the_basket_adds_one_from_the_same_store(shop):  # noqa: F811
     for bad in ("x", "99999"):
         page = _text(guest.post(url, data=dict(data, add=bad, item=[ids["Towels"]])))
         assert f'data-basket-ids="{ids["Towels"]}"' in page
+    page = _text(guest.post(url, data=dict({k: v for k, v in data.items() if k != "add"}, item=[ids["Towels"], ids["Lamp"]], remove=ids["Lamp"])))
+    assert f'data-basket-ids="{ids["Towels"]}"' in page and "Also from IKEA" not in page    # what they took out isn't offered back
     _run("UPDATE registry_items SET availability='unavailable' WHERE name='Lamp'")
     assert "Also from IKEA" not in _text(guest.get(f"{url}?items={ids['Towels']}"))
 

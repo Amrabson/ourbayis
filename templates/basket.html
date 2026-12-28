@@ -81,7 +81,7 @@
       {% if total %}<p class="basket-total"><span>{{ t('basket_total') }}</span> <strong class="bdi" data-basket-sum>₪{{ '{:,}'.format(total) }}</strong></p>
       {% if no_price %}<p class="hint">{{ t('basket_total_open') }}</p>{% endif %}{% endif %}
       {% if delivery %}
-      <p class="hint basket-deliv" data-basket-deliv>{{ tf('basket_deliv', n=lines | length) }} {% for s, fee in delivery %}<span><bdi>{{ s }}</bdi> <strong class="bdi">₪{{ fee }}</strong></span>{% endfor %}</p>
+      <p class="hint basket-deliv" data-basket-deliv>{{ t('basket_deliv') }} {% for s, fee in delivery %}<span><bdi>{{ s }}</bdi> <strong class="bdi">₪{{ fee }}</strong></span>{% endfor %}</p>
       {% endif %}
       {% if same %}
       {# one more from a store that is delivering anyway; the button is part of the form, so what was typed stays #}
