@@ -6,6 +6,7 @@ In "סט קערות — Cory, 6 קערות" the browser takes ", 6" as part of t
 "IKEA 365+" in its place: he_order(), which pick() applies to every Hebrew text."""
 import json
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -42,6 +43,14 @@ def test_the_number_stays_with_its_hebrew(app_module, text, want):
     "מיקסר KitchenAid (5 L) אדום", "סכין Global G-2, 20", "סיר לחץ 6.5 ליטר + 3 ליטר", "IKEA 365+, 28 cm"])
 def test_other_texts_are_left_alone(app_module, text):
     assert app_module.he_order(text) == text
+
+
+@pytest.mark.parametrize("text", ["x,1" * 2000 + "!א", "Our story, 5 years of it. " * 240 + "שלום", "a" + " " * 6000 + "א", "a+" * 3000 + "א"])
+def test_a_long_message_takes_no_time(app_module, text):
+    """2,000 letters like the first one, the most a couple's message can be, held a page up for two seconds."""
+    start = time.perf_counter()
+    app_module.he_order(text)
+    assert time.perf_counter() - start < 1
 
 
 def test_every_product_reads_in_order(app_module):

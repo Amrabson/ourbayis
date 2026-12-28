@@ -905,10 +905,9 @@ def can_manage(reg):
         "SELECT 1 FROM registry_members WHERE registry_id=? AND user_id=?", (reg["id"], uid)).fetchone() is not None
 
 
-_HE_APART = re.compile(r"([A-Za-z][^\u0590-\u05FF\u200f]*?)(?=\s*[,;:·|—–(]\s*[₪$~≈×]?\d[\d.,×x/%+\s-]*[\u05D0-\u05EA])")
-
-
-_HE_PLUS = re.compile(r"([A-Za-z][^\u0590-\u05FF]*\+)(?=[\s,)]|$)")
+# (each piece has a limit, or a long English message with numbers in it would take seconds)
+_HE_APART = re.compile(r"([A-Za-z][^\u0590-\u05FF\u200f]{0,80}?)(?=\s{0,3}[,;:·|—–(]\s{0,3}[₪$~≈×]?\d[\d.,×x/%+\s-]{0,30}[\u05D0-\u05EA])")
+_HE_PLUS = re.compile(r"([A-Za-z][^\u0590-\u05FF]{0,80}\+)(?=[\s,)]|$)")
 
 
 @lru_cache(maxsize=8192)
