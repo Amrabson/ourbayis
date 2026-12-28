@@ -15,10 +15,11 @@
 - Fixed: "Where should we send your gift?" asks the couple for an address, and its one button opened the dashboard. The button is "Add the address", and "Add more gifts" when the last gift was taken. That email
   read wrong when several gifts were paid for ("Kettle and 1 more, a gift from your registry").
 - Fixed: one long word in a message made the whole email wider than a phone. And nothing led to the page with examples of the emails since the admin menu was redone; it's linked from More, Emails.
-- Improved: Gmail and others show "Unsubscribe" beside the weekly summary and the short emails to couples, and it works with one press. Without it people press "Report spam", which hurts the emails guests wait for.
+- Improved: Gmail and others can show "Unsubscribe" beside the weekly summary and the short emails to couples, and it works with one press. Without it people press "Report spam", which hurts the emails guests wait for.
 - Fixed in run 4's tests: two had a delivery date of 14 January 2027 in them and would have failed from the day after.
 - Migration 78 (`mail_outbox.unsub`). The preview isn't rebuilt. Tests: 33 new, in the new `test_back_and_another.py` and `test_rest_days.py`, and in `test_mail_html.py`, `test_weekly_summary.py`,
-  `test_no_address_yet.py` and `test_site_quality.py`. Changed in an old test: the size of the picture in an email and its empty description (the name stands beside it). Full suite: 2225 passed, 3 skipped.
+  `test_no_address_yet.py` and `test_site_quality.py`. Changed in an old test: the size of the picture in an email and its empty description (the name stands beside it). Full suite: 2225 passed, 3 skipped,
+  and the same with the clock set to a Friday afternoon in May 2027.
 
 ## 2026-12-28, scheduled run 5 (auto-improve)
 - Checked: the full suite before any change (2176 passed, 3 skipped). Read run 4's diff as a reviewer. Then opened 100 pages (public, a guest's, the couple's, the admin side) in Chromium at 375 and 1280px, the first
