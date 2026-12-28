@@ -17,6 +17,15 @@
           {% elif gft['amount'] %}<p class="gift-msg">{{ gft['amount'] }} <span class="hint">({{ t('claim_legacy_note') }})</span></p>{% endif %}
           {% if gft['message'] %}<p class="gift-msg" dir="auto">“{{ gft['message'] }}”</p>{% endif %}
           {% if gft['report_note'] %}<p class="gift-msg report-note"><strong>{{ t('dash_report_note') }}</strong> <span dir="auto">{{ gft['report_note'] }}</span></p>{% endif %}
+          {% if gft['came_with'] %}
+          <form class="gift-msg came-with" method="post" action="{{ url_for('claim_confirm', claim_id=gft['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% for m in gft['came_with'] %}<input type="hidden" name="with" value="{{ m['id'] }}">{% endfor %}
+            {% set _names = [] %}{% for m in gft['came_with'] %}{% set _ = _names.append(t('gift_cash') if m['kind'] in ('cash', 'chip') and not m['item_name'] else pick(m, 'item_name') or '—') %}{% endfor %}
+            <span>{{ tf('arr_with', items=_names | join(', ')) }}</span>
+            <button class="link-btn" type="submit">{{ tf('arr_all', n=gft['came_with'] | length + 1) }}</button>
+          </form>
+          {% endif %}
           {% if gft['guest_email'] %}<p class="gift-msg"><a class="bdi" href="mailto:{{ gft['guest_email'] }}">{{ gft['guest_email'] }}</a></p>{% endif %}
           {% if gft['item_availability'] == 'unavailable' and gft['status'] != 'received' %}<p class="gift-msg warn-note">{{ t('availability_unavailable_tag') }} — {{ t('dash_unavailable_hint') }}</p>{% endif %}
           {% if gft['over'] %}<p class="gift-msg warn-note">{{ t('dash_over_note') }}</p>{% endif %}

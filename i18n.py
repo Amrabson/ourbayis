@@ -3288,6 +3288,18 @@ T_EN = {
     "cmp_intro_bathroom-scale": "Both have a digital display. One is black glass, the other white and slim. Check the battery type and the highest weight.",
     # list check -> the little things (2026-12-28)
     "check_little": "Pick from the little things",
+    # 2026-12-28: small gifts from one store go together; one It-arrived for a whole delivery
+    "dear_note": "Delivery from {store} costs ₪{fee}, even for one small gift.",
+    "dear_cash_tag": "No delivery to pay",
+    "dear_more": "Add another gift from {store}: one delivery covers both",
+    "basket_deliv": "Delivery, if you buy them yourself:",
+    "basket_deliv_one": "Delivery, if you buy it yourself:",
+    "basket_same_h": "Also from {store}",
+    "basket_same_b": "It all comes in one delivery.",
+    "check_dear": "Delivery from {store} costs ₪{fee}, even for one small gift. With a payment link, guests can send you the money for it instead.",
+    "arr_with": "Given together with: {items}.",
+    "arr_all": "All {n} arrived",
+    "arr_all_two": "Both arrived",
 }
 
 T_HE = {
@@ -6571,6 +6583,18 @@ T_HE = {
     "cmp_intro_bathroom-scale": "לשניהם תצוגה דיגיטלית. אחד שחור והשני לבן ודק. כדאי לבדוק את סוג הסוללה ואת המשקל המרבי.",
     # list check -> the little things (2026-12-28)
     "check_little": "בחירה מהדברים הקטנים",
+    # 2026-12-28: small gifts from one store go together; one It-arrived for a whole delivery
+    "dear_note": "המשלוח מ{store} עולה ₪{fee}, גם למתנה קטנה אחת.",
+    "dear_cash_tag": "בלי דמי משלוח",
+    "dear_more": "להוסיף עוד מתנה מ{store}: משלוח אחד לשתיהן",
+    "basket_deliv": "דמי משלוח, אם אתם קונים לבד:",
+    "basket_deliv_one": "דמי משלוח, אם אתם קונים לבד:",
+    "basket_same_h": "עוד מתנות מ{store}",
+    "basket_same_b": "הכול מגיע במשלוח אחד.",
+    "check_dear": "המשלוח מ{store} עולה ₪{fee}, גם למתנה קטנה אחת. עם קישור לתשלום, האורחים יכולים לשלוח לכם את הכסף עבורה.",
+    "arr_with": "ניתנה יחד עם: {items}.",
+    "arr_all": "כל {n} המתנות הגיעו",
+    "arr_all_two": "שתי המתנות הגיעו",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

@@ -132,6 +132,11 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   **`archived=3`** ("never on the registry, chosen by a guest"). "On the registry" is still `archived=0`; "removed by the couple" is `archived IN
   (1,2)`. Off with the preference `no_else` or when `else_ok(reg)` says no. A cancelled order frees the gift.
 - **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per note inside an `<article>`, the first open.
+- **Dear delivery** (2026-12-28): `ob_delivery.dear(store, price, item)` = the published charge when it is 100+ shekels and at least half the price (IKEA), else 0;
+  Jinja `dear_delivery(item)`. The gift's window then checks "send the money". `one_parcel` = would share its store's delivery. Basket: `_basket_delivery(lines)`
+  (charge per store), `_basket_same` ("Also from"), a submit button `name="add"` handled beside `remove` in `basket_page`. app.js `[data-basket-with]`.
+- **One "It arrived" for what came together**: `_mark_came_with` puts `came_with` on the first row of the overview; `claim_confirm` takes `with` ids,
+  checked by `_arrived_with` (same key of `gave_together`, still held, not an order nobody has paid for).
 - **One note for gifts that came together** (2026-12-28): `gave_together(db, reg_id)` = {claim id: key} from `claims.given_with` (m77: a basket with gifts the guest buys and gifts we order),
   `claims.group_id` (a basket) or `concierge_requests.together` (a set, an order of several).
   `_thanks_gifts` makes one entry of them, the first gift with all of them in `all`; the form names the others in `with`, and `_thanked_with` checks them. The note is written on each claim, so every

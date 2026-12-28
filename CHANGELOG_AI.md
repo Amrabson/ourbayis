@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28, small gifts from one store go together (owner: "keep improving")
+- IKEA charges at least 290 shekels for a delivery (read again on its page today), and most of the new everyday gifts are from there. That stood only
+  inside a gift's folded details. Now the gift's window says it by the question "How would you like to give it?", and starts from "I'll send the couple the
+  money for it" when the couple can take money. Only where a store's published charge is 100 shekels or more and at least half the gift's price.
+- The same window offers "Add another gift from IKEA: one delivery covers both": the gift goes into the basket, beside what is there.
+- Basket: a line with each store's delivery charge for a guest who buys the gifts themself, and "Also from IKEA" with up to three more the couple
+  would like, one press to add. Works without JavaScript; what was typed stays.
+- The couple's check of their registry says it too while they have no payment link.
+- The couple's overview: gifts someone gave together get one "Both arrived" / "All 3 arrived", and the guest one email about all of them.
+- Tests: tests/test_small_gifts.py.
+
 ## 2026-12-28, scheduled runs 2 to 4 merged, the public preview rebuilt (owner: "merge all the runs to live preview")
 - Pull request 13 is merged into master, and `docs/` is rebuilt from it (5,220 pages). No change in the code.
 

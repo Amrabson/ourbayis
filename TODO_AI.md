@@ -5,7 +5,8 @@
 - [ ] Owner: when several gifts of one order come from the same store, order them in one cart. The packet lists them, and one order number marks them all. Untick what you left out: the couple is emailed about
       every gift that's ticked.
 - [ ] Fluent Hebrew read: `mail_order_sent*`, `dash_order_made_many`, `dash_order_eta_many`, `conc_upd_ordered_many_*`, `conc_upd_delivered*_many_*`.
-- [ ] Idea, not built: on the couple's overview, "It arrived" for all the gifts of one delivery at once (today one by one).
+- [x] On the couple's overview, "It arrived" for all the gifts someone gave together (2026-12-28).
+- [ ] A fluent Hebrew read of the `dear_*`, `basket_deliv`, `basket_same_*`, `check_dear` and `arr_*` strings.
 
 ## Scheduled run 3 (2026-12-28)
 - [ ] Owner: no migration, just Reload.

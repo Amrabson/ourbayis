@@ -80,6 +80,22 @@
       </ul>
       {% if total %}<p class="basket-total"><span>{{ t('basket_total') }}</span> <strong class="bdi" data-basket-sum>₪{{ '{:,}'.format(total) }}</strong></p>
       {% if no_price %}<p class="hint">{{ t('basket_total_open') }}</p>{% endif %}{% endif %}
+      {% if delivery %}
+      <p class="hint basket-deliv" data-basket-deliv>{{ tf('basket_deliv', n=lines | length) }} {% for s, fee in delivery %}<span><bdi>{{ s }}</bdi> <strong class="bdi">₪{{ fee }}</strong></span>{% endfor %}</p>
+      {% endif %}
+      {% if same %}
+      {# one more from a store that is delivering anyway; the button is part of the form, so what was typed stays #}
+      <section class="basket-same" aria-labelledby="basket-same-h">
+        <h2 id="basket-same-h">{{ tf('basket_same_h', store=same[0]) }}</h2>
+        <p class="hint">{{ t('basket_same_b') }}</p>
+        <ul>
+          {% for r in same[1] %}
+          <li>{{ basket_thumb(r) }}<span class="same-name"><bdi>{{ pick(r, 'name') }}</bdi> {{ price_line(r) }}</span>
+            <button type="submit" class="btn btn-ghost btn-sm" name="add" value="{{ r['id'] }}" formnovalidate aria-label="{{ t('add_btn') }} — {{ pick(r, 'name') }}">+ {{ t('add_btn') }}</button></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
       <p class="back-to-list"><a href="{{ _back }}">+ {{ t('basket_add_more') }}</a></p>
     </div>
 
