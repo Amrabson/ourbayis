@@ -5708,7 +5708,7 @@ def admin_concierge_status(req_id):
 @app.route("/admin/concierge/<int:req_id>/save", methods=["POST"])
 @admin_required
 def admin_concierge_save(req_id):
-    """The note to self, with the store's order number and the day until it's ordered (from then on the packet's form has them)."""
+    """The note to self, with the store's order number and the day until there's a number (from then on the packet's form has them)."""
     db, f = get_db(), request.form
     with ob_db.write_txn(db):
         row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()

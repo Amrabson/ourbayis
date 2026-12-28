@@ -46,7 +46,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   `_concierge_claims_ordered(db, ids)` sends the couple one email, `mail_order_sent` / `mail_order_sent_many`, with the store and the day. `_concierge_same_box` = what one email to the guest covers,
   for "ordered" and "delivered" (`conc_upd_*_many_*`), without what they were told before. `_concierge_came_with` = the boxes beside "It arrived", never ticked beforehand: marking as delivered deletes the
   address. On a gift that's already ordered the same form corrects the number and the day, for the others of that store order too (ticked; `all` for homes); the charge typed there is that gift's own share.
-  From then on "Note to self" has no number and day of its own: they were in two forms, and a change in one gift split the order. A date in an email to a guest is `format_date` ("5 January 2027"): `eta_text` ("05.01.2027") reads as May to an American and is for the admin side only.
+  From then on (once there's a number) "Note to self" has no number and day of its own: they were in two forms, and a change in one gift split the order. A date in an email to a guest is `format_date` ("5 January 2027"): `eta_text` ("05.01.2027") reads as May to an American and is for the admin side only.
 - `notify_owner`: any of its words can be `{"en": ..., "he": ...}`.
 - `_mine_row.html`: on a phone with JS (`.is-live`) the controls are folded until `.is-open`.
 

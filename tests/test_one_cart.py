@@ -157,6 +157,11 @@ def test_the_note_to_self_leaves_the_order_number_alone(paid):
     _post(admin, f"/admin/concierge/{kettle}/save", f"/admin/concierge/{kettle}", admin_note="Called KSP")
     row = _reqs()[0]
     assert (row["store_order_ref"], row["eta_date"], row["admin_note"]) == ("K1", "2027-01-14", "Called KSP")
+    # moved along by hand, before there's a number: the day can be written down
+    _status(admin, towels, "ordered")
+    assert 'name="eta_date"' in _page(admin, towels).split(f"/{towels}/save")[1].split("</form>")[0]
+    _post(admin, f"/admin/concierge/{towels}/save", f"/admin/concierge/{towels}", eta_date="2027-01-20", store_order_ref="")
+    assert _reqs()[2]["eta_date"] == "2027-01-20"
 
 
 def test_in_hebrew(shop, client, app_module):  # noqa: F811

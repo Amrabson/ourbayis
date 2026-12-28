@@ -381,7 +381,7 @@
 
   <form method="post" action="{{ url_for('admin_concierge_save', req_id=row['id']) }}" class="stack-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    {% if row['status'] != 'ordered' or pk['closed'] %}{# once ordered, the packet's last step has them #}
+    {% if row['status'] != 'ordered' or not row['store_order_ref'] %}{# once it has a number, the packet's last step has them #}
     <label>Store order reference<input name="store_order_ref" maxlength="200" value="{{ row['store_order_ref'] }}"></label>
     <label>Expected delivery<input name="eta_date" type="date" value="{{ row['eta_date'] }}"></label>
     {% endif %}
