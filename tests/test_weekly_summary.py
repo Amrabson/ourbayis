@@ -47,7 +47,7 @@ def test_summary_says_what_is_new_and_waiting_once_a_week(client, app_module):
     m = _mails()[-1]
     assert m["to_addr"] == "a@b.com" and m["subject"] == "Your week — Our Home"
     for line in ("1 new gift was reserved or sent.", "A guest left you a bracha.",
-                 "1 gift is on its way: confirm it when it arrives.", "1 gift is waiting for a thank-you note."):
+                 "1 gift is on its way: confirm it when it arrives.", "1 thank-you note is waiting to be written."):
         assert "• " + line in m["body"]
     assert "/dashboard/thanks" in m["body"] and "/digest/off/" in m["body"]
 
@@ -55,7 +55,7 @@ def test_summary_says_what_is_new_and_waiting_once_a_week(client, app_module):
     later = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=7)
     assert _run(app_module, later) == 1   # a week on, the gift is still waiting
     body = _mails()[-1]["body"]
-    assert "new gift" not in body and "bracha" not in body and "waiting for a thank-you" in body
+    assert "new gift" not in body and "bracha" not in body and "1 thank-you note is waiting to be written." in body
 
 
 def test_close_to_the_day_it_points_at_budget_gaps(client, app_module):
@@ -110,7 +110,7 @@ def test_helpers_get_it_only_with_gift_emails_on_and_in_their_language(client, a
     db.commit()
     assert _run(app_module) == 2
     he = [m for m in _mails() if m["to_addr"] == "h@b.com"][0]
-    assert he["subject"].startswith("השבוע שלכם") and "מתנה אחת מחכה למכתב תודה." in he["body"]
+    assert he["subject"].startswith("השבוע שלכם") and "נשאר לכתוב מכתב תודה אחד." in he["body"]
 
 
 def test_manage_command_queues_with_full_links(client, app_module, monkeypatch):

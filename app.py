@@ -1602,8 +1602,7 @@ def couple_menu():
     waiting = dict(
         home=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
         + n("SELECT COUNT(*) FROM link_asks WHERE registry_id=? AND created_at >= datetime('now', '-%d days')" % LOOKING_DAYS),
-        thanks=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status IN ('reported', 'received') AND thanked=0")
-        + n("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0"),
+        thanks=notes_to_write(db, reg["id"]),
         asks=n("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''"))
     out = []
     for place, (icon, pages) in COUPLE_MENU.items():
@@ -8044,11 +8043,7 @@ def thanks_card_page(anchor):
         row = db.execute("SELECT * FROM outside_gifts WHERE id=? AND registry_id=?", (int(m[2]), reg["id"])).fetchone()
         gift = row and dict(row, kind="outside", guest_name=row["giver_name"], item_name=row["gift"], item_name_he=None)
     else:
-        row = db.execute("SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
-                         " LEFT JOIN registry_items ri ON ri.id = c.item_id"
-                         " WHERE c.id=? AND c.registry_id=? AND c.status IN ('reported', 'received')",
-                         (int(m[2]), reg["id"])).fetchone()
-        gift = row and dict(row, givers=pool_givers(db, row["id"]))
+        gift = next((g for g in _thanks_gifts(db, reg) if int(m[2]) in [x["id"] for x in g["all"]]), None)
     if not gift:
         abort(404)
     lang = gift["lang"] if gift["lang"] in ("en", "he") else current_lang()
@@ -9444,9 +9439,7 @@ def dashboard():
             pass
         if not after_days or after_days < 1:
             after_days = None
-        to_thank = (sum(1 for gft in gifts if gft["status"] in ("reported", "received") and not gft["thanked"])
-                    + get_db().execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0",
-                                       (reg["id"],)).fetchone()[0])
+        to_thank = notes_to_write(get_db(), reg["id"])
     remind_count = get_db().execute("SELECT COUNT(*) FROM guest_reminders WHERE registry_id=?",
                                     (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
@@ -11999,27 +11992,65 @@ def claim_cancel(claim_id):
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 
 
+def gave_together(db, reg_id):
+    """{claim id: key} for the gifts on a registry that came together, from one basket or in one order placed through us. They
+    get one thank-you note."""
+    out = {r["claim_id"]: "o%d" % r["together"] for r in db.execute(
+        "SELECT claim_id, together FROM concierge_requests WHERE registry_id=? AND claim_id IS NOT NULL AND together != 0", (reg_id,))}
+    out.update({r["id"]: "b%d" % r["group_id"] for r in db.execute(
+        "SELECT id, group_id FROM claims WHERE registry_id=? AND group_id IS NOT NULL", (reg_id,))})
+    return out
+
+
+def notes_to_write(db, reg_id):
+    """How many thank-you notes are waiting to be written: as many as the thank-you page shows."""
+    keys = gave_together(db, reg_id)
+    ids = [r["id"] for r in db.execute("SELECT id FROM claims WHERE registry_id=? AND status IN ('reported', 'received') AND thanked=0", (reg_id,))]
+    return (len({keys.get(i, i) for i in ids})
+            + db.execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0", (reg_id,)).fetchone()[0])
+
+
+def _thanked_with(db, c, ids=()):
+    """Ids of the gifts that go along with `c` when it's marked, taken back or its note is changed: of those that came together
+    with it and stand as it does, the ones the form names (`ids`) and the ones with the same note."""
+    keys = gave_together(db, c["registry_id"])
+    if c["id"] not in keys:
+        return []
+    return [r["id"] for r in db.execute(
+        "SELECT id, thanks_note FROM claims WHERE registry_id=? AND id != ? AND thanked=? AND status IN ('reported', 'received')",
+        (c["registry_id"], c["id"], c["thanked"])) if keys.get(r["id"]) == keys[c["id"]]
+        and (r["id"] in ids or (c["thanked"] and c["thanks_note"] and r["thanks_note"] == c["thanks_note"]))]
+
+
 @app.route("/claim/<int:claim_id>/thanked", methods=["POST"])
 @login_required
 def claim_thanked(claim_id):
-    db = get_db()
-    c = _owned_claim(claim_id)
-    if not c:
-        abort(404)
-    if c["thanked"] or c["status"] in ("reported", "received"):
-        # "undo" also takes the note off the guest's page (it's only shown while `thanked` is on), but keeps what they
-        # wrote: the studio starts from it again
-        undo = bool(c["thanked"])
-        note = (c["thanks_note"] if undo else (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
-                if request.form.get("send") else "")
-        db.execute("UPDATE claims SET thanked=?, thanks_note=? WHERE id=?", (0 if undo else 1, note, claim_id))
-        if undo and note:
-            flash(tf("thanks_note_off", current_lang(), name=c["guest_name"]), "ok")
-        elif note:
-            mailed = (ob_mail.configured() and c["guest_email"]
-                      and not ob_security.rate_limited(db, "thanks_mail", str(claim_id), 3, 3600)
-                      and notify_guest(db, c, "mail_thanked", note=lambda lang, page: page))
-            flash(tf("thanks_put_mailed" if mailed else "thanks_put_done", current_lang(), name=c["guest_name"]), "ok")
+    """Mark a gift as thanked for, with the note for the guest's page or without one; `do=undo` takes it back. The buttons say
+    which: the page may be open on both their phones, and the second press isn't a change of mind."""
+    db, lang, note = get_db(), current_lang(), ""
+    undo = request.form.get("do") == "undo"
+    if request.form.get("send"):
+        note = (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
+    with ob_db.write_txn(db):
+        c = _owned_claim(claim_id)
+        if not c:
+            abort(404)
+        done = bool(c["thanked"]) == undo and (undo or c["status"] in ("reported", "received"))
+        rest = _thanked_with(db, c, {_row_id(x) for x in request.form.getlist("with")}) if done else []
+        for i in [claim_id] + rest if done else []:
+            if undo:   # off the guest's page too, where it's only shown while `thanked` is on. The words stay for the next try
+                db.execute("UPDATE claims SET thanked=0 WHERE id=?", (i,))
+            else:
+                db.execute("UPDATE claims SET thanked=1, thanks_note=? WHERE id=?", (note, i))
+    if done and undo and c["thanks_note"]:
+        flash(tf("thanks_note_off", lang, name=c["guest_name"]), "ok")
+    elif done and note:
+        mailed = (ob_mail.configured() and c["guest_email"]
+                  and not ob_security.rate_limited(db, "thanks_mail", str(claim_id), 3, 3600)
+                  and notify_guest(db, c, "mail_thanked", note=lambda lang, page: page, more=len(rest)))
+        flash(tf("thanks_put_mailed" if mailed else "thanks_put_done", lang, name=c["guest_name"]), "ok")
+    elif note and c["thanked"] and note != c["thanks_note"]:
+        flash(tf("thanks_already", lang, name=c["guest_name"]), "err")
     if request.form.get("back") == "thanks":
         return redirect(url_for("dashboard_thanks", _anchor=f"thanks-{claim_id}"))
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
@@ -12036,8 +12067,8 @@ def claim_note(claim_id):
         if not c or not c["thanked"] or not c["thanks_note"]:
             abort(404)
         note = (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
-        if note:
-            db.execute("UPDATE claims SET thanks_note=? WHERE id=?", (note, claim_id))
+        for i in [claim_id] + _thanked_with(db, c) if note else []:
+            db.execute("UPDATE claims SET thanks_note=? WHERE id=?", (note, i))
     flash(tf("thanks_note_saved", lang, name=c["guest_name"]) if note else _t("form_error", lang), "ok" if note else "err")
     return redirect(url_for("dashboard_thanks", _anchor=f"thanks-{claim_id}"))
 
@@ -12055,36 +12086,67 @@ def _said_name(name):
 
 def _thank_item(gift, lang):
     """What a thank-you note thanks a chip-in guest for: "chipping in toward the fridge"."""
-    name = _said_name(gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"])
+    name = _said_name(pick(gift, "item_name", lang))
     if lang == "en":
         keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
         name = "the " + (name if keep else name[:1].lower() + name[1:])
     return tf("dash_thank_item_chip", lang, item=name)
 
 
-def _thanks_note(reg, gift, lang):
-    """A thank-you note already started for one gift, in `lang`: {subject, body}. The couple edits
-    it, then puts it on the guest's own gift page or sends it themselves (copy / WhatsApp / their own mail app)."""
-    name = (gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"]) or ""
+def _thanked_for(gift, lang):
+    """A gift inside the sentence that thanks for it: "the electric kettle"."""
+    name = pick(gift, "item_name", lang) or ""
     if gift["kind"] != "outside":   # (that one's in the couple's own words)
         name = _said_name(name)
     if gift["kind"] == "cash" or not name:
-        item = _t("dash_thank_item_cash", lang)
-    elif gift["kind"] == "chip":
-        item = _thank_item(gift, lang)
-    elif lang == "he":
-        item = name
-    elif gift["kind"] == "outside" and re.match(r"(a|an|the|your|our|some)\s", name, re.I):
-        item = name[:1].lower() + name[1:]
-    else:  # "Thank you so much for the electric kettle" (keep "KitchenAid" / "LED" / "Shabbos" as written)
-        keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
-        item = "the " + (name if keep else name[:1].lower() + name[1:])
+        return _t("dash_thank_item_cash", lang)
+    if gift["kind"] == "chip":
+        return _thank_item(gift, lang)
+    if lang == "he":
+        return name
+    if gift["kind"] == "outside" and re.match(r"(a|an|the|your|our|some)\s", name, re.I):
+        return name[:1].lower() + name[1:]
+    # keep "KitchenAid" / "LED" / "Shabbos" as written
+    keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
+    return "the " + (name if keep else name[:1].lower() + name[1:])
+
+
+THANKS_NAMES = 4   # more gifts than this in one note are "all the gifts"
+
+
+def _thanks_note(reg, gift, lang):
+    """A thank-you note already started for one gift, or for all that came with it, in `lang`: {subject, body}. The couple edits
+    it, then puts it on the guest's own gift page or sends it themselves (copy / WhatsApp / their own mail app)."""
+    items = list(dict.fromkeys(_thanked_for(x, lang) for x in sorted(gift.get("all") or [gift], key=lambda x: x["kind"] == "cash")))
+    item = _join_names(items, lang) if len(items) <= THANKS_NAMES else _t("dash_thank_item_all", lang)
     who = _givers_text(gift["givers"], lang) if gift.get("givers") else gift["guest_name"] or ""
     if lang == "en" and who[:4].lower() == "the " and len(who) > 4:
         who = who[4:]  # "Dear Friedman family", not "Dear The Friedman family"
     return dict(subject=tf("dash_thank_mail_subj", lang, item=item),
                 body=tf("dash_thank_mail_body", lang, name=who, item=item,
                         couple=pick(reg, "couple_names", lang) or ""))
+
+
+def _thanks_gifts(db, reg):
+    """The gifts on the thank-you page that came through the registry. What came together, and is or isn't thanked for with the
+    same note, is one entry: the first gift, with all of them in `all`."""
+    ui, givers, keys, out = current_lang(), registry_givers(db, reg["id"]), gave_together(db, reg["id"]), {}
+    for row in db.execute(
+            "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
+            " LEFT JOIN registry_items ri ON ri.id = c.item_id"
+            " WHERE c.registry_id=? AND c.status IN ('reported', 'received') ORDER BY c.id", (reg["id"],)):
+        gft = dict(row, anchor=str(row["id"]), toggle_url=url_for("claim_thanked", claim_id=row["id"]))
+        gft["amount_label"] = (ob_money.fmt_minor(gft["amount_minor"], gft["currency"] or "ILS", ui)
+                               if gft["amount_minor"] is not None and gft["kind"] == "cash" else "")
+        gft["givers"] = givers.get(row["id"]) or []
+        gft["from"] = _givers_text(gft["givers"], ui) if gft["givers"] else gft["guest_name"]
+        if gft["kind"] == "chip":
+            gft["chip_label"] = chip_label(gft["amount_minor"], gft["item_name"], gft["item_name_he"], ui)
+        out.setdefault((keys.get(row["id"], row["id"]), row["thanked"], row["thanked"] and row["thanks_note"]), []).append(gft)
+    told = lambda gifts, field: list(dict.fromkeys(x[field] for x in gifts if x[field]))  # noqa: E731
+    return [dict(gifts[0], all=gifts, message="\n".join(told(gifts, "message")), report_note="\n".join(told(gifts, "report_note")),
+                 thanks_note=(told(gifts, "thanks_note") or [""])[0],
+                 status="received" if all(x["status"] == "received" for x in gifts) else "reported") for gifts in out.values()]
 
 
 @app.route("/dashboard/thanks")
@@ -12097,19 +12159,7 @@ def dashboard_thanks():
         return redirect(url_for("dashboard"))
     ui = current_lang()
     db = get_db()
-    gifts, givers = [], registry_givers(db, reg["id"])
-    for row in db.execute(
-            "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
-            " LEFT JOIN registry_items ri ON ri.id = c.item_id"
-            " WHERE c.registry_id=? AND c.status IN ('reported', 'received')", (reg["id"],)):
-        gft = dict(row, anchor=str(row["id"]), toggle_url=url_for("claim_thanked", claim_id=row["id"]))
-        gft["amount_label"] = (ob_money.fmt_minor(gft["amount_minor"], gft["currency"] or "ILS", ui)
-                               if gft["amount_minor"] is not None and gft["kind"] == "cash" else "")
-        gft["givers"] = givers.get(row["id"]) or []
-        gft["from"] = _givers_text(gft["givers"], ui) if gft["givers"] else gft["guest_name"]
-        if gft["kind"] == "chip":
-            gft["chip_label"] = chip_label(gft["amount_minor"], gft["item_name"], gft["item_name_he"], ui)
-        gifts.append(gft)
+    gifts = _thanks_gifts(db, reg)
     for row in db.execute("SELECT * FROM outside_gifts WHERE registry_id=?", (reg["id"],)):
         gifts.append(dict(row, **{"from": row["giver_name"]}, kind="outside", status="outside", guest_name=row["giver_name"],
                           guest_email=row["email"], item_name=row["gift"], item_name_he=None, report_note="",
@@ -12210,8 +12260,8 @@ def outside_add():
 @app.route("/dashboard/thanks/outside/<int:gift_id>/thanked", methods=["POST"])
 @login_required
 def outside_thanked(gift_id):
-    row = _owned_outside(gift_id)
-    get_db().execute("UPDATE outside_gifts SET thanked=? WHERE id=?", (0 if row["thanked"] else 1, gift_id))
+    _owned_outside(gift_id)
+    get_db().execute("UPDATE outside_gifts SET thanked=? WHERE id=?", (0 if request.form.get("do") == "undo" else 1, gift_id))
     return redirect(url_for("dashboard_thanks", _anchor=f"thanks-o{gift_id}"))
 
 
@@ -12702,8 +12752,7 @@ def digest_lines(db, reg, lang, since):
     new_brachos = db.execute("SELECT COUNT(*) FROM brachos WHERE registry_id=? AND created_at > ?",
                              (rid, since)).fetchone()[0]
     confirm = one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
-    thank = (one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status IN ('reported', 'received')"
-                 " AND thanked=0") + one("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0"))
+    thank = notes_to_write(db, rid)
     asked = one("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''")
     lines = []
     for key, n in (("digest_new_gifts", new_gifts), ("digest_brachos", new_brachos), ("digest_asked", asked),

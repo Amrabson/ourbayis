@@ -39,7 +39,7 @@
           {% if _thank or gft['thanked'] %}
           <form method="post" action="{{ url_for('claim_thanked', claim_id=gft['id']) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            {% if gft['thanked'] %}<button class="link-btn is-thanked-btn" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_thanked') }}</button>
+            {% if gft['thanked'] %}<button class="link-btn is-thanked-btn" type="submit" name="do" value="undo"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_thanked') }}</button>
             {% else %}<button class="{{ 'link-btn' if _confirm else 'btn btn-primary btn-sm' }}" type="submit">{{ t('dash_mark_thanked') }}</button>{% endif %}
           </form>
           {% endif %}

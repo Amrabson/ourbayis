@@ -127,7 +127,7 @@ def test_a_thank_you_for_a_gift_we_ordered_is_on_the_orders_page(shop, app_modul
         old = "/g/" + app_module.gift_page_token(claim)
     r = guest.get(old)
     assert r.status_code == 302 and "/o/" in r.headers["Location"]
-    client.post(f"/claim/{claim}/thanked", data=dict(csrf_token=get_csrf(client.get("/dashboard/thanks").get_data(as_text=True))))
+    client.post(f"/claim/{claim}/thanked", data=dict(csrf_token=get_csrf(client.get("/dashboard/thanks").get_data(as_text=True)), do="undo"))
     assert "It boils" not in guest.get(link).get_data(as_text=True)   # "Undo"
 
 

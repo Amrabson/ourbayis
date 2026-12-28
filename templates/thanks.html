@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ t('thanks_title') }} — {{ brand }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% macro given(g) -%}   {# what one gift is, in the lists #}
+{% if g['kind'] == 'outside' %}<bdi>{{ g['item_name'] or t('outside_gift_some') }}</bdi>
+{%- elif g['kind'] == 'chip' %}<bdi>{{ g['chip_label'] }}</bdi>
+{%- elif g['kind'] == 'cash' %}{{ t('gift_cash') }}{% if g['amount_label'] %} · <bdi>{{ g['amount_label'] }}</bdi>{% endif %}
+{%- else %}<bdi>{{ pick(g, 'item_name') or t('gift_cash') }}</bdi>{% if g['qty'] and g['qty'] > 1 %} × {{ g['qty'] }}{% endif %}{% endif %}
+{%- endmacro %}
+{% macro with_it(g) %}{% for x in (g['all'] or [])[1:] %}<input type="hidden" name="with" value="{{ x['id'] }}">{% endfor %}{% endmacro %}
 {% block content %}
 <div class="home thanks-page">
   <section class="sheet-page thanks-head">
@@ -30,12 +37,7 @@
     <article class="thanks-item">
     <details class="thanks-fold" id="thanks-{{ g['anchor'] }}"{% if loop.first %} open{% endif %}>
       <summary><span><strong class="thanks-name"><bdi>{{ g['from'] }}</bdi></strong>
-        <span class="thanks-gift">
-          {% if g['kind'] == 'outside' %}<bdi>{{ g['item_name'] or t('outside_gift_some') }}</bdi>
-          {% elif g['kind'] == 'chip' %}<bdi>{{ g['chip_label'] }}</bdi>
-          {% elif g['kind'] == 'cash' %}{{ t('gift_cash') }}{% if g['amount_label'] %} · <bdi>{{ g['amount_label'] }}</bdi>{% endif %}
-          {% else %}{{ (g['item_name_he'] if rtl and g['item_name_he'] else g['item_name']) or t('gift_cash') }}{% if g['qty'] and g['qty'] > 1 %} × {{ g['qty'] }}{% endif %}{% endif %}
-        </span></span></summary>
+        {% for x in g['all'] or [g] %}<span class="thanks-gift">{{ given(x) }}</span>{% endfor %}</span></summary>
       <div class="thanks-card">
       <div class="thanks-from">
         <p class="lot-no">{{ fmt_date(g['created_at'][:10]) }}</p>
@@ -76,11 +78,12 @@
         </div>
         <textarea id="note-{{ g['anchor'] }}" rows="8" dir="{{ 'rtl' if nl == 'he' else 'ltr' }}" lang="{{ nl }}"{% if g['kind'] != 'outside' %} name="note" form="put-{{ g['anchor'] }}" maxlength="{{ note_max }}"{% endif %}
                   data-note-en="{{ g['notes']['en']['body'] }}" data-note-he="{{ g['notes']['he']['body'] }}">{{ g['notes'][nl]['body'] }}</textarea>
+        {% if g['all'] and g['all'] | length > 1 %}<p class="hint">{{ tf('thanks_note_many', n=g['all'] | length) }}</p>{% endif %}
         {% if g['givers'] %}<p class="hint">{{ t('thanks_note_all') }}</p>{% endif %}
         {% if g['kind'] != 'outside' %}
         <form method="post" action="{{ g['toggle_url'] }}" id="put-{{ g['anchor'] }}" class="thanks-put">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input type="hidden" name="back" value="thanks"><input type="hidden" name="send" value="1">
+          <input type="hidden" name="back" value="thanks"><input type="hidden" name="send" value="1">{{ with_it(g) }}
           <button class="btn btn-primary" type="submit">{{ t('thanks_put') }}</button>
           <p class="hint">{{ t('thanks_put_mail' if g['guest_email'] and can_email else 'thanks_put_nomail') }}</p>
         </form>
@@ -97,7 +100,7 @@
           {% endif %}
           <form method="post" action="{{ g['toggle_url'] }}" class="thanks-mark">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="hidden" name="back" value="thanks">
+            <input type="hidden" name="back" value="thanks">{{ with_it(g) }}
             <button class="btn {{ 'btn-gold' if g['kind'] == 'outside' else 'btn-ghost' }} btn-sm" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_mark_thanked') }}</button>
           </form>
         </div>
@@ -156,11 +159,11 @@
         {% for g in thanked %}
         <li id="thanks-{{ g['anchor'] }}">
           <span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> <strong><bdi>{{ g['from'] }}</bdi></strong>
-            — {% if g['kind'] == 'outside' %}<bdi>{{ g['item_name'] or t('outside_gift_some') }}</bdi>{% elif g['kind'] == 'chip' %}<bdi>{{ g['chip_label'] }}</bdi>{% elif g['kind'] == 'cash' %}{{ t('gift_cash') }}{% else %}{{ (g['item_name_he'] if rtl and g['item_name_he'] else g['item_name']) or t('gift_cash') }}{% endif %}</span>
+            {% if g['all'] and g['all'] | length > 1 %}{% for x in g['all'] %}<span class="thanks-gift">{{ given(x) }}</span>{% endfor %}{% else %}— {{ given(g) }}{% endif %}</span>
           <form method="post" action="{{ g['toggle_url'] }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="hidden" name="back" value="thanks">
-            <button class="link-btn thanks-undo" type="submit">{{ t('thanks_undo') }}</button>
+            <input type="hidden" name="back" value="thanks">{{ with_it(g) }}
+            <button class="link-btn thanks-undo" type="submit" name="do" value="undo">{{ t('thanks_undo') }}</button>
           </form>
           {% if g['thanks_note'] %}
           <details class="thanks-mine">
