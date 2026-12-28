@@ -56,6 +56,28 @@ def test_what_isnt_ready_stays_out(paid):
     assert _with(_page(admin, kettle)) == {}
 
 
+def test_a_gift_that_isnt_free_any_more_stays_out(paid):
+    """Its page says to write to the guest before ordering it, so another gift's page can't put it in the cart."""
+    admin, (kettle, platta, _towels) = paid
+    _run("UPDATE claims SET status='expired' WHERE id=(SELECT claim_id FROM concierge_requests WHERE id=?)", platta)
+    _run("UPDATE registry_items SET archived=1 WHERE name='Platta'")
+    assert "gift isn't free any more" in _page(admin, platta)
+    assert _with(_page(admin, kettle)) == {}
+    _ordered(admin, kettle, **{"with": [platta]})
+    assert [r["status"] for r in _reqs()] == ["ordered", "paid", "paid"]
+
+
+def test_what_the_couple_confirmed_isnt_announced_again(paid, client):
+    """The guest got the registry's own "your gift arrived" for the kettle."""
+    admin, (kettle, platta, _towels) = paid
+    _ordered(admin, kettle, **{"with": [platta]})
+    _post(client, f"/claim/{_reqs()[0]['claim_id']}/confirm")
+    _status(admin, platta, "delivered")
+    assert [r["status"] for r in _reqs()] == ["delivered", "delivered", "paid"]
+    _post(admin, f"/admin/concierge/{platta}/send/delivered", f"/admin/concierge/{platta}")
+    assert "The gift you sent, Platta, has been delivered." in _to(GUEST)[-1]["body"]
+
+
 def test_one_order_is_one_email_to_the_couple(paid):
     admin, (kettle, platta, towels) = paid
     before = len(_to(COUPLE))

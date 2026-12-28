@@ -3080,7 +3080,8 @@ def _concierge_one_cart(db, row):
     guest agreed to. Else just [row]. (Several homes are several orders.)"""
     def ready(r):
         item = _concierge_item_row(db, r)
-        return r["status"] == "paid" and not r["owed_nis"] and item is not None and _concierge_now(r, item) in (0, r["item_price_nis"])
+        return (r["status"] == "paid" and not r["owed_nis"] and item is not None and _concierge_now(r, item) in (0, r["item_price_nis"])
+                and not _concierge_hold_gone(db, r))
     store = _concierge_store(db, row)
     if row["homes"] or not store or not ready(row):
         return [row]
@@ -3095,8 +3096,9 @@ def _concierge_same_box(db, row):
         return [row]
     box = [r for r in concierge_together(db, row) if (r["status"], r["store_order_ref"], r["eta_date"]) == (
         row["status"], row["store_order_ref"], row["eta_date"]) and _concierge_store(db, r) == _concierge_store(db, row)]
-    told = {r["id"] for r in box if db.execute("SELECT 1 FROM concierge_log WHERE request_id=? AND kind=?",
-                                               (r["id"], "mail:" + row["status"])).fetchone()}
+    told = {r["id"] for r in box if db.execute(   # (by us, or by the registry when the couple said it arrived)
+        "SELECT 1 FROM concierge_log WHERE request_id=? AND kind=? UNION SELECT 1 FROM claims WHERE id=? AND status='received'",
+        (r["id"], "mail:" + row["status"], r["claim_id"] or 0)).fetchone()}
     return [r for r in box if r["id"] == row["id"] or row["id"] in told or r["id"] not in told]
 
 
