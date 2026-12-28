@@ -1,5 +1,11 @@
 # TODO
 
+## Scheduled run 2 (2026-12-28)
+- [ ] Owner: Reload (migration 76 runs on start). The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner, on a real phone: join a page for friends, close the browser completely, and open the link from WhatsApp again. It should open on your part, not on the form to join.
+- [ ] Fluent Hebrew read: `tog_asked`, `tog_asked_mine`, `tog_err_name`, `mail_pool_news_body`.
+- [ ] Ideas, not built: one thank-you note for a whole gift set (today there's a note for each of its gifts); one "it's on its way" email to the couple for a set (today one for each gift).
+
 ## The everyday things (2026-12-28)
 - [ ] Owner: after a deploy, Reload (no migration; the new products come in by themselves). The mixer's picture too.
 - [ ] Still not in the catalog: a sugar bowl, a first-aid kit, a sheitel stand, a baby monitor (Bug had QLiq PROBABY-M1, out of stock), a plug adapter, a havdalah candle, a megillah.
