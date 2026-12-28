@@ -4930,7 +4930,7 @@ def admin_source_qr(source_id):
 def qr_svg(link):
     import segno
     buf = io.BytesIO()
-    segno.make(link, error="m").save(buf, kind="svg", scale=6, border=2, dark="#223354")
+    segno.make(link, error="m").save(buf, kind="svg", scale=6, border=2, dark="#141414")
     resp = app.response_class(buf.getvalue(), mimetype="image/svg+xml")
     resp.headers["Cache-Control"] = "no-store"
     return resp

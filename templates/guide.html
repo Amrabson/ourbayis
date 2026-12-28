@@ -11,13 +11,13 @@
   "description": {{ gpick(guide, 'summary') | tojson }},
   "url": {{ _url | tojson }},
   "mainEntityOfPage": {{ _url | tojson }},
-  "image": {{ ext_url('static', filename='og.png') | tojson }},
+  "image": {{ ext_url('static', filename='og-home-' ~ ('he' if rtl else 'en') ~ '.png') | tojson }},
   "datePublished": "{{ guide['published'] or guide['updated'] }}",
   "dateModified": "{{ guide['updated'] }}",
   "inLanguage": "{{ 'he' if rtl else 'en' }}",
   "author": { "@type": "Organization", "name": {{ brand | tojson }}, "url": {{ ext_url('index') | tojson }} },
   "publisher": { "@type": "Organization", "name": {{ brand | tojson }},
-                 "logo": { "@type": "ImageObject", "url": {{ ext_url('static', filename='og.png') | tojson }} } }
+                 "logo": { "@type": "ImageObject", "url": {{ ext_url('static', filename='icon-512.png') | tojson }} } }
 }
 </script>
 <script type="application/ld+json">

@@ -31,7 +31,7 @@ def _linkify(text, typed=()):
         while url and url[-1] in _TRAIL:
             tail, url = url[-1] + tail, url[:-1]
         out.append(_typed(text[pos:m.start()], typed))
-        out.append(Markup('<a href="{u}" style="color:#8a5f1e;word-break:break-all;">{u}</a>').format(u=url))
+        out.append(Markup('<a href="{u}" style="color:#a3243b;word-break:break-word;overflow-wrap:anywhere;">{u}</a>').format(u=url))
         out.append(_typed(tail, typed))
         pos = m.end()
     out.append(_typed(text[pos:], typed))
@@ -58,7 +58,7 @@ def _buttons(button):
 
 def section(lang, paragraphs, button=None, item=None, typed=()):
     """One language's block: paragraphs (plain text) in order, each button placed right after the
-    paragraph that contained its URL (the URL is lifted out of the text and shown under the button);
+    paragraph that contained its URL (the URL is lifted out of the text: the email's plain-text part still has it);
     buttons whose URL isn't in any paragraph go at the end."""
     btns = _buttons(button)
     placed = [False] * len(btns)
