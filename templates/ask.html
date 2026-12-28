@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import price_line with context %}
+{% from "_cards.html" import price_line, basket_thumb with context %}
 {% block title %}{{ t('ask_h') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {% block content %}
@@ -10,7 +10,7 @@
   <p class="page-sub">{{ tf('ask_sub', couple=_names) }}</p>
   {% if item %}
   <div class="ask-about">
-    {% if item['image'] %}<img class="basket-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" decoding="async" referrerpolicy="no-referrer" width="88" height="88">{% endif %}
+    {{ basket_thumb(item) }}
     <div><strong><bdi>{{ pick(item, 'name') }}</bdi></strong>{{ price_line(item) }}</div>
   </div>
   {% endif %}

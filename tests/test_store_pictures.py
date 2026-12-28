@@ -70,3 +70,19 @@ def test_a_running_site_gets_the_right_cutting_board_picture(app_module):
         assert db.execute("SELECT image FROM catalog_items WHERE seed_key=?", (key,)).fetchone()[0] == base + "0754774_pe748087_s5.jpg"
         after = db.execute("SELECT id, image FROM catalog_items WHERE seed_key != ? ORDER BY id", (key,)).fetchall()
         assert [tuple(r) for r in after] == [tuple(r) for r in others]
+
+
+def test_a_box_made_for_a_picture_is_never_left_empty():
+    """The gift sets were four grey windows for anyone whose internet filter doesn't load the stores' pictures (2026-12-28). A small
+    copy of a store's picture has a drawing right after it. Not where the words simply take the room: a gift's window, the money
+    example on the homepage. Product cards have theirs further on in the card (test above)."""
+    alone = {("registry.html", "modal-thumb"), ("index.html", "hx-ui-pic"), ("_cards.html", "gift-img-img")}
+    seen = 0
+    for name in sorted(n for n in os.listdir(os.path.join(ROOT, "templates")) if n.endswith(".html")):
+        html = open(os.path.join(ROOT, "templates", name), encoding="utf-8").read()
+        for tag, after in re.findall(r"(<img [^>]*\| thumb \}\}.*?width=\"\d+\" height=\"\d+\">)(.{0,160})", html, re.S):
+            seen += 1
+            if any(name == n and c in tag for n, c in alone):
+                continue
+            assert re.search(r'^(\{% endif -?%\})?\s*<(svg|span)[^>]*class="[^"]*(pic-alt|-ill|ill-fallback)', after), (name, after[:120])
+    assert seen > 12

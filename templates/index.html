@@ -46,7 +46,7 @@
     <figure class="hx-table" aria-label="{{ t('hx_table_label') }}">
       {% for c in hero_items %}
       <a class="hx-tile hx-tile-{{ loop.index }}" href="{{ url_for('catalog_item', slug=c['seed_key']) }}">
-        <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="{{ pick(c, 'name') }}" loading="{{ 'eager' if loop.first else 'lazy' }}" referrerpolicy="no-referrer" decoding="async" width="480" height="480">
+        <img src="{{ c['image'] | thumb }}" data-full="{{ c['image'] }}" alt="{{ pick(c, 'name') }}" loading="{{ 'eager' if loop.first else 'lazy' }}" referrerpolicy="no-referrer" decoding="async" width="480" height="480"><svg class="pic-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(c) }}"/></svg>
         <span class="hx-tag"><span class="hx-dot" aria-hidden="true"></span><span class="hx-tag-text bdi">{{ pick(c, 'name') | truncate(34, True, '…') }}</span> <strong>₪{{ '{:,}'.format(c['price_nis'] or 0) }}</strong></span>
       </a>
       {% endfor %}
@@ -102,7 +102,7 @@
       <a class="btn btn-primary" href="{{ url_for('collection_page', slug=_sb['c']['slug']) }}">{{ t('coll_see') }}</a>
     </div>
     <ul class="hx-season-pics">
-      {% for p in _sb['pics'][:4] %}<li><a href="{{ item_url(p) }}" aria-label="{{ pick(p, 'name') }}"><img src="{{ p['image'] | thumb }}" data-full="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"></a></li>{% endfor %}
+      {% for p in _sb['pics'][:4] %}<li><a href="{{ item_url(p) }}" aria-label="{{ pick(p, 'name') }}"><img src="{{ p['image'] | thumb }}" data-full="{{ p['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="200" height="200"><svg class="pic-alt" viewBox="0 0 120 90" aria-hidden="true"><use href="#ill-{{ illustration_for(p) }}"/></svg></a></li>{% endfor %}
     </ul>
   </div>
 </section>
