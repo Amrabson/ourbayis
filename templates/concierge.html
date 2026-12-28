@@ -29,6 +29,7 @@
       <div class="item-main">
         <form id="conc-form" class="send-form stack-form" method="post" action="{{ url_for('concierge_form', slug=slug) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="form_key" value="{{ form_key }}">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="occasion" value="{{ occ }}">
           {% if reg %}{% if other %}<input type="hidden" name="to" value="{{ reg['slug'] }}">{% else %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}"><input type="hidden" name="qty" value="{{ qty }}">{% endif %}{% endif %}

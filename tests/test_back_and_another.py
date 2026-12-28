@@ -93,3 +93,25 @@ def test_the_page_comes_back_fresh(kept, shop):  # noqa: F811
     assert "data-fresh" in guest.get(f"/r/{slug}").get_data(as_text=True)
     js = (Path(__file__).resolve().parent.parent / "static" / "app.js").read_text(encoding="utf-8")
     assert re.search(r'e\.persisted.*?\[data-fresh\].*?location\.reload\(\)', js, re.S)
+
+
+ORDER = dict(guest_name="Rivka", guest_email="r@example.com", currency="USD", consent="1")
+HOME = dict(recipient_name="Levi", street="Sorotzkin 12", city="Jerusalem")
+
+
+@pytest.mark.parametrize("path, more", [("/concierge/t-kettle", HOME), ("/concierge/t-kettle?reg={slug}&ri={ri}", {}),
+                                        ("/concierge/link", dict(HOME, link_url="https://www.example.co.il/p/1", link_name="Lamp", link_price="90"))])
+def test_one_request_sent_twice_is_one_order(shop, path, more):  # noqa: F811
+    """These forms had no key: a second press made a second order, or told the guest who had just asked for it that the gift is gone."""
+    guest, slug, ids = shop
+    page = guest.get(path.format(slug=slug, ri=ids["Kettle"])).get_data(as_text=True)
+    hidden = dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)"', page))
+    data = dict(hidden, **ORDER, **more)
+    to = [guest.post(path.split("?")[0], data=data) for _ in range(2)]
+    assert [r.headers["Location"] for r in to] == ["/concierge/thanks"] * 2 and len(_reqs()) == 1
+    assert "class=\"flash err" not in guest.get("/concierge/thanks").get_data(as_text=True)
+    if more:   # a wrong address put right, or the same gift for another family, is another request
+        guest.post(path, data=dict(data, guest_email="rivka@example.com"))
+        guest.post(path, data=dict(data, recipient_name="Katz"))
+        assert [(r["guest_email"], r["recipient_name"]) for r in _reqs()] == [
+            ("r@example.com", "Levi"), ("rivka@example.com", "Levi"), ("r@example.com", "Katz")]

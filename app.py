@@ -3936,6 +3936,9 @@ def concierge_form(slug):
             abort(429)
         if is_spam():
             return redirect(url_for("concierge_form", slug=slug))
+        form_key = sent_key(same=())
+        if form_key and (session.get("claim_tokens") or {}).get(form_key):
+            return _order_sent(int(session["claim_tokens"][form_key][2:]))   # the same form sent twice
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
                     street=160, apt=80, city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX)
         form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
@@ -3971,6 +3974,7 @@ def concierge_form(slug):
                     _mail_order_reserved(db, reg, dict(ritem), form["guest_name"], lang, qty, other is not None)
                 _concierge_mails(db, row_id, item, reg)
                 track("concierge_request")
+                _remember_claim_token(form_key, "o:%d" % row_id)
                 return _order_sent(row_id)
     else:
         track("view:concierge_page")
@@ -4010,6 +4014,9 @@ def concierge_link():
             abort(429)
         if is_spam():
             return redirect(url_for("concierge_link"))
+        form_key = sent_key(same=())
+        if form_key and (session.get("claim_tokens") or {}).get(form_key):
+            return _order_sent(int(session["claim_tokens"][form_key][2:]))   # the same form sent twice
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
                     street=160, apt=80, city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX, link_url=1000, link_name=160,
                     link_price=12)
@@ -4062,6 +4069,7 @@ def concierge_link():
                 _mail_order_reserved(db, reg, dict(ritem), form["guest_name"], lang, qty)
             _concierge_mails(db, row_id, _concierge_item_row(db, row), reg)
             track("concierge_link_request")
+            _remember_claim_token(form_key, "o:%d" % row_id)
             return _order_sent(row_id)
     else:
         track("view:concierge_link")
