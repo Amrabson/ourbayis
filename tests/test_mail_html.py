@@ -332,6 +332,7 @@ def test_preview_routes_need_admin(client):
 
 def test_preview_renders_every_kind_in_both_languages(client, app_module):
     admin_login(client)
+    assert 'href="/admin/mail-preview"' in client.get("/admin/outbox").get_data(as_text=True)    # nothing led to it for three days
     index = client.get("/admin/mail-preview").get_data(as_text=True)
     for kind, _label in app_module.MAIL_PREVIEW_KINDS:
         assert f"/admin/mail-preview/{kind}?lang=en" in index
