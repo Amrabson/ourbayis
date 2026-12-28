@@ -16,7 +16,7 @@
   // gershayim are ignored, so a Hebrew word with vowels, or with " for ״, still matches. The words in FIND_WHOLE (the
   // list ob_search.WHOLE) are also found inside others ("bin" in cabinet), so they have to stand by themselves.
   function findNorm(s) {
-    return (s || "").toLowerCase().replace(/[\u0591-\u05c7]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
+    return (s || "").toLowerCase().replace(/[\u0591-\u05c7\u200e\u200f]/g, "").replace(/['"\u05f3\u05f4\u2019\u201d]/g, "")
       .replace(/\s+/g, " ").trim();
   }
   var FIND_WHOLE = ["shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "robe", "hammer", "פן", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", "שס"];
@@ -1751,7 +1751,7 @@
   function load() {
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/(?:[gbqo]|together(?:\/mine)?)\/[\w.-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
+      return Array.isArray(v) ? v.filter(function (g) { return g && /^\/(?:[gbqo]|together(?:\/(?:mine|in))?)\/[\w.-]{20,}$/.test(g.u) && typeof g.n === "string"; }) : [];
     } catch (e) { return []; }
   }
   function save(list) {
@@ -1771,6 +1771,18 @@
                               h: here.getAttribute("data-name-he").slice(0, 160),
                               c: here.getAttribute("data-couple").slice(0, 160) });
     if (save(rest) && !gone) here.querySelectorAll("[data-kept]").forEach(function (p) { p.hidden = false; });
+  }
+  // friends giving together: this device knows them, but the page doesn't (the browser was closed since). Back to their part;
+  // ?in=0 is the server saying they're no longer on the page. The mark in the address goes, so a reload asks again.
+  var pool = document.querySelector("[data-tog-key]");
+  if (pool) {
+    var poolKey = pool.getAttribute("data-tog-key"), out = /[?&]in=0/.test(location.search);
+    var way = load().filter(function (g) { return g.k === poolKey && g.u.indexOf("/together/in/") === 0; })[0];
+    if (way && out) save(load().filter(function (g) { return g.k !== poolKey; }));
+    else if (way && !/[?&]in=1/.test(location.search)) location.replace(way.u);
+  }
+  if (/^\/together\/[^/]+$/.test(location.pathname) && /^\?in=[01]$/.test(location.search) && history.replaceState) {
+    history.replaceState(null, "", location.pathname);
   }
   // a link that no longer opens is not worth keeping
   var lost = document.querySelector("[data-lost-gift]");
@@ -2067,4 +2079,20 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!row || row.scrollWidth <= row.clientWidth) return;
   var a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
   row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
+})();
+
+// A box follows the language typed in it: a Hebrew message on the English page, English names in the Hebrew settings. Otherwise the
+// full stop lands on the wrong side. Empty, or with only numbers in it, it goes with the page. A box whose direction never changes
+// (dir="ltr" on emails and links, "rtl"/"ltr" on ready texts) keeps it.
+(function () {
+  var BOX = "textarea, input:not([type]), input[type=text], input[type=search]", LETTER = /[A-Za-z\u00C0-\u024F\u0590-\u05FF]/;
+  function follow(box) {
+    if (!box.matches || !box.matches(BOX) || /^(ltr|rtl)$/.test(box.getAttribute("dir") || "")) return;
+    if (LETTER.test(box.value)) box.setAttribute("dir", "auto");
+    else box.removeAttribute("dir");
+  }
+  function all() { document.querySelectorAll(BOX).forEach(follow); }
+  document.addEventListener("input", function (e) { follow(e.target); });
+  window.addEventListener("pageshow", all);   // (coming back to a page, the browser puts back what was typed)
+  all();
 })();

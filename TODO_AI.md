@@ -1,19 +1,19 @@
 # TODO
 
 ## Scheduled run 4 (2026-12-28)
-- [ ] Owner: Reload (migration 77 runs on start). The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner: Reload (migration 77 runs on start).
 - [ ] Owner: when several gifts of one order come from the same store, order them in one cart. The packet lists them, and one order number marks them all. Untick what you left out: the couple is emailed about
       every gift that's ticked.
 - [ ] Fluent Hebrew read: `mail_order_sent*`, `dash_order_made_many`, `dash_order_eta_many`, `conc_upd_ordered_many_*`, `conc_upd_delivered*_many_*`.
 - [ ] Idea, not built: on the couple's overview, "It arrived" for all the gifts of one delivery at once (today one by one).
 
 ## Scheduled run 3 (2026-12-28)
-- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner: no migration, just Reload.
 - [ ] Fluent Hebrew read: `thanks_note_many*`, `thanks_already`, `dash_thank_item_all`, `dash_after_thanks*`, `digest_thank*`.
 - [x] Not joined into one thank-you note: a basket where the guest buys some gifts and we order the others (built in run 4, for baskets sent from then on).
 
 ## Scheduled run 2 (2026-12-28)
-- [ ] Owner: Reload (migration 76 runs on start). The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner: Reload (migration 76 runs on start).
 - [ ] Owner, on a real phone: join a page for friends, close the browser completely, and open the link from WhatsApp again. It should open on your part, not on the form to join.
 - [ ] Fluent Hebrew read: `tog_asked`, `tog_asked_mine`, `tog_err_name`, `mail_pool_news_body`.
 - [x] Idea: one "it's on its way" email to the couple for a set (built in run 4). (One thank-you note for a set: built in run 3.)
@@ -35,7 +35,7 @@
 - [ ] Fluent Hebrew read: the `tog_*` and `mail_pool_*` strings of 2026-12-28, `guide_cta_together`, and the new guide.
 
 ## Scheduled run 1 (2026-12-28)
-- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Owner: no migration, just Reload.
 - [ ] Owner: if a guest pressed "I've paid" and the couple cancelled that gift before this update, the order shows as cancelled. Look at your PayPal for the money and write to the guest.
 - [ ] Owner: when you save a store's order number, type what the store charged too, and `/admin/money` is right without going back to it. What the guest paid is taken from the PayPal.me link when
       you mark the order as paid. If they paid another amount, correct it under "Money" on the order.

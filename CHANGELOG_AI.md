@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-28, scheduled runs 2 to 4 merged, the public preview rebuilt (owner: "merge all the runs to live preview")
+- Pull request 13 is merged into master, and `docs/` is rebuilt from it (5,220 pages). No change in the code.
+
 ## 2026-12-28, scheduled run 4 (auto-improve)
 - Checked: the full suite before any change (2158 passed, 3 skipped). Read run 3's diff as a reviewer. Then sent a guest's basket of five gifts (four for us to order, from two stores), and as the operator marked it
   as paid, ordered and delivered, in Chromium on a phone's screen. Opened about 40 pages with the stores' pictures blocked, as an internet filter does.
