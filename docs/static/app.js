@@ -740,6 +740,8 @@
         total += (+li.getAttribute("data-price") || 0) * (q ? +q.value || 1 : 1);
       });
       sum.textContent = "₪" + total.toLocaleString("en-US");
+      var deliv = document.querySelector("[data-basket-deliv]");
+      if (deliv) deliv.hidden = true;   // worked out for the number there was: a store's charge can go by the sum
     });
 
     // phones: find, price, sort and the room drawing open with one button
@@ -811,6 +813,15 @@
       else ids.push(id);
       basketWrite(slug, ids);
       render();
+    });
+    // "Add another gift from IKEA" in a gift's window: this one goes in with what the basket holds already
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("[data-basket-with]");
+      if (!a) return;
+      var id = a.getAttribute("data-basket-with"), ids = basketRead(slug);
+      if (ids.indexOf(id) === -1 && ids.length < max) basketWrite(slug, ids.concat(id));
+      render();
+      a.setAttribute("href", go.getAttribute("href"));
     });
     render();
     window.addEventListener("pageshow", render);   // Back from the basket page shows what's left in it

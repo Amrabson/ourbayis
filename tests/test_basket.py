@@ -59,7 +59,8 @@ def _token(resp):
 def test_several_gifts_reserved_together_with_one_link_and_two_emails(shop):
     guest, slug, ids = shop
     page = _open(guest, slug, [ids["Kettle"], ids["Towels"]])
-    assert "Kettle" in page and "Towels" in page and "Platta" not in page and "₪350" in page
+    own = page[page.index('class="basket-list"'):page.index('class="basket-total"')]   # (below it: "Also from KSP")
+    assert "Kettle" in own and "Towels" in own and "Platta" not in own and "₪350" in page
     r = _send(guest, slug, [ids["Kettle"], ids["Towels"]], page, **{"qty_%d" % ids["Towels"]: "2"})
     assert r.status_code == 302 and "/b/" in r.headers["Location"]
     claims = _claims()
@@ -285,7 +286,7 @@ def test_a_store_picture_that_fails_leaves_its_drawing(shop):
     db = _db()
     db.execute("UPDATE registry_items SET image='https://ksp.co.il/shop/items/512/1.jpg'")
     db.commit()
-    basket = _open(guest, slug, [ids["Kettle"], ids["Towels"]])
+    basket = _open(guest, slug, [ids["Kettle"], ids["Towels"]]).split('class="basket-total"')[0]
     sent = guest.get(_send(guest, slug, [ids["Kettle"], ids["Towels"]]).headers["Location"]).get_data(as_text=True)
     for page in (basket, sent):
         assert len(re.findall(r'<img class="basket-thumb"[^>]*><span class="basket-thumb basket-thumb-ill pic-alt"', page)) == 2

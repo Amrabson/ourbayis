@@ -133,6 +133,11 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   **`archived=3`** ("never on the registry, chosen by a guest"). "On the registry" is still `archived=0`; "removed by the couple" is `archived IN
   (1,2)`. Off with the preference `no_else` or when `else_ok(reg)` says no. A cancelled order frees the gift.
 - **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per note inside an `<article>`, the first open.
+- **Dear delivery** (2026-12-28): `ob_delivery.dear(store, price, item)` = the published charge when it is 100+ shekels and at least half the price (IKEA), else 0;
+  Jinja `dear_delivery(item)`. The gift's window then checks "send the money". `one_parcel` = would share its store's delivery. Basket: `_basket_delivery(lines)`
+  (charge per store), `_basket_same` ("Also from"), a submit button `name="add"` handled beside `remove` in `basket_page`. app.js `[data-basket-with]`.
+- **One "It arrived" for what came together**: `_mark_came_with` puts `came_with` on the first row of the overview; `claim_confirm` takes `with` ids,
+  checked by `_arrived_with` (same key of `gave_together`, still held, not one we were asked to order and haven't yet: marking it closes the order).
 - **One note for gifts that came together** (2026-12-28): `gave_together(db, reg_id)` = {claim id: key} from `claims.given_with` (m77: a basket with gifts the guest buys and gifts we order),
   `claims.group_id` (a basket) or `concierge_requests.together` (a set, an order of several).
   `_thanks_gifts` makes one entry of them, the first gift with all of them in `all`; the form names the others in `with`, and `_thanked_with` checks them. The note is written on each claim, so every
@@ -413,9 +418,6 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
   `can_unconfirm`: not once thanked, and not a gift we ordered (confirming closed that order and removed its address). The guest
   gets `mail_guest_unconfirmed`; what it asks of them depends on where the gift went back to (`_unconfirmed_note`). Back to reserved goes through `_back_to_hold` (also `_take_back`): held for at least
   `TAKE_BACK_DAYS` more, or expired when the hold had run out and someone else has the gift. The event is logged as 'unconfirmed', so `can_take_back` still reads the guest's own report.
-- **"All 3 arrived"** (2026-12-28): `delivery_keys(db, reg_id)` gives the same key to gifts that may well come in one delivery: given together (`gave_together`), from one store, and of the ones
-  we order, under one order number there (none before it's ordered). The dashboard puts the button on the first of them in its queue (`came_with`); `claim_confirm` checks the ids it gets
-  (`with`) against the same keys, and the guest gets one email, `mail_guest_received_many`.
 - `send_basket_link` lists only gifts still held; with none held it sends `mail_guest_many_again_body` (names and link only).
 
 ## The delivery address changes (2026-12-23)

@@ -99,7 +99,7 @@
       {% if check['fund_suggest'] %}
       <p class="check-chip-suggest check-fund-suggest"><a href="{{ url_for('items_manage') }}#fund">{{ t('check_fund_suggest') }} <span aria-hidden="true">{{ arrow }}</span></a></p>
       {% endif %}
-      <p class="hint check-pay">{{ t('check_pay_ok') if check['pay'] else t('check_pay_missing') }}
+      <p class="hint check-pay">{{ t('check_pay_ok') if check['pay'] else t('check_pay_missing') }}{% if check['dear'] %} {{ tf('check_dear', store=check['dear'].store, fee=check['dear'].fee) }}{% endif %}
         {% if not check['pay'] and not check['cant_give'] %}<a href="{{ url_for('registry_edit') }}#rf-payment">{{ t('check_add_pay') }}</a>{% endif %}</p>
     </section>
 

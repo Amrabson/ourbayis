@@ -3,14 +3,15 @@
 ## Scheduled run 5 (2026-12-28)
 - [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated; the next time it is, it has the new budget pages.
 - [ ] Owner: if you mistyped a store's order number, correct it in the last step of the packet. It changes for the other gifts of that order too (untick what isn't in it).
-- [ ] Fluent Hebrew read: `dash_came_with`, `dash_confirm_all*`, `claim_confirmed_many*`, `mail_guest_received_many*`.
+- [ ] Fluent Hebrew read: `claim_confirmed_many*`.
 
 ## Scheduled run 4 (2026-12-28)
 - [ ] Owner: Reload (migration 77 runs on start).
 - [ ] Owner: when several gifts of one order come from the same store, order them in one cart. The packet lists them, and one order number marks them all. Untick what you left out: the couple is emailed about
       every gift that's ticked.
 - [ ] Fluent Hebrew read: `mail_order_sent*`, `dash_order_made_many`, `dash_order_eta_many`, `conc_upd_ordered_many_*`, `conc_upd_delivered*_many_*`.
-- [x] Idea: on the couple's overview, "It arrived" for all the gifts of one delivery at once (built in run 5).
+- [x] On the couple's overview, "It arrived" for all the gifts someone gave together (2026-12-28).
+- [ ] A fluent Hebrew read of the `dear_*`, `basket_deliv`, `basket_same_*`, `check_dear` and `arr_*` strings.
 
 ## Scheduled run 3 (2026-12-28)
 - [ ] Owner: no migration, just Reload.

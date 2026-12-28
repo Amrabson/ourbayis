@@ -186,3 +186,20 @@ def guest_note(store, price_nis, item=None):
     elif rule.get("per_product"):
         out["kind"] = "product"   # the store prints the charge on the product page itself
     return out
+
+
+DEAR_FROM = 100   # shekels: below this a delivery charge is what people expect to pay
+
+
+def dear(store, price_nis, item=None):
+    """The store's charge when it is out of proportion to a gift bought on its own (IKEA's 290 shekels for a 69 shekel
+    scale), else 0. Only a published charge counts."""
+    fee, exact = delivery_quote(store, price_nis, item)
+    return fee if exact and price_nis and fee >= DEAR_FROM and fee * 2 >= int(price_nis) else 0
+
+
+def one_parcel(store, item, price_nis=None):
+    """Would this gift come in the same delivery, for the same charge, as other things from its store?"""
+    rule = _rule(store) or {}
+    return bool((store or "").strip()) and not rule.get("per_product") and not (
+        is_large(item, price_nis) and not rule.get("covers_large"))

@@ -11,7 +11,8 @@
     pay: "ברשימה אמיתית זה פותח את קישור התשלום של הזוג.",
     friend: "בעמוד אמיתי זה פותח את קישור התשלום של מי שאוסף את הכסף.",
     order: "בהזמנה אמיתית זה פותח את קישור התשלום ששלחנו.",
-    pick: "קודם בוחרים לפחות מתנה אחת."
+    pick: "קודם בוחרים לפחות מתנה אחת.",
+    same: "עוד מתנות מ-IKEA", one: "הכול מגיע במשלוח אחד.", add: "הוספה"
   } : {
     next: "This is an example of the next page. Nothing was saved or sent.",
     kept: "This is only an example, so the change isn't saved.",
@@ -20,7 +21,8 @@
     pay: "On a real registry this opens the couple's own payment link.",
     friend: "On a real page this opens the payment link of whoever is collecting.",
     order: "On a real order this opens the payment link we sent.",
-    pick: "Choose at least one gift first."
+    pick: "Choose at least one gift first.",
+    same: "Also from IKEA", one: "It all comes in one delivery.", add: "Add"
   };
   var box, timer;
   function say(text) {
@@ -58,10 +60,40 @@
     var lines = [].slice.call(list.querySelectorAll(".basket-line")), sum = 0;
     var idOf = function (li) { return li.querySelector("input[name=item]").value; };
     if (!lines.some(function (li) { return ids.indexOf(idOf(li)) !== -1; })) ids = lines.slice(0, 3).map(idOf);
+    var ikea = false, more = [];
     lines.forEach(function (li) {
-      if (ids.indexOf(idOf(li)) === -1) li.remove();
-      else sum += +li.getAttribute("data-price") || 0;
+      var from = li.getAttribute("data-store") === "IKEA";
+      if (ids.indexOf(idOf(li)) === -1) { li.remove(); if (from) more.push(li); return; }
+      sum += +li.getAttribute("data-price") || 0;
+      ikea = ikea || from;
     });
+    // the page's delivery charges are for every gift on it: only IKEA's is the same for a few of them
+    var deliv = bag.querySelector("[data-basket-deliv]");
+    if (deliv) [].forEach.call(deliv.querySelectorAll("span"), function (s) { if (s.textContent.indexOf("IKEA") !== 0) s.remove(); });
+    if (deliv && !ikea) deliv.remove();
+    if (deliv && ikea && more.length) {   // the site's own "Also from IKEA" (templates/basket.html)
+      var box2 = document.createElement("section"), ul = document.createElement("ul");
+      box2.className = "basket-same";
+      box2.innerHTML = "<h2></h2><p class=hint></p>";
+      box2.firstChild.textContent = SAY.same;
+      box2.lastChild.textContent = SAY.one;
+      more.slice(0, 3).forEach(function (li) {
+        var row = document.createElement("li"), name = document.createElement("span"), b = document.createElement("button");
+        [].forEach.call(li.querySelectorAll(".basket-thumb"), function (p) { row.appendChild(p); });
+        name.className = "same-name";
+        name.appendChild(li.querySelector(".basket-name bdi"));
+        name.appendChild(li.querySelector(".gift-price"));
+        b.className = "btn btn-ghost btn-sm";
+        b.name = "add";
+        b.value = idOf(li);
+        b.textContent = "+ " + SAY.add;
+        row.appendChild(name);
+        row.appendChild(b);
+        ul.appendChild(row);
+      });
+      box2.appendChild(ul);
+      deliv.after(box2);
+    }
     bag.setAttribute("data-basket-ids", ids.join(","));
     var forAll = bag.querySelector(".basket-all");   // one gift left: its own question is enough
     if (forAll && ids.length < 2) forAll.remove();
@@ -85,9 +117,9 @@
   function go(form, by) {
     var next = by && by.getAttribute("data-demo-next") || form.getAttribute("data-demo-next");
     if (by && (by.name === "back" || by.value === "edit")) { history.back(); return; }
-    if (by && by.name === "remove" && list) {
+    if (by && (by.name === "remove" || by.name === "add") && list) {
       var left = [].map.call(list.querySelectorAll("input[name=item]"), function (i) { return i.value; })
-        .filter(function (id) { return id !== by.value; });
+        .filter(function (id) { return id !== by.value; }).concat(by.name === "add" ? [by.value] : []);
       try { localStorage.setItem(basketKey(), JSON.stringify(left)); } catch (e) { /* the address says it too */ }
       if (left.length) location.replace(location.pathname + "?items=" + left.join(","));
       else history.back();

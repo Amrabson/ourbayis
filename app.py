@@ -5763,6 +5763,14 @@ def delivery_info(item):
 
 app.jinja_env.globals["delivery_info"] = delivery_info
 
+
+def dear_delivery(item):
+    """What the store charges to bring this gift on its own, when that is out of proportion to its price; else 0."""
+    return ob_delivery.dear(item["store"], item["price_nis"], item) if item["url"] else 0
+
+
+app.jinja_env.globals["dear_delivery"] = dear_delivery
+
 app.jinja_env.globals.update(concierge_ok=concierge_ok, concierge_delivery=concierge_delivery, concierge_fee=concierge_fee, concierge_url=concierge_url,
                              concierge_reg_url=concierge_reg_url, concierge_link_url=concierge_link_url)
 
@@ -8820,6 +8828,54 @@ def _basket_all(lines):
     return "each"
 
 
+def _basket_delivery(lines):
+    """[(store, shekels)] for a guest who buys the basket's gifts themself: each store's published charge for all of them
+    together, dearest first. A store we have no charge for, or one that delivers them for free, isn't listed."""
+    buy = [ln for ln in lines if ln["store"] and ln["item"]["price_nis"]]
+    fees = {}
+    for ln, (fee, exact) in zip(buy, ob_delivery.quotes_together(
+            [(ln["item"]["store"], ln["item"]["price_nis"] * ln["qty"], ln["item"], ln["qty"]) for ln in buy])):
+        store = (ln["item"]["store"] or "").strip()
+        fees[store] = fees.get(store, 0) + fee if exact and fees.get(store, 0) is not None else None
+    return sorted(((s, n) for s, n in fees.items() if s and n), key=lambda x: (-x[1], x[0]))
+
+
+def stores_with_more(items, breakdown, pay_links, cash_ok):
+    """The stores with at least two open gifts that could come in one delivery. Jinja global, for the gift's window."""
+    seen, more = set(), set()
+    for r in items:
+        store = (r["store"] or "").strip()
+        if (r["url"] and r["price_nis"] and r["availability"] != "unavailable" and ob_delivery.one_parcel(store, r)
+                and basket_ok(r, gift_status(r, breakdown), pay_links, cash_ok)):
+            (more if store in seen else seen).add(store)
+    return more
+
+
+app.jinja_env.globals["stores_with_more"] = stores_with_more
+
+
+BASKET_SAME = 3   # gifts offered from a store that is in the basket already
+
+
+def _basket_same(db, reg, lines):
+    """(store, gifts) the couple would also like from a store in the basket, as they'd come in the same delivery: from the
+    store that charges the most for it. What they want most is first, then the least expensive."""
+    if not lines or len(lines) >= BASKET_MAX:
+        return None
+    here = [ln["item"]["id"] for ln in lines] + _basket_ids([request.form.get("remove") or ""])   # not the one just taken out
+    stores = [s for s, _n in _basket_delivery(lines)]
+    pay_links, cash_ok, breakdown = reg_pay_links(reg), reg_cash_ok(reg), item_claim_breakdown(reg["id"])
+    for store in stores:
+        more = [r for r in db.execute(
+            "SELECT * FROM registry_items WHERE registry_id=? AND archived=0 AND TRIM(store)=? AND url != '' AND price_nis > 0"
+            " AND availability != 'unavailable' ORDER BY priority DESC, price_nis, id", (reg["id"], store))
+            if r["id"] not in here and ob_delivery.one_parcel(store, r)
+            and basket_ok(r, gift_status(r, breakdown), pay_links, cash_ok)]
+        if more:
+            return store, more[:BASKET_SAME]
+    return None
+
+
 def _basket_registry(db, slug):
     """The registry a guest may give from, or 404 (unknown, or a draft that isn't theirs)."""
     reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
@@ -8909,8 +8965,9 @@ def basket_page(slug):
 
     ids = _basket_ids(request.form.getlist("item"))
     drop = request.form.get("remove") or ""
-    if drop or request.form.get("back"):   # "Remove" on one line, or back from the order: nothing is sent, the rest stays
-        lines, gone = _basket_lines(db, reg, [i for i in ids if str(i) != drop])
+    add = _basket_ids([request.form.get("add") or ""])
+    if drop or "add" in request.form or request.form.get("back"):   # one line removed or added, or back from the order: nothing is sent
+        lines, gone = _basket_lines(db, reg, _basket_ids([str(i) for i in ids + add if str(i) != drop]))
         return _basket_render(reg, lines, gone)
     ordering = any(ln["give"] == "order" for ln in _basket_lines(db, reg, ids)[0])
     if ordering and request.form.get("step") != "order" and (request.form.get("guest_name") or "").strip():
@@ -9104,7 +9161,8 @@ def _basket_render(reg, lines, gone, sent=False, no_name=False):
     if reg["display_currency"] in ob_money.CURRENCIES and reg["display_currency"] != "ILS":
         g.display_currency = reg["display_currency"]  # same estimates as on the registry
     resp = app.make_response(render_template(
-        "basket.html", reg=reg, lines=lines, for_all=_basket_all(lines), gone=gone, gone_names=[pick(i, "name", current_lang()) for i in gone], short=short, sent=sent, no_name=no_name and bool(lines),
+        "basket.html", reg=reg, lines=lines, for_all=_basket_all(lines), delivery=_basket_delivery(lines),
+        same=_basket_same(get_db(), reg, lines), gone=gone, gone_names=[pick(i, "name", current_lang()) for i in gone], short=short, sent=sent, no_name=no_name and bool(lines),
         no_order=[pick(ln["item"], "name", current_lang()) for ln in lines if ln["no_order"]],
         typed=dict(guest_name=request.form.get("guest_name", ""), guest_email=request.form.get("guest_email", ""),
                    message=_basket_message()),
@@ -9513,6 +9571,7 @@ def dashboard():
                                         and not reg_address(reg, current_lang()))
             gft["can_unconfirm"] = can_unconfirm(gft, order)
             gifts.append(gft)
+        _mark_came_with(db, reg, gifts)
         # open gifts first, cancelled/expired ones last (still newest-first within each group)
         gifts.sort(key=lambda gft: gft["status"] in ("cancelled", "expired"))
         n_items = db.execute("SELECT COUNT(*) FROM registry_items WHERE registry_id=? AND archived=0",
@@ -9548,15 +9607,6 @@ def dashboard():
             done=[g for g in gifts if g["status"] == "received" and g["thanked"]],
             closed=[g for g in gifts if g["status"] in ("cancelled", "expired")],
         )
-        keys = delivery_keys(db, reg["id"])
-        for queue in (queues["awaiting_confirm"], queues["waiting"]):   # "All 3 arrived", on the first of them
-            seen = set()
-            for gft in queue:
-                key = keys.get(gft["id"])
-                if key and key not in seen:
-                    seen.add(key)
-                    gft["came_with"] = [dict(id=g["id"], name=_said_name(pick(g, "item_name", current_lang()))) for g in queue
-                                        if g is not gft and keys.get(g["id"]) == key]
     after_days = to_thank = None
     if reg:
         try:
@@ -10883,7 +10933,7 @@ def list_check(db, reg):
     pay = reg_cash_ok(reg)   # chip-in and funds need a way to send money too
     bands = {k: {"open": 0, "total": 0} for k in CATALOG_PRICE_BANDS}
     rooms = {k: {"open": 0, "total": 0} for k in CHECK_ROOMS}
-    no_price, cant_give, chip_suggest = [], [], None
+    no_price, cant_give, chip_suggest, dear = [], [], None, None
     for r in items:
         left = max(r["qty_wanted"] - committed.get(r["id"], 0), 0)
         if (chip_suggest is None and pay and left and r["qty_wanted"] == 1 and not r["chip_in"]
@@ -10894,6 +10944,8 @@ def list_check(db, reg):
         room["open"] += left
         if not r["url"] and not pay:
             cant_give.append(r)
+        if dear is None and not pay and left and dear_delivery(r):
+            dear = dict(store=r["store"].strip(), fee=dear_delivery(r))
         if not r["price_nis"]:
             no_price.append(r)
             continue
@@ -10910,7 +10962,7 @@ def list_check(db, reg):
         rm["suggest"] = _check_suggestions(db, have, room=key) if not rm["total"] else []
     return dict(
         items=len(items), open=sum(b["open"] for b in bands.values()),
-        bands=bands, rooms=rooms, no_price=no_price, cant_give=cant_give, pay=pay, chip_suggest=chip_suggest,
+        bands=bands, rooms=rooms, no_price=no_price, cant_give=cant_give, pay=pay, chip_suggest=chip_suggest, dear=dear,
         fund_suggest=pay and not any(r["chip_in"] for r in items),
     )
 
@@ -12001,6 +12053,36 @@ def _chip_in_for_save(reg, item, price, qty, want, lang):
     return 1
 
 
+def _mark_came_with(db, reg, gifts):
+    """`came_with` on the first of the gifts someone gave together that wait for "It arrived", so one press does them all."""
+    keys, sets = gave_together(db, reg["id"]), {}
+    for gft in gifts:
+        gft["came_with"] = []
+        if gft["id"] in keys and _can_arrive_with(gft["status"], gft["order"]):
+            sets.setdefault((keys[gft["id"]], gft["status"]), []).append(gft)
+    for first, *rest in sets.values():
+        first["came_with"] = rest
+
+
+def _can_arrive_with(status, order_status):
+    """Can this gift be marked as arrived along with others? Not one we haven't been paid to order."""
+    return status in ("reported", "reserved") and order_status not in CONCIERGE_UNPAID
+
+
+def _arrived_with(db, c, ids):
+    """Of the claims `ids`, the rows that came together with `c` and can be marked as arrived with it."""
+    keys = gave_together(db, c["registry_id"])
+    if not ids or c["id"] not in keys:
+        return []
+    out = []
+    for r in db.execute("SELECT * FROM claims WHERE registry_id=? AND id != ? ORDER BY id", (c["registry_id"], c["id"])):
+        if r["id"] in ids and keys.get(r["id"]) == keys[c["id"]] and not hold_over(r):
+            order = concierge_of_claim(db, r["id"])
+            if _can_arrive_with(r["status"], order["status"] if order is not None else ""):
+                out.append(r)
+    return out
+
+
 def _owned_claim(claim_id):
     reg = user_registry()
     return get_db().execute("SELECT * FROM claims WHERE id=? AND registry_id=?",
@@ -12010,26 +12092,22 @@ def _owned_claim(claim_id):
 @app.route("/claim/<int:claim_id>/confirm", methods=["POST"])
 @login_required
 def claim_confirm(claim_id):
-    """"It arrived". `with`: the others that came in the same delivery, for one email to the guest about all of them."""
-    db, lang = get_db(), current_lang()
+    """"It arrived", for one gift, or with `with` for the ones that came together with it (one email to the guest)."""
+    db = get_db()
     with ob_db.write_txn(db):
         c = _owned_claim(claim_id)
         if not c:
             abort(404)
-        picked, keys = {_row_id(x) for x in request.form.getlist("with")}, delivery_keys(db, c["registry_id"])
-        came = [c] + [_owned_claim(i) for i in sorted(picked - {claim_id}) if i in keys and keys[i] == keys.get(claim_id)]
         # 'expired' too: the gift can still arrive after the hold lapsed (guests can report late)
-        came = [c for c in came if c["status"] in ("reported", "reserved", "expired")]
-        for c in came:
-            db.execute("UPDATE claims SET status='received', confirmed_at=? WHERE id=?",
-                      (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), c["id"]))
-            _log_claim_event(db, c["id"], "received", "owner",
-                             "late" if c["status"] == "expired" else "")
-            track("receipt_confirmed")
-        told = notify_guest(db, came[0], "mail_guest_received" if len(came) == 1 else "mail_guest_received_many",
-                            lambda lg, page: _gift_lines(db, came, lg)) if came else False
-        for c in came:
-            order = concierge_of_claim(db, c["id"])
+        if c["status"] in ("reported", "reserved", "expired"):
+            rest = _arrived_with(db, c, {_row_id(x) for x in request.form.getlist("with")})
+            now = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
+            for one in [c] + rest:
+                db.execute("UPDATE claims SET status='received', confirmed_at=? WHERE id=?", (now, one["id"]))
+                _log_claim_event(db, one["id"], "received", "owner", "late" if one["status"] == "expired" else "")
+                track("receipt_confirmed")
+            told = notify_guest(db, c, "mail_guest_received", more=len(rest))
+            order = concierge_of_claim(db, claim_id)
             if order is not None and order["status"] in CONCIERGE_UNPAID:
                 _concierge_log(db, order["id"], "registry", "The couple marked the gift as arrived, though it isn't paid for")
                 _tell_operator("Concierge #%d: marked as arrived" % order["id"],
@@ -12039,11 +12117,10 @@ def claim_confirm(claim_id):
                                 " themselves: ask before you send or chase a payment link.\n\n%s") % (
                                    order["id"], order["guest_name"], ext_url("admin_concierge_detail", req_id=order["id"])),
                                reply_to=order["guest_email"])
-            _concierge_claim_received(db, c["id"])
-        if len(came) > 1:
-            flash(tf("claim_confirmed_many" + ("_told" if told else ""), lang, n=len(came), name=came[0]["guest_name"]), "ok")
-        elif came:
-            flash(tf("claim_confirmed_told", lang, name=came[0]["guest_name"]) if told
+            for one in [c] + rest:
+                _concierge_claim_received(db, one["id"])
+            lang = current_lang()
+            flash(tf("claim_confirmed_told", lang, name=c["guest_name"]) if told
                   else _t("claim_confirmed_ok", lang), "ok")
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 
@@ -12136,24 +12213,6 @@ def gave_together(db, reg_id):
     out.update({r["id"]: "w%d" % r["given_with"] for r in db.execute(   # a basket with gifts of both kinds
         "SELECT id, given_with FROM claims WHERE registry_id=? AND given_with IS NOT NULL", (reg_id,))})
     return out
-
-
-def delivery_keys(db, reg_id):
-    """{claim id: key}, the same key for gifts that may well come in one delivery: given together, from one store, and of the
-    ones we order, under one order number there. Not one we were asked for and haven't ordered."""
-    keys = gave_together(db, reg_id)
-    return {r["id"]: (keys[r["id"]], r["store"].strip().casefold(), r["ref"]) for r in db.execute(
-        "SELECT c.id, i.store, o.status AS ordered, CASE WHEN o.id IS NULL THEN '' ELSE '#' || o.store_order_ref END AS ref"
-        " FROM claims c JOIN registry_items i ON i.id=c.item_id"
-        " LEFT JOIN concierge_requests o ON o.id=(SELECT MAX(id) FROM concierge_requests WHERE claim_id=c.id)"
-        " WHERE c.registry_id=? AND c.kind='item'", (reg_id,))
-        if r["id"] in keys and (r["store"] or "").strip() and r["ordered"] in (None, "ordered")}
-
-
-def _gift_lines(db, claims, lang):
-    """The gifts of these reservations as a list for an email, one on a line."""
-    return "\n".join("• " + pick(db.execute("SELECT * FROM registry_items WHERE id=?", (c["item_id"],)).fetchone(), "name", lang)
-                     + (" ×%d" % c["qty"] if (c["qty"] or 1) > 1 else "") for c in claims if c["item_id"])
 
 
 def notes_to_write(db, reg_id):

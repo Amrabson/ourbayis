@@ -2770,14 +2770,6 @@ T_EN = {
     "thanks_note_off": "The note is off {name}'s page. What you wrote is still here.",
     "thanks_already": "{name} is already marked as thanked, so this note wasn't sent. See “Already thanked” further down.",
     "thanks_note_many": "One note for the {n} gifts they gave together.",
-    # 2026-12-28, scheduled run 5: gifts that came in one delivery
-    "dash_came_with": "With it, from {store}:",
-    "dash_confirm_all": "All {n} arrived",
-    "dash_confirm_all_two": "Both arrived",
-    "claim_confirmed_many": "{n} gifts marked as received.",
-    "claim_confirmed_many_told": "{n} gifts marked as received. We emailed {name} that they arrived.",
-    "mail_guest_received_many_subj": "Your gifts arrived — {title}",
-    "mail_guest_received_many_body": "Good news: {couple} confirmed that your gifts arrived:\n{note}\n\nThank you for helping them build their bayis!\nOurBayis",
     # 2026-12-28, scheduled run 4: gifts we ordered, from one order at the store
     "mail_order_sent_subj": "{name}'s gift is on its way: {item}",
     "mail_order_sent_body": "The gift {name} asked us to order for you is on its way: {item}. {line}{note}\n\nConfirm it on your dashboard once it arrives.",
@@ -3296,6 +3288,17 @@ T_EN = {
     "cmp_intro_bathroom-scale": "Both have a digital display. One is black glass, the other white and slim. Check the battery type and the highest weight.",
     # list check -> the little things (2026-12-28)
     "check_little": "Pick from the little things",
+    # 2026-12-28: small gifts from one store go together; one It-arrived for a whole delivery
+    "dear_note": "Delivery from {store} costs ₪{fee}, even for one small gift.",
+    "dear_cash_tag": "No delivery to pay",
+    "dear_more": "Add another gift from {store}: one delivery covers both",
+    "basket_deliv": "Delivery, if you buy from the store yourself:",
+    "basket_same_h": "Also from {store}",
+    "basket_same_b": "It all comes in one delivery.",
+    "check_dear": "Delivery from {store} costs ₪{fee}, even for one small gift. With a payment link, guests can send you the money for it instead.",
+    "arr_with": "Given together with: {items}.",
+    "arr_all": "All {n} arrived",
+    "arr_all_two": "Both arrived",
 }
 
 T_HE = {
@@ -6061,16 +6064,6 @@ T_HE = {
     "thanks_already": "כבר סומן שנשלחה תודה אל {name}, ולכן המכתב הזה לא נשלח. אפשר לראות למטה, תחת „כבר קיבלו תודה”.",
     "thanks_note_many": "מכתב אחד ל-{n} המתנות שנתנו ביחד.",
     "thanks_note_many_two": "מכתב אחד לשתי המתנות שנתנו ביחד.",
-    # 2026-12-28, scheduled run 5: gifts that came in one delivery
-    "dash_came_with": "יחד איתה, מהחנות {store}:",
-    "dash_confirm_all": "כל ה-{n} הגיעו",
-    "dash_confirm_all_two": "שתיהן הגיעו",
-    "claim_confirmed_many": "{n} מתנות סומנו כהתקבלו.",
-    "claim_confirmed_many_two": "שתי המתנות סומנו כהתקבלו.",
-    "claim_confirmed_many_told": "{n} מתנות סומנו כהתקבלו. שלחנו ל{name} אימייל שהן הגיעו.",
-    "claim_confirmed_many_told_two": "שתי המתנות סומנו כהתקבלו. שלחנו ל{name} אימייל שהן הגיעו.",
-    "mail_guest_received_many_subj": "המתנות שלכם הגיעו — {title}",
-    "mail_guest_received_many_body": "חדשות טובות: {couple} אישרו שהמתנות שלכם הגיעו:\n{note}\n\nתודה שאתם עוזרים להם לבנות בית!\nOurBayis",
     # 2026-12-28, scheduled run 4: gifts we ordered, from one order at the store
     "mail_order_sent_subj": "המתנה מאת {name} בדרך אליכם: {item}",
     "mail_order_sent_body": "המתנה שהזמנו לכם לבקשת {name} בדרך: {item}. {line}{note}\n\nכשהיא תגיע, אשרו את זה בלוח הבקרה.",
@@ -6589,6 +6582,17 @@ T_HE = {
     "cmp_intro_bathroom-scale": "לשניהם תצוגה דיגיטלית. אחד שחור והשני לבן ודק. כדאי לבדוק את סוג הסוללה ואת המשקל המרבי.",
     # list check -> the little things (2026-12-28)
     "check_little": "בחירה מהדברים הקטנים",
+    # 2026-12-28: small gifts from one store go together; one It-arrived for a whole delivery
+    "dear_note": "המשלוח מ{store} עולה ₪{fee}, גם למתנה קטנה אחת.",
+    "dear_cash_tag": "בלי דמי משלוח",
+    "dear_more": "להוסיף עוד מתנה מ{store}: משלוח אחד לשתיהן",
+    "basket_deliv": "דמי משלוח, אם אתם קונים בעצמכם בחנות:",
+    "basket_same_h": "עוד מתנות מ{store}",
+    "basket_same_b": "הכול מגיע במשלוח אחד.",
+    "check_dear": "המשלוח מ{store} עולה ₪{fee}, גם למתנה קטנה אחת. עם קישור לתשלום, האורחים יכולים לשלוח לכם את הכסף עבורה.",
+    "arr_with": "ניתנה יחד עם: {items}.",
+    "arr_all": "כל {n} המתנות הגיעו",
+    "arr_all_two": "שתי המתנות הגיעו",
 }
 
 # Catalog / item categories: slug -> (icon-id, EN label, HE label)

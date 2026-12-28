@@ -6,14 +6,27 @@
 - Fixed (from run 4, several gifts in one store order): **a mistyped order number could only be corrected on one gift.** The others kept the wrong one, so they were no longer one order: the guest got two
   emails, and "It arrived" stopped offering the others. The same with a new delivery day, and with one gift sent to several homes. The form offers the others now, ticked.
 - Fixed (the same page): the store's order number and day were in a second form too, "Note to self", where a change also reached one gift only. Once there's a number they're in the packet alone.
-- Improved, **"All 3 arrived"** on the couple's overview. A basket or a set that came in one box was marked gift by gift, and the guest got an email for each. The first of them names the others from the same
-  store and has a button for all, with one email to the guest. For gifts we ordered it goes by the store's order number. (An idea of run 4.)
+- Read the owner's round of today that came in during this run (small gifts from one store, below). It has "All 3 arrived" on the couple's overview too, which this run had also built: the owner's is kept, with three
+  things fixed in it. **It could take along a gift that was paid for and that we hadn't ordered yet**, which closed the order and deleted the address. Pressed on a page left open after the first gift was marked on
+  the other phone, it did nothing and said nothing. And after three gifts it said "that it arrived"; it says how many now.
 - Improved, **gift ideas by budget**. "Under ₪200" was 353 gifts on one page: 62,000 pixels on a phone, about 75 screens, with the cheapest first (a soap dispenser). It has eight gifts of each
   category now, of different kinds and from the middle of the prices, a line of links to the categories, and "See all 86", which opens the catalog with that budget. The page is a fifth of the size.
 - Fixed: the small line on a red pay button ("paypal.me/...") was too pale to read easily (4.29:1, it needs 4.5:1). A column of the insights table had no heading for a screen reader.
 - The preview's export has a page for each category and budget. The preview itself isn't rebuilt.
-- No migration. Tests: 11 new, in the new `test_one_delivery.py` and in `test_one_cart.py`, `test_gift_ideas.py` and `test_accessibility.py`. Changed in old tests: three that expected every gift of a budget on its
-  page. Full suite: 2187 passed, 3 skipped.
+- No migration. Tests: 9 new, in `test_small_gifts.py`, `test_one_cart.py`, `test_gift_ideas.py` and `test_accessibility.py`. Changed in old tests: three that expected every gift of a budget on its page.
+  Full suite: @@RESULT@@.
+
+## 2026-12-28, small gifts from one store go together (owner: "keep improving")
+- IKEA charges at least 290 shekels for a delivery (read again on its page today), and most of the new everyday gifts are from there. That stood only
+  inside a gift's folded details. Now the gift's window says it by the question "How would you like to give it?", and starts from "I'll send the couple the
+  money for it" when the couple can take money. Only where a store's published charge is 100 shekels or more and at least half the gift's price.
+- The same window offers "Add another gift from IKEA: one delivery covers both": the gift goes into the basket, beside what is there.
+- Basket: a line with each store's delivery charge for a guest who buys the gifts themself, and "Also from IKEA" with up to three more the couple
+  would like, one press to add. Works without JavaScript; what was typed stays.
+- The couple's check of their registry says it too while they have no payment link.
+- The couple's overview: gifts someone gave together get one "Both arrived" / "All 3 arrived", and the guest one email about all of them.
+- The public preview's basket shows it as well (tools/demo.js builds "Also from IKEA" from the gifts not picked; `data-store` on `.basket-line`).
+- Tests: tests/test_small_gifts.py.
 
 ## 2026-12-28, scheduled runs 2 to 4 merged, the public preview rebuilt (owner: "merge all the runs to live preview")
 - Pull request 13 is merged into master, and `docs/` is rebuilt from it (5,220 pages). No change in the code.
