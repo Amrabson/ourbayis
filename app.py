@@ -9531,6 +9531,15 @@ def dashboard():
             done=[g for g in gifts if g["status"] == "received" and g["thanked"]],
             closed=[g for g in gifts if g["status"] in ("cancelled", "expired")],
         )
+        keys = delivery_keys(db, reg["id"])
+        for queue in (queues["awaiting_confirm"], queues["waiting"]):   # "All 3 arrived", on the first of them
+            seen = set()
+            for gft in queue:
+                key = keys.get(gft["id"])
+                if key and key not in seen:
+                    seen.add(key)
+                    gft["came_with"] = [dict(id=g["id"], name=_said_name(pick(g, "item_name", current_lang()))) for g in queue
+                                        if g is not gft and keys.get(g["id"]) == key]
     after_days = to_thank = None
     if reg:
         try:
@@ -11984,20 +11993,26 @@ def _owned_claim(claim_id):
 @app.route("/claim/<int:claim_id>/confirm", methods=["POST"])
 @login_required
 def claim_confirm(claim_id):
-    db = get_db()
+    """"It arrived". `with`: the others that came in the same delivery, for one email to the guest about all of them."""
+    db, lang = get_db(), current_lang()
     with ob_db.write_txn(db):
         c = _owned_claim(claim_id)
         if not c:
             abort(404)
+        picked, keys = {_row_id(x) for x in request.form.getlist("with")}, delivery_keys(db, c["registry_id"])
+        came = [c] + [_owned_claim(i) for i in sorted(picked - {claim_id}) if i in keys and keys[i] == keys.get(claim_id)]
         # 'expired' too: the gift can still arrive after the hold lapsed (guests can report late)
-        if c["status"] in ("reported", "reserved", "expired"):
+        came = [c for c in came if c["status"] in ("reported", "reserved", "expired")]
+        for c in came:
             db.execute("UPDATE claims SET status='received', confirmed_at=? WHERE id=?",
-                      (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), claim_id))
-            _log_claim_event(db, claim_id, "received", "owner",
+                      (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), c["id"]))
+            _log_claim_event(db, c["id"], "received", "owner",
                              "late" if c["status"] == "expired" else "")
             track("receipt_confirmed")
-            told = notify_guest(db, c, "mail_guest_received")
-            order = concierge_of_claim(db, claim_id)
+        told = notify_guest(db, came[0], "mail_guest_received" if len(came) == 1 else "mail_guest_received_many",
+                            lambda lg, page: _gift_lines(db, came, lg)) if came else False
+        for c in came:
+            order = concierge_of_claim(db, c["id"])
             if order is not None and order["status"] in CONCIERGE_UNPAID:
                 _concierge_log(db, order["id"], "registry", "The couple marked the gift as arrived, though it isn't paid for")
                 _tell_operator("Concierge #%d: marked as arrived" % order["id"],
@@ -12007,9 +12022,11 @@ def claim_confirm(claim_id):
                                 " themselves: ask before you send or chase a payment link.\n\n%s") % (
                                    order["id"], order["guest_name"], ext_url("admin_concierge_detail", req_id=order["id"])),
                                reply_to=order["guest_email"])
-            _concierge_claim_received(db, claim_id)
-            lang = current_lang()
-            flash(tf("claim_confirmed_told", lang, name=c["guest_name"]) if told
+            _concierge_claim_received(db, c["id"])
+        if len(came) > 1:
+            flash(tf("claim_confirmed_many" + ("_told" if told else ""), lang, n=len(came), name=came[0]["guest_name"]), "ok")
+        elif came:
+            flash(tf("claim_confirmed_told", lang, name=came[0]["guest_name"]) if told
                   else _t("claim_confirmed_ok", lang), "ok")
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 
@@ -12102,6 +12119,24 @@ def gave_together(db, reg_id):
     out.update({r["id"]: "w%d" % r["given_with"] for r in db.execute(   # a basket with gifts of both kinds
         "SELECT id, given_with FROM claims WHERE registry_id=? AND given_with IS NOT NULL", (reg_id,))})
     return out
+
+
+def delivery_keys(db, reg_id):
+    """{claim id: key}, the same key for gifts that may well come in one delivery: given together, from one store, and of the
+    ones we order, under one order number there. Not one we were asked for and haven't ordered."""
+    keys = gave_together(db, reg_id)
+    return {r["id"]: (keys[r["id"]], r["store"].strip().casefold(), r["ref"]) for r in db.execute(
+        "SELECT c.id, i.store, o.status AS ordered, CASE WHEN o.id IS NULL THEN '' ELSE '#' || o.store_order_ref END AS ref"
+        " FROM claims c JOIN registry_items i ON i.id=c.item_id"
+        " LEFT JOIN concierge_requests o ON o.id=(SELECT MAX(id) FROM concierge_requests WHERE claim_id=c.id)"
+        " WHERE c.registry_id=? AND c.kind='item'", (reg_id,))
+        if r["id"] in keys and (r["store"] or "").strip() and r["ordered"] in (None, "ordered")}
+
+
+def _gift_lines(db, claims, lang):
+    """The gifts of these reservations as a list for an email, one on a line."""
+    return "\n".join("• " + pick(db.execute("SELECT * FROM registry_items WHERE id=?", (c["item_id"],)).fetchone(), "name", lang)
+                     + (" ×%d" % c["qty"] if (c["qty"] or 1) > 1 else "") for c in claims if c["item_id"])
 
 
 def notes_to_write(db, reg_id):
