@@ -2044,12 +2044,29 @@ def _band_items(db, key):
     return db.execute(sql + " ORDER BY COALESCE(availability, '') = 'unavailable', featured DESC, price_nis, sort", params).fetchall()
 
 
+BAND_SHELF = 8   # gifts of a category on a budget's page; the catalog has them all
+
+
+def _band_shelf(rows, cat):
+    """BAND_SHELF of a category's gifts in one budget, cheapest first: some of each type (ob_types), from the middle of its
+    prices, so that a budget of 200 isn't a page of ₪15 gifts. With a picture and in stock where possible. All of them when few."""
+    if len(rows) <= BAND_SHELF:
+        return rows
+    seen = [r for r in rows if r["image"] and r["availability"] != "unavailable"]
+    kinds = [sorted(its, key=lambda r: r["price_nis"]) for _s, its in ob_types.by_type(seen if len(seen) >= BAND_SHELF else rows, cat)]
+    take = [0] * len(kinds)
+    for _ in range(BAND_SHELF):   # one of each type first, then more of the ones with the most to choose from
+        i = max(range(len(kinds)), key=lambda i: (not take[i], len(kinds[i]) / (take[i] + 1)))
+        take[i] += 1
+    return sorted((its[len(its) * (2 * j + 1) // (2 * n)] for its, n in zip(kinds, take) for j in range(n)), key=lambda r: r["price_nis"])
+
+
 @app.route("/gift-ideas", defaults={"band": None})
 @app.route("/gift-ideas/<band>")
 def gift_ideas(band):
     """Gift ideas: public, indexable landing pages built from the catalog. The index
-    is the one place to start from: a budget, a ready set, a season or a room; a band page lists its catalog
-    items by category, with the catalog's own cards (so a couple can add from here too)."""
+    is the one place to start from: a budget, a ready set, a season or a room; a band page has a shelf of each
+    category (_band_shelf), with the catalog's own cards (so a couple can add from here too), and leads to the rest."""
     if band is not None and band not in IDEAS_BANDS:
         abort(404)
     db = get_db()
@@ -2063,7 +2080,7 @@ def gift_ideas(band):
     if key:
         items = _band_items(db, key)
         groups = [(cat, [i for i in items if i["category"] == cat]) for cat in CATEGORIES]
-        groups = [(cat, its) for cat, its in groups if its]
+        groups = [(cat, _band_shelf(its, cat), len(its)) for cat, its in groups if its]
     if reg:
         have = {r["catalog_id"] for r in db.execute(
             "SELECT catalog_id FROM registry_items WHERE registry_id=? AND archived=0 AND catalog_id IS NOT NULL",

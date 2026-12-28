@@ -4370,6 +4370,7 @@ img[style*="none"] + .pic-alt { display: block; }
 .type-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .type-head .ideas-group-h { margin: 0; }
 .type-head .link-arrow { flex: none; }
+.type-shelf .ideas-group-h { scroll-margin-top: 90px; }
 @media (min-width: 900px) { .type-shelf .gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* the couple's keilim */

@@ -201,7 +201,8 @@ def test_category_page_and_gift_ideas_render(client):
     r = client.get("/gifts/home-essentials")
     assert r.status_code == 200 and "gift-card-shop" in r.get_data(as_text=True)
     r = client.get("/gift-ideas/under-200")
-    assert r.status_code == 200 and "Zzopt Pillow Basic" in r.get_data(as_text=True)
+    assert r.status_code == 200 and "gift-card-shop" in r.get_data(as_text=True)
+    assert "Zzopt Pillow Basic" in client.get("/catalog?cat=home&price=under200&q=zzopt").get_data(as_text=True)   # what isn't on its shelf
 
 
 # ------------------------------------------------------------------ catalog filter

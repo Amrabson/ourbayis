@@ -46,9 +46,16 @@
   </div>
   {% else %}
   <div class="sec-inner ideas-body">
-    {% for cat, items in groups %}
-    <section class="ideas-group" aria-labelledby="ideas-{{ cat }}">
-      <h2 class="ideas-group-h" id="ideas-{{ cat }}">{{ cat_label(cat) }} <span class="list-count">{{ items | length }}</span></h2>
+    {% if groups | length > 2 %}
+    <nav class="chip-row type-chips" aria-label="{{ t('type_aria') }}">
+      {% for cat, _shelf, n in groups %}<a class="chip" href="#ideas-{{ cat }}">{{ cat_label(cat) }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+    {% for cat, items, n in groups %}
+    <section class="ideas-group type-shelf" aria-labelledby="ideas-{{ cat }}">
+      <div class="type-head"><h2 class="ideas-group-h" id="ideas-{{ cat }}">{{ cat_label(cat) }}</h2>
+      {% if n > items | length %}<a class="link-arrow" href="{{ url_for('catalog_page', cat=cat, price=band) }}" aria-label="{{ cat_label(cat) }}, {{ t('price_band_' ~ band) }}: {{ tf('type_all', n=n) }}">{{ tf('type_all', n=n) }} <span aria-hidden="true">{{ arrow }}</span></a>{% endif %}</div>
       <div class="gift-grid">
         {% for item in items %}{{ gift_card(item, mode='catalog', have=have, has_reg=has_reg) }}{% endfor %}
       </div>
