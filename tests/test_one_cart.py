@@ -2,15 +2,18 @@
 """Several gifts of one order, bought at the store in one go (2026-12-28): marked together, one email to the couple and one to the
 guest. Until now each was marked by itself, and a set of five was five emails to each of them."""
 import re
+from datetime import date, timedelta
 from html import unescape
 
 import pytest
 
+from i18n import format_date
 from test_basket_order import _admin, _mails, _reqs, _send, shop  # noqa: F401  (a fixture)
 from test_order_couple import _post, _status, _to
 from test_together import _in, _links, _order, _run, _start
 
 GUEST, COUPLE = "aunt@example.com", "a@b.com"
+ETA, LATER = ((date.today() + timedelta(days=n)).isoformat() for n in (17, 23))   # (a set day in January passed, and the emails left it out)
 
 
 @pytest.fixture
@@ -81,27 +84,27 @@ def test_what_the_couple_confirmed_isnt_announced_again(paid, client):
 def test_one_order_is_one_email_to_the_couple(paid):
     admin, (kettle, platta, towels) = paid
     before = len(_to(COUPLE))
-    said = _ordered(admin, kettle, eta_date="2027-01-14", store_paid_nis="1230", **{"with": [platta, towels]})
+    said = _ordered(admin, kettle, eta_date=ETA, store_paid_nis="1230", **{"with": [platta, towels]})
     assert "Marked 2 gifts as ordered (store order K1)." in said and f"Still to order: #{towels} Towels at IKEA." in said
     rows = _reqs()
     assert [(r["status"], r["store_order_ref"]) for r in rows] == [("ordered", "K1"), ("ordered", "K1"), ("paid", "")]   # IKEA isn't KSP
     assert sum(r["store_paid_nis"] for r in rows[:2]) == 1230 and rows[0]["store_paid_nis"] < 300 < rows[1]["store_paid_nis"]
     mail, = _to(COUPLE)[before:]
     assert mail["subject"] == "Aunt Rivka's gifts are on their way"
-    assert "• Kettle\n• Platta\n\nWe ordered them from KSP. They should arrive by 14 January 2027." in mail["body"]
+    assert f"• Kettle\n• Platta\n\nWe ordered them from KSP. They should arrive by {format_date(ETA, 'en')}." in mail["body"]
     assert mail["body"].count("Mazel tov!") == 1 and "reports having bought" not in mail["body"]
     assert {c["status"] for c in _run("SELECT status FROM claims WHERE item_id IN (SELECT id FROM registry_items WHERE store='KSP')")} == {"reported"}
 
 
 def test_one_email_to_the_guest_and_the_others_know(paid):
     admin, (kettle, platta, _towels) = paid
-    _ordered(admin, kettle, eta_date="2027-01-14", **{"with": [platta]})
+    _ordered(admin, kettle, eta_date=ETA, **{"with": [platta]})
     page = _page(admin, platta)
     assert "The guest hasn't been told yet: It's ordered (one email for 2 gifts)" in page
     _post(admin, f"/admin/concierge/{kettle}/send/ordered", f"/admin/concierge/{kettle}")
     mail = _to(GUEST)[-1]
     assert mail["subject"] == "We've ordered Kettle and 1 more"
-    assert "We've ordered these from KSP (store order K1), and they should arrive by 14 January 2027:\n• Kettle\n• Platta\n" in mail["body"]
+    assert f"We've ordered these from KSP (store order K1), and they should arrive by {format_date(ETA, 'en')}:\n• Kettle\n• Platta\n" in mail["body"]
     assert "hasn't been told yet" not in _page(admin, platta)
 
 
@@ -139,10 +142,10 @@ def test_a_corrected_number_or_day_is_for_the_whole_order(paid):
     share = [r["store_paid_nis"] for r in _reqs()]
     packet = _page(admin, kettle).split('class="packet-done"')[1].split("</form>")[0]
     assert _with(packet) == {platta: True} and "What the store charged for this one" in packet
-    said = _ordered(admin, kettle, store_order_ref="K2", eta_date="2027-01-14", store_paid_nis=str(share[0]), **{"with": [platta, towels]})
+    said = _ordered(admin, kettle, store_order_ref="K2", eta_date=ETA, store_paid_nis=str(share[0]), **{"with": [platta, towels]})
     assert "Saved for 2 gifts (store order K2)." in said
     rows = _reqs()
-    assert [(r["status"], r["store_order_ref"], r["eta_date"]) for r in rows] == [("ordered", "K2", "2027-01-14")] * 2 + [("paid", "", "")]
+    assert [(r["status"], r["store_order_ref"], r["eta_date"]) for r in rows] == [("ordered", "K2", ETA)] * 2 + [("paid", "", "")]
     assert [r["store_paid_nis"] for r in rows] == share                                     # it's one gift's share, not the order's total
     assert "one email for 2 gifts" in _page(admin, platta)
     _ordered(admin, platta, store_order_ref="K3")                                           # its box was unticked: sent again by itself
@@ -151,17 +154,17 @@ def test_a_corrected_number_or_day_is_for_the_whole_order(paid):
 
 def test_the_note_to_self_leaves_the_order_number_alone(paid):
     admin, (kettle, _platta, towels) = paid
-    _ordered(admin, kettle, eta_date="2027-01-14")
+    _ordered(admin, kettle, eta_date=ETA)
     form = _page(admin, kettle).split(f'action="/admin/concierge/{kettle}/save"')[1].split("</form>")[0]
     assert "store_order_ref" not in form and "store_order_ref" in _page(admin, towels).split(f"/{towels}/save")[1].split("</form>")[0]
     _post(admin, f"/admin/concierge/{kettle}/save", f"/admin/concierge/{kettle}", admin_note="Called KSP")
     row = _reqs()[0]
-    assert (row["store_order_ref"], row["eta_date"], row["admin_note"]) == ("K1", "2027-01-14", "Called KSP")
+    assert (row["store_order_ref"], row["eta_date"], row["admin_note"]) == ("K1", ETA, "Called KSP")
     # moved along by hand, before there's a number: the day can be written down
     _status(admin, towels, "ordered")
     assert 'name="eta_date"' in _page(admin, towels).split(f"/{towels}/save")[1].split("</form>")[0]
-    _post(admin, f"/admin/concierge/{towels}/save", f"/admin/concierge/{towels}", eta_date="2027-01-20", store_order_ref="")
-    assert _reqs()[2]["eta_date"] == "2027-01-20"
+    _post(admin, f"/admin/concierge/{towels}/save", f"/admin/concierge/{towels}", eta_date=LATER, store_order_ref="")
+    assert _reqs()[2]["eta_date"] == LATER
 
 
 def test_in_hebrew(shop, client, app_module):  # noqa: F811
@@ -172,13 +175,13 @@ def test_in_hebrew(shop, client, app_module):  # noqa: F811
     admin = _admin(app_module)
     a, b = [r["id"] for r in _reqs()]
     _status(admin, a, "paid")
-    _ordered(admin, a, eta_date="2027-01-14", **{"with": [b]})
+    _ordered(admin, a, eta_date=ETA, **{"with": [b]})
     mail = _to(COUPLE)[-1]
     assert mail["subject"] == "המתנות מאת Aunt Rivka בדרך אליכם"
-    assert "הזמנו אותן מהחנות KSP. הן אמורות להגיע עד 14 בינואר 2027." in mail["body"]
+    assert f"הזמנו אותן מהחנות KSP. הן אמורות להגיע עד {format_date(ETA, 'he')}." in mail["body"]
     _post(admin, f"/admin/concierge/{a}/send/ordered", f"/admin/concierge/{a}")
     mail = _to(GUEST)[-1]
-    assert mail["subject"] == "הזמנו את Kettle ועוד מתנה אחת" and "הזמנו מהחנות KSP (מספר הזמנה בחנות: K1), והמשלוח צפוי להגיע עד 14 בינואר 2027:\n• Kettle\n• Platta" in mail["body"]
+    assert mail["subject"] == "הזמנו את Kettle ועוד מתנה אחת" and f"הזמנו מהחנות KSP (מספר הזמנה בחנות: K1), והמשלוח צפוי להגיע עד {format_date(ETA, 'he')}:\n• Kettle\n• Platta" in mail["body"]
 
 
 def test_a_gift_from_friends_is_on_its_way_from_all_of_them(shop, app_module):  # noqa: F811
