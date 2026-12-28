@@ -135,7 +135,7 @@ It prompts for a password (12+ chars), or set `OB_ADMIN_PASSWORD` in the environ
 - [ ] If the domain is fixed, set `OB_ALLOWED_HOSTS` too, so stray Host headers get a 400 instead of serving.
 
 ## Scheduled tasks (PythonAnywhere "Tasks" tab)
-The one task to add is `manage.py daily`: it does everything below except the two weekly
+The one task to add is `manage.py daily` (its emails wait on Shabbos and Yom Tov; the rest runs every day): it does everything below except the two weekly
 checks (`check-prices`, `check-links`), which are worth a task of their own if you have room. Paste each command into the Tasks tab exactly as written — full paths, so they
 work from anywhere (manage.py finds the database and `instance/ob.env` next to itself):
 ```bash

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-29, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (2192 passed, 3 skipped). Read run 5's diff as a reviewer and found nothing to fix in it. Then three things no run had tried: gave gifts in a browser that keeps
+  the page in memory for Back, as phones do; laid out 107 different emails on a phone's screen; and ran the whole suite with the clock set to a Shabbos in January, a night in Adar and the eve of Rosh Hashana.
+- Fixed, **a second gift was lost after Back**. A guest gave one gift, went back to the registry and chose another: the second was never written down. They saw the page of the first ("Reserved for you"),
+  the couple heard nothing, and other guests still saw the gift as free. It was the same for cash gifts, brachos, questions, a basket and orders. A form counts as sent twice only when it also asks for the
+  same thing. Back to the registry now shows it as it is, with the gift taken and its window closed; before, the window was still open.
+- Fixed ("Have us order it"): the same request sent twice made two orders, and for a gift on a registry it told the guest who had just asked for it that it's gone.
+- Fixed, **emails on Shabbos and Yom Tov**. The weekly summary, the gentle reminder, the email about a reservation that's about to run out and the reminder a guest asked for went out on those days; the other
+  automatic emails already waited. The daily task leaves all of them for the next day, also on the eve from three in the afternoon. What would come too late goes out before.
+- Improved, **the emails look like the site**. They still had the navy bar, the gold and the serif letters that the site dropped on 30 November. On a phone the gift's picture took most of the width and its name ran
+  down in a column. A private link of 60 letters stood under every button; it's behind the button only. The same old colours are gone from the icon in the browser's tab and on a phone's home screen, the QR codes,
+  the drawings shown where a store's picture doesn't load, and the logo given to Google (`static/og.png` and `tools/make_og.py` are removed).
+- Fixed: "Where should we send your gift?" asks the couple for an address, and its one button opened the dashboard. The button is "Add the address", and "Add more gifts" when the last gift was taken. That email
+  read wrong when several gifts were paid for ("Kettle and 1 more, a gift from your registry").
+- Fixed: one long word in a message made the whole email wider than a phone. And nothing led to the page with examples of the emails since the admin menu was redone; it's linked from More, Emails.
+- Improved: Gmail and others show "Unsubscribe" beside the weekly summary and the short emails to couples, and it works with one press. Without it people press "Report spam", which hurts the emails guests wait for.
+- Fixed in run 4's tests: two had a delivery date of 14 January 2027 in them and would have failed from the day after.
+- Migration 78 (`mail_outbox.unsub`). The preview isn't rebuilt. Tests: 33 new, in the new `test_back_and_another.py` and `test_rest_days.py`, and in `test_mail_html.py`, `test_weekly_summary.py`,
+  `test_no_address_yet.py` and `test_site_quality.py`. Changed in an old test: the size of the picture in an email and its empty description (the name stands beside it). Full suite: 2225 passed, 3 skipped.
+
 ## 2026-12-28, scheduled run 5 (auto-improve)
 - Checked: the full suite before any change (2176 passed, 3 skipped). Read run 4's diff as a reviewer. Then opened 100 pages (public, a guest's, the couple's, the admin side) in Chromium at 375 and 1280px, the first
   80 in both languages, with axe, a program that checks a page against the accessibility standard; no run had used one. It found two things in all of them. Measured how long each page takes and how big it is.

@@ -12,6 +12,28 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`: the header's house on a black tile), the QR codes and the drawings in place of a picture (`#ill-*`, #5c5c5c =
+`--ink-soft`) have the v5 colours too. `test_site_quality.py` fails on the old navy, gold or parchment in any template, script or drawing.
+
+## Emails: how they look, when they go, how they stop (2026-12-29, migration 78)
+- **Look**: `templates/email/base.html`, filled by `ob_mailhtml.render_mail_html` (tables and inline styles, since mail programs drop the rest; `test_mail_html.py` allows only colours of the v5
+  layer). The first button is filled, the others outlined, so **the first button must be what the email asks for**: `notify_owner` puts "Add the address" / "Add more gifts" before the dashboard when the
+  text has that link. An address that got a button isn't printed in the designed part; the plain-text part has it. The gift's name stands beside its picture, so the picture's alt is empty.
+  `/admin/mail-preview` shows the common ones.
+- **Nothing automatic on Shabbos or Yom Tov**: `manage.py daily` leaves out `REST_JOBS` while `il_rest_now()` (in Israel, from three in the afternoon on the eve). A new job that writes to people goes on that
+  list (`test_rest_days.py` checks). What falls due on those days goes out before them, where a day later is too late: `il_rest_ahead()` in `send_hold_endings` and `send_guest_reminders`.
+  Emails that answer something a person just did go out at once, any day.
+- **"Unsubscribe" in the mail program**: `ob_mail.enqueue(..., unsub=<address>)` -> `mail_outbox.unsub` -> the List-Unsubscribe headers. Only for the weekly summary and the nudges (`digest_off_url`). The mail
+  program's server sends a POST with no cookies, so `csrf_protect` lets `List-Unsubscribe=One-Click` through to `digest_off` alone; the signed address says who it is. A long header goes in with
+  `set_raw`: set the usual way Python encodes it and no mail program can read it.
+
+## A form sent twice, and Back (2026-12-29)
+- `sent_key()` is the key of a form that gives, asks or orders: the hidden `form_key` of its page **and** what the form asks for. The hidden key alone isn't enough: Back on a phone brings the page as it was
+  left (the browser keeps it in memory), key and all, and the next gift chosen on it was dropped as "sent already". Every route that reads `form_key` goes through it; a new one must too. `same` = the fields
+  that may differ in a repeat (the message, the email); `same=()` = only an identical form is a repeat (orders, where a corrected address is a new request).
+- `[data-fresh]` (the registry): coming Back after something was sent from it, app.js loads it again, so the gift is marked as taken and its window is closed. Only on a page opened by GET, or the
+  browser asks whether to send the form again. Playwright switches this kind of Back off: launch `/opt/pw-browsers/chromium` with `--headless=new` and without `--disable-back-forward-cache` to try it.
+
 ## Reminders to pay, money, links given out, nudges (2026-12-27, migration 73)
 - `remind_unpaid_orders(db)` -> `_remind_now` (reads concierge_log: quotes and reminders, by email or WhatsApp; two reminders per quote) -> `_concierge_remind`, shared with the admin's button.
   `concierge_flag` "chase" waits 8 days when the order has a `pay_link` (the site reminds them), 3 without one.
@@ -444,7 +466,7 @@ an item = `SUM(qty)` of claims in (reserved, reported, received), excluding rese
 before that runs). `POST /r/<slug>/claim/<item_id>` runs inside `ob_db.write_txn` — re-reads the
 item, recomputes committed qty, validates, snapshots the price, generates a recovery token (only
 the sha256 hash is stored), and redirects to `/g/<token>` (no account needed). A repeated POST with
-the same `form_key` hits the unique partial index on `claims.idempotency_key` and is treated as
+the same key and the same gift (`sent_key`, above) hits the unique partial index on `claims.idempotency_key` and is treated as
 "already recorded" rather than creating a second claim (see CHANGELOG_AI.md "Decisions" for why it
 doesn't try to recover the original token). Owner actions live under `/claim/<id>/...` (confirm,
 cancel — `/release` is kept as an alias route to the same handler, thanked).
@@ -1140,7 +1162,7 @@ the "Last updated" date. Keep its statements in step with the code (hold days, m
 `canonical_url`/`alt_urls`/`noindex` come from the context processor: canonical = path only (+`?lang=he`
 for the Hebrew variant), hreflang en/he/x-default, `noindex` for admin/dashboard/account/edit/`/g/` pages,
 non-public registries, and any page with filter/search params. JSON-LD: Organization+WebSite (home),
-FAQPage (how-it-works). `static/og.png` generated by `tools/make_og.py`. robots.txt disallows
+FAQPage (how-it-works), Article (guides); the logo there is `static/icon-512.png`. robots.txt disallows
 /admin, /dashboard, /g/ — never /r/. Sitemap: public pages (+`?lang=he`) and `visibility='public'`
 registries only. Guest names/emails/messages never appear in public HTML; the public registry page
 shows only counts.

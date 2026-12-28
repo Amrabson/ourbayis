@@ -1,5 +1,13 @@
 # TODO
 
+## Scheduled run 1 (2026-12-29)
+- [ ] Owner: Reload (migration 78 runs on start). If the site is already live, **deploy this one soon**: a guest who gave a gift, pressed Back and gave another was shown the first one again, and the second
+      was never recorded.
+- [ ] Owner, on a real iPhone and an Android phone: reserve a gift, press Back, reserve another, and see that both are on the overview.
+- [ ] Owner: open More, Emails, "See what the emails look like" once, for the emails in their new look, then send yourself the test email from Setup.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated; the next time it is, it has the new icon and drawings.
+- [ ] Fluent Hebrew read: `mail_btn_address`, `mail_btn_add_more`, `mail_order_paid_body`.
+
 ## Scheduled run 5 (2026-12-28)
 - [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated; the next time it is, it has the new budget pages.
 - [ ] Owner: if you mistyped a store's order number, correct it in the last step of the packet. It changes for the other gifts of that order too (untick what isn't in it).
