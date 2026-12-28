@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-28, scheduled run 3 (auto-improve)
+- Checked: the full suite before any change (2122 passed, 3 skipped). Read run 2's diff as a reviewer. Then went through the couple's side in Chromium on a phone's screen, in both languages: settings,
+  gifts, helpers (invited, joined with a new account), thank-yous, receipts, a closed registry; and a guest's basket. A script read every public and private page for words and numbers that come out
+  in the wrong order when Hebrew and English meet on a line.
+- Fixed (from run 2, the words for the card): they're kept on the first of the gifts ordered together. **When that gift was cancelled, the words of the guest, or of all the friends, went with it.** Now they
+  pass to the next one. The admin page of the others says what the card says and which gift it goes with; it said there was none.
+- Fixed (from run 2, giving with friends): a page that was closed or had run out stayed under "Your gifts" on a friend's phone for good.
+- Fixed (thank-yous): "Mark thanked" was one button for on and off. Pressed on a page left open on the other one's phone, it took the thank-you back, and the note off the guest's page. The buttons say
+  which they mean now. The same for gifts from outside the registry.
+- Improved, **Hebrew names that came apart**. In "סט קערות — Cory, 6 קערות" the 6 was shown before "Cory", and "(14 מערכות)" had the 14 on the wrong side. 71 of the catalog's Hebrew names and model lines did
+  this, on cards, product pages, lists and in emails. They read in order now, also on registries that already have them. So does the line under each of the couple's gifts ("₪462 · KSP · 1 התקבל").
+- Improved, **one thank-you for gifts that came together**. A guest who gave four gifts from the basket, or a set, was four notes to write, and got four emails. It's one note that names them all, one
+  email, and once on the guest's page. The number in the menu, the overview and the weekly summary count notes too. (An idea of run 2.)
+- Improved, **boxes follow the language typed in them**. In the Hebrew settings an English message had its full stop at the wrong end, and so did Hebrew typed into the contact form in English. An empty box
+  starts on the page's side; on Hebrew pages a guest's name started on the left.
+- Improved, the last of the old look: the bracha box on a registry had a double frame and a thin heading, notes had a thick stripe down one side, "Received" was a red stamp with a ring, and other boxes had
+  dashed frames. They're plain panels like the rest of the site.
+- No migration. Tests: 36 new, in `test_he_order.py`, `test_one_thanks.py`, `test_typing_direction.py` and `test_card_words.py`. Changed in old tests: the two that undo a thank-you say so, those that quote
+  the line about waiting thank-yous, and the one of a closed friends' page. Full suite: 2158 passed, 3 skipped.
+
 ## 2026-12-28, scheduled run 2 (auto-improve)
 - Checked: the full suite before any change (2104 passed, 3 skipped). Read the owner's last three rounds as a reviewer, which no run had read yet (giving with friends, twice, and the 52 everyday
   products). Then gave a gift with friends from the first link to the couple's thank-you, in Chromium on a phone's screen: the organizer, three friends, the admin side and the couple, in both

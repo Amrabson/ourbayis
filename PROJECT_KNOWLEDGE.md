@@ -3,7 +3,7 @@
 **Read this first instead of re-scanning the repo.** Keep this file, CHANGELOG_AI.md, and TODO_AI.md updated when making changes.
 
 ## Look (v5, 2026-11-30)
-Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds. The font is our own copy
+Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds, nor boxes with a stripe down one side, a dashed or a double frame (the last ones went on 2026-12-28; `test_typing_direction.py` checks): a panel is flat, `--gold-soft` or `--paper-deep`, 14-20px corners. The font is our own copy
 (2026-12-27): `static/fonts/heebo-*.woff2`, one variable file per script, declared at the top of the v5 layer and preloaded in base.html. Nothing on a page may wait for another company's
 server: when Google's didn't answer (a filter, a bad line), the page stayed blank. A changed font file needs a new name (it's cached for a year by its plain address). Homepage = templates/index.html (hx-* classes): product-table hero (HERO_KEYS), inline sign-up + find cards (#hx-start), stores, steps (`route-sec`), feature rows, tools (`tools-sec`, 5 links, tested order), rooms (`rooms-sec`), Shana band, FAQ, close. Guest name/email are remembered in localStorage (`ob_guest`, app.js). v5.1 (same day) added The Knot store's rows: black `.cat-bar`
 under the header + `.hdr-find` search, most-wanted carousel (`#hx-mw-track`), round room pictures, brands
@@ -125,10 +125,13 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - **Something else**: `/r/<slug>/something-else` (`gift_else`) -> `/concierge/<item>?to=<slug>` -> a claim on a registry_items row with
   **`archived=3`** ("never on the registry, chosen by a guest"). "On the registry" is still `archived=0`; "removed by the couple" is `archived IN
   (1,2)`. Off with the preference `no_else` or when `else_ok(reg)` says no. A cancelled order frees the gift.
-- **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per gift inside an `<article>`, the first open.
+- **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per note inside an `<article>`, the first open.
+- **One note for gifts that came together** (2026-12-28): `gave_together(db, reg_id)` = {claim id: key} from `claims.group_id` (a basket) or `concierge_requests.together` (a set, an order of several).
+  `_thanks_gifts` makes one entry of them, the first gift with all of them in `all`; the form names the others in `with`, and `_thanked_with` checks them. The note is written on each claim, so every
+  page of the guest's has it (`/b/` shows it once). `notes_to_write` is the one count of what's waiting. `do=undo` takes a thank-you back; without it the button only ever marks.
 - **The words for the card of a gift we order** (2026-12-28, m76): `concierge_requests.note` until it's ordered, then `_card_words_kept` puts them in `claims.message` too, so the overview, the
   thank-yous, the gifts file and the keepsake have them like any guest's message. A new way for an ordered gift to move on must call it. Once per card: not when the same guest's words
-  already came with another gift.
+  already came with another gift. Of gifts ordered together only the first request has the note; `_card_words_on` (in `_concierge_one_left`) passes it on when that one is cancelled.
 - **List check** spells out only the budgets and rooms with a gap.
 
 ## Picks and product cards (v7, 2026-12-21)
@@ -185,6 +188,10 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   which `int()` doesn't: use `re.fullmatch(r"[0-9]{1,5}", raw)`. `tests/test_odd_input.py`.
 - The couple's city is typed once. Pages show it with `city_name(city)` (`ob_packet.city_shown`): Hebrew on a Hebrew page and English on an English one when we know the city, else as typed.
   `city_he` is another thing, the name in a store's list ("תל אביב-יפו"), for orders.
+- **Hebrew and English on one line** (2026-12-28): a number after a name in English letters is drawn as part of the name ("Cory, 6 קערות" had the 6 before Cory). `pick()` puts an unseen mark after the name
+  (`he_order`), so take every bilingual text through `pick()` / `pick_he()`, never `x['name_he'] if rtl ...` (a test checks the templates). The database keeps the text as typed. Anything else that comes before
+  a number and can be in the other language (a store, a guest's name) goes in a `<bdi>`. `tests/test_he_order.py`.
+- Text boxes get their direction from what's typed in them, all in one place at the end of app.js. Give a new box a `dir` only when it never changes (`ltr` for emails, links, account numbers).
 - An `aria-label` on a link or button holds the words seen on it, with what it's about after them ("Open in store — Kettle"). `test_a11y.py` checks.
 - `home_rows` = received claims (not cash or chip-in) left-joined to `home_records`, plus records of their own. `item_bought` adds one
   with how many they bought (`qty`, m61), putting the gift back removes it when nothing was written on it. `warranties_ending` feeds the dashboard and `digest_lines`.

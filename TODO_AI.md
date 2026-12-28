@@ -1,10 +1,15 @@
 # TODO
 
+## Scheduled run 3 (2026-12-28)
+- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
+- [ ] Fluent Hebrew read: `thanks_note_many*`, `thanks_already`, `dash_thank_item_all`, `dash_after_thanks*`, `digest_thank*`.
+- [ ] Not joined into one thank-you note: a basket where the guest buys some gifts and we order the others (two notes: nothing in the database ties the two halves).
+
 ## Scheduled run 2 (2026-12-28)
 - [ ] Owner: Reload (migration 76 runs on start). The public preview (`tools/export_static.py`) is not regenerated.
 - [ ] Owner, on a real phone: join a page for friends, close the browser completely, and open the link from WhatsApp again. It should open on your part, not on the form to join.
 - [ ] Fluent Hebrew read: `tog_asked`, `tog_asked_mine`, `tog_err_name`, `mail_pool_news_body`.
-- [ ] Ideas, not built: one thank-you note for a whole gift set (today there's a note for each of its gifts); one "it's on its way" email to the couple for a set (today one for each gift).
+- [ ] Idea, not built: one "it's on its way" email to the couple for a set (today one for each gift). (One thank-you note for a set: built in run 3.)
 
 ## The everyday things (2026-12-28)
 - [ ] Owner: after a deploy, Reload (no migration; the new products come in by themselves). The mixer's picture too.
