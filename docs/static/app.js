@@ -2060,3 +2060,11 @@ document.addEventListener("DOMContentLoaded", function () {
   form.addEventListener("submit", function (e) { e.preventDefault(); fit(); });
   fit();
 })();
+
+// the shelf names slide on a phone: the one you're on is in view (right-to-left too, so by the boxes on screen)
+(function () {
+  var on = document.querySelector(".type-chips .active"), row = on && on.parentElement;
+  if (!row || row.scrollWidth <= row.clientWidth) return;
+  var a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
+  row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
+})();
