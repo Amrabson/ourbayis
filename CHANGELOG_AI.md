@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-28, scheduled run 5 (auto-improve)
+- Checked: the full suite before any change (2176 passed, 3 skipped). Read run 4's diff as a reviewer. Then opened 100 pages (public, a guest's, the couple's, the admin side) in Chromium at 375 and 1280px, the first
+  80 in both languages, with axe, a program that checks a page against the accessibility standard; no run had used one. It found two things in all of them. Measured how long each page takes and how big it is.
+- Fixed (from run 4, several gifts in one store order): **a mistyped order number could only be corrected on one gift.** The others kept the wrong one, so they were no longer one order: the guest got two
+  emails, and "It arrived" stopped offering the others. The same with a new delivery day, and with one gift sent to several homes. The form offers the others now, ticked.
+- Fixed (the same page): the store's order number and day were in a second form too, "Note to self", where a change also reached one gift only. Once it's ordered they're in the packet alone.
+- Improved, **"All 3 arrived"** on the couple's overview. A basket or a set that came in one box was marked gift by gift, and the guest got an email for each. The first of them names the others from the same
+  store and has a button for all, with one email to the guest. For gifts we ordered it goes by the store's order number. (An idea of run 4.)
+- Improved, **gift ideas by budget**. "Under ₪200" was 353 gifts on one page: 62,000 pixels on a phone, about 75 screens, with the cheapest first (a soap dispenser). It has eight gifts of each
+  category now, of different kinds and from the middle of the prices, a line of links to the categories, and "See all 86", which opens the catalog with that budget. The page is a fifth of the size.
+- Fixed: the small line on a red pay button ("paypal.me/...") was too pale to read easily (4.29:1, it needs 4.5:1). A column of the insights table had no heading for a screen reader.
+- The preview's export has a page for each category and budget. The preview itself isn't rebuilt.
+- No migration. Tests: 11 new, in the new `test_one_delivery.py` and in `test_one_cart.py`, `test_gift_ideas.py` and `test_accessibility.py`. Changed in old tests: three that expected every gift of a budget on its
+  page. Full suite: @@RESULT@@.
+
 ## 2026-12-28, scheduled runs 2 to 4 merged, the public preview rebuilt (owner: "merge all the runs to live preview")
 - Pull request 13 is merged into master, and `docs/` is rebuilt from it (5,220 pages). No change in the code.
 

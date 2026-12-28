@@ -45,7 +45,8 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   the reservation still good). The packet lists them and ticks them under the store's order number (`with`); `admin_concierge_ordered` checks them again, shares the charge out by price (`_share_out`) and
   `_concierge_claims_ordered(db, ids)` sends the couple one email, `mail_order_sent` / `mail_order_sent_many`, with the store and the day. `_concierge_same_box` = what one email to the guest covers,
   for "ordered" and "delivered" (`conc_upd_*_many_*`), without what they were told before. `_concierge_came_with` = the boxes beside "It arrived", never ticked beforehand: marking as delivered deletes the
-  address. A date in an email to a guest is `format_date` ("5 January 2027"): `eta_text` ("05.01.2027") reads as May to an American and is for the admin side only.
+  address. On a gift that's already ordered the same form corrects the number and the day, for the others of that store order too (ticked; `all` for homes); the charge typed there is that gift's own share.
+  From then on "Note to self" has no number and day of its own: they were in two forms, and a change in one gift split the order. A date in an email to a guest is `format_date` ("5 January 2027"): `eta_text` ("05.01.2027") reads as May to an American and is for the admin side only.
 - `notify_owner`: any of its words can be `{"en": ..., "he": ...}`.
 - `_mine_row.html`: on a phone with JS (`.is-live`) the controls are folded until `.is-open`.
 
@@ -123,7 +124,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   charges its own delivery (IKEA from 290 shekels, so no IKEA sets). `gift_sets(db, occ, off)` drops what can't be ordered and hides a set under
   `MIN_GOODS`. Orders are ordinary `concierge_requests` tied by `together`, with `one_fee=1`: `_concierge_figures(goods, one_fee=True)` shares one fee out by
   price, and `_concierge_refee(row, price)` is the only right way to recompute a request's fee.
-- Shelves, type pages and budget pages put `availability='unavailable'` last (`_cat_rows`, `_band_items`), like the catalog's default order.
+- Shelves and type pages put `availability='unavailable'` last (`_cat_rows`), like the catalog's default order; a budget's shelf leaves it out when there's enough else.
 - **Types** (`ob_types.py`): the kinds of thing in each category, found by words in option_group / seed_key / name. `/gifts/<cat>` = a shelf of `SHELF` per
   type, `/gifts/<cat>/<type>` = all of it. New catalog items sort themselves; `test_types.py` fails if more than 4 in a category fit no type.
 - **Keilim** (`/registry/keilim`, `keilim_rows`): `home_rows` filtered by `KEILIM` (types) and `KEILIM_JUDAICA`; marks live on `home_records`. Never say what
@@ -412,6 +413,9 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
   `can_unconfirm`: not once thanked, and not a gift we ordered (confirming closed that order and removed its address). The guest
   gets `mail_guest_unconfirmed`; what it asks of them depends on where the gift went back to (`_unconfirmed_note`). Back to reserved goes through `_back_to_hold` (also `_take_back`): held for at least
   `TAKE_BACK_DAYS` more, or expired when the hold had run out and someone else has the gift. The event is logged as 'unconfirmed', so `can_take_back` still reads the guest's own report.
+- **"All 3 arrived"** (2026-12-28): `delivery_keys(db, reg_id)` gives the same key to gifts that may well come in one delivery: given together (`gave_together`), from one store, and of the ones
+  we order, under one order number there (none before it's ordered). The dashboard puts the button on the first of them in its queue (`came_with`); `claim_confirm` checks the ids it gets
+  (`with`) against the same keys, and the guest gets one email, `mail_guest_received_many`.
 - `send_basket_link` lists only gifts still held; with none held it sends `mail_guest_many_again_body` (names and link only).
 
 ## The delivery address changes (2026-12-23)
@@ -1000,7 +1004,8 @@ dict in COLLECTIONS (+ a tone in the two templates' `tones` maps if you want a c
 
 ## Gift ideas by budget (2026-11-07)
 `/gift-ideas[/<slug>]` → `gift_ideas()`; `IDEAS_BANDS` maps URL slugs to `CATALOG_PRICE_BANDS` keys and
-`_band_items(db, key)` lists a band. Copy per band is `ideas_h_<key>` / `ideas_for_<key>` in i18n. Indexable
+`_band_items(db, key)` lists a band. A band's page has `BAND_SHELF` gifts of each category (`_band_shelf`: some of each type, from the middle of its prices,
+cheapest first) and "See all 86", the catalog with both filters (2026-12-28; it was every gift on one page, 353 of them under ₪200). Don't put a whole band on a page again. Copy per band is `ideas_h_<key>` / `ideas_for_<key>` in i18n. Indexable
 (no query args), in the sitemap and the static export.
 
 ## After the simcha (2026-11-04)
