@@ -14,7 +14,7 @@
 - Fixed: the small line on a red pay button ("paypal.me/...") was too pale to read easily (4.29:1, it needs 4.5:1). A column of the insights table had no heading for a screen reader.
 - The preview's export has a page for each category and budget. The preview itself isn't rebuilt.
 - No migration. Tests: 9 new, in `test_small_gifts.py`, `test_one_cart.py`, `test_gift_ideas.py` and `test_accessibility.py`. Changed in old tests: three that expected every gift of a budget on its page.
-  Full suite: @@RESULT@@.
+  Full suite: 2192 passed, 3 skipped.
 
 ## 2026-12-28, small gifts from one store go together (owner: "keep improving")
 - IKEA charges at least 290 shekels for a delivery (read again on its page today), and most of the new everyday gifts are from there. That stood only
