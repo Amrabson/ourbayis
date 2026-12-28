@@ -322,3 +322,9 @@ def test_focus_ring_and_stamp_contrast_rules_exist():
     assert ".home .dash-next .kicker { color: var(--accent-deep); }" in css
     assert ".vis-stamp { opacity: 1; }" in css
     assert ".dash-page .share-ticket .share-more a" in css
+
+
+def test_the_small_line_on_a_pay_button_is_as_white_as_the_button():
+    """Faded to 85%, "paypal.me/..." on the red button was 4.29:1; small text needs 4.5:1 (found with axe, 2026-12-28)."""
+    css = open(os.path.join(BASE, "static", "style.css"), encoding="utf-8").read()
+    assert "opacity" not in re.search(r"\.pay-btn small \{([^}]*)\}", css).group(1)

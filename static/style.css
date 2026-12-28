@@ -687,7 +687,7 @@ dialog:focus-visible { outline: none; }
 .bank-dl dd .btn { flex: none; white-space: nowrap; }
 .abroad > .cash-pay-links { margin-top: 10px; }
 .abroad-tip { margin: 0 0 12px; }
-.pay-btn small { font-weight: 400; opacity: .85; font-size: .78rem; letter-spacing: 0; }
+.pay-btn small { font-weight: 400; font-size: .78rem; letter-spacing: 0; }
 
 /* ---------------------------------------------------------------- phase 3 pages
    (onboarding checklist, action queues, starter picker, form step header, admin tables) */
