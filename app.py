@@ -3245,6 +3245,7 @@ def _concierge_quote_out(db, row, link, note="", where=""):
 def _concierge_one_left(db, row):
     """`row` was just cancelled before it was paid for: the gifts asked for with it get their delivery worked out
     again, and, if a payment link had gone out for all of them, they wait for a new quote. Returns their ids."""
+    _card_words_on(db, row)
     if not row["together"] or row["status"] not in ("new", "quoted"):
         return []
     rows = db.execute("SELECT * FROM concierge_requests WHERE together=? AND status IN ('new', 'quoted') ORDER BY id",
@@ -4576,6 +4577,18 @@ def _card_words_kept(db, row):
                    (words, row["claim_id"], words))
 
 
+def _card_words_on(db, row):
+    """The words for the card are kept on the first of the gifts ordered together. When that one is cancelled they pass to the
+    next that isn't ordered yet. (Each of several homes has its own.)"""
+    if not row["note"] or row["homes"]:
+        return
+    rest = _concierge_rest(db, row)
+    to = next((r["id"] for r in rest if r["status"] in ("new", "quoted", "paid")), None)
+    if to and not any(r["note"] for r in rest):
+        db.execute("UPDATE concierge_requests SET note=? WHERE id=?", (row["note"], to))
+        db.execute("UPDATE concierge_requests SET note='' WHERE id=?", (row["id"],))
+
+
 def _concierge_claim_ordered(db, req_id):
     """Once a registry request is ordered, its reservation becomes 'reported' (the gift is on its way) exactly as
     if the guest had reported it, so the couple's dashboard and emails are right and the hold no longer expires.
@@ -5062,7 +5075,7 @@ def admin_concierge_detail(req_id):
                            due_asks=_asks_or_total(_concierge_due(db, row)),
                            hold_gone=row["status"] in ("new", "quoted", "paid") and _concierge_hold_gone(db, row),
                            homes=[r for r in concierge_together(db, row)] if row["homes"] else [],
-                           together=[dict(id=r["id"], status=r["status"], name=_concierge_one_name(db, r, "en"),
+                           together=[dict(id=r["id"], status=r["status"], name=_concierge_one_name(db, r, "en"), note=r["note"],
                                           store=(_concierge_item_row(db, r) or {"store": ""})["store"] or "")
                                      for r in concierge_together(db, row) if r["id"] != row["id"]],
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
@@ -7170,10 +7183,12 @@ def together_in(token):
         pool_id, row_id = (int(x) for x in _gift_signer("pool-in").loads(token))
     except (BadSignature, TypeError, ValueError):
         abort(404)
+    page = _pool_token(pool_id)
+    _pool_by_token(get_db(), page)   # a page that's gone is a 404 here, at the address app.js then forgets
     there = get_db().execute("SELECT 1 FROM pool_people WHERE id=? AND pool_id=?", (row_id, pool_id)).fetchone()
     if there:
         _pool_join(pool_id, row_id)
-    return redirect(url_for("together_page", token=_pool_token(pool_id), **{"in": 1 if there else 0}))
+    return redirect(url_for("together_page", token=page, **{"in": 1 if there else 0}))
 
 
 @app.route("/together/<token>", methods=["GET", "POST"])

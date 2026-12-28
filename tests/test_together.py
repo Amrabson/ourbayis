@@ -589,7 +589,7 @@ def test_a_friend_finds_their_part_again_after_closing_the_browser(shop, app_mod
     for bad in (friends, mine):                                    # another link's token isn't one of these
         assert later.get("/together/in/" + bad.rsplit("/", 1)[1]).status_code == 404
     _post(org, mine, do="close")
-    assert later.get(own, follow_redirects=True).status_code == 404
+    assert later.get(own).status_code == 404                       # right there: app.js forgets the address that no longer opens
 
 
 def test_the_script_keeps_and_follows_that_link():

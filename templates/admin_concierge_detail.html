@@ -316,7 +316,9 @@
       <tr><th>Payment link currency</th><td>{{ row['currency'] }}</td></tr>
       <tr><th>Language</th><td>{{ row['lang'] }}</td></tr>
       <tr><th>Occasion</th><td>{{ row['occasion'] or '—' }}</td></tr>
-      <tr><th>Gift note</th><td dir="auto">{{ row['note'] or '—' }}</td></tr>
+      {% set card = together | selectattr('note') | first if not row['note'] and not homes else none %}
+      <tr><th>Gift note</th><td dir="auto">{{ row['note'] or (card['note'] if card) or '—' }}{% if card %}
+        <p class="hint" dir="ltr">One card for the whole order: it goes with <a href="{{ url_for('admin_concierge_detail', req_id=card['id']) }}">#{{ card['id'] }}</a>.</p>{% endif %}</td></tr>
       {% if reg %}
       <tr><th>Registry</th><td><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ reg['couple_names'] or reg['slug'] }}</a>
         {% if claim %}(reservation: {{ claim['status'] }}){% endif %}</td></tr>

@@ -125,3 +125,41 @@ def test_the_keepsakes_date_is_in_order_under_english_names(shop, client):  # no
     _run("UPDATE registries SET event_date='2027-03-02'")
     line = re.search(r'<p class="keepsake-couple"[^>]*>.*', client.get("/dashboard/keepsake?lang=he").get_data(as_text=True)).group(0)
     assert line.startswith('<p class="keepsake-couple"><bdi>Sarah &amp; Dovid</bdi> · ') and "2 במרץ 2027" in line
+
+
+@pytest.mark.parametrize("who", ["guest", "couple", "admin"])
+def test_the_card_goes_with_the_others_when_its_gift_is_cancelled(shop, client, admin, who, app_module):  # noqa: F811
+    """The words are written once for gifts ordered together. They were kept on the first alone, and went with it."""
+    guest, slug, ids = shop
+    _send(guest, slug, [ids["Kettle"], ids["Platta"], ids["Towels"]], ["order"] * 3, note="Mazel tov!", message="Mazel tov!")
+    first = _reqs()[0]
+    if who == "guest":
+        with app_module.app.test_request_context("/"):
+            path = "/o/" + app_module.concierge_track_token(first["id"])
+        guest.post(path + "/cancel", data=dict(csrf_token=get_csrf(guest.get(path).get_data(as_text=True))))
+    elif who == "couple":
+        _post(client, f"/claim/{first['claim_id']}/release")
+    else:
+        _status(admin, first["id"], "cancelled")
+    assert [(r["status"], r["note"]) for r in _reqs()] == [("cancelled", ""), ("new", "Mazel tov!"), ("new", "")]
+    assert "Mazel tov!" in admin.get(f"/admin/concierge/{_reqs()[1]['id']}").get_data(as_text=True)
+    _status(admin, _reqs()[1]["id"], "paid")                                         # both are paid for with it
+    _ordered(admin, _reqs()[2]["id"])                                                # the other one goes out first
+    _ordered(admin, _reqs()[1]["id"])
+    assert _couple(client)["/dashboard/keepsake"].count("Mazel tov!") == 1
+
+
+def test_an_order_alone_keeps_its_words_when_cancelled(shop, admin):  # noqa: F811
+    guest, slug, ids = shop
+    _send(guest, slug, [ids["Kettle"]], ["order"], note="Mazel tov!", message="Mazel tov!")
+    _status(admin, _reqs()[0]["id"], "cancelled")
+    assert _reqs()[0]["note"] == "Mazel tov!"
+
+
+def test_the_admin_sees_where_the_words_for_the_card_are(shop, admin):  # noqa: F811
+    guest, slug, ids = shop
+    _send(guest, slug, [ids["Kettle"], ids["Towels"]], ["order", "order"], note="Mazel tov!", message="Mazel tov!")
+    one, two = (r["id"] for r in _reqs())
+    page = admin.get(f"/admin/concierge/{two}").get_data(as_text=True)
+    assert re.search(r"<th>Gift note</th>.*?Mazel tov!.*?/admin/concierge/%d\b" % one, page, re.S)
+    assert "One card for the whole order" not in admin.get(f"/admin/concierge/{one}").get_data(as_text=True)
