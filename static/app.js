@@ -968,10 +968,14 @@
   // coming Back to a page from the back/forward cache would otherwise leave its buttons dead
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
+    var gave = false;
     document.querySelectorAll("[data-auto-disabled]").forEach(function (b) {
+      if (b.form && b.form.elements.form_key) gave = true;
       b.disabled = false;
       b.removeAttribute("data-auto-disabled");
     });
+    // something was given from this registry: show it as it is now, with the gift taken and its window closed
+    if (gave && document.querySelector("[data-fresh]")) location.reload();
   });
 
   // 2026-11-30: a guest who gives once doesn't retype their name and email for the next gift, brocha or cash

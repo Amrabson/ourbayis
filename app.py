@@ -10,6 +10,7 @@ the small ob_*.py helper modules; this file stays the routes file.
 """
 import csv
 import gzip
+import hashlib
 import io
 import json
 import mimetypes
@@ -967,6 +968,15 @@ def reminder_send_on(event, today):
         return None
     send = event - timedelta(days=2 if days < 9 else 7)
     return max(send, today + timedelta(days=1))
+
+
+def sent_key(same=("message", "note", "guest_email", "guest_phone", "guest_country")):
+    """What tells a form sent twice (a double tap, a retry) from another gift: the key its page came with and what the form asks
+    for, without the fields in `same`. "" for a form with no key. The key alone isn't enough: Back on a phone brings the page as it was
+    left, key and all, and the next gift chosen on it was taken for the first one sent again and never written down."""
+    key = (request.form.get("form_key") or "").strip()[:80]
+    asks = sorted((k, v.strip()) for k, v in request.form.items(multi=True) if k not in ("csrf_token", "form_key", "website") + same)
+    return key and key + "." + hashlib.sha256(repr((request.path, asks)).encode("utf-8", "replace")).hexdigest()[:20]
 
 
 def _remember_claim_token(form_key, token):
@@ -6569,7 +6579,7 @@ def set_order(slug):
     s, reg = _set_for(db, slug, request.values)
     typed = _concierge_typed()   # sent on from the page of friends giving it together, not a finished request
     posting = request.method == "POST" and typed is None
-    form_key = (request.form.get("form_key") or "").strip()[:80]
+    form_key = sent_key()
     if form_key and (session.get("claim_tokens") or {}).get(form_key):
         return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
     goods = _set_picked(s, request.values)
@@ -6671,7 +6681,7 @@ def homes_form(slug):
     if not item or not concierge_ok(item):
         abort(404)
     do = request.form.get("do") if request.method == "POST" else ""
-    form_key = (request.form.get("form_key") or "").strip()[:80]
+    form_key = sent_key()
     if do == "send" and form_key and (session.get("claim_tokens") or {}).get(form_key):
         return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
     do, _, drop = (do or "").partition("-")   # "drop-2": take the third row off
@@ -6682,7 +6692,7 @@ def homes_form(slug):
     def page(step, bad=(), status=200):
         kw = dict(item=item, slug=catalog_slug(item), step=step, homes=homes, bad=bad, max=ob_homes.MAX, packed=ob_homes.pack(homes),
                   empty=max(1 if do == "more" else 0, 2 - len(homes)), form=form, note0=form["note"], noindex=True,
-                  consent=bool(request.form.get("consent")), form_key=form_key or ob_security.new_token())
+                  consent=bool(request.form.get("consent")), form_key=(request.form.get("form_key") or "")[:80] or ob_security.new_token())
         if step == 2:
             money = _homes_figures(item, len(homes))
             price, deliv, fee = (sum(m[i] for m in money) for i in (0, 1, 3))
@@ -7242,7 +7252,7 @@ def together_new():
     if what is None:
         flash(_t("tog_gone", lang), "err")
         return redirect(url_for("together_index"))
-    form_key = (request.form.get("form_key") or "").strip()[:80]
+    form_key = sent_key()
     if form_key and (session.get("claim_tokens") or {}).get(form_key):
         return redirect(url_for("together_mine", token=session["claim_tokens"][form_key]))   # the same form sent twice
     cur, status = _concierge_currency(), 200
@@ -7533,15 +7543,15 @@ def ask_couple(slug):
         if bad:   # the page comes back with what they typed
             flash(_t(bad, lang), "err")
         else:
-            token = ob_security.new_token()
+            token, form_key = ob_security.new_token(), sent_key(same=("guest_email",)) or None
             try:
                 qid = db.execute(
                     "INSERT INTO questions (registry_id, item_id, guest_name, guest_email, body, lang, token_hash, form_key)"
                     " VALUES (?,?,?,?,?,?,?,?)",
                     (reg["id"], item["id"] if item else None, name, email, body, lang, ob_security.hash_token(token),
-                     (f.get("form_key") or "").strip()[:80] or None)).lastrowid
+                     form_key)).lastrowid
             except sqlite3.IntegrityError:   # the same form sent twice: their question is already there
-                qid = db.execute("SELECT id FROM questions WHERE form_key=?", (f.get("form_key").strip()[:80],)).fetchone()["id"]
+                qid = db.execute("SELECT id FROM questions WHERE form_key=?", (form_key,)).fetchone()["id"]
                 return redirect(url_for("question_page", token=_gift_signer("question").dumps(qid)))
             notify_owner(db, reg, "mail_ask_item" if item else "mail_ask", lang, item=item, to_helpers=True, name=name,
                          message=body, note={x: mail_url("registry_questions", x) for x in ("en", "he")})
@@ -7739,7 +7749,7 @@ def claim_item(slug, item_id):
     if is_spam():
         return redirect(url_for("registry", slug=slug))
     lang = current_lang()
-    form_key = (request.form.get("form_key") or "").strip()[:80]
+    form_key = sent_key()
     db = get_db()
     name = (request.form.get("guest_name") or "").strip()[:120]
     if not name:
@@ -7994,7 +8004,7 @@ def bracha_add(slug):
     if not name or not message:
         flash(_t("bracha_required", lang), "err")
         return redirect(url_for("registry", slug=slug, _anchor="bracha"))
-    form_key = (request.form.get("form_key") or "").strip()[:80] or None
+    form_key = sent_key(same=()) or None
     try:
         db.execute("INSERT INTO brachos (registry_id, guest_name, message, lang, form_key) VALUES (?,?,?,?,?)",
                    (reg["id"], name, message, lang, form_key))
@@ -8051,7 +8061,7 @@ def cash_gift(slug):
     except ValueError:
         flash(_t("form_error", lang), "err")
         return redirect(url_for("registry", slug=slug))
-    form_key = (request.form.get("form_key") or "").strip()[:80]
+    form_key = sent_key()
     token = ob_security.new_token()
     try:
         with ob_db.write_txn(db):
@@ -9000,7 +9010,7 @@ def basket_page(slug):
         return redirect(url_for("registry", slug=slug))
     name = (request.form.get("guest_name") or "").strip()[:120]
     message = _basket_message()
-    form_key = (request.form.get("form_key") or "").strip()[:80]
+    form_key = sent_key()
     if form_key and (session.get("claim_tokens") or {}).get(form_key):
         return _basket_done(session["claim_tokens"][form_key])  # the same form sent twice
     if ordering:
@@ -9851,7 +9861,7 @@ def gift_told():
                 raise _Abort()
             claim_id, _tok = _insert_claim(db, reg["id"], gift, name, "", "", qty, "chip" if chip else "item", minor,
                                            "ILS" if chip else None, int(item["price_nis"] or 0) * 100,
-                                           (request.form.get("form_key") or "").strip()[:80], lang, days=None, by="owner")
+                                           sent_key(), lang, days=None, by="owner")
             if here:
                 db.execute("UPDATE claims SET status='received', confirmed_at=? WHERE id=?", (_utc_stamp(), claim_id))
                 _log_claim_event(db, claim_id, "received", "owner")
@@ -11751,7 +11761,7 @@ def left_order():
         return choose(picked={r["item"]["id"] for r in rows} if request.args.get("all") else set())
     if request.form.get("back"):
         return choose()
-    form_key = (request.form.get("form_key") or "").strip()[:80]
+    form_key = sent_key()
     if form_key and (session.get("claim_tokens") or {}).get(form_key):
         return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
     gone = len(chosen) < len(ids)   # a guest was quicker, or it can't be ordered any more

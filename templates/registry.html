@@ -16,7 +16,7 @@
 {% set ns = namespace(taken=0) %}{% for i in items if gift_status(i, breakdown).left <= 0 %}{% set ns.taken = ns.taken + 1 %}{% endfor %}{% set taken_n = ns.taken %}{% set open_n = items | length - taken_n %}
 
 {% set _cover = cover_of(reg) %}
-<section class="reg-hero{% if has_cover_band(_cover) %} has-cover cover-{{ _cover }}{% endif %}">
+<section class="reg-hero{% if has_cover_band(_cover) %} has-cover cover-{{ _cover }}{% endif %}" data-fresh>
   {% if has_cover_band(_cover) %}<div class="cover-band" aria-hidden="true"></div>{% endif %}
   <div class="hx-wrap reg-hero-grid">
     <div class="reg-hero-copy">
