@@ -13,7 +13,7 @@
 - Fixed: the small line on a red pay button ("paypal.me/...") was too pale to read easily (4.29:1, it needs 4.5:1). A column of the insights table had no heading for a screen reader.
 - The preview's export has a page for each category and budget. The preview itself isn't rebuilt.
 - No migration. Tests: 11 new, in the new `test_one_delivery.py` and in `test_one_cart.py`, `test_gift_ideas.py` and `test_accessibility.py`. Changed in old tests: three that expected every gift of a budget on its
-  page. Full suite: @@RESULT@@.
+  page. Full suite: 2187 passed, 3 skipped.
 
 ## 2026-12-28, scheduled runs 2 to 4 merged, the public preview rebuilt (owner: "merge all the runs to live preview")
 - Pull request 13 is merged into master, and `docs/` is rebuilt from it (5,220 pages). No change in the code.
