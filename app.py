@@ -4564,6 +4564,18 @@ def admin_concierge():
                            catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
 
 
+def _card_words_kept(db, row):
+    """The words for the card of a gift we ordered go with the gift, as any guest's message does: on the couple's overview,
+    their thank-yous, the gifts file and the keepsake. Not before it's ordered, when they're emailed to the couple too. Words that
+    already came with another gift of the same guest (a basket) stay there alone."""
+    words = (row["note"] or "").strip()
+    if words and row["claim_id"]:
+        db.execute("UPDATE claims SET message=? WHERE id=? AND COALESCE(message, '')='' AND NOT EXISTS (SELECT 1 FROM claims o"
+                   " WHERE o.registry_id=claims.registry_id AND o.guest_name=claims.guest_name AND o.message=?"
+                   " AND o.status IN ('reserved', 'reported', 'received'))",
+                   (words, row["claim_id"], words))
+
+
 def _concierge_claim_ordered(db, req_id):
     """Once a registry request is ordered, its reservation becomes 'reported' (the gift is on its way) exactly as
     if the guest had reported it, so the couple's dashboard and emails are right and the hold no longer expires.
@@ -4577,11 +4589,12 @@ def _concierge_claim_ordered(db, req_id):
     db.execute("UPDATE claims SET status='reported', reported_at=?, late=0, report_note='' WHERE id=?",
                (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), claim["id"]))
     _log_claim_event(db, claim["id"], "reported", "owner", "concierge order")
+    _card_words_kept(db, row)
     reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
     item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
             if claim["item_id"] else None)
     if reg is not None and item is not None:
-        gift_note = " ".join((row["note"] or "").split())[:500]
+        gift_note = "\n".join(" ".join(x.split()) for x in (row["note"] or "").splitlines() if x.strip())[:CONCIERGE_NOTE_MAX]
         note = {lg: (_t("mail_reported_note", lg).format(note=gift_note) if gift_note else "") for lg in ("en", "he")}
         notify_owner(db, reg, "mail_reported", row["lang"] if row["lang"] in ("en", "he") else "en",
                      to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"], note=note, item=item)
@@ -4595,6 +4608,7 @@ def _concierge_claim_received(db, claim_id):
                      (claim_id,)).fetchone()
     if not row:
         return
+    _card_words_kept(db, row)   # (it may have gone from paid to here)
     db.execute("UPDATE concierge_requests SET status='delivered', street='', apt='', city='', recipient_phone='',"
                " updated_at=datetime('now') WHERE id=?", (row["id"],))
     _concierge_log(db, row["id"], "status:delivered",
@@ -6999,11 +7013,20 @@ def _pool_card(v, names, lang):
     return words + ("\n" if words else "") + end, left_out
 
 
+_POOL_ORDERS = (" FROM concierge_requests q JOIN pools p ON p.req_id != 0"
+                " AND (p.req_id=q.id OR (p.req_id=q.together AND p.set_slug != ''))")
+
+
+def registry_givers(db, reg_id):
+    """{claim id: names} for the gifts on a registry that friends gave together, for the couple's own pages."""
+    return {r["claim_id"]: pool_givers(db, r["claim_id"]) for r in db.execute(
+        "SELECT q.claim_id" + _POOL_ORDERS + " WHERE q.claim_id IN (SELECT id FROM claims WHERE registry_id=?)", (reg_id,)).fetchall()}
+
+
 def pool_givers(db, claim_id):
     """Who gave a gift friends ordered together, as names to write to: [names], or [] for any other gift. Every gift of a set
     they gave is from all of them."""
-    pool = db.execute("SELECT p.* FROM concierge_requests q JOIN pools p ON p.req_id != 0 AND (p.req_id=q.id OR (p.req_id=q.together"
-                      " AND p.set_slug != '')) WHERE q.claim_id=?", (claim_id or 0,)).fetchone()
+    pool = db.execute("SELECT p.*" + _POOL_ORDERS + " WHERE q.claim_id=?", (claim_id or 0,)).fetchone()
     names = [r["name"] for r in db.execute("SELECT name FROM pool_people WHERE pool_id=? ORDER BY id", (pool["id"],))] if pool else []
     return names if not pool or pool["name"] in names else [pool["name"]] + names
 
@@ -9334,6 +9357,7 @@ def dashboard():
             "SELECT q.claim_id, q.status, q.paid_said, q.eta_date, q.guest_name, COALESCE(NULLIF(q.link_store, ''), k.store, '') AS store"
             " FROM concierge_requests q LEFT JOIN catalog_items k ON k.id=q.catalog_id"
             " WHERE q.claim_id IN (SELECT id FROM claims WHERE registry_id=?) ORDER BY q.id", (reg["id"],))}
+        givers = registry_givers(db, reg["id"])
         for row in db.execute(
                 "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he,"
                 " ri.url AS item_url, ri.store AS item_store, ri.availability AS item_availability, ri.qty_wanted,"
@@ -9351,6 +9375,7 @@ def dashboard():
                 gft["status"] = "expired"
             gft["over"] = bool(gft["qty_wanted"] and gft["kind"] != "chip" and gft["status"] in ("reserved", "reported")
                                and gift_over(gft, breakdown.get(gft["item_id"]) or _blank_breakdown()))
+            gft["from"] = _givers_text(givers[gft["id"]], current_lang()) if givers.get(gft["id"]) else gft["guest_name"]
             order = orders.get(gft["id"])
             gft["order"] = order["status"] if order is not None else ""
             gft["order_paid"] = order is not None and paid_or_says(order)
@@ -12057,7 +12082,7 @@ def dashboard_thanks():
         return redirect(url_for("dashboard"))
     ui = current_lang()
     db = get_db()
-    gifts = []
+    gifts, givers = [], registry_givers(db, reg["id"])
     for row in db.execute(
             "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
             " LEFT JOIN registry_items ri ON ri.id = c.item_id"
@@ -12065,12 +12090,13 @@ def dashboard_thanks():
         gft = dict(row, anchor=str(row["id"]), toggle_url=url_for("claim_thanked", claim_id=row["id"]))
         gft["amount_label"] = (ob_money.fmt_minor(gft["amount_minor"], gft["currency"] or "ILS", ui)
                                if gft["amount_minor"] is not None and gft["kind"] == "cash" else "")
-        gft["givers"] = pool_givers(db, row["id"])
+        gft["givers"] = givers.get(row["id"]) or []
+        gft["from"] = _givers_text(gft["givers"], ui) if gft["givers"] else gft["guest_name"]
         if gft["kind"] == "chip":
             gft["chip_label"] = chip_label(gft["amount_minor"], gft["item_name"], gft["item_name_he"], ui)
         gifts.append(gft)
     for row in db.execute("SELECT * FROM outside_gifts WHERE registry_id=?", (reg["id"],)):
-        gifts.append(dict(row, kind="outside", status="outside", guest_name=row["giver_name"],
+        gifts.append(dict(row, **{"from": row["giver_name"]}, kind="outside", status="outside", guest_name=row["giver_name"],
                           guest_email=row["email"], item_name=row["gift"], item_name_he=None, report_note="",
                           qty=1, amount_label="", anchor=f"o{row['id']}",
                           toggle_url=url_for("outside_thanked", gift_id=row["id"])))
@@ -12202,14 +12228,16 @@ def dashboard_keepsake():
     reg = user_registry()
     if not reg:
         return redirect(url_for("dashboard"))
+    givers = registry_givers(get_db(), reg["id"])
     notes = get_db().execute(
-        "SELECT c.guest_name, c.message, c.kind, c.created_at, ri.name AS item_name, ri.name_he AS item_name_he"
+        "SELECT c.id, c.guest_name, c.message, c.kind, c.created_at, ri.name AS item_name, ri.name_he AS item_name_he"
         " FROM claims c LEFT JOIN registry_items ri ON ri.id = c.item_id"
         " WHERE c.registry_id=? AND c.status IN ('reserved', 'reported', 'received') AND TRIM(c.message) != ''"
-        " UNION ALL SELECT giver_name, message, 'outside', created_at, gift, NULL FROM outside_gifts"
+        " UNION ALL SELECT 0, giver_name, message, 'outside', created_at, gift, NULL FROM outside_gifts"
         " WHERE registry_id=? AND TRIM(message) != ''"
-        " UNION ALL SELECT guest_name, message, 'bracha', created_at, NULL, NULL FROM brachos WHERE registry_id=?"
-        " ORDER BY 4", (reg["id"], reg["id"], reg["id"])).fetchall()
+        " UNION ALL SELECT 0, guest_name, message, 'bracha', created_at, NULL, NULL FROM brachos WHERE registry_id=?"
+        " ORDER BY 5", (reg["id"], reg["id"], reg["id"])).fetchall()
+    notes = [dict(n, givers=_givers_text(givers[n["id"]], current_lang()) if givers.get(n["id"]) else n["guest_name"]) for n in notes]
     return render_template("keepsake.html", reg=reg, notes=notes)
 
 
@@ -12596,7 +12624,7 @@ def dashboard_claims_csv():
     lang = current_lang()
     db = get_db()
     yes_no = (_t("csv_no", lang), _t("csv_yes", lang))
-    rows = []
+    rows, givers = [], registry_givers(db, reg["id"])
     for r in db.execute(
             "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
             " LEFT JOIN registry_items ri ON ri.id=c.item_id WHERE c.registry_id=?", (reg["id"],)):
@@ -12606,7 +12634,7 @@ def dashboard_claims_csv():
         amount = ("%.2f" % (r["amount_minor"] / 100)).replace(".00", "") if paid else r["amount"]
         status = "expired" if hold_over(r) else r["status"]
         rows.append((r["created_at"], [
-            r["guest_name"], r["guest_email"], gift, "" if r["kind"] == "chip" else r["qty"],
+            _join_names(givers.get(r["id"]) or [r["guest_name"]], lang), r["guest_email"], gift, "" if r["kind"] == "chip" else r["qty"],
             _t("csv_kind_" + (r["kind"] if r["kind"] in ("cash", "chip") else "item"), lang),
             amount, (r["currency"] or "ILS") if paid else "", _t("csv_status_" + status, lang),
             yes_no[bool(r["thanked"])], r["message"], r["report_note"]]))

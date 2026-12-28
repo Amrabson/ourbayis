@@ -4653,3 +4653,5 @@ details.track-msg { margin-bottom: 28px; }
   .type-chips::-webkit-scrollbar { display: none; }
   .type-chips .chip { flex: 0 0 auto; }
 }
+/* words of several lines: a card friends signed together (2026-12-28) */
+.gift-msg[dir="auto"], .thanks-quote blockquote, .keepsake-note blockquote { white-space: pre-line; overflow-wrap: anywhere; }

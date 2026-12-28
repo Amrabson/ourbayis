@@ -12,14 +12,14 @@
     <header class="keepsake-head">
       <span class="invite-rule" aria-hidden="true"></span>
       <h1 dir="auto">{{ t('keepsake_title') }}</h1>
-      <p class="keepsake-couple" dir="auto">{{ pick(reg, 'couple_names') }}{% if reg['event_date'] %} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
+      <p class="keepsake-couple"><bdi>{{ pick(reg, 'couple_names') }}</bdi>{% if reg['event_date'] %} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
     </header>
     {% if notes %}
     <div class="keepsake-notes">
       {% for n in notes %}
       <figure class="keepsake-note">
         <blockquote dir="auto">“{{ n['message'] }}”</blockquote>
-        <figcaption><strong><bdi>{{ n['guest_name'] }}</bdi></strong>
+        <figcaption><strong><bdi>{{ n['givers'] }}</bdi></strong>
           {%- if n['kind'] == 'chip' and n['item_name'] %} · {{ tf('keepsake_toward', gift=(n['item_name_he'] if rtl and n['item_name_he'] else n['item_name'])) }}
           {%- elif n['kind'] != 'cash' and n['item_name'] %} · {{ tf('keepsake_for', gift=(n['item_name_he'] if rtl and n['item_name_he'] else n['item_name'])) }}{% endif %}</figcaption>
       </figure>

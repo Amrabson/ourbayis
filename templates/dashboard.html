@@ -6,7 +6,7 @@
 {% macro gift_row(gft) %}
       <div class="gift-row {% if gft['thanked'] %}is-thanked{% endif %} {% if gft['status'] in ('cancelled', 'expired') %}is-closed{% endif %}" id="claim-{{ gft['id'] }}">
         <div>
-          <strong><bdi>{{ gft['guest_name'] }}</bdi></strong>
+          <strong><bdi>{{ gft['from'] }}</bdi></strong>
           {% if gft['kind'] == 'chip' %}{{ tf('dash_chip_did', label=gft['chip_label']) }}{% else %}— {% endif %}{% if gft['kind'] == 'chip' %}{% elif gft['kind'] == 'cash' %}{{ t('gift_cash') }}{% if gft['item_name'] %}: {{ (gft['item_name_he'] if rtl and gft['item_name_he'] else gft['item_name']) }}{% endif %}{% else %}{{ (gft['item_name_he'] if rtl and gft['item_name_he'] else gft['item_name']) or '—' }}{% if gft['qty'] > 1 %} ×{{ gft['qty'] }}{% endif %}{% endif %}
           {% if gft['status'] in ('cancelled', 'expired') %}<span class="badge badge-plain">{{ t('claim_status_' ~ gft['status']) }}</span>
           {% elif gft['status'] == 'reserved' and gft['expires_at'] and not gft['order_paid'] %}<span class="gift-until">{{ t('dash_queue_expires') }} {{ fmt_date(gft['expires_at']) }}</span>{% endif %}
@@ -45,7 +45,7 @@
           {% endif %}
           {% if gft['guest_email'] and _thank %}
           {%- set _gift = gft['chip_gift'] if gft['kind'] == 'chip' else t('dash_thank_item_cash') if gft['kind'] == 'cash' else ((gft['item_name_he'] if rtl and gft['item_name_he'] else gft['item_name']) or t('dash_thank_item_cash')) -%}
-          <a class="link-btn" href="mailto:{{ gft['guest_email'] }}?subject={{ tf('dash_thank_mail_subj', item=_gift) | urlencode }}&amp;body={{ tf('dash_thank_mail_body', name=gft['guest_name'], item=_gift, couple=pick(reg, 'couple_names') or '') | urlencode }}">{{ t('dash_thank_write') }}</a>
+          <a class="link-btn" href="mailto:{{ gft['guest_email'] }}?subject={{ tf('dash_thank_mail_subj', item=_gift) | urlencode }}&amp;body={{ tf('dash_thank_mail_body', name=gft['from'], item=_gift, couple=pick(reg, 'couple_names') or '') | urlencode }}">{{ t('dash_thank_write') }}</a>
           {% endif %}
           {% if gft['status'] in ('reserved', 'reported') and gft['order_paid'] %}
           <a class="link-btn" href="{{ url_for('contact', topic='registry') }}">{{ t('dash_order_write') }}</a>

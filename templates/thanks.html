@@ -29,7 +29,7 @@
     {# one at a time: the first is open, the rest are a line each #}
     <article class="thanks-item">
     <details class="thanks-fold" id="thanks-{{ g['anchor'] }}"{% if loop.first %} open{% endif %}>
-      <summary><span><strong class="thanks-name"><bdi>{{ g['guest_name'] }}</bdi></strong>
+      <summary><span><strong class="thanks-name"><bdi>{{ g['from'] }}</bdi></strong>
         <span class="thanks-gift">
           {% if g['kind'] == 'outside' %}<bdi>{{ g['item_name'] or t('outside_gift_some') }}</bdi>
           {% elif g['kind'] == 'chip' %}<bdi>{{ g['chip_label'] }}</bdi>
@@ -68,7 +68,7 @@
            data-email="{{ g['guest_email'] or '' }}"
            data-subject-en="{{ g['notes']['en']['subject'] }}" data-subject-he="{{ g['notes']['he']['subject'] }}">
         <div class="thanks-note-head">
-          <label for="note-{{ g['anchor'] }}">{{ tf('thanks_note_label', name=g['guest_name']) }}</label>
+          <label for="note-{{ g['anchor'] }}">{{ tf('thanks_note_label', name=g['from']) }}</label>
           <div class="thanks-lang" role="group" aria-label="{{ t('thanks_lang_label') }}">
             <button type="button" data-note-lang="en" aria-pressed="{{ 'true' if nl == 'en' else 'false' }}" lang="en">English</button>
             <button type="button" data-note-lang="he" aria-pressed="{{ 'true' if nl == 'he' else 'false' }}" lang="he">עברית</button>
@@ -155,7 +155,7 @@
       <ul class="thanks-done-list">
         {% for g in thanked %}
         <li id="thanks-{{ g['anchor'] }}">
-          <span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> <strong><bdi>{{ g['guest_name'] }}</bdi></strong>
+          <span><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> <strong><bdi>{{ g['from'] }}</bdi></strong>
             — {% if g['kind'] == 'outside' %}<bdi>{{ g['item_name'] or t('outside_gift_some') }}</bdi>{% elif g['kind'] == 'chip' %}<bdi>{{ g['chip_label'] }}</bdi>{% elif g['kind'] == 'cash' %}{{ t('gift_cash') }}{% else %}{{ (g['item_name_he'] if rtl and g['item_name_he'] else g['item_name']) or t('gift_cash') }}{% endif %}</span>
           <form method="post" action="{{ g['toggle_url'] }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -167,7 +167,7 @@
             <summary>{{ t('thanks_note_see') }}</summary>
             <form method="post" action="{{ url_for('claim_note', claim_id=g['id']) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label class="sr-only" for="mine-{{ g['anchor'] }}">{{ tf('thanks_note_label', name=g['guest_name']) }}</label>
+              <label class="sr-only" for="mine-{{ g['anchor'] }}">{{ tf('thanks_note_label', name=g['from']) }}</label>
               <textarea id="mine-{{ g['anchor'] }}" name="note" rows="8" required maxlength="{{ note_max }}" dir="auto">{{ g['thanks_note'] }}</textarea>
               <button class="btn btn-primary btn-sm" type="submit">{{ t('asks_save') }}</button>
             </form>
