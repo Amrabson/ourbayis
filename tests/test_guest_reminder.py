@@ -18,6 +18,7 @@ FLASH_EN = "remind you on"
 @pytest.fixture
 def pinned(app_module, monkeypatch):
     monkeypatch.setattr(app_module, "_today", lambda: TODAY)
+    monkeypatch.setattr(app_module, "il_rest_ahead", lambda: 0)   # on a Friday, Shabbos's go out too: test_rest_days.py
     return app_module
 
 
@@ -283,6 +284,7 @@ def test_remind_guests_refuses_without_base_url(pinned, client, app_module, monk
 
 def test_daily_includes_remind_guests_after_remind_claims(app_module, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("OB_BACKUP_DIR", str(tmp_path / "bk"))
+    monkeypatch.setattr(app_module, "il_rest_now", lambda when=None: False)
     manage = _manage(monkeypatch)
     ran = []
     monkeypatch.setattr(manage, "cmd_fetch_rates", lambda a: 0)

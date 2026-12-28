@@ -10,6 +10,11 @@ from test_find_gift import _basket, _db, _give, _paths, _remind, esc, shop  # no
 from test_hold_longer import _day, _ends, _press
 
 
+@pytest.fixture(autouse=True)
+def _weekday(app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "il_rest_ahead", lambda: 0)   # before Shabbos it looks further: test_rest_days.py
+
+
 def _ends_in(hours, reminded="-6 days"):
     _db().execute("UPDATE claims SET expires_at=datetime('now', ?), reminded_at=datetime('now', ?)",
                   (f"+{hours} hours", reminded))

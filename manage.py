@@ -208,9 +208,25 @@ def _job_ran(name, ok):
         print(f"(couldn't note that {name} ran: {e})")
 
 
+# the daily jobs that write to people: not on Shabbos or Yom Tov
+REST_JOBS = {"cancel-unpaid", "remind-unpaid", "remind-claims", "remind-ending", "remind-guests", "remind-dates",
+             "weekly-summary", "nudge-couples", "pool-mails", "concierge-digest"}
+
+
+def _resting():
+    """app.il_rest_now(). False when the app itself is broken: the backup still has to run."""
+    try:
+        import app as A
+        return A.il_rest_now()
+    except Exception as e:  # noqa: BLE001
+        print(f"(couldn't tell whether it's Shabbos: {e})")
+        return False
+
+
 def cmd_daily(args):
     """One scheduled task for all the daily jobs (hosting plans limit how many tasks you get).
-    Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it."""
+    Each job runs even if an earlier one failed; exit 1 if any failed, so the task log shows it.
+    On Shabbos and Yom Tov REST_JOBS are left for the next day."""
     jobs = [("cancel-unpaid", cmd_cancel_unpaid, {}),   # first: a reservation goes with its order, before it runs out
             ("remind-unpaid", cmd_remind_unpaid, {}),
             ("expire-claims", cmd_expire_claims, {}),
@@ -226,8 +242,11 @@ def cmd_daily(args):
             ("fetch-rates", cmd_fetch_rates, {}),
             ("forget-old", cmd_forget_old, {}),   # before the backup, so it isn't kept there either
             ("backup", cmd_backup, {"dest": None, "keep": 14})]
-    failed = []
+    failed, resting = [], _resting()
     for name, fn, kw in jobs:
+        if resting and name in REST_JOBS:
+            print(f"== {name}: not on Shabbos or Yom Tov")
+            continue
         print(f"== {name}")
         try:
             rc = fn(argparse.Namespace(**kw)) or 0

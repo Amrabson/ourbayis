@@ -4952,6 +4952,20 @@ def il_rest_day(d):
     return d.weekday() == 5 or bool(note) and note[0] in ("shabbos", "yomtov")
 
 
+def il_rest_now(when=None):
+    """Is it Shabbos or Yom Tov in Israel (now), or the eve of it from three in the afternoon? The daily task sends no emails then."""
+    when = when or il_now()
+    return il_rest_day(when.date()) or when.hour >= 15 and il_rest_day(when.date() + timedelta(days=1))
+
+
+def il_rest_ahead():
+    """How many of the next daily tasks, one after the other, will send nothing: what falls due on those days goes out today."""
+    now, n = il_now(), 0
+    while il_rest_now(now + timedelta(days=n + 1)):
+        n += 1
+    return n
+
+
 def il_working_day(d):
     """Sunday to Thursday, and not Yom Tov: the "one working day" the quote promise counts in."""
     return d.weekday() in (6, 0, 1, 2, 3) and not il_rest_day(d)
@@ -7673,7 +7687,8 @@ REMIND_SEND_LIMIT = 500   # per run, so a backlog never floods the outbox
 
 
 def send_guest_reminders(db, today=None):
-    """Queue the one "remind me" email for every reminder due today or earlier, then delete the row. A row whose
+    """Queue the one "remind me" email for every reminder due today or earlier (or on Shabbos or Yom Tov, when today is the
+    last day before it), then delete the row. A row whose
     registry is a draft, closed, or past its date is deleted without sending. Needs a request context (ext_url).
     Returns (sent, dropped)."""
     today = today or _today()
@@ -7681,7 +7696,7 @@ def send_guest_reminders(db, today=None):
         "SELECT g.id AS gid, g.email, g.lang AS glang, r.id AS rid, r.slug, r.couple_names, r.couple_names_he,"
         " r.event_type, r.event_date, r.visibility, r.closed_at FROM guest_reminders g"
         " JOIN registries r ON r.id = g.registry_id WHERE g.send_on <= ? ORDER BY g.send_on, g.id LIMIT ?",
-        (today.isoformat(), REMIND_SEND_LIMIT)).fetchall()
+        ((today + timedelta(days=il_rest_ahead())).isoformat(), REMIND_SEND_LIMIT)).fetchall()
     sent = dropped = 0
     for r in rows:
         ev = _event_day(r["event_date"])
@@ -8264,13 +8279,13 @@ HOLD_ENDING_LIMIT = 200   # per run
 
 
 def send_hold_endings(db):
-    """Queue one email for each reservation that runs out in the next two days, while the guest can still extend it.
-    Extended, it gets another one before its new end (`claims.ending_mailed` holds the end it was sent for). Gifts
-    reserved together share one. Needs a request context (mail_url). Returns how many were queued."""
+    """Queue one email for each reservation that runs out in the next two days, while the guest can still extend it (sooner
+    before Shabbos or Yom Tov, when nothing goes out). Extended, it gets another one before its new end (`claims.ending_mailed`
+    holds the end it was sent for). Gifts reserved together share one. Needs a request context (mail_url). Returns how many were queued."""
     rows = db.execute(
         "SELECT * FROM claims WHERE status='reserved' AND guest_email != '' AND expires_at > ? AND expires_at <= ?"
         " AND ending_mailed != expires_at AND reminded_at <= ? ORDER BY expires_at, id",
-        (_utc_stamp(), _utc_stamp(timedelta(days=HOLD_ENDING_DAYS)),
+        (_utc_stamp(), _utc_stamp(timedelta(days=HOLD_ENDING_DAYS + il_rest_ahead())),
          _utc_stamp(-timedelta(days=HOLD_ENDING_QUIET)))).fetchall()
     mails = {}   # one per basket, or per gift
     for c in rows:
