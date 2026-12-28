@@ -132,6 +132,33 @@ def test_what_came_together_is_marked_together(paid):
     assert "packet-sent" in _page(admin, kettle).split('id="update-delivered"')[1][:300]
 
 
+def test_a_corrected_number_or_day_is_for_the_whole_order(paid):
+    """Changed on one gift only, the others kept the wrong number: they were no longer one order, and the guest got two emails."""
+    admin, (kettle, platta, towels) = paid
+    _ordered(admin, kettle, store_paid_nis="1200", **{"with": [platta]})
+    share = [r["store_paid_nis"] for r in _reqs()]
+    packet = _page(admin, kettle).split('class="packet-done"')[1].split("</form>")[0]
+    assert _with(packet) == {platta: True} and "What the store charged for this one" in packet
+    said = _ordered(admin, kettle, store_order_ref="K2", eta_date="2027-01-14", store_paid_nis=str(share[0]), **{"with": [platta, towels]})
+    assert "Saved for 2 gifts (store order K2)." in said
+    rows = _reqs()
+    assert [(r["status"], r["store_order_ref"], r["eta_date"]) for r in rows] == [("ordered", "K2", "2027-01-14")] * 2 + [("paid", "", "")]
+    assert [r["store_paid_nis"] for r in rows] == share                                     # it's one gift's share, not the order's total
+    assert "one email for 2 gifts" in _page(admin, platta)
+    _ordered(admin, platta, store_order_ref="K3")                                           # its box was unticked: sent again by itself
+    assert [r["store_order_ref"] for r in _reqs()] == ["K2", "K3", ""]
+
+
+def test_the_note_to_self_leaves_the_order_number_alone(paid):
+    admin, (kettle, _platta, towels) = paid
+    _ordered(admin, kettle, eta_date="2027-01-14")
+    form = _page(admin, kettle).split(f'action="/admin/concierge/{kettle}/save"')[1].split("</form>")[0]
+    assert "store_order_ref" not in form and "store_order_ref" in _page(admin, towels).split(f"/{towels}/save")[1].split("</form>")[0]
+    _post(admin, f"/admin/concierge/{kettle}/save", f"/admin/concierge/{kettle}", admin_note="Called KSP")
+    row = _reqs()[0]
+    assert (row["store_order_ref"], row["eta_date"], row["admin_note"]) == ("K1", "2027-01-14", "Called KSP")
+
+
 def test_in_hebrew(shop, client, app_module):  # noqa: F811
     guest, slug, ids = shop
     client.get("/dashboard?lang=he")

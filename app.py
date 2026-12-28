@@ -5438,7 +5438,7 @@ def _concierge_packet(db, row, item, reg):
     if cart:
         text += "\n\nIn the same cart:\n" + "\n".join("#%d %s, ₪%s\n%s" % (c["id"], c["name"], _concierge_money(c["price"]), c["url"]) for c in cart)
     return dict(
-        cart=cart, box=[dict(id=r["id"], name=_concierge_one_name(db, r, "en")) for r in _concierge_came_with(db, row)],
+        cart=cart, box=[dict(id=r["id"], name=_concierge_one_name(db, r, "en")) for r in _concierge_came_with(db, row)],   # (or homes)
         url=url, tagged=tagged, fields=[] if closed else ob_packet.fields(row, item), delivery_note=note,
         text=text,
         price_now=now_price, price_was=was, price_changed=bool(item is not None and now_price and now_price != was),
@@ -5447,8 +5447,8 @@ def _concierge_packet(db, row, item, reg):
 
 
 def _concierge_came_with(db, row):
-    """The gifts still on their way in the same order at the store: they may have come in the same delivery."""
-    if row["homes"] or row["status"] != "ordered" or not row["store_order_ref"]:
+    """The gifts (or homes) still on their way in the same order at the store: gifts may have come in the same delivery."""
+    if row["status"] != "ordered" or not row["store_order_ref"]:
         return []
     return [r for r in _concierge_rest(db, row) if (r["status"], r["store_order_ref"]) == ("ordered", row["store_order_ref"])
             and _concierge_store(db, r) == _concierge_store(db, row)]
@@ -5576,7 +5576,8 @@ def admin_concierge_take(req_id):
 def admin_concierge_ordered(req_id):
     """The packet's last step: save the store's order number, and what it charged when that's typed in, and mark the
     request ordered, in one go, with the ones that were in the same order: `with` (gifts) or `all` (homes). They share the
-    charge by what each was quoted."""
+    charge by what each was quoted. Later on it corrects the number and the day, for the others of that order too; what the
+    store charged is then this one's own share."""
     ref = (request.form.get("store_order_ref") or "").strip()[:200]
     if not ref:
         flash("Enter the store's order number first.", "err")
@@ -5594,16 +5595,18 @@ def admin_concierge_ordered(req_id):
         if row["status"] in CONCIERGE_CLOSED:
             flash("This request is already %s." % row["status"], "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id))
-        eta = parse_eta(request.form.get("eta_date"))
+        eta, again = parse_eta(request.form.get("eta_date")), row["status"] == "ordered"
         waiting = [r["id"] for r in concierge_together(db, row) if r["status"] == "paid" and r["id"] != req_id] if row["homes"] else []
         picked = {_row_id(x) for x in request.form.getlist("with")}
-        more = [r["id"] for r in _concierge_one_cart(db, row) if r["id"] in picked and r["id"] != req_id]
-        ids = [req_id] + (waiting if request.form.get("all") else more)
+        box = [r["id"] for r in (_concierge_came_with if again else _concierge_one_cart)(db, row) if r["id"] != req_id]
+        more = (box if again else waiting) if row["homes"] and request.form.get("all") else [i for i in box if i in picked]
+        ids = [req_id] + more
         quoted = {r["id"]: (r["item_price_nis"] or 0) + (r["delivery_nis"] or 0) for r in concierge_together(db, row)}
-        for i, each in zip(ids, _share_out(cost, [quoted[i] for i in ids])):
+        charged = [cost] + [0] * len(more) if again else _share_out(cost, [quoted[i] for i in ids])
+        for i, each in zip(ids, charged):
             db.execute("UPDATE concierge_requests SET store_order_ref=?, eta_date=?, status='ordered',"
                        " updated_at=datetime('now') WHERE id=?", (ref, eta, i))
-            if cost and (len(ids) > 1 or cost != row["store_paid_nis"]):
+            if each and (each != row["store_paid_nis"] or not again and more):
                 db.execute("UPDATE concierge_requests SET store_paid_nis=? WHERE id=?", (each, i))
                 _concierge_log(db, i, "money", "Money: store charged ₪%s" % _concierge_money(each))
             _concierge_log(db, i, "status:ordered", "Ordered at the store (order %s%s)" % (
@@ -5612,6 +5615,9 @@ def admin_concierge_ordered(req_id):
         left = [r for r in _concierge_rest(db, row) if r["status"] == "paid"]
     if eta and row["need_by"] and eta > row["need_by"]:
         flash("It's needed by %s and the store says %s: write to the guest." % (eta_text(row["need_by"]), eta_text(eta)), "err")
+    if again:
+        flash("Saved%s (store order %s)." % (" for %d %s" % (len(ids), "homes" if row["homes"] else "gifts") if more else "", ref), "ok")
+        return redirect(url_for("admin_concierge_detail", req_id=req_id))
     if len(ids) > 1 and row["homes"]:
         flash("Marked as ordered for %d homes (store order %s)." % (len(ids), ref), "ok")
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
@@ -5643,7 +5649,7 @@ def admin_concierge_status(req_id):
             db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, r["id"]))
             _concierge_log(db, r["id"], "status:" + status, "Status: %s -> %s, together with #%d" % (r["status"], status, req_id))
         picked = {_row_id(x) for x in request.form.getlist("with")} if status == "delivered" else ()
-        came = [r for r in _concierge_came_with(db, row) if r["id"] in picked]   # in the same delivery
+        came = [r for r in _concierge_came_with(db, row) if r["id"] in picked and not r["homes"]]   # in the same delivery
         for r in came:
             db.execute("UPDATE concierge_requests SET status='delivered', updated_at=datetime('now') WHERE id=?", (r["id"],))
             _concierge_log(db, r["id"], "status:delivered", "Status: ordered -> delivered, together with #%d" % req_id)
@@ -5685,16 +5691,16 @@ def admin_concierge_status(req_id):
 @app.route("/admin/concierge/<int:req_id>/save", methods=["POST"])
 @admin_required
 def admin_concierge_save(req_id):
-    db = get_db()
+    """The note to self, with the store's order number and the day until it's ordered (from then on the packet's form has them)."""
+    db, f = get_db(), request.form
     with ob_db.write_txn(db):
-        n = db.execute(
-            "UPDATE concierge_requests SET admin_note=?, store_order_ref=?, eta_date=?, updated_at=datetime('now')"
-            " WHERE id=?",
-            ((request.form.get("admin_note") or "").strip()[:2000],
-             (request.form.get("store_order_ref") or "").strip()[:200], parse_eta(request.form.get("eta_date")),
-             req_id)).rowcount
-    if not n:
-        abort(404)
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        if not row:
+            abort(404)
+        db.execute("UPDATE concierge_requests SET admin_note=?, store_order_ref=?, eta_date=?, updated_at=datetime('now') WHERE id=?",
+                   ((f.get("admin_note") or "").strip()[:2000],
+                    f["store_order_ref"].strip()[:200] if "store_order_ref" in f else row["store_order_ref"],
+                    parse_eta(f["eta_date"]) if "eta_date" in f else row["eta_date"], req_id))
     flash("Saved.", "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 

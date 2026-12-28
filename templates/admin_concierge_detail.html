@@ -188,9 +188,13 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label>Store order number<input name="store_order_ref" maxlength="200" required value="{{ row['store_order_ref'] }}" autocomplete="off"></label>
             <label>Expected delivery (optional)<input name="eta_date" type="date" value="{{ row['eta_date'] }}"></label>
-            <label>What the store charged, ₪ (optional)<input name="store_paid_nis" inputmode="decimal" maxlength="10" value="{{ row['store_paid_nis'] or '' }}" placeholder="{{ (row['item_price_nis'] or 0) + (row['delivery_nis'] or 0) + pk['cart'] | sum(attribute='price') + pk['cart'] | sum(attribute='delivery') }}" autocomplete="off"></label>
+            <label>What the store charged{% if pk['box'] %} for this one{% endif %}, ₪ (optional)<input name="store_paid_nis" inputmode="decimal" maxlength="10" value="{{ row['store_paid_nis'] or '' }}" placeholder="{{ (row['item_price_nis'] or 0) + (row['delivery_nis'] or 0) + pk['cart'] | sum(attribute='price') + pk['cart'] | sum(attribute='delivery') }}" autocomplete="off"></label>
             {% if pk['cart'] %}<fieldset class="packet-with"><legend>In this store order too (untick what isn't)</legend>
               {% for c in pk['cart'] %}<label class="check-label"><input type="checkbox" name="with" value="{{ c['id'] }}" checked> <span dir="auto">#{{ c['id'] }} {{ c['name'] }}</span></label>{% endfor %}
+            </fieldset>
+            {% elif pk['box'] and row['homes'] %}<label class="check-label"><input type="checkbox" name="all" value="1" checked> <span>Change it for the other {{ pk['box'] | length }} of this store order too</span></label>
+            {% elif pk['box'] %}<fieldset class="packet-with"><legend>Change the number and the day for these too</legend>
+              {% for c in pk['box'] %}<label class="check-label"><input type="checkbox" name="with" value="{{ c['id'] }}" checked> <span dir="auto">#{{ c['id'] }} {{ c['name'] }}</span></label>{% endfor %}
             </fieldset>{% endif %}
             {% set _left = homes | selectattr('status', 'equalto', 'paid') | list | length %}
             {% if row['status'] == 'paid' and _left > 1 %}<label class="check-label"><input type="checkbox" name="all" value="1"> <span>The store took all {{ _left }} homes in this one order</span></label>{% endif %}
@@ -304,7 +308,7 @@
     <form method="post" action="{{ url_for('admin_concierge_status', req_id=row['id']) }}" data-confirm="Mark as delivered? The recipient's address is deleted when a request is delivered.">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="status" value="delivered">
-      {% if pk['box'] %}<fieldset class="packet-with"><legend>Came in the same delivery</legend>
+      {% if pk['box'] and not row['homes'] %}<fieldset class="packet-with"><legend>Came in the same delivery</legend>
         {% for c in pk['box'] %}<label class="check-label"><input type="checkbox" name="with" value="{{ c['id'] }}"> <span dir="auto">#{{ c['id'] }} {{ c['name'] }}</span></label>{% endfor %}
       </fieldset>{% endif %}
       <button class="btn btn-primary" type="submit">It arrived: mark as delivered</button>
@@ -377,8 +381,10 @@
 
   <form method="post" action="{{ url_for('admin_concierge_save', req_id=row['id']) }}" class="stack-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if row['status'] != 'ordered' or pk['closed'] %}{# once ordered, the packet's last step has them #}
     <label>Store order reference<input name="store_order_ref" maxlength="200" value="{{ row['store_order_ref'] }}"></label>
     <label>Expected delivery<input name="eta_date" type="date" value="{{ row['eta_date'] }}"></label>
+    {% endif %}
     <label>Note to self<textarea name="admin_note" rows="4" maxlength="2000">{{ row['admin_note'] }}</textarea></label>
     <button class="btn btn-primary" type="submit">Save</button>
   </form>

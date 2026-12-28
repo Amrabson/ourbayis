@@ -153,6 +153,10 @@ def test_the_admin_goes_from_home_to_home(shop, app_module):  # noqa: F811
     assert "/admin/concierge/%d" % ids[1] in r.headers["Location"]
     c.post("/admin/concierge/%d/ordered" % ids[1], data=dict(csrf_token=tok, store_order_ref="B2", all="1"))
     assert [(x["status"], x["store_order_ref"]) for x in _rows()] == [("ordered", "A1"), ("ordered", "B2"), ("ordered", "B2")]
+    page = _html(c, "/admin/concierge/%d" % ids[1])
+    assert "Change it for the other 1 of this store order too" in page and "Came in the same delivery" not in page
+    c.post("/admin/concierge/%d/ordered" % ids[1], data=dict(csrf_token=tok, store_order_ref="B3", all="1"))   # the number was mistyped
+    assert [x["store_order_ref"] for x in _rows()] == ["A1", "B3", "B3"]
 
 
 @pytest.mark.parametrize("lang", ["en", "he"])
