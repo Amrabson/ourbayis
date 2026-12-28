@@ -21,7 +21,7 @@ import time
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from datetime import date, datetime, timedelta, timezone
-from functools import wraps
+from functools import lru_cache, wraps
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from pathlib import Path
 
@@ -446,8 +446,7 @@ def mail_item_pic(item, lang="en"):
         image = (item["image"] or "").strip()
         if not image.startswith("https://"):
             return None
-        name = item["name_he"] if lang == "he" and item["name_he"] else item["name"]
-        return {"name": name, "image": image}
+        return {"name": pick(item, "name", lang), "image": image}
     except (KeyError, IndexError, TypeError):
         return None
 
@@ -483,15 +482,13 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
             continue
         lang = person["lang"] if person["lang"] in ("en", "he") else fallback_lang
         he = lang == "he"
-        words = dict(kw)
-        if isinstance(words.get("note"), dict):  # {"en": ..., "he": ...}: each reader gets their language
-            words["note"] = words["note"].get(lang, "")
+        words = {k: v.get(lang, "") if isinstance(v, dict) else v for k, v in kw.items()}  # {"en": ..., "he": ...}
         words.setdefault("note", "")
         words.setdefault("title", (reg["title_he"] if he and reg["title_he"] else reg["title"]))
         words["msg"] = (_t("mail_reserved_msg", lang).format(msg=kw["guest_message"])
                         if kw.get("guest_message") else "")
         if item is not None:
-            name = item["name_he"] if he and item["name_he"] else item["name"]
+            name = pick(item, "name", lang)
             words["item"] = f"{name} ×{qty}" if qty > 1 else name
         elif item_label:  # a ready-made label: a general cash gift, or a chip-in ("₪180 toward Fridge")
             words["item"] = item_label
@@ -512,7 +509,7 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
 
 def chip_label(amount_minor, item_name, item_name_he, lang):
     """"₪180 toward Fridge" / "₪180 עבור מקרר": how a chip-in contribution reads in mails and lists."""
-    name = item_name_he if lang == "he" and item_name_he else item_name
+    name = he_order(item_name_he or item_name) if lang == "he" else item_name
     return tf("chip_toward", lang, amount=ob_money.fmt_minor(amount_minor or 0, "ILS", lang), item=name or "")
 
 
@@ -536,7 +533,7 @@ def notify_guest(db, claim, key, note=None, more=0, reply_to=""):
         he = lang == "he"
         kw = dict(couple=(reg["couple_names_he"] if he and reg["couple_names_he"] else reg["couple_names"]) or _t("the_couple", lang),
                   title=reg["title_he"] if he and reg["title_he"] else reg["title"],
-                  item=((item["name_he"] if he and item["name_he"] else item["name"]) if item else _t("gift_cash", lang)),
+                  item=pick(item, "name", lang) if item else _t("gift_cash", lang),
                   link=mail_url("registry", lang, slug=reg["slug"]))
         if claim["kind"] == "chip" and item:
             kw["item"] = chip_label(claim["amount_minor"], item["name"], item["name_he"], lang)
@@ -573,7 +570,7 @@ def send_guest_link(db, claim_id, token, to, lang):
     if item is not None and c["kind"] == "chip":
         item_label = chip_label(c["amount_minor"], item["name"], item["name_he"], lang)
     elif item is not None:
-        name = item["name_he"] if he and item["name_he"] else item["name"]
+        name = pick(item, "name", lang)
         item_label = f"{name} ×{c['qty']}" if (c["qty"] or 1) > 1 else name
     else:
         item_label = _t("gift_cash", lang)
@@ -906,12 +903,27 @@ def can_manage(reg):
         "SELECT 1 FROM registry_members WHERE registry_id=? AND user_id=?", (reg["id"], uid)).fetchone() is not None
 
 
+# (each piece has a limit, or a long English message with numbers in it would take seconds)
+_HE_APART = re.compile(r"([A-Za-z][^\u0590-\u05FF\u200f]{0,80}?)(?=\s{0,3}[,;:·|—–(]\s{0,3}[₪$~≈×]?\d[\d.,×x/%+\s-]{0,30}[\u05D0-\u05EA])")
+_HE_PLUS = re.compile(r"([A-Za-z][^\u0590-\u05FF]{0,80}\+)(?=[\s,)]|$)")
+
+
+@lru_cache(maxsize=8192)
+def he_order(text):
+    """A Hebrew line that a browser shows in order. After a name in English letters it takes a number as part of the name, so "Midea
+    (14 מערכות)" has the 14 on the wrong side, and the plus of "IKEA 365+" goes before IKEA. A mark that isn't seen, right-to-left
+    after the name (U+200F) or left-to-right after the plus (U+200E), puts it right."""
+    return _HE_APART.sub("\\1\u200f", _HE_PLUS.sub("\\1\u200e", text)) if text and _HEBREW.search(text) else text
+
+
 def pick(row, field, lang):
     """Bilingual column: prefer the *_he variant in Hebrew, fall back to EN."""
     if lang == "he":
         he = row[field + "_he"] if (field + "_he") in row.keys() else ""
         if he:
-            return he
+            return he_order(he)
+        if isinstance(row[field], str):
+            return he_order(row[field])   # a couple's own words, in one language
     return row[field]
 
 
@@ -1602,8 +1614,7 @@ def couple_menu():
     waiting = dict(
         home=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
         + n("SELECT COUNT(*) FROM link_asks WHERE registry_id=? AND created_at >= datetime('now', '-%d days')" % LOOKING_DAYS),
-        thanks=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status IN ('reported', 'received') AND thanked=0")
-        + n("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0"),
+        thanks=notes_to_write(db, reg["id"]),
         asks=n("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''"))
     out = []
     for place, (icon, pages) in COUPLE_MENU.items():
@@ -1684,6 +1695,7 @@ def inject_globals():
         stay_days=STAY_DAYS,
         registry_share_url=registry_share_url,
         pick=lambda row, field: pick(row, field, lang),
+        pick_he=lambda row, field: pick(row, field, "he"),   # what app.js keeps for the Hebrew pages
         city_name=lambda city: ob_packet.city_shown(city, lang),
         cat_label=lambda slug: cat_label(slug, lang),
         categories=CATEGORIES,
@@ -3059,12 +3071,35 @@ def _concierge_for_home(db, rows, lang):
     return tf("homes_one", lang, item=item, home=_concierge_one_name(db, rows[0], lang))
 
 
-def _concierge_same_box(db, row):
-    """The homes the store took in one order, by its number and date: one "it's ordered" email covers them. Else just [row]."""
-    if not row["homes"] or row["status"] != "ordered" or not row["store_order_ref"]:
+def _concierge_store(db, row):
+    return ((_concierge_item_row(db, row) or {"store": ""})["store"] or "").strip()
+
+
+def _concierge_one_cart(db, row):
+    """The gifts to put in one checkout with this one: asked for together, from the same store, paid for and at the price the
+    guest agreed to. Else just [row]. (Several homes are several orders.)"""
+    def ready(r):
+        item = _concierge_item_row(db, r)
+        return (r["status"] == "paid" and not r["owed_nis"] and item is not None and _concierge_now(r, item) in (0, r["item_price_nis"])
+                and not _concierge_hold_gone(db, r))
+    store = _concierge_store(db, row)
+    if row["homes"] or not store or not ready(row):
         return [row]
-    return [r for r in concierge_together(db, row) if r["status"] == "ordered"
-            and (r["store_order_ref"], r["eta_date"]) == (row["store_order_ref"], row["eta_date"])]
+    return [r for r in concierge_together(db, row) if r["id"] == row["id"] or (ready(r) and _concierge_store(db, r) == store)]
+
+
+def _concierge_same_box(db, row):
+    """What the store took in one order, by its number and date: one "it's ordered" email covers it, and one "it's delivered"
+    for the gifts of it that came (every home has a delivery of its own). What the guest was told about before is left out,
+    unless this one was too. Else just [row]."""
+    if row["status"] != "ordered" and (row["status"] != "delivered" or row["homes"]) or not row["store_order_ref"]:
+        return [row]
+    box = [r for r in concierge_together(db, row) if (r["status"], r["store_order_ref"], r["eta_date"]) == (
+        row["status"], row["store_order_ref"], row["eta_date"]) and _concierge_store(db, r) == _concierge_store(db, row)]
+    told = {r["id"] for r in box if db.execute(   # (by us, or by the registry when the couple said it arrived)
+        "SELECT 1 FROM concierge_log WHERE request_id=? AND kind=? UNION SELECT 1 FROM claims WHERE id=? AND status='received'",
+        (r["id"], "mail:" + row["status"], r["claim_id"] or 0)).fetchone()}
+    return [r for r in box if r["id"] == row["id"] or row["id"] in told or r["id"] not in told]
 
 
 def _concierge_lines(db, rows, lang):
@@ -3220,6 +3255,15 @@ def _note_paid(db, rows):
     return ob_money.fmt_minor(minor, cur, "en")
 
 
+def _share_out(amount, sizes):
+    """`amount` in whole units, shared out by `sizes`, so that the parts add up to it."""
+    sizes, upto, out = sizes if sum(sizes) else [1] * len(sizes), 0, []
+    for size in sizes:
+        upto += size
+        out.append(-(-amount * upto // sum(sizes)) - sum(out))
+    return out
+
+
 def _concierge_quote_out(db, row, link, note="", where=""):
     """Email the quote with its payment link, and move everything it pays for to 'quoted'. Inside the caller's write
     transaction."""
@@ -3245,6 +3289,7 @@ def _concierge_quote_out(db, row, link, note="", where=""):
 def _concierge_one_left(db, row):
     """`row` was just cancelled before it was paid for: the gifts asked for with it get their delivery worked out
     again, and, if a payment link had gone out for all of them, they wait for a new quote. Returns their ids."""
+    _card_words_on(db, row)
     if not row["together"] or row["status"] not in ("new", "quoted"):
         return []
     rows = db.execute("SELECT * FROM concierge_requests WHERE together=? AND status IN ('new', 'quoted') ORDER BY id",
@@ -3581,9 +3626,14 @@ def order_line(order, status, lang):
         return ""
     if order["status"] in ("new", "quoted", "paid"):
         return tf("dash_order_open", lang, name=order["guest_name"])
-    line = tf("dash_order_made", lang, store=order["store"]) if order["store"] else _t("dash_order_made_plain", lang)
+    return _ordered_line(order, order["store"], lang)
+
+
+def _ordered_line(order, store, lang, many=""):
+    """"We ordered it from KSP. It should arrive by 14 January 2027."; about several with `many="_many"`."""
+    line = tf("dash_order_made" + many, lang, store=store) if store else _t("dash_order_made_plain" + many, lang)
     if order["eta_date"] and not _eta_passed(order):
-        line += " " + tf("dash_order_eta", lang, date=format_date(order["eta_date"], lang))
+        line += " " + tf("dash_order_eta" + many, lang, date=format_date(order["eta_date"], lang))
     return line
 
 
@@ -4564,28 +4614,61 @@ def admin_concierge():
                            catalog_slug_of=lambda r: r["item_seed"] or "item-%d" % r["catalog_id"])
 
 
-def _concierge_claim_ordered(db, req_id):
-    """Once a registry request is ordered, its reservation becomes 'reported' (the gift is on its way) exactly as
-    if the guest had reported it, so the couple's dashboard and emails are right and the hold no longer expires.
-    The couple confirms receipt themselves, as with any gift."""
-    row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
-    if not row or not row["claim_id"]:
+def _card_words_kept(db, row):
+    """The words for the card of a gift we ordered go with the gift, as any guest's message does: on the couple's overview,
+    their thank-yous, the gifts file and the keepsake. Not before it's ordered, when they're emailed to the couple too. Words that
+    already came with another gift of the same guest (a basket) stay there alone."""
+    words = (row["note"] or "").strip()
+    if words and row["claim_id"]:
+        db.execute("UPDATE claims SET message=? WHERE id=? AND COALESCE(message, '')='' AND NOT EXISTS (SELECT 1 FROM claims o"
+                   " WHERE o.registry_id=claims.registry_id AND o.guest_name=claims.guest_name AND o.message=?"
+                   " AND o.status IN ('reserved', 'reported', 'received'))",
+                   (words, row["claim_id"], words))
+
+
+def _card_words_on(db, row):
+    """The words for the card are kept on the first of the gifts ordered together. When that one is cancelled they pass to the
+    next that isn't ordered yet. (Each of several homes has its own.)"""
+    if not row["note"] or row["homes"]:
         return
-    claim = db.execute("SELECT * FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
-    if not claim or claim["status"] not in ("reserved", "expired"):
+    rest = _concierge_rest(db, row)
+    to = next((r["id"] for r in rest if r["status"] in ("new", "quoted", "paid")), None)
+    if to and not any(r["note"] for r in rest):
+        db.execute("UPDATE concierge_requests SET note=? WHERE id=?", (row["note"], to))
+        db.execute("UPDATE concierge_requests SET note='' WHERE id=?", (row["id"],))
+
+
+def _concierge_claims_ordered(db, ids):
+    """Once registry requests are ordered (`ids`: one order at the store), their reservations become 'reported' (the gifts are
+    on their way) exactly as if the guest had reported them, so the couple's dashboard is right and the hold no longer expires.
+    The couple gets one email about all of them, and confirms receipt themselves, as with any gift."""
+    went = []
+    for req_id in ids:
+        row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
+        claim = db.execute("SELECT * FROM claims WHERE id=?", ((row and row["claim_id"]) or 0,)).fetchone()
+        if not claim or claim["status"] not in ("reserved", "expired"):
+            continue
+        db.execute("UPDATE claims SET status='reported', reported_at=?, late=0, report_note='' WHERE id=?",
+                   (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), claim["id"]))
+        _log_claim_event(db, claim["id"], "reported", "owner", "concierge order")
+        _card_words_kept(db, row)
+        _concierge_log(db, req_id, "registry", "Registry gift marked as on its way; the couple was emailed")
+        item = db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"] or 0,)).fetchone()
+        if item is not None:
+            went.append((row, claim, item))
+    if not went:
         return
-    db.execute("UPDATE claims SET status='reported', reported_at=?, late=0, report_note='' WHERE id=?",
-               (datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"), claim["id"]))
-    _log_claim_event(db, claim["id"], "reported", "owner", "concierge order")
+    (row, claim, item), many = went[0], "_many" if len(went) > 1 else ""
     reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
-    item = (db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone()
-            if claim["item_id"] else None)
-    if reg is not None and item is not None:
-        gift_note = " ".join((row["note"] or "").split())[:500]
-        note = {lg: (_t("mail_reported_note", lg).format(note=gift_note) if gift_note else "") for lg in ("en", "he")}
-        notify_owner(db, reg, "mail_reported", row["lang"] if row["lang"] in ("en", "he") else "en",
-                     to_helpers=True, qty=claim["qty"] or 1, name=claim["guest_name"], note=note, item=item)
-    _concierge_log(db, req_id, "registry", "Registry gift marked as on its way; the couple was emailed")
+    words = next((r["note"] for r, _c, _i in went if (r["note"] or "").strip()), "")
+    words = "\n".join(" ".join(x.split()) for x in words.splitlines() if x.strip())[:CONCIERGE_NOTE_MAX]
+    givers, store = pool_givers(db, claim["id"]), _concierge_store(db, row)
+    notify_owner(db, reg, "mail_order_sent" + many, row["lang"] if row["lang"] in ("en", "he") else "en", to_helpers=True,
+                 item=None if many else item, qty=claim["qty"] or 1,
+                 items=lambda lg: "\n".join("• " + pick(i, "name", lg) + (" ×%d" % c["qty"] if (c["qty"] or 1) > 1 else "") for _r, c, i in went),
+                 name={lg: _givers_text(givers, lg) if givers else claim["guest_name"] for lg in ("en", "he")},
+                 line={lg: _ordered_line(row, store, lg, many) for lg in ("en", "he")},
+                 note={lg: _t("mail_reported_note", lg).format(note=words) if words else "" for lg in ("en", "he")})
 
 
 def _concierge_claim_received(db, claim_id):
@@ -4595,6 +4678,7 @@ def _concierge_claim_received(db, claim_id):
                      (claim_id,)).fetchone()
     if not row:
         return
+    _card_words_kept(db, row)   # (it may have gone from paid to here)
     db.execute("UPDATE concierge_requests SET status='delivered', street='', apt='', city='', recipient_phone='',"
                " updated_at=datetime('now') WHERE id=?", (row["id"],))
     _concierge_log(db, row["id"], "status:delivered",
@@ -5048,7 +5132,7 @@ def admin_concierge_detail(req_id):
                            due_asks=_asks_or_total(_concierge_due(db, row)),
                            hold_gone=row["status"] in ("new", "quoted", "paid") and _concierge_hold_gone(db, row),
                            homes=[r for r in concierge_together(db, row)] if row["homes"] else [],
-                           together=[dict(id=r["id"], status=r["status"], name=_concierge_one_name(db, r, "en"),
+                           together=[dict(id=r["id"], status=r["status"], name=_concierge_one_name(db, r, "en"), note=r["note"],
                                           store=(_concierge_item_row(db, r) or {"store": ""})["store"] or "")
                                      for r in concierge_together(db, row) if r["id"] != row["id"]],
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
@@ -5311,14 +5395,15 @@ def admin_concierge_send_update(req_id, key):
         if upd is None:
             flash("That email doesn't apply to this request any more.", "err")
             return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#packet")
+        box = _concierge_same_box(db, row)
         if key == "remind":   # one reminder for gifts paid for together
             _concierge_remind(db, row, upd, "Sent: %s" % upd["title"])
         else:
             _concierge_send(db, row, upd["subject"], upd["body"], key, "Sent: %s" % upd["title"])
-        if key == "ordered":
-            for r in _concierge_same_box(db, row):
+        if key in ("ordered", "delivered"):
+            for r in box:
                 if r["id"] != req_id:
-                    _concierge_log(db, r["id"], "mail:ordered", "Sent together with #%d" % req_id)
+                    _concierge_log(db, r["id"], "mail:" + key, "Sent together with #%d" % req_id)
     flash("Sent to %s." % row["guest_email"], "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id) + "#update-" + key)
 
@@ -5346,12 +5431,27 @@ def _concierge_packet(db, row, item, reg):
     now_price = _concierge_now(row, item)
     was = row["item_price_nis"] or 0
     closed = row["status"] in CONCIERGE_CLOSED
+    cart = [dict(id=r["id"], name=_concierge_one_name(db, r, "en"), price=r["item_price_nis"] or 0, delivery=r["delivery_nis"] or 0,
+                 note=r["note"], url=link if valid_http_url(link) else "")
+            for r in _concierge_one_cart(db, row) if r["id"] != row["id"] for link in [(_concierge_item_row(db, r)["url"] or "").strip()]]
+    text = "" if closed else ob_packet.packet_text(row, item, url, note)
+    if cart:
+        text += "\n\nIn the same cart:\n" + "\n".join("#%d %s, ₪%s\n%s" % (c["id"], c["name"], _concierge_money(c["price"]), c["url"]) for c in cart)
     return dict(
+        cart=cart, box=[dict(id=r["id"], name=_concierge_one_name(db, r, "en")) for r in _concierge_came_with(db, row)],
         url=url, tagged=tagged, fields=[] if closed else ob_packet.fields(row, item), delivery_note=note,
-        text="" if closed else ob_packet.packet_text(row, item, url, note),
+        text=text,
         price_now=now_price, price_was=was, price_changed=bool(item is not None and now_price and now_price != was),
         ready=row["status"] == "paid" and not (row["owed_nis"] or 0), owed=row["owed_nis"] or 0, closed=closed, image=(item["image"] or "") if item is not None else "",
         updates=_concierge_updates(row, item, now_price), contact=contact)
+
+
+def _concierge_came_with(db, row):
+    """The gifts still on their way in the same order at the store: they may have come in the same delivery."""
+    if row["homes"] or row["status"] != "ordered" or not row["store_order_ref"]:
+        return []
+    return [r for r in _concierge_rest(db, row) if (r["status"], r["store_order_ref"]) == ("ordered", row["store_order_ref"])
+            and _concierge_store(db, r) == _concierge_store(db, row)]
 
 
 def concierge_paypalme_link(row):
@@ -5408,20 +5508,23 @@ def _concierge_updates(row, item, now_price):
                  + (tf("conc_mail_asks", lang, amount=_asks_text(row["pay_link"], lang)) if _asks_text(row["pay_link"], lang) else ""))
         out.append(dict(key="remind", title="Payment reminder", subject=tf("conc_upd_remind_subj", lang, **k),
                         body=tf("conc_upd_remind_body", lang, **k)))
-    if row["status"] == "ordered":
-        ref = tf("conc_upd_ordered_ref", lang, ref=row["store_order_ref"]) if row["store_order_ref"] else ""
-        if eta_text(row["eta_date"]):
-            ref += tf("conc_upd_ordered_eta", lang, date=eta_text(row["eta_date"]))
-        box = _concierge_same_box(get_db(), row)
+    if row["status"] in ("ordered", "delivered"):
+        box, many = _concierge_same_box(get_db(), row), ""
         if row["homes"]:
             kw["item"] = _concierge_for_home(get_db(), box, lang)
-        out.append(dict(key="ordered", title="It's ordered" + (" (one email for %d homes)" % len(box) if len(box) > 1 else ""),
-                        subject=tf("conc_upd_ordered_subj", lang, **kw), body=tf("conc_upd_ordered_body", lang, ref=ref, **kw)))
+        elif len(box) > 1:
+            many = "_many"
+            kw.update(item=_concierge_name(get_db(), box, lang), items="\n".join("• " + _concierge_one_name(get_db(), r, lang) for r in box))
+        one = " (one email for %d %s)" % (len(box), "homes" if row["homes"] else "gifts") if len(box) > 1 else ""
+    if row["status"] == "ordered":
+        ref = tf("conc_upd_ordered_ref", lang, ref=row["store_order_ref"]) if row["store_order_ref"] else ""
+        if row["eta_date"]:
+            ref += tf("conc_upd_ordered_eta" + many, lang, date=format_date(row["eta_date"], lang))
+        out.append(dict(key="ordered", title="It's ordered" + one, subject=tf("conc_upd_ordered%s_subj" % many, lang, **kw),
+                        body=tf("conc_upd_ordered%s_body" % many, lang, ref=ref, **kw)))
     if row["status"] == "delivered":
-        if row["homes"]:
-            kw["item"] = _concierge_for_home(get_db(), [row], lang)
-        out.append(dict(key="delivered", title="It's delivered", subject=tf("conc_upd_delivered_subj", lang, **kw),
-                        body=tf("conc_upd_delivered_own_body" if row["record_id"] else "conc_upd_delivered_body", lang, **kw)))
+        out.append(dict(key="delivered", title="It's delivered" + one, subject=tf("conc_upd_delivered%s_subj" % many, lang, **kw),
+                        body=tf("conc_upd_delivered%s%s_body" % ("_own" if row["record_id"] else "", many), lang, **kw)))
     return out
 
 
@@ -5472,7 +5575,8 @@ def admin_concierge_take(req_id):
 @admin_required
 def admin_concierge_ordered(req_id):
     """The packet's last step: save the store's order number, and what it charged when that's typed in, and mark the
-    request ordered, in one go. The charge for several homes in one order is shared out evenly."""
+    request ordered, in one go, with the ones that were in the same order: `with` (gifts) or `all` (homes). They share the
+    charge by what each was quoted."""
     ref = (request.form.get("store_order_ref") or "").strip()[:200]
     if not ref:
         flash("Enter the store's order number first.", "err")
@@ -5492,26 +5596,33 @@ def admin_concierge_ordered(req_id):
             return redirect(url_for("admin_concierge_detail", req_id=req_id))
         eta = parse_eta(request.form.get("eta_date"))
         waiting = [r["id"] for r in concierge_together(db, row) if r["status"] == "paid" and r["id"] != req_id] if row["homes"] else []
-        ids = [req_id] + (waiting if request.form.get("all") else [])   # one order at the store for every home
-        for n, i in enumerate(ids):
+        picked = {_row_id(x) for x in request.form.getlist("with")}
+        more = [r["id"] for r in _concierge_one_cart(db, row) if r["id"] in picked and r["id"] != req_id]
+        ids = [req_id] + (waiting if request.form.get("all") else more)
+        quoted = {r["id"]: (r["item_price_nis"] or 0) + (r["delivery_nis"] or 0) for r in concierge_together(db, row)}
+        for i, each in zip(ids, _share_out(cost, [quoted[i] for i in ids])):
             db.execute("UPDATE concierge_requests SET store_order_ref=?, eta_date=?, status='ordered',"
                        " updated_at=datetime('now') WHERE id=?", (ref, eta, i))
             if cost and (len(ids) > 1 or cost != row["store_paid_nis"]):
-                each = cost // len(ids) + (1 if n < cost % len(ids) else 0)
                 db.execute("UPDATE concierge_requests SET store_paid_nis=? WHERE id=?", (each, i))
                 _concierge_log(db, i, "money", "Money: store charged ₪%s" % _concierge_money(each))
             _concierge_log(db, i, "status:ordered", "Ordered at the store (order %s%s)" % (
                 ref, ", expected by " + eta_text(eta) if eta else ""))
-            _concierge_claim_ordered(db, i)
+        _concierge_claims_ordered(db, ids)
+        left = [r for r in _concierge_rest(db, row) if r["status"] == "paid"]
     if eta and row["need_by"] and eta > row["need_by"]:
         flash("It's needed by %s and the store says %s: write to the guest." % (eta_text(row["need_by"]), eta_text(eta)), "err")
-    if len(ids) > 1:
+    if len(ids) > 1 and row["homes"]:
         flash("Marked as ordered for %d homes (store order %s)." % (len(ids), ref), "ok")
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
     if waiting:
         flash("#%d is ordered. This is the next home: %d to go." % (req_id, len(waiting)), "ok")
         return redirect(url_for("admin_concierge_detail", req_id=waiting[0], _anchor="packet"))
-    flash("Marked as ordered (store order %s)." % ref, "ok")
+    flash("%s as ordered (store order %s).%s" % (
+        "Marked %d gifts" % len(ids) if len(ids) > 1 else "Marked", ref,
+        " Still to order: %s." % ", ".join("#%d %s%s" % (
+            r["id"], _concierge_one_name(db, r, "en"), " at " + _concierge_store(db, r) if _concierge_store(db, r) else "") for r in left)
+        if left else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
 
 
@@ -5531,6 +5642,11 @@ def admin_concierge_status(req_id):
         for r in with_it:   # asked for together: one quote, one payment
             db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, r["id"]))
             _concierge_log(db, r["id"], "status:" + status, "Status: %s -> %s, together with #%d" % (r["status"], status, req_id))
+        picked = {_row_id(x) for x in request.form.getlist("with")} if status == "delivered" else ()
+        came = [r for r in _concierge_came_with(db, row) if r["id"] in picked]   # in the same delivery
+        for r in came:
+            db.execute("UPDATE concierge_requests SET status='delivered', updated_at=datetime('now') WHERE id=?", (r["id"],))
+            _concierge_log(db, r["id"], "status:delivered", "Status: ordered -> delivered, together with #%d" % req_id)
         db.execute("UPDATE concierge_requests SET status=?, updated_at=datetime('now') WHERE id=?", (status, req_id))
         gone = [r["id"] for r in [row] + with_it if _concierge_hold_paid(db, r)] if status == "paid" else []
         asked = status == "paid" and row["status"] in CONCIERGE_UNPAID and _ask_address_paid(db, [row] + with_it)
@@ -5540,22 +5656,24 @@ def admin_concierge_status(req_id):
         if status != row["status"]:
             _concierge_log(db, req_id, "status:" + status, "Status: %s -> %s" % (row["status"], status))
             if status == "ordered":
-                _concierge_claim_ordered(db, req_id)
-        if status in CONCIERGE_CLOSED:  # the recipient's address is not kept once it's over
+                _concierge_claims_ordered(db, [req_id])
+        for r in [row] + came if status in CONCIERGE_CLOSED else []:  # the recipient's address is not kept once it's over
             db.execute("UPDATE concierge_requests SET street='', apt='', city='', recipient_phone='' WHERE id=?",
-                       (req_id,))
+                       (r["id"],))
         if status == "cancelled" and row["claim_id"]:
             c = db.execute("SELECT status FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
             if c and c["status"] in ("reserved", "reported"):
                 _cancel_claim_row(db, row["claim_id"], "owner")  # frees the registry item for other guests
         if status == "cancelled":
             _own_order_back(db, row)
-        elif status == "delivered" and row["record_id"]:   # on their "Receipts and warranties" from today
-            db.execute("UPDATE home_records SET got_on=? WHERE id=?", (il_now().date().isoformat(), row["record_id"]))
+        for r in [row] + came if status == "delivered" else []:
+            if r["record_id"]:   # on their "Receipts and warranties" from today
+                db.execute("UPDATE home_records SET got_on=? WHERE id=?", (il_now().date().isoformat(), r["record_id"]))
         left = _concierge_one_left(db, row) if status == "cancelled" else []
-    flash("Status: %s.%s%s%s%s" % (
+    flash("Status: %s.%s%s%s%s%s" % (
         status, " Also %s, %s together." % (", ".join("#%d" % r["id"] for r in with_it),
                                             "paid for" if status == "paid" else "quoted") if with_it else "",
+        " Also %s." % ", ".join("#%d" % r["id"] for r in came) if came else "",
         " Written down: the guest paid %s." % noted if noted else "",
         " The reservation of %s had run out and the gift isn't free any more: write to the guest before you order." % (
             ", ".join("#%d" % i for i in gone)) if gone else "",
@@ -6800,6 +6918,14 @@ def _pool_order_url(pool, goods, reg):
     return url_for("concierge_form", slug=catalog_slug(goods[0]), **to)
 
 
+def _pool_orders(db, pool):
+    """The orders of the gift on a page, without cancelled ones: one row, or one for each gift of a set."""
+    if not pool["req_id"]:
+        return []
+    return db.execute("SELECT * FROM concierge_requests WHERE (id=? OR (together=? AND ?)) AND status != 'cancelled' ORDER BY id",
+                      (pool["req_id"], pool["req_id"], pool["set_slug"] != "")).fetchall()
+
+
 def _pool_view(db, pool):
     """Everything a page about giving together shows, for friends and for the person who started it."""
     lang, cur = current_lang(), pool["currency"]
@@ -6808,10 +6934,11 @@ def _pool_view(db, pool):
     goods.sort(key=lambda r: ids.index(r["id"]))
     reg = db.execute("SELECT * FROM registries WHERE id=?", (pool["registry_id"],)).fetchone() if pool["registry_id"] else None
     people = db.execute("SELECT * FROM pool_people WHERE pool_id=? ORDER BY id", (pool["id"],)).fetchall()
-    req = db.execute("SELECT * FROM concierge_requests WHERE id=? AND status != 'cancelled'", (pool["req_id"],)).fetchone()
+    reqs = _pool_orders(db, pool)
+    on_way = [r for r in reqs if r["status"] != "delivered"]
     state = "open"
-    if req:
-        state = "delivered" if req["status"] == "delivered" else "ordered"
+    if reqs:   # "asked": we have the request, and nothing is ordered before it's paid for
+        state = "delivered" if not on_way else "ordered" if any(r["status"] in ("ordered", "delivered") for r in reqs) else "asked"
     elif len(goods) < len(ids) or not all(concierge_ok(r) for r in goods) or (
             pool["set_slug"] and pool["set_slug"] not in {s["slug"] for s in gift_sets(db)}):
         state = "gone"
@@ -6824,8 +6951,8 @@ def _pool_view(db, pool):
     goal, got = _pool_goal(goods, cur) if goods else 0, sum(p["amount_minor"] for p in people)
     money = lambda minor: ob_money.fmt_minor(minor, cur, lang)  # noqa: E731
     left = goal - got if goal - got >= 100 else 0   # (less than the smallest amount anyone can give is nothing)
-    return dict(pool=pool, goods=goods, reg=reg, people=people, req=req, state=state, cur=cur, money=money, goal=goal, got=got,
-                eta=req["eta_date"] if state == "ordered" and req["eta_date"] and not _eta_passed(req) else "",
+    return dict(pool=pool, goods=goods, reg=reg, people=people, reqs=reqs, state=state, cur=cur, money=money, goal=goal, got=got,
+                eta=max(r["eta_date"] for r in on_way) if on_way and all(r["eta_date"] and not _eta_passed(r) for r in on_way) else "",
                 left=left, pct=min(100, got * 100 // goal) if goal else 0,
                 came=sum(p["amount_minor"] for p in people if p["paid"]), quick=_pool_quick(left, cur),
                 couple=(pick(reg, "couple_names", lang) or pick(reg, "title", lang)) if reg else "",
@@ -6925,7 +7052,7 @@ def _pool_mail(db, pool, key):
 
 
 def _pool_changed(db, pool):
-    """Something happened on the page: said once a day (pool_mails), or right away when there's enough for the gift."""
+    """Something changed on the page: said once a day (pool_mails), or right away when there's enough for the gift."""
     if not _pool_view(db, pool)["left"] and db.execute("UPDATE pools SET told=1, news=0 WHERE id=? AND told=0", (pool["id"],)).rowcount:
         _pool_mail(db, pool, "pool_full")
     else:
@@ -6934,8 +7061,8 @@ def _pool_changed(db, pool):
 
 def pool_mails(db):
     """One email at most a day to whoever started a page for friends: the gift can't be given any more; it's time to order (the day
-    before the day they chose, or a week without one); or friends joined or paid. The first two once each. Not on Shabbos or Yom
-    Tov. `manage.py pool-mails`, part of `daily`. Returns how many."""
+    before the day they chose, or a week without one); or friends joined, sent their part or left, also once it's ordered. The
+    first two once each. Not on Shabbos or Yom Tov. `manage.py pool-mails`, part of `daily`. Returns how many."""
     if il_rest_day(il_now().date()):
         return 0
     today, n = _today(), 0
@@ -6948,6 +7075,8 @@ def pool_mails(db):
             by = _event_day(pool["by_date"])
             due = 0 <= (today - by).days + 1 <= 4 if by else 7 <= _days_since(pool["created_at"]) <= 21 and len(v["people"]) > 1
             key = "by" if due and "by" not in had else "news" if pool["news"] else ""
+        elif pool["news"]:   # on its way: they pay for everyone and may still be waiting for some of it
+            key = "news"
         if not key:
             continue
         with ob_db.write_txn(db):
@@ -6964,7 +7093,7 @@ def _pool_ordered(db, row, req_id):
     pool = db.execute("SELECT * FROM pools WHERE id=?", (session.get("pool"),)).fetchone() if session.get("pool") else None
     if (pool and str(row["catalog_id"]) in pool["goods"].split(",") and not row.get("homes")
             and (pool["registry_id"] or None) == (row.get("registry_id") or None)):
-        db.execute("UPDATE pools SET req_id=? WHERE id=?", (req_id, pool["id"]))
+        db.execute("UPDATE pools SET req_id=?, news=0 WHERE id=?", (req_id, pool["id"]))
         session.pop("pool")
 
 
@@ -6988,9 +7117,20 @@ def _pool_card(v, names, lang):
     return words + ("\n" if words else "") + end, left_out
 
 
+_POOL_ORDERS = (" FROM concierge_requests q JOIN pools p ON p.req_id != 0"
+                " AND (p.req_id=q.id OR (p.req_id=q.together AND p.set_slug != ''))")
+
+
+def registry_givers(db, reg_id):
+    """{claim id: names} for the gifts on a registry that friends gave together, for the couple's own pages."""
+    return {r["claim_id"]: pool_givers(db, r["claim_id"]) for r in db.execute(
+        "SELECT q.claim_id" + _POOL_ORDERS + " WHERE q.claim_id IN (SELECT id FROM claims WHERE registry_id=?)", (reg_id,)).fetchall()}
+
+
 def pool_givers(db, claim_id):
-    """Who gave a gift friends ordered together, as names to write to: [names], or [] for any other gift."""
-    pool = db.execute("SELECT p.* FROM concierge_requests q JOIN pools p ON p.req_id=q.id WHERE q.claim_id=?", (claim_id or 0,)).fetchone()
+    """Who gave a gift friends ordered together, as names to write to: [names], or [] for any other gift. Every gift of a set
+    they gave is from all of them."""
+    pool = db.execute("SELECT p.*" + _POOL_ORDERS + " WHERE q.claim_id=?", (claim_id or 0,)).fetchone()
     names = [r["name"] for r in db.execute("SELECT name FROM pool_people WHERE pool_id=? ORDER BY id", (pool["id"],))] if pool else []
     return names if not pool or pool["name"] in names else [pool["name"]] + names
 
@@ -7118,12 +7258,36 @@ def _pool_by_token(db, token, mine=False):
     return row or abort(404)
 
 
+def _pool_join(pool_id, row_id):
+    """This browser is that person on that page, until it's closed."""
+    ins = session.get("pool_in") or {}   # {page id: this visitor's row on it}
+    ins.pop(str(pool_id), None)
+    session["pool_in"] = dict(list(ins.items())[-9:], **{str(pool_id): row_id})
+
+
+@app.route("/together/in/<token>")
+def together_in(token):
+    """A friend's own way back to their part. The cookie that knows them goes when they close the browser, so app.js keeps this
+    link on their device (with their other gifts) and follows it when they open the page again. They end up on the address
+    everybody has, so passing it on gives nothing away. It says ?in=1, or 0 when they're no longer on the page."""
+    try:
+        pool_id, row_id = (int(x) for x in _gift_signer("pool-in").loads(token))
+    except (BadSignature, TypeError, ValueError):
+        abort(404)
+    page = _pool_token(pool_id)
+    _pool_by_token(get_db(), page)   # a page that's gone is a 404 here, at the address app.js then forgets
+    there = get_db().execute("SELECT 1 FROM pool_people WHERE id=? AND pool_id=?", (row_id, pool_id)).fetchone()
+    if there:
+        _pool_join(pool_id, row_id)
+    return redirect(url_for("together_page", token=page, **{"in": 1 if there else 0}))
+
+
 @app.route("/together/<token>", methods=["GET", "POST"])
 def together_page(token):
     """The page friends open: what the gift is, how far it is, and "I'm in"."""
     db, lang = get_db(), current_lang()
     pool = _pool_by_token(db, token)
-    ins = session.get("pool_in") or {}   # {page id: this visitor's row on it}
+    ins = session.get("pool_in") or {}
     mine = db.execute("SELECT * FROM pool_people WHERE id=? AND pool_id=?", (ins.get(str(pool["id"])), pool["id"])).fetchone()
     here = redirect(url_for("together_page", token=token))
     if request.method == "POST":
@@ -7143,6 +7307,7 @@ def together_page(token):
                 return here
             if do == "leave":
                 db.execute("DELETE FROM pool_people WHERE id=?", (mine["id"],))
+                db.execute("UPDATE pools SET news=1 WHERE id=?", (pool["id"],))
             elif do == "change":
                 amount, most = _pool_amount(request.form.get("amount")), v["left"] + mine["amount_minor"]
                 if v["state"] != "open" or mine["said"]:
@@ -7161,22 +7326,27 @@ def together_page(token):
         amount = _pool_amount(request.form.get("amount"))
         if mine or v["state"] != "open" or not v["left"]:
             return here   # sent twice, or it's over: the page says so
-        bad = "form_error" if not name else "tog_err_amount" if amount is None else "tog_err_over" if amount > v["left"] else ""
-        if bad:
-            flash(tf(bad, lang, left=v["money"](v["left"])), "err")
+        with ob_db.write_txn(db):   # two friends may press at the same moment: what's left is read with the lock held
+            v = _pool_view(db, pool)
+            bad = ("form_error" if not name else "tog_err_amount" if amount is None else "tog_err_over" if amount > v["left"] else
+                   "tog_err_name" if name.casefold() in {p["name"].casefold() for p in v["people"]} else "")
+            row_id = None if bad else _pool_add(db, pool, name, amount, words=_pool_words(request.form.get("words")))
+        if bad and v["left"]:
+            flash(tf(bad, lang, left=v["money"](v["left"]), name=name, org=pool["name"]), "err")
             return render_template("together.html", token=token, mine=None, typed=request.form, **v), 400
-        row_id = _pool_add(db, pool, name, amount, words=_pool_words(request.form.get("words")))
         if row_id is None:
-            flash(_t("tog_err_many", lang), "err")
+            if not bad:
+                flash(_t("tog_err_many", lang), "err")
             return here
-        ins = dict(list(ins.items())[-9:], **{str(pool["id"]): row_id})
-        session["pool_in"] = ins
+        _pool_join(pool["id"], row_id)
         _pool_changed(db, pool)
         track("pool_join")
         return here
     v = _pool_view(db, pool)
-    claim = db.execute("SELECT thanks_note FROM claims WHERE id=? AND thanked=1", (v["req"]["claim_id"] or 0,)).fetchone() if mine and v["req"] else None
-    return render_template("together.html", token=token, mine=mine, typed={}, thanks_note=claim["thanks_note"] if claim else "",
+    notes = [r["thanks_note"] for q in v["reqs"] if mine for r in db.execute(
+        "SELECT thanks_note FROM claims WHERE id=? AND thanked=1 AND thanks_note != ''", (q["claim_id"] or 0,))]
+    return render_template("together.html", token=token, mine=mine, typed={}, thanks_notes=list(dict.fromkeys(notes)),
+                           own=url_for("together_in", token=_gift_signer("pool-in").dumps([pool["id"], mine["id"]])) if mine else "",
                            pay=pay_url(pool["pay"], mine["amount_minor"], pool["currency"])
                            if mine and pool["pay"] and v["state"] not in ("taken", "gone") else "", **v)
 
@@ -7188,8 +7358,8 @@ def together_mine(token):
     pool = _pool_by_token(db, token, mine=True)
     if request.method == "POST":
         do, who = request.form.get("do"), _row_id(request.form.get("who"))
-        if do == "paid":
-            db.execute("UPDATE pool_people SET paid=1-paid WHERE id=? AND pool_id=?", (who, pool["id"]))
+        if do in ("paid", "unpaid"):   # (each says which: the page may be open on their phone too, or be pressed twice)
+            db.execute("UPDATE pool_people SET paid=? WHERE id=? AND pool_id=?", (do == "paid", who, pool["id"]))
         elif do == "remove":
             db.execute("DELETE FROM pool_people WHERE id=? AND pool_id=?", (who, pool["id"]))
         elif do == "add":   # someone who told them, or paid them, without the page
@@ -7250,10 +7420,11 @@ def together_mine(token):
                            wa_again="https://wa.me/?text=" + quote(again) if any(not p["paid"] and not p["said"] for p in v["people"]) else "", left_out=left_out,
                            wa_news="https://wa.me/?text=" + quote(tf("tog_msg_%s%s" % (news, "" if v["couple"] else "_any"), lang,
                                                                      couple=v["couple"], item=said, link=link)) if news else "",
-                           instead=_pool_instead(db, v), by_min=_today().isoformat(),
+                           instead=_pool_instead(db, v),
+                           by_min=min(_today().isoformat(), pool["by_date"] or "9999"),   # (a day that passed may stay)
                            by_max=(_today() + timedelta(days=POOL_DAYS - 10)).isoformat(),
                            mailed=ob_mail.configured(), own=mail_url("together_mine", lang, token=token),
-                           track_url=url_for("concierge_track", token=concierge_track_token(v["req"]["id"])) if v["req"] else "", **v)
+                           track_url=url_for("concierge_track", token=concierge_track_token(v["reqs"][0]["id"])) if v["reqs"] else "", **v)
 
 
 # ---------------------------------------------------------------- a guest asks the couple (2026-12-24)
@@ -7964,11 +8135,7 @@ def thanks_card_page(anchor):
         row = db.execute("SELECT * FROM outside_gifts WHERE id=? AND registry_id=?", (int(m[2]), reg["id"])).fetchone()
         gift = row and dict(row, kind="outside", guest_name=row["giver_name"], item_name=row["gift"], item_name_he=None)
     else:
-        row = db.execute("SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
-                         " LEFT JOIN registry_items ri ON ri.id = c.item_id"
-                         " WHERE c.id=? AND c.registry_id=? AND c.status IN ('reported', 'received')",
-                         (int(m[2]), reg["id"])).fetchone()
-        gift = row and dict(row, givers=pool_givers(db, row["id"]))
+        gift = next((g for g in _thanks_gifts(db, reg) if int(m[2]) in [x["id"] for x in g["all"]]), None)
     if not gift:
         abort(404)
     lang = gift["lang"] if gift["lang"] in ("en", "he") else current_lang()
@@ -8299,7 +8466,7 @@ def _send_gift_links(db, email, lang):
     lines = []
     for made in list(gifts.values())[:FIND_GIFTS_MAX]:
         r = made[-1]
-        name = (r["item_name_he"] if he and r["item_name_he"] else r["item_name"]) or _t("gift_cash", lang)
+        name = pick(r, "item_name", lang) or _t("gift_cash", lang)
         if r["kind"] == "chip" and r["item_name"]:
             name = chip_label(r["amount_minor"], r["item_name"], r["item_name_he"], lang)
         if len(made) > 1:
@@ -8640,7 +8807,7 @@ def _basket_registry(db, slug):
 
 def _basket_label(claim, item, lang):
     """"Kettle ×2 — from KSP" / "Kettle — ₪300 by payment link": one line of a several-gifts email."""
-    name = item["name_he"] if lang == "he" and item["name_he"] else item["name"]
+    name = pick(item, "name", lang)
     if (claim["qty"] or 1) > 1:
         name += " ×%d" % claim["qty"]
     if claim["kind"] == "cash":
@@ -8770,6 +8937,8 @@ def basket_page(slug):
             if group_id:
                 group = db.execute("SELECT * FROM claim_groups WHERE id=?", (group_id,)).fetchone()
             ordered = _basket_order_rows(db, reg, orders, name, message, form_key if not rest else "", lang)
+            for i in [m[0] for m in made] + [c for _r, c in ordered] if made and ordered else []:
+                db.execute("UPDATE claims SET given_with=? WHERE id=?", (made[0][0], i))
     except _Abort:
         if reg["closed_at"]:
             flash(_t("reg_closed_flash", lang), "err")
@@ -9292,6 +9461,7 @@ def dashboard():
             "SELECT q.claim_id, q.status, q.paid_said, q.eta_date, q.guest_name, COALESCE(NULLIF(q.link_store, ''), k.store, '') AS store"
             " FROM concierge_requests q LEFT JOIN catalog_items k ON k.id=q.catalog_id"
             " WHERE q.claim_id IN (SELECT id FROM claims WHERE registry_id=?) ORDER BY q.id", (reg["id"],))}
+        givers = registry_givers(db, reg["id"])
         for row in db.execute(
                 "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he,"
                 " ri.url AS item_url, ri.store AS item_store, ri.availability AS item_availability, ri.qty_wanted,"
@@ -9309,6 +9479,7 @@ def dashboard():
                 gft["status"] = "expired"
             gft["over"] = bool(gft["qty_wanted"] and gft["kind"] != "chip" and gft["status"] in ("reserved", "reported")
                                and gift_over(gft, breakdown.get(gft["item_id"]) or _blank_breakdown()))
+            gft["from"] = _givers_text(givers[gft["id"]], current_lang()) if givers.get(gft["id"]) else gft["guest_name"]
             order = orders.get(gft["id"])
             gft["order"] = order["status"] if order is not None else ""
             gft["order_paid"] = order is not None and paid_or_says(order)
@@ -9362,9 +9533,7 @@ def dashboard():
             pass
         if not after_days or after_days < 1:
             after_days = None
-        to_thank = (sum(1 for gft in gifts if gft["status"] in ("reported", "received") and not gft["thanked"])
-                    + get_db().execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0",
-                                       (reg["id"],)).fetchone()[0])
+        to_thank = notes_to_write(get_db(), reg["id"])
     remind_count = get_db().execute("SELECT COUNT(*) FROM guest_reminders WHERE registry_id=?",
                                     (reg["id"],)).fetchone()[0] if reg else 0
     return render_template("dashboard.html", reg=reg, gifts=gifts, stats=stats, totals=totals,
@@ -11917,27 +12086,67 @@ def claim_cancel(claim_id):
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 
 
+def gave_together(db, reg_id):
+    """{claim id: key} for the gifts on a registry that came together, from one basket or in one order placed through us. They
+    get one thank-you note."""
+    out = {r["claim_id"]: "o%d" % r["together"] for r in db.execute(
+        "SELECT claim_id, together FROM concierge_requests WHERE registry_id=? AND claim_id IS NOT NULL AND together != 0", (reg_id,))}
+    out.update({r["id"]: "b%d" % r["group_id"] for r in db.execute(
+        "SELECT id, group_id FROM claims WHERE registry_id=? AND group_id IS NOT NULL", (reg_id,))})
+    out.update({r["id"]: "w%d" % r["given_with"] for r in db.execute(   # a basket with gifts of both kinds
+        "SELECT id, given_with FROM claims WHERE registry_id=? AND given_with IS NOT NULL", (reg_id,))})
+    return out
+
+
+def notes_to_write(db, reg_id):
+    """How many thank-you notes are waiting to be written: as many as the thank-you page shows."""
+    keys = gave_together(db, reg_id)
+    ids = [r["id"] for r in db.execute("SELECT id FROM claims WHERE registry_id=? AND status IN ('reported', 'received') AND thanked=0", (reg_id,))]
+    return (len({keys.get(i, i) for i in ids})
+            + db.execute("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0", (reg_id,)).fetchone()[0])
+
+
+def _thanked_with(db, c, ids=()):
+    """Ids of the gifts that go along with `c` when it's marked, taken back or its note is changed: of those that came together
+    with it and stand as it does, the ones the form names (`ids`) and the ones with the same note."""
+    keys = gave_together(db, c["registry_id"])
+    if c["id"] not in keys:
+        return []
+    return [r["id"] for r in db.execute(
+        "SELECT id, thanks_note FROM claims WHERE registry_id=? AND id != ? AND thanked=? AND status IN ('reported', 'received')",
+        (c["registry_id"], c["id"], c["thanked"])) if keys.get(r["id"]) == keys[c["id"]]
+        and (r["id"] in ids or (c["thanked"] and c["thanks_note"] and r["thanks_note"] == c["thanks_note"]))]
+
+
 @app.route("/claim/<int:claim_id>/thanked", methods=["POST"])
 @login_required
 def claim_thanked(claim_id):
-    db = get_db()
-    c = _owned_claim(claim_id)
-    if not c:
-        abort(404)
-    if c["thanked"] or c["status"] in ("reported", "received"):
-        # "undo" also takes the note off the guest's page (it's only shown while `thanked` is on), but keeps what they
-        # wrote: the studio starts from it again
-        undo = bool(c["thanked"])
-        note = (c["thanks_note"] if undo else (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
-                if request.form.get("send") else "")
-        db.execute("UPDATE claims SET thanked=?, thanks_note=? WHERE id=?", (0 if undo else 1, note, claim_id))
-        if undo and note:
-            flash(tf("thanks_note_off", current_lang(), name=c["guest_name"]), "ok")
-        elif note:
-            mailed = (ob_mail.configured() and c["guest_email"]
-                      and not ob_security.rate_limited(db, "thanks_mail", str(claim_id), 3, 3600)
-                      and notify_guest(db, c, "mail_thanked", note=lambda lang, page: page))
-            flash(tf("thanks_put_mailed" if mailed else "thanks_put_done", current_lang(), name=c["guest_name"]), "ok")
+    """Mark a gift as thanked for, with the note for the guest's page or without one; `do=undo` takes it back. The buttons say
+    which: the page may be open on both their phones, and the second press isn't a change of mind."""
+    db, lang, note = get_db(), current_lang(), ""
+    undo = request.form.get("do") == "undo"
+    if request.form.get("send"):
+        note = (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
+    with ob_db.write_txn(db):
+        c = _owned_claim(claim_id)
+        if not c:
+            abort(404)
+        done = bool(c["thanked"]) == undo and (undo or c["status"] in ("reported", "received"))
+        rest = _thanked_with(db, c, {_row_id(x) for x in request.form.getlist("with")}) if done else []
+        for i in [claim_id] + rest if done else []:
+            if undo:   # off the guest's page too, where it's only shown while `thanked` is on. The words stay for the next try
+                db.execute("UPDATE claims SET thanked=0 WHERE id=?", (i,))
+            else:
+                db.execute("UPDATE claims SET thanked=1, thanks_note=? WHERE id=?", (note, i))
+    if done and undo and c["thanks_note"]:
+        flash(tf("thanks_note_off", lang, name=c["guest_name"]), "ok")
+    elif done and note:
+        mailed = (ob_mail.configured() and c["guest_email"]
+                  and not ob_security.rate_limited(db, "thanks_mail", str(claim_id), 3, 3600)
+                  and notify_guest(db, c, "mail_thanked", note=lambda lang, page: page, more=len(rest)))
+        flash(tf("thanks_put_mailed" if mailed else "thanks_put_done", lang, name=c["guest_name"]), "ok")
+    elif note and c["thanked"] and note != c["thanks_note"]:
+        flash(tf("thanks_already", lang, name=c["guest_name"]), "err")
     if request.form.get("back") == "thanks":
         return redirect(url_for("dashboard_thanks", _anchor=f"thanks-{claim_id}"))
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
@@ -11954,8 +12163,8 @@ def claim_note(claim_id):
         if not c or not c["thanked"] or not c["thanks_note"]:
             abort(404)
         note = (request.form.get("note") or "").strip()[:THANKS_NOTE_MAX]
-        if note:
-            db.execute("UPDATE claims SET thanks_note=? WHERE id=?", (note, claim_id))
+        for i in [claim_id] + _thanked_with(db, c) if note else []:
+            db.execute("UPDATE claims SET thanks_note=? WHERE id=?", (note, i))
     flash(tf("thanks_note_saved", lang, name=c["guest_name"]) if note else _t("form_error", lang), "ok" if note else "err")
     return redirect(url_for("dashboard_thanks", _anchor=f"thanks-{claim_id}"))
 
@@ -11973,36 +12182,67 @@ def _said_name(name):
 
 def _thank_item(gift, lang):
     """What a thank-you note thanks a chip-in guest for: "chipping in toward the fridge"."""
-    name = _said_name(gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"])
+    name = _said_name(pick(gift, "item_name", lang))
     if lang == "en":
         keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
         name = "the " + (name if keep else name[:1].lower() + name[1:])
     return tf("dash_thank_item_chip", lang, item=name)
 
 
-def _thanks_note(reg, gift, lang):
-    """A thank-you note already started for one gift, in `lang`: {subject, body}. The couple edits
-    it, then puts it on the guest's own gift page or sends it themselves (copy / WhatsApp / their own mail app)."""
-    name = (gift["item_name_he"] if lang == "he" and gift["item_name_he"] else gift["item_name"]) or ""
+def _thanked_for(gift, lang):
+    """A gift inside the sentence that thanks for it: "the electric kettle"."""
+    name = pick(gift, "item_name", lang) or ""
     if gift["kind"] != "outside":   # (that one's in the couple's own words)
         name = _said_name(name)
     if gift["kind"] == "cash" or not name:
-        item = _t("dash_thank_item_cash", lang)
-    elif gift["kind"] == "chip":
-        item = _thank_item(gift, lang)
-    elif lang == "he":
-        item = name
-    elif gift["kind"] == "outside" and re.match(r"(a|an|the|your|our|some)\s", name, re.I):
-        item = name[:1].lower() + name[1:]
-    else:  # "Thank you so much for the electric kettle" (keep "KitchenAid" / "LED" / "Shabbos" as written)
-        keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
-        item = "the " + (name if keep else name[:1].lower() + name[1:])
+        return _t("dash_thank_item_cash", lang)
+    if gift["kind"] == "chip":
+        return _thank_item(gift, lang)
+    if lang == "he":
+        return name
+    if gift["kind"] == "outside" and re.match(r"(a|an|the|your|our|some)\s", name, re.I):
+        return name[:1].lower() + name[1:]
+    # keep "KitchenAid" / "LED" / "Shabbos" as written
+    keep = name[1:2].isupper() or name.startswith(_KEEP_CAPS)
+    return "the " + (name if keep else name[:1].lower() + name[1:])
+
+
+THANKS_NAMES = 4   # more gifts than this in one note are "all the gifts"
+
+
+def _thanks_note(reg, gift, lang):
+    """A thank-you note already started for one gift, or for all that came with it, in `lang`: {subject, body}. The couple edits
+    it, then puts it on the guest's own gift page or sends it themselves (copy / WhatsApp / their own mail app)."""
+    items = list(dict.fromkeys(_thanked_for(x, lang) for x in sorted(gift.get("all") or [gift], key=lambda x: x["kind"] == "cash")))
+    item = _join_names(items, lang) if len(items) <= THANKS_NAMES else _t("dash_thank_item_all", lang)
     who = _givers_text(gift["givers"], lang) if gift.get("givers") else gift["guest_name"] or ""
     if lang == "en" and who[:4].lower() == "the " and len(who) > 4:
         who = who[4:]  # "Dear Friedman family", not "Dear The Friedman family"
     return dict(subject=tf("dash_thank_mail_subj", lang, item=item),
                 body=tf("dash_thank_mail_body", lang, name=who, item=item,
                         couple=pick(reg, "couple_names", lang) or ""))
+
+
+def _thanks_gifts(db, reg):
+    """The gifts on the thank-you page that came through the registry. What came together, and is or isn't thanked for with the
+    same note, is one entry: the first gift, with all of them in `all`."""
+    ui, givers, keys, out = current_lang(), registry_givers(db, reg["id"]), gave_together(db, reg["id"]), {}
+    for row in db.execute(
+            "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
+            " LEFT JOIN registry_items ri ON ri.id = c.item_id"
+            " WHERE c.registry_id=? AND c.status IN ('reported', 'received') ORDER BY c.id", (reg["id"],)):
+        gft = dict(row, anchor=str(row["id"]), toggle_url=url_for("claim_thanked", claim_id=row["id"]))
+        gft["amount_label"] = (ob_money.fmt_minor(gft["amount_minor"], gft["currency"] or "ILS", ui)
+                               if gft["amount_minor"] is not None and gft["kind"] == "cash" else "")
+        gft["givers"] = givers.get(row["id"]) or []
+        gft["from"] = _givers_text(gft["givers"], ui) if gft["givers"] else gft["guest_name"]
+        if gft["kind"] == "chip":
+            gft["chip_label"] = chip_label(gft["amount_minor"], gft["item_name"], gft["item_name_he"], ui)
+        out.setdefault((keys.get(row["id"], row["id"]), row["thanked"], row["thanked"] and row["thanks_note"]), []).append(gft)
+    told = lambda gifts, field: list(dict.fromkeys(x[field] for x in gifts if x[field]))  # noqa: E731
+    return [dict(gifts[0], all=gifts, message="\n".join(told(gifts, "message")), report_note="\n".join(told(gifts, "report_note")),
+                 thanks_note=(told(gifts, "thanks_note") or [""])[0],
+                 status="received" if all(x["status"] == "received" for x in gifts) else "reported") for gifts in out.values()]
 
 
 @app.route("/dashboard/thanks")
@@ -12015,20 +12255,9 @@ def dashboard_thanks():
         return redirect(url_for("dashboard"))
     ui = current_lang()
     db = get_db()
-    gifts = []
-    for row in db.execute(
-            "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
-            " LEFT JOIN registry_items ri ON ri.id = c.item_id"
-            " WHERE c.registry_id=? AND c.status IN ('reported', 'received')", (reg["id"],)):
-        gft = dict(row, anchor=str(row["id"]), toggle_url=url_for("claim_thanked", claim_id=row["id"]))
-        gft["amount_label"] = (ob_money.fmt_minor(gft["amount_minor"], gft["currency"] or "ILS", ui)
-                               if gft["amount_minor"] is not None and gft["kind"] == "cash" else "")
-        gft["givers"] = pool_givers(db, row["id"])
-        if gft["kind"] == "chip":
-            gft["chip_label"] = chip_label(gft["amount_minor"], gft["item_name"], gft["item_name_he"], ui)
-        gifts.append(gft)
+    gifts = _thanks_gifts(db, reg)
     for row in db.execute("SELECT * FROM outside_gifts WHERE registry_id=?", (reg["id"],)):
-        gifts.append(dict(row, kind="outside", status="outside", guest_name=row["giver_name"],
+        gifts.append(dict(row, **{"from": row["giver_name"]}, kind="outside", status="outside", guest_name=row["giver_name"],
                           guest_email=row["email"], item_name=row["gift"], item_name_he=None, report_note="",
                           qty=1, amount_label="", anchor=f"o{row['id']}",
                           toggle_url=url_for("outside_thanked", gift_id=row["id"])))
@@ -12127,8 +12356,8 @@ def outside_add():
 @app.route("/dashboard/thanks/outside/<int:gift_id>/thanked", methods=["POST"])
 @login_required
 def outside_thanked(gift_id):
-    row = _owned_outside(gift_id)
-    get_db().execute("UPDATE outside_gifts SET thanked=? WHERE id=?", (0 if row["thanked"] else 1, gift_id))
+    _owned_outside(gift_id)
+    get_db().execute("UPDATE outside_gifts SET thanked=? WHERE id=?", (0 if request.form.get("do") == "undo" else 1, gift_id))
     return redirect(url_for("dashboard_thanks", _anchor=f"thanks-o{gift_id}"))
 
 
@@ -12160,14 +12389,16 @@ def dashboard_keepsake():
     reg = user_registry()
     if not reg:
         return redirect(url_for("dashboard"))
+    givers = registry_givers(get_db(), reg["id"])
     notes = get_db().execute(
-        "SELECT c.guest_name, c.message, c.kind, c.created_at, ri.name AS item_name, ri.name_he AS item_name_he"
+        "SELECT c.id, c.guest_name, c.message, c.kind, c.created_at, ri.name AS item_name, ri.name_he AS item_name_he"
         " FROM claims c LEFT JOIN registry_items ri ON ri.id = c.item_id"
         " WHERE c.registry_id=? AND c.status IN ('reserved', 'reported', 'received') AND TRIM(c.message) != ''"
-        " UNION ALL SELECT giver_name, message, 'outside', created_at, gift, NULL FROM outside_gifts"
+        " UNION ALL SELECT 0, giver_name, message, 'outside', created_at, gift, NULL FROM outside_gifts"
         " WHERE registry_id=? AND TRIM(message) != ''"
-        " UNION ALL SELECT guest_name, message, 'bracha', created_at, NULL, NULL FROM brachos WHERE registry_id=?"
-        " ORDER BY 4", (reg["id"], reg["id"], reg["id"])).fetchall()
+        " UNION ALL SELECT 0, guest_name, message, 'bracha', created_at, NULL, NULL FROM brachos WHERE registry_id=?"
+        " ORDER BY 5", (reg["id"], reg["id"], reg["id"])).fetchall()
+    notes = [dict(n, givers=_givers_text(givers[n["id"]], current_lang()) if givers.get(n["id"]) else n["guest_name"]) for n in notes]
     return render_template("keepsake.html", reg=reg, notes=notes)
 
 
@@ -12202,7 +12433,7 @@ def home_rows(db, reg, lang):
     for r in db.execute("SELECT h.*, i.name_he, i.category, i.name AS name_en FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
                         " WHERE h.registry_id=? AND h.claim_id IS NULL AND NOT EXISTS (SELECT 1 FROM concierge_requests q"
                         " WHERE q.record_id=h.id AND q.status != 'delivered')", (reg["id"],)):
-        rows.append(dict(r, name=(r["name_he"] if lang == "he" and r["name_he"] else r["name"])
+        rows.append(dict(r, name=pick(r, "name", lang)
                          + (f" ×{r['qty']}" if r["qty"] > 1 else ""), said=""))
     rows.sort(key=lambda r: (r["got_on"] or "", r["id"] or 0), reverse=True)
     return rows
@@ -12554,7 +12785,7 @@ def dashboard_claims_csv():
     lang = current_lang()
     db = get_db()
     yes_no = (_t("csv_no", lang), _t("csv_yes", lang))
-    rows = []
+    rows, givers = [], registry_givers(db, reg["id"])
     for r in db.execute(
             "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c"
             " LEFT JOIN registry_items ri ON ri.id=c.item_id WHERE c.registry_id=?", (reg["id"],)):
@@ -12564,7 +12795,7 @@ def dashboard_claims_csv():
         amount = ("%.2f" % (r["amount_minor"] / 100)).replace(".00", "") if paid else r["amount"]
         status = "expired" if hold_over(r) else r["status"]
         rows.append((r["created_at"], [
-            r["guest_name"], r["guest_email"], gift, "" if r["kind"] == "chip" else r["qty"],
+            _join_names(givers.get(r["id"]) or [r["guest_name"]], lang), r["guest_email"], gift, "" if r["kind"] == "chip" else r["qty"],
             _t("csv_kind_" + (r["kind"] if r["kind"] in ("cash", "chip") else "item"), lang),
             amount, (r["currency"] or "ILS") if paid else "", _t("csv_status_" + status, lang),
             yes_no[bool(r["thanked"])], r["message"], r["report_note"]]))
@@ -12617,8 +12848,7 @@ def digest_lines(db, reg, lang, since):
     new_brachos = db.execute("SELECT COUNT(*) FROM brachos WHERE registry_id=? AND created_at > ?",
                              (rid, since)).fetchone()[0]
     confirm = one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
-    thank = (one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status IN ('reported', 'received')"
-                 " AND thanked=0") + one("SELECT COUNT(*) FROM outside_gifts WHERE registry_id=? AND thanked=0"))
+    thank = notes_to_write(db, rid)
     asked = one("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''")
     lines = []
     for key, n in (("digest_new_gifts", new_gifts), ("digest_brachos", new_brachos), ("digest_asked", asked),
@@ -13970,6 +14200,7 @@ def _mask_email(addr):
 MAIL_PREVIEW_KINDS = [
     ("reserved_item", "Couple: a gift was reserved"), ("reserved_cash", "Couple: a gift reserved, guest will send money"),
     ("reserved_chip", "Couple: a chip-in was pledged"), ("reported", "Couple: guest says the gift is on its way"),
+    ("order_sent", "Couple: we ordered a guest's gift"),
     ("cash", "Couple: a cash gift was sent"), ("bracha", "Couple: a bracha arrived"),
     ("member_joined", "Owner: a helper joined"), ("owner_moved", "New owner: ownership moved to you"),
     ("guest_manage", "Guest: reservation with a store link"), ("guest_cash", "Guest: cash gift thank-you"),
@@ -13992,14 +14223,14 @@ def _mail_preview_html(db, kind, lang):
     gm = "מזל טוב מכולנו!" if he else "Mazel tov from all of us!"
     kw = dict(name=guest, item=iname, title=title, couple=couple, link=reg_link, msg=_t("mail_reserved_msg", lang).format(msg=gm),
               note=_t("mail_reported_note", lang).format(note=gm), amount=ob_money.fmt_minor(18000, "ILS", lang),
-              message=gm, email="helper@example.com")
-    if kind in ("reserved_item", "reserved_cash", "reserved_chip", "reported", "cash", "bracha", "member_joined", "owner_moved"):
+              message=gm, email="helper@example.com", line=tf("dash_order_made", lang, store=store))
+    if kind in ("reserved_item", "reserved_cash", "reserved_chip", "reported", "order_sent", "cash", "bracha", "member_joined", "owner_moved"):
         key = {"reserved_item": "mail_reserved_item", "reserved_cash": "mail_reserved_cash", "reserved_chip": "mail_reserved_chip",
-               "reported": "mail_reported", "cash": "mail_cash", "bracha": "mail_bracha",
+               "reported": "mail_reported", "order_sent": "mail_order_sent", "cash": "mail_cash", "bracha": "mail_bracha",
                "member_joined": "mail_member_joined", "owner_moved": "mail_owner_moved"}[kind]
         footer = _t("mail_owner_footer", lang).format(link=dash)
         body = _t(key + "_body", lang).format(**kw) + "\n\n" + footer
-        has_item = kind in ("reserved_item", "reserved_cash", "reserved_chip", "reported")
+        has_item = kind in ("reserved_item", "reserved_cash", "reserved_chip", "reported", "order_sent")
         return mail_html(lang, body, button=(_t("mail_btn_dashboard", lang), dash), footer=footer,
                          item=row if has_item else None, typed=(guest, iname, gm, title))
     if kind in ("guest_received", "guest_released", "guest_cash"):

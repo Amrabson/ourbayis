@@ -37,7 +37,7 @@ def test_after_the_date_registry_says_mazel_tov_and_dashboard_points_to_thanks(c
     assert "Mazel tov! Gifts are still very welcome." in guest.get(f"/r/{slug}?lang=en").get_data(as_text=True)
     dash = client.get("/dashboard?lang=en").get_data(as_text=True)
     assert "The simcha was 3 days ago" in dash
-    assert "1 gift is waiting for a thank-you note." in dash
+    assert "1 thank-you note is waiting to be written." in dash
     assert "Close the registry" in dash
     he = client.get("/dashboard?lang=he").get_data(as_text=True)
     assert "השמחה הייתה לפני 3 ימים" in he

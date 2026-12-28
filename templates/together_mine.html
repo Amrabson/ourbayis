@@ -18,7 +18,7 @@
       <a href="{{ link }}">{{ t('tog_look') }}</a>
     </div>
   </div>
-  {% else %}<p class="tog-state"><strong>{{ t('tog_' ~ state) }}</strong>{% if eta %} {{ tf('tog_eta', date=fmt_date(eta)) }}{% endif %}{% if track_url %} <a href="{{ track_url }}">{{ t('tog_follow') }}</a>{% endif %}</p>
+  {% else %}<p class="tog-state"><strong>{{ t('tog_asked_mine' if state == 'asked' else 'tog_' ~ state) }}</strong>{% if eta %} {{ tf('tog_eta', date=fmt_date(eta)) }}{% endif %}{% if track_url %} <a href="{{ track_url }}">{{ t('tog_follow') }}</a>{% endif %}</p>
   {% if wa_news and people %}<p><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="{{ wa_news }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('tog_tell') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a></p>{% endif %}
   {% if state in ('taken', 'gone') and people %}<p>{{ t('tog_give_back_or' if instead else 'tog_give_back') }}</p>{% endif %}
   {% if instead %}
@@ -43,7 +43,7 @@
       <span class="tog-name"><bdi>{{ p['name'] }}</bdi> <span class="bdi">{{ money(p['amount_minor']) }}</span>{% if p['words'] %}<q class="tog-said" dir="auto">{{ p['words'] }}</q>{% endif %}</span>
       <form method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="who" value="{{ p['id'] }}">
-        {% if p['paid'] %}<span class="tog-paid"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('tog_paid') }}</span> <button class="link-btn" type="submit" name="do" value="paid">{{ t('tog_unmark') }}</button>
+        {% if p['paid'] %}<span class="tog-paid"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ t('tog_paid') }}</span> <button class="link-btn" type="submit" name="do" value="unpaid">{{ t('tog_unmark') }}</button>
         {% else %}{% if p['said'] %}<span class="hint">{{ t('tog_says') }}</span> {% endif %}<button class="btn btn-ghost btn-sm" type="submit" name="do" value="paid">{{ t('tog_came_in' if p['said'] else 'tog_mark') }}</button>
         <button class="link-btn" type="submit" name="do" value="remove" aria-label="{{ tf('tog_remove_who', name=p['name']) }}">{{ t('tog_remove') }}</button>{% endif %}
       </form>
@@ -52,7 +52,7 @@
   </ul>
   {% if state == 'open' and people | selectattr('words') | list %}<p class="hint">{{ t('tog_words_out' if left_out else 'tog_words_in') }}</p>{% endif %}
   {% else %}<p>{{ t('tog_none') }}</p>{% endif %}
-  {% if state == 'open' or (wa_again and state in ('ordered', 'delivered')) %}
+  {% if state == 'open' or (wa_again and state in ('asked', 'ordered', 'delivered')) %}
   <div class="tog-manage">
     {% if wa_again %}<p><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="{{ wa_again }}"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg> {{ t('tog_again') }}</a></p>{% endif %}
     {% if state == 'open' and left %}

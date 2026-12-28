@@ -30,7 +30,7 @@
   {% elif together %}
   <div class="packet-warn conc-together">
     <p><strong>Asked for together with:</strong> {% for o in together %}<a href="{{ url_for('admin_concierge_detail', req_id=o['id']) }}">#{{ o['id'] }} <span dir="auto">{{ o['name'] }}</span></a> ({{ o['store'] or 'store' }}, {{ o['status'] }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
-    <p class="hint">One quote, one payment link and one payment cover all of them; marking one as paid marks them all. Delivery is quoted once per store, so put things from the same store in one checkout. Under Money, enter each gift's own share.</p>
+    <p class="hint">One quote, one payment link and one payment cover all of them; marking one as paid marks them all. Delivery is quoted once per store, so put things from the same store in one checkout; the packet lists them, and marks them as ordered together.</p>
   </div>
   {% endif %}
   {% if row['record_id'] %}<p class="packet-warn">The couple is ordering this for their own home. It is off their registry; cancelling the request puts it back.</p>{% endif %}
@@ -107,6 +107,10 @@
           </p>
           {% if pk['tagged'] %}<p class="hint">Use the affiliate link only if the program's terms allow orders you place yourself.</p>{% endif %}
           {% else %}<p class="packet-warn">No store link on this item.</p>{% endif %}
+          {% if pk['cart'] %}
+          <p><strong>Put these in the same cart</strong>, they're paid for too. Delivery was quoted once for all of them:</p>
+          <ul class="adm-list">{% for c in pk['cart'] %}<li><span><a href="{{ url_for('admin_concierge_detail', req_id=c['id']) }}">#{{ c['id'] }}</a> <span dir="auto">{{ c['name'] }}</span>, ₪{{ '{:,}'.format(c['price']) }}</span>{% if c['url'] %}<a class="btn btn-ghost btn-sm" href="{{ c['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Open ↗ {{ c['name'] }}">Open ↗</a>{% endif %}</li>{% endfor %}</ul>
+          {% endif %}
         </div>
       </li>
       <li class="packet-step">
@@ -160,14 +164,15 @@
           {% else %}<p class="packet-warn">No delivery address on this request.</p>{% endif %}
         </div>
       </li>
-      {% if row['note'] %}
+      {% set card_words = row['note'] or (pk['cart'] | map(attribute='note') | select | first) %}
+      {% if card_words %}
       <li class="packet-step">
         <label class="packet-tick"><input type="checkbox" data-packet-step="note"> <span>Add the gift note, if the store has a box for it</span></label>
         <div class="packet-body">
           <div class="packet-field packet-field-wide">
             <span class="packet-label">Gift note</span>
-            <span class="packet-value" dir="auto">{{ row['note'] }}</span>
-            <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ row['note'] }}" data-copied-label="Copied">Copy</button>
+            <span class="packet-value" dir="auto">{{ card_words }}</span>
+            <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ card_words }}" data-copied-label="Copied">Copy</button>
           </div>
         </div>
       </li>
@@ -183,9 +188,12 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label>Store order number<input name="store_order_ref" maxlength="200" required value="{{ row['store_order_ref'] }}" autocomplete="off"></label>
             <label>Expected delivery (optional)<input name="eta_date" type="date" value="{{ row['eta_date'] }}"></label>
-            <label>What the store charged, ₪ (optional)<input name="store_paid_nis" inputmode="decimal" maxlength="10" value="{{ row['store_paid_nis'] or '' }}" placeholder="{{ (row['item_price_nis'] or 0) + (row['delivery_nis'] or 0) }}" autocomplete="off"></label>
+            <label>What the store charged, ₪ (optional)<input name="store_paid_nis" inputmode="decimal" maxlength="10" value="{{ row['store_paid_nis'] or '' }}" placeholder="{{ (row['item_price_nis'] or 0) + (row['delivery_nis'] or 0) + pk['cart'] | sum(attribute='price') + pk['cart'] | sum(attribute='delivery') }}" autocomplete="off"></label>
+            {% if pk['cart'] %}<fieldset class="packet-with"><legend>In this store order too (untick what isn't)</legend>
+              {% for c in pk['cart'] %}<label class="check-label"><input type="checkbox" name="with" value="{{ c['id'] }}" checked> <span dir="auto">#{{ c['id'] }} {{ c['name'] }}</span></label>{% endfor %}
+            </fieldset>{% endif %}
             {% set _left = homes | selectattr('status', 'equalto', 'paid') | list | length %}
-            {% if row['status'] == 'paid' and _left > 1 %}<label class="check"><input type="checkbox" name="all" value="1"> <span>The store took all {{ _left }} homes in this one order</span></label>{% endif %}
+            {% if row['status'] == 'paid' and _left > 1 %}<label class="check-label"><input type="checkbox" name="all" value="1"> <span>The store took all {{ _left }} homes in this one order</span></label>{% endif %}
             <button class="btn btn-primary btn-sm" type="submit">{{ 'Update order number' if row['status'] == 'ordered' else 'Save and mark ordered' }}</button>
           </form>
         </div>
@@ -296,6 +304,9 @@
     <form method="post" action="{{ url_for('admin_concierge_status', req_id=row['id']) }}" data-confirm="Mark as delivered? The recipient's address is deleted when a request is delivered.">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="status" value="delivered">
+      {% if pk['box'] %}<fieldset class="packet-with"><legend>Came in the same delivery</legend>
+        {% for c in pk['box'] %}<label class="check-label"><input type="checkbox" name="with" value="{{ c['id'] }}"> <span dir="auto">#{{ c['id'] }} {{ c['name'] }}</span></label>{% endfor %}
+      </fieldset>{% endif %}
       <button class="btn btn-primary" type="submit">It arrived: mark as delivered</button>
     </form>
   </section>
@@ -316,7 +327,9 @@
       <tr><th>Payment link currency</th><td>{{ row['currency'] }}</td></tr>
       <tr><th>Language</th><td>{{ row['lang'] }}</td></tr>
       <tr><th>Occasion</th><td>{{ row['occasion'] or '—' }}</td></tr>
-      <tr><th>Gift note</th><td dir="auto">{{ row['note'] or '—' }}</td></tr>
+      {% set card = together | selectattr('note') | first if not row['note'] and not homes else none %}
+      <tr><th>Gift note</th><td dir="auto">{{ row['note'] or (card['note'] if card) or '—' }}{% if card %}
+        <p class="hint" dir="ltr">One card for the whole order: it goes with <a href="{{ url_for('admin_concierge_detail', req_id=card['id']) }}">#{{ card['id'] }}</a>.</p>{% endif %}</td></tr>
       {% if reg %}
       <tr><th>Registry</th><td><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ reg['couple_names'] or reg['slug'] }}</a>
         {% if claim %}(reservation: {{ claim['status'] }}){% endif %}</td></tr>

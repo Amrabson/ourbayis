@@ -1339,6 +1339,25 @@ def _m075_pool_words(db):
     _add_column(db, "pool_people", "words TEXT NOT NULL DEFAULT ''")
 
 
+def _m076_card_words(db):
+    """2026-12-28: the words for the card of a gift we order are kept with the gift (claims.message) once it's ordered. The ones
+    ordered before today get theirs, unless the same guest's words already came with another gift."""
+    db.execute("""
+        UPDATE claims SET message=(SELECT TRIM(q.note) FROM concierge_requests q WHERE q.claim_id=claims.id AND TRIM(q.note) != ''
+                                   ORDER BY q.id DESC LIMIT 1)
+        WHERE COALESCE(message, '')='' AND status IN ('reported', 'received')
+          AND id IN (SELECT claim_id FROM concierge_requests q WHERE TRIM(q.note) != '' AND q.status IN ('ordered', 'delivered')
+                     AND NOT EXISTS (SELECT 1 FROM claims o WHERE o.registry_id=claims.registry_id
+                                     AND o.guest_name=claims.guest_name AND o.message=TRIM(q.note)
+                                     AND o.status IN ('reserved', 'reported', 'received')))""")
+
+
+def _m077_given_with(db):
+    """2026-12-28: of one basket, the gifts the guest buys and the ones we order (claims.given_with: the first gift's id on all of
+    them), so the couple writes one thank-you note."""
+    _add_column(db, "claims", "given_with INTEGER")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1415,6 +1434,8 @@ MIGRATIONS = [
     _m073_sources_income_nudges,
     _m074_pool_dates,
     _m075_pool_words,
+    _m076_card_words,
+    _m077_given_with,
 ]
 
 

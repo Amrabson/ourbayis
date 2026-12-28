@@ -18,7 +18,7 @@
   {% if not rows %}<p class="empty-note">{{ t('asks_none') }}</p>{% endif %}
   {% for q in rows %}
   <article class="ask-item" id="q{{ q['id'] }}">
-    <p class="hint"><strong><bdi>{{ q['guest_name'] }}</bdi></strong> · {{ fmt_date(q['created_at'][:10]) }}{% if q['item_name'] %} · <bdi>{{ q['item_name_he'] if rtl and q['item_name_he'] else q['item_name'] }}</bdi>{% endif %}</p>
+    <p class="hint"><strong><bdi>{{ q['guest_name'] }}</bdi></strong> · {{ fmt_date(q['created_at'][:10]) }}{% if q['item_name'] %} · <bdi>{{ pick(q, 'item_name') }}</bdi>{% endif %}</p>
     <p class="ask-q" dir="auto">{{ q['body'] }}</p>
     {% if q['answer'] %}
     <div class="ask-a"><p dir="auto">{{ q['answer'] }}</p></div>

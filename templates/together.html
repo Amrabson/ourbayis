@@ -6,7 +6,7 @@
 {% block og_image %}{{ pic or ext_url('static', filename='og-home-' ~ ('he' if rtl else 'en') ~ '.png') }}{% endblock %}
 {% block content %}
 {% set over = state in ('taken', 'gone') %}{# it can't be given any more: nobody may be told to pay #}
-<div class="wrap section ask-page tog-page"{% if mine %} data-my-gift="{{ url_for('together_page', token=token) }}" data-key="p{{ pool['id'] }}" data-reg="{{ pool['registry_id'] or '' }}" data-name="{{ t_en('tog_mine_tag') }}: {{ names.en }}" data-name-he="{{ t_he('tog_mine_tag') }}: {{ names.he }}" data-couple="{{ couple }}"{% endif %}>
+<div class="wrap section ask-page tog-page"{% if mine %} data-my-gift="{{ own }}" data-key="p{{ pool['id'] }}" data-reg="{{ pool['registry_id'] or '' }}" data-name="{{ t_en('tog_mine_tag') }}: {{ names.en }}" data-name-he="{{ t_he('tog_mine_tag') }}: {{ names.he }}" data-couple="{{ couple }}"{% else %} data-tog-key="p{{ pool['id'] }}"{% endif %}>
   <h1 class="section-title">{{ tf('tog_h', couple=couple) if couple else t('tog_h_any') }}</h1>
   {% if state == 'open' %}<p class="page-sub">{{ tf('tog_sub', name=pool['name']) }}</p>{% endif %}
   {{ tog_gift(goods, what) }}
@@ -15,10 +15,11 @@
   {% else %}{{ tog_progress() }}{% if pool['by_date'] and left %}<p class="hint">{{ tf('tog_by', date=fmt_date(pool['by_date'])) }}</p>{% endif %}{% endif %}
   {% if people %}<p>{{ t('tog_in') }} {% for p in people %}<bdi>{{ p['name'] }}</bdi>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
-  {% if thanks_note %}
+  {% if thanks_notes %}
   <section class="thanks-got" aria-labelledby="thanks-got-h">
     <h2 id="thanks-got-h">{{ tf('thanks_got_h', couple=couple or t('the_couple')) }}</h2>
-    <p dir="auto">{{ thanks_note }}</p>
+    {% for note in thanks_notes %}<p dir="auto">{{ note }}</p>
+    {% endfor %}
   </section>
   {% endif %}
   {% if mine %}

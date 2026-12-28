@@ -131,7 +131,7 @@ def test_thank_you_note_reaches_the_guests_page(reg):
     assert "We love it! &lt;i&gt;" in html and "A thank-you from" in html
     sent = [dict(m) for m in _mails("rivka@example.test")][before:]
     assert len(sent) == 1 and "We love it" not in str(sent)
-    _post(client, "/claim/1/thanked", page="/dashboard/thanks", back="thanks")     # undo takes it off again
+    _post(client, "/claim/1/thanked", page="/dashboard/thanks", back="thanks", do="undo")     # undo takes it off again
     assert "We love it" not in guest.get(mine).get_data(as_text=True)
     # what they wrote is kept for them, and the studio starts from it again
     assert tuple(_one("SELECT thanked, thanks_note FROM claims")) == (0, "We love it! <i>")

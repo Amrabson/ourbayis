@@ -1,5 +1,66 @@
 # Changelog
 
+## 2026-12-28, scheduled runs 2 to 4 merged, the public preview rebuilt (owner: "merge all the runs to live preview")
+- Pull request 13 is merged into master, and `docs/` is rebuilt from it (5,220 pages). No change in the code.
+
+## 2026-12-28, scheduled run 4 (auto-improve)
+- Checked: the full suite before any change (2158 passed, 3 skipped). Read run 3's diff as a reviewer. Then sent a guest's basket of five gifts (four for us to order, from two stores), and as the operator marked it
+  as paid, ordered and delivered, in Chromium on a phone's screen. Opened about 40 pages with the stores' pictures blocked, as an internet filter does.
+- Fixed (from run 3, Hebrew names that came apart): the rule that puts a number back in its place took much longer on a long text with many numbers in English letters. A couple's message of 2,000 letters
+  could hold their page up for two seconds. It takes no time now. Nothing changed in what it shows.
+- Improved, **several gifts from one store are one order**. A gift set is always from one store, but each gift had to be opened and marked by itself, with the same order number typed again, and the couple and
+  the guest got an email for each. Now the packet lists what goes in the same cart, with links, and one order number marks them all. The couple gets one email and so does the guest. What the store charged is
+  shared out by price. A gift that isn't ready (more to pay, a new price, a reservation that ran out) isn't in the list. "It arrived" can mark the others of the delivery too.
+- Improved, **the couple's email about a gift we ordered**. It said the guest "reports having bought or sent" it. It says that we ordered it, from which store and by when it should arrive, and names all the
+  friends when it's from several.
+- Fixed: the guest's "it's ordered" email wrote the day as 05.01.2027, which is the first of May to an American. It's "5 January 2027", as in the other emails.
+- Improved, **one thank-you note for a mixed basket**: some gifts the guest buys, the others we order. That was two notes and two emails. (Left open by run 3.)
+- Improved, **when a store's picture doesn't load**. The gift sets were four empty grey windows, on six pages, and so were the pictures at the top of the homepage and the season's row. They show our drawings
+  now, as the gift cards do. A test looks for any new place without one.
+- On a phone, the box "The store took all the homes in this one order" was drawn too big and away from its words.
+- Migration 77 (`claims.given_with`). Tests: 18 new, in the new `test_one_cart.py`, `test_one_thanks.py`, `test_he_order.py` and `test_store_pictures.py`. Changed in old tests: the words of the couple's email
+  about a gift we ordered, and the date in the guest's. Full suite: 2176 passed, 3 skipped.
+
+## 2026-12-28, scheduled run 3 (auto-improve)
+- Checked: the full suite before any change (2122 passed, 3 skipped). Read run 2's diff as a reviewer. Then went through the couple's side in Chromium on a phone's screen, in both languages: settings,
+  gifts, helpers (invited, joined with a new account), thank-yous, receipts, a closed registry; and a guest's basket. A script read every public and private page for words and numbers that come out
+  in the wrong order when Hebrew and English meet on a line.
+- Fixed (from run 2, the words for the card): they're kept on the first of the gifts ordered together. **When that gift was cancelled, the words of the guest, or of all the friends, went with it.** Now they
+  pass to the next one. The admin page of the others says what the card says and which gift it goes with; it said there was none.
+- Fixed (from run 2, giving with friends): a page that was closed or had run out stayed under "Your gifts" on a friend's phone for good.
+- Fixed (thank-yous): "Mark thanked" was one button for on and off. Pressed on a page left open on the other one's phone, it took the thank-you back, and the note off the guest's page. The buttons say
+  which they mean now. The same for gifts from outside the registry.
+- Improved, **Hebrew names that came apart**. In "סט קערות — Cory, 6 קערות" the 6 was shown before "Cory", and "(14 מערכות)" had the 14 on the wrong side. 71 of the catalog's Hebrew names and model lines did
+  this, on cards, product pages, lists and in emails. They read in order now, also on registries that already have them. So does the line under each of the couple's gifts ("₪462 · KSP · 1 התקבל").
+- Improved, **one thank-you for gifts that came together**. A guest who gave four gifts from the basket, or a set, was four notes to write, and got four emails. It's one note that names them all, one
+  email, and once on the guest's page. The number in the menu, the overview and the weekly summary count notes too. (An idea of run 2.)
+- Improved, **boxes follow the language typed in them**. In the Hebrew settings an English message had its full stop at the wrong end, and so did Hebrew typed into the contact form in English. An empty box
+  starts on the page's side; on Hebrew pages a guest's name started on the left.
+- Improved, the last of the old look: the bracha box on a registry had a double frame and a thin heading, notes had a thick stripe down one side, "Received" was a red stamp with a ring, and other boxes had
+  dashed frames. They're plain panels like the rest of the site.
+- No migration. Tests: 36 new, in `test_he_order.py`, `test_one_thanks.py`, `test_typing_direction.py` and `test_card_words.py`. Changed in old tests: the two that undo a thank-you say so, those that quote
+  the line about waiting thank-yous, and the one of a closed friends' page. Full suite: 2158 passed, 3 skipped.
+
+## 2026-12-28, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (2104 passed, 3 skipped). Read the owner's last three rounds as a reviewer, which no run had read yet (giving with friends, twice, and the 52 everyday
+  products). Then gave a gift with friends from the first link to the couple's thank-you, in Chromium on a phone's screen: the organizer, three friends, the admin side and the couple, in both
+  languages. All 958 pages of the site map in both languages: no error, no English left on a Hebrew page, no broken markup. In the 52 products nothing to fix.
+- Fixed (giving with friends), **a friend lost their part when they closed the browser**. Only a cookie knew them, and it goes with the browser. Opening "if you haven't sent your part yet, here's the
+  page" two days later, they saw the form to join, and could join twice. Their phone keeps the way back now, and opens their part. The address stays the one everybody has, so passing it on
+  gives nothing away. A name that's already on the page is asked for a last name.
+- Fixed (giving with friends): **"The gift is ordered" was said as soon as the request was sent**, with a WhatsApp message for everyone, before anybody had paid us. An unpaid request is cancelled. The page
+  says we've been asked to order it, and "ordered" when it is.
+- Fixed (a gift set from friends): only its first gift counted. If that one was cancelled, the page opened again and collected for the whole set. When that one came, "The gift has arrived". And the
+  couple's thank-you for the other gifts was to the organizer alone.
+- Fixed (the organizer's page): "I got it", pressed on a page left open on another device, took the mark off. Someone who took themselves off wasn't mentioned, and nor was a friend who paid after the order:
+  both are in the daily email now. Once the day to order by had passed, the browser refused any change to the payment link. A Hebrew name on an English page (and the other way round) stuck to its amount.
+- Improved, **the words guests write for the card**. When we order the gift, the couple got them in one email, in one line and cut off at 500 letters, and nowhere else. The keepsake, "every message guests
+  left with their gifts", didn't have them. They're with the gift now, from the day it's ordered: on the overview, with the thank-you, in the gifts file and in the keepsake, in their own lines.
+- Improved, **who it's from**. The thank-you note greeted all the friends, but the page around it, the overview, the gifts file and the keepsake said it was from the organizer. They name everyone.
+- Fixed: the keepsake's Hebrew date came apart under a name in English letters ("במרץ 2 · 2027").
+- Migration 76 (gifts we ordered before today get their words). Tests: 18 new, in `test_together.py` and the new `test_card_words.py`. Two old tests were changed: one expected "The gift is ordered"
+  right after the request, one had the exact pattern of the links kept on the phone. Full suite: 2122 passed, 3 skipped.
+
 ## 2026-12-28, the everyday things (owner: "do another round of major improvements")
 - **52 more products**, everyday things people searched for and didn't find: mugs, aprons, placemats, trivets, muffin tins, a French press, a lunch box, wine glasses, bed trays, toilet
   brushes and paper stands, bathroom scales, picture frames, armchairs, roller blinds, air purifiers, an umbrella, suitcases, a sewing machine and more. Mostly IKEA, a few from Bug. Each has a
