@@ -8935,6 +8935,8 @@ def basket_page(slug):
             if group_id:
                 group = db.execute("SELECT * FROM claim_groups WHERE id=?", (group_id,)).fetchone()
             ordered = _basket_order_rows(db, reg, orders, name, message, form_key if not rest else "", lang)
+            for i in [m[0] for m in made] + [c for _r, c in ordered] if made and ordered else []:
+                db.execute("UPDATE claims SET given_with=? WHERE id=?", (made[0][0], i))
     except _Abort:
         if reg["closed_at"]:
             flash(_t("reg_closed_flash", lang), "err")
@@ -12089,6 +12091,8 @@ def gave_together(db, reg_id):
         "SELECT claim_id, together FROM concierge_requests WHERE registry_id=? AND claim_id IS NOT NULL AND together != 0", (reg_id,))}
     out.update({r["id"]: "b%d" % r["group_id"] for r in db.execute(
         "SELECT id, group_id FROM claims WHERE registry_id=? AND group_id IS NOT NULL", (reg_id,))})
+    out.update({r["id"]: "w%d" % r["given_with"] for r in db.execute(   # a basket with gifts of both kinds
+        "SELECT id, given_with FROM claims WHERE registry_id=? AND given_with IS NOT NULL", (reg_id,))})
     return out
 
 

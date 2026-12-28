@@ -116,3 +116,24 @@ def test_marking_twice_doesnt_take_it_back(shop, client, outside, app_module, mo
     for _ in range(2):
         _thank(client, 1, url, do="undo")
         assert get() == 0
+
+
+@pytest.mark.parametrize("bought", [("Towels",), ("Towels", "Lamp")])
+def test_what_they_buy_and_what_we_order_get_one_note(shop, client, app_module, monkeypatch, bought):  # noqa: F811
+    """One basket: some gifts the guest buys, the others we order. That was two notes, and two emails."""
+    monkeypatch.setattr(app_module.ob_mail, "configured", lambda: True)
+    guest, slug, ids = shop
+    _send(guest, slug, [ids[n] for n in bought + ("Kettle", "Platta")], ["buy" if n != "Lamp" else "cash" for n in bought] + ["order"] * 2)
+    _run("UPDATE claims SET status='received'")
+    page, n = _page(client), len(bought) + 2
+    assert page.count('<article class="thanks-item">') == 1 and f"One note for the {n} gifts they gave together." in page
+    assert "for the towels, the kettle" in page and "1 to thank · 0 thanked" in page
+    before = len(_mails())
+    _thank(client, 1, send="1", note="Thank you for it all!", **{"with": [str(c["id"]) for c in _claims()[1:]]})
+    assert {(c["thanked"], c["thanks_note"]) for c in _claims()} == {(1, "Thank you for it all!")}
+    assert len(_mails()) == before + 1
+    with app_module.app.test_request_context("/"):
+        order = "/o/" + app_module.concierge_track_token(1)
+    link = unescape(_mails()[-1]["body"]).split("http://localhost")[1].split()[0]
+    assert link[:3] == ("/b/" if len(bought) > 1 else "/g/")                       # the note is on both of their pages
+    assert all("Thank you for it all!" in unescape(guest.get(x).get_data(as_text=True)) for x in (link, order))

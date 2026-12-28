@@ -1352,6 +1352,12 @@ def _m076_card_words(db):
                                      AND o.status IN ('reserved', 'reported', 'received')))""")
 
 
+def _m077_given_with(db):
+    """2026-12-28: of one basket, the gifts the guest buys and the ones we order (claims.given_with: the first gift's id on all of
+    them), so the couple writes one thank-you note."""
+    _add_column(db, "claims", "given_with INTEGER")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1429,6 +1435,7 @@ MIGRATIONS = [
     _m074_pool_dates,
     _m075_pool_words,
     _m076_card_words,
+    _m077_given_with,
 ]
 
 
