@@ -450,6 +450,8 @@ T_EN = {
     "mail_reserved_item_subj": "{name} reserved {item}",
     "mail_owner_footer": "Your registry dashboard: {link}",
     "mail_btn_dashboard": "Open your dashboard",
+    "mail_btn_address": "Add the address",
+    "mail_btn_add_more": "Add more gifts",
     "mail_btn_gift_page": "Open your gift page",
     "mail_btn_registry": "View the registry",
     "mail_btn_store": "View the gift at {store}",
@@ -3158,7 +3160,7 @@ T_EN = {
     "conc_again": "Send this gift to someone else",
     "conc_again_other": "Choose another gift",
     "mail_order_paid_subj": "Where should we send your gift?",
-    "mail_order_paid_body": "Good news: {name} has paid for {items}, a gift from your registry ({title}), and we're ready to order it for you.\n\nWe don't have an address to send it to yet. Add it here:\n{note}\n\nAs soon as it's there, we order.",
+    "mail_order_paid_body": "Good news: {name} has paid for {items} from your registry ({title}), and we're ready to order.\n\nWe don't have an address for the delivery yet. Add it here:\n{note}\n\nAs soon as it's there, we order.",
     # a gift's controls on a phone
     "mine_change": "Change",
     # 2026-12-27: a button's address opened as a page, short emails to couples who stopped, links given out
@@ -3735,6 +3737,8 @@ T_HE = {
     "mail_reserved_item_subj": "{name}: שריון של {item}",
     "mail_owner_footer": "לוח הבקרה של הרשימה שלכם: {link}",
     "mail_btn_dashboard": "לוח הבקרה שלכם",
+    "mail_btn_address": "להוספת הכתובת",
+    "mail_btn_add_more": "להוספת מתנות",
     "mail_btn_gift_page": "העמוד הפרטי של המתנה",
     "mail_btn_registry": "לצפייה ברשימה",
     "mail_btn_store": "לצפייה במתנה אצל {store}",
@@ -6457,7 +6461,7 @@ T_HE = {
     "conc_again": "לשלוח את המתנה הזו למישהו נוסף",
     "conc_again_other": "לבחור מתנה אחרת",
     "mail_order_paid_subj": "לאן לשלוח את המתנה שלכם?",
-    "mail_order_paid_body": "יש לנו חדשות טובות: קיבלנו תשלום מ{name} על מתנה מהרשימה שלכם ({title}), ואנחנו מוכנים להזמין אותה בשבילכם: {items}.\n\nעדיין אין לנו כתובת למשלוח. אפשר להוסיף אותה כאן:\n{note}\n\nברגע שתהיה כתובת, נזמין.",
+    "mail_order_paid_body": "יש לנו חדשות טובות: קיבלנו תשלום מ{name} על {items} מהרשימה שלכם ({title}), ואפשר להזמין.\n\nעדיין אין לנו כתובת למשלוח. אפשר להוסיף אותה כאן:\n{note}\n\nברגע שתהיה כתובת, נזמין.",
     # a gift's controls on a phone
     "mine_change": "לשינוי",
     # 2026-12-27: a button's address opened as a page, short emails to couples who stopped, links given out

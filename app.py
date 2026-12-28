@@ -502,7 +502,10 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
         if last:
             body += "\n\n" + tf("mail_last_gift", lang, link=mail_url("items_manage", lang, _anchor="add-more"))
         body += "\n\n" + footer
-        html = mail_html(lang, body, button=(_t("mail_btn_dashboard", lang), dash), footer=footer,
+        # what the email asks them to do is its first button
+        asks = [(_t("mail_btn_address", lang), mail_url("registry_edit", lang, _anchor="delivery")),
+                (_t("mail_btn_add_more", lang), mail_url("items_manage", lang, _anchor="add-more"))]
+        html = mail_html(lang, body, button=[b for b in asks if b[1] in body] + [(_t("mail_btn_dashboard", lang), dash)], footer=footer,
                          item=item,
                          typed=(words.get("name"), kw.get("guest_message"), kw.get("message"),
                                 words.get("item"), words.get("title"), kw.get("note_raw")))
