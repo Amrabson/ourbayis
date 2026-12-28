@@ -111,6 +111,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   charges its own delivery (IKEA from 290 shekels, so no IKEA sets). `gift_sets(db, occ, off)` drops what can't be ordered and hides a set under
   `MIN_GOODS`. Orders are ordinary `concierge_requests` tied by `together`, with `one_fee=1`: `_concierge_figures(goods, one_fee=True)` shares one fee out by
   price, and `_concierge_refee(row, price)` is the only right way to recompute a request's fee.
+- Shelves, type pages and budget pages put `availability='unavailable'` last (`_cat_rows`, `_band_items`), like the catalog's default order.
 - **Types** (`ob_types.py`): the kinds of thing in each category, found by words in option_group / seed_key / name. `/gifts/<cat>` = a shelf of `SHELF` per
   type, `/gifts/<cat>/<type>` = all of it. New catalog items sort themselves; `test_types.py` fails if more than 4 in a category fit no type.
 - **Keilim** (`/registry/keilim`, `keilim_rows`): `home_rows` filtered by `KEILIM` (types) and `KEILIM_JUDAICA`; marks live on `home_records`. Never say what
@@ -964,7 +965,7 @@ column minimum over 280px is written `minmax(min(340px, 100%), 1fr)`. `tests/tes
 
 ## Seasonal collections (2026-12-08)
 `ob_collections.py` holds the curated bilingual collections shown on `/gift-ideas#collections` (`collection_cards()`; `/collections` answers 301 there) and `/collections/<slug>` (pesach-kitchen,
-shabbos-table, sukkos, chanukah, first-week). A collection's items come from `rules` (explicit `seed_keys` first in the
+shabbos-table, sukkos, chanukah, first-week, little-things: small everyday gifts, also offered by the list check under ₪200). A collection's items come from `rules` (explicit `seed_keys` first in the
 given order, then lowercase `match` words found in name/name_he/seed_key, plus an optional `starter_group`), buyable ones
 before the rest, max 48. `season` = the Yom Tov's first day as `ob_hebcal` numbers it (1 Nisan ... 7 Tishrei, 9 Kislev) with
 weeks-before / days-after; `occurrence()` / `seasonal()` look at the Hebrew years around today (`ob_collections.today()` is

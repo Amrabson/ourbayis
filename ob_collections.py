@@ -148,6 +148,32 @@ COLLECTIONS = [
         "meta_he": "הבסיס לשבוע הראשון בדירה חדשה בישראל: סירים, צלחות, קומקום, פלטה, מגבות וסדינים.",
         "rules": {"keys": [], "match": [], "starter_group": "first_week"},
     },
+    {
+        "slug": "little-things",
+        "icon": "ill-coffee",
+        "title": "The little things",
+        "title_he": "הדברים הקטנים",
+        "intro": ("Mugs, trivets, an apron, a toilet brush, an umbrella: what every home needs and nobody thinks of until "
+                  "it is missing. They also give your guests something small to choose."),
+        "intro_he": ("ספלים, תחתיות לסירים, סינר, מברשת לאסלה, מטרייה: מה שצריך בכל בית ונזכרים בו רק כשהוא חסר. "
+                     "וככה יש לאורחים גם מתנות קטנות לבחור מהן."),
+        "meta": "Small everyday things for a new home in Israel: mugs, trivets, aprons, kitchen tools, things for the bathroom and the door.",
+        "meta_he": "דברים קטנים ליום-יום בבית חדש בישראל: ספלים, תחתיות לסירים, סינרים, כלי מטבח, דברים לחדר הרחצה ולכניסה.",
+        "rules": {
+            "keys": ["mug-ikea-gladelig-grey", "mug-ikea-graerev-2-pack", "trivet-ikea-heat-cork-3-pack", "apron-ikea-rinnig-striped",
+                     "colander-strainers", "measuring-cups-spoons", "garlic-press-peelers-set", "grater-box-fox-home-boxi-cream",
+                     "hand-whisk-fox-home-splendid", "tongs-ikea-finmat-steel-32", "kitchen-scissors-arcos-19-5",
+                     "corkscrew-food-appeal-winged", "oven-mitts-set-2-golf-ella", "magnetic-knife-holder-45cm-ace",
+                     "napkin-holder-ikea-liksidig-white", "coasters-ikea-glattis-brass-6", "trivet-ikea-laemplig-steel-50x28",
+                     "salad-servers-skallknekt-birch", "french-press-ikea-upphetta-0-4l", "lunch-box-ikea-utbjuda-stackable",
+                     "water-bottle-ikea-enkelsparig-0-5l", "toilet-brush-ikea-enudden-white", "toilet-roll-stand-ikea-krokfjorden",
+                     "toothbrush-holder-ekoln", "bathroom-scale-gold-line-atl-8610", "bath-mat-non-slip", "umbrella-ikea-knalla-black",
+                     "picture-frame-ikea-roedalm-oak-30x40", "memo-board-ikea-svensas-black-40x60", "bookends-ikea-relatera-pair-green",
+                     "step-stool", "extension-cord-nisko-3m-homecenter", "smoke-detector-gpt-tss912b", "shabbos-timer-syenergy-24h",
+                     "candles-tealights-ikea-glimma-100", "netilas-yadayim-cup-plastic-silver-13cm"],
+            "match": [],
+        },
+    },
 ]
 
 BY_SLUG = {c["slug"]: c for c in COLLECTIONS}

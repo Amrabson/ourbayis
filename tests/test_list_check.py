@@ -34,6 +34,7 @@ def test_list_check_finds_the_gaps_and_suggestions_fill_them(client):
     rows = re.findall(r'<div class="check-row check-(\w+)">', budgets)
     assert rows == ["few", "none", "none"]   # an empty top band is fine, and goes unsaid
     assert "Mystery gift" not in budgets
+    assert budgets.count("/collections/little-things/pick") == 1   # a page of small things, on the smallest budget only
     # every gap below the top band offers catalog gifts at that price, each with an Add button
     assert budgets.count('name="catalog_id"') >= 6
     # rooms: everything so far is "home" -> only the entrance has gifts

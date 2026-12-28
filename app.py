@@ -1444,6 +1444,25 @@ _ILLUSTRATION_RULES = (
     (("wall shelf", "hook rack", "מדף לקיר", "מתלה לקיר"), "boxes"),
     (("vase", "אגרטל"), "glassware"),
     (("scissors", "shears", "מספריים"), "cutlery"),
+    # 2026-12-28 batch: the small everyday things
+    (("mug", "french press", "ספל", "פרנץ"), "coffee"),
+    (("apron", "סינר"), "towel"),
+    (("placemat", "פלייסמט"), "dinnerware"),
+    (("trivet", "coaster", "bed tray", "תחתית", "תחתיות", "מגש למיטה"), "board"),
+    (("napkin holder", "lunch box", "מתקן למפיות", "קופסת אוכל"), "boxes"),
+    (("muffin", "מאפינס"), "bakeware"),
+    (("toilet brush", "toilet paper", "מברשת לאסלה", "נייר טואלט"), "toothbrush"),
+    (("bathroom scale", "משקל אדם"), "measure"),
+    (("armchair", "recliner", "wing chair", "roller blind", "כורסה"), "sofa"),
+    (("air purifier", "מטהר אוויר"), "fan"),
+    (("tongs", "מלקחיים"), "cutlery"),
+    (("water bottle", "בקבוק מים"), "kettle"),
+    (("bookend", "תומכי ספרים"), "books"),
+    (("tealight", "נרות"), "candlesticks"),
+    (("picture frame", "memo board", "מסגרת לתמונה", "לוח מודעות"), "frame"),
+    (("umbrella", "מטרייה", "מטריה"), "umbrella"),
+    (("suitcase", "luggage", "מזווד"), "suitcase"),
+    (("sewing", "תפירה"), "sewing"),
 )
 
 
@@ -2004,13 +2023,13 @@ IDEAS_BANDS = {"under-200": "under200", "200-500": "200_500", "500-1500": "500_1
 
 
 def _band_items(db, key):
-    """Active catalog items in one CATALOG_PRICE_BANDS band, featured first, then cheapest."""
+    """Active catalog items in one CATALOG_PRICE_BANDS band, featured first, then cheapest; out of stock last."""
     lo, hi = CATALOG_PRICE_BANDS[key]
     sql, params = "SELECT * FROM catalog_items WHERE active=1 AND price_nis >= ?", [lo]
     if hi is not None:
         sql += " AND price_nis < ?"
         params.append(hi)
-    return db.execute(sql + " ORDER BY featured DESC, price_nis, sort", params).fetchall()
+    return db.execute(sql + " ORDER BY COALESCE(availability, '') = 'unavailable', featured DESC, price_nis, sort", params).fetchall()
 
 
 @app.route("/gift-ideas", defaults={"band": None})
@@ -2085,7 +2104,8 @@ def _shop_have():
 
 
 def _cat_rows(db, cat):
-    return db.execute("SELECT * FROM catalog_items WHERE active=1 AND category=? ORDER BY price_nis, sort, id", (cat,)).fetchall()
+    return db.execute("SELECT * FROM catalog_items WHERE active=1 AND category=?"
+                      " ORDER BY COALESCE(availability, '') = 'unavailable', price_nis, sort, id", (cat,)).fetchall()
 
 
 @app.route("/gifts/<cat_slug>")
@@ -2108,7 +2128,7 @@ def gift_category(cat_slug):
 
 @app.route("/gifts/<cat_slug>/<type_slug>")
 def gift_type(cat_slug, type_slug):
-    """Every gift of one type, cheapest first."""
+    """Every gift of one type, cheapest first; what no store had at the last check comes last."""
     cat = GIFT_CATS.get(cat_slug)
     if not cat or (cat, type_slug) not in ob_types.NAMES or type_slug == ob_types.MORE:
         abort(404)

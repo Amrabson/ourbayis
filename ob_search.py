@@ -64,9 +64,17 @@ WORDS = (
     ("ac, ac unit, aircon, air con", "air conditioner"),
     ("standing fan", "pedestal fan"),
     ("torch", "flashlight"),
+    ("arm chair, armchairs, armchair, easy chair, lounge chair, accent chair, כורסא", "armchair, wing chair, recliner, כורסה"),
+    ("window blind, window shade, window shades, תריס גלילה, וילונות גלילה", "roller blind, וילון גלילה"),
+    ("photo frame, photo frames, מסגרת תמונה, מסגרות, מסגרות לתמונות", "picture frame, מסגרת לתמונה"),
+    ("toilet paper holder, toilet roll holder, toilet roll stand, מחזיק נייר טואלט, מתקן לנייר טואלט", "toilet paper stand"),
+    ("bulletin board, notice board, pin board, לוח שעם", "memo board"),
+    ("luggage, suitcase set, travel bag, מזוודה, סט מזוודות", "suitcases"),
+    ("scales, weighing scale, weighing scales", "scale"),
+    ("air cleaner, air filter", "air purifier"),
     ("full length mirror", "standing mirror"),
     ("pouf, footstool, פוף", "ottoman"),
-    ("end table, שולחן צד", "coffee table, bedside table"),
+    ("end table, שולחן צד", "coffee table, bedside table, side table"),
     ("כסא משרדי, כסא מחשב, כיסא מחשב, כסא לשולחן כתיבה", "desk chair"),
     ("מכתבה", "שולחן כתיבה"), ("כסא", "כיסא"), ("כסאות", "כיסאות"),
     ("robe, dressing gown, חלוק רחצה", "bathrobe"),
@@ -90,6 +98,16 @@ WORDS = (
     ("water pitcher, קראפה", "pitchers & carafes, water jug"),
     ("kitchen table, שולחן מטבח", "dining table"),
     ("sieve, strainer", "colander"),
+    ("cup, coffee cup, coffee mug, tea cup, tea mug, כוס קפה, כוסות קפה, כוס לקפה", "mug, ספל"),
+    ("place mat, place mats, פלייסמטים, פלסמט", "placemat, פלייסמט"),
+    ("pot stand, pot stands, hot pad, hot pads, תחתית לסיר, תחתית לסיר חם", "trivet"),
+    ("muffin pan, muffin tin, muffin tins, cupcake tin, cupcake pan, תבנית קאפקייקס", "muffin"),
+    ("coffee press, cafetiere, פרנץ' פרס, פרנץ פרס", "french press"),
+    ("vacuum packer, vacuum packing machine, food saver, מכונת ואקום, ואקום", "vacuum sealer"),
+    ("breakfast tray, מגש לארוחת בוקר", "bed tray"),
+    ("tiered stand, tiered tray, cupcake stand, מעמד קומות", "serving stand"),
+    ("drinking bottle, drink bottle, reusable bottle, בקבוק שתייה, בקבוק שתיה", "water bottle"),
+    ("serviette holder, napkins holder, מחזיק מפיות", "napkin holder"),
     ("tupperware, food containers, קופסאות אוכל", "food storage container"),
     ("dish towels, tea towels, מגבת מטבח", "kitchen towel"),
     ("bread board, לוח חיתוך", "cutting board"),
@@ -117,7 +135,7 @@ WORDS = (
     ("נרתיק, נרתיק טלית, נרתיק לטלית", "tallis bag, tallis and tefillin bags"),
     ("meichem, מייחם", "meicham"),
     ("חמין, סיר חמין", "slow cooker"),
-    ("licht, lichter", "candlestick"), ("פמוטים מכסף", "פמוטי כסף"),
+    ("licht, lichter", "candlestick"), ("tea light, tea lights, tealight, tealights, tea candles, נרונים", "tealights"), ("פמוטים מכסף", "פמוטי כסף"),
     ("besamim box, spice box, קופסת בשמים", "besamim holder"),
     ("chanukiya", "menorah"),
     ("mezuzah cover, נרתיק מזוזה, נרתיק למזוזה", "mezuzah case"),
@@ -152,7 +170,7 @@ for _typed, _ours in WORDS:
 # a word by themselves, and lose no plural ending. app.js FIND_WHOLE is the same list.
 WHOLE = {"shas", "dishes", "glasses", "bin", "hob", "cot", "ac", "iron", "robe", "hammer", "פן", "תה", "לול", "בוש", "מגב", "פוך", "קלחת", 'ש"ס'}
 # A name with one of these before its " — " is something for the thing, not the thing: it comes after, unless it's what was typed.
-FOR_THE_THING = ("cover", "protector", "organizer", "sharpener", "flask")     # a vacuum flask isn't a vacuum
+FOR_THE_THING = ("cover", "protector", "organizer", "sharpener", "flask", "sealer", "holder")     # a vacuum flask isn't a vacuum
 
 _HE = re.compile(r"[֐-׿]")
 _EDGE = "[^a-zא-ת]"     # beside a word: anything that isn't a letter

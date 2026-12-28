@@ -1,9 +1,14 @@
 # TODO
 
+## The everyday things (2026-12-28)
+- [ ] Owner: after a deploy, Reload (no migration; the new products come in by themselves). The mixer's picture too.
+- [ ] Still not in the catalog: a sugar bowl, a first-aid kit, a sheitel stand, a baby monitor (Bug had QLiq PROBABY-M1, out of stock), a plug adapter, a havdalah candle, a megillah.
+- [ ] Stock isn't checked for the new products (`availability` unknown), only their prices. The suitcases were on sale (₪599) until 31.12.26; the catalog has the usual ₪699.
+- [ ] Fluent Hebrew read: names and lines of the 52 products, the 14 `cmp_*` texts, "הדברים הקטנים".
+
 ## One card from all the friends (2026-12-28)
 - [ ] Owner: after a deploy, Reload (migrations 74 and 75 run on start).
 - [ ] Owner, on a real phone: open a page for friends with a Venmo link and check that Venmo opens with the amount filled in. If it doesn't, the link still opens the person's page.
-- [ ] Owner: a picture for `stand-mixer` (KitchenAid, Machsanei Chashmal), the one product without.
 - [ ] Fluent Hebrew read: `tog_words*`, `tog_eta`, `tog_tell`, `tog_msg_ordered*`, `tog_msg_arrived*`, `tog_and_friends`, `thanks_note_all`.
 
 ## Giving with friends, better (2026-12-28)
@@ -32,9 +37,7 @@
 
 ## Scheduled run 3 (2026-12-27)
 - [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated.
-- [ ] Owner, for the catalog: everyday things people may look for that we don't have. Mugs, an apron, placemats, a trivet, a napkin holder, a sugar bowl, a muffin tin, a lunch box, a
-      French press, a bathroom scale, a toilet brush, a toilet paper holder, a picture frame, an armchair, blinds, an umbrella, suitcases, a first-aid kit, a
-      baby monitor, an air purifier, a sheitel stand.
+- [x] Everyday things we didn't have: added 2026-12-28 except the few listed under "The everyday things".
 - [ ] Fluent Hebrew read: `stay_in`, `stay_in_hint`, `mail_last_gift`, and the Hebrew words in `ob_search.WORDS` (what else do people call these things?).
 
 ## Scheduled run 2 (2026-12-27)

@@ -229,6 +229,7 @@ _BY_ITSELF = {
     ("knives", "סכינים"): "knife set", ("table", "שולחן"): "dining table", ("chairs", "כיסאות", "כסאות"): "dining chair",
     ("linen", "bedding"): "sheet set", ("blankets", "שמיכות"): "winter blankets|throw blanket", ("vacuum",): "vacuum cleaner",
     ("curtains", "וילונות"): "curtains 2 rooms|blackout curtains", ("trays", "מגשים"): "serving tray",
+    ("scale", "scales"): "kitchen scale|bathroom scale", ("מסגרות",): "picture frame", ("candles", "נרות"): "tealights|candle tray",
 }
 _BY_ITSELF = {tuple(tokens(w)): v.split("|") for words, v in _BY_ITSELF.items() for w in words}
 

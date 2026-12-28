@@ -66,3 +66,31 @@ def test_adding_from_a_type_page_returns_to_it(client):
     assert r.headers["Location"].endswith(f"/gifts/kitchen/baking#c-{m.group(2)}")
     r = client.post(m.group(1).replace("&amp;", "&").replace("type_slug=baking", "type_slug=//evil.example"), data=data)
     assert "/gifts/kitchen#" in r.headers["Location"]
+
+
+def test_out_of_stock_comes_last_on_a_shelf_and_a_budget(client, app_module):
+    client.get("/")
+    db = _db()
+    row = db.execute("SELECT id, name, availability FROM catalog_items WHERE seed_key='trivet-ikea-heat-cork-3-pack'").fetchone()
+    db.execute("UPDATE catalog_items SET availability='unavailable' WHERE id=?", (row["id"],))
+    db.commit()
+    try:
+        for url in ("/gifts/shabbos-table/serving", "/gift-ideas/under-200"):
+            html = client.get(url).get_data(as_text=True)
+            assert html.index("Salad servers") < html.index("Trivets"), url    # both ₪12-15
+        dining = html.split("Trivets")[0]
+        assert "Wine glasses" in dining
+    finally:
+        db.execute("UPDATE catalog_items SET availability=? WHERE id=?", (row["availability"], row["id"]))
+        db.commit()
+        db.close()
+
+
+def test_the_little_things_are_all_there_and_small(client, app_module):
+    """Every product the collection names is in the shop, and none costs more than a small gift."""
+    client.get("/")
+    db = _db()
+    keys = app_module.ob_collections.BY_SLUG["little-things"]["rules"]["keys"]
+    rows = {r["seed_key"]: r["price_nis"] for r in db.execute("SELECT seed_key, price_nis FROM catalog_items WHERE active=1")}
+    db.close()
+    assert [k for k in keys if k not in rows] == [] and max(rows[k] for k in keys) <= 75

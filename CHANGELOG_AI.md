@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28, the everyday things (owner: "do another round of major improvements")
+- **52 more products**, everyday things people searched for and didn't find: mugs, aprons, placemats, trivets, muffin tins, a French press, a lunch box, wine glasses, bed trays, toilet
+  brushes and paper stands, bathroom scales, picture frames, armchairs, roller blinds, air purifiers, an umbrella, suitcases, a sewing machine and more. Mostly IKEA, a few from Bug. Each has a
+  picture from the store, a price read on 2026-12-28, and text in both languages. 670 active products.
+- **New collection "The little things"** (`/collections/little-things`): 36 small things for the home, which a couple can add in one go. The list check offers it when there's little under ₪200.
+- **14 new comparisons** (`/compare/<group>`), and a shelf "For the bathroom" under Home essentials.
+- **Search** knows more words for these ("cafetiere", "luggage", "photo frame", "place mats", "תחתית לסיר חם"). "vacuum" shows the vacuum cleaners before the food sealer.
+- What was out of stock at the last check comes last on a shelf and on a budget page.
+- On a phone the names of the shelves are one line that slides, so the first gifts are higher up.
+- The KitchenAid mixer has a picture, so no product is without one. Four new drawings for gifts without a picture (frame, umbrella, suitcase, sewing machine).
+
 ## 2026-12-28, one card from all the friends
 - **Each friend can write a few words** when they join, or later until it's ordered. All of them go on the gift's card with their names, and the organizer can change the card on the
   order form. If there's more than fits (1,000 characters) the page says so. Whoever orders while there's money to go is on the card too.

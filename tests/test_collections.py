@@ -68,7 +68,7 @@ def test_every_collection_has_both_languages_and_no_banned_words(app_module):
                 assert not BANNED.search(text), (c["slug"], f, text)
         assert '"' not in c["intro_he"] and '"' not in c["title_he"]
         assert len(c["meta"]) <= 160 and len(c["meta_he"]) <= 160
-        assert "ask your rav" in c["intro"].lower() or c["slug"] in ("first-week",)
+        assert "ask your rav" in c["intro"].lower() or c["slug"] in ("first-week", "little-things")
 
 
 def test_new_ui_strings_exist_in_both_languages_without_banned_words(app_module):

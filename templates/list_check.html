@@ -54,6 +54,7 @@
       <div class="check-row check-{{ b['status'] }}">
         <p class="check-line"><span class="check-label bdi">{{ t('price_band_' ~ key) }}</span> <span class="check-tag">{{ t('check_tag_' ~ b['status']) }}</span></p>
         {{ suggestions(b['suggest'], t('check_suggest_band'), 'budgets') }}
+        {% if key == 'under200' %}<p><a class="btn btn-ghost btn-sm" href="{{ url_for('collection_pick', slug='little-things') }}">{{ t('check_little') }}</a></p>{% endif %}
       </div>
       {% endfor %}
     </section>

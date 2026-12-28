@@ -37,7 +37,7 @@ LINES = {
     "dining": [
         ("g", "dinnerware-fleishig"), ("g", "dinnerware-milchig"), ("g", "cutlery"),
         ("h", "glassware", ("glassware-set",), "glassware"),
-        ("h", "wine_glasses", ("wine-glasses-12",), "wine glasses"),
+        ("h", "wine_glasses", ("wine-glasses-12", "wine-glasses-ikea-svalka-6", "wine-glasses-ikea-storsint-red-6"), "wine glasses"),
         ("h", "serving_platters", ("serving-platters-bowls", "glass-serving-bowls"), "serving"),
         ("h", "tablecloths", ("shabbos-tablecloths-2", "shabbos-tablecloth-embroidered-premium"), "tablecloth"),
         ("g", "teapot"),
@@ -48,7 +48,7 @@ LINES = {
         ("h", "winter_blankets", ("winter-blankets",), "blankets"),
         ("h", "bath_mats", ("bath-mats-shower-caddy", "bath-mat-non-slip", "bath-mat-backmara-black-50x80",
                             "bath-mat-cotton-50x90-golf-nir"), "bath mat"),
-        ("g", "shower-head"), ("g", "bathroom-cabinet"), ("g", "guest-bed"),
+        ("g", "shower-head"), ("g", "bathroom-cabinet"), ("g", "toilet-brush"), ("g", "guest-bed"),
     ],
     "appliances": [
         ("g", "fridge"), ("g", "oven"),

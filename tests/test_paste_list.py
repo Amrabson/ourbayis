@@ -329,6 +329,9 @@ MEANT = {   # the start of the name that has to come first, and the lines a coup
     # what the search knew and this didn't
     "Bookcase": "bookshelf, book shelf", "Slow cooker": "crockpot, cholent pot", "Winter-weight duvet": "quilt", "Coffee machine": "coffee maker",
     "Pedal bin": "garbage can, פח, פחים", "Mezuzah": "mezuzahs, מזוזות", "Serving bowl": "serving dishes",
+    # the everyday things (2026-12-28)
+    "Mug": "mugs, coffee mugs, ספלים", "Trivet": "trivets, תחתית לסיר", "Picture frame": "picture frames, photo frame, מסגרות", "Kitchen scale": "scale",
+    "Cloth napkins": "napkins, מפיות", "Toilet brush": "toilet brush", "Suitcases": "luggage", "Tealights": "candles, נרות", "Roller blind": "blinds",
 }
 
 
