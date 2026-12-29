@@ -77,7 +77,7 @@ def test_stale_rid_falls_back(client):
     html = client.get("/dashboard").get_data(as_text=True)
     assert "First Home" in html and "Baby Registry" not in html
     with client.session_transaction() as s:
-        assert "rid" not in s
+        assert s["rid"] == a   # (the browser keeps the one it shows)
 
 
 def test_cap_of_ten(client):

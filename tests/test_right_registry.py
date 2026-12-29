@@ -266,3 +266,23 @@ def test_from_their_own_registry_page_back_to_its_overview(client, two):
     a, b = two
     assert "/dashboard?rid=%d" % b in text(client.get("/r/" + slug(b)))
     assert "rid=" not in text(client.get("/r/" + slug(a)))
+
+
+def test_switching_on_one_phone_leaves_the_other_where_it_was(app, client, two):
+    """The one used last opens after logging in, and that's all it does. (Run 4 of 2026-12-29 kept it for the account, and a browser that
+    had never switched followed it: she opened the baby registry on her phone, and his next page was the baby registry too.)"""
+    a, b = two
+
+    def login():
+        c = app.test_client()
+        c.post("/login", data=dict(csrf_token=get_csrf(text(c.get("/login"))), email="a@b.com", password="password1"))
+        return c
+
+    title = lambda c: re.search(r'<h1 class="dash-title"[^>]*>([^<]+)', text(c.get("/dashboard"))).group(1)  # noqa: E731
+    his, hers = login(), login()
+    assert title(his) == title(hers) == "First Home"
+    _switch(hers, b)
+    assert title(hers) == "Baby Registry" and title(his) == "First Home"
+    assert title(login()) == "Baby Registry"
+    _switch(his, a)                        # already the one on his screen, and now the one used last
+    assert title(login()) == "First Home" and title(hers) == "Baby Registry"

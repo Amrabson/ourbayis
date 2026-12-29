@@ -915,7 +915,7 @@ def _make_active(rid):
     g.page_rid = None
     if session.get("rid") != rid:
         session["rid"] = rid
-        get_db().execute("UPDATE users SET last_reg=? WHERE id=?", (rid, session.get("uid")))   # it opens the next time they log in
+    get_db().execute("UPDATE users SET last_reg=? WHERE id=? AND last_reg != ?", (rid, session.get("uid"), rid))   # it opens the next time they log in
 
 
 def user_registry():
@@ -932,6 +932,14 @@ def user_registry():
 
 
 def _active_registry():
+    """The one of this browser. It's kept from the first page on: switching on one phone must not change what the other one shows."""
+    row = _registry_to_open()
+    if row and session.get("rid") != row["id"]:
+        session["rid"] = row["id"]
+    return row
+
+
+def _registry_to_open():
     uid, user = session.get("uid"), current_user()
     if not uid or not user:
         return None
