@@ -1026,6 +1026,42 @@ def _prefs(reg):
         return {}
 
 
+# ---- a form that writes a whole row, open on two phones (2026-12-29)
+def _seen_mark(v):
+    return hashlib.sha256(("" if v is None else str(v)).replace("\r\n", "\n").strip().encode("utf-8", "replace")).hexdigest()[:8]
+
+
+def seen_marks(shown):
+    """The hidden `seen` of such a form: what each box held when the page was opened, as short marks."""
+    return " ".join("%s:%s" % (k, _seen_mark(v)) for k, v in shown.items())
+
+
+def only_changed(f, now):
+    """The couple are two people with two phones, and the one who saved last used to put back everything the other had changed while
+    the page was open. Returns (form, kept, over): the form with the boxes this person left alone as they are `now`; `kept` = those
+    that somebody else changed meanwhile; `over` = those both changed (what was typed here is saved)."""
+    seen = dict(p.split(":", 1) for p in (f.get("seen") or "").split() if ":" in p)
+    f, kept, over = f.copy(), [], []
+    for k, v in now.items():
+        if seen.get(k) in (None, _seen_mark(v)):
+            continue
+        if _seen_mark(f.get(k)) == seen[k]:
+            kept.append(k)
+            f[k], seen[k] = "" if v is None else str(v), _seen_mark(v)
+        elif _seen_mark(f.get(k)) != _seen_mark(v):
+            over.append(k)
+    f["seen"] = " ".join("%s:%s" % p for p in seen.items())
+    return f, kept, over
+
+
+def _flash_both(kept, over, names, lang):
+    """After saving such a form: which parts somebody else changed meanwhile. `names`: box -> the i18n key of its label or part."""
+    for key, boxes, kind in (("both_kept", kept, "ok"), ("both_over", over, "warn")):
+        what = list(dict.fromkeys(_t(names[b], lang).split(" (")[0] for b in boxes))
+        if what:
+            flash(tf(key, lang, what=", ".join(what)), kind)
+
+
 def reg_pay_links(reg):
     """[(t-key, url), ...] for whichever cash-gift links the couple added and
     that still classify to a known provider."""
@@ -10110,13 +10146,19 @@ PREFERENCE_FIELDS = ("bed_size", "colors", "apartment_size", "furnished",
 VISIBILITY_VALUES = ("draft", "unlisted", "public")
 
 
+def _hebrew_picked(f):
+    """The day, month and year chosen in the form's Hebrew picker, when they aren't what the page showed (`hdate_was`); else None."""
+    picked = tuple((f.get(k) or "").strip() for k in ("hd_day", "hd_month", "hd_year"))
+    return picked if any(picked) and "|".join(picked) != (f.get("hdate_was") or "") else None
+
+
 def _form_event_date(f, lang):
     """The simcha date from the registry form as ISO ('' for none); ValueError with the
     message to show. The Hebrew picker (hd_day / hd_month / hd_year) wins only when the
     couple changed it: `hdate_was` carries what the page showed, so on a form prefilled
     from the saved date, editing just the calendar date still works."""
-    picked = tuple((f.get(k) or "").strip() for k in ("hd_day", "hd_month", "hd_year"))
-    if any(picked) and "|".join(picked) != (f.get("hdate_was") or ""):
+    picked = _hebrew_picked(f)
+    if picked:
         if not all(picked):
             raise ValueError(_t("r_hdate_incomplete", lang))
         try:
@@ -10185,6 +10227,29 @@ def hdate_form(form, reg, lang):
 
 US_COLS = ("us_holder", "us_zelle", "us_routing", "us_account", "us_kind")
 BANK_COLS = ("bank_holder", "bank_code", "bank_branch", "bank_account", "bank_iban") + US_COLS
+PAY_COLS = ("paypal_url", "stripe_url", "bit_url")
+
+# the settings form: its parts, and the boxes in each
+SETTINGS_PARTS = {
+    "rform_step_details": ("couple_names", "couple_names_he", "event_type", "event_date", "city", "title", "title_he", "message", "message_he"),
+    "rform_step_delivery": ("delivery_note", "delivery_note_he", "deliver_from"),
+    "rform_step_payment": PAY_COLS + BANK_COLS,
+    "rform_step_cover": ("cover",),
+    "rform_step_prefs": ("bed_size", "colors", "apartment_size", "furnished", "arrival_date", "items_needed"),
+    "rform_step_visibility": ("no_else", "visibility"),
+}
+SETTINGS_NAMES = {box: part for part, boxes in SETTINGS_PARTS.items() for box in boxes}
+
+
+def settings_shown(reg):
+    """What every box of the settings form holds for this registry, as a browser sends it when nobody touches it (see only_changed)."""
+    prefs, keys = _prefs(reg), reg.keys()
+    shown = {box: prefs.get(box, "") if box in PREFERENCE_FIELDS else (reg[box] if box in keys else "") for box in SETTINGS_NAMES}
+    shown.update(event_type=shown["event_type"] or "wedding", us_kind=shown["us_kind"] or "checking", cover=ob_covers.cover_of(reg),
+                 no_else="1" if prefs.get("no_else") else "")
+    if not is_reg_owner(reg):   # a helper sees these but can't send them
+        shown = {k: v for k, v in shown.items() if k not in PAY_COLS + BANK_COLS}
+    return shown
 
 
 def _address_changed(reg, f):
@@ -10198,12 +10263,20 @@ def _save_registry(reg):
     Visibility. On any validation error, re-render with `request.form` so the
     couple never loses what they typed (SPEC_V3 "Onboarding & dashboard")."""
     lang = current_lang()
-    f = request.form
+    f, kept, over = request.form, [], []
+    if reg:
+        now, picked = settings_shown(reg), _hebrew_picked(f)
+        if picked:
+            now.pop("event_date")   # changed here, in the Hebrew picker
+        f, kept, over = only_changed(f, now)
+        if "event_date" in kept:   # the picker still has the old one
+            for box in ("hd_day", "hd_month", "hd_year", "hdate_was"):
+                f.poplist(box)
     title = (f.get("title") or "").strip()[:160]
     couple = (f.get("couple_names") or "").strip()[:160]
     pay = {}
     pay_errors = []
-    for col in ("paypal_url", "stripe_url", "bit_url"):
+    for col in PAY_COLS:
         u = (f.get(col) or "").strip()[:300]
         if not u:
             pay[col] = ""
@@ -10224,7 +10297,7 @@ def _save_registry(reg):
     bank.update(us)
     if reg and not is_reg_owner(reg):
         # a helper edits everything else; where guests' money goes stays the owner's decision
-        pay = {c: (reg[c] or "") for c in ("paypal_url", "stripe_url", "bit_url")}
+        pay = {c: (reg[c] or "") for c in PAY_COLS}
         bank = {c: (reg[c] or "") for c in BANK_COLS}
         pay_errors = []
     event_type = f.get("event_type") if f.get("event_type") in EVENT_TYPES else "wedding"
@@ -10266,8 +10339,7 @@ def _save_registry(reg):
     # field actually changes, per SPEC_V3 "Security".
     if reg:
         changed_bank = any(bank[c] != ((reg[c] if c in reg.keys() else "") or "") for c in BANK_COLS)
-        changed_pay = changed_bank or any(pay[c] != (reg[c] if c in reg.keys() else "") for c in
-                                          ("paypal_url", "stripe_url", "bit_url"))
+        changed_pay = changed_bank or any(pay[c] != (reg[c] if c in reg.keys() else "") for c in PAY_COLS)
         if changed_pay:
             if rate_limited("pay_reauth", limit=8, per=900):
                 abort(429)
@@ -10332,6 +10404,7 @@ def _save_registry(reg):
                           html=mail_html(lang, pl_body,
                                          button=(_t("mail_btn_contact", lang), mail_url("contact", lang))))
         flash(_t("r_saved", lang), "ok")
+        _flash_both(kept, over, SETTINGS_NAMES, lang)
         _flash_date_note(event_type, event_date, reg["event_date"], lang)
         return redirect(url_for("dashboard"))
     slug = slugify(couple)[:40] + "-" + secrets.token_hex(2)
@@ -11998,6 +12071,10 @@ def items_order():
 
 
 _OVERRIDABLE_FIELDS = ("url", "image", "store", "brand", "name", "price_nis")
+# the boxes of the gift's edit page and their labels (see only_changed)
+ITEM_NAMES = dict(name="custom_name", name_he="custom_name", brand="item_brand", variant="item_variant", kind="item_kind", url="custom_url",
+                  image="custom_image", store="custom_store", price_nis="custom_price", qty_wanted="qty", priority="priority",
+                  note="item_note", chip_in="chip_edit_legend")
 
 
 @app.route("/registry/items/<int:item_id>/edit", methods=["GET", "POST"])
@@ -12016,18 +12093,23 @@ def item_edit(item_id):
     lang = current_lang()
     committed = item_claim_counts(reg["id"]).get(item_id, 0)
     has_swap = bool(swap_options(db, reg, item))
+    chip = _chip_edit_state(reg, item)
+    shown = {k: item[k] for k in ITEM_NAMES if k != "chip_in" or chip["can"]}
+    shown["priority"] = "on" if item["priority"] else ""
+    if "chip_in" in shown:
+        shown["chip_in"] = "1" if item["chip_in"] else ""
+    f, kept, over = only_changed(request.form, shown)
 
     def _again():
         # re-show the form with what the couple typed, not the stored values
         typed = dict(item)
-        typed.update({k: v for k, v in request.form.items() if k in typed and k != "id"})
-        typed["priority"] = 1 if request.form.get("priority") else 0
-        typed["chip_in"] = 1 if request.form.get("chip_in") or item["chip_in"] else 0
+        typed.update({k: v for k, v in f.items() if k in typed and k != "id"})
+        typed["priority"] = 1 if f.get("priority") else 0
+        typed["chip_in"] = 1 if f.get("chip_in") or item["chip_in"] else 0
         return render_template("item_edit.html", reg=reg, item=typed, committed=committed,
-                               chip=_chip_edit_state(reg, item), has_swap=has_swap)
+                               chip=_chip_edit_state(reg, item), has_swap=has_swap, seen=f["seen"])
 
     if request.method == "POST":
-        f = request.form
         name = (f.get("name") or "").strip()[:200]
         if not name:
             flash(_t("form_error", lang), "err")
@@ -12075,9 +12157,9 @@ def item_edit(item_id):
                  f.get("kind") if f.get("kind") in ("product", "idea", "cash_need") else item["kind"],
                  ",".join(sorted(overrides)), chip_in, image, item_id))
         flash(_t("item_updated", lang), "ok")
+        _flash_both(kept, over, ITEM_NAMES, lang)
         return redirect(url_for("items_manage", _anchor=f"item-{item_id}"))
-    return render_template("item_edit.html", reg=reg, item=item, committed=committed,
-                           chip=_chip_edit_state(reg, item), has_swap=has_swap)
+    return render_template("item_edit.html", reg=reg, item=item, committed=committed, chip=chip, has_swap=has_swap, seen=seen_marks(shown))
 
 
 def _chip_edit_state(reg, item):
@@ -13422,7 +13504,7 @@ def shana_gone():
     return redirect(url_for("index"), code=301)
 
 
-app.jinja_env.globals.update(room_of=room_of, reg_address=reg_address,
+app.jinja_env.globals.update(room_of=room_of, reg_address=reg_address, seen_marks=seen_marks, settings_shown=settings_shown,
                              hdate_form=hdate_form, hnumeral=ob_hebcal.numeral,
                              is_reg_owner=is_reg_owner, registry_owner_name=registry_owner_name)
 

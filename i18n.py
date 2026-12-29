@@ -2424,6 +2424,8 @@ T_EN = {
     "print_gifts": "Print these gifts",
     "tool_browse": "Browse the catalog",
     "rform_unsaved": "You have changes that aren't saved yet.",
+    "both_kept": "This was changed on another phone or tab while the page was open here, and it's kept: {what}.",
+    "both_over": "This was changed on another phone or tab too. What you typed now is what's saved: {what}.",
     # 2026-12-24 (v10): About, How it works
     "about_why": "Most gift registries were built for one country. A couple setting up in Yerushalayim ends up with a 110-volt kettle from New Jersey, sheets cut for an American queen bed, and a checkout that a grandmother in Johannesburg can't follow in Hebrew and a cousin in Bnei Brak can't follow in English.",
     "about_what_h": "What it is",
@@ -5720,6 +5722,8 @@ T_HE = {
     "print_gifts": "הדפסת המתנות",
     "tool_browse": "לקטלוג",
     "rform_unsaved": "יש שינויים שעוד לא נשמרו.",
+    "both_kept": "בזמן שהדף היה פתוח כאן, גם אלה השתנו בטלפון או בחלון אחר, והשינוי נשאר: {what}.",
+    "both_over": "גם אלה השתנו בטלפון או בחלון אחר. נשמר מה שכתבתם עכשיו: {what}.",
     # 2026-12-24 (v10): About, How it works
     "about_why": "רוב רשימות המתנות נבנו למדינה אחת. זוג שמקים בית בירושלים מקבל קומקום של 110 וולט מניו ג׳רזי, מצעים למיטת קווין אמריקאית, ודף תשלום שסבתא ביוהנסבורג לא מסתדרת איתו בעברית ובן דוד בבני ברק לא מסתדר איתו באנגלית.",
     "about_what_h": "מה זה",
