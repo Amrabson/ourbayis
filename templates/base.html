@@ -302,6 +302,8 @@
 </div>
 {% endif %}
 
+{# under an email box when the address looks mistyped (app.js, mailSlip) #}
+{% set _slip = t('mail_slip').split('{email}') %}<template id="mail-slip"><p class="mail-slip" role="alert">{{ _slip[0] }}<bdi dir="ltr"></bdi>{{ _slip[1] }} <button type="button" class="link-btn">{{ t('mail_slip_fix') }}</button></p></template>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>

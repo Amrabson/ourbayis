@@ -2424,6 +2424,8 @@ T_EN = {
     "print_gifts": "Print these gifts",
     "tool_browse": "Browse the catalog",
     "rform_unsaved": "You have changes that aren't saved yet.",
+    "mail_slip": "Did you mean {email}?",
+    "mail_slip_fix": "Yes, change it",
     "both_kept": "This was changed on another phone or tab while the page was open here, and it's kept: {what}.",
     "both_over": "This was changed on another phone or tab too. What you typed now is what's saved: {what}.",
     # 2026-12-24 (v10): About, How it works
@@ -5722,6 +5724,8 @@ T_HE = {
     "print_gifts": "הדפסת המתנות",
     "tool_browse": "לקטלוג",
     "rform_unsaved": "יש שינויים שעוד לא נשמרו.",
+    "mail_slip": "התכוונתם לכתובת {email}?",
+    "mail_slip_fix": "כן, לתקן",
     "both_kept": "בזמן שהדף היה פתוח כאן, גם אלה השתנו בטלפון או בחלון אחר, והשינוי נשאר: {what}.",
     "both_over": "גם אלה השתנו בטלפון או בחלון אחר. נשמר מה שכתבתם עכשיו: {what}.",
     # 2026-12-24 (v10): About, How it works

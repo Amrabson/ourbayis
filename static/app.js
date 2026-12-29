@@ -2129,6 +2129,59 @@ document.addEventListener("DOMContentLoaded", function () {
   row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
 })();
 
+// 2026-12-29: a slip in an email address ("gmial.com"). Everything we send goes there, a guest's way back to their gift too, so the
+// page asks. Nobody is held up twice: pressed again, the form goes as it is.
+(function () {
+  var MAIL_HOSTS = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "walla.co.il", "walla.com"];
+  var MAIL_REAL = MAIL_HOSTS.concat("mail.com", "ymail.com", "email.com");   // one letter from gmail.com, and real
+  function oneSlip(a, b) {   // one letter missing, added or wrong, or two that changed places
+    for (var i = 0; i < a.length && a[i] === b[i];) i++;
+    var x = a.slice(i), y = b.slice(i);
+    return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  }
+  function mailSlip(address) {
+    var at = address.lastIndexOf("@"), host = address.slice(at + 1).trim().toLowerCase();
+    if (at < 1 || !host || MAIL_REAL.indexOf(host) >= 0) return "";
+    var meant = /^gmail(\.|$)/.test(host) ? "gmail.com" : MAIL_HOSTS.filter(function (h) { return oneSlip(host, h); })[0];
+    return meant ? address.slice(0, at + 1) + meant : "";
+  }
+  // (end of mailSlip)
+  var BOX = "input[type=email]:not([data-as-is])", tpl = document.getElementById("mail-slip");
+  if (!tpl || !tpl.content) return;
+  function note(box) { return box.slipNote && box.slipNote.isConnected ? box.slipNote : null; }
+  function ask(box) {   // true when the question has only now been put
+    var meant = mailSlip(box.value), old = note(box);
+    if (old && old.getAttribute("data-for") === box.value) return !box.slipHeld && Date.now() - box.slipAt < 800;   // (the press that left the box)
+    if (old) old.remove();
+    if (!meant) return false;
+    var p = tpl.content.firstElementChild.cloneNode(true);
+    p.setAttribute("data-for", box.value);
+    p.querySelector("bdi").textContent = meant;
+    p.querySelector("button").addEventListener("click", function () {
+      var send = box.form && box.form.querySelector("button[type=submit], button:not([type])");
+      box.value = meant;
+      p.remove();
+      (send || box).focus({ preventScroll: true });   // (not the box: that opens a phone's keyboard)
+    });
+    var label = box.closest("label");
+    if (label) label.after(p); else box.form.appendChild(p);
+    box.slipNote = p;
+    box.slipAt = Date.now();
+    box.slipHeld = false;
+    return true;
+  }
+  document.addEventListener("change", function (e) { if (e.target.matches && e.target.matches(BOX)) ask(e.target); });
+  document.addEventListener("submit", function (e) {
+    if (e.submitter && e.submitter.formNoValidate) return;
+    var held = Array.prototype.filter.call(e.target.querySelectorAll(BOX), ask)[0];
+    if (!held) return;
+    e.preventDefault();
+    e.stopPropagation();
+    held.slipHeld = true;
+    note(held).querySelector("button").focus();
+  }, true);
+})();
+
 // A box follows the language typed in it: a Hebrew message on the English page, English names in the Hebrew settings. Otherwise the
 // full stop lands on the wrong side. Empty, or with only numbers in it, it goes with the page. A box whose direction never changes
 // (dir="ltr" on emails and links, "rtl"/"ltr" on ready texts) keeps it.

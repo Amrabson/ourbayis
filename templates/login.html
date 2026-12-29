@@ -17,7 +17,7 @@
       {% endif %}
       <form method="post" class="stack-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <label>{{ t('email') }}<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" value="{{ request.form.get('email', '') }}"></label>
+        <label>{{ t('email') }}<input name="email" type="email" required maxlength="200" autocomplete="email" dir="ltr" data-as-is value="{{ request.form.get('email', '') }}"></label>
         <label>{{ t('password') }}<input name="password" type="password" required autocomplete="current-password"></label>
         <label class="check-label stay-in"><input type="checkbox" name="stay" value="1"{% if request.form.get('stay') %} checked{% endif %}> <span>{{ t('stay_in') }}<small class="hint">{{ tf('stay_in_hint', n=stay_days) }}</small></span></label>
         <button class="btn btn-primary btn-lg btn-block" type="submit">{{ t('login_btn') }}</button>
