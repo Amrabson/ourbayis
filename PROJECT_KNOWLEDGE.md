@@ -27,6 +27,16 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
   program's server sends a POST with no cookies, so `csrf_protect` lets `List-Unsubscribe=One-Click` through to `digest_off` alone; the signed address says who it is. A long header goes in with
   `set_raw`: set the usual way Python encodes it and no mail program can read it.
 
+## Two phones, one address, a slip in an email (2026-12-29)
+- **A form that writes a whole row** (the settings, one gift's page) carries `seen` = `seen_marks(shown)`: a short mark of what each box held when the page was opened. `only_changed(f, now)` puts today's value in
+  every box this person left alone, before anything is checked, so a payment link added on the other phone doesn't ask for a password here. `settings_shown(reg)` = what the boxes hold, as a browser sends them
+  untouched (a select without a value sends its first option). **A new box in the settings goes in `SETTINGS_PARTS`, one on the gift's page in `ITEM_NAMES`**, or the old behaviour is back for it. The date is on the page
+  twice: `_hebrew_picked`. `_flash_both` names the parts. `tests/test_two_phones.py`: `fields(page)` is what a browser sends.
+- **Limits**: `rate_limited(bucket, limit, per)` is for a visitor (`_visitor()`: the account, else the session, hashed), and `ONE_ADDRESS` = 6 times that for the internet address, since a yeshiva or a filter has one for
+  everybody. `shared=1`: by address alone. What guards one account or inbox goes by that and not by who asks: `login_fail`, `forgot_to`, `_mailed_enough(email)` (every form that emails links to a typed address).
+- **"Did you mean ...?"**: `mailSlip` in app.js, for every `input[type=email]` without `data-as-is` (the log-in). The words are in `<template id="mail-slip">` in base.html. A real mail company one letter away from
+  another goes in `MAIL_REAL`.
+
 ## A form sent twice, and Back (2026-12-29, migration 79)
 - `sent_key()` is the key of a form that gives, asks or orders: the hidden `form_key` of its page **and** what the form asks for. The hidden key alone isn't enough: Back on a phone brings the page as it was
   left (the browser keeps it in memory), key and all, and the next gift chosen on it was dropped as "sent already". Every route that reads `form_key` goes through it; a new one must too. `same` = the fields
@@ -34,7 +44,7 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
 - **`_sent_before(db, form_key)` is asked first by every route that gives or orders**, inside the transaction where there is one: what this form already made, and `_basket_done` leads to it. It reads the
   database (`claims.idempotency_key`, `claim_groups.form_key`, `concierge_requests.form_key` on every row of an order, `pools.form_key`), not the session: on a bad line the gift is written down, the answer
   never arrives and its cookies don't either. Without the session it makes a signed link (`gift_page_token`). A cancelled one gives its key back, so the same form can give it again. A new route
-  that makes a gift or an order passes `form_key=` to `_insert_claim` / `_concierge_insert`; `tests/test_lost_answer.py` (`bad_line()`) sends each form twice without the first answer.
+  that makes a gift or an order passes `form_key=` to `_insert_claim` / `_concierge_insert`, and one that asks before its transaction asks again inside it with `_once(db, form_key)`; `tests/test_lost_answer.py` (`bad_line()`) sends each form twice without the first answer.
 - Back instead of again: app.js keeps the page's key for the tab (`sessionStorage` "ob_sent") from the moment a form is sent until a gift's own page or a message comes. If the registry opens first, it asks
   `/sent/<key>` and goes to the gift's page, because the registry would only show the gift as taken.
 - `[data-fresh]` (the registry): coming Back after something was sent from it, app.js loads it again, so the gift is marked as taken and its window is closed. Only on a page opened by GET, or the

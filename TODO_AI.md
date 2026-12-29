@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 3 (2026-12-29)
+- [ ] Owner: no migration, just Reload. Deploy it together with runs 1 and 2.
+- [ ] Owner, with a second phone: open the settings of one registry on both, change the address on one and save, then the message on the other and save. Both changes should be there.
+- [ ] Owner: check that `OB_TRUST_PROXY=1` is in instance/ob.env on the server (setup-server writes it). Without it all visitors seem to come from one address, and the limits count them together.
+- [ ] Fluent Hebrew read: `both_kept`, `both_over`, `mail_slip`, `mail_slip_fix`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 2 (2026-12-29)
 - [ ] Owner: Reload (migration 79 runs on start). Deploy it together with run 1.
 - [ ] Owner, on a real phone: open a registry, press "Reserve this gift" and switch to airplane mode at once. Switch it off and reload, or go back: you should land on the gift's page, and the couple should

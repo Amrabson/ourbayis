@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-29, scheduled run 3 (auto-improve)
+- Checked: the full suite before any change (2245 passed, 3 skipped). Read run 2's diff as a reviewer. Then three things no run had tried: two people of one couple changing the same registry at once, sixty guests
+  from one internet address in the same minute, and the same form sent four times at the same moment.
+- Fixed, **the one who saved the settings last undid what the other had changed**. The form wrote every box as it was when the page was opened. He typed the delivery address on his phone, she corrected a word in
+  the message on hers, and the address was gone, or the old one was back. The same with the date, the cover, who can see the registry and the payment links. Now only what was changed on the page is written. The
+  rest stays as it is, and a line says which parts were changed elsewhere meanwhile. If both changed the same thing, what was saved last counts, and it says so. The same on the page of one gift.
+- Fixed, **"Too many attempts" for people who share an internet address**. The limits against abuse counted by address, and a whole yeshiva, or everybody with the same internet filter, can have one. Fifteen gifts in
+  ten minutes, five orders, eight new couples in an hour, ten logins: the next one was turned away. Of sixty guests who came at once, 45 were refused. Someone who asked for their lost link was told "check your
+  email", and from the sixth in an hour nothing was sent. The limits are the same, but for each visitor; an address can do six times as much. What protects one account's password and one person's inbox isn't
+  weaker, and in places it's stricter. The admin side and a couple's US account details still go by address.
+- Fixed (from run 2, small): the same order sent twice at the very same moment. The second was asked about too early, before the first was written down. A couple ordering what nobody gave could be told that a guest
+  was quicker, about their own order. It's asked again now when nobody else can write.
+- Improved, **a slip in an email address**. "moshe@gmial.com" was taken as it is, and the guest never got their link, the payment link of their order or the reminder. The page asks "Did you mean
+  moshe@gmail.com?" under the box, and one press puts it right. A form sent straight from the box waits once; pressed again it goes as it is. It knows Gmail, Hotmail, Outlook, Yahoo, iCloud and Walla. On every
+  email box except the log-in.
+- No migration. The preview isn't rebuilt. Tests: 25 new, in the new `test_two_phones.py`, `test_shared_address.py` and `test_mail_slip.py`, and in `test_lost_answer.py`. Full suite: 2270 passed, 3 skipped.
+
 ## 2026-12-29, scheduled run 2 (auto-improve)
 - Checked: the full suite before any change (2225 passed, 3 skipped). Read run 1's diff as a reviewer. Then three things no run had tried: a line that drops after a form is sent, a registry before its script
   has loaded, and large text (a phone set to big letters, or a page zoomed far in), on 29 pages in both languages in Chromium.
