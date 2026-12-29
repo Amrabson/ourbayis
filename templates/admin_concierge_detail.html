@@ -57,6 +57,7 @@
     </form></div>
   {% endif %}
   {% if row['need_by'] and row['status'] not in ('delivered', 'cancelled') %}<div class="packet-warn"><p><strong>Needed by {{ need_by }}.</strong> {% if row['status'] in ('new', 'quoted') %}Check at the store that it can be there. If not, tell the guest before they pay.{% elif row['eta_date'] and row['eta_date'] > row['need_by'] %}The store says {{ eta }}, which is later: write to the guest.{% endif %}</p></div>{% endif %}
+  {% if packet['want'] and row['status'] in ('new', 'quoted', 'paid') %}<div class="packet-warn"><p><strong>The couple asked for: <span dir="auto">{{ packet['want'] }}</span></strong><br>See at the store that they have it, and that it's the same price.</p></div>{% endif %}
   {% if eta_late %}<div class="packet-warn"><p><strong>Late:</strong> the store said it would arrive by {{ eta }}. Check the store's tracking and let the guest know.</p></div>{% endif %}
   {% set pk = packet %}{% set unit = row['item_price_nis'] // row['qty'] %}
   {# before the money is in there's nothing to order: the quote comes first and the packet is folded. A changed price is settled in the packet. #}
@@ -88,6 +89,7 @@
         <p class="packet-name" dir="auto">{{ item['name'] }}{% if row['qty'] > 1 %} <strong class="packet-qty">× {{ row['qty'] }}</strong>{% endif %}</p>
         {% if item['name_he'] %}<p class="packet-name-he" dir="rtl" lang="he">{{ item['name_he'] }}</p>{% endif %}
         <p class="packet-meta">{{ item['store'] or 'Store' }}{% if item['brand'] %} · {{ item['brand'] }}{% endif %}</p>
+        {% if pk['want'] %}<p><strong>The couple asked for: <span dir="auto">{{ pk['want'] }}</span></strong></p>{% endif %}
       </div>
     </div>
     {% else %}
@@ -109,7 +111,7 @@
           {% else %}<p class="packet-warn">No store link on this item.</p>{% endif %}
           {% if pk['cart'] %}
           <p><strong>Put these in the same cart</strong>, they're paid for too. Delivery was quoted once for all of them:</p>
-          <ul class="adm-list">{% for c in pk['cart'] %}<li><span><a href="{{ url_for('admin_concierge_detail', req_id=c['id']) }}">#{{ c['id'] }}</a> <span dir="auto">{{ c['name'] }}</span>, ₪{{ '{:,}'.format(c['price']) }}</span>{% if c['url'] %}<a class="btn btn-ghost btn-sm" href="{{ c['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Open ↗ {{ c['name'] }}">Open ↗</a>{% endif %}</li>{% endfor %}</ul>
+          <ul class="adm-list">{% for c in pk['cart'] %}<li><span><a href="{{ url_for('admin_concierge_detail', req_id=c['id']) }}">#{{ c['id'] }}</a> <span dir="auto">{{ c['name'] }}</span>, ₪{{ '{:,}'.format(c['price']) }}{% if c['want'] %}<br><strong>The couple asked for: <span dir="auto">{{ c['want'] }}</span></strong>{% endif %}</span>{% if c['url'] %}<a class="btn btn-ghost btn-sm" href="{{ c['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Open ↗ {{ c['name'] }}">Open ↗</a>{% endif %}</li>{% endfor %}</ul>
           {% endif %}
         </div>
       </li>

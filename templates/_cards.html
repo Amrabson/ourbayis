@@ -45,6 +45,14 @@
   </p>
 {%- endmacro %}
 
+{# the colour, size or model the couple asked for: registry gifts only, never catalog rows. On every page where someone buys the gift #}
+{% macro want_line(item) -%}
+  {%- set _want = item['variant'] if 'variant' in item.keys() and 'registry_id' in item.keys() else '' -%}
+  {%- if _want -%}
+  <p class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ _want }}</span></p>
+  {%- endif -%}
+{%- endmacro %}
+
 {# brand · store line, model line, and the two status tags. compact: the guest registry's cards, where the model
    line and the price-check date wait in the gift window; estimate and out-of-stock tags always show #}
 {% macro gift_facts(item, show_model=True, show_tags=True, compact=False, show_want=True) -%}
@@ -57,11 +65,7 @@
   {%- if show_model and 'model' in item.keys() and item['model'] -%}
   <p class="gift-model bdi">{{ pick(item, 'model') }}</p>
   {%- endif -%}
-  {#- the couple's own colour/size/model request: registry items only, never catalog rows #}
-  {%- set _want = item['variant'] if 'variant' in item.keys() and 'registry_id' in item.keys() else '' -%}
-  {%- if _want and show_want -%}
-  <p class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ _want }}</span></p>
-  {%- endif -%}
+  {%- if show_want %}{{ want_line(item) }}{% endif -%}
   {%- set _ps = item['price_status'] if 'price_status' in item.keys() else '' -%}
   {%- set _av = item['availability'] if 'availability' in item.keys() else '' -%}
   {%- if show_tags and ((_ps and item['price_nis'] and not (compact and _ps == 'verified' and item['price_checked_at'])) or _av == 'unavailable') -%}

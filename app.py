@@ -641,11 +641,11 @@ def send_guest_link(db, claim_id, token, to, lang):
             nxt = _t("mail_guest_next_store", lang).format(
                 store_part=store_part, store_link=ext_url("go_item", item_id=item["id"]),
                 address=(_t("mail_guest_address", lang).format(address=address) if address
-                         else _t("mail_guest_no_address", lang)))
+                         else _t("mail_guest_no_address", lang)) + (_t("mail_guest_want", lang) if item["variant"] else ""))
             store_btn = (_t("mail_btn_store", lang).format(store=store) if store
                          else _t("mail_btn_store_plain", lang), ext_url("go_item", item_id=item["id"]))
         else:
-            nxt = _t("mail_guest_next_plain", lang)
+            nxt = _t("mail_guest_next_plain", lang) + (_t("mail_guest_want", lang) if item is not None and item["variant"] else "")
         held = (_t("mail_guest_held", lang).format(date=format_date(c["expires_at"][:10], lang))
                 if c["expires_at"] else "")
         body = _t("mail_guest_manage_body", lang).format(next=nxt, held=held, **kw)
@@ -3335,6 +3335,14 @@ def concierge_of_claim(db, claim_id):
     return db.execute("SELECT * FROM concierge_requests WHERE claim_id=? ORDER BY id DESC LIMIT 1", (claim_id,)).fetchone()
 
 
+def couple_wants(db, row):
+    """What the couple wrote under "Colour, size or model you want" on the gift a request is for, as it says now; "" for a gift
+    that isn't from a registry. Whoever orders it has to see it."""
+    got = db.execute("SELECT i.variant FROM registry_items i WHERE i.id = COALESCE((SELECT item_id FROM claims WHERE id=?),"
+                     " (SELECT item_id FROM home_records WHERE id=?))", (row["claim_id"], row["record_id"])).fetchone()
+    return ((got["variant"] if got else "") or "").strip()
+
+
 def _concierge_requote(db, rows, why):
     """What a payment link was for isn't the total any more: the unpaid requests among `rows` that had one wait for a new
     quote, and the old link leaves the guest's page. Returns their ids. Inside the caller's write transaction."""
@@ -3899,6 +3907,11 @@ def _concierge_quote(db, row, pay_link="[PAYMENT LINK]", where=""):
 PAY_NOW_NOTE = "THEY HAVE THE TOTAL AND YOUR PAYMENT LINK already: when the money comes in, mark it as paid and order it.\n"
 
 
+def _wants_owner(db, row):
+    want = couple_wants(db, row)
+    return "The couple asked for: %s\n" % want if want else ""
+
+
 def _need_owner(row):
     return "NEEDED BY %s: check that the store can make it before you quote.\n" % eta_text(row["need_by"]) if row["need_by"] else ""
 
@@ -3931,7 +3944,7 @@ def _concierge_mails(db, row_id, item, reg):
     text = ((f"FROM A LINK (not in the catalog): check the price, the exact product and the delivery charge at the"
              f" store before you quote.\n" if is_link else "") + (PAY_NOW_NOTE if now else "") + _need_owner(row) +
             f"Item: {item['name']} ({item['store'] or 'store'}), {page}\n"
-            + (f"How many: {n}\n" if n > 1 else "") +
+            + _wants_owner(db, row) + (f"How many: {n}\n" if n > 1 else "") +
             f"Item price ₪{en['price']} + delivery {en['delivery']} + fee ₪{en['fee']} = ₪{en['total']}{en['approx']}"
             f"{en['extra']}\n"
             f"Guest: {row['guest_name']} <{row['guest_email']}>, phone {row['guest_phone'] or '-'},"
@@ -3942,7 +3955,7 @@ def _concierge_mails(db, row_id, item, reg):
               html=ob_mailhtml.safe_html(
                   "en", [text.replace(f"\n\nAdmin: {admin_url}", "")], button=("Open the request", admin_url),
                   typed=(row["guest_name"], row["guest_email"], row["note"], row["recipient_name"], row["street"],
-                         row["city"])))
+                         row["city"], couple_wants(db, row))))
 
 
 def _concierge_where_owner(row, reg):
@@ -3979,11 +3992,11 @@ def _concierge_mails_many(db, first_id, reg):
     admin_url = ext_url("admin_concierge_detail", req_id=first_id)
     lines = []
     for r in rows:
-        it = _concierge_item_row(db, r)
-        lines.append("• #%d %s (%s), ₪%s%s" % (r["id"], _concierge_item_name(r, it, "en"),
-                                               (it["store"] if it is not None else "") or "store",
-                                               _concierge_money(r["item_price_nis"]),
-                                               ", " + r["link_url"] if concierge_is_link(r) else ""))
+        it, want = _concierge_item_row(db, r), couple_wants(db, r)
+        lines.append("• #%d %s (%s), ₪%s%s%s" % (r["id"], _concierge_item_name(r, it, "en"),
+                                                 (it["store"] if it is not None else "") or "store",
+                                                 _concierge_money(r["item_price_nis"]), ", they asked for: " + want if want else "",
+                                                 ", " + r["link_url"] if concierge_is_link(r) else ""))
     if row["homes"]:   # the same gift to all of them
         lines = ["%s, ₪%s, to each of these homes:" % (lines[0].split(" ", 2)[2].rsplit(", ₪", 1)[0], _concierge_money(row["item_price_nis"]))] + [
             "• #%d %s, phone %s" % (r["id"], _concierge_address(r), r["recipient_phone"] or "-") for r in rows]
@@ -4000,7 +4013,7 @@ def _concierge_mails_many(db, first_id, reg):
     send_mail(CONCIERGE_TO or NOTIFY_EMAIL, f"Concierge request: {len(rows)} {'homes' if row['homes'] else 'gifts'} ({row['guest_name']})",
               text + f"\n\nAdmin: {admin_url}", reply_to=row["guest_email"],
               html=ob_mailhtml.safe_html("en", text.split("\n\n"), button=("Open the request", admin_url),
-                                         typed=(row["guest_name"], row["guest_email"], row["note"])
+                                         typed=(row["guest_name"], row["guest_email"], row["note"], *(couple_wants(db, r) for r in rows))
                                          + (tuple(r[k] for r in rows for k in ("recipient_name", "street", "apt", "city")) if row["homes"] else ())))
 
 
@@ -4757,6 +4770,7 @@ def concierge_track(token):
     return render_template("concierge_track.html", row=row, item=item, steps=steps, cancelled=cancelled,
                            to=to, next_key="conc_track_next_" + row["status"] if not cancelled and not stuck else "",
                            token=token, price_q=_concierge_price_question(row, item, lang) if why == "price" else None,
+                           want=couple_wants(db, row),
                            said_changed=bool(row["paid_said"] and row["status"] in CONCIERGE_UNPAID and why != "price"
                                              and (row["status"] == "new" or set(stuck.values()) - {"price"})),
                            taken={"gone": "conc_track_taken", "arrived": "conc_track_taken_arrived"}.get(why, ""),
@@ -5653,12 +5667,15 @@ def _concierge_packet(db, row, item, reg):
     was = row["item_price_nis"] or 0
     closed = row["status"] in CONCIERGE_CLOSED
     cart = [dict(id=r["id"], name=_concierge_one_name(db, r, "en"), price=r["item_price_nis"] or 0, delivery=r["delivery_nis"] or 0,
-                 note=r["note"], url=link if valid_http_url(link) else "")
+                 note=r["note"], want=couple_wants(db, r), url=link if valid_http_url(link) else "")
             for r in _concierge_one_cart(db, row) if r["id"] != row["id"] for link in [(_concierge_item_row(db, r)["url"] or "").strip()]]
-    text = "" if closed else ob_packet.packet_text(row, item, url, note)
+    want = couple_wants(db, row)
+    text = "" if closed else ob_packet.packet_text(row, item, url, note, want)
     if cart:
-        text += "\n\nIn the same cart:\n" + "\n".join("#%d %s, ₪%s\n%s" % (c["id"], c["name"], _concierge_money(c["price"]), c["url"]) for c in cart)
+        text += "\n\nIn the same cart:\n" + "\n".join("#%d %s, ₪%s%s\n%s" % (
+            c["id"], c["name"], _concierge_money(c["price"]), "\nThe couple asked for: " + c["want"] if c["want"] else "", c["url"]) for c in cart)
     return dict(
+        want=want,
         cart=cart, box=[dict(id=r["id"], name=_concierge_one_name(db, r, "en")) for r in _concierge_came_with(db, row)],   # (or homes)
         url=url, tagged=tagged, fields=[] if closed else ob_packet.fields(row, item), delivery_note=note,
         text=text,
@@ -9140,6 +9157,8 @@ def send_basket_link(db, group, token, to, lang):
     if any(r["claim"]["kind"] == "item" for r in rows):
         where = "\n\n" + (_t("mail_guest_address", lang).format(address=address) if address
                          else _t("mail_guest_no_address", lang))
+    if any(r["claim"]["kind"] not in ("cash", "chip") and r["item"]["variant"] for r in rows):
+        where += _t("mail_guest_want_many", lang)
     if rows:
         body = _t("mail_guest_many_body", lang).format(
             couple=couple, items=_basket_list(rows, lang), address=where, link=link,

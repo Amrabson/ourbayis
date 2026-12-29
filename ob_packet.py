@@ -238,12 +238,15 @@ def fields(row, item=None):
     return out
 
 
-def packet_text(row, item, store_url, delivery_note=""):
-    """Everything in one plain-text block, for a note or a WhatsApp to a helper placing the order."""
+def packet_text(row, item, store_url, delivery_note="", want=""):
+    """Everything in one plain-text block, for a note or a WhatsApp to a helper placing the order. `want`: the colour, size or
+    model the couple asked for."""
     lines = ["Order #%d" % row["id"]]
     if item is not None:
         lines.append("Item: %s%s" % (item["name"], (" / " + item["name_he"]) if item["name_he"] else ""))
         lines.append("Store: %s" % (item["store"] or "-"))
+    if want:
+        lines.append("The couple asked for: %s" % want)
     if store_url:
         lines.append("Link: %s" % store_url)
     n = max(1, (row["qty"] if "qty" in row.keys() else 1) or 1)

@@ -13,6 +13,7 @@
       {% if item and item['image'] %}<img src="{{ item['image'] }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
       <div>
         <p class="track-name" dir="auto">{{ pick(item, 'name') if item else '' }}{% if row['qty'] > 1 %} <span class="left-x bdi">×{{ row['qty'] }}</span>{% endif %}</p>
+        {% if want %}<p class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ want }}</span></p>{% endif %}
         <p class="track-meta" dir="auto">{{ to }}</p>
         <p class="track-meta"><span class="bdi">{{ tf('conc_track_total', total=am['total']) }}</span></p>
         {% if row['need_by'] and not cancelled and row['status'] != 'delivered' %}<p class="track-meta">{{ tf('conc_need_line', date=fmt_date(row['need_by'])) }}</p>{% endif %}

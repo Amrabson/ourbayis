@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import price_line, basket_thumb with context %}
+{% from "_cards.html" import price_line, want_line, basket_thumb with context %}
 {% block title %}{{ t('basket_title') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
 {% block content %}
@@ -53,6 +53,7 @@
           {{ basket_thumb(item) }}
           <div class="basket-line-body">
             <h2 class="basket-name"><bdi>{{ pick(item, 'name') }}</bdi></h2>
+            {{ want_line(item) }}
             {{ price_line(item) }}
             {% if ln.store and (ln.cash or ln.order) %}
             <fieldset class="basket-give">

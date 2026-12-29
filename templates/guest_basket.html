@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import price_line, basket_thumb with context %}
+{% from "_cards.html" import price_line, want_line, basket_thumb with context %}
 {% from "_gift_from.html" import gift_from with context %}
 {% from "_date.html" import simcha_date with context %}
 {% from "_save_link.html" import save_link_panel with context %}
@@ -115,6 +115,7 @@
           {{ basket_thumb(r.item) }}
           <div class="basket-line-body">
             {{ gift_name(r) }}
+            {{ want_line(r.item) }}
             {{ price_line(r.item) }}
             <div class="basket-line-tools">
               {% if r.item['url'] %}<a class="btn btn-primary btn-sm" href="{{ go_url(r.item) }}"{{ go_attrs(r.item) }} target="_blank" rel="nofollow sponsored noopener" aria-label="{{ t('bpage_open') }} — {{ pick(r.item, 'name') }} {{ t('new_tab_sr') }}">{{ t('bpage_open') }} <span aria-hidden="true">↗</span></a>{% endif %}
