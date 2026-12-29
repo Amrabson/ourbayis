@@ -15,7 +15,7 @@ def test_no_grid_column_is_wider_than_a_small_phone():
 
 
 def test_small_phone_header_rules_come_after_the_wide_ones():
-    wide = CSS.index(".hamburger span { background: var(--ink); }")
+    wide = CSS.index(".hamburger { color: var(--ink); }")
     small = CSS.index("@media (max-width: 350px) {\n  .site-header .brand")
     assert small > wide and ".site-header .hamburger { flex: none;" in CSS[wide:small]
 

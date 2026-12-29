@@ -2199,3 +2199,48 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("pageshow", all);   // (coming back to a page, the browser puts back what was typed)
   all();
 })();
+
+// Browsers from before 2021 leave no gap between the parts of a flex row, and there are phones that never get a newer one: "Mark thanked"
+// stood against "Cancel reservation", and a tick against its words. There the space goes on the parts themselves.
+(function flexGap() {
+  function known() {
+    var d = document.createElement("div");
+    d.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
+    d.appendChild(document.createElement("i"));
+    d.appendChild(document.createElement("i"));
+    document.body.appendChild(d);
+    var tall = d.offsetHeight;
+    document.body.removeChild(d);
+    return tall === 1;
+  }
+  function room(el, side, gap) {   // what's there already counts, also a margin that takes all the space there is
+    if (gap > (parseFloat(getComputedStyle(el)[side]) || 0)) el.style[side] = gap + "px";
+  }
+  function beside(el, step) {      // the next thing in the row: another part, or bare words (true)
+    var n = el[step];
+    while (n && (n.nodeType === 8 || n.nodeType === 3 && !n.data.trim())) n = n[step];
+    return n && (n.nodeType === 3 || n);
+  }
+  function all() {
+    document.querySelectorAll("body *").forEach(function (box) {
+      if (box.flexGap || box.ownerSVGElement) return;
+      var s = getComputedStyle(box);
+      if (s.display === "none") return;        // shut now: looked at again after the press that opens it
+      box.flexGap = true;
+      if (!/flex$/.test(s.display)) return;
+      var down = /^column/.test(s.flexDirection), end = down ? "marginBottom" : "marginInlineEnd";
+      var gap = parseFloat(down ? s.rowGap : s.columnGap) || 0, lines = !down && s.flexWrap !== "nowrap" && parseFloat(s.rowGap) || 0;
+      Array.prototype.forEach.call(box.children, function (el) {
+        if (getComputedStyle(el).position === "absolute") return;
+        if (gap && beside(el, "nextSibling")) room(el, end, gap);
+        if (gap && beside(el, "previousSibling") === true) room(el, down ? "marginTop" : "marginInlineStart", gap);
+        if (lines) room(el, "marginBottom", lines);
+      });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    if (known()) return;
+    all();
+    document.addEventListener("click", function () { setTimeout(all, 0); });   // a window that opened, a gift that was added
+  });
+})();

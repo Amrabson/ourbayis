@@ -529,7 +529,7 @@ def test_phone_rules_keep_select_boxes_readable(client):
     assert ".catalog-controls .ctl { grid-column: span 3; }" in phone[:600]
     assert ".hdate-row label:last-child { grid-column: 1; }" in css
     assert ".items-filter select { flex-basis: 100%; }" in css
-    assert ".reg-controls-row select { width: 100%; padding-inline:" in css
+    assert ".reg-controls-row select { width: 100%; padding-inline-start:" in css
 
 
 # ------------------------------------------------------------------ guides + optional Hebrew fields
