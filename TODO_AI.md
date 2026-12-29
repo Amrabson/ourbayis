@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 1 (2026-12-30)
+- [ ] Owner: no migration, just Reload. Deploy it together with the runs of 2026-12-29: run 4 of that day made the catalog wider than a phone, and this one puts it right.
+- [ ] Owner, on a phone: turn on dark mode for websites (Samsung Internet: Menu, Dark mode; Chrome: Settings, Theme) and see that the menu button is there. If you know somebody with an old filtered phone or an iPad from
+      before 2015, open a registry on it once and reserve a gift: this was imitated on a computer.
+- [ ] Owner: "Seen n times" goes up more slowly from now on. It counts people and not programs; what was counted before stays in the number.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 5 (2026-12-29)
 - [ ] Owner: Reload (migration 81 runs on start). If the site is already live, **deploy this one soon**: until now an order placed through us didn't say which colour, size or model the couple asked for.
 - [ ] Owner, if you've already ordered gifts for guests: compare the open orders with "They'd like:" on the couple's registry. After the Reload each order's page shows it.

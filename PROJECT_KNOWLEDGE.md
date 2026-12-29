@@ -54,6 +54,21 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
   switching on one phone doesn't change the other.
 - Which one it is stands over the couple's menu (`.couple-reg`, `reg_switch(..., named=True)`) and in the shop's bar. Only with more than one. `tests/test_right_registry.py`.
 
+## Older phones, dark mode, high contrast (2026-12-30)
+- Many filtered phones never get a newer browser, and an old iPad stops at iOS 12. What they don't know they leave out, so **style.css has no `inset`, `inset-inline` or `padding-/margin-/border-inline` and `-block`**: write
+  top/right/bottom/left, and `padding-left` + `padding-right` or `-inline-start` + `-inline-end`. A place given with `inset-inline-start/-end` is given once more, for both directions, in `@supports not (inset: 0)` near the
+  end of the file. `:has()` and `:is()` may only make something nicer: without them the page still has to work (a rule with one of them in its list goes whole).
+- They have no `gap` in a flex row (a grid has it). `flexGap` at the end of app.js puts the space on the parts, only in such a browser. Nothing to do in a new page.
+- app.js stays in the old syntax: no `=>`, `let`, `const`, `?.`, no template strings. One word an old phone can't read and none of it runs.
+- **A phone's dark mode and Windows high contrast change or leave out backgrounds.** An icon is an svg with `currentColor`, never a box with a background (the menu button was, and disappeared). What only a background shows (chosen,
+  how far) is in the list under `@media (forced-colors: active)`.
+- To look at it: Playwright with style.css passed through a filter that takes out what the old browser doesn't know; CDP `Emulation.setAutoDarkModeOverride`; `forcedColors: "active"` (not with fullPage pictures, they
+  come out in the usual colours). `tests/test_older_phones.py` names what's missing.
+
+## "Seen 12 times" (2026-12-30)
+- `registries.views` counts visits by people (`_is_a_visit`): not programs (`is_bot`: WhatsApp fetches the page for its picture before anybody has the message), not us, and not a guest who comes back from a gift or the basket. "Share your
+  registry" on the overview's list and the email to a couple nobody has visited (`nudge_for`) go by it. `tests/test_seen.py`.
+
 ## On paper (2026-12-29)
 - All the general print rules are the last block of style.css and have to stay last. New bar at the bottom of the screen: add it there. `.print-only` = only on paper (the registry's address under its gifts).
 - **Hide a thing with `clip-path`, never by moving it off the page.** `.hp` (the anti-spam box) was at `inset-inline-start: -9999px`: in a right-to-left page the paper got that wide, Chrome shrank it, and half of every
@@ -574,7 +589,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 - Account page (2026-12-24): name; password (current one asked, `session_ver+1`, this session kept, reset links voided); email. A new email waits in
   `users.new_email*` [m66] until `/account/email/<token>` is opened while signed in to that account, so a typing mistake can't hand the account
   over; without outgoing mail it changes at once. The old address is told (never the new address in that email).
-- Anti-spam: hidden `website` honeypot field on all public forms; `is_spam()` silently redirects bots. Registry `views` counter increments on guest (non-owner) page loads.
+- Anti-spam: hidden `website` honeypot field on all public forms; `is_spam()` silently redirects bots. Registry `views`: visits by guests (see "Seen 12 times").
 - Admin: `/admin/login` — **no default admin anymore**; create one with `python manage.py Admin sessions expire after 12 h (`ADMIN_SESSION_HOURS`).
   create-admin <username>` (12+ char password). The login page shows that command when the
   `admins` table is empty. Session `admin` + `admin_sv`. Admin password change requires the current

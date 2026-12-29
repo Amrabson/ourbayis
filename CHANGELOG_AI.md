@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-30, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (2322 passed, 3 skipped). Read run 5's diff as a reviewer. Then three things no run had tried: 27 pages, the menu and the gift windows as a phone with an old browser draws
+  them (Android from 2020, and an iPhone or iPad that stopped at iOS 12), a phone's dark mode, and Windows high contrast. These were imitated in Chromium, not tried on real devices.
+- Fixed (from run 4 of 2026-12-29), **the catalog and "Send a gift" could be pushed sideways on a phone**, and in Hebrew the whole catalog stood 36 pixels off. The hidden box that catches spam had been moved back onto the page
+  so that Hebrew pages print whole, and on these forms it was as wide as the screen.
+- Fixed, **no menu button in dark mode**. With a phone set to darken websites, the button at the top of every page was black on black. In Windows high contrast it wasn't there at all. It's a drawing now, like the magnifier beside it.
+- Fixed, **"Seen 12 times" counted programs**. WhatsApp fetches a page for its picture when the couple pastes the link, and Google comes by itself. So a registry nobody had opened was "Seen 3 times", "Share your registry" was
+  ticked off, and the email for a couple whose registry nobody has seen wasn't sent. A guest who went back to it from a gift or the basket was counted again too. The old numbers stay as they are.
+- Improved, **older phones**. The x of a gift's window stood on its heading, and "Add to registry" at the bottom of a product was cut off by the edge of the screen. "Mark thanked" and "Cancel reservation" were one word, ticks stood against their text, and on
+  iOS 12 everything started at the very edge. It looks like it does on a new phone now, or nearly. On new ones nothing changed: every element of 37 pages has the same computed style as before, in both languages and at two widths.
+- Improved, **Windows high contrast**: the chosen filter, quiz answer, milchig or fleishig, tab and amount can be told from the others, and so can how far a bar has come.
+- Fixed (from run 5, a removed gift that's reserved): for money toward a gift, the overview's question said "Rivka: Bowl", as if she was buying the whole of it. It says "₪200 toward Bowl".
+- No migration. The preview isn't rebuilt. Tests: 23 new, in the new `test_older_phones.py` and `test_seen.py`, and in `test_not_wanted.py`. Changed in two old tests: the words of a style rule for the menu button and of one for the select boxes.
+  Full suite: 2345 passed, 3 skipped.
+
 ## 2026-12-29, scheduled run 5 (auto-improve)
 - Checked: the full suite before any change (2293 passed, 3 skipped). Read run 4's diff as a reviewer. Then two things no run had tried: the site with 4,000 registries, 96,000 gifts and 31,000 reservations (no page
   takes more than 0.14 seconds, and the daily jobs finish), and what a guest hears when the couple removes or changes a gift the guest has reserved.
