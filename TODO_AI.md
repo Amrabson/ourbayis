@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 5 (2026-12-29)
+- [ ] Owner: Reload (migration 81 runs on start). If the site is already live, **deploy this one soon**: until now an order placed through us didn't say which colour, size or model the couple asked for.
+- [ ] Owner, if you've already ordered gifts for guests: compare the open orders with "They'd like:" on the couple's registry. After the Reload each order's page shows it.
+- [ ] Owner, with a test registry: reserve a gift as a guest, remove it as the couple, and answer "No, tell them" on the overview. The guest gets one email.
+- [ ] Fluent Hebrew read: `holds_*`, `changed_*`, `removed_held`, `edit_held`, `guest_changed`, `mail_guest_want*`, `mail_gift_changed_*`, `mail_guest_released_many_*`, `account_delete_held*`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 4 (2026-12-29)
 - [ ] Owner: Reload (migration 80 runs on start). Deploy it together with runs 1 to 3.
 - [ ] Owner, with an account that has two registries: open the settings of one, switch to the other in a second tab, then change the delivery address in the first tab and save. It should be on the first one.
@@ -245,6 +252,8 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-29, run 5): with "pay right away" on (`OB_CONCIERGE_PAY_NOW`), a guest gets the payment link at once also for a gift where the couple asked for a colour, size or model. Another size can cost more, or the store may not
+      have that colour. Proposal: such an order waits for you, as one with a "needed by" date does. It changes what those guests are promised on the form, so it isn't built. It's off as long as pay right away is off.
 - [x] The first half built 2026-12-27 (asked once more when it's paid for; a guest still can't type an address). Owner decision (2026-12-27, run 4): a couple that doesn't answer isn't asked for the address again. They get one email when the guest asks us to order, and it's their next step on
       their page; after that the order waits. Proposal: ask once more when the guest has paid ("Your gift is paid for, and we don't know where to send it"), and
       let the guest type an address if they know it. It changes who gives us the address and what guests are told, so it isn't built.

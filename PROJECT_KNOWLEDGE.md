@@ -27,13 +27,31 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
   program's server sends a POST with no cookies, so `csrf_protect` lets `List-Unsubscribe=One-Click` through to `digest_off` alone; the signed address says who it is. A long header goes in with
   `set_raw`: set the usual way Python encodes it and no mail program can read it.
 
+## A reserved gift that the couple removes or changes (2026-12-29, migration 81)
+- A guest who reserved a gift and hasn't bought it goes by what they saw. When that's no longer right, the overview asks the couple, and the guest gets an email only if the couple says so.
+- **Off the registry**: `holds_in_doubt(db, reg)` = such claims on a gift that was removed (`archived=1`), or all of them once the registry is closed or hidden (draft). `#holds` on the overview, `POST /dashboard/holds`
+  (`do=keep` -> `claims.still_wanted=1`; `do=off` -> cancelled, `_tell_released`, one email to each guest). Until it's answered `remind-claims` doesn't remind them to buy it. `gone=True`: the account is being deleted, and all of
+  them are told. Not in it: reported or paid gifts, and what the couple wrote down themselves (`gift_told`: no `expires_at`).
+- **Changed**: `_note_change` (saving a gift's page) marks the claims (`changed_at`) when one of `WHAT_TO_BUY` is different. `changed_gifts` -> `#changed` on the overview, `POST /dashboard/changed`. The guest's pages say it too, until
+  the couple answers "No need". A new way of changing a gift that can be reserved has to call it.
+- **When we're the ones to order it** the operator is told instead: `_note_change`, `_removed_but_paid`, and a warning on the order's page. An unpaid one can be cancelled from `#holds` (`_concierge_couple_off`, `others` =
+  the rest of that order, in one email).
+- An email to a guest links to the registry only while it's open (`_reg_open`): a hidden one is a 404 for them. The same on their pages.
+- `tests/test_not_wanted.py`, `tests/test_what_they_asked_for.py`.
+
+## "They'd like: white, 160×200" (2026-12-29)
+- `registry_items.variant` = "Colour, size or model you want (guests see this)". **It has to be on every page where somebody buys the gift**: `want_line(item)` in `_cards.html` (in `gift_facts` already) on the guest's page, the basket, the
+  basket's page and every order form; `couple_wants(db, row)` for a request, on the order's page, in the operator's emails and in the packet, also for the other gifts of the same cart.
+- Guests' emails say that there is such a request and that it's on their page, not what it is: no email to a guest carries what the couple typed.
+
 ## An account with several registries (2026-12-29, migration 80)
 - One is active (`session["rid"]`, always set through `_make_active`), and a page of another one stays open in a second tab. **What is done on a page goes to the registry the page was opened for**: the
   `csrf_token` of every page is `<token>.<registry id>` (`page_token`), `csrf_protect` keeps the number in `g.page_rid`, and `user_registry()` makes that one active the first time a route asks. A registry that
   isn't theirs any more is refused (400, nothing saved). So a route of the couple's gets its registry from `user_registry()`, before it draws a page. Nothing to do in a new form: the usual hidden field is enough.
 - **A link in an email to the couple** is `couple_url(reg, endpoint, lang)`, not `mail_url`: with several registries it carries `?rid=`. `open_right_registry` reads it on pages that need a log-in, makes that one active and takes
   it out of the address; `login_required` keeps it through the log-in. The page of one gift (`item_id`) opens its own registry. `own_link(reg, endpoint)` is for links from `/r/<slug>` to the couple's pages.
-- `users.last_reg` = the one used last, which opens after logging in; without it an open one comes before a closed one.
+- `users.last_reg` = the one used last, which opens after logging in; without it an open one comes before a closed one. From the first page on a browser keeps its own (`_active_registry` puts it in `session["rid"]`), so
+  switching on one phone doesn't change the other.
 - Which one it is stands over the couple's menu (`.couple-reg`, `reg_switch(..., named=True)`) and in the shop's bar. Only with more than one. `tests/test_right_registry.py`.
 
 ## On paper (2026-12-29)

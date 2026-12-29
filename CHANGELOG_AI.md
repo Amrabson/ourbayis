@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-29, scheduled run 5 (auto-improve)
+- Checked: the full suite before any change (2293 passed, 3 skipped). Read run 4's diff as a reviewer. Then two things no run had tried: the site with 4,000 registries, 96,000 gifts and 31,000 reservations (no page
+  takes more than 0.14 seconds, and the daily jobs finish), and what a guest hears when the couple removes or changes a gift the guest has reserved.
+- Fixed (from run 4, two registries): **switching on one phone switched the other one too**. The registry used last is remembered for the account, so that it opens after logging in. A browser where nobody had
+  switched yet followed it: she opened the baby registry, and his next page was the baby registry as well. Each browser keeps its own now.
+- Fixed, **the colour or size a couple asks for didn't reach whoever buys the gift**. "They'd like: white, 160×200" stood on the registry and on the page of a single gift. It wasn't in the basket, nor on the basket's
+  page with the links to the stores. And when a guest had us order the gift, **we were never told**: not in the email, not on the order's page, not in the packet, so we'd have ordered any colour. It's in all of these now, on the
+  order forms and on the guest's page of the order. The guest's email says there is such a request, and where to read it.
+- Fixed, **a gift the couple had removed was bought all the same**. Removing a gift that a guest has reserved left the reservation as it was. The guest heard nothing, and six days later we wrote "A gentle reminder about your gift".
+  The same after closing or hiding the registry, and hiding it is what a couple does when a simcha is called off. The overview asks now: "Do you still want it?" Yes, and nothing changes. No, and the guest gets one email that there's no need to buy
+  it. All of them can be answered at once. Until there's an answer we don't remind anybody to buy. When the guest has paid us for the gift, we're the ones who are told, before we order it.
+- Improved, **a gift that's changed after it was reserved**: another colour, model or store. The couple is asked if we should email the guest to look again, and the guest's page says that something changed, and when.
+- Fixed: "Cancel reservation" for a guest without an email address said "the gift is available again" and nothing else, and the guest went on to buy it. It says to tell them yourselves. For a gift that isn't on the registry any more it no longer
+  promises to put it back.
+- Fixed: with a hidden registry, the guest's page of their gift, of a basket and of a question linked to a page that doesn't open for them, and so did our emails. Deleting the account tells guests who hold a gift; the account page says so before.
+- Fixed (small): removing a gift that guests had partly chipped in for didn't ask first.
+- Migration 81 (`claims.still_wanted`, `changed_at`, `change_told`). The preview isn't rebuilt. Tests: 29 new, in the new `test_not_wanted.py` and `test_what_they_asked_for.py`, and in `test_right_registry.py`. Changed in two old tests: after a
+  registry is deleted the browser keeps the one it shows next, where the test expected none; and the reminder about a removed gift is sent once the couple said they still want it.
+  Full suite: 2322 passed, 3 skipped.
+
 ## 2026-12-29, scheduled run 4 (auto-improve)
 - Checked: the full suite before any change (2270 passed, 3 skipped). Read run 3's diff as a reviewer and found nothing to fix in what it built. Then two things no run had tried: an account with two registries, each
   open in its own tab; and 17 pages printed to PDF in both languages.
