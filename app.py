@@ -1790,7 +1790,7 @@ def couple_menu():
     n = lambda sql: db.execute(sql, (reg["id"],)).fetchone()[0]  # noqa: E731
     asked = n("SELECT COUNT(*) FROM questions WHERE registry_id=?")
     waiting = dict(
-        home=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
+        home=n("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'") + len(holds_in_doubt(db, reg)) + len(changed_gifts(db, reg))
         + n("SELECT COUNT(*) FROM link_asks WHERE registry_id=? AND created_at >= datetime('now', '-%d days')" % LOOKING_DAYS),
         thanks=notes_to_write(db, reg["id"]),
         asks=n("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''"))
@@ -3733,22 +3733,26 @@ def _concierge_settle(db, row, was, now):
     return ""
 
 
-def _concierge_couple_off(db, claim, order):
+def _concierge_couple_off(db, claim, order, others=()):
     """The couple cancelled the reservation behind an order nobody paid for yet: the order goes with it, the guest hears
-    not to pay, and so do we. Inside the caller's write transaction."""
-    left = _concierge_cancel_unpaid(db, order, "The couple cancelled the reservation")
+    not to pay, and so do we. `others`: gifts asked for together with it that go too, in the same emails. Inside the
+    caller's write transaction."""
+    gone, left = [order, *others], []
+    for o in gone:
+        left += _concierge_cancel_unpaid(db, o, "The couple cancelled the reservation")
+    left = [i for i in left if i not in {o["id"] for o in gone}]
     rest = order["together"] and db.execute(
         "SELECT 1 FROM concierge_requests WHERE together=? AND status IN ('new', 'quoted')", (order["together"],)).fetchone()
-    notify_guest(db, claim, "mail_guest_order_off", reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
-                 note=lambda lang, page: _t("mail_guest_order_rest", lang) if rest else "")
     reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
+    notify_guest(db, claim, "mail_guest_order_off" if _reg_open(reg) else "mail_guest_order_gone", more=len(others),
+                 reply_to=CONCIERGE_TO or NOTIFY_EMAIL, note=lambda lang, page: _t("mail_guest_order_rest", lang) if rest else "")
     _tell_operator(
         "Concierge #%d: the couple cancelled it" % order["id"],
         "%s cancelled the reservation behind #%d (%s, for %s), so the request is cancelled and the guest was told not to"
         " pay.%s%s\n\n%s" % (
-            reg["couple_names"] or reg["slug"], order["id"], _concierge_name(db, [order], "en"), order["guest_name"],
+            reg["couple_names"] or reg["slug"], order["id"], _concierge_name(db, gone, "en"), order["guest_name"],
             " Their payment link still works: deactivate it in your payment account, and return the money if it came in"
-            " meanwhile." if order["status"] == "quoted" else "", _requote_line(left),
+            " meanwhile." if any(o["status"] == "quoted" for o in gone) else "", _requote_line(left),
             ext_url("admin_concierge_detail", req_id=order["id"])), reply_to=order["guest_email"])
 
 
@@ -5359,7 +5363,9 @@ def admin_concierge_detail(req_id):
     claim = (db.execute("SELECT * FROM claims WHERE id=?", (row["claim_id"],)).fetchone()
              if row["claim_id"] else None)
     item = _concierge_item_row(db, row)
-    return render_template("admin_concierge_detail.html", team=admin_team(db), me=current_admin()["username"], row=row, reg=reg, claim=claim, item=item,
+    off_registry = claim is not None and row["status"] in ("new", "quoted", "paid") and not claim["still_wanted"] and db.execute(
+        "SELECT 1 FROM registry_items WHERE id=? AND archived=1", (claim["item_id"],)).fetchone() is not None
+    return render_template("admin_concierge_detail.html", off_registry=off_registry, team=admin_team(db), me=current_admin()["username"], row=row, reg=reg, claim=claim, item=item,
                            slug=catalog_slug(item) if item and not concierge_is_link(row) else "",
                            is_link=concierge_is_link(row), link_max=CONCIERGE_LINK_MAX_NIS, statuses=CONCIERGE_STATUSES,
                            closed=CONCIERGE_CLOSED, quote=_concierge_quote(db, row), due_n=len(_concierge_due(db, row)),
@@ -9869,6 +9875,8 @@ def dashboard():
                            sold_out=sold_out_gifts(get_db(), reg) if reg and not reg["closed_at"] else [],
                            checklist=checklist, queues=queues, room_fills=room_fills, can_email=ob_mail.configured(),
                            old_address=[rows[-1] for rows in old_address_guests(get_db(), reg)] if reg else [],
+                           changed=changed_gifts(get_db(), reg) if reg else [],
+                           holds=holds_in_doubt(get_db(), reg) if reg else [], reg_open=bool(reg) and _reg_open(reg),
                            has_bank=bool(reg_bank(reg)) if reg else False, has_us=bool(reg_us(reg)) if reg else False,
                            helping_owner=(_people(reg)[0] if reg and not is_reg_owner(reg) else None))
 
@@ -9940,6 +9948,165 @@ def old_address_guests(db, reg):
     return list(guests.values())
 
 
+def _reg_open(reg):
+    """Can guests open it and choose a gift?"""
+    return not reg["closed_at"] and reg["visibility"] != "draft"
+
+
+def holds_in_doubt(db, reg, gone=False):
+    """Claims of guests who still mean to give a gift that the couple took off the registry since, or any gift once it's closed
+    or hidden. Nobody told those guests, so the couple says which they still want (dashboard_holds). Not a gift that's on its way
+    or that we've been paid for, nor one the couple wrote down themselves (gift_told: it has no end). `gone`: every
+    such claim, for a registry that's about to be deleted."""
+    rows = db.execute(
+        "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c JOIN registry_items ri ON ri.id=c.item_id"
+        " WHERE c.registry_id=? AND c.status='reserved' AND c.expires_at > ?"
+        + ("" if gone else " AND c.still_wanted=0") + ("" if gone or not _reg_open(reg) else " AND ri.archived=1")
+        + " ORDER BY c.id", (reg["id"], _utc_stamp())).fetchall()
+    orders = [claim_order(db, c["id"]) for c in rows]
+    return [c for c, order in zip(rows, orders) if order is None or not paid_or_says(order)]
+
+
+WHAT_TO_BUY = ("name", "brand", "store", "url", "variant")   # a guest who reserved the gift goes by these
+
+
+def _note_change(db, reg, item, new):
+    """The couple saved `new` over `item`. Whoever has it reserved and hasn't bought it may go by the old details: those claims are
+    marked, and the overview offers to tell the guests (changed_gifts). When we're the ones to order it, we hear about it now.
+    Inside the caller's write transaction. Returns the guests' names."""
+    was = {k: (item[k] or "").strip() for k in WHAT_TO_BUY}
+    if all(was[k] == new[k] for k in WHAT_TO_BUY):
+        return []
+    names = []
+    for c in db.execute("SELECT * FROM claims WHERE item_id=? AND status='reserved' ORDER BY id", (item["id"],)).fetchall():
+        order = claim_order(db, c["id"])
+        if order is not None:
+            if order["status"] in ("new", "quoted", "paid"):
+                said = "; ".join("%s: %s (was: %s)" % (k, new[k] or "-", was[k] or "-") for k in WHAT_TO_BUY if was[k] != new[k])
+                _concierge_log(db, order["id"], "gift", ("The couple changed the gift after this was asked for. " + said)[:1000])
+                _tell_operator("Concierge #%d: the couple changed the gift" % order["id"],
+                               "It isn't ordered yet. See if this order is still for the right thing, and at the same price.\n\n%s\n\n%s" % (
+                                   said.replace("; ", "\n"), ext_url("admin_concierge_detail", req_id=order["id"])))
+        elif c["kind"] not in ("cash", "chip") and c["expires_at"] and not hold_over(c):
+            db.execute("UPDATE claims SET changed_at=?, change_told=0 WHERE id=?", (_utc_stamp(), c["id"]))
+            names.append(c["guest_name"])
+    return list(dict.fromkeys(names))
+
+
+def _removed_but_paid(db, item_id):
+    """The couple removed a gift that a guest paid us for and that isn't ordered yet. They're not asked about it (there's money to
+    give back), so we are the ones to know. Inside the caller's write transaction."""
+    for order in db.execute("SELECT q.* FROM concierge_requests q JOIN claims c ON c.id=q.claim_id WHERE c.item_id=? AND c.status='reserved'"
+                            " AND q.status IN ('new', 'quoted', 'paid')", (item_id,)).fetchall():
+        if paid_or_says(order):
+            _concierge_log(db, order["id"], "gift", "The couple removed the gift from their registry after this was asked for")
+            _tell_operator("Concierge #%d: the couple removed the gift" % order["id"],
+                           "They took it off their registry, and it isn't ordered yet. %s paid for it, or says so. Ask the couple before you"
+                           " order it.\n\n%s" % (order["guest_name"], ext_url("admin_concierge_detail", req_id=order["id"])))
+
+
+def changed_gifts(db, reg):
+    """Claims of guests who still have to buy a gift that the couple changed after they reserved it, until the couple says whether
+    to tell them (dashboard_changed). Not what is off the registry: there the question is another one."""
+    return db.execute(
+        "SELECT c.*, ri.name AS item_name, ri.name_he AS item_name_he FROM claims c JOIN registry_items ri ON ri.id=c.item_id"
+        " WHERE c.registry_id=? AND c.status='reserved' AND c.expires_at > ? AND c.changed_at != '' AND c.change_told=0"
+        " AND ri.archived=0 AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.claim_id=c.id AND q.status != 'cancelled')"
+        " ORDER BY c.id", (reg["id"], _utc_stamp())).fetchall() if _reg_open(reg) else []
+
+
+@app.route("/dashboard/changed", methods=["POST"])
+@login_required
+def dashboard_changed():
+    """The overview's note about changed gifts: ask the guests by email to look again (`do=mail`, one email for each private page of
+    theirs), or it was nothing they need to know, and their page doesn't say so either."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db, lang = get_db(), current_lang()
+    with ob_db.write_txn(db):
+        rows = changed_gifts(db, reg)
+        mail = request.form.get("do") == "mail"
+        db.executemany("UPDATE claims SET change_told=1%s WHERE id=?" % ("" if mail else ", changed_at=''"), [(c["id"],) for c in rows])
+        pages, told = {}, []
+        for c in rows if mail else []:
+            pages.setdefault(c["group_id"] or -c["id"], []).append(c)
+        for first, *rest in pages.values():
+            if notify_guest(db, first, "mail_gift_changed", more=len(rest), note=lambda lang, page: "\n\n" + page):
+                told.append(first["guest_name"])
+    if told:
+        flash(tf("changed_told", lang, names=", ".join(dict.fromkeys(told))), "ok")
+    elif rows:
+        flash(_t("changed_known", lang), "ok")
+    return redirect(url_for("dashboard"))
+
+
+def _tell_released(db, claims, gone=False):
+    """One email to a guest whose reservations the couple took back: without it they'd still buy the gifts, and the couple gets
+    them after all. False when they left no address."""
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (claims[0]["registry_id"],)).fetchone()
+    return notify_guest(db, claims[0], "mail_guest_released_many" if len(claims) > 1 else "mail_guest_released", more=len(claims) - 1,
+                        note=lambda lang, page: "" if gone or not _reg_open(reg) else tf(
+                            "mail_released_else", lang, link=mail_url("registry", lang, slug=reg["slug"])))
+
+
+def _by_guest(claims):
+    """[[claims of one guest], ...]: the same email address, or each by itself without one."""
+    guests = {}
+    for c in claims:
+        guests.setdefault((c["guest_email"] or "").lower() or c["id"], []).append(c)
+    return list(guests.values())
+
+
+def _holds_off(db, claims):
+    """Cancel these reservations of `holds_in_doubt` and tell the guests. Returns the names of those we emailed, and of those the
+    couple has to tell themselves. Inside the caller's write transaction."""
+    told, tell, orders = [], [], {}
+    for c in claims:
+        order = claim_order(db, c["id"])
+        if order is not None:
+            orders.setdefault(order["together"] or -order["id"], []).append((c, order))
+    ours = {c["id"] for rows in orders.values() for c, _order in rows}
+    for (claim, first), *rest in orders.values():
+        _concierge_couple_off(db, claim, first, [order for _c, order in rest])
+        told.append(claim["guest_name"])
+    for rows in _by_guest(c for c in claims if c["id"] not in ours):
+        for c in rows:
+            _cancel_claim_row(db, c["id"], "owner")
+        (told if _tell_released(db, rows) else tell).append(rows[0]["guest_name"])
+    return list(dict.fromkeys(told)), list(dict.fromkeys(tell))
+
+
+@app.route("/dashboard/holds", methods=["POST"])
+@login_required
+def dashboard_holds():
+    """The couple's answer about gifts that are off the registry and that guests still have reserved (`id`): `do=off`, they
+    don't want them, or else they do and nothing changes."""
+    reg = user_registry()
+    if not reg:
+        return redirect(url_for("registry_new"))
+    db, lang = get_db(), current_lang()
+    ids = {_row_id(x) for x in request.form.getlist("id")}
+    told = tell = ()
+    with ob_db.write_txn(db):   # read again under the lock: the guest may have just bought it
+        reg = db.execute("SELECT * FROM registries WHERE id=?", (reg["id"],)).fetchone()
+        rows = [c for c in holds_in_doubt(db, reg) if c["id"] in ids]
+        if request.form.get("do") == "off":
+            told, tell = _holds_off(db, rows)
+        else:
+            for c in rows:
+                db.execute("UPDATE claims SET still_wanted=1 WHERE id=?", (c["id"],))
+    if not rows:   # answered on the other one's phone, or the guest was quicker
+        flash(_t("holds_moved", lang), "ok")
+    elif request.form.get("do") != "off":
+        flash(tf("holds_kept", lang, names=", ".join(dict.fromkeys(c["guest_name"] for c in rows))), "ok")
+    if told:
+        flash(tf("holds_told", lang, names=", ".join(told)), "ok")
+    if tell:
+        flash(_t("claim_released_off", lang) + " " + tf("address_changed_noemail", lang, names=", ".join(tell)), "ok")
+    return redirect(url_for("dashboard", _anchor="holds" if holds_in_doubt(db, reg) else None))
+
+
 def _send_new_address(reg, rows, fallback_lang):
     """One guest's email about the new address, with a link to each of their gifts (one for gifts given together)."""
     lang = rows[-1]["lang"] if rows[-1]["lang"] in ("en", "he") else fallback_lang
@@ -10008,8 +10175,9 @@ def _set_closed(closed):
                     if closed else None, reg["id"]))
     track("registry_closed" if closed else "registry_reopened")
     flash(_t("list_closed_flash" if closed else "list_reopened_flash", current_lang()), "ok")
-    return redirect(url_for("registry_edit", _anchor="rf-close") if request.form.get("back") == "edit"
-                    else url_for("dashboard"))
+    asks = closed and holds_in_doubt(db, dict(reg, closed_at=_utc_stamp()))   # the overview asks what to do about these
+    return redirect(url_for("registry_edit", _anchor="rf-close") if request.form.get("back") == "edit" and not asks
+                    else url_for("dashboard", _anchor="holds" if asks else None))
 
 
 @app.route("/dashboard/print")
@@ -11777,9 +11945,12 @@ def items_update(item_id):
             # reserved it, deleted for good an hour later (items_manage)
             db.execute("UPDATE registry_items SET archived=?, removed_at=datetime('now') WHERE id=? AND archived=0",
                        (1 if has_claims else 2, item_id))
+            held = [c["guest_name"] for c in holds_in_doubt(db, reg) if c["item_id"] == item_id]
+            _removed_but_paid(db, item_id)
+            note = tf("removed_held" if held else "removed_note", lang, item=pick(item, "name", lang), names=", ".join(dict.fromkeys(held)))
             if wants_json():
-                return jsonify(ok=True, removed=True, message=tf("removed_note", lang, item=pick(item, "name", lang)))
-            flash(_t("item_removed", lang), "ok")
+                return jsonify(ok=True, removed=True, message=note)
+            flash(note if held else _t("item_removed", lang), "ok")
             return redirect(url_for("items_manage", _anchor="mine"))
         try:
             qty = max(1, min(int(request.form.get("qty_wanted", 1)), 99))
@@ -12286,6 +12457,7 @@ def item_edit(item_id):
             chip_in = _chip_in_for_save(reg, item, price, qty, bool(f.get("chip_in")), lang)
             if chip_in is None:
                 return _again()
+            held = _note_change(db, reg, item, dict(new_vals, variant=(f.get("variant") or "").strip()[:120]))
             db.execute(
                 "UPDATE registry_items SET name=?, name_he=?, brand=?, price_nis=?, url=?, store=?,"
                 " qty_wanted=?, priority=?, note=?, note_he=?, variant=?,"
@@ -12297,7 +12469,7 @@ def item_edit(item_id):
                  (f.get("variant") or "").strip()[:120],
                  f.get("kind") if f.get("kind") in ("product", "idea", "cash_need") else item["kind"],
                  ",".join(sorted(overrides)), chip_in, image, item_id))
-        flash(_t("item_updated", lang), "ok")
+        flash(_t("item_updated", lang) + ("" if not held else ". " + tf("edit_held", lang, names=", ".join(held))), "ok")
         _flash_both(kept, over, ITEM_NAMES, lang)
         return redirect(url_for("items_manage", _anchor=f"item-{item_id}"))
     return render_template("item_edit.html", reg=reg, item=item, committed=committed, chip=chip, has_swap=has_swap, seen=seen_marks(shown))
@@ -12486,11 +12658,13 @@ def claim_cancel(claim_id):
             flash(tf("claim_order_off", current_lang(), name=c["guest_name"]), "ok")
         elif c["status"] in ("reserved", "reported"):
             _cancel_claim_row(db, claim_id, "owner")
-            # without this a guest who still meant to buy it would — and the couple gets two
-            told = notify_guest(db, c, "mail_guest_released")
+            told = _tell_released(db, [c])
             lang = current_lang()
+            item = db.execute("SELECT archived FROM registry_items WHERE id=?", (c["item_id"],)).fetchone()
             flash(tf("claim_released_told", lang, name=c["guest_name"]) if told
-                  else _t("claim_released_ok", lang), "ok")
+                  else _t("claim_released_off" if item is None or item["archived"] else "claim_released_ok", lang), "ok")
+            if not told and c["status"] == "reserved" and c["expires_at"] and not hold_over(c):   # (not one the couple wrote down: gift_told)
+                flash(tf("address_changed_noemail", lang, names=c["guest_name"]), "ok")
     return redirect(url_for("dashboard", _anchor=f"claim-{claim_id}"))
 
 
@@ -13233,7 +13407,8 @@ def account():
     owner, helpers = _people(reg) if reg else (None, [])
     owned = [r for r in user_registries() if r["role"] == "owner"]
     return render_template("account.html", reg=reg, reg_owner=owner, helpers=helpers, me=current_user(), now_utc=_utc_stamp(),
-                           owned=owned, can_add=len(owned) < MAX_REGISTRIES)
+                           owned=owned, can_add=len(owned) < MAX_REGISTRIES,
+                           held=sum(len(holds_in_doubt(get_db(), r, gone=True)) for r in owned))
 
 
 # ---------------------------------------------------------------- the weekly summary
@@ -13629,6 +13804,9 @@ def account_delete():
     db = get_db()
     with ob_db.write_txn(db):
         _concierge_registry_gone(db, user["id"])
+        for reg in db.execute("SELECT * FROM registries WHERE user_id=?", (user["id"],)).fetchall():
+            for rows in _by_guest(holds_in_doubt(db, reg, gone=True)):
+                _tell_released(db, rows, gone=True)
         db.execute("DELETE FROM mail_outbox WHERE to_addr=?", (user["email"],))
         for row in db.execute("SELECT slug FROM registries WHERE user_id=? UNION SELECT l.slug FROM registry_links l"
                               " JOIN registries r ON r.id = l.registry_id WHERE r.user_id=?",
@@ -14639,7 +14817,8 @@ def _mail_preview_html(db, kind, lang):
     dash, reg_link = ext_url("dashboard"), ext_url("registry", slug="sample") + ("?lang=he" if he else "")
     gm = "מזל טוב מכולנו!" if he else "Mazel tov from all of us!"
     kw = dict(name=guest, item=iname, title=title, couple=couple, link=reg_link, msg=_t("mail_reserved_msg", lang).format(msg=gm),
-              note=_t("mail_reported_note", lang).format(note=gm), amount=ob_money.fmt_minor(18000, "ILS", lang),
+              note=(_t("mail_released_else", lang).format(link=reg_link) if kind == "guest_released"
+                    else _t("mail_reported_note", lang).format(note=gm)), amount=ob_money.fmt_minor(18000, "ILS", lang),
               message=gm, email="helper@example.com", line=tf("dash_order_made", lang, store=store))
     if kind in ("reserved_item", "reserved_cash", "reserved_chip", "reported", "order_sent", "cash", "bracha", "member_joined", "owner_moved"):
         key = {"reserved_item": "mail_reserved_item", "reserved_cash": "mail_reserved_cash", "reserved_chip": "mail_reserved_chip",

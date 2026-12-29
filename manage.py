@@ -373,6 +373,8 @@ def cmd_remind_claims(args):
         " WHERE c.status='reserved' AND c.guest_email != '' AND c.reminded_at IS NULL"
         " AND c.created_at <= ? AND (c.expires_at IS NULL OR c.expires_at > ?)"
         " AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.claim_id=c.id)"
+        # off the registry: not until the couple says they still want it (holds_in_doubt), nor while nobody can open the registry
+        " AND (COALESCE(ri.archived, 0)=0 OR c.still_wanted=1) AND r.visibility != 'draft'"
         " ORDER BY c.created_at LIMIT ?", (cutoff, now, REMIND_LIMIT)).fetchall()
     # gifts reserved together (a guest's basket) get one email between them
     seen, first_of = set(), []

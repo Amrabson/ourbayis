@@ -141,6 +141,7 @@
     <p class="hint gift-rush">{{ tf('guest_rush', n=days_to_simcha) if days_to_simcha >= 2 else t('guest_rush_now') }}</p>
     {% endif %}
 
+    {% if _to_buy and claim['changed_at'] %}<p class="gift-changed">{{ tf('guest_changed', date=fmt_date(claim['changed_at'])) }}</p>{% endif %}
     {# only while the gift is still to buy do price/stock and the buy button matter #}
     {% if item %}
     <h2 class="sub-title"><bdi>{{ pick(item, 'name') }}</bdi>{% if claim['qty'] > 1 %} ×{{ claim['qty'] }}{% endif %}</h2>
@@ -250,7 +251,7 @@
     </div>
     {% endif %}
 
-    <p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('guest_choose_another') if status in ('cancelled', 'expired') else t('guest_back_to_registry') }}</a></p>
+    {% if reg['visibility'] != 'draft' %}<p class="back-to-list"><a href="{{ url_for('registry', slug=reg['slug']) }}">{{ t('guest_choose_another') if status in ('cancelled', 'expired') else t('guest_back_to_registry') }}</a></p>{% endif %}
 
     {% if status not in ('cancelled', 'expired') %}<p class="card-line"><a class="link-arrow" href="{{ url_for('gift_card_page', token=token) }}">{{ t('card_link') }} <span aria-hidden="true">{{ '←' if rtl else '→' }}</span></a></p>{% endif %}
     {% if status != 'reserved' %}{{ save_link_panel(ext_url('guest_manage', token=token), url_for('guest_email_link', token=token), claim['guest_email']) }}{% endif %}

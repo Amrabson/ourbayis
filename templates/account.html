@@ -98,6 +98,7 @@
           <p class="hint">{{ tf('account_delete_hint_member', owner=reg_owner['name']) }}</p>
           {% else %}
           <p class="hint">{{ t('account_delete_hint') }}{% if owned | length > 1 %} {{ t('account_delete_hint_many') }}{% endif %}</p>
+          {% if held %}<p class="hint">{{ tf('account_delete_held', n=held) }}</p>{% endif %}
           {% if helpers %}<p class="hint account-helpers">{{ tf('account_delete_helpers', names=helpers | map(attribute='name') | join(', ')) }}
             <a href="{{ url_for('registry_people') }}">{{ t('people_kicker') }}</a></p>{% endif %}
           {% endif %}

@@ -4307,6 +4307,11 @@ img[style*="none"] + .pic-alt { display: block; }
 .find-ask form { margin-top: 14px; }
 .dash-looking form { display: flex; align-items: center; gap: 12px; flex: none; }
 .dash-looking li { align-items: center; flex-wrap: wrap; }
+.dash-soldout .dash-after-btns { margin-top: 12px; }
+.gift-changed { margin: 10px 0; padding: 10px 14px; border-radius: 14px; background: var(--gold-soft); font-weight: 600; }
+.dash-looking .holds-all { flex-wrap: wrap; justify-content: flex-end; gap: 0 20px; padding-top: 8px; border-top: 1px solid var(--line); }
+.holds-all .link-btn { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .dash-looking .holds-all { justify-content: flex-start; } }
 
 /* a gift that isn't on the registry */
 .reg-else { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; margin-top: 28px; padding: 22px 24px; border: 1px solid var(--accent); border-radius: 16px; background: var(--blush); }

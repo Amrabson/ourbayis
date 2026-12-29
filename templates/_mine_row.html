@@ -45,7 +45,7 @@
     <a class="btn btn-ghost btn-sm" aria-label="{{ t('edit') }} — {{ pick(m, 'name') }}" href="{{ url_for('item_edit', item_id=m['id']) }}">{{ t('edit') }}</a>
     <button class="btn btn-ghost btn-sm mine-save" type="submit" aria-label="{{ t('save') }} — {{ pick(m, 'name') }}">{{ t('save') }}</button>
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="{{ t('remove') }} — {{ pick(m, 'name') }}" formnovalidate
-            {%- if st.committed %} data-confirm="{{ t('remove_claimed_confirm') }}"{% endif %}>{{ t('remove') }}</button>
+            {%- if st.committed or st.chip and st.chip.count %} data-confirm="{{ t('remove_claimed_confirm') }}"{% endif %}>{{ t('remove') }}</button>
   </div>
   {# on a phone the row's controls open with this; app.js shows it #}
   <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="{{ t('mine_change') }} — {{ pick(m, 'name') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>

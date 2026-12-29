@@ -57,6 +57,7 @@
     </form></div>
   {% endif %}
   {% if row['need_by'] and row['status'] not in ('delivered', 'cancelled') %}<div class="packet-warn"><p><strong>Needed by {{ need_by }}.</strong> {% if row['status'] in ('new', 'quoted') %}Check at the store that it can be there. If not, tell the guest before they pay.{% elif row['eta_date'] and row['eta_date'] > row['need_by'] %}The store says {{ eta }}, which is later: write to the guest.{% endif %}</p></div>{% endif %}
+  {% if off_registry %}<div class="packet-warn"><p><strong>The couple removed this gift from their registry</strong> after it was asked for. {% if row['status'] == 'paid' or row['paid_said'] %}Ask them before you order it.{% else %}Their overview asks them if they still want it; wait for that before you quote it.{% endif %}</p></div>{% endif %}
   {% if packet['want'] and row['status'] in ('new', 'quoted', 'paid') %}<div class="packet-warn"><p><strong>The couple asked for: <span dir="auto">{{ packet['want'] }}</span></strong><br>See at the store that they have it, and that it's the same price.</p></div>{% endif %}
   {% if eta_late %}<div class="packet-warn"><p><strong>Late:</strong> the store said it would arrive by {{ eta }}. Check the store's tracking and let the guest know.</p></div>{% endif %}
   {% set pk = packet %}{% set unit = row['item_price_nis'] // row['qty'] %}
