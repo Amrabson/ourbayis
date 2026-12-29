@@ -1769,6 +1769,8 @@
     im.hidden = false;
     im.src = canvas.toDataURL("image/png");
   });
+  // printed another way (Ctrl+P, a phone's menu) the card itself is printed, never the picture of an earlier version
+  window.addEventListener("afterprint", function () { document.getElementById("card-print-img").hidden = true; });
   var share = document.getElementById("card-share");
   try {
     if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "card.png", { type: "image/png" })] })) {

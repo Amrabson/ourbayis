@@ -268,6 +268,7 @@
     {% endif %}
     {% endfor %}
   </div>
+  {% if not is_sample %}<p class="print-only"><bdi>{{ registry_share_url(reg['slug']) | replace('https://', '') | replace('http://', '') }}</bdi></p>{% endif %}
   {# what others already gave: out of the way of someone choosing, one tap from anyone curious #}
   {% if taken_n %}
   <details class="reg-taken" id="reg-taken"{% if not open_n %} open{% endif %}>

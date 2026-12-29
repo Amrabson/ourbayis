@@ -418,7 +418,8 @@ textarea { resize: vertical; }
 
 
 /* honeypot field — visually gone, still in the DOM for bots to fill */
-.hp { position: absolute !important; inset-inline-start: -9999px !important; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+/* (cut away where it stands: moved off the page, a Hebrew page was twice as wide on paper, and half of it was missing) */
+.hp { position: absolute !important; width: 1px; height: 1px; min-height: 0 !important; padding: 0 !important; border: 0 !important; opacity: 0; overflow: hidden; clip-path: inset(50%); }
 html, body { overflow-x: clip; }
 
 .gift-img { padding: 0; overflow: hidden; background: var(--paper-deep); }
@@ -2901,7 +2902,6 @@ html[dir="rtl"] .dash-plan .plan-labels text { font-size: 19px; }
 .ck-bar .btn[disabled] { opacity: .55; cursor: not-allowed; }
 
 @media print {
-  .ck-page { page: checklist; }
   .skip-link, .demo-banner, .ck-bar, .ck-head .kicker, .ck-head .page-sub, .ck-head .hint, .ck-sum-hint, .ck-sub, .ck-n { display: none !important; }
   .ck-head { background: none; padding: 0 0 6pt; }
   .ck-head .sheet-title { font-size: 16pt; margin: 0; }
@@ -3515,10 +3515,10 @@ body.has-basket .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); 
 }
 @media print {
   body:has(#card-print-img:not([hidden])) .site-header, body:has(#card-print-img:not([hidden])) .site-footer,
-  body:has(#card-print-img:not([hidden])) .flash-stack, .card-form, .card-show canvas, .card-actions, .card-show .hint { display: none !important; }
+  body:has(#card-print-img:not([hidden])) .flash-stack, .card-form, #card-canvas:has(+ #card-print-img:not([hidden])), .card-actions, .card-show .hint { display: none !important; }
   .card-page { display: block; padding: 0; }
   .card-show { position: static; }
-  #card-print-img { display: block; width: 12cm; height: 16cm; margin: 0 auto; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #card-canvas, #card-print-img:not([hidden]) { display: block; width: 12cm; height: 16cm; margin: 0 auto; box-shadow: none; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 
 /* guides by topic: one with pictures, the rest as plain links */
@@ -4698,3 +4698,27 @@ details.track-msg { margin-bottom: 28px; }
 .couple-reg .reg-switch-list { position: absolute; z-index: 30; top: 100%; width: min(420px, calc(100% - 2 * clamp(12px, 3vw, 24px))); margin: 4px 0 0; box-shadow: 0 12px 34px rgba(0, 0, 0, .14); }
 .site-header:has(.couple-reg) .nav-reg-switch { display: none; }
 @media (min-width: 1201px) { .nav-reg-switch { display: none; } }   /* no room for it beside the search; "My registry" leads to it */
+
+/* On paper (2026-12-29). Keep it last in the file, or a later rule brings a button back. The bars at the bottom of the screen came out on
+   every page, over the text, and a card was cut in two with its price left out. */
+.print-only { display: none; }
+@media print {
+  .hp, .skip-link, .toast, .flash-toast, .cat-bar, .basket-bar, .item-bar, .starter-bar, .btn:not(.pay-btn), .plus-add, .gift-cta, .item-crumbs, .cta-panel, .hx-close,
+  .guide-others, .guide-cmp, .item-next, .item-more, .item-options .opt-buy .btn, .ideas-ctas, .cat-links, .req-band, .reg-controls, .fit, .notice-panel.owner-notice, .reg-else, .reg-asked,
+  .reg-body .cash-card, .remind-block, .share-row, .viral-note, .bracha, .conc-box, .reg-plan, .reg-how-note, .reg-taken { display: none !important; }
+  .print-only { display: block; }
+  .form-rail, .dash-aside, .card-show { position: static; }
+  .reg-hero { background: none; padding: 0; }
+  .reg-hero-card { box-shadow: none; padding: 0; }
+  .item-hero .item-media, .item-hero .item-media :is(.gift-ph, .gift-img) { max-width: 7cm; max-height: 7cm; }
+  .gift-grid, .reg-body .gift-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6mm; }
+  .gift-card { break-inside: avoid; }
+  .gift-card .gift-ph, .gift-card .gift-ph.ill-box { aspect-ratio: auto; height: 30mm; }
+  .cmp-card, .left-list li, .gift-row, .guide-section li, .keepsake-note { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  /* the checklist: about two sheets */
+  .ck-line { min-height: 0; padding: 4pt 0; }
+  .ck-line input[type=checkbox] { width: 9pt; height: 9pt; padding: 0; align-self: start; }
+  .ck-line input[type=checkbox]:checked { background: no-repeat center/8pt url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4'%3E%3Cpath d='M4 12.5l5.5 5.5L20 6.5'/%3E%3C/svg%3E"); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .ck-line label { margin: 0; font-size: 9.5pt; line-height: 1.25; padding: 0; }
+}
