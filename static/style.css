@@ -4686,3 +4686,15 @@ details.track-msg { margin-bottom: 28px; }
 .mail-slip { flex: 1 0 100%; grid-column: 1 / -1; margin: 0; padding: 4px 14px; border-radius: 14px; background: var(--gold-soft); font-size: .95rem; overflow-wrap: anywhere; }
 .mail-slip bdi { font-weight: 700; }
 .mail-slip .link-btn { min-height: 44px; padding: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; border: 0; }
+
+/* which of their registries this is, over the couple's menu (only with more than one) */
+.couple-reg { position: relative; border-bottom: 1px solid var(--line); }
+.couple-reg .reg-switch { margin: 0; }
+.couple-reg summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; padding: 6px 0; font-weight: 400; list-style: none; }
+.couple-reg summary::-webkit-details-marker { display: none; }
+.couple-reg summary strong { font-weight: 700; }
+.couple-reg summary > span:not(.sr-only) { color: var(--ink-soft); }
+.couple-reg .reg-switch[open] summary .ic { transform: rotate(180deg); }
+.couple-reg .reg-switch-list { position: absolute; z-index: 30; top: 100%; width: min(420px, calc(100% - 2 * clamp(12px, 3vw, 24px))); margin: 4px 0 0; box-shadow: 0 12px 34px rgba(0, 0, 0, .14); }
+.site-header:has(.couple-reg) .nav-reg-switch { display: none; }
+@media (min-width: 1201px) { .nav-reg-switch { display: none; } }   /* no room for it beside the search; "My registry" leads to it */

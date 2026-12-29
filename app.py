@@ -398,6 +398,12 @@ def _ensure_csrf():
     return session["_csrf"]
 
 
+def page_token(reg):
+    """The `csrf_token` of a page: for a couple also which registry it was opened for, since another one may be active by the time
+    they press something on it (user_registry reads it back)."""
+    return _ensure_csrf() + (".%d" % reg["id"] if reg else "")
+
+
 def _stale_page(login=None):
     """Almost always a page left open past a sign-out or a server restart: say that, not "something went wrong". `login` is the
     endpoint to log in at, for what belongs to an account."""
@@ -410,7 +416,7 @@ def _stale_page(login=None):
 def csrf_protect():
     if request.method == "POST":
         token = session.get("_csrf")
-        sent = request.form.get("csrf_token", "")
+        sent, _dot, rid = request.form.get("csrf_token", "").partition(".")
         # bytes: compare_digest raises TypeError (a 500) on a str with non-ASCII characters
         if not token or not secrets.compare_digest(token.encode("utf-8"), sent.encode("utf-8", "replace")):
             if request.endpoint == "digest_off" and request.form.get("List-Unsubscribe") == "One-Click":
@@ -421,6 +427,26 @@ def csrf_protect():
             if not login and not session.get("uid") and not session.get("admin") and ob_security.same_origin_form():
                 return
             _stale_page(login)
+        g.page_rid = session.get("uid") and _row_id(rid)
+
+
+@app.before_request
+def open_right_registry():
+    """`?rid=` in an email's link (couple_url), or the page of one gift: when it's about another of this account's registries than
+    the active one, that one becomes active. The number doesn't stay in the address: switching from there has to work."""
+    if request.method == "POST" or getattr(app.view_functions.get(request.endpoint), "login", "") != "login" or not current_user():
+        return None
+    item, rid = request.view_args.get("item_id"), _row_id(request.args.get("rid"))
+    if item:
+        rid = (get_db().execute("SELECT registry_id FROM registry_items WHERE id=?", (item,)).fetchone() or [0])[0]
+    if rid and any(r["id"] == rid for r in user_registries()):
+        _make_active(rid)
+    elif rid and not item:
+        flash(_t("reg_not_yours", current_lang()), "warn")
+    if "rid" not in request.args:
+        return None
+    rest = urlencode({k: v for k, v in request.args.items() if k != "rid"})
+    return redirect(request.path + ("?" + rest if rest else ""))
 
 
 ONE_ADDRESS = 6   # how many visitors' worth of anything one internet address may do
@@ -512,15 +538,15 @@ def notify_owner(db, reg, key, fallback_lang, item=None, qty=1, to_helpers=False
             words["item"] = item_label
         if items is not None:
             words["items"] = items(lang)
-        dash = mail_url("dashboard", lang)
+        dash = couple_url(reg, "dashboard", lang)
         footer = _t("mail_owner_footer", lang).format(link=dash)
         body = _t(key + "_body", lang).format(**words)
         if last:
-            body += "\n\n" + tf("mail_last_gift", lang, link=mail_url("items_manage", lang, _anchor="add-more"))
+            body += "\n\n" + tf("mail_last_gift", lang, link=couple_url(reg, "items_manage", lang, _anchor="add-more"))
         body += "\n\n" + footer
         # what the email asks them to do is its first button
-        asks = [(_t("mail_btn_address", lang), mail_url("registry_edit", lang, _anchor="delivery")),
-                (_t("mail_btn_add_more", lang), mail_url("items_manage", lang, _anchor="add-more"))]
+        asks = [(_t("mail_btn_address", lang), couple_url(reg, "registry_edit", lang, _anchor="delivery")),
+                (_t("mail_btn_add_more", lang), couple_url(reg, "items_manage", lang, _anchor="add-more"))]
         html = mail_html(lang, body, button=[b for b in asks if b[1] in body] + [(_t("mail_btn_dashboard", lang), dash)], footer=footer,
                          item=item,
                          typed=(words.get("name"), kw.get("guest_message"), kw.get("message"),
@@ -783,6 +809,23 @@ def mail_url(endpoint, lang, **kw):
     return ext_url(endpoint, **kw)
 
 
+def couple_url(reg, endpoint, lang, **kw):
+    """mail_url to a page of the couple's, for this registry. The page itself shows the active one, so when somebody who runs this
+    registry has another one too, the link says which (open_right_registry)."""
+    rid = reg["id"]
+    several = get_db().execute(
+        "SELECT 1 FROM (SELECT user_id FROM registries WHERE id=? UNION SELECT user_id FROM registry_members WHERE registry_id=?) p"
+        " WHERE EXISTS (SELECT 1 FROM registries r WHERE r.user_id = p.user_id AND r.id != ?)"
+        " OR EXISTS (SELECT 1 FROM registry_members m WHERE m.user_id = p.user_id AND m.registry_id != ?)", (rid,) * 4).fetchone()
+    return mail_url(endpoint, lang, **(dict(kw, rid=rid) if several else kw))
+
+
+def own_link(reg, endpoint, **kw):
+    """From a registry's public page to a page of the couple's (Jinja): the link says which registry when another one is active."""
+    active = user_registry()
+    return url_for(endpoint, **(dict(kw, rid=reg["id"]) if active and active["id"] != reg["id"] else kw))
+
+
 def _mail_host_trusted():
     """True when emailed account links (password reset) get their address from settings, not from the
     request's Host header: OB_BASE_URL, or OB_ALLOWED_HOSTS rejecting any other Host. Always true off the
@@ -812,7 +855,8 @@ def login_required(f):
     def wrapper(*a, **kw):
         if not current_user():
             current_lang()  # keeps a ?lang= from an email link: `next` carries only the path
-            return redirect(url_for("login", next=request.path))
+            rid = _row_id(request.args.get("rid"))
+            return redirect(url_for("login", next=request.path + ("?rid=%d" % rid if rid else "")))
         return f(*a, **kw)
     wrapper.login = "login"      # where to log in for it (csrf_protect)
     return wrapper
@@ -867,15 +911,33 @@ def admin_required(f):
     return wrapper
 
 
+def _make_active(rid):
+    g.page_rid = None
+    if session.get("rid") != rid:
+        session["rid"] = rid
+        get_db().execute("UPDATE users SET last_reg=? WHERE id=?", (rid, session.get("uid")))   # it opens the next time they log in
+
+
 def user_registry():
-    """The registry this account manages: its own, or the one it was invited to help with."""
-    uid = session.get("uid")
-    if not uid or not current_user():
+    """The registry this account manages: its own, or the one it was invited to help with. With several, the active one; and in
+    a request that writes, the one its page was opened for, which becomes active. Not theirs any more: nothing is saved,
+    least of all on another one."""
+    reg, page = _active_registry(), g.pop("page_rid", None)
+    if page and (reg is None or reg["id"] != page) and current_user():
+        if not any(r["id"] == page for r in user_registries()):
+            _stale_page()
+        _make_active(page)
+        reg = _active_registry()
+    return reg
+
+
+def _active_registry():
+    uid, user = session.get("uid"), current_user()
+    if not uid or not user:
         return None
     db = get_db()
-    rid = session.get("rid")
-    if rid:
-        # the registry picked in the switcher, while this account still owns it or helps with it
+    for rid in filter(None, (session.get("rid"), user["last_reg"])):
+        # the registry picked in the switcher, or the last time, while this account still owns it or helps with it
         row = db.execute(
             "SELECT * FROM registries WHERE id=? AND (user_id=? OR EXISTS"
             " (SELECT 1 FROM registry_members m WHERE m.registry_id = registries.id AND m.user_id=?))",
@@ -883,7 +945,7 @@ def user_registry():
         if row:
             return row
         session.pop("rid", None)  # deleted, or no longer ours
-    return (db.execute("SELECT * FROM registries WHERE user_id=? ORDER BY id LIMIT 1", (uid,)).fetchone()
+    return (db.execute("SELECT * FROM registries WHERE user_id=? ORDER BY closed_at IS NOT NULL, id LIMIT 1", (uid,)).fetchone()
             or db.execute("SELECT r.* FROM registries r JOIN registry_members m ON m.registry_id = r.id"
                           " WHERE m.user_id=? ORDER BY m.added_at, r.id", (uid,)).fetchone())
 
@@ -1789,6 +1851,8 @@ def inject_globals():
     lang = current_lang()
     canonical_url, alt_urls = _canonical_and_alts()
     ep = request.endpoint or ""
+    g.page_rid = None   # (a page being drawn writes nothing any more)
+    mine = user_registry()
     filtered = any(k != "lang" for k in request.args)  # ?q=/?cat= result pages
     default_noindex = (ep.startswith("admin") or ep in NOINDEX_ENDPOINTS
                        or request.path.startswith(PRIVATE_PATHS) or filtered)
@@ -1816,9 +1880,9 @@ def inject_globals():
         display_currency=(session.get("cur") or getattr(g, "display_currency", None)
                           or ("USD" if "USD" in ob_money.CURRENCIES else "ILS")),
         currencies=ob_money.CURRENCIES,
-        csrf_token=_ensure_csrf(),
+        csrf_token=page_token(mine),
         user=current_user(),
-        my_registry=user_registry(),
+        my_registry=mine,
         my_registries=user_registries(),
         couple_menu=couple_menu, admin_menu=admin_menu, admin_owner=admin_owner,
         reg_bar=reg_bar,
@@ -3720,7 +3784,7 @@ def _concierge_registry_gone(db, uid):
 
 def _ask_address(reg):
     """The end of the couple's email about a gift we're to order: without a delivery address we can't, so it asks for one."""
-    return {lg: "" if reg_address(reg, lg) else tf("mail_reserved_order_address", lg, link=mail_url("registry_edit", lg, _anchor="delivery"))
+    return {lg: "" if reg_address(reg, lg) else tf("mail_reserved_order_address", lg, link=couple_url(reg, "registry_edit", lg, _anchor="delivery"))
             for lg in ("en", "he")}
 
 
@@ -3740,7 +3804,7 @@ def _ask_address_paid(db, rows):
             "SELECT 1 FROM concierge_log WHERE request_id=? AND kind='mail:address'", (row["id"],)).fetchone():
         return False
     notify_owner(db, reg, "mail_order_paid", row["lang"], to_helpers=True, items=lambda lg: _concierge_name(db, rows, lg),
-                 name=row["guest_name"], note={lg: mail_url("registry_edit", lg, _anchor="delivery") for lg in ("en", "he")})
+                 name=row["guest_name"], note={lg: couple_url(reg, "registry_edit", lg, _anchor="delivery") for lg in ("en", "he")})
     _concierge_log(db, row["id"], "mail:address", "Paid for, no address: asked the couple again")
     return True
 
@@ -7662,7 +7726,7 @@ def ask_couple(slug):
                 qid = db.execute("SELECT id FROM questions WHERE form_key=?", (form_key,)).fetchone()["id"]
                 return redirect(url_for("question_page", token=_gift_signer("question").dumps(qid)))
             notify_owner(db, reg, "mail_ask_item" if item else "mail_ask", lang, item=item, to_helpers=True, name=name,
-                         message=body, note={x: mail_url("registry_questions", x) for x in ("en", "he")})
+                         message=body, note={x: couple_url(reg, "registry_questions", x) for x in ("en", "he")})
             track("question", owner_uid=reg["user_id"])
             return redirect(url_for("question_page", token=token))
     return render_template("ask.html", reg=reg, item=item, typed=f, ask_max=ASK_MAX, can_email=ob_mail.configured())
@@ -10153,8 +10217,11 @@ def registry_switch(rid):
     """Make one of the account's registries the active one for this browser session."""
     if not any(r["id"] == rid for r in user_registries()):
         abort(404)
-    session["rid"] = rid
-    return redirect(ob_security.safe_next(request.form.get("next")) or url_for("dashboard"))
+    _make_active(rid)
+    here = ob_security.safe_next(request.form.get("next")) or ""
+    if not here or re.search(r"/o?[0-9]", here):   # (the page of one gift belongs to the registry they're leaving)
+        here = url_for("dashboard")
+    return redirect(here)
 
 
 @app.route("/registry/new", methods=["GET", "POST"])
@@ -10467,7 +10534,7 @@ def _save_registry(reg):
                               " AND created_at >= datetime('now', '-30 seconds') ORDER BY id DESC LIMIT 1",
                               (session["uid"], title, couple)).fetchone()
             if twin:
-                session["rid"] = twin["id"]
+                _make_active(twin["id"])
                 return redirect(url_for("dashboard"))
         elif (db.execute("SELECT 1 FROM registries WHERE user_id=?", (session["uid"],)).fetchone()
                 or db.execute("SELECT 1 FROM registry_members WHERE user_id=?", (session["uid"],)).fetchone()):
@@ -10482,7 +10549,7 @@ def _save_registry(reg):
             (session["uid"], slug) + fields)
         reg_id = cur.lastrowid
         if request.args.get("another") == "1":
-            session["rid"] = reg_id
+            _make_active(reg_id)
         pending = session.pop("pending_add", None) or []
         picked = _apply_pending_add(db, reg_id, pending) if pending else 0
         if picked:
@@ -13074,7 +13141,7 @@ def join_registry(token):
                 notify_owner(db, reg, "mail_member_joined", lang, name=user["name"], email=user["email"])
         if state == "ok":
             session.pop("pending_join", None)
-            session["rid"] = inv["registry_id"]
+            _make_active(inv["registry_id"])
             track("helper_joined")
             flash(tf("join_done", lang, title=pick(inv, "title", lang), name=inv["inviter"]), "ok")
             return redirect(url_for("dashboard"))
@@ -13184,18 +13251,18 @@ def digest_lines(db, reg, lang, since):
         if check["items"] and empty:
             bands = empty[0] if len(empty) == 1 else ", ".join(empty[:-1]) + _t("digest_or", lang) + empty[-1]
             lines.append(tf("digest_gap", lang, bands=bands,
-                            link=ext_url("registry_check") + ("?lang=he" if lang == "he" else "")))
+                            link=couple_url(reg, "registry_check", lang)))
     # a warranty with a month left: said once, in the summary after the day it came within a month
     seen = (date.fromisoformat(since[:10]) + timedelta(days=WARRANTY_SOON_DAYS)).isoformat()
     for r in warranties_ending(db, reg, lang):
         if r["warranty_until"] > seen:
             lines.append(tf("digest_warranty", lang, item=r["name"], date=format_date(r["warranty_until"], lang),
-                            link=ext_url("home_receipts") + ("?lang=he" if lang == "he" else "")))
+                            link=couple_url(reg, "home_receipts", lang)))
     if lines:      # never a reason to write by itself: it would come back every week
         n = len(sold_out_gifts(db, reg))
         if n:
             lines.append(tf("digest_soldout" if n > 1 else "digest_soldout_one", lang, n=n,
-                            link=ext_url("dashboard") + ("?lang=he" if lang == "he" else "")))
+                            link=couple_url(reg, "dashboard", lang)))
     return lines, days
 
 
@@ -13213,7 +13280,6 @@ def digest_mail(db, user, regs, now):
             sections.append((reg, lines, days))
     if not sections:
         return None
-    q = "?lang=he" if lang == "he" else ""
     head = _t("digest_intro", lang)
     soon = lambda days: days is not None and 0 < days <= DIGEST_SOON_DAYS  # noqa: E731
     days_text = lambda days: _t("digest_days_one", lang) if days == 1 else tf("digest_days", lang, n=days)  # noqa: E731
@@ -13224,23 +13290,26 @@ def digest_mail(db, user, regs, now):
             head += " " + days_text(days)
         subject = tf("digest_subj", lang, title=title)
         blocks = ["\n".join("• " + ln for ln in lines)]
+        dash, thanks = couple_url(reg, "dashboard", lang), couple_url(reg, "dashboard_thanks", lang)
+        links = [tf("digest_links", lang, dashboard=dash, thanks=thanks)]
+        buttons = [(_t("mail_btn_dashboard", lang), dash), (_t("mail_btn_thanks", lang), thanks)]
     else:
         head = _t("digest_intro_many", lang)
         subject = tf("digest_subj_many", lang, n=len(sections))
-        blocks = []
-        for reg, lines, days in sections:
-            title = reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"]
+        blocks, links, buttons = [], [], []
+        titles = [reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"] for reg, _lines, _days in sections]
+        for (reg, lines, days), title in zip(sections, titles):
+            if titles.count(title) > 1:   # both still have the ready one, "Our new home"
+                title = "%s (%s)" % (title, reg["couple_names_he"] if lang == "he" and reg["couple_names_he"] else reg["couple_names"])
             sec_head = title + (" — " + days_text(days) if soon(days) else "")
             blocks.append(sec_head + "\n" + "\n".join("• " + ln for ln in lines))
-    dash, thanks = ext_url("dashboard") + q, ext_url("dashboard_thanks") + q
+            buttons.append((tf("digest_open", lang, title=title), couple_url(reg, "dashboard", lang)))
+        links = ["\n".join("%s: %s" % b for b in buttons)]
     off = tf("digest_off", lang, link=digest_off_url(user["id"], lang))
     body = "\n".join([head, ""] + ["\n\n".join(blocks)] + [
-        "", tf("digest_links", lang, dashboard=dash, thanks=thanks), "", off])
-    # the two "Your dashboard / Thank-you notes" links become the buttons, so the paragraphs skip that block
-    html = ob_mailhtml.safe_html(
-        lang, [head] + blocks,
-        button=[(_t("mail_btn_dashboard", lang), dash), (_t("mail_btn_thanks", lang), thanks)],
-        footer=off)
+        ""] + links + ["", off])
+    # the links ("Your dashboard / Thank-you notes", or one to each registry) become the buttons, so the paragraphs skip that block
+    html = ob_mailhtml.safe_html(lang, [head] + blocks, button=buttons, footer=off)
     return subject, body, html
 
 
@@ -13316,7 +13385,8 @@ def nudge_couples(db):
             continue
         lang = user["lang"] if user["lang"] in ("en", "he") else "en"
         page, part = NUDGES[words]
-        link = mail_url(page, lang, _anchor=part)
+        reg = db.execute("SELECT * FROM registries WHERE user_id=? ORDER BY id DESC LIMIT 1", (user["id"],)).fetchone()   # (as in nudge_for)
+        link = couple_url(reg, page, lang, _anchor=part) if reg else mail_url(page, lang)
         off = tf("nudge_off", lang, link=digest_off_url(user["id"], lang))
         body = tf("nudge_%s_body" % words, lang, name=user["name"], link=link) + "\n\n" + off
         with ob_db.write_txn(db):
@@ -13551,7 +13621,7 @@ def shana_gone():
     return redirect(url_for("index"), code=301)
 
 
-app.jinja_env.globals.update(room_of=room_of, reg_address=reg_address, seen_marks=seen_marks, settings_shown=settings_shown,
+app.jinja_env.globals.update(own_link=own_link, room_of=room_of, reg_address=reg_address, seen_marks=seen_marks, settings_shown=settings_shown,
                              hdate_form=hdate_form, hnumeral=ob_hebcal.numeral,
                              is_reg_owner=is_reg_owner, registry_owner_name=registry_owner_name)
 

@@ -1,7 +1,9 @@
-{# The registries this account owns or helps with: choosing one POSTs to /registry/switch/<id> (CSRF). #}
-{% macro reg_switch(regs, active, next_url, klass='') %}
+{# The registries this account owns or helps with: choosing one POSTs to /registry/switch/<id> (CSRF). `named`: closed, it says
+   which one this page is about (over the couple's menu). #}
+{% macro reg_switch(regs, active, next_url, klass='', named=False) %}
 <details class="reg-switch {{ klass }}">
-  <summary>{{ t('reg_switch_title') }} <span class="reg-switch-n">({{ regs | length }})</span></summary>
+  {% if named and active %}<summary><span class="sr-only">{{ t('reg_switch_title') }}: </span><strong dir="auto">{{ pick(active, 'title') }}</strong><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg> <span dir="auto">{{ pick(active, 'couple_names') }}</span></summary>
+  {% else %}<summary>{{ t('reg_switch_title') }} <span class="reg-switch-n">({{ regs | length }})</span></summary>{% endif %}
   <ul class="reg-switch-list">
     {% for r in regs %}
     <li>

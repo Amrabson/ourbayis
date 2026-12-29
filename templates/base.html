@@ -188,6 +188,7 @@
     </div>
   </div>
   {% block cat_bar %}{% set _admin = admin_menu() %}{% set _menu = _admin or couple_menu() %}{% if _menu %}<nav class="cat-bar couple-bar{% if _admin %} admin-bar{% endif %}" aria-label="{{ 'Admin' if _admin else t('nav_dashboard') }}">
+    {% if not _admin and my_registries | length > 1 %}{% from "_reg_switch.html" import reg_switch with context %}<div class="wrap couple-reg">{{ reg_switch(my_registries, my_registry, request.path, named=True) }}</div>{% endif %}
     <div class="wrap cat-bar-inner">
       {% for m in _menu %}<a href="{{ m.url }}"{% if m.on %} aria-current="{{ 'true' if m.pages else 'page' }}"{% endif %}><svg class="ic" aria-hidden="true"><use href="#i-{{ m.icon }}"/></svg><span>{{ m.label }}</span>{% if m.n %} <span class="couple-n">{{ m.n }}<span class="sr-only"> {{ t('cmenu_waiting') }}</span></span>{% endif %}</a>{% endfor %}
     </div>
@@ -287,7 +288,7 @@
 {# a couple in the shop: what they've added so far, and the way back to it #}
 <div class="basket-bar reg-bar" id="reg-bar"{% if not _mine_n %} hidden{% endif %}>
   <div class="basket-bar-inner">
-    <p class="basket-sum"><strong>{{ t('reg_bar') }} <span data-reg-n>{{ _mine_n }}</span></strong></p>
+    <p class="basket-sum"><strong>{% if my_registries | length > 1 %}<bdi>{{ pick(my_registry, 'title') }}</bdi>:{% else %}{{ t('reg_bar') }}{% endif %} <span data-reg-n>{{ _mine_n }}</span></strong></p>
     <a class="btn btn-gold" href="{{ url_for('items_manage') }}">{{ t('reg_bar_go') }}</a>
   </div>
 </div>

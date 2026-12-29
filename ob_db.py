@@ -1370,6 +1370,11 @@ def _m079_form_keys(db):
     db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_form ON concierge_requests(form_key) WHERE form_key != ''")
 
 
+def _m080_last_registry(db):
+    """2026-12-29: of an account with several registries, the one they used last. It's the one that opens after logging in."""
+    _add_column(db, "users", "last_reg INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1450,6 +1455,7 @@ MIGRATIONS = [
     _m077_given_with,
     _m078_unsubscribe,
     _m079_form_keys,
+    _m080_last_registry,
 ]
 
 
