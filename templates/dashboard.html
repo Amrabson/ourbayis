@@ -216,7 +216,7 @@
       <h2 id="holds-h">{{ tf('holds_h', n=holds | length) }}</h2>
       <p>{{ t(('holds_closed' if reg['closed_at'] else 'holds_hidden' if not reg_open else 'holds_removed') ~ ('_single' if holds | length == 1 else '')) }}</p>
       <ul>
-        {% for c in holds[:8] %}{% set _what = pick(c, 'item_name') ~ (' ×%d' % c['qty'] if c['qty'] > 1 else '') %}
+        {% for c in holds[:8] %}{% set _what = tf('chip_toward', amount=fmt_money(c['amount_minor'], 'ILS'), item=pick(c, 'item_name')) if c['kind'] == 'chip' else pick(c, 'item_name') ~ (' ×%d' % c['qty'] if c['qty'] > 1 else '') %}
         <li><span><strong><bdi>{{ c['guest_name'] }}</bdi></strong>: <bdi>{{ _what }}</bdi>{% if not c['guest_email'] %} <span class="hint">({{ t('holds_noemail') }})</span>{% endif %}</span>
           <form method="post" action="{{ url_for('dashboard_holds') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="id" value="{{ c['id'] }}">

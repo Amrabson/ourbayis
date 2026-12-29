@@ -82,6 +82,22 @@ def test_they_still_want_it(client, app_module, shop, monkeypatch):  # noqa: F81
     assert len(mails()) == n + 1             # now it's an ordinary reservation
 
 
+@pytest.mark.parametrize("lang,says", [("en", "₪200 toward Bowl"), ("he", "עבור Bowl")])
+def test_money_toward_a_gift_is_named_as_that(client, app_module, shop, lang, says):  # noqa: F811
+    """It said "Rivka: Bowl", as if she was going to buy the whole of it."""
+    slug, ids = shop
+    _db().execute("UPDATE registries SET paypal_url='https://paypal.me/example'")
+    _db().execute("UPDATE registry_items SET chip_in=1, price_nis=900")
+    guest = app_module.app.test_client()
+    guest.post(f"/r/{slug}/claim/{ids['Bowl']}", data=dict(
+        csrf_token=get_csrf(text(guest.get(f"/r/{slug}"))), form_key="c1", guest_name="Rivka", guest_email="rivka@example.com",
+        give="chip", chip_amount="200"))
+    assert _db().execute("SELECT kind FROM claims").fetchone()["kind"] == "chip"
+    remove(client, ids["Bowl"])
+    _speak(client, lang)
+    assert says in asked(client)
+
+
 def test_back_on_the_registry_nothing_is_asked(client, app_module, shop):  # noqa: F811
     slug, ids = shop
     _give(app_module, slug, ids["Bowl"])
