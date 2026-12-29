@@ -28,11 +28,15 @@
     </div>
     {% if days_to_go or (after_days and not reg['closed_at']) or (total and not reg['closed_at']) %}
     <div class="reg-hero-card">
+      <div class="reg-hero-far">
       {% if days_to_go %}<p class="reg-countdown">{{ tf('reg_countdown', n=days_to_go) }}</p>
       {% elif after_days and not reg['closed_at'] %}<p class="reg-countdown">{{ t('reg_after') }}</p>{% endif %}
       {% if total and not reg['closed_at'] %}
       <div class="progress" role="img" aria-label="{{ tf('reg_progress', claimed=done, total=total) }}"><div class="progress-fill" style="width: {{ (100 * done // total) if total else 0 }}%"></div></div>
       <p class="progress-label">{{ tf('reg_progress', claimed=done, total=total) }}</p>
+      {% endif %}
+      </div>
+      {% if total and not reg['closed_at'] %}
       <div class="reg-hero-ctas">
         <a class="btn btn-primary reg-jump" href="#gifts">{{ t('reg_jump') }} ↓</a>
         {% if cash_ok %}<a class="btn btn-ghost" href="#cash-modal" role="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</a>{% endif %}

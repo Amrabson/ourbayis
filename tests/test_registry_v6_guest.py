@@ -35,7 +35,8 @@ def test_each_card_has_one_plain_button_named_after_its_gift(client, app_module)
 
 def test_phone_grid_is_two_across_only_on_the_registry():
     css = (BASE / "static" / "style.css").read_text(encoding="utf-8")
-    assert re.search(r"\.reg-body [^{]*\{[^}]*repeat\(2, minmax\(0, 1fr\)\)", css)
+    # half the width each, one only when 8rem is more than that (large text, 2026-12-29)
+    assert re.search(r"\.reg-body \.gift-grid \{[^}]*minmax\(min\(100%, max\(8rem, 50% - 6px\)\), 1fr\)", css)
 
 
 def test_taken_gifts_go_to_the_end(client, app_module):
