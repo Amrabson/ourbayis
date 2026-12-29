@@ -365,7 +365,6 @@ T_EN = {
     "sponsored": "Sponsored",
 
     # --- v3 phase 1 ---
-    "claim_already": "Got it — that reservation is already recorded.",
     "claim_expiry_hint": "Reservations are held for 14 days. Tell us when you've bought/sent it and it's yours.",
     "item_idea_note": "The couple will share where to buy this.",
     "qty_below_committed": "{n} of these are already reserved or confirmed by guests, so the quantity can't go below {n}.",
@@ -3652,7 +3651,6 @@ T_HE = {
     "sponsored": "ממומן",
 
     # --- v3 phase 1 ---
-    "claim_already": "קיבלנו — השריון כבר נרשם.",
     "claim_expiry_hint": "שריונים נשמרים ל-14 יום. ספרו לנו כשקניתם או שלחתם, והמתנה תירשם על שמכם.",
     "item_idea_note": "הזוג יספר לכם היכן אפשר לקנות את זה.",
     "qty_below_committed": "{n} מתוך אלה כבר שוריינו או אושרו על ידי אורחים, ולכן הכמות לא יכולה לרדת מתחת ל־{n}.",

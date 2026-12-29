@@ -699,6 +699,11 @@
     if (e.defaultPrevented || form.hasAttribute("data-plus")) return;   // "+" looks after its own button
     var b = form.querySelector("button[type=submit]");
     if (b) setTimeout(function () { b.disabled = true; b.setAttribute("data-auto-disabled", ""); }, 0);
+    // a gift on its way: kept for this tab until a page of its own comes back (askSent)
+    var key = form.elements.form_key;
+    if (key && key.value && !(e.submitter && /^(remove|add|back)$/.test(e.submitter.name))) {
+      try { sessionStorage.setItem("ob_sent", key.value + (/\/basket$/.test(form.action) ? "?done=1" : "")); } catch (err) { /* private mode */ }
+    }
   });
 
   // registry v6: a guest's basket. The ids live in this browser only (localStorage, one list per registry); the basket
@@ -963,6 +968,20 @@
     e.preventDefault();
     var hint = document.querySelector("[data-bookmarklet-hint]");
     if (hint) hint.hidden = false;
+  });
+
+  // 2026-12-29: a gift was sent from this tab and the line dropped before the answer came. The site may have it, and then the registry
+  // shows it as taken, as if somebody else had been quicker: ask, and go to the gift's own page.
+  document.addEventListener("DOMContentLoaded", function () {
+    var sent = "";
+    try { sent = sessionStorage.getItem("ob_sent") || ""; } catch (e) { return; }
+    var answered = document.querySelector("[data-my-gift], .flash");
+    if (!sent || !(answered || document.querySelector("[data-fresh]"))) return;
+    if (answered || !window.fetch) { sessionStorage.removeItem("ob_sent"); return; }
+    fetch("/sent/" + sent, { credentials: "same-origin" }).then(function (r) {
+      sessionStorage.removeItem("ob_sent");
+      return r.ok ? r.json() : {};
+    }).then(function (d) { if (d.url) location.replace(d.url); }, function () { /* still no line: the next page asks */ });
   });
 
   // coming Back to a page from the back/forward cache would otherwise leave its buttons dead

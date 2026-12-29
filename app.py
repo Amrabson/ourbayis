@@ -979,13 +979,35 @@ def sent_key(same=("message", "note", "guest_email", "guest_phone", "guest_count
     return key and key + "." + hashlib.sha256(repr((request.path, asks)).encode("utf-8", "replace")).hexdigest()[:20]
 
 
+def _sent_before(db, form_key):
+    """What this very form already gave or asked us to order, as _basket_done takes it; "" when nothing. The database is asked and not
+    the browser: on a bad line the gift is written down, the answer never arrives, and the guest sends the form again. What was
+    cancelled since doesn't count, so it can be given again from the same page."""
+    if not form_key:
+        return ""
+    order = db.execute("SELECT id, claim_id FROM concierge_requests WHERE form_key=? AND status != 'cancelled' ORDER BY id", (form_key,)).fetchone()
+    if order:
+        own = db.execute("SELECT w.id, w.group_id FROM claims c JOIN claims w ON w.id=c.given_with WHERE c.id=?", (order["claim_id"],)).fetchone()
+        if own:   # the gifts of the same basket they give themselves
+            session["conc_rest"] = dict(id=order["id"], url=url_for("guest_basket" if own["group_id"] else "guest_manage",
+                                                                    token=gift_page_token(own["id"], own["group_id"])))
+        return "o:%d" % order["id"]
+    group = db.execute("SELECT id FROM claim_groups WHERE form_key=?", (form_key,)).fetchone()
+    claims = db.execute("SELECT id, status FROM claims WHERE %s=?" % ("group_id" if group else "idempotency_key"),
+                        (group["id"] if group else form_key,)).fetchall()
+    if any(c["status"] != "cancelled" for c in claims):
+        return ((session.get("claim_tokens") or {}).get(form_key)
+                or ("b:" + gift_page_token(0, group["id"]) if group else gift_page_token(claims[0]["id"])))
+    if group or claims:
+        db.execute("UPDATE claim_groups SET form_key=NULL WHERE form_key=?", (form_key,))
+        db.execute("UPDATE claims SET idempotency_key=NULL WHERE idempotency_key=?", (form_key,))
+    return ""
+
+
 def _remember_claim_token(form_key, token):
-    """After a successful reservation/cash-gift, remember form_key -> raw
-    token in the session (capped at 10) so a retried/double-click POST with
-    the same form_key can be sent straight to /g/<token> instead of a dead
-    "already recorded" flash — the raw token only ever lives in the
-    requesting guest's own session, never in the DB (see CHANGELOG_AI.md
-    "Decisions": only the sha256 hash is stored server-side)."""
+    """After a gift is written down, keep form_key -> its raw token in the guest's own session (capped at 10), so the same form
+    sent again leads to the very address they have. The database only has the token's hash; without the session _sent_before
+    makes a signed one."""
     if not form_key:
         return
     tokens = session.get("claim_tokens") or {}
@@ -3917,6 +3939,10 @@ def concierge_form(slug):
         abort(404)
     typed = _concierge_typed()   # sent on from the gift's window, not a finished request
     posting = request.method == "POST" and typed is None
+    form_key = sent_key(same=())
+    was = posting and _sent_before(db, form_key)
+    if was:
+        return _basket_done(was, done=None)   # the same form sent twice
     src = request.form if posting else request.args
     reg, ritem = _concierge_registry(db, item, src)
     other = _else_registry(db, item, src) if reg is None else None   # a gift that isn't on their registry
@@ -3936,9 +3962,6 @@ def concierge_form(slug):
             abort(429)
         if is_spam():
             return redirect(url_for("concierge_form", slug=slug))
-        form_key = sent_key(same=())
-        if form_key and (session.get("claim_tokens") or {}).get(form_key):
-            return _order_sent(int(session["claim_tokens"][form_key][2:]))   # the same form sent twice
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
                     street=160, apt=80, city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX)
         form = {k: (request.form.get(k) or "").strip()[:n] for k, n in caps.items()}
@@ -3966,7 +3989,7 @@ def concierge_form(slug):
                                                              form["guest_email"], "", lang,
                                                              days=CONCIERGE_HOLD_DAYS, qty=qty)
                     row_id = _concierge_insert(db, item, (price, deliv, deliv_exact, fee), qty, form, lang, reg=reg,
-                                               claim_id=claim_id, occasion=occ)
+                                               claim_id=claim_id, occasion=occ, form_key=form_key)
             except _Abort:
                 row_id = None  # the gift was taken meanwhile: the reservation code flashed why
             if row_id:
@@ -3974,7 +3997,6 @@ def concierge_form(slug):
                     _mail_order_reserved(db, reg, dict(ritem), form["guest_name"], lang, qty, other is not None)
                 _concierge_mails(db, row_id, item, reg)
                 track("concierge_request")
-                _remember_claim_token(form_key, "o:%d" % row_id)
                 return _order_sent(row_id)
     else:
         track("view:concierge_page")
@@ -4001,6 +4023,10 @@ def concierge_link():
     lang = current_lang()
     typed = _concierge_typed()   # sent on from the gift's window, not a finished request
     posting = request.method == "POST" and typed is None
+    form_key = sent_key(same=())
+    was = posting and _sent_before(db, form_key)
+    if was:
+        return _basket_done(was, done=None)   # the same form sent twice
     src = request.form if posting else request.args
     reg, ritem = _concierge_reg_lookup(db, src)
     if ritem is not None and (ritem["catalog_id"] or not _ritem_link_ok(db, ritem)):
@@ -4014,9 +4040,6 @@ def concierge_link():
             abort(429)
         if is_spam():
             return redirect(url_for("concierge_link"))
-        form_key = sent_key(same=())
-        if form_key and (session.get("claim_tokens") or {}).get(form_key):
-            return _order_sent(int(session["claim_tokens"][form_key][2:]))   # the same form sent twice
         caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, recipient_name=160,
                     street=160, apt=80, city=80, recipient_phone=40, note=CONCIERGE_NOTE_MAX, link_url=1000, link_name=160,
                     link_price=12)
@@ -4060,7 +4083,7 @@ def concierge_link():
                                                              days=CONCIERGE_HOLD_DAYS, qty=qty)
                     # the delivery is an estimate unless we know the store
                     row_id = _concierge_insert(db, thing, _concierge_figures([(thing, qty)])[0], qty, form, lang, reg=reg,
-                                               claim_id=claim_id, occasion=occ)
+                                               claim_id=claim_id, occasion=occ, form_key=form_key)
             except _Abort:
                 row_id = None
         if row_id:
@@ -4069,7 +4092,6 @@ def concierge_link():
                 _mail_order_reserved(db, reg, dict(ritem), form["guest_name"], lang, qty)
             _concierge_mails(db, row_id, _concierge_item_row(db, row), reg)
             track("concierge_link_request")
-            _remember_claim_token(form_key, "o:%d" % row_id)
             return _order_sent(row_id)
     else:
         track("view:concierge_link")
@@ -4152,7 +4174,7 @@ def _gift_signer(kind):
 def gift_page_token(claim_id, group_id=None):
     """A second token for a guest's private page. The first one is only kept hashed, so an email sent later can't
     repeat it; this one is the claim's (or basket's) id signed with the app's secret. Only ever emailed to the
-    address on the gift."""
+    address on the gift, or given to the browser that sent it (_sent_before)."""
     return _gift_signer("basket").dumps(int(group_id)) if group_id else _gift_signer("gift").dumps(int(claim_id))
 
 
@@ -6588,8 +6610,9 @@ def set_order(slug):
     typed = _concierge_typed()   # sent on from the page of friends giving it together, not a finished request
     posting = request.method == "POST" and typed is None
     form_key = sent_key()
-    if form_key and (session.get("claim_tokens") or {}).get(form_key):
-        return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
+    was = _sent_before(db, form_key)
+    if was:
+        return _basket_done(was)   # the same form sent twice
     goods = _set_picked(s, request.values)
     gone = len(goods) < len({v for v in request.values.getlist("item") if v})
     here = dict(slug=slug, to=reg["slug"] if reg else None)
@@ -6630,7 +6653,7 @@ def set_order(slug):
                     claim_id, ritem = _else_reserve(db, reg["id"], r, form["guest_name"], form["guest_email"], lang)
                     rows.append(dict(claim=db.execute("SELECT * FROM claims WHERE id=?", (claim_id,)).fetchone(), item=ritem))
                 made.append(_concierge_insert(db, r, figures, 1, dict(form, note="" if made else form["note"]), lang, reg=reg,
-                                              claim_id=claim_id, one_fee=1, together=made[0] if made else 0))
+                                              claim_id=claim_id, one_fee=1, together=made[0] if made else 0, form_key=form_key))
             if len(made) > 1:
                 db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
     except _Abort:   # someone was quicker with one of them; the message is flashed
@@ -6645,7 +6668,6 @@ def set_order(slug):
         track("concierge_request")
     track("concierge_set")
     session.pop("conc_rest", None)
-    _remember_claim_token(form_key, "o:%d" % made[0])
     return _order_sent(made[0])
 
 
@@ -6690,8 +6712,9 @@ def homes_form(slug):
         abort(404)
     do = request.form.get("do") if request.method == "POST" else ""
     form_key = sent_key()
-    if do == "send" and form_key and (session.get("claim_tokens") or {}).get(form_key):
-        return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
+    was = do == "send" and _sent_before(db, form_key)
+    if was:
+        return _basket_done(was)   # the same form sent twice
     do, _, drop = (do or "").partition("-")   # "drop-2": take the third row off
     homes = ob_homes.tidy(ob_homes.unpack(request.form.get("list"))) if do in ("send", "edit") else _homes_typed(drop)
     caps = dict(guest_name=120, guest_email=200, guest_phone=40, guest_country=80, note=CONCIERGE_NOTE_MAX)
@@ -6736,13 +6759,12 @@ def homes_form(slug):
         for r, figures in zip(homes, _homes_figures(item, len(homes))):
             made.append(_concierge_insert(db, item, figures, 1, dict(form, recipient_name=r["name"], street=r["street"], apt=r["apt"],
                                                                     city=r["city"], recipient_phone=r["phone"]), lang, homes=1,
-                                          together=made[0] if made else 0))
+                                          together=made[0] if made else 0, form_key=form_key))
         db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
     _concierge_mails_many(db, made[0], None)
     track("concierge_request")
     track("concierge_homes")
     session.pop("conc_rest", None)
-    _remember_claim_token(form_key, "o:%d" % made[0])
     return _order_sent(made[0])
 
 
@@ -7261,8 +7283,9 @@ def together_new():
         flash(_t("tog_gone", lang), "err")
         return redirect(url_for("together_index"))
     form_key = sent_key()
-    if form_key and (session.get("claim_tokens") or {}).get(form_key):
-        return redirect(url_for("together_mine", token=session["claim_tokens"][form_key]))   # the same form sent twice
+    was = form_key and db.execute("SELECT id FROM pools WHERE form_key=? ORDER BY id DESC", (form_key,)).fetchone()
+    if was:
+        return redirect(url_for("together_mine", token=_pool_token(was["id"], mine=True)))   # the same form sent twice
     cur, status = _concierge_currency(), 200
     if request.method == "POST":
         if is_spam():
@@ -7293,18 +7316,16 @@ def together_new():
                 abort(429)
             forget_old(db)
             pool_id = db.execute(
-                "INSERT INTO pools (name, email, pay, how, currency, by_date, goods, set_slug, registry_id, ritem_id, lang)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO pools (name, email, pay, how, currency, by_date, goods, set_slug, registry_id, ritem_id, lang, form_key)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                 (name, email, pay, how, cur, by, ",".join(str(r["id"]) for r in what["goods"]), what["s"]["slug"] if what["s"] else "",
-                 what["reg"]["id"] if what["reg"] else None, what["ritem"]["id"] if what["ritem"] else None, lang)).lastrowid
+                 what["reg"]["id"] if what["reg"] else None, what["ritem"]["id"] if what["ritem"] else None, lang, form_key)).lastrowid
             pool = db.execute("SELECT * FROM pools WHERE id=?", (pool_id,)).fetchone()
             if mine:
                 _pool_add(db, pool, name, mine, paid=1)
             _pool_mail(db, pool, "pool_new")
             track("pool_new")
-            token = _pool_token(pool_id, mine=True)
-            _remember_claim_token(form_key, token)
-            return redirect(url_for("together_mine", token=token))
+            return redirect(url_for("together_mine", token=_pool_token(pool_id, mine=True)))
         flash(tf(bad, lang, left=ob_money.fmt_minor(goal, cur, lang)), "err")
         status = 400
     reg = what["reg"]
@@ -7780,6 +7801,9 @@ def claim_item(slug, item_id):
     result = {}
     try:
         with ob_db.write_txn(db):
+            was = _sent_before(db, form_key)
+            if was:   # the same form sent twice
+                raise _Abort(_basket_done(was, done=None))
             reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
             item = db.execute(
                 "SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0",
@@ -7826,20 +7850,10 @@ def claim_item(slug, item_id):
             else:
                 amount_minor = (price_minor * qty or None) if give_cash else None  # no price: the guest decides
                 currency = "ILS" if give_cash else None
-            try:
-                claim_id, token = _insert_claim(
-                    db, reg["id"], item_id, name, _guest_email(), (request.form.get("message") or "").strip()[:1000],
-                    qty, "chip" if chip_minor else "cash" if give_cash else "item", amount_minor, currency,
-                    price_minor, form_key, lang)
-            except sqlite3.IntegrityError:
-                # duplicate form_key = a repeated POST (double-click/retry). If
-                # this session made the original request, it remembered the raw
-                # token (see _remember_claim_token) and can go straight there.
-                remembered = (session.get("claim_tokens") or {}).get(form_key) if form_key else None
-                if remembered:
-                    raise _Abort(redirect(url_for("guest_manage", token=remembered)))
-                flash(_t("claim_already", lang), "ok")
-                raise _Abort()
+            claim_id, token = _insert_claim(
+                db, reg["id"], item_id, name, _guest_email(), (request.form.get("message") or "").strip()[:1000],
+                qty, "chip" if chip_minor else "cash" if give_cash else "item", amount_minor, currency,
+                price_minor, form_key, lang)
             result.update(claim_id=claim_id, reg=dict(reg), item=dict(item), token=token, qty=qty,
                           give_cash=give_cash, name=name, chip_minor=chip_minor)
     except _Abort as ab:
@@ -7919,8 +7933,7 @@ def _insert_claim(db, reg_id, item_id, name, email, message, qty, kind, amount_m
                   form_key, lang, days=HOLD_DAYS, group_id=None, by="guest"):
     """The one place a guest reservation row is written (claim_item and the concierge form both use it): a
     'reserved' claim held for `days` (None: until someone says otherwise), a fresh recovery token (only its hash is stored) and the audit event.
-    Runs inside the caller's write transaction. Returns (claim_id, raw token); a repeated `form_key` raises
-    sqlite3.IntegrityError for the caller to handle."""
+    Runs inside the caller's write transaction, after _sent_before(db, form_key). Returns (claim_id, raw token)."""
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     token = ob_security.new_token()
     cur = db.execute(
@@ -8073,24 +8086,20 @@ def cash_gift(slug):
     token = ob_security.new_token()
     try:
         with ob_db.write_txn(db):
-            try:
-                cur = db.execute(
-                    "INSERT INTO claims (registry_id, item_id, guest_name, guest_email, message,"
-                    " qty, kind, status, amount_minor, currency, token_hash, token_created_at,"
-                    " idempotency_key, lang) VALUES (?, NULL, ?, ?, ?, 1, 'cash', 'reported', ?, ?, ?, ?, ?, ?)",
-                    (reg["id"], name, _guest_email(),
-                     (request.form.get("message") or "").strip()[:1000], amount_minor, currency,
-                     ob_security.hash_token(token), datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"),
-                     form_key or None, lang))
-            except sqlite3.IntegrityError:
-                remembered = (session.get("claim_tokens") or {}).get(form_key) if form_key else None
-                if remembered:
-                    raise _Abort(redirect(url_for("guest_manage", token=remembered)))
-                flash(_t("claim_already", lang), "ok")
-                raise _Abort()
+            was = _sent_before(db, form_key)
+            if was:   # the same form sent twice
+                raise _Abort(_basket_done(was, done=None))
+            cur = db.execute(
+                "INSERT INTO claims (registry_id, item_id, guest_name, guest_email, message,"
+                " qty, kind, status, amount_minor, currency, token_hash, token_created_at,"
+                " idempotency_key, lang) VALUES (?, NULL, ?, ?, ?, 1, 'cash', 'reported', ?, ?, ?, ?, ?, ?)",
+                (reg["id"], name, _guest_email(),
+                 (request.form.get("message") or "").strip()[:1000], amount_minor, currency,
+                 ob_security.hash_token(token), datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S"),
+                 form_key or None, lang))
             _log_claim_event(db, cur.lastrowid, "reported", "guest")
     except _Abort as ab:
-        return ab.response or redirect(url_for("registry", slug=slug))
+        return ab.response
     _remember_claim_token(form_key, token)
     _owner_lang = db.execute("SELECT lang FROM users WHERE id=?", (reg["user_id"],)).fetchone()
     _ol = _owner_lang["lang"] if _owner_lang and _owner_lang["lang"] in ("en", "he") else lang
@@ -8429,6 +8438,10 @@ def _held_order(reg_id, read, back, action):
                 out.append(dict(item=r["item"], claim=r["claim"], order=what, qty=r["claim"]["qty"] or 1))
         return reg, out
 
+    form_key = sent_key()
+    was = _sent_before(db, form_key)
+    if was:
+        return _basket_done(was, done=None)   # the same form sent twice
     reg, orders = ours()
     if not orders:   # already ordered, bought, cancelled, or taken by someone else: their page says which
         flash(_t("order_instead_no", lang), "err")
@@ -8473,7 +8486,7 @@ def _held_order(reg_id, read, back, action):
                            (until, _utc_stamp(), form["guest_email"], c["id"]))
                 _log_claim_event(db, c["id"], "reserved", "guest", "we order it")
                 made.append(_concierge_insert(db, r["order"], figures, r["qty"], dict(form, note="" if made else note), lang,
-                                              reg=reg, claim_id=c["id"], together=made[0] if made else 0))
+                                              reg=reg, claim_id=c["id"], together=made[0] if made else 0, form_key=form_key))
             if len(made) > 1:
                 db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
     if not made:
@@ -9019,8 +9032,6 @@ def basket_page(slug):
     name = (request.form.get("guest_name") or "").strip()[:120]
     message = _basket_message()
     form_key = sent_key()
-    if form_key and (session.get("claim_tokens") or {}).get(form_key):
-        return _basket_done(session["claim_tokens"][form_key])  # the same form sent twice
     if ordering:
         if rate_limited("concierge", limit=5, per=600):
             abort(429)
@@ -9034,6 +9045,9 @@ def basket_page(slug):
     made, ordered, group, token = [], [], None, ob_security.new_token()
     try:
         with ob_db.write_txn(db):
+            was = _sent_before(db, form_key)
+            if was:   # the same form sent twice
+                raise _Abort(_basket_done(was))
             reg = _basket_registry(db, slug)  # read again inside the transaction: it may have closed
             lines, gone = _basket_lines(db, reg, ids)
             if reg["closed_at"] or not _basket_fine(lines, gone) or not name:
@@ -9054,20 +9068,19 @@ def basket_page(slug):
                     price_minor, form_key if group_id is None else None, lang, group_id=group_id))
             if group_id:
                 group = db.execute("SELECT * FROM claim_groups WHERE id=?", (group_id,)).fetchone()
-            ordered = _basket_order_rows(db, reg, orders, name, message, form_key if not rest else "", lang)
+            ordered = _basket_order_rows(db, reg, orders, name, message, form_key, lang)
             for i in [m[0] for m in made] + [c for _r, c in ordered] if made and ordered else []:
                 db.execute("UPDATE claims SET given_with=? WHERE id=?", (made[0][0], i))
-    except _Abort:
+    except _Abort as ab:
+        if ab.response:
+            return ab.response
         if reg["closed_at"]:
             flash(_t("reg_closed_flash", lang), "err")
             return redirect(url_for("registry", slug=slug))
         return _basket_render(reg, lines, gone, sent=True, no_name=not name)
-    except sqlite3.IntegrityError:   # the same form from another tab or session: already recorded
-        flash(_t("claim_already", lang), "ok")
-        return redirect(url_for("registry", slug=slug))
 
     if ordered:
-        return _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, form_key, lang)
+        return _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, lang)
     if group is None:   # a basket of one is an ordinary gift, with the ordinary page and emails
         ln = lines[0]
         _claim_made(db, reg, ln["item"], made[0][0], made[0][1], ln["qty"], ln["give"] == "cash", None, form_key, lang)
@@ -9139,17 +9152,16 @@ def _basket_order_rows(db, reg, orders, name, message, form_key, lang):
                 guest_country=(request.form.get("guest_country") or "").strip()[:80], currency=_concierge_currency())
     for ln, figures in zip(orders, _concierge_figures([(ln["order"], ln["qty"]) for ln in orders])):
         claim_id, _tok = _insert_claim(db, reg["id"], ln["item"]["id"], name, _guest_email(), "", ln["qty"], "item", None, None,
-                                       int(ln["item"]["price_nis"] or 0) * 100, "" if out else form_key, lang,
-                                       days=CONCIERGE_HOLD_DAYS)
+                                       int(ln["item"]["price_nis"] or 0) * 100, "", lang, days=CONCIERGE_HOLD_DAYS)
         req_id = _concierge_insert(db, ln["order"], figures, ln["qty"], dict(form, note="" if out else message), lang, reg=reg,
-                                   claim_id=claim_id, together=out[0][0] if out else 0)
+                                   claim_id=claim_id, together=out[0][0] if out else 0, form_key=form_key)
         out.append((req_id, claim_id))
     if len(out) > 1:
         db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (out[0][0], out[0][0]))
     return out
 
 
-def _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, form_key, lang):
+def _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, lang):
     """A basket with gifts for us to order was sent: one email to the couple about all of it, the guest's link for what
     they give themselves, and the order's own emails. Then the "request received" page."""
     first = ordered[0][0]
@@ -9180,18 +9192,33 @@ def _basket_ordered(db, reg, rest, made, group, token, ordered, name, message, f
     for _ in ordered:
         track("concierge_request")
     track("basket", owner_uid=reg["user_id"])
-    _remember_claim_token(form_key, "o:%d" % first)
     return _basket_done("o:%d" % first)
 
 
-def _basket_done(remembered):
+def _basket_done(remembered, done=1):
     """To the private page behind a remembered token ("b:" marks a basket's, "o:" an order sent to us). `done` tells the
-    page's script to empty the basket in this browser; the link the guest keeps doesn't carry it."""
+    page's script to empty the basket in this browser (None when it wasn't sent from there); the link the guest keeps doesn't carry it."""
     if remembered.startswith("o:"):
-        return _order_sent(int(remembered[2:]), done=1)
+        return _order_sent(int(remembered[2:]), done=done)
     if remembered.startswith("b:"):
-        return redirect(url_for("guest_basket", token=remembered[2:], done=1))
-    return redirect(url_for("guest_manage", token=remembered, done=1))
+        return redirect(url_for("guest_basket", token=remembered[2:], done=done))
+    return redirect(url_for("guest_manage", token=remembered, done=done))
+
+
+@app.route("/sent/<key>")
+def sent_or_not(key):
+    """app.js asks this on a registry when a gift was sent from this tab and no page came back: the address of the gift's page, if it
+    was written down. `key` is the hidden form_key of the page it was sent from, which nobody else has seen."""
+    if len(key) < 16 or rate_limited("sent", limit=30, per=600):
+        abort(404)
+    db, was = get_db(), ""
+    for table, col in (("concierge_requests", "form_key"), ("claim_groups", "form_key"), ("claims", "idempotency_key")):
+        row = db.execute("SELECT %s FROM %s WHERE %s > ? AND %s < ? ORDER BY id DESC" % (col, table, col, col),
+                         (key + ".", key + "/")).fetchone()   # sent_key: the page's key, a dot and what was asked for ("/" comes after ".")
+        was = was or row and _sent_before(db, row[0])
+    resp = jsonify(url=_basket_done(was, done=request.args.get("done") and 1).location if was else "")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 def _basket_render(reg, lines, gone, sent=False, no_name=False):
@@ -9853,6 +9880,8 @@ def gift_told():
     digits = lambda key: int(request.form.get(key)) if re.fullmatch(r"[0-9]{1,6}", request.form.get(key) or "") else 0  # noqa: E731
     try:
         with ob_db.write_txn(db):
+            if _sent_before(db, sent_key()):   # the same form sent twice
+                raise _Abort(redirect(url_for("dashboard")))
             row = next((r for r in open_gifts() if r["item"]["id"] == gift), None)
             if row is None:   # a guest was quicker, or it was removed in another tab
                 flash(_t("told_gone", lang), "err")
@@ -9873,10 +9902,8 @@ def gift_told():
             if here:
                 db.execute("UPDATE claims SET status='received', confirmed_at=? WHERE id=?", (_utc_stamp(), claim_id))
                 _log_claim_event(db, claim_id, "received", "owner")
-    except _Abort:
-        return page(409)
-    except sqlite3.IntegrityError:   # the same form sent twice
-        return redirect(url_for("dashboard"))
+    except _Abort as ab:
+        return ab.response or page(409)
     track("gift_told")
     flash(tf("told_done", lang, item=pick(item, "name", lang)), "ok")
     return redirect(url_for("dashboard", _anchor="claim-%d" % claim_id))
@@ -11770,8 +11797,9 @@ def left_order():
     if request.form.get("back"):
         return choose()
     form_key = sent_key()
-    if form_key and (session.get("claim_tokens") or {}).get(form_key):
-        return _basket_done(session["claim_tokens"][form_key])   # the same form sent twice
+    was = _sent_before(db, form_key)
+    if was:
+        return _basket_done(was)   # the same form sent twice
     gone = len(chosen) < len(ids)   # a guest was quicker, or it can't be ordered any more
     if gone:
         flash(_t("left_order_gone", lang), "err")
@@ -11815,7 +11843,7 @@ def left_order():
             for r, figures in zip(still, _concierge_figures([(r["order"], r["qty"]) for r in still])):
                 rec = _take_off(db, reg, r["item"], r["qty"], got_on="")
                 made.append(_concierge_insert(db, r["order"], figures, r["qty"], dict(form, note="" if made else form["note"]),
-                                              lang, record_id=rec, together=made[0] if made else 0))
+                                              lang, record_id=rec, together=made[0] if made else 0, form_key=form_key))
             if len(made) > 1:
                 db.execute("UPDATE concierge_requests SET together=? WHERE id=?", (made[0], made[0]))
     if not made:
@@ -11831,7 +11859,6 @@ def left_order():
         track("concierge_request")
     track("concierge_own_order")
     session.pop("conc_rest", None)
-    _remember_claim_token(form_key, "o:%d" % made[0])
     return _order_sent(made[0])
 
 

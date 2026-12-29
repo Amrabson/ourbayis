@@ -1363,6 +1363,13 @@ def _m078_unsubscribe(db):
     _add_column(db, "mail_outbox", "unsub TEXT NOT NULL DEFAULT ''")
 
 
+def _m079_form_keys(db):
+    """2026-12-29: the form an order, or a page of friends giving together, came from (app.sent_key). Gifts had it already."""
+    _add_column(db, "concierge_requests", "form_key TEXT NOT NULL DEFAULT ''")
+    _add_column(db, "pools", "form_key TEXT NOT NULL DEFAULT ''")
+    db.execute("CREATE INDEX IF NOT EXISTS ix_concierge_form ON concierge_requests(form_key) WHERE form_key != ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1442,6 +1449,7 @@ MIGRATIONS = [
     _m076_card_words,
     _m077_given_with,
     _m078_unsubscribe,
+    _m079_form_keys,
 ]
 
 
