@@ -1679,8 +1679,9 @@ def csv_safe(cell):
 
 
 _BOT_UA_RE = re.compile(
-    r"bot|crawl|spider|slurp|preview|fetch|scan|monitor|curl|wget|python-|httpx|go-http|java/|"
-    r"headless|lighthouse|facebookexternalhit|whatsapp|telegram|discord|skype", re.I)
+    # (a CUBOT is a phone, and a guest can read this in Telegram's own browser: TelegramBot is the one that fetches)
+    r"(?<!cu)bot|crawl|spider|slurp|preview|fetch|scan|monitor|curl|wget|python-|httpx|go-http|java/|"
+    r"headless|lighthouse|facebookexternalhit|^whatsapp", re.I)
 
 
 def is_bot():
@@ -1704,6 +1705,14 @@ def track(name, owner_uid=None):
         db.execute(
             "INSERT INTO funnel_events (day, name, n) VALUES (?, ?, 1)"
             " ON CONFLICT(day, name) DO UPDATE SET n = n + 1", (day, name))
+
+
+def _is_a_visit():
+    """Does this opening of a registry count in the couple's "Seen 12 times"? Not a program that fetches the page (WhatsApp does, for
+    its picture, before anybody has the message), nor us, nor a guest who comes back to it from a gift or the basket."""
+    if session.get("admin") or is_bot():
+        return False
+    return not (ob_security.same_origin_referrer() or "").startswith(("/r/", "/g/", "/b/"))
 
 
 def _maybe_track_first_gifts(db, registry_id, added=1):
@@ -6586,7 +6595,7 @@ def registry(slug):
             render_template("error.html", code=404, draft_not_published=True))
         resp.status_code = 404
         return resp
-    if not is_owner:
+    if not is_owner and _is_a_visit():
         db.execute("UPDATE registries SET views = views + 1 WHERE id=?", (reg["id"],))
     is_preview = is_owner and request.args.get("preview") == "1"
     if is_preview:
