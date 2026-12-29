@@ -1019,6 +1019,26 @@ def _sent_before(db, form_key):
     return ""
 
 
+class _SentTwice(Exception):
+    """The same form came twice at the same moment: `response` leads to what the first one made."""
+    def __init__(self, response):
+        super().__init__()
+        self.response = response
+
+
+def _once(db, form_key):
+    """First thing inside the transaction that writes an order. The form was asked about before it was read, but two of the same can
+    come together (a button pressed twice before app.js is there to stop it), and only here is the other one done."""
+    was = _sent_before(db, form_key)
+    if was:
+        raise _SentTwice(_basket_done(was, done=None))
+
+
+@app.errorhandler(_SentTwice)
+def _sent_twice(e):
+    return e.response
+
+
 def _remember_claim_token(form_key, token):
     """After a gift is written down, keep form_key -> its raw token in the guest's own session (capped at 10), so the same form
     sent again leads to the very address they have. The database only has the token's hash; without the session _sent_before
@@ -4031,6 +4051,7 @@ def concierge_form(slug):
         else:
             try:
                 with ob_db.write_txn(db):
+                    _once(db, form_key)
                     claim_id = None
                     if other is not None:
                         claim_id, ritem = _else_reserve(db, reg["id"], item, form["guest_name"], form["guest_email"], lang)
@@ -4127,6 +4148,7 @@ def concierge_link():
                                       image=image if image.startswith("https://") else "")
             try:
                 with ob_db.write_txn(db):
+                    _once(db, form_key)
                     claim_id = None
                     if reg:
                         claim_id, _tok = _reserve_store_item(db, reg["id"], ritem["id"], form["guest_name"],
@@ -6698,6 +6720,7 @@ def set_order(slug):
     made, rows = [], []
     try:
         with ob_db.write_txn(db):
+            _once(db, form_key)
             for r, figures in zip(goods, _concierge_figures([(r, 1) for r in goods], one_fee=True)):
                 claim_id = None
                 if reg:
@@ -6807,6 +6830,7 @@ def homes_form(slug):
     form["currency"] = _concierge_currency()
     made = []
     with ob_db.write_txn(db):
+        _once(db, form_key)
         for r, figures in zip(homes, _homes_figures(item, len(homes))):
             made.append(_concierge_insert(db, item, figures, 1, dict(form, recipient_name=r["name"], street=r["street"], apt=r["apt"],
                                                                     city=r["city"], recipient_phone=r["phone"]), lang, homes=1,
@@ -7366,15 +7390,19 @@ def together_new():
             if rate_limited("together_new", limit=6, per=3600):   # (a mistake in the form doesn't count)
                 abort(429)
             forget_old(db)
-            pool_id = db.execute(
-                "INSERT INTO pools (name, email, pay, how, currency, by_date, goods, set_slug, registry_id, ritem_id, lang, form_key)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                (name, email, pay, how, cur, by, ",".join(str(r["id"]) for r in what["goods"]), what["s"]["slug"] if what["s"] else "",
-                 what["reg"]["id"] if what["reg"] else None, what["ritem"]["id"] if what["ritem"] else None, lang, form_key)).lastrowid
-            pool = db.execute("SELECT * FROM pools WHERE id=?", (pool_id,)).fetchone()
-            if mine:
-                _pool_add(db, pool, name, mine, paid=1)
-            _pool_mail(db, pool, "pool_new")
+            with ob_db.write_txn(db):   # (asked again: two of the same form can come at once, as in _once)
+                was = form_key and db.execute("SELECT id FROM pools WHERE form_key=?", (form_key,)).fetchone()
+                if was:
+                    return redirect(url_for("together_mine", token=_pool_token(was["id"], mine=True)))
+                pool_id = db.execute(
+                    "INSERT INTO pools (name, email, pay, how, currency, by_date, goods, set_slug, registry_id, ritem_id, lang, form_key)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (name, email, pay, how, cur, by, ",".join(str(r["id"]) for r in what["goods"]), what["s"]["slug"] if what["s"] else "",
+                     what["reg"]["id"] if what["reg"] else None, what["ritem"]["id"] if what["ritem"] else None, lang, form_key)).lastrowid
+                pool = db.execute("SELECT * FROM pools WHERE id=?", (pool_id,)).fetchone()
+                if mine:
+                    _pool_add(db, pool, name, mine, paid=1)
+                _pool_mail(db, pool, "pool_new")
             track("pool_new")
             return redirect(url_for("together_mine", token=_pool_token(pool_id, mine=True)))
         flash(tf(bad, lang, left=ob_money.fmt_minor(goal, cur, lang)), "err")
@@ -8527,6 +8555,7 @@ def _held_order(reg_id, read, back, action):
     asked = [r["claim"]["id"] for r in orders]
     made = []
     with ob_db.write_txn(db):
+        _once(db, form_key)
         reg, orders = ours()
         if [r["claim"]["id"] for r in orders] == asked:
             until = _utc_stamp(timedelta(days=CONCIERGE_HOLD_DAYS))
@@ -11927,6 +11956,7 @@ def left_order():
     form["currency"] = _concierge_currency()
     made = []
     with ob_db.write_txn(db):
+        _once(db, form_key)
         rows = _left_orders(db, reg)   # read again inside the transaction
         still = [r for r in rows if r["item"]["id"] in ids]
         if [(r["item"]["id"], r["qty"]) for r in still] == [(r["item"]["id"], r["qty"]) for r in chosen]:

@@ -116,6 +116,37 @@ def test_the_other_orders(shop, client, app_module):  # noqa: F811
         assert _count("pools") == 1
 
 
+def test_two_at_the_same_moment(shop, app_module, monkeypatch):  # noqa: F811
+    """A button pressed twice before the script is there to stop it: both requests ask whether the gift was sent before, and both hear
+    no. So it's asked again once nobody else can write."""
+    guest, slug, ids = shop
+    asked, slow = app_module._sent_before, []
+
+    def too_early(db, form_key):
+        if db.in_transaction:
+            return asked(db, form_key)
+        slow.append(form_key)
+        return ""
+    monkeypatch.setattr(app_module, "_sent_before", too_early)
+    monkeypatch.setattr(app_module, "rate_limited", lambda *a, **kw: False)
+    page = guest.get(f"/concierge/t-kettle?reg={slug}&ri={ids['Kettle']}").get_data(as_text=True)
+    with bad_line():
+        _page(guest, guest.post("/concierge/t-kettle", data=dict(re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)"', page), **ORDER)))
+        assert len(_reqs()) == 1 and len(_claims()) == 1
+        link = guest.get("/concierge/link").get_data(as_text=True)
+        _page(guest, guest.post("/concierge/link", data=dict(
+            re.findall(r'<input type="hidden" name="(\w+)" value="([^"]*)"', link), **ORDER, **HOME,
+            link_url="https://www.example.co.il/p/1", link_name="Lamp", link_price="90")))
+        assert len(_reqs()) == 2
+        _page(guest, sets._order(guest, "baking", **sets.WHERE))
+        n = len(_reqs())
+        assert n == 2 + len(sets.ob_sets.BY_SLUG["baking"]["keys"])
+        c, r, _step = homes._order(app_module)
+        assert "Katz" in _page(c, r) and len(_reqs()) == n + 3
+        _page(guest, together._start(guest))
+        assert _count("pools") == 1 and len(set(slow)) >= 4
+
+
 def test_a_reserved_gift_we_order_after_all(shop):  # noqa: F811
     guest, slug, ids = shop
     path = held._reserve(guest, slug, [ids["Kettle"]])
