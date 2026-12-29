@@ -418,8 +418,9 @@ textarea { resize: vertical; }
 
 
 /* honeypot field — visually gone, still in the DOM for bots to fill */
-/* (cut away where it stands: moved off the page, a Hebrew page was twice as wide on paper, and half of it was missing) */
-.hp { position: absolute !important; width: 1px; height: 1px; min-height: 0 !important; padding: 0 !important; border: 0 !important; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+/* (cut away where it stands: moved off the page, a Hebrew page was twice as wide on paper, and half of it was missing. A form's own `input { width: 100% }`
+   must not win here: the box made the catalog wider than a phone) */
+.hp { position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; opacity: 0; overflow: hidden; clip-path: inset(50%); }
 html, body { overflow-x: clip; }
 
 .gift-img { padding: 0; overflow: hidden; background: var(--paper-deep); }
