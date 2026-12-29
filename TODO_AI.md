@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 2 (2026-12-29)
+- [ ] Owner: Reload (migration 79 runs on start). Deploy it together with run 1.
+- [ ] Owner, on a real phone: open a registry, press "Reserve this gift" and switch to airplane mode at once. Switch it off and reload, or go back: you should land on the gift's page, and the couple should
+      have one gift, not two.
+- [ ] Owner, on a phone with large letters (Settings, Display, text size): open the homepage and a registry once, and open the menu.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 1 (2026-12-29)
 - [ ] Owner: Reload (migration 78 runs on start). If the site is already live, **deploy this one soon**: a guest who gave a gift, pressed Back and gave another was shown the first one again, and the second
       was never recorded.

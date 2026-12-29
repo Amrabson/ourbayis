@@ -27,10 +27,16 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
   program's server sends a POST with no cookies, so `csrf_protect` lets `List-Unsubscribe=One-Click` through to `digest_off` alone; the signed address says who it is. A long header goes in with
   `set_raw`: set the usual way Python encodes it and no mail program can read it.
 
-## A form sent twice, and Back (2026-12-29)
+## A form sent twice, and Back (2026-12-29, migration 79)
 - `sent_key()` is the key of a form that gives, asks or orders: the hidden `form_key` of its page **and** what the form asks for. The hidden key alone isn't enough: Back on a phone brings the page as it was
   left (the browser keeps it in memory), key and all, and the next gift chosen on it was dropped as "sent already". Every route that reads `form_key` goes through it; a new one must too. `same` = the fields
   that may differ in a repeat (the message, the email); `same=()` = only an identical form is a repeat (orders, where a corrected address is a new request).
+- **`_sent_before(db, form_key)` is asked first by every route that gives or orders**, inside the transaction where there is one: what this form already made, and `_basket_done` leads to it. It reads the
+  database (`claims.idempotency_key`, `claim_groups.form_key`, `concierge_requests.form_key` on every row of an order, `pools.form_key`), not the session: on a bad line the gift is written down, the answer
+  never arrives and its cookies don't either. Without the session it makes a signed link (`gift_page_token`). A cancelled one gives its key back, so the same form can give it again. A new route
+  that makes a gift or an order passes `form_key=` to `_insert_claim` / `_concierge_insert`; `tests/test_lost_answer.py` (`bad_line()`) sends each form twice without the first answer.
+- Back instead of again: app.js keeps the page's key for the tab (`sessionStorage` "ob_sent") from the moment a form is sent until a gift's own page or a message comes. If the registry opens first, it asks
+  `/sent/<key>` and goes to the gift's page, because the registry would only show the gift as taken.
 - `[data-fresh]` (the registry): coming Back after something was sent from it, app.js loads it again, so the gift is marked as taken and its window is closed. Only on a page opened by GET, or the
   browser asks whether to send the form again. Playwright switches this kind of Back off: launch `/opt/pw-browsers/chromium` with `--headless=new` and without `--disable-back-forward-cache` to try it.
 
@@ -404,7 +410,7 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
 - Every `/g/<token>` and `/b/<token>` route finds its row through `_claim_by_token` / `_group_by_token`. Two kinds of
   token work: the one made with the gift (only its hash is stored) and `gift_page_token(claim_id, group_id)`, the id
   signed with OB_SECRET_KEY, for emails sent later. Changing the key breaks the signed ones; `manage.py` must see the
-  same key as the site (instance/ob.env). Only email a signed link to the address on the gift.
+  same key as the site (instance/ob.env). Only email a signed link to the address on the gift, or give it to the browser that sent the gift (`_sent_before`).
 - `/my-gifts` (`guest_find`, `_send_gift_links`): one email with a link per gift, basket links once, cancelled gifts left
   out; a gift we order has the link of its order. `/g/` of such a gift redirects to `/o/` (`concierge_of_claim`), and so do the links in
   `notify_guest`. Same answer whatever the address; limited per visitor and per address; 404 and
@@ -466,9 +472,8 @@ an item = `SUM(qty)` of claims in (reserved, reported, received), excluding rese
 before that runs). `POST /r/<slug>/claim/<item_id>` runs inside `ob_db.write_txn` — re-reads the
 item, recomputes committed qty, validates, snapshots the price, generates a recovery token (only
 the sha256 hash is stored), and redirects to `/g/<token>` (no account needed). A repeated POST with
-the same key and the same gift (`sent_key`, above) hits the unique partial index on `claims.idempotency_key` and is treated as
-"already recorded" rather than creating a second claim (see CHANGELOG_AI.md "Decisions" for why it
-doesn't try to recover the original token). Owner actions live under `/claim/<id>/...` (confirm,
+the same key and the same gift (`sent_key`, above) leads to the page of the first one (`_sent_before`), with a signed link when the
+browser never got the original token. Owner actions live under `/claim/<id>/...` (confirm,
 cancel — `/release` is kept as an alias route to the same handler, thanked).
 
 Told in person (2026-12-24): `/registry/told` (`gift_told`) writes an ordinary claim for a gift someone promised by phone: `_insert_claim(...,
@@ -488,7 +493,7 @@ registry_form.html on settings: `part()` = a folded section with its state, `way
 
 ## Key flows
 - Public catalog: `/catalog` (no login) — browse/filter/search all active catalog items; logged-in couples add directly (`items_add?back=catalog`), visitors see signup CTA. Global catalog is edited ONLY in `/admin/catalog`.
-- Guest gifting: `/r/<slug>` → "Gift this" opens `<dialog>` → POST claim → redirected to `/g/<token>`, a no-login guest manage page with status, payment buttons (provider-labelled via `classify_pay_url`), the store link, and a "save this link" copyable URL. From there: report (bought/sent it, with an optional `report_note` [m25] for the couple — quoted in their email and on the dashboard) or cancel. The /g/ page leads with the next action (pay block, or for a store gift still to buy three numbered steps: order it → where to send it with a Copy address button → tell the couple, which holds the report form); it shows the simcha date, the guest's own message, and a heads-up when the simcha is under 10 days away; `POST /g/<token>/email` mails the link to guests who skipped the email field (only shown when SMTP is configured).
+- Guest gifting: `/r/<slug>` → "Gift this" (a link to `#claim-<id>`, see "The gift's window" below) opens `<dialog>` → POST claim → redirected to `/g/<token>`, a no-login guest manage page with status, payment buttons (provider-labelled via `classify_pay_url`), the store link, and a "save this link" copyable URL. From there: report (bought/sent it, with an optional `report_note` [m25] for the couple — quoted in their email and on the dashboard) or cancel. The /g/ page leads with the next action (pay block, or for a store gift still to buy three numbered steps: order it → where to send it with a Copy address button → tell the couple, which holds the report form); it shows the simcha date, the guest's own message, and a heads-up when the simcha is under 10 days away; `POST /g/<token>/email` mails the link to guests who skipped the email field (only shown when SMTP is configured).
 - Find a registry: `/find?q=` (public registries only). Every word of two letters or more must appear in the couple's
   names or title (EN or HE, a leading Hebrew ו dropped); nothing found -> `_find_by_sound` (`name_sound`: Kohen = Cohen,
   Levy = Levi). Both use `_FIND_ORDER` (2026-12-21): open registries first by how close the simcha is to today
@@ -1002,6 +1007,13 @@ report and `thanked`, and holds it at least `TAKE_BACK_DAYS` (3) more days; a ge
 buttons on `/g/` are hidden after the report of a listed gift that can be taken back; a general cash gift keeps them,
 because it's recorded as reported from the start.
 `data-confirm` in app.js: on a button it asks on the click, on a `<form>` once, on submit.
+
+## The gift's window, and large text (2026-12-29)
+- "Gift this", "Send a cash gift" and the ✕ are links (`<a href="#claim-12" role="button" data-modal="claim-12">`). app.js opens the dialog and stops the link. Until it has loaded, without it, and on phones
+  with no `<dialog>` (iPhones before iOS 15.4), the address shows the same window: `.modal:target` in style.css, only while `<html>` lacks `has-dialogs`. A new window needs both `href` and `data-modal`.
+- Large text (a phone's own setting) and a page zoomed far in: nothing may be past the edge at 200% text on 375px, or with 250px left. The header wraps, two cards across become one (`max(8rem, 50% - 6px)`), the
+  registry's progress and its button go under each other (`.reg-hero-far`). Prefer `flex-wrap` and sizes in rem to a breakpoint in px, which large text doesn't change. To check: set
+  `font-size: 200%` on `<html>`, and look for elements past the right edge (the page itself never scrolls sideways, `overflow-x: clip`, so what's outside can't be reached at all).
 
 ## Small phones (2026-12-22)
 The header must fit at 320px: its small sizes are at the end of style.css (`.site-header ...`), after the v5 ones. A grid

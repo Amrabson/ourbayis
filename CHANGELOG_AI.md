@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-29, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (2225 passed, 3 skipped). Read run 1's diff as a reviewer. Then three things no run had tried: a line that drops after a form is sent, a registry before its script
+  has loaded, and large text (a phone set to big letters, or a page zoomed far in), on 29 pages in both languages in Chromium.
+- Fixed, **a gift sent again after the line dropped**. The site had written the gift down, the answer never reached the phone, and the guest pressed again. They were told "Gifted", or "Someone got there first",
+  about their own gift, with no way to its page. "Have us order it" made a second order. Run 1 had only caught a repeat from a browser that got the first answer. Now the same form sent again
+  always leads to the page of what it made: gifts, cash gifts, baskets, sets, several homes, the couple's own orders, gifts told in person and pages for friends. No second email either.
+- Fixed (from run 1), **an order that got lost**. Someone who cancelled their order, went back and sent the same form again saw "Request received", and nothing had been asked for. It's a new order now. The same for a
+  cancelled gift.
+- Improved: going Back after the line dropped, the registry showed the gift as taken. It asks the site whether it was theirs, and opens the gift's page.
+- Improved, **"Gift this" works before the script has loaded**. The most important button on the site did nothing until then, and nothing at all on iPhones before iOS 15.4, which have no such windows. It opens
+  the same window now, and the gift can be given without the script from start to end. The same for "Send a cash gift". Nothing changed in how it looks. (The old iPhone was imitated in Chromium by
+  taking these windows away, not tried on a real one.)
+- Improved, **large text**. With letters at 200%, or a page zoomed until 250px are left, the menu button was past the edge of the screen on every page and couldn't be reached. "5 of 8 gifts" stood one word to a line,
+  and gift cards, the basket and the overview were cut off. The header and the progress wrap, two gifts across become one, and nothing on the 29 pages is past the edge. At the usual size
+  little moved (nine pages compared picture by picture at five widths): the open menu starts 8px lower, the top of a registry is 8px shorter on a phone, and the link of a homepage row goes under its
+  heading where they don't fit side by side.
+- Migration 79 (`concierge_requests.form_key`, `pools.form_key`). The preview isn't rebuilt. Tests: 20 new, in the new `test_lost_answer.py`, `test_gift_window.py` and `test_large_text.py`. Changed in
+  an old test: the words of the style rule for two gifts across on a phone.
+  Full suite: 2245 passed, 3 skipped.
+
 ## 2026-12-29, scheduled run 1 (auto-improve)
 - Checked: the full suite before any change (2192 passed, 3 skipped). Read run 5's diff as a reviewer and found nothing to fix in it. Then three things no run had tried: gave gifts in a browser that keeps
   the page in memory for Back, as phones do; laid out 107 different emails on a phone's screen; and ran the whole suite with the clock set to a Shabbos in January, a night in Adar and the eve of Rosh Hashana.
