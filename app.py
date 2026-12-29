@@ -423,8 +423,23 @@ def csrf_protect():
             _stale_page(login)
 
 
-def rate_limited(bucket, limit=20, per=600):
-    return ob_security.rate_limited(get_db(), bucket, request.remote_addr, limit, per)
+ONE_ADDRESS = 6   # how many visitors' worth of anything one internet address may do
+
+
+def _visitor():
+    """Who is asking, for the limits: the account, else the session (hashed), else the address itself for someone who keeps no cookies."""
+    if session.get("uid"):
+        return "u%s" % session["uid"]
+    return "s" + ob_security.hash_token(session["_csrf"])[:24] if session.get("_csrf") else "-%s" % request.remote_addr
+
+
+def rate_limited(bucket, limit=20, per=600, shared=None):
+    """Too many times? `limit` is what one visitor may do. A whole yeshiva, or everybody with the same internet filter, comes from one
+    address, so the address may do `shared` (ONE_ADDRESS) times that; it stops whoever comes without cookies each time. shared=1:
+    the address alone counts, for the doors of the admin side and for a couple's US account details."""
+    db, shared = get_db(), shared or ONE_ADDRESS
+    return ((shared > 1 and ob_security.rate_limited(db, bucket, _visitor(), limit, per))
+            or ob_security.rate_limited(db, bucket, request.remote_addr, limit * shared, per))
 
 
 def send_mail(to, subject, body, reply_to="", html=None):
@@ -2665,19 +2680,19 @@ SEND_CATS = {  # occasion -> categories whose gifts come first
     "chessed": ("kitchen", "bedding", "home", "appliances"), "any": (), "several": ("dining", "judaica", "kitchen"),
 }
 SEND_GRID_MAX = 24
-_MEM_HITS = {}  # (bucket, ip) -> recent request times; kept in memory so /send writes nothing to the database
+_MEM_HITS = {}  # (bucket, visitor or ip) -> recent request times; kept in memory so /send writes nothing to the database
 
 
 def _mem_rate_limited(bucket, limit=30, per=600):
     """Per-process sliding-window limiter for the /send forms (the usual rate_events table would be a row
-    written for a page that promises to store nothing)."""
-    now = time.time()
-    key = (bucket, request.remote_addr or "")
-    hits = [h for h in _MEM_HITS.get(key, ()) if now - h < per]
-    limited = len(hits) >= limit
-    if not limited:
-        hits.append(now)
-    _MEM_HITS[key] = hits
+    written for a page that promises to store nothing). For a visitor and for the address, as in rate_limited."""
+    now, limited = time.time(), False
+    for who, top in ((_visitor(), limit), (request.remote_addr or "", limit * ONE_ADDRESS)):
+        hits = [h for h in _MEM_HITS.get((bucket, who), ()) if now - h < per]
+        limited = limited or len(hits) >= top
+        if not limited:
+            hits.append(now)
+        _MEM_HITS[(bucket, who)] = hits
     if len(_MEM_HITS) > 4000:
         for k in [k for k, v in _MEM_HITS.items() if not v or now - v[-1] >= per]:
             _MEM_HITS.pop(k, None)
@@ -4501,14 +4516,14 @@ def concierge_find():
         abort(404)
     lang = current_lang()
     if request.method == "POST":
-        if is_spam() or rate_limited("conc_find", limit=5, per=3600):
-            flash(_t("conc_find_done", lang), "ok")
-            return redirect(url_for("concierge_find"))
+        db = get_db()
         email = (request.form.get("email") or "").strip()[:200]
-        if not ob_security.valid_email(email):
+        if not is_spam() and not ob_security.valid_email(email):
             flash(_t("conc_find_bad", lang), "err")
             return redirect(url_for("concierge_find"))
-        db = get_db()
+        if is_spam() or rate_limited("conc_find", limit=5, per=3600) or _mailed_enough(email):
+            flash(_t("conc_find_done", lang), "ok")
+            return redirect(url_for("concierge_find"))
         # one line for each order, however many gifts or homes are in it
         rows = db.execute(
             "SELECT * FROM concierge_requests WHERE id IN (SELECT COALESCE(MIN(CASE WHEN status != 'cancelled' THEN id END), MIN(id))"
@@ -8075,7 +8090,7 @@ def bracha_add(slug):
 @app.route("/r/<slug>/us", methods=["POST"])
 def us_details(slug):
     """The couple's Zelle / US account, only when a guest asks for it (POST with the form token, rate limited)."""
-    if rate_limited("us_details", limit=20, per=600):
+    if rate_limited("us_details", limit=20, per=600, shared=1):
         abort(429)
     reg = _basket_registry(get_db(), slug)
     us = reg_us(reg)
@@ -8559,13 +8574,15 @@ def guest_find():
     if not is_spam() and not ob_security.valid_email(email):
         flash(_t("gfind_bad", lang), "err")
         return redirect(url_for("guest_find"))
-    # by visitor, and by address: nobody's inbox gets filled from many places
-    if not (is_spam() or rate_limited("guest_find", limit=5, per=3600)
-            or ob_security.rate_limited(get_db(), "guest_find_to", ob_security.hash_token(email.lower())[:32], 5, 3600)
-            or not _mail_host_trusted()):
+    if not (is_spam() or rate_limited("guest_find", limit=5, per=3600) or _mailed_enough(email) or not _mail_host_trusted()):
         _send_gift_links(get_db(), email, lang)
     flash(_t("gfind_done", lang), "ok")
     return redirect(url_for("guest_find"))
+
+
+def _mailed_enough(email):
+    """Five emails with links in an hour to one inbox, from however many browsers somebody types it in."""
+    return ob_security.rate_limited(get_db(), "links_to", ob_security.hash_token(email.lower())[:32], 5, 3600)
 
 
 def _send_gift_links(db, email, lang):
@@ -8605,12 +8622,12 @@ def guest_email_link(token):
     reaches them too."""
     lang = current_lang()
     db = get_db()
-    if rate_limited("guest_link_mail", limit=5, per=3600):
-        abort(429)
     email = (request.form.get("email") or "").strip()[:200]
     if not ob_security.valid_email(email):
         flash(_t("guest_email_link_bad", lang), "err")
         return redirect(url_for("guest_manage", token=token))
+    if rate_limited("guest_link_mail", limit=5, per=3600) or _mailed_enough(email):
+        abort(429)
     with ob_db.write_txn(db):
         claim = _claim_by_token(db, token)
         if not claim:
@@ -9323,8 +9340,6 @@ def basket_names(token):
 
 @app.route("/b/<token>/email", methods=["POST"])
 def basket_email_link(token):
-    if rate_limited("guest_link_mail", limit=5, per=3600):
-        abort(429)
     db = get_db()
     lang = current_lang()
     group = _group_by_token(db, token)
@@ -9332,6 +9347,8 @@ def basket_email_link(token):
     if not ob_security.valid_email(email):
         flash(_t("guest_email_link_bad", lang), "err")
         return redirect(url_for("guest_basket", token=token))
+    if rate_limited("guest_link_mail", limit=5, per=3600) or _mailed_enough(email):
+        abort(429)
     with ob_db.write_txn(db):   # kept only if none was given, so the reminder reaches them too
         db.execute("UPDATE claims SET guest_email=? WHERE group_id=? AND COALESCE(guest_email, '')=''",
                    (email, group["id"]))
@@ -9538,7 +9555,7 @@ def forgot():
             abort(429)
         lang = current_lang()
         email = (request.form.get("email") or "").strip().lower()[:200]
-        if rate_limited("forgot_email:" + ob_security.hash_token(email)[:32], limit=5, per=3600):
+        if ob_security.rate_limited(get_db(), "forgot_to", ob_security.hash_token(email)[:32], 5, 3600):   # nobody's inbox gets filled
             abort(429)
         # host AND user AND password — a half-set ob.env sends nothing; and the link must come from
         # OB_BASE_URL (or a pinned host list), never from a request's own Host header
@@ -13518,7 +13535,7 @@ def admin_login():
     db = get_db()
     n_admins = db.execute("SELECT COUNT(*) FROM admins").fetchone()[0]
     if request.method == "POST":
-        if rate_limited("admin_login", limit=10, per=600):
+        if rate_limited("admin_login", limit=10, per=600, shared=1):
             abort(429)
         row = db.execute("SELECT * FROM admins WHERE username=?",
                          ((request.form.get("username") or "").strip(),)).fetchone()
@@ -13738,7 +13755,7 @@ def admin_people():
 def admin_join(token):
     """The invited person picks a user name and a password. The link works once."""
     db = get_db()
-    if rate_limited("admin_join", limit=20, per=900):
+    if rate_limited("admin_join", limit=20, per=900, shared=1):
         abort(429)
     row = db.execute("SELECT * FROM admin_invites WHERE token_hash=? AND created_at >= datetime('now', ?)",
                      (ob_security.hash_token(token), "-%d days" % ADMIN_INVITE_DAYS)).fetchone()
@@ -14434,7 +14451,7 @@ def admin_password():
     admin_row = current_admin()
     if request.method == "GET":
         return render_template("admin_password.html")
-    if rate_limited("admin_reauth", limit=8, per=900):
+    if rate_limited("admin_reauth", limit=8, per=900, shared=1):
         abort(429)
     cur_pw = request.form.get("current_password") or ""
     pw = request.form.get("password") or ""
