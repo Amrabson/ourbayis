@@ -27,6 +27,20 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
   program's server sends a POST with no cookies, so `csrf_protect` lets `List-Unsubscribe=One-Click` through to `digest_off` alone; the signed address says who it is. A long header goes in with
   `set_raw`: set the usual way Python encodes it and no mail program can read it.
 
+## An account with several registries (2026-12-29, migration 80)
+- One is active (`session["rid"]`, always set through `_make_active`), and a page of another one stays open in a second tab. **What is done on a page goes to the registry the page was opened for**: the
+  `csrf_token` of every page is `<token>.<registry id>` (`page_token`), `csrf_protect` keeps the number in `g.page_rid`, and `user_registry()` makes that one active the first time a route asks. A registry that
+  isn't theirs any more is refused (400, nothing saved). So a route of the couple's gets its registry from `user_registry()`, before it draws a page. Nothing to do in a new form: the usual hidden field is enough.
+- **A link in an email to the couple** is `couple_url(reg, endpoint, lang)`, not `mail_url`: with several registries it carries `?rid=`. `open_right_registry` reads it on pages that need a log-in, makes that one active and takes
+  it out of the address; `login_required` keeps it through the log-in. The page of one gift (`item_id`) opens its own registry. `own_link(reg, endpoint)` is for links from `/r/<slug>` to the couple's pages.
+- `users.last_reg` = the one used last, which opens after logging in; without it an open one comes before a closed one.
+- Which one it is stands over the couple's menu (`.couple-reg`, `reg_switch(..., named=True)`) and in the shop's bar. Only with more than one. `tests/test_right_registry.py`.
+
+## On paper (2026-12-29)
+- All the general print rules are the last block of style.css and have to stay last. New bar at the bottom of the screen: add it there. `.print-only` = only on paper (the registry's address under its gifts).
+- **Hide a thing with `clip-path`, never by moving it off the page.** `.hp` (the anti-spam box) was at `inset-inline-start: -9999px`: in a right-to-left page the paper got that wide, Chrome shrank it, and half of every
+  Hebrew page with a form was missing. To look at a page: `page.pdf({format: "A4"})` in Playwright, in both languages, then `pdftoppm`. `tests/test_on_paper.py`.
+
 ## Two phones, one address, a slip in an email (2026-12-29)
 - **A form that writes a whole row** (the settings, one gift's page) carries `seen` = `seen_marks(shown)`: a short mark of what each box held when the page was opened. `only_changed(f, now)` puts today's value in
   every box this person left alone, before anything is checked, so a payment link added on the other phone doesn't ask for a password here. `settings_shown(reg)` = what the boxes hold, as a browser sends them
@@ -533,7 +547,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 ## Auth & admin
 - Couples: email+password (werkzeug hashes), session `uid` + `sv` (must match `users.session_ver`
   or the session is treated as logged out — bumped by password reset/change and by any payment-link
-  edit). Several registries per account (m43; max 10 owned, any number helped; active one = `session["rid"]`, see `user_registry()` / `user_registries()` / `/registry/switch/<id>`). Password reset: `password_resets` table, single-use token (hash
+  edit). Several registries per account (m43; max 10 owned, any number helped; see "An account with several registries" above, `user_registries()` and `/registry/switch/<id>`). Password reset: `password_resets` table, single-use token (hash
   stored), 2h expiry, invalidates sibling tokens, bumps `session_ver`. Without SMTP configured,
   `/forgot` explains that and points to `/contact`.
 - **Stay logged in** (2026-12-27): the login ends with the browser unless the box on `/login` or `/signup` is ticked (`stay=1` → `_stay_if_asked`,
@@ -556,7 +570,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
   (`login_required` / `admin_required` set `.login` on the view). With an account it's still refused, also from our own page: on a shared computer an old page of one couple
   must not write into another's registry. A route that checks for an account in its body (like `items_add`) has to answer `_stale_page("login")` itself.
   After an order use `_order_sent(row_id)`, never a redirect to `/concierge/thanks`: that page needs the session.
-- CSRF: session token + hidden form field, checked on every POST. Logout (both couple and admin)
+- CSRF: session token + hidden form field (with the registry's number after it for a couple, see above), checked on every POST. Logout (both couple and admin)
   is POST-only.
 
 ## Running / deploying

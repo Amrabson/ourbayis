@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-29, scheduled run 4 (auto-improve)
+- Checked: the full suite before any change (2270 passed, 3 skipped). Read run 3's diff as a reviewer and found nothing to fix in what it built. Then two things no run had tried: an account with two registries, each
+  open in its own tab; and 17 pages printed to PDF in both languages.
+- Fixed, **with two registries, a page could save into the wrong one**. Parents who made one for each child, or a couple with a wedding and a baby registry, have one of them active. A page of the first stayed
+  open in one tab, the second was opened in another, and what was done in the first tab went to the second: an address typed for one was saved on the other, and "Close the registry" closed the other one. It said "Saved".
+  "Start another registry" in a second tab was enough for it. Everything done on a page goes to the registry the page was for now. If it isn't theirs to manage any more, nothing is saved and the page says so.
+- Fixed, **the emails led to the wrong one**. "Rivka reserved a gift" on the baby registry opened the wedding registry, where there is no such gift. Each email opens the registry it's about, also when they have to log in
+  first. The weekly summary has a button for each registry. On a computer shared by two accounts, the page says when a link is about a registry the account doesn't manage.
+- Fixed: a gift's page opened from the other tab said "not found". And after every log-in the oldest registry opened, also when it was closed long ago; now it's the one used last.
+- Improved: **every page of the couple's says which registry it is** when there are several, over the menu, and switching is there. Only the overview said it before. On a computer the switcher broke into three lines in the
+  header. In the shop, the bar at the bottom names the registry the gifts go to.
+- Fixed, **half of a Hebrew page was missing on paper**. The new-home checklist has a "Print the list" button. In Hebrew it came out at half the size, with the second column cut off. So did a registry and other pages with a
+  form. The reason was the hidden box that catches spam, which stood far off the screen.
+- Improved, **printing**. The checklist takes two sheets instead of three, and what's ticked is ticked on paper. The card for the invitation is two on a sheet, as it was meant to be (it was one, with half the paper empty). A printed
+  registry is its gifts, three across, with the address to give one: two sheets instead of seven. Before, gifts were cut at the end of a page and lost their price. The bar at the bottom of the screen isn't printed over the text.
+- Fixed: a greeting card printed with Ctrl+P or from a phone's menu, and not with the button on the page, was an empty frame. After the button, it was the card as it had been then, without later changes.
+- Migration 80 (`users.last_reg`). The preview isn't rebuilt. Tests: 23 new, in the new `test_right_registry.py` and `test_on_paper.py`. No old test was changed. Full suite: 2293 passed, 3 skipped.
+
 ## 2026-12-29, scheduled run 3 (auto-improve)
 - Checked: the full suite before any change (2245 passed, 3 skipped). Read run 2's diff as a reviewer. Then three things no run had tried: two people of one couple changing the same registry at once, sixty guests
   from one internet address in the same minute, and the same form sent four times at the same moment.

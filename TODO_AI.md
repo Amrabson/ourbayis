@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 4 (2026-12-29)
+- [ ] Owner: Reload (migration 80 runs on start). Deploy it together with runs 1 to 3.
+- [ ] Owner, with an account that has two registries: open the settings of one, switch to the other in a second tab, then change the delivery address in the first tab and save. It should be on the first one.
+- [ ] Owner: print the Hebrew checklist (`/checklist?lang=he`) and the card for the invitation once, on real paper.
+- [ ] Fluent Hebrew read: `reg_not_yours`, `digest_open`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 3 (2026-12-29)
 - [ ] Owner: no migration, just Reload. Deploy it together with runs 1 and 2.
 - [ ] Owner, with a second phone: open the settings of one registry on both, change the address on one and save, then the message on the other and save. Both changes should be there.
@@ -287,7 +294,7 @@
 - [ ] Optional: a cancel link inside the reminder would need the row kept until after the date; the spec deletes it at send time.
 
 ## New home checklist (2026-12-11)
-- [ ] Look at the printed A4 layout in a real browser (two columns, ~2 pages) and tune `@media print` at the end of style.css.
+- [x] Look at the printed A4 layout in a real browser (two columns, ~2 pages) and tune `@media print` at the end of style.css (scheduled run 4, 2026-12-29).
 - [ ] Watch /checklist in Search Console; add lines to `ob_checklist.LINES` for types people ask about.
 
 ## Paste your list (2026-12-11)
