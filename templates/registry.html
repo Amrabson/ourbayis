@@ -35,7 +35,7 @@
       <p class="progress-label">{{ tf('reg_progress', claimed=done, total=total) }}</p>
       <div class="reg-hero-ctas">
         <a class="btn btn-primary reg-jump" href="#gifts">{{ t('reg_jump') }} ↓</a>
-        {% if cash_ok %}<button class="btn btn-ghost" type="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>{% endif %}
+        {% if cash_ok %}<a class="btn btn-ghost" href="#cash-modal" role="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</a>{% endif %}
       </div>
       {% endif %}
     </div>
@@ -91,7 +91,7 @@
         <div class="reg-none-do">
           {% if _else %}<a class="btn btn-primary" href="{{ url_for('gift_else', slug=reg['slug']) }}">{{ t('else_go') }}</a>{% endif %}
           {% if is_owner %}<a class="btn btn-primary" href="{{ url_for('items_manage', _anchor='add-more') }}">{{ t('items_add_more') }}</a>{% endif %}
-          {% if cash_ok %}<button class="btn btn-ghost" type="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>{% endif %}
+          {% if cash_ok %}<a class="btn btn-ghost" href="#cash-modal" role="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</a>{% endif %}
         </div>
         {% endif %}
       </div>
@@ -169,7 +169,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="form_key" value="{{ form_key }}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
+        <a class="modal-x" href="#gifts" role="button" data-close aria-label="{{ t('close') }}">✕</a>
         <div class="modal-head">
           {% if item['image'] %}<img class="modal-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96">{% endif %}
           <div>
@@ -320,7 +320,7 @@
       <h2><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('reg_cash_title') }}</h2>
       <p>{{ t('reg_cash_body') }}</p>
     </div>
-    <button class="btn btn-gold" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>
+    <a class="btn btn-gold" href="#cash-modal" role="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</a>
   </div>
   {% elif is_sample %}
   <div class="cash-card">
@@ -413,7 +413,7 @@
 {% if cash_ok and not is_sample and not reg['closed_at'] %}
 <dialog class="modal" id="cash-modal" aria-labelledby="cash-modal-title">
   <div class="modal-body">
-    <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
+    <a class="modal-x" href="#gifts" role="button" data-close aria-label="{{ t('close') }}">✕</a>
     <h3 id="cash-modal-title">{{ t('reg_cash_title') }}</h3>
     <p>{{ t('reg_cash_body') }}</p>
     {# how much, send it, say it's from you: the money goes through the couple's own link, never this site. The amount

@@ -253,11 +253,17 @@ img, svg { vertical-align: middle; }
   background: var(--card); max-height: calc(100dvh - 24px); overflow: auto;
 }
 .modal::backdrop { background: rgba(22, 34, 60, .6); }
+/* the window by its address, while the script hasn't loaded or where there are no dialogs */
+dialog:not([open]):not(:target), .has-dialogs dialog:not([open]) { display: none; }
+:root:not(.has-dialogs) .modal:target {
+  display: block; position: fixed; top: 12px; right: 0; bottom: auto; left: 0; z-index: 70; margin: 0 auto;
+  max-height: 85vh; box-shadow: 0 0 0 200vmax rgba(22, 34, 60, .6);
+}
 .modal-body { padding: 28px; display: flex; flex-direction: column; gap: 4px; }
 .modal-x {
   position: absolute; top: 10px; inset-inline-end: 12px;
   background: none; border: 0; font-size: 1.1rem; cursor: pointer; color: var(--ink-soft);
-  padding: 6px;
+  padding: 6px; text-decoration: none;
 }
 .modal-eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: .72rem; color: var(--gold); font-weight: 700; margin: 0; }
 .modal h3 { margin: 0 0 6px; font-size: 1.5rem; }

@@ -425,8 +425,22 @@
     });
   });
 
-  // one shared modal opener/closer: any [data-modal] button opens the dialog with that id
-  var lastOpener = null;
+  // one shared modal opener/closer: any [data-modal] link opens the dialog with that id. The links work without this: until it has
+  // loaded, and on phones that have no dialogs, the address (#claim-12) shows the window (style.css, dialog:target)
+  var lastOpener = null, dialogs = !!(window.HTMLDialogElement && HTMLDialogElement.prototype.showModal);
+  if (dialogs) {
+    document.documentElement.classList.add("has-dialogs");
+    document.addEventListener("DOMContentLoaded", function () {   // tapped before this script was here: the same window, properly
+      var asked = /^#[\w-]+$/.test(location.hash) && document.querySelector("dialog" + location.hash);
+      if (!asked || asked.open) return;
+      asked.showModal();
+      history.replaceState(null, "", location.pathname + location.search);   // closed, it stays closed after a reload
+    });
+  }
+  document.addEventListener("keydown", function (e) {   // a link that is a button answers the space bar too
+    var a = e.key === " " && e.target.closest && e.target.closest("a[role=button]");
+    if (a) { e.preventDefault(); a.click(); }
+  });
   document.addEventListener("click", function (e) {
     var opener = e.target.closest("[data-modal]");
     if (opener) {
@@ -440,7 +454,7 @@
       }
     }
     var closer = e.target.closest("[data-close]");
-    if (closer) { var d = closer.closest("dialog"); if (d) d.close(); }
+    if (closer) { var d = closer.closest("dialog"); if (d && dialogs && d.open) { e.preventDefault(); d.close(); } }
     // click on the backdrop closes — but only when the pointer is really outside the box:
     // a click on the dialog's own scrollbar also targets <dialog> and must not lose the form
     if (e.target.tagName === "DIALOG" && e.detail > 0) {
