@@ -1732,10 +1732,10 @@ def track(name, owner_uid=None):
 
 def _is_a_visit():
     """Does this opening of a registry count in the couple's "Seen 12 times"? Not a program that fetches the page (WhatsApp does, for
-    its picture, before anybody has the message), nor us, nor a guest who comes back to it from a gift or the basket."""
+    its picture, before anybody has the message), nor us, nor a guest who comes back to it from a gift, the basket, an order or a question."""
     if session.get("admin") or is_bot():
         return False
-    return not (ob_security.same_origin_referrer() or "").startswith(("/r/", "/g/", "/b/"))
+    return not (ob_security.same_origin_referrer() or "").startswith(("/r/", "/g/", "/b/", "/q/", "/concierge/"))
 
 
 def _maybe_track_first_gifts(db, registry_id, added=1):

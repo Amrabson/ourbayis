@@ -46,7 +46,7 @@ def test_a_guest_is_counted_once_a_visit(client, app_module, shop, lang):  # noq
     guest = app_module.app.test_client()
     guest.get(f"/r/{slug}", headers=PHONE)
     assert seen() == 1
-    for page in (f"/r/{slug}", f"/r/{slug}/basket?items=1", "/g/abc", "/b/abc"):
+    for page in (f"/r/{slug}", f"/r/{slug}/basket?items=1", "/g/abc", "/b/abc", "/concierge/thanks", "/q/abc"):
         guest.get(f"/r/{slug}", headers=dict(PHONE, Referer="http://localhost" + page))
     assert seen() == 1
     _speak(client, lang)
