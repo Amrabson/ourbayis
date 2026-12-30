@@ -28,7 +28,7 @@ def test_the_operator_sees_where_it_goes(client, app_module):
     _post(client, "test-kettle", guest_phone="(917) 555-1234", guest_country="USA")
     admin = _admin(app_module)
     page = admin.get("/admin/concierge/1").get_data(as_text=True)
-    assert "to +19175551234" in page and "typed (917) 555-1234" in page
+    assert "to +19175551234" in page and "typed (917) 555-1234" in page and "WhatsApp opens +19175551234" in page
     r = admin.post("/admin/concierge/1/whatsapp/quote", data=dict(csrf_token=get_csrf(page)))
     assert r.headers["Location"].startswith("https://wa.me/19175551234?text=")
 

@@ -329,7 +329,7 @@
       <tr><th>Item</th><td>{% if is_link %}<a href="{{ item['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}) <span class="badge badge-plain">from a link</span>{% elif item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}{% if row['qty'] > 1 %} × {{ row['qty'] }}{% endif %}</td></tr>
       <tr><th>Price at request</th><td>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = ₪{{ am['total'] }}</td></tr>
       <tr><th>Guest</th><td><bdi>{{ row['guest_name'] }}</bdi> &lt;{{ row['guest_email'] }}&gt;</td></tr>
-      <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}{% if row['guest_phone'] and not wa_to %} <span class="hint">There's no telling which country this number is in, so there's no WhatsApp button. Ask by email.</span>{% endif %}</td></tr>
+      <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}{% if wa_to %} <span class="hint">WhatsApp opens +{{ wa_to }}</span>{% elif row['guest_phone'] %} <span class="hint">There's no telling which country this number is in, so there's no WhatsApp button. Ask by email.</span>{% endif %}</td></tr>
       <tr><th>Country</th><td>{{ row['guest_country'] or '—' }}</td></tr>
       <tr><th>Payment link currency</th><td>{{ row['currency'] }}</td></tr>
       <tr><th>Language</th><td>{{ row['lang'] }}</td></tr>
