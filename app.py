@@ -764,7 +764,7 @@ def wa_number(raw, country=""):
     elif digits.startswith("0"):
         code = code or ("44" if re.fullmatch(r"07\d{9}", digits) else "")   # (ten digits from 07 can be Israel, South Africa or France)
         digits = code + digits[1:] if code and code != "1" else ""
-    elif re.fullmatch(r"[2-9]\d\d[2-9]\d{6}", digits) and code in ("", "1"):
+    elif re.fullmatch(r"[2-9]\d\d[2-9]\d{6}", digits) and code in ("", "1", "972"):
         digits = "1" + digits
     elif re.fullmatch(r"5\d{8}", digits) and code in ("", "1", "972"):
         digits = "972" + digits
