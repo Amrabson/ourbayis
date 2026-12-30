@@ -13770,7 +13770,8 @@ def account_export():
                 registry={k: reg[k] for k in reg.keys() if k not in ("id", "user_id", "role")},
                 items=[dict(r) for r in db.execute(
                     "SELECT * FROM registry_items WHERE registry_id=? AND archived != 2", (reg["id"],))],
-                claims=[{k: v for k, v in dict(r).items() if k not in ("token_hash",)}
+                # (idempotency_key: whoever has it is led to the guest's own page by /sent/<key>)
+                claims=[{k: v for k, v in dict(r).items() if k not in ("token_hash", "token_created_at", "idempotency_key")}
                         for r in db.execute("SELECT * FROM claims WHERE registry_id=?", (reg["id"],))],
                 outside_gifts=[
                     {k: v for k, v in dict(r).items() if k not in ("id", "registry_id", "created_by")}
