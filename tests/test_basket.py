@@ -197,7 +197,8 @@ def test_remove_button_and_missing_name_send_nothing(shop):
     guest, slug, ids = shop
     r = _send(guest, slug, list(ids.values()), remove=str(ids["Kettle"]), guest_name="Aunt")
     html = r.get_data(as_text=True)
-    assert r.status_code == 200 and "Kettle" not in html and "Platta" in html and 'value="Aunt"' in html
+    gifts = html[html.index('class="basket-list"'):]              # (over it: "Taken out of your basket: Kettle", with Undo)
+    assert r.status_code == 200 and "Kettle" not in gifts and "Platta" in gifts and 'value="Aunt"' in html
     r = _send(guest, slug, list(ids.values()), guest_name="  ")
     assert r.status_code == 400 and "Please add your name" in r.get_data(as_text=True) and not _claims()
 

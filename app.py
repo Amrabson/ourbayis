@@ -9230,7 +9230,12 @@ def basket_page(slug):
     add = _basket_ids([request.form.get("add") or ""])
     if drop or "add" in request.form or request.form.get("back"):   # one line removed or added, or back from the order: nothing is sent
         lines, gone = _basket_lines(db, reg, _basket_ids([str(i) for i in ids + add if str(i) != drop]))
-        return _basket_render(reg, lines, gone)
+        did = None   # what the press did, said on the page: it opens at its top again
+        if drop in map(str, ids):
+            did = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=?", (int(drop), reg["id"])).fetchone()
+        elif add:
+            did = next((ln["item"] for ln in lines if ln["item"]["id"] in add), None)
+        return _basket_render(reg, lines, gone, did=did, out=bool(drop))
     ordering = any(ln["give"] == "order" for ln in _basket_lines(db, reg, ids)[0])
     if ordering and request.form.get("step") != "order" and (request.form.get("guest_name") or "").strip():
         lines, gone = _basket_lines(db, reg, ids)
@@ -9432,14 +9437,14 @@ def sent_or_not(key):
     return resp
 
 
-def _basket_render(reg, lines, gone, sent=False, no_name=False):
+def _basket_render(reg, lines, gone, sent=False, no_name=False, did=None, out=False):
     short = [ln for ln in lines if ln["asked"] > ln["left"]]
     if reg["display_currency"] in ob_money.CURRENCIES and reg["display_currency"] != "ILS":
         g.display_currency = reg["display_currency"]  # same estimates as on the registry
     resp = app.make_response(render_template(
         "basket.html", reg=reg, lines=lines, for_all=_basket_all(lines), delivery=_basket_delivery(lines),
         same=_basket_same(get_db(), reg, lines), gone=gone, gone_names=[pick(i, "name", current_lang()) for i in gone], short=short, sent=sent, no_name=no_name and bool(lines),
-        no_order=[pick(ln["item"], "name", current_lang()) for ln in lines if ln["no_order"]],
+        no_order=[pick(ln["item"], "name", current_lang()) for ln in lines if ln["no_order"]], did=did, out=out,
         typed=dict(guest_name=request.form.get("guest_name", ""), guest_email=request.form.get("guest_email", ""),
                    message=_basket_message()),
         total=sum((ln["item"]["price_nis"] or 0) * ln["qty"] for ln in lines),
