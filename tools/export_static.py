@@ -95,6 +95,7 @@ def rel_prefix(out_dir):
 BAR = {"en": ("Preview: nothing here is saved or sent.", "Couple's side", "Guest's side", "All examples"),
        "he": ("תצוגה מקדימה: שום דבר לא נשמר ולא נשלח.", "הצד של הזוג", "הצד של האורחים", "כל הדוגמאות")}
 LOST = set()   # links of the example pages that lead nowhere (printed at the end)
+ICS = {}   # lang -> {address of a guest's calendar file the tour links to: its file in demo/}
 
 
 def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answers=None):
@@ -185,6 +186,11 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
             return f'{attr}="#"'
         if url.split("?")[0] == "/dashboard/qr.svg":
             return f'{attr}="{pre_root}demo/qr.svg"'
+        if re.fullmatch(r"/r/[^/]+/simcha\.ics", url.split("?")[0]):   # the simcha in a calendar: the example couple's file
+            return f'{attr}="{pre_lang}demo/simcha.ics"'
+        if re.fullmatch(r"/g/[^/]+/calendar\.ics", url.split("?")[0]):   # a guest's gift in a calendar: the one the tour shows
+            name = ICS.setdefault(lang, {}).setdefault(url.split("?")[0], f"gift-{len(ICS.get(lang, {})) + 1}.ics")
+            return f'{attr}="{pre_lang}demo/{name}"'
         if url.startswith("/#"):
             return f'{attr}="{pre_lang}{url[1:]}"'
         path, _, query = url.partition("?")
@@ -327,6 +333,14 @@ def export_tour(out, lang, state):
     db.close()
     (Path(out) / ("" if lang == "en" else "he") / "demo" / "gifts.json").write_text(
         json.dumps(gifts, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    anyone = A.app.test_client()
+    simcha = None
+    for url, name in [(f"/r/{demo_tour.SLUG}/simcha.ics", "simcha.ics")] + list(ICS.get(lang, {}).items()):
+        r = anyone.get(url + ("?lang=he" if lang == "he" else ""))
+        body = r.get_data() if r.status_code == 200 else simcha   # a gift the tour moved on since its page was drawn: the simcha alone
+        simcha = simcha or body
+        if body:
+            (Path(out) / ("" if lang == "en" else "he") / "demo" / name).write_bytes(body)
     if lang == "en":
         qr = demo_tour.Person(A, state["uid"]).c.get("/dashboard/qr.svg").get_data()
         (Path(out) / "demo" / "qr.svg").write_bytes(qr)

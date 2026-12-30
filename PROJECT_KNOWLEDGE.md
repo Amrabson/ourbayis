@@ -2,6 +2,13 @@
 
 **Read this first instead of re-scanning the repo.** Keep this file, CHANGELOG_AI.md, and TODO_AI.md updated when making changes.
 
+## In the guest's own calendar (2026-12-30)
+- `ob_ics.py` writes .ics files (all-day events only, folded and escaped by RFC 5545) and Google Calendar's "add this event" link. All-day, so a guest abroad sees the same date.
+- `/r/<slug>/simcha.ics` (not for a draft, only while the date is today or later) and `/g/<token>/calendar.ics` (the guest's gift: the buying day, with a reminder at nine, and the simcha; 404 for a cancelled
+  one or one that ran out). `simcha_cal` (registry page, inside the remind block) and `guest_cal` (guest's page) give the two links. `buy_by_day(claim)`: the day before the hold ends in Israel, back past
+  `il_rest_day`, never before `_today()`; None for cash, money toward a gift and anything not reserved.
+- The Google link sends the couple's names and the gift's name to Google only when the guest presses it. `tests/test_calendar.py`.
+
 ## Look (v5, 2026-11-30)
 Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds, nor boxes with a stripe down one side, a dashed or a double frame (the last ones went on 2026-12-28; `test_typing_direction.py` checks): a panel is flat, `--gold-soft` or `--paper-deep`, 14-20px corners. The font is our own copy
 (2026-12-27): `static/fonts/heebo-*.woff2`, one variable file per script, declared at the top of the v5 layer and preloaded in base.html. Nothing on a page may wait for another company's

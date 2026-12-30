@@ -1,5 +1,10 @@
 # TODO
 
+## In the guest's own calendar (2026-12-30)
+- [ ] Fluent Hebrew read: `cal_*`, and the names and notes of the havdalah candle and the travel adapter.
+- [ ] Owner, on a real iPhone and an Android phone: reserve a gift, press "iPhone / Outlook" and "Google Calendar" on its page, and see that the event lands on the right day with its reminder.
+- [ ] Owner decision, legal text: the privacy page doesn't mention the Google Calendar link. It sends the couple's names and the gift's name to Google, and only when a guest presses it.
+
 ## Scheduled run 2 (2026-12-30)
 - [ ] Owner: no migration, just Reload. **Deploy this one soon if you write to guests on WhatsApp from an order**: until now a number without its country could open a chat with somebody else.
 - [ ] Owner, if you already did that: in the order's history look for "WhatsApp opened" on guests whose number has no + in front, and see in WhatsApp who it went to.
@@ -77,7 +82,7 @@
 
 ## The everyday things (2026-12-28)
 - [ ] Owner: after a deploy, Reload (no migration; the new products come in by themselves). The mixer's picture too.
-- [ ] Still not in the catalog: a sugar bowl, a first-aid kit, a sheitel stand, a baby monitor (Bug had QLiq PROBABY-M1, out of stock), a plug adapter, a havdalah candle, a megillah.
+- [ ] Still not in the catalog: a sugar bowl (IKEA Israel lists no UPPLAGA one now), a first-aid kit (ACE has one, but its page asks programs not to read it), a sheitel stand, a baby monitor (Bug's QLiq PROBABY-M1 and Blaupunkt both out of stock, 2026-12-30), a megillah. Added 2026-12-30: a havdalah candle, a travel adapter.
 - [ ] Stock isn't checked for the new products (`availability` unknown), only their prices. The suitcases were on sale (₪599) until 31.12.26; the catalog has the usual ₪699.
 - [ ] Fluent Hebrew read: names and lines of the 52 products, the 14 `cmp_*` texts, "הדברים הקטנים".
 

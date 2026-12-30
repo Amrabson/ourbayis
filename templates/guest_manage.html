@@ -224,6 +224,11 @@
     {% if claim['expires_at'] and status == 'reserved' and not _steps_mode %}
     <p class="hint">{{ tf('guest_expires_on', date=fmt_date(claim['expires_at'])) }}</p>
     {% endif %}
+    {% if cal and status not in ('cancelled', 'expired') %}
+    <p class="hint cal-links">{% if cal.buy_on %}{{ tf('cal_buy_hint', date=fmt_date(cal.buy_on)) }} {% endif %}{{ t('cal_add') }}
+      <a href="{{ cal.ics }}" rel="nofollow">{{ t('cal_ics') }}</a> ·
+      <a href="{{ cal.google }}" target="_blank" rel="noopener nofollow">{{ t('cal_google') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a></p>
+    {% endif %}
 
 
     {% if status in ('reserved', 'expired') %}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30, in the guest's own calendar, two more everyday things
+- New, **the simcha and the gift in the guest's calendar**. Under "Remind me before the simcha" on a registry: "Or put the date in your own calendar, no email needed", with a file for an iPhone, Outlook or any
+  calendar (`/r/<slug>/simcha.ics`) and Google Calendar's own page, filled in. On a guest's page of a gift they reserved, the same, with a second event: the day to buy it, with a reminder at nine that morning.
+  That's the day before the gift stops being held, moved back past Shabbos and Yom Tov, never before today (`buy_by_day`). For money, a gift that's been bought, a cancelled one or one that ran out
+  there's no buying day; cancelled and run out get no calendar at all. Nothing is stored and no email is sent, so it works for a guest who gave no address.
+- New in the catalog: a decorative havdalah candle (Heichal Menachem, ₪44) and a universal travel adapter (Bug, Wise Electric 909IL, ₪99), both read on the stores' pages today. The baby monitor Bug has
+  is still out of stock, and KSP can't be read.
+- The preview: the example couple's calendar files are exported too (`demo/simcha.ics`, `demo/gift-N.ics`).
+- No migration. Tests: 9 new in `test_calendar.py`.
+
 ## 2026-12-30, search and speed audit
 - Crawled 62 pages in both languages and all 1,916 sitemap URLs locally: no broken links or non-200 sitemap entries; every page has a canonical and en/he/x-default hreflang.
 - Added BreadcrumbList JSON-LD where the page already shows a breadcrumb: gift-idea price bands (/gift-ideas/<band>), public gift sets (/sets/<slug>) and send-a-gift items (/send/<slug>).

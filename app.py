@@ -44,6 +44,7 @@ import ob_db
 import ob_delivery
 import ob_packet
 import ob_hebcal
+import ob_ics
 import ob_homes
 import ob_linkcheck
 import ob_linkinfo
@@ -1553,7 +1554,8 @@ _ILLUSTRATION_RULES = (
     (("fund ", "קרן "), "boxes"),
     # 2026-11-21 additions, checked early so "organizer"/"bowl"/"fan" in a longer name cannot steal them
     (("smoke detector", "smoke alarm", "גלאי עשן"), "detector"),
-    (("power strip", "extension cord", "extension lead", "surge protector", "מפצל חשמל", "כבל מאריך", "מאריך חשמל"), "powerstrip"),
+    (("power strip", "extension cord", "extension lead", "surge protector", "מפצל חשמל", "כבל מאריך", "מאריך חשמל",
+      "travel adapter", "travel plug", "plug adapter", "מתאם נסיעות", "מתאם חשמל"), "powerstrip"),   # 2026-12-30: the nearest drawing
     (("toothbrush", "מברשת שיניים", "מחזיק מברשות"), "toothbrush"),
     (("pedal bin", "waste bin", "trash can", "rubbish bin", "kitchen bin", "bathroom bin", "swing bin", "bin with lid", "פח אשפה", "פח פדל", "פח קטן", "פח עם מכסה"), "bin"),  # not bare "פח": it also means tin (תבנית פח)
     # checked before the broad rules below: "cookie sheets" must not hit "sheet" (bedding)
@@ -6673,7 +6675,8 @@ def registry(slug):
                            price_bands=CATALOG_PRICE_BANDS, room_fills=room_fills_for(items, claimed),
                            asked=shown_questions(db, reg), fit_rate=display_rate(),
                            collecting=set() if is_owner else pools_collecting(db, reg["id"]),
-                           reg_find_min=REG_FIND_MIN, noindex=(reg["visibility"] != "public"))
+                           reg_find_min=REG_FIND_MIN, noindex=(reg["visibility"] != "public"),
+                           cal=simcha_cal(reg, current_lang()) if remind else None)
 
 
 # ---------------------------------------------------------------- a gift that isn't on the registry (2026-12-25)
@@ -8350,7 +8353,114 @@ def guest_manage(token):
                            can_order=can_order_instead(db, reg, claim, item) is not None,
                            token=token, pay_links=reg_pay_links(reg), bank=reg_bank(reg), us=reg_us(reg),
                            can_email=ob_mail.configured(), can_undo=can_take_back(db, claim),
+                           cal=guest_cal(claim, reg, item, token, current_lang()),
                            just_done=request.args.get("done") == "1")
+
+
+# ---------------------------------------------------------------- in the guest's own calendar (2026-12-30)
+# A .ics file (iPhone, Outlook, any calendar) or Google's "add this event" page: the simcha's date, and for a reserved gift the day to buy it.
+# Nothing is stored and no email is sent, so it works for a guest who gave no address too.
+
+def _simcha_day(reg):
+    """The simcha's date when it's today or later, for a registry guests can see; else None."""
+    ev = _event_day(reg["event_date"])
+    return ev if ev and ev >= _today() and reg["visibility"] != "draft" else None
+
+
+def buy_by_day(claim):
+    """The day before a reservation stops being held (in Israel), moved back past Shabbos and Yom Tov, never before today.
+    None when nothing is held for the guest: cash, money toward a gift, reported, run out."""
+    if claim["status"] != "reserved" or not claim["expires_at"] or hold_over(claim) or claim["kind"] in ("cash", "chip"):
+        return None
+    try:
+        ends = utc_to_il(datetime.strptime(claim["expires_at"][:19], "%Y-%m-%d %H:%M:%S")).date()
+    except ValueError:
+        return None
+    today = _today()
+    day = ends - timedelta(days=1)
+    while day > today and il_rest_day(day):
+        day -= timedelta(days=1)
+    return max(day, today)
+
+
+def _simcha_event(reg, lang):
+    day = _simcha_day(reg)
+    if not day:
+        return None
+    names = pick(reg, "couple_names", lang) or pick(reg, "title", lang)
+    what = _t(EVENT_TYPES.get(reg["event_type"], "event_other"), lang)
+    summary = tf("cal_simcha_title", lang, names=names, what=what)
+    desc = tf("cal_simcha_desc", lang, url=mail_url("registry", lang, slug=reg["slug"]))
+    return day, summary, desc, ob_ics.event("simcha-%d@ourbayis" % reg["id"], day, summary, desc, stamp=_today())
+
+
+def _buy_event(claim, reg, item, lang, token):
+    day = buy_by_day(claim)
+    if not day or item is None:
+        return None
+    names = pick(reg, "couple_names", lang) or pick(reg, "title", lang)
+    summary = tf("cal_buy_title", lang, names=names, gift=pick(item, "name", lang))
+    ends = utc_to_il(datetime.strptime(claim["expires_at"][:19], "%Y-%m-%d %H:%M:%S")).date()
+    desc = tf("cal_buy_desc", lang, brand=BRAND, date=format_date(ends.isoformat(), lang),
+              url=mail_url("guest_manage", lang, token=token))
+    return day, summary, desc, ob_ics.event("gift-%d@ourbayis" % claim["id"], day, summary, desc, alarm_hour=9, stamp=_today())
+
+
+def _ics_response(text, name):
+    resp = app.response_class(text, mimetype="text/calendar")
+    resp.headers["Content-Disposition"] = 'attachment; filename="%s.ics"' % name
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Robots-Tag"] = "noindex"
+    return resp
+
+
+def simcha_cal(reg, lang):
+    """{ics, google} for the registry page, or None (Jinja)."""
+    ev = _simcha_event(reg, lang)
+    if not ev:
+        return None
+    day, summary, desc, _ = ev
+    return dict(ics=url_for("simcha_ics", slug=reg["slug"], lang=lang if lang == "he" else None),
+                google=ob_ics.google_link(day, summary, desc))
+
+
+def guest_cal(claim, reg, item, token, lang):
+    """{ics, google, buy_on} for a guest's page of their gift, or None. Google gets the buying day when there is one (one event a link)."""
+    if claim["status"] == "cancelled" or hold_over(claim):
+        return None
+    buy, simcha = _buy_event(claim, reg, item, lang, token), _simcha_event(reg, lang)
+    first = buy or simcha
+    if not first:
+        return None
+    return dict(ics=url_for("guest_ics", token=token, lang=lang if lang == "he" else None),
+                google=ob_ics.google_link(first[0], first[1], first[2]), buy_on=buy[0].isoformat() if buy else None)
+
+
+@app.route("/r/<slug>/simcha.ics")
+def simcha_ics(slug):
+    db = get_db()
+    reg = db.execute("SELECT * FROM registries WHERE slug=?", (slug,)).fetchone()
+    if not reg or reg["visibility"] == "draft":
+        abort(404)
+    ev = _simcha_event(reg, current_lang())
+    if not ev:
+        abort(404)
+    return _ics_response(ob_ics.calendar([ev[3]], name=BRAND), "simcha")
+
+
+@app.route("/g/<token>/calendar.ics")
+def guest_ics(token):
+    db = get_db()
+    claim = _claim_by_token(db, token)
+    if not claim or claim["status"] == "cancelled" or hold_over(claim):
+        abort(404)
+    reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
+    item = db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone() if claim["item_id"] else None
+    lang = current_lang()
+    evs = [e[3] for e in (_buy_event(claim, reg, item, lang, token), _simcha_event(reg, lang)) if e]
+    if not evs:
+        abort(404)
+    return _ics_response(ob_ics.calendar(evs, name=BRAND), "gift")
 
 
 # ---------------------------------------------------------------- a card from the guest (2026-12-24)

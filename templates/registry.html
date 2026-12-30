@@ -360,6 +360,10 @@
       <button class="btn btn-ghost" type="submit">{{ t('remind_btn') }}</button>
     </form>
     <p class="hint" id="remind-note">{{ tf('remind_note_soon' if remind.soon else 'remind_note', date=fmt_date(remind.event)) }}</p>
+    {% if cal %}
+    <p class="hint cal-links">{{ t('cal_reg_or') }} <a href="{{ cal.ics }}" rel="nofollow">{{ t('cal_ics') }}</a> ·
+      <a href="{{ cal.google }}" target="_blank" rel="noopener nofollow">{{ t('cal_google') }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a></p>
+    {% endif %}
   </section>
   {% endif %}
   <div class="share-row">
