@@ -1,0 +1,16 @@
+{# BreadcrumbList JSON-LD that mirrors a page's visible breadcrumb (2026-12-30 search audit).
+   crumbs: [(name, absolute url), ...], last one = this page. Hebrew pages carry ?lang=he
+   like the canonical URL does. #}
+{% macro crumbs_ld(crumbs) -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {%- for name, url in crumbs %}
+    { "@type": "ListItem", "position": {{ loop.index }}, "name": {{ name | tojson }}, "item": {{ (url ~ ('?lang=he' if rtl else '')) | tojson }} }{{ "," if not loop.last }}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- endmacro %}

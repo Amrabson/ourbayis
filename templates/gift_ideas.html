@@ -3,6 +3,8 @@
 {% from "_sets.html" import set_tiles with context %}
 {% block title %}{{ t('ideas_h_' ~ band) if band else t('ideas_title') }} — {{ brand }}{% endblock %}
 {% block meta_desc %}{{ t('ideas_for_' ~ band) if band else t('ideas_meta') }}{% endblock %}
+{% from "_crumbs_ld.html" import crumbs_ld with context %}
+{% block jsonld %}{% if band %}{{ crumbs_ld([(t('nav_ideas'), ext_url('gift_ideas')), (t('price_band_' ~ band), ext_url(request.endpoint, **request.view_args))]) }}{% endif %}{% endblock %}
 {% block head_extra %}{{ preconnect_links(groups, *(cards | map(attribute='pics') | list)) }}{% endblock %}
 {% block content %}
 {% set arrow = '←' if rtl else '→' %}

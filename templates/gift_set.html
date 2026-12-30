@@ -3,6 +3,8 @@
 {% from "_sets.html" import set_tiles with context %}
 {% block title %}{{ s.name }} — {{ t('sets_h') }} — {{ brand }}{% endblock %}
 {% block meta_desc %}{{ meta_desc }}{% endblock %}
+{% from "_crumbs_ld.html" import crumbs_ld with context %}
+{% block jsonld %}{% if not reg %}{{ crumbs_ld([(t('sets_h'), ext_url('sets_index')), (s.name, ext_url('gift_set', slug=s.slug))]) }}{% endif %}{% endblock %}
 {% block cat_bar %}{% if not reg %}{{ super() }}{% endif %}{% endblock %}
 {% block content %}
 {% set back = '→' if rtl else '←' %}

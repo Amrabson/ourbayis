@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30, search and speed audit
+- Crawled 62 pages in both languages and all 1,916 sitemap URLs locally: no broken links or non-200 sitemap entries; every page has a canonical and en/he/x-default hreflang.
+- Added BreadcrumbList JSON-LD where the page already shows a breadcrumb: gift-idea price bands (/gift-ideas/<band>), public gift sets (/sets/<slug>) and send-a-gift items (/send/<slug>).
+  One macro, templates/_crumbs_ld.html; Hebrew pages carry ?lang=he like their canonical.
+- /llms.txt: a plain-text map for AI search tools, built from the site's own English strings (hero_sub, faq_a1, nav labels), so it claims nothing the pages don't.
+- robots.txt sends Cache-Control: public, max-age=3600.
+- Not changed: the GitHub Pages preview has no canonical, hreflang or sitemap on purpose (tools/export_static.py drops them), so it can't rank as the real site; search work counts once the site has its own domain.
+  static/style.css is 316 KB (65 KB gzipped) and render-blocking on the first view; worth trimming before launch.
+- tests/test_seo_audit_20261230.py (5).
+
 ## 2026-12-30, scheduled run 2 (auto-improve)
 - Checked: the full suite before any change (2345 passed, 3 skipped). Read run 1's diff as a reviewer. Then two things no run had tried, in Chromium: 37 pages without a mouse, with Tab and back with Shift+Tab, and the
   same pages on a phone held sideways.

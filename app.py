@@ -14980,9 +14980,33 @@ def favicon():
 
 @app.route("/robots.txt")
 def robots():
-    return app.response_class(
+    resp = app.response_class(
         "User-agent: *\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /g/\nDisallow: /b/\nDisallow: /q/\nDisallow: /go/\nDisallow: /o/\n"
         f"Sitemap: {ext_url('sitemap')}\n", mimetype="text/plain")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
+
+
+# Public pages listed in /llms.txt (2026-12-30 search audit), with the nav label each one already has.
+LLMS_PAGES = (("how", "nav_how"), ("catalog_page", "nav_catalog"), ("gift_ideas", "nav_ideas"),
+              ("checklist_page", "ck_title"), ("send_page", "nav_send"), ("guides", "guides_title"),
+              ("find", "nav_find"), ("about", "nav_about"))
+
+
+@app.route("/llms.txt")
+def llms_txt():
+    """Plain-text map of the site for AI search and answer tools (2026-12-30). Built from the
+    site's own English strings, so it says nothing the pages don't."""
+    en = T_EN
+    lines = ["# OurBayis", "", "> " + en["hero_sub"], "", "- " + en["faq_a1"], "", "## Main pages", ""]
+    for endpoint, key in LLMS_PAGES:
+        if key in en:
+            lines.append(f"- [{en[key]}]({ext_url(endpoint)})")
+    lines += ["", "## Hebrew", "", f"- [OurBayis in Hebrew]({ext_url('index')}?lang=he): add ?lang=he to any page",
+              "", "## Optional", "", f"- [Sitemap]({ext_url('sitemap')})"]
+    resp = app.response_class("\n".join(lines) + "\n", mimetype="text/plain")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 @app.route("/sitemap.xml")

@@ -1244,7 +1244,7 @@ the "Last updated" date. Keep its statements in step with the code (hold days, m
 `canonical_url`/`alt_urls`/`noindex` come from the context processor: canonical = path only (+`?lang=he`
 for the Hebrew variant), hreflang en/he/x-default, `noindex` for admin/dashboard/account/edit/`/g/` pages,
 non-public registries, and any page with filter/search params. JSON-LD: Organization+WebSite (home),
-FAQPage (how-it-works), Article (guides); the logo there is `static/icon-512.png`. robots.txt disallows
+FAQPage (how-it-works), Article (guides), BreadcrumbList (gift-idea bands, gift sets, send items: `_crumbs_ld.html`, 2026-12-30); the logo there is `static/icon-512.png`. `/llms.txt` lists the main pages from T_EN strings. robots.txt disallows
 /admin, /dashboard, /g/ — never /r/. Sitemap: public pages (+`?lang=he`) and `visibility='public'`
 registries only. Guest names/emails/messages never appear in public HTML; the public registry page
 shows only counts.
