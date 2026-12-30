@@ -8,6 +8,7 @@ import os
 import smtplib
 import time
 from datetime import datetime, timedelta, timezone
+from email import policy
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 
@@ -37,11 +38,12 @@ def configured():
     return bool(host and user and pw)
 
 
-def build_message(sender, to, subject, body, reply_to="", html=None):
+def build_message(sender, to, subject, body, reply_to="", html=None, unsub=""):
     """The EmailMessage for one send (no socket): the text body always, plus a designed HTML
     alternative (multipart/alternative) when `html` is given. Rows queued before HTML existed
-    have none and go out as plain text."""
-    msg = EmailMessage()
+    have none and go out as plain text. `unsub` = an address where a POST stops emails like this one: Gmail
+    and others show "Unsubscribe" beside our name, so nobody has to press "spam" for it."""
+    msg = EmailMessage(policy=policy.default.clone(refold_source="none"))
     msg["From"] = formataddr((os.environ.get("OB_MAIL_FROM_NAME", "OurBayis"), sender))
     msg["To"] = to
     msg["Subject"] = subject
@@ -50,19 +52,22 @@ def build_message(sender, to, subject, body, reply_to="", html=None):
     msg["Auto-Submitted"] = "auto-generated"     # an "I'm away" reply isn't sent to it
     if reply_to and ob_security.valid_email(reply_to):
         msg["Reply-To"] = reply_to
+    if unsub.startswith("https://"):
+        msg.set_raw("List-Unsubscribe", "<%s>" % unsub)      # as it is: a long address set the usual way comes out encoded
+        msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
     msg.set_content(body)
     if html:
         msg.add_alternative(html, subtype="html")
     return msg
 
 
-def send_now(to, subject, body, reply_to="", html=None):
+def send_now(to, subject, body, reply_to="", html=None, unsub=""):
     """Send one message synchronously; raises on any SMTP/socket error.
     Port 465 uses implicit TLS, anything else STARTTLS (587 is the default)."""
     host, port, user, pw = _smtp_config()
     if not (host and user and pw):
         raise RuntimeError("SMTP not configured (OB_SMTP_HOST / OB_SMTP_USER / OB_SMTP_PASS)")
-    msg = build_message(user, to, subject, body, reply_to, html)
+    msg = build_message(user, to, subject, body, reply_to, html, unsub)
     if port == 465:
         with smtplib.SMTP_SSL(host, port, timeout=15) as s:
             s.login(user, pw)
@@ -78,10 +83,11 @@ def _now_iso():
     return datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def enqueue(db, to, subject, body, reply_to="", html=None):
+def enqueue(db, to, subject, body, reply_to="", html=None, unsub=""):
     """Insert a queued row. It goes out right after the page that queued it (`send_waiting`), or at the end of a manage.py
     command. Returns the row id (None if `to` isn't one valid address). `reply_to` is kept only if it's one valid address.
-    `html` is the optional designed version, stored in `body_html` and sent beside the text."""
+    `html` is the optional designed version, stored in `body_html` and sent beside the text. `unsub`: see build_message;
+    only for emails that come by themselves again and again."""
     global queued
     to = (to or "").strip()
     if not ob_security.valid_email(to):
@@ -92,9 +98,9 @@ def enqueue(db, to, subject, body, reply_to="", html=None):
         reply_to = ""
     with ob_db.write_txn(db):
         cur = db.execute(
-            "INSERT INTO mail_outbox (to_addr, subject, body, status, next_attempt_at, reply_to, body_html)"
-            " VALUES (?,?,?, 'queued', ?, ?, ?)",
-            (to, subject, body, _now_iso(), reply_to, html or None))
+            "INSERT INTO mail_outbox (to_addr, subject, body, status, next_attempt_at, reply_to, body_html, unsub)"
+            " VALUES (?,?,?, 'queued', ?, ?, ?, ?)",
+            (to, subject, body, _now_iso(), reply_to, html or None, unsub))
         row_id = cur.lastrowid
     queued += 1
     return row_id
@@ -132,7 +138,8 @@ def attempt(db, row_id):
     try:
         send_now(row["to_addr"], row["subject"], row["body"],
                  reply_to=row["reply_to"] if "reply_to" in row.keys() else "",
-                 html=row["body_html"] if "body_html" in row.keys() else None)
+                 html=row["body_html"] if "body_html" in row.keys() else None,
+                 unsub=row["unsub"] if "unsub" in row.keys() else "")
         with ob_db.write_txn(db):
             db.execute("UPDATE mail_outbox SET status='sent', sent_at=?, last_error='' WHERE id=?",
                        (_now_iso(), row_id))

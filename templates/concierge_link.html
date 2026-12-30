@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_cards.html" import want_line with context %}
 {% block title %}{{ t('conc_link_title') }}{% endblock %}
 {% block meta_desc %}{{ t('conc_link_meta') }}{% endblock %}
 {% block content %}
@@ -10,6 +11,7 @@
 
     <form id="conc-form" class="send-form stack-form conc-link-form" method="post" action="{{ url_for('concierge_link') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="form_key" value="{{ form_key }}">
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="occasion" value="{{ occ }}">
       {% if reg %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}"><input type="hidden" name="qty" value="{{ qty }}">{% endif %}
@@ -21,6 +23,7 @@
         <div>
           <p class="track-name" dir="auto">{{ pick(ritem, 'name') }}{% if qty > 1 %} <span class="left-x bdi">×{{ qty }}</span>{% endif %}</p>
           <p class="track-meta"><span class="bdi">₪{{ '{:,}'.format(ritem['price_nis'] or 0) }}</span>{% if link_store %} · {{ link_store }}{% endif %}</p>
+          {{ want_line(ritem) }}
           <p class="track-meta"><a href="{{ ritem['url'] }}" target="_blank" rel="noopener noreferrer nofollow">{{ t('conc_link_see') }}</a></p>
         </div>
       </div>

@@ -12,6 +12,101 @@ the couple's starter and items pages and in the gift dialog. Share cards: tools/
 page hero is `.reg-hero` (pastel band + status card with "See the registry" / "Send a cash gift"); the product page
 has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls away).
 
+The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`: the header's house on a black tile), the QR codes and the drawings in place of a picture (`#ill-*`, #5c5c5c =
+`--ink-soft`) have the v5 colours too. `test_site_quality.py` fails on the old navy, gold or parchment in any template, script or drawing.
+
+## Emails: how they look, when they go, how they stop (2026-12-29, migration 78)
+- **Look**: `templates/email/base.html`, filled by `ob_mailhtml.render_mail_html` (tables and inline styles, since mail programs drop the rest; `test_mail_html.py` allows only colours of the v5
+  layer). The first button is filled, the others outlined, so **the first button must be what the email asks for**: `notify_owner` puts "Add the address" / "Add more gifts" before the dashboard when the
+  text has that link. An address that got a button isn't printed in the designed part; the plain-text part has it. The gift's name stands beside its picture, so the picture's alt is empty.
+  `/admin/mail-preview` shows the common ones.
+- **Nothing automatic on Shabbos or Yom Tov**: `manage.py daily` leaves out `REST_JOBS` while `il_rest_now()` (in Israel, from three in the afternoon on the eve). A new job that writes to people goes on that
+  list (`test_rest_days.py` checks). What falls due on those days goes out before them, where a day later is too late: `il_rest_ahead()` in `send_hold_endings` and `send_guest_reminders`.
+  Emails that answer something a person just did go out at once, any day.
+- **"Unsubscribe" in the mail program**: `ob_mail.enqueue(..., unsub=<address>)` -> `mail_outbox.unsub` -> the List-Unsubscribe headers. Only for the weekly summary and the nudges (`digest_off_url`). The mail
+  program's server sends a POST with no cookies, so `csrf_protect` lets `List-Unsubscribe=One-Click` through to `digest_off` alone; the signed address says who it is. A long header goes in with
+  `set_raw`: set the usual way Python encodes it and no mail program can read it.
+
+## A reserved gift that the couple removes or changes (2026-12-29, migration 81)
+- A guest who reserved a gift and hasn't bought it goes by what they saw. When that's no longer right, the overview asks the couple, and the guest gets an email only if the couple says so.
+- **Off the registry**: `holds_in_doubt(db, reg)` = such claims on a gift that was removed (`archived=1`), or all of them once the registry is closed or hidden (draft). `#holds` on the overview, `POST /dashboard/holds`
+  (`do=keep` -> `claims.still_wanted=1`; `do=off` -> cancelled, `_tell_released`, one email to each guest). Until it's answered `remind-claims` doesn't remind them to buy it. `gone=True`: the account is being deleted, and all of
+  them are told. Not in it: reported or paid gifts, and what the couple wrote down themselves (`gift_told`: no `expires_at`).
+- **Changed**: `_note_change` (saving a gift's page) marks the claims (`changed_at`) when one of `WHAT_TO_BUY` is different. `changed_gifts` -> `#changed` on the overview, `POST /dashboard/changed`. The guest's pages say it too, until
+  the couple answers "No need". A new way of changing a gift that can be reserved has to call it.
+- **When we're the ones to order it** the operator is told instead: `_note_change`, `_removed_but_paid`, and a warning on the order's page. An unpaid one can be cancelled from `#holds` (`_concierge_couple_off`, `others` =
+  the rest of that order, in one email).
+- An email to a guest links to the registry only while it's open (`_reg_open`): a hidden one is a 404 for them. The same on their pages.
+- `tests/test_not_wanted.py`, `tests/test_what_they_asked_for.py`.
+
+## "They'd like: white, 160×200" (2026-12-29)
+- `registry_items.variant` = "Colour, size or model you want (guests see this)". **It has to be on every page where somebody buys the gift**: `want_line(item)` in `_cards.html` (in `gift_facts` already) on the guest's page, the basket, the
+  basket's page and every order form; `couple_wants(db, row)` for a request, on the order's page, in the operator's emails and in the packet, also for the other gifts of the same cart.
+- Guests' emails say that there is such a request and that it's on their page, not what it is: no email to a guest carries what the couple typed.
+
+## An account with several registries (2026-12-29, migration 80)
+- One is active (`session["rid"]`, always set through `_make_active`), and a page of another one stays open in a second tab. **What is done on a page goes to the registry the page was opened for**: the
+  `csrf_token` of every page is `<token>.<registry id>` (`page_token`), `csrf_protect` keeps the number in `g.page_rid`, and `user_registry()` makes that one active the first time a route asks. A registry that
+  isn't theirs any more is refused (400, nothing saved). So a route of the couple's gets its registry from `user_registry()`, before it draws a page. Nothing to do in a new form: the usual hidden field is enough.
+- **A link in an email to the couple** is `couple_url(reg, endpoint, lang)`, not `mail_url`: with several registries it carries `?rid=`. `open_right_registry` reads it on pages that need a log-in, makes that one active and takes
+  it out of the address; `login_required` keeps it through the log-in. The page of one gift (`item_id`) opens its own registry. `own_link(reg, endpoint)` is for links from `/r/<slug>` to the couple's pages.
+- `users.last_reg` = the one used last, which opens after logging in; without it an open one comes before a closed one. From the first page on a browser keeps its own (`_active_registry` puts it in `session["rid"]`), so
+  switching on one phone doesn't change the other.
+- Which one it is stands over the couple's menu (`.couple-reg`, `reg_switch(..., named=True)`) and in the shop's bar. Only with more than one. `tests/test_right_registry.py`.
+
+## Older phones, dark mode, high contrast (2026-12-30)
+- Many filtered phones never get a newer browser, and an old iPad stops at iOS 12. What they don't know they leave out, so **style.css has no `inset`, `inset-inline` or `padding-/margin-/border-inline` and `-block`**: write
+  top/right/bottom/left, and `padding-left` + `padding-right` or `-inline-start` + `-inline-end`. A place given with `inset-inline-start/-end` is given once more, for both directions, in `@supports not (inset: 0)` near the
+  end of the file. `:has()` and `:is()` may only make something nicer: without them the page still has to work (a rule with one of them in its list goes whole).
+- They have no `gap` in a flex row (a grid has it). `flexGap` at the end of app.js puts the space on the parts, only in such a browser. Nothing to do in a new page.
+- app.js stays in the old syntax: no `=>`, `let`, `const`, `?.`, no template strings. One word an old phone can't read and none of it runs.
+- **A phone's dark mode and Windows high contrast change or leave out backgrounds.** An icon is an svg with `currentColor`, never a box with a background (the menu button was, and disappeared). What only a background shows (chosen,
+  how far) is in the list under `@media (forced-colors: active)`.
+- To look at it: Playwright with style.css passed through a filter that takes out what the old browser doesn't know; CDP `Emulation.setAutoDarkModeOverride`; `forcedColors: "active"` (not with fullPage pictures, they
+  come out in the usual colours). `tests/test_older_phones.py` names what's missing.
+
+## In sight: without a mouse, and on a phone held sideways (2026-12-30)
+- What Tab or a link to a part of the page leads to keeps clear of the header (`--under-head`, 8.5rem: the header with the row of categories is 121px) and of a bar at the bottom (`--over-bar`), by `scroll-margin` on
+  every link, button and box in `main`, the footer and a `dialog`: the block "In sight" near the end of style.css. **A section on a public page that a link jumps to gets `scroll-margin-top: var(--under-head)`**, not a
+  number. The buttons of a new sticky bar at the bottom go in the list with `scroll-margin-bottom: 0`. The couple's own pages have a header that goes up with the page.
+- A screen lower than 480px (a phone held sideways, a page zoomed far in): the header isn't sticky, and the open menu scrolls by itself (`max-height: calc(100dvh - 100%)`, 100% = the header's row).
+- app.js puts right after Tab what the browser leaves half out of sight (a long text box, a date, a link in the black bar).
+- A button that was pressed and has nothing more to do gets `aria-disabled`, not `disabled`: a switched-off button loses its place, and Tab starts from the top of the page.
+- To look at it: Playwright with `reducedMotion: "reduce"` (otherwise the page is still moving), press Tab, and ask `elementFromPoint` what stands there. `tests/test_in_sight.py`.
+
+## "Seen 12 times" (2026-12-30)
+- `registries.views` counts visits by people (`_is_a_visit`): not programs (`is_bot`: WhatsApp fetches the page for its picture before anybody has the message), not us, and not a guest who comes back from a gift, the basket, an order or a question. "Share your
+  registry" on the overview's list and the email to a couple nobody has visited (`nudge_for`) go by it. `tests/test_seen.py`.
+
+## On paper (2026-12-29)
+- All the general print rules are the last block of style.css and have to stay last. New bar at the bottom of the screen: add it there. `.print-only` = only on paper (the registry's address under its gifts).
+- **Hide a thing with `clip-path`, never by moving it off the page.** `.hp` (the anti-spam box) was at `inset-inline-start: -9999px`: in a right-to-left page the paper got that wide, Chrome shrank it, and half of every
+  Hebrew page with a form was missing. To look at a page: `page.pdf({format: "A4"})` in Playwright, in both languages, then `pdftoppm`. `tests/test_on_paper.py`.
+
+## Two phones, one address, a slip in an email (2026-12-29)
+- **A form that writes a whole row** (the settings, one gift's page) carries `seen` = `seen_marks(shown)`: a short mark of what each box held when the page was opened. `only_changed(f, now)` puts today's value in
+  every box this person left alone, before anything is checked, so a payment link added on the other phone doesn't ask for a password here. `settings_shown(reg)` = what the boxes hold, as a browser sends them
+  untouched (a select without a value sends its first option). **A new box in the settings goes in `SETTINGS_PARTS`, one on the gift's page in `ITEM_NAMES`**, or the old behaviour is back for it. The date is on the page
+  twice: `_hebrew_picked`. `_flash_both` names the parts. `tests/test_two_phones.py`: `fields(page)` is what a browser sends.
+- **Limits**: `rate_limited(bucket, limit, per)` is for a visitor (`_visitor()`: the account, else the session, hashed), and `ONE_ADDRESS` = 6 times that for the internet address, since a yeshiva or a filter has one for
+  everybody. `shared=1`: by address alone. What guards one account or inbox goes by that and not by who asks: `login_fail`, `forgot_to`, `_mailed_enough(email)` (every form that emails links to a typed address).
+- **"Did you mean ...?"**: `mailSlip` in app.js, for every `input[type=email]` without `data-as-is` (the log-in). The words are in `<template id="mail-slip">` in base.html. A real mail company one letter away from
+  another goes in `MAIL_REAL`.
+
+## A form sent twice, and Back (2026-12-29, migration 79)
+- `sent_key()` is the key of a form that gives, asks or orders: the hidden `form_key` of its page **and** what the form asks for. The hidden key alone isn't enough: Back on a phone brings the page as it was
+  left (the browser keeps it in memory), key and all, and the next gift chosen on it was dropped as "sent already". Every route that reads `form_key` goes through it; a new one must too. `same` = the fields
+  that may differ in a repeat (the message, the email); `same=()` = only an identical form is a repeat (orders, where a corrected address is a new request).
+- **`_sent_before(db, form_key)` is asked first by every route that gives or orders**, inside the transaction where there is one: what this form already made, and `_basket_done` leads to it. It reads the
+  database (`claims.idempotency_key`, `claim_groups.form_key`, `concierge_requests.form_key` on every row of an order, `pools.form_key`), not the session: on a bad line the gift is written down, the answer
+  never arrives and its cookies don't either. Without the session it makes a signed link (`gift_page_token`). A cancelled one gives its key back, so the same form can give it again. A new route
+  that makes a gift or an order passes `form_key=` to `_insert_claim` / `_concierge_insert`, and one that asks before its transaction asks again inside it with `_once(db, form_key)`; `tests/test_lost_answer.py` (`bad_line()`) sends each form twice without the first answer.
+- **Whoever has a form's key is led to the guest's page**, so it goes in no file, email or page of the couple's (`account_export` leaves out `idempotency_key`; until 2026-12-30 it didn't).
+- Back instead of again: app.js keeps the page's key for the tab (`sessionStorage` "ob_sent") from the moment a form is sent until a gift's own page or a message comes. If the registry opens first, it asks
+  `/sent/<key>` and goes to the gift's page, because the registry would only show the gift as taken.
+- `[data-fresh]` (the registry): coming Back after something was sent from it, app.js loads it again, so the gift is marked as taken and its window is closed. Only on a page opened by GET, or the
+  browser asks whether to send the form again. Playwright switches this kind of Back off: launch `/opt/pw-browsers/chromium` with `--headless=new` and without `--disable-back-forward-cache` to try it.
+
 ## Reminders to pay, money, links given out, nudges (2026-12-27, migration 73)
 - `remind_unpaid_orders(db)` -> `_remind_now` (reads concierge_log: quotes and reminders, by email or WhatsApp; two reminders per quote) -> `_concierge_remind`, shared with the admin's button.
   `concierge_flag` "chase" waits 8 days when the order has a `pay_link` (the site reminds them), 3 without one.
@@ -41,11 +136,14 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - `_ask_address_paid`: once per order (log kind 'mail:address'), when it's marked paid. `_again_details`: `?again=<order token>` fills in the guest's own details, never the other family's, and
   only in the browser that sent the order (`session["conc_done"]`): the order's page is made to be shared and shows no email or phone number. Keep it so.
 - `current_lang()` is always English under /admin.
+- **The number for WhatsApp** (2026-12-30): `wa_number(phone, country)`, always with what the guest wrote as their country. People type their number as at home, and "(917) 555-1234" was opened as it stood: 91 is India.
+  "" = it could be several countries, and then there's no button and the order says why. The country names it knows are in `DIAL_CODES`. `tests/test_phone_abroad.py`.
 - **Several gifts, one order at the store** (2026-12-28): `_concierge_one_cart(db, row)` = the gifts asked for together, from the same store, that are ready to order (paid, nothing owed, the agreed price,
   the reservation still good). The packet lists them and ticks them under the store's order number (`with`); `admin_concierge_ordered` checks them again, shares the charge out by price (`_share_out`) and
   `_concierge_claims_ordered(db, ids)` sends the couple one email, `mail_order_sent` / `mail_order_sent_many`, with the store and the day. `_concierge_same_box` = what one email to the guest covers,
   for "ordered" and "delivered" (`conc_upd_*_many_*`), without what they were told before. `_concierge_came_with` = the boxes beside "It arrived", never ticked beforehand: marking as delivered deletes the
-  address. A date in an email to a guest is `format_date` ("5 January 2027"): `eta_text` ("05.01.2027") reads as May to an American and is for the admin side only.
+  address. On a gift that's already ordered the same form corrects the number and the day, for the others of that store order too (ticked; `all` for homes); the charge typed there is that gift's own share.
+  From then on (once there's a number) "Note to self" has no number and day of its own: they were in two forms, and a change in one gift split the order. A date in an email to a guest is `format_date` ("5 January 2027"): `eta_text` ("05.01.2027") reads as May to an American and is for the admin side only.
 - `notify_owner`: any of its words can be `{"en": ..., "he": ...}`.
 - `_mine_row.html`: on a phone with JS (`.is-live`) the controls are folded until `.is-open`.
 
@@ -123,7 +221,7 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
   charges its own delivery (IKEA from 290 shekels, so no IKEA sets). `gift_sets(db, occ, off)` drops what can't be ordered and hides a set under
   `MIN_GOODS`. Orders are ordinary `concierge_requests` tied by `together`, with `one_fee=1`: `_concierge_figures(goods, one_fee=True)` shares one fee out by
   price, and `_concierge_refee(row, price)` is the only right way to recompute a request's fee.
-- Shelves, type pages and budget pages put `availability='unavailable'` last (`_cat_rows`, `_band_items`), like the catalog's default order.
+- Shelves and type pages put `availability='unavailable'` last (`_cat_rows`), like the catalog's default order; a budget's shelf leaves it out when there's enough else.
 - **Types** (`ob_types.py`): the kinds of thing in each category, found by words in option_group / seed_key / name. `/gifts/<cat>` = a shelf of `SHELF` per
   type, `/gifts/<cat>/<type>` = all of it. New catalog items sort themselves; `test_types.py` fails if more than 4 in a category fit no type.
 - **Keilim** (`/registry/keilim`, `keilim_rows`): `home_rows` filtered by `KEILIM` (types) and `KEILIM_JUDAICA`; marks live on `home_records`. Never say what
@@ -134,9 +232,10 @@ has a phone add bar (`#item-bar`, shown by app.js once `#item-actions` scrolls a
 - **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per note inside an `<article>`, the first open.
 - **Dear delivery** (2026-12-28): `ob_delivery.dear(store, price, item)` = the published charge when it is 100+ shekels and at least half the price (IKEA), else 0;
   Jinja `dear_delivery(item)`. The gift's window then checks "send the money". `one_parcel` = would share its store's delivery. Basket: `_basket_delivery(lines)`
-  (charge per store), `_basket_same` ("Also from"), a submit button `name="add"` handled beside `remove` in `basket_page`. app.js `[data-basket-with]`.
+  (charge per store), `_basket_same` ("Also from"), a submit button `name="add"` handled beside `remove` in `basket_page`; the page then says what the press did (`did`, `basket_did()` in basket.html), with Undo after a removal. It stands after the form's first
+  button, since Enter in a text box presses that one. app.js `[data-basket-with]`.
 - **One "It arrived" for what came together**: `_mark_came_with` puts `came_with` on the first row of the overview; `claim_confirm` takes `with` ids,
-  checked by `_arrived_with` (same key of `gave_together`, still held, not an order nobody has paid for).
+  checked by `_arrived_with` (same key of `gave_together`, still held, not one we were asked to order and haven't yet: marking it closes the order).
 - **One note for gifts that came together** (2026-12-28): `gave_together(db, reg_id)` = {claim id: key} from `claims.given_with` (m77: a basket with gifts the guest buys and gifts we order),
   `claims.group_id` (a basket) or `concierge_requests.together` (a set, an order of several).
   `_thanks_gifts` makes one entry of them, the first gift with all of them in `all`; the form names the others in `with`, and `_thanked_with` checks them. The note is written on each claim, so every
@@ -381,7 +480,7 @@ notes from outside the list, thank-you page only), `brachos` [m29] (guests' wish
 - Every `/g/<token>` and `/b/<token>` route finds its row through `_claim_by_token` / `_group_by_token`. Two kinds of
   token work: the one made with the gift (only its hash is stored) and `gift_page_token(claim_id, group_id)`, the id
   signed with OB_SECRET_KEY, for emails sent later. Changing the key breaks the signed ones; `manage.py` must see the
-  same key as the site (instance/ob.env). Only email a signed link to the address on the gift.
+  same key as the site (instance/ob.env). Only email a signed link to the address on the gift, or give it to the browser that sent the gift (`_sent_before`).
 - `/my-gifts` (`guest_find`, `_send_gift_links`): one email with a link per gift, basket links once, cancelled gifts left
   out; a gift we order has the link of its order. `/g/` of such a gift redirects to `/o/` (`concierge_of_claim`), and so do the links in
   `notify_guest`. Same answer whatever the address; limited per visitor and per address; 404 and
@@ -443,9 +542,8 @@ an item = `SUM(qty)` of claims in (reserved, reported, received), excluding rese
 before that runs). `POST /r/<slug>/claim/<item_id>` runs inside `ob_db.write_txn` — re-reads the
 item, recomputes committed qty, validates, snapshots the price, generates a recovery token (only
 the sha256 hash is stored), and redirects to `/g/<token>` (no account needed). A repeated POST with
-the same `form_key` hits the unique partial index on `claims.idempotency_key` and is treated as
-"already recorded" rather than creating a second claim (see CHANGELOG_AI.md "Decisions" for why it
-doesn't try to recover the original token). Owner actions live under `/claim/<id>/...` (confirm,
+the same key and the same gift (`sent_key`, above) leads to the page of the first one (`_sent_before`), with a signed link when the
+browser never got the original token. Owner actions live under `/claim/<id>/...` (confirm,
 cancel — `/release` is kept as an alias route to the same handler, thanked).
 
 Told in person (2026-12-24): `/registry/told` (`gift_told`) writes an ordinary claim for a gift someone promised by phone: `_insert_claim(...,
@@ -465,7 +563,7 @@ registry_form.html on settings: `part()` = a folded section with its state, `way
 
 ## Key flows
 - Public catalog: `/catalog` (no login) — browse/filter/search all active catalog items; logged-in couples add directly (`items_add?back=catalog`), visitors see signup CTA. Global catalog is edited ONLY in `/admin/catalog`.
-- Guest gifting: `/r/<slug>` → "Gift this" opens `<dialog>` → POST claim → redirected to `/g/<token>`, a no-login guest manage page with status, payment buttons (provider-labelled via `classify_pay_url`), the store link, and a "save this link" copyable URL. From there: report (bought/sent it, with an optional `report_note` [m25] for the couple — quoted in their email and on the dashboard) or cancel. The /g/ page leads with the next action (pay block, or for a store gift still to buy three numbered steps: order it → where to send it with a Copy address button → tell the couple, which holds the report form); it shows the simcha date, the guest's own message, and a heads-up when the simcha is under 10 days away; `POST /g/<token>/email` mails the link to guests who skipped the email field (only shown when SMTP is configured).
+- Guest gifting: `/r/<slug>` → "Gift this" (a link to `#claim-<id>`, see "The gift's window" below) opens `<dialog>` → POST claim → redirected to `/g/<token>`, a no-login guest manage page with status, payment buttons (provider-labelled via `classify_pay_url`), the store link, and a "save this link" copyable URL. From there: report (bought/sent it, with an optional `report_note` [m25] for the couple — quoted in their email and on the dashboard) or cancel. The /g/ page leads with the next action (pay block, or for a store gift still to buy three numbered steps: order it → where to send it with a Copy address button → tell the couple, which holds the report form); it shows the simcha date, the guest's own message, and a heads-up when the simcha is under 10 days away; `POST /g/<token>/email` mails the link to guests who skipped the email field (only shown when SMTP is configured).
 - Find a registry: `/find?q=` (public registries only). Every word of two letters or more must appear in the couple's
   names or title (EN or HE, a leading Hebrew ו dropped); nothing found -> `_find_by_sound` (`name_sound`: Kohen = Cohen,
   Levy = Levi). Both use `_FIND_ORDER` (2026-12-21): open registries first by how close the simcha is to today
@@ -495,7 +593,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 ## Auth & admin
 - Couples: email+password (werkzeug hashes), session `uid` + `sv` (must match `users.session_ver`
   or the session is treated as logged out — bumped by password reset/change and by any payment-link
-  edit). Several registries per account (m43; max 10 owned, any number helped; active one = `session["rid"]`, see `user_registry()` / `user_registries()` / `/registry/switch/<id>`). Password reset: `password_resets` table, single-use token (hash
+  edit). Several registries per account (m43; max 10 owned, any number helped; see "An account with several registries" above, `user_registries()` and `/registry/switch/<id>`). Password reset: `password_resets` table, single-use token (hash
   stored), 2h expiry, invalidates sibling tokens, bumps `session_ver`. Without SMTP configured,
   `/forgot` explains that and points to `/contact`.
 - **Stay logged in** (2026-12-27): the login ends with the browser unless the box on `/login` or `/signup` is ticked (`stay=1` → `_stay_if_asked`,
@@ -504,7 +602,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
 - Account page (2026-12-24): name; password (current one asked, `session_ver+1`, this session kept, reset links voided); email. A new email waits in
   `users.new_email*` [m66] until `/account/email/<token>` is opened while signed in to that account, so a typing mistake can't hand the account
   over; without outgoing mail it changes at once. The old address is told (never the new address in that email).
-- Anti-spam: hidden `website` honeypot field on all public forms; `is_spam()` silently redirects bots. Registry `views` counter increments on guest (non-owner) page loads.
+- Anti-spam: hidden `website` honeypot field on all public forms; `is_spam()` silently redirects bots. Registry `views`: visits by guests (see "Seen 12 times").
 - Admin: `/admin/login` — **no default admin anymore**; create one with `python manage.py Admin sessions expire after 12 h (`ADMIN_SESSION_HOURS`).
   create-admin <username>` (12+ char password). The login page shows that command when the
   `admins` table is empty. Session `admin` + `admin_sv`. Admin password change requires the current
@@ -518,7 +616,7 @@ the CSRF token. Keep it the first-registered after_request hook (Flask runs hook
   (`login_required` / `admin_required` set `.login` on the view). With an account it's still refused, also from our own page: on a shared computer an old page of one couple
   must not write into another's registry. A route that checks for an account in its body (like `items_add`) has to answer `_stale_page("login")` itself.
   After an order use `_order_sent(row_id)`, never a redirect to `/concierge/thanks`: that page needs the session.
-- CSRF: session token + hidden form field, checked on every POST. Logout (both couple and admin)
+- CSRF: session token + hidden form field (with the registry's number after it for a couple, see above), checked on every POST. Logout (both couple and admin)
   is POST-only.
 
 ## Running / deploying
@@ -980,6 +1078,13 @@ buttons on `/g/` are hidden after the report of a listed gift that can be taken 
 because it's recorded as reported from the start.
 `data-confirm` in app.js: on a button it asks on the click, on a `<form>` once, on submit.
 
+## The gift's window, and large text (2026-12-29)
+- "Gift this", "Send a cash gift" and the ✕ are links (`<a href="#claim-12" role="button" data-modal="claim-12">`). app.js opens the dialog and stops the link. Until it has loaded, without it, and on phones
+  with no `<dialog>` (iPhones before iOS 15.4), the address shows the same window: `.modal:target` in style.css, only while `<html>` lacks `has-dialogs`. A new window needs both `href` and `data-modal`.
+- Large text (a phone's own setting) and a page zoomed far in: nothing may be past the edge at 200% text on 375px, or with 250px left. The header wraps, two cards across become one (`max(8rem, 50% - 6px)`), the
+  registry's progress and its button go under each other (`.reg-hero-far`). Prefer `flex-wrap` and sizes in rem to a breakpoint in px, which large text doesn't change. To check: set
+  `font-size: 200%` on `<html>`, and look for elements past the right edge (the page itself never scrolls sideways, `overflow-x: clip`, so what's outside can't be reached at all).
+
 ## Small phones (2026-12-22)
 The header must fit at 320px: its small sizes are at the end of style.css (`.site-header ...`), after the v5 ones. A grid
 column minimum over 280px is written `minmax(min(340px, 100%), 1fr)`. `tests/test_small_phone.py` checks both.
@@ -1005,7 +1110,8 @@ dict in COLLECTIONS (+ a tone in the two templates' `tones` maps if you want a c
 
 ## Gift ideas by budget (2026-11-07)
 `/gift-ideas[/<slug>]` → `gift_ideas()`; `IDEAS_BANDS` maps URL slugs to `CATALOG_PRICE_BANDS` keys and
-`_band_items(db, key)` lists a band. Copy per band is `ideas_h_<key>` / `ideas_for_<key>` in i18n. Indexable
+`_band_items(db, key)` lists a band. A band's page has `BAND_SHELF` gifts of each category (`_band_shelf`: some of each type, from the middle of its prices,
+cheapest first) and "See all 86", the catalog with both filters (2026-12-28; it was every gift on one page, 353 of them under ₪200). Don't put a whole band on a page again. Copy per band is `ideas_h_<key>` / `ideas_for_<key>` in i18n. Indexable
 (no query args), in the sitemap and the static export.
 
 ## After the simcha (2026-11-04)
@@ -1138,7 +1244,7 @@ the "Last updated" date. Keep its statements in step with the code (hold days, m
 `canonical_url`/`alt_urls`/`noindex` come from the context processor: canonical = path only (+`?lang=he`
 for the Hebrew variant), hreflang en/he/x-default, `noindex` for admin/dashboard/account/edit/`/g/` pages,
 non-public registries, and any page with filter/search params. JSON-LD: Organization+WebSite (home),
-FAQPage (how-it-works). `static/og.png` generated by `tools/make_og.py`. robots.txt disallows
+FAQPage (how-it-works), Article (guides); the logo there is `static/icon-512.png`. robots.txt disallows
 /admin, /dashboard, /g/ — never /r/. Sitemap: public pages (+`?lang=he`) and `visibility='public'`
 registries only. Guest names/emails/messages never appear in public HTML; the public registry page
 shows only counts.

@@ -17,6 +17,7 @@ What it does:
 Nothing here touches the real ourbayis.db.
 """
 import argparse
+import functools
 import html as html_mod
 import json
 import multiprocessing
@@ -144,8 +145,10 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
             return "catalog/"
         if path == "/catalog":
             m = re.search(r"cat=([a-z]+)", query or "")
-            pg = re.search(r"page=(\d+)", query or "")
+            pg, band = re.search(r"page=(\d+)", query or ""), re.search(r"price=(\w+)", query or "")
             out = f"catalog/{m.group(1)}/" if m else "catalog/"
+            if m and band and (m.group(1), band.group(1)) in in_band():
+                out += band.group(1) + "/"
             if pg and int(pg.group(1)) > 1:
                 out += f"page-{pg.group(1)}/"
             return out
@@ -252,6 +255,18 @@ def rewrite(html, out_dir, lang, go_map, side="", folders=None, nexts=None, answ
     return html
 
 
+@functools.lru_cache(1)
+def in_band():
+    """{(category, budget): how many gifts}: the catalog's pages for them."""
+    import sqlite3
+    db = sqlite3.connect(os.environ["OB_DB_PATH"])
+    out = {(cat, band): n for band, (lo, hi) in A.CATALOG_PRICE_BANDS.items() for cat, n in db.execute(
+        "SELECT category, COUNT(*) FROM catalog_items WHERE active=1 AND price_nis >= ? AND price_nis < ? GROUP BY category",
+        (lo, hi or 10 ** 9))}
+    db.close()
+    return out
+
+
 def go_links():
     import sqlite3
     db = sqlite3.connect(os.environ["OB_DB_PATH"])
@@ -354,6 +369,10 @@ def main():
         pages[f"/catalog?cat={cat}"] = f"catalog/{cat}"
         for n in range(2, (per_cat.get(cat, 0) + page_size - 1) // page_size + 1):
             pages[f"/catalog?cat={cat}&page={n}"] = f"catalog/{cat}/page-{n}"
+    for (cat, band), n_in in in_band().items():   # "See all 86" on a budget's page
+        pages[f"/catalog?cat={cat}&price={band}"] = f"catalog/{cat}/{band}"
+        for n in range(2, (n_in + page_size - 1) // page_size + 1):
+            pages[f"/catalog?cat={cat}&price={band}&page={n}"] = f"catalog/{cat}/{band}/page-{n}"
     import guides as _guides
     for _g in _guides.GUIDES:
         pages[f"/guides/{_g['slug']}"] = f"guides/{_g['slug']}"

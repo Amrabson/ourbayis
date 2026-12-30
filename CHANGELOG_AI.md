@@ -1,5 +1,152 @@
 # Changelog
 
+## 2026-12-30, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (2345 passed, 3 skipped). Read run 1's diff as a reviewer. Then two things no run had tried, in Chromium: 37 pages without a mouse, with Tab and back with Shift+Tab, and the
+  same pages on a phone held sideways.
+- Fixed, **a WhatsApp message about an order could go to a stranger**. Guests abroad type their number as they would at home. "(917) 555-1234" is in New York, but the button on the order's page opened a chat with
+  +91 7555 1234, which is India, with the guest's order in it and the link to its page. The country now comes from what the guest wrote as their country or from the number itself, and the order's page says which number it opens. When it
+  could be several countries there's no button and the page says why. The order form asks for the country code.
+- Fixed (from run 2 of 2026-12-29), **the file a couple downloads from their account could open their guests' private pages**. It's meant to have no guests' links in it. But since that run the key of the form a
+  gift was given with leads to the guest's page, and it was in the file.
+- Fixed (from run 1, "Seen 12 times"): a guest who went back to the registry from an order or from a question was counted again.
+- Fixed, **the end of the menu couldn't be reached on a phone held sideways**. "Start a registry", or "Log out", was under the edge of the screen, and nothing moved it. The menu scrolls now. The header, which took a third
+  of such a screen all the way down, goes up with the page. The same on a page zoomed far in.
+- Improved, **the site without a mouse**. Tab often stopped on something that couldn't be seen, behind the header or a bar at the bottom of the screen: 21 of the first 160 stops on the new-home checklist, and more on the way back.
+  On those 37 pages everything is in sight now, in the gift window too. After "+" on a product Tab goes on from there, not from the top of the page.
+- Fixed, for everybody: "Kitchen" on the comparison pages and the gift ideas stopped with that heading hidden under the header. So did the links at the top of the terms and the privacy page.
+- Improved, **the basket says what was pressed**. After "Remove" or "Add" the page came back at its top with nothing said, and a gift taken out by a slip had to be found again on the registry. It says "Taken out of your
+  basket: ..." with Undo, which also remembers how many it was. What was typed stays.
+- No migration. The preview isn't rebuilt. Tests: 54 new, in the new `test_phone_abroad.py`, `test_in_sight.py` and `test_basket_undo.py`, and in `test_find_gift.py`. Changed in an old test: after "Remove" the gift's name is
+  looked for among the gifts, since the line over them names it.
+  Full suite: 2399 passed, 3 skipped.
+
+## 2026-12-30, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (2322 passed, 3 skipped). Read run 5's diff as a reviewer. Then three things no run had tried: 27 pages, the menu and the gift windows as a phone with an old browser draws
+  them (Android from 2020, and an iPhone or iPad that stopped at iOS 12), a phone's dark mode, and Windows high contrast. These were imitated in Chromium, not tried on real devices.
+- Fixed (from run 4 of 2026-12-29), **the catalog and "Send a gift" could be pushed sideways on a phone**, and in Hebrew the whole catalog stood 36 pixels off. The hidden box that catches spam had been moved back onto the page
+  so that Hebrew pages print whole, and on these forms it was as wide as the screen.
+- Fixed, **no menu button in dark mode**. With a phone set to darken websites, the button at the top of every page was black on black. In Windows high contrast it wasn't there at all. It's a drawing now, like the magnifier beside it.
+- Fixed, **"Seen 12 times" counted programs**. WhatsApp fetches a page for its picture when the couple pastes the link, and Google comes by itself. So a registry nobody had opened was "Seen 3 times", "Share your registry" was
+  ticked off, and the email for a couple whose registry nobody has seen wasn't sent. A guest who went back to it from a gift or the basket was counted again too. The old numbers stay as they are.
+- Improved, **older phones**. The x of a gift's window stood on its heading, and "Add to registry" at the bottom of a product was cut off by the edge of the screen. "Mark thanked" and "Cancel reservation" were one word, ticks stood against their text, and on
+  iOS 12 everything started at the very edge. It looks like it does on a new phone now, or nearly. On new ones nothing changed: every element of 37 pages has the same computed style as before, in both languages and at two widths.
+- Improved, **Windows high contrast**: the chosen filter, quiz answer, milchig or fleishig, tab and amount can be told from the others, and so can how far a bar has come.
+- Fixed (from run 5, a removed gift that's reserved): for money toward a gift, the overview's question said "Rivka: Bowl", as if she was buying the whole of it. It says "₪200 toward Bowl".
+- No migration. The preview isn't rebuilt. Tests: 23 new, in the new `test_older_phones.py` and `test_seen.py`, and in `test_not_wanted.py`. Changed in two old tests: the words of a style rule for the menu button and of one for the select boxes.
+  Full suite: 2345 passed, 3 skipped.
+
+## 2026-12-29, scheduled run 5 (auto-improve)
+- Checked: the full suite before any change (2293 passed, 3 skipped). Read run 4's diff as a reviewer. Then two things no run had tried: the site with 4,000 registries, 96,000 gifts and 31,000 reservations (no page
+  takes more than 0.14 seconds, and the daily jobs finish), and what a guest hears when the couple removes or changes a gift the guest has reserved.
+- Fixed (from run 4, two registries): **switching on one phone switched the other one too**. The registry used last is remembered for the account, so that it opens after logging in. A browser where nobody had
+  switched yet followed it: she opened the baby registry, and his next page was the baby registry as well. Each browser keeps its own now.
+- Fixed, **the colour or size a couple asks for didn't reach whoever buys the gift**. "They'd like: white, 160×200" stood on the registry and on the page of a single gift. It wasn't in the basket, nor on the basket's
+  page with the links to the stores. And when a guest had us order the gift, **we were never told**: not in the email, not on the order's page, not in the packet, so we'd have ordered any colour. It's in all of these now, on the
+  order forms and on the guest's page of the order. The guest's email says there is such a request, and where to read it.
+- Fixed, **a gift the couple had removed was bought all the same**. Removing a gift that a guest has reserved left the reservation as it was. The guest heard nothing, and six days later we wrote "A gentle reminder about your gift".
+  The same after closing or hiding the registry, and hiding it is what a couple does when a simcha is called off. The overview asks now: "Do you still want it?" Yes, and nothing changes. No, and the guest gets one email that there's no need to buy
+  it. All of them can be answered at once. Until there's an answer we don't remind anybody to buy. When the guest has paid us for the gift, we're the ones who are told, before we order it.
+- Improved, **a gift that's changed after it was reserved**: another colour, model or store. The couple is asked if we should email the guest to look again, and the guest's page says that something changed, and when.
+- Fixed: "Cancel reservation" for a guest without an email address said "the gift is available again" and nothing else, and the guest went on to buy it. It says to tell them yourselves. For a gift that isn't on the registry any more it no longer
+  promises to put it back.
+- Fixed: with a hidden registry, the guest's page of their gift, of a basket and of a question linked to a page that doesn't open for them, and so did our emails. Deleting the account tells guests who hold a gift; the account page says so before.
+- Fixed (small): removing a gift that guests had partly chipped in for didn't ask first.
+- Migration 81 (`claims.still_wanted`, `changed_at`, `change_told`). The preview isn't rebuilt. Tests: 29 new, in the new `test_not_wanted.py` and `test_what_they_asked_for.py`, and in `test_right_registry.py`. Changed in two old tests: after a
+  registry is deleted the browser keeps the one it shows next, where the test expected none; and the reminder about a removed gift is sent once the couple said they still want it.
+  Full suite: 2322 passed, 3 skipped.
+
+## 2026-12-29, scheduled run 4 (auto-improve)
+- Checked: the full suite before any change (2270 passed, 3 skipped). Read run 3's diff as a reviewer and found nothing to fix in what it built. Then two things no run had tried: an account with two registries, each
+  open in its own tab; and 17 pages printed to PDF in both languages.
+- Fixed, **with two registries, a page could save into the wrong one**. Parents who made one for each child, or a couple with a wedding and a baby registry, have one of them active. A page of the first stayed
+  open in one tab, the second was opened in another, and what was done in the first tab went to the second: an address typed for one was saved on the other, and "Close the registry" closed the other one. It said "Saved".
+  "Start another registry" in a second tab was enough for it. Everything done on a page goes to the registry the page was for now. If it isn't theirs to manage any more, nothing is saved and the page says so.
+- Fixed, **the emails led to the wrong one**. "Rivka reserved a gift" on the baby registry opened the wedding registry, where there is no such gift. Each email opens the registry it's about, also when they have to log in
+  first. The weekly summary has a button for each registry. On a computer shared by two accounts, the page says when a link is about a registry the account doesn't manage.
+- Fixed: a gift's page opened from the other tab said "not found". And after every log-in the oldest registry opened, also when it was closed long ago; now it's the one used last.
+- Improved: **every page of the couple's says which registry it is** when there are several, over the menu, and switching is there. Only the overview said it before. On a computer the switcher broke into three lines in the
+  header. In the shop, the bar at the bottom names the registry the gifts go to.
+- Fixed, **half of a Hebrew page was missing on paper**. The new-home checklist has a "Print the list" button. In Hebrew it came out at half the size, with the second column cut off. So did a registry and other pages with a
+  form. The reason was the hidden box that catches spam, which stood far off the screen.
+- Improved, **printing**. The checklist takes two sheets instead of three, and what's ticked is ticked on paper. The card for the invitation is two on a sheet, as it was meant to be (it was one, with half the paper empty). A printed
+  registry is its gifts, three across, with the address to give one: two sheets instead of seven. Before, gifts were cut at the end of a page and lost their price. The bar at the bottom of the screen isn't printed over the text.
+- Fixed: a greeting card printed with Ctrl+P or from a phone's menu, and not with the button on the page, was an empty frame. After the button, it was the card as it had been then, without later changes.
+- Migration 80 (`users.last_reg`). The preview isn't rebuilt. Tests: 23 new, in the new `test_right_registry.py` and `test_on_paper.py`. No old test was changed. Full suite: 2293 passed, 3 skipped.
+
+## 2026-12-29, scheduled run 3 (auto-improve)
+- Checked: the full suite before any change (2245 passed, 3 skipped). Read run 2's diff as a reviewer. Then three things no run had tried: two people of one couple changing the same registry at once, sixty guests
+  from one internet address in the same minute, and the same form sent four times at the same moment.
+- Fixed, **the one who saved the settings last undid what the other had changed**. The form wrote every box as it was when the page was opened. He typed the delivery address on his phone, she corrected a word in
+  the message on hers, and the address was gone, or the old one was back. The same with the date, the cover, who can see the registry and the payment links. Now only what was changed on the page is written. The
+  rest stays as it is, and a line says which parts were changed elsewhere meanwhile. If both changed the same thing, what was saved last counts, and it says so. The same on the page of one gift.
+- Fixed, **"Too many attempts" for people who share an internet address**. The limits against abuse counted by address, and a whole yeshiva, or everybody with the same internet filter, can have one. Fifteen gifts in
+  ten minutes, five orders, eight new couples in an hour, ten logins: the next one was turned away. Of sixty guests who came at once, 45 were refused. Someone who asked for their lost link was told "check your
+  email", and from the sixth in an hour nothing was sent. The limits are the same, but for each visitor; an address can do six times as much. What protects one account's password and one person's inbox isn't
+  weaker, and in places it's stricter. The admin side and a couple's US account details still go by address.
+- Fixed (from run 2, small): the same order sent twice at the very same moment. The second was asked about too early, before the first was written down. A couple ordering what nobody gave could be told that a guest
+  was quicker, about their own order. It's asked again now when nobody else can write.
+- Improved, **a slip in an email address**. "moshe@gmial.com" was taken as it is, and the guest never got their link, the payment link of their order or the reminder. The page asks "Did you mean
+  moshe@gmail.com?" under the box, and one press puts it right. A form sent straight from the box waits once; pressed again it goes as it is. It knows Gmail, Hotmail, Outlook, Yahoo, iCloud and Walla. On every
+  email box except the log-in.
+- No migration. The preview isn't rebuilt. Tests: 25 new, in the new `test_two_phones.py`, `test_shared_address.py` and `test_mail_slip.py`, and in `test_lost_answer.py`. Full suite: 2270 passed, 3 skipped.
+
+## 2026-12-29, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (2225 passed, 3 skipped). Read run 1's diff as a reviewer. Then three things no run had tried: a line that drops after a form is sent, a registry before its script
+  has loaded, and large text (a phone set to big letters, or a page zoomed far in), on 29 pages in both languages in Chromium.
+- Fixed, **a gift sent again after the line dropped**. The site had written the gift down, the answer never reached the phone, and the guest pressed again. They were told "Gifted", or "Someone got there first",
+  about their own gift, with no way to its page. "Have us order it" made a second order. Run 1 had only caught a repeat from a browser that got the first answer. Now the same form sent again
+  always leads to the page of what it made: gifts, cash gifts, baskets, sets, several homes, the couple's own orders, gifts told in person and pages for friends. No second email either.
+- Fixed (from run 1), **an order that got lost**. Someone who cancelled their order, went back and sent the same form again saw "Request received", and nothing had been asked for. It's a new order now. The same for a
+  cancelled gift.
+- Improved: going Back after the line dropped, the registry showed the gift as taken. It asks the site whether it was theirs, and opens the gift's page.
+- Improved, **"Gift this" works before the script has loaded**. The most important button on the site did nothing until then, and nothing at all on iPhones before iOS 15.4, which have no such windows. It opens
+  the same window now, and the gift can be given without the script from start to end. The same for "Send a cash gift". Nothing changed in how it looks. (The old iPhone was imitated in Chromium by
+  taking these windows away, not tried on a real one.)
+- Improved, **large text**. With letters at 200%, or a page zoomed until 250px are left, the menu button was past the edge of the screen on every page and couldn't be reached. "5 of 8 gifts" stood one word to a line,
+  and gift cards, the basket and the overview were cut off. The header and the progress wrap, two gifts across become one, and nothing on the 29 pages is past the edge. At the usual size
+  little moved (nine pages compared picture by picture at five widths): the open menu starts 8px lower, the top of a registry is 8px shorter on a phone, and the link of a homepage row goes under its
+  heading where they don't fit side by side.
+- Migration 79 (`concierge_requests.form_key`, `pools.form_key`). The preview isn't rebuilt. Tests: 20 new, in the new `test_lost_answer.py`, `test_gift_window.py` and `test_large_text.py`. Changed in
+  an old test: the words of the style rule for two gifts across on a phone.
+  Full suite: 2245 passed, 3 skipped.
+
+## 2026-12-29, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (2192 passed, 3 skipped). Read run 5's diff as a reviewer and found nothing to fix in it. Then three things no run had tried: gave gifts in a browser that keeps
+  the page in memory for Back, as phones do; laid out 107 different emails on a phone's screen; and ran the whole suite with the clock set to a Shabbos in January, a night in Adar and the eve of Rosh Hashana.
+- Fixed, **a second gift was lost after Back**. A guest gave one gift, went back to the registry and chose another: the second was never written down. They saw the page of the first ("Reserved for you"),
+  the couple heard nothing, and other guests still saw the gift as free. It was the same for cash gifts, brachos, questions, a basket and orders. A form counts as sent twice only when it also asks for the
+  same thing. Back to the registry now shows it as it is, with the gift taken and its window closed; before, the window was still open.
+- Fixed ("Have us order it"): the same request sent twice made two orders, and for a gift on a registry it told the guest who had just asked for it that it's gone.
+- Fixed, **emails on Shabbos and Yom Tov**. The weekly summary, the gentle reminder, the email about a reservation that's about to run out and the reminder a guest asked for went out on those days; the other
+  automatic emails already waited. The daily task leaves all of them for the next day, also on the eve from three in the afternoon. What would come too late goes out before.
+- Improved, **the emails look like the site**. They still had the navy bar, the gold and the serif letters that the site dropped on 30 November. On a phone the gift's picture took most of the width and its name ran
+  down in a column. A private link of 60 letters stood under every button; it's behind the button only. The same old colours are gone from the icon in the browser's tab and on a phone's home screen, the QR codes,
+  the drawings shown where a store's picture doesn't load, and the logo given to Google (`static/og.png` and `tools/make_og.py` are removed).
+- Fixed: "Where should we send your gift?" asks the couple for an address, and its one button opened the dashboard. The button is "Add the address", and "Add more gifts" when the last gift was taken. That email
+  read wrong when several gifts were paid for ("Kettle and 1 more, a gift from your registry").
+- Fixed: one long word in a message made the whole email wider than a phone. And nothing led to the page with examples of the emails since the admin menu was redone; it's linked from More, Emails.
+- Improved: Gmail and others can show "Unsubscribe" beside the weekly summary and the short emails to couples, and it works with one press. Without it people press "Report spam", which hurts the emails guests wait for.
+- Fixed in run 4's tests: two had a delivery date of 14 January 2027 in them and would have failed from the day after.
+- Migration 78 (`mail_outbox.unsub`). The preview isn't rebuilt. Tests: 33 new, in the new `test_back_and_another.py` and `test_rest_days.py`, and in `test_mail_html.py`, `test_weekly_summary.py`,
+  `test_no_address_yet.py` and `test_site_quality.py`. Changed in an old test: the size of the picture in an email and its empty description (the name stands beside it). Full suite: 2225 passed, 3 skipped,
+  and the same with the clock set to a Friday afternoon in May 2027.
+
+## 2026-12-28, scheduled run 5 (auto-improve)
+- Checked: the full suite before any change (2176 passed, 3 skipped). Read run 4's diff as a reviewer. Then opened 100 pages (public, a guest's, the couple's, the admin side) in Chromium at 375 and 1280px, the first
+  80 in both languages, with axe, a program that checks a page against the accessibility standard; no run had used one. It found two things in all of them. Measured how long each page takes and how big it is.
+- Fixed (from run 4, several gifts in one store order): **a mistyped order number could only be corrected on one gift.** The others kept the wrong one, so they were no longer one order: the guest got two
+  emails, and "It arrived" stopped offering the others. The same with a new delivery day, and with one gift sent to several homes. The form offers the others now, ticked.
+- Fixed (the same page): the store's order number and day were in a second form too, "Note to self", where a change also reached one gift only. Once there's a number they're in the packet alone.
+- Read the owner's round of today that came in during this run (small gifts from one store, below). It has "All 3 arrived" on the couple's overview too, which this run had also built: the owner's is kept, with three
+  things fixed in it. **It could take along a gift that was paid for and that we hadn't ordered yet**, which closed the order and deleted the address. Pressed on a page left open after the first gift was marked on
+  the other phone, it did nothing and said nothing. And after three gifts it said "that it arrived"; it says how many now.
+- Improved, **gift ideas by budget**. "Under ₪200" was 353 gifts on one page: 62,000 pixels on a phone, about 75 screens, with the cheapest first (a soap dispenser). It has eight gifts of each
+  category now, of different kinds and from the middle of the prices, a line of links to the categories, and "See all 86", which opens the catalog with that budget. The page is a fifth of the size.
+- Fixed: the small line on a red pay button ("paypal.me/...") was too pale to read easily (4.29:1, it needs 4.5:1). A column of the insights table had no heading for a screen reader.
+- The preview's export has a page for each category and budget. The preview itself isn't rebuilt.
+- No migration. Tests: 9 new, in `test_small_gifts.py`, `test_one_cart.py`, `test_gift_ideas.py` and `test_accessibility.py`. Changed in old tests: three that expected every gift of a budget on its page.
+  Full suite: 2192 passed, 3 skipped.
+
 ## 2026-12-28, small gifts from one store go together (owner: "keep improving")
 - IKEA charges at least 290 shekels for a delivery (read again on its page today), and most of the new everyday gifts are from there. That stood only
   inside a gift's folded details. Now the gift's window says it by the question "How would you like to give it?", and starts from "I'll send the couple the

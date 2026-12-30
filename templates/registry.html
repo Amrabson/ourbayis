@@ -16,7 +16,7 @@
 {% set ns = namespace(taken=0) %}{% for i in items if gift_status(i, breakdown).left <= 0 %}{% set ns.taken = ns.taken + 1 %}{% endfor %}{% set taken_n = ns.taken %}{% set open_n = items | length - taken_n %}
 
 {% set _cover = cover_of(reg) %}
-<section class="reg-hero{% if has_cover_band(_cover) %} has-cover cover-{{ _cover }}{% endif %}">
+<section class="reg-hero{% if has_cover_band(_cover) %} has-cover cover-{{ _cover }}{% endif %}" data-fresh>
   {% if has_cover_band(_cover) %}<div class="cover-band" aria-hidden="true"></div>{% endif %}
   <div class="hx-wrap reg-hero-grid">
     <div class="reg-hero-copy">
@@ -28,14 +28,18 @@
     </div>
     {% if days_to_go or (after_days and not reg['closed_at']) or (total and not reg['closed_at']) %}
     <div class="reg-hero-card">
+      <div class="reg-hero-far">
       {% if days_to_go %}<p class="reg-countdown">{{ tf('reg_countdown', n=days_to_go) }}</p>
       {% elif after_days and not reg['closed_at'] %}<p class="reg-countdown">{{ t('reg_after') }}</p>{% endif %}
       {% if total and not reg['closed_at'] %}
       <div class="progress" role="img" aria-label="{{ tf('reg_progress', claimed=done, total=total) }}"><div class="progress-fill" style="width: {{ (100 * done // total) if total else 0 }}%"></div></div>
       <p class="progress-label">{{ tf('reg_progress', claimed=done, total=total) }}</p>
+      {% endif %}
+      </div>
+      {% if total and not reg['closed_at'] %}
       <div class="reg-hero-ctas">
         <a class="btn btn-primary reg-jump" href="#gifts">{{ t('reg_jump') }} ↓</a>
-        {% if cash_ok %}<button class="btn btn-ghost" type="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>{% endif %}
+        {% if cash_ok %}<a class="btn btn-ghost" href="#cash-modal" role="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</a>{% endif %}
       </div>
       {% endif %}
     </div>
@@ -43,7 +47,7 @@
   </div>
 </section>
 
-<div class="wrap reg-body">{% if is_owner and not is_sample %}<div class="notice-panel owner-notice"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><p>{{ t('owner_view_note') }} <a href="{{ url_for('dashboard') }}">{{ t('back_to_dashboard') }} {{ '←' if rtl else '→' }}</a></p></div>{% endif %}
+<div class="wrap reg-body">{% if is_owner and not is_sample %}<div class="notice-panel owner-notice"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><p>{{ t('owner_view_note') }} <a href="{{ own_link(reg, 'dashboard') }}">{{ t('back_to_dashboard') }} {{ '←' if rtl else '→' }}</a></p></div>{% endif %}
 
   {% if is_sample %}
   <div class="notice-panel sample-notice">
@@ -58,7 +62,7 @@
     <h2>{{ t('reg_closed_title') }}</h2>
     <p>{{ tf('reg_closed_body', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>
     <p><a class="btn btn-gold" href="#bracha">{{ t('bracha_title') }}</a></p>
-    {% if is_owner %}<p class="hint"><a href="{{ url_for('registry_edit', _anchor='rf-close') }}">{{ t('reg_closed_owner') }}</a></p>{% endif %}
+    {% if is_owner %}<p class="hint"><a href="{{ own_link(reg, 'registry_edit', _anchor='rf-close') }}">{{ t('reg_closed_owner') }}</a></p>{% endif %}
   </div>
   {% else %}
 
@@ -90,8 +94,8 @@
         {% if _else or cash_ok or is_owner %}
         <div class="reg-none-do">
           {% if _else %}<a class="btn btn-primary" href="{{ url_for('gift_else', slug=reg['slug']) }}">{{ t('else_go') }}</a>{% endif %}
-          {% if is_owner %}<a class="btn btn-primary" href="{{ url_for('items_manage', _anchor='add-more') }}">{{ t('items_add_more') }}</a>{% endif %}
-          {% if cash_ok %}<button class="btn btn-ghost" type="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>{% endif %}
+          {% if is_owner %}<a class="btn btn-primary" href="{{ own_link(reg, 'items_manage', _anchor='add-more') }}">{{ t('items_add_more') }}</a>{% endif %}
+          {% if cash_ok %}<a class="btn btn-ghost" href="#cash-modal" role="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</a>{% endif %}
         </div>
         {% endif %}
       </div>
@@ -169,7 +173,7 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="form_key" value="{{ form_key }}">
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
+        <a class="modal-x" href="#gifts" role="button" data-close aria-label="{{ t('close') }}">✕</a>
         <div class="modal-head">
           {% if item['image'] %}<img class="modal-thumb" src="{{ item['image'] | thumb }}" data-full="{{ item['image'] }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="96" height="96">{% endif %}
           <div>
@@ -264,6 +268,7 @@
     {% endif %}
     {% endfor %}
   </div>
+  {% if not is_sample %}<p class="print-only"><bdi>{{ registry_share_url(reg['slug']) | replace('https://', '') | replace('http://', '') }}</bdi></p>{% endif %}
   {# what others already gave: out of the way of someone choosing, one tap from anyone curious #}
   {% if taken_n %}
   <details class="reg-taken" id="reg-taken"{% if not open_n %} open{% endif %}>
@@ -320,7 +325,7 @@
       <h2><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg> {{ t('reg_cash_title') }}</h2>
       <p>{{ t('reg_cash_body') }}</p>
     </div>
-    <button class="btn btn-gold" data-modal="cash-modal">{{ t('reg_cash_btn') }}</button>
+    <a class="btn btn-gold" href="#cash-modal" role="button" data-modal="cash-modal">{{ t('reg_cash_btn') }}</a>
   </div>
   {% elif is_sample %}
   <div class="cash-card">
@@ -379,7 +384,7 @@
       <span class="sample-btn-disabled sample-btn-inline" aria-disabled="true">{{ t('bracha_submit') }}</span>
       {% elif is_owner %}
       <p class="bracha-owner">{{ t('bracha_owner_note') }}
-        <a href="{{ url_for('dashboard_thanks', _anchor='brachos') }}">{{ t('bracha_owner_link') }}</a></p>
+        <a href="{{ own_link(reg, 'dashboard_thanks', _anchor='brachos') }}">{{ t('bracha_owner_link') }}</a></p>
       {% elif bracha_sent %}
       <p class="bracha-done" role="status"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> {{ tf('bracha_sent', couple=pick(reg, 'couple_names') or t('the_couple')) }}</p>
       {% else %}
@@ -413,7 +418,7 @@
 {% if cash_ok and not is_sample and not reg['closed_at'] %}
 <dialog class="modal" id="cash-modal" aria-labelledby="cash-modal-title">
   <div class="modal-body">
-    <button type="button" class="modal-x" data-close aria-label="{{ t('close') }}">✕</button>
+    <a class="modal-x" href="#gifts" role="button" data-close aria-label="{{ t('close') }}">✕</a>
     <h3 id="cash-modal-title">{{ t('reg_cash_title') }}</h3>
     <p>{{ t('reg_cash_body') }}</p>
     {# how much, send it, say it's from you: the money goes through the couple's own link, never this site. The amount

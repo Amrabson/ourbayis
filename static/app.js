@@ -425,8 +425,22 @@
     });
   });
 
-  // one shared modal opener/closer: any [data-modal] button opens the dialog with that id
-  var lastOpener = null;
+  // one shared modal opener/closer: any [data-modal] link opens the dialog with that id. The links work without this: until it has
+  // loaded, and on phones that have no dialogs, the address (#claim-12) shows the window (style.css, dialog:target)
+  var lastOpener = null, dialogs = !!(window.HTMLDialogElement && HTMLDialogElement.prototype.showModal);
+  if (dialogs) {
+    document.documentElement.classList.add("has-dialogs");
+    document.addEventListener("DOMContentLoaded", function () {   // tapped before this script was here: the same window, properly
+      var asked = /^#[\w-]+$/.test(location.hash) && document.querySelector("dialog" + location.hash);
+      if (!asked || asked.open) return;
+      asked.showModal();
+      history.replaceState(null, "", location.pathname + location.search);   // closed, it stays closed after a reload
+    });
+  }
+  document.addEventListener("keydown", function (e) {   // a link that is a button answers the space bar too
+    var a = e.key === " " && e.target.closest && e.target.closest("a[role=button]");
+    if (a) { e.preventDefault(); a.click(); }
+  });
   document.addEventListener("click", function (e) {
     var opener = e.target.closest("[data-modal]");
     if (opener) {
@@ -440,7 +454,7 @@
       }
     }
     var closer = e.target.closest("[data-close]");
-    if (closer) { var d = closer.closest("dialog"); if (d) d.close(); }
+    if (closer) { var d = closer.closest("dialog"); if (d && dialogs && d.open) { e.preventDefault(); d.close(); } }
     // click on the backdrop closes — but only when the pointer is really outside the box:
     // a click on the dialog's own scrollbar also targets <dialog> and must not lose the form
     if (e.target.tagName === "DIALOG" && e.detail > 0) {
@@ -699,6 +713,11 @@
     if (e.defaultPrevented || form.hasAttribute("data-plus")) return;   // "+" looks after its own button
     var b = form.querySelector("button[type=submit]");
     if (b) setTimeout(function () { b.disabled = true; b.setAttribute("data-auto-disabled", ""); }, 0);
+    // a gift on its way: kept for this tab until a page of its own comes back (askSent)
+    var key = form.elements.form_key;
+    if (key && key.value && !(e.submitter && /^(remove|add|back)$/.test(e.submitter.name))) {
+      try { sessionStorage.setItem("ob_sent", key.value + (/\/basket$/.test(form.action) ? "?done=1" : "")); } catch (err) { /* private mode */ }
+    }
   });
 
   // registry v6: a guest's basket. The ids live in this browser only (localStorage, one list per registry); the basket
@@ -965,13 +984,31 @@
     if (hint) hint.hidden = false;
   });
 
+  // 2026-12-29: a gift was sent from this tab and the line dropped before the answer came. The site may have it, and then the registry
+  // shows it as taken, as if somebody else had been quicker: ask, and go to the gift's own page.
+  document.addEventListener("DOMContentLoaded", function () {
+    var sent = "";
+    try { sent = sessionStorage.getItem("ob_sent") || ""; } catch (e) { return; }
+    var answered = document.querySelector("[data-my-gift], .flash");
+    if (!sent || !(answered || document.querySelector("[data-fresh]"))) return;
+    if (answered || !window.fetch) { sessionStorage.removeItem("ob_sent"); return; }
+    fetch("/sent/" + sent, { credentials: "same-origin" }).then(function (r) {
+      sessionStorage.removeItem("ob_sent");
+      return r.ok ? r.json() : {};
+    }).then(function (d) { if (d.url) location.replace(d.url); }, function () { /* still no line: the next page asks */ });
+  });
+
   // coming Back to a page from the back/forward cache would otherwise leave its buttons dead
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
+    var gave = false;
     document.querySelectorAll("[data-auto-disabled]").forEach(function (b) {
+      if (b.form && b.form.elements.form_key) gave = true;
       b.disabled = false;
       b.removeAttribute("data-auto-disabled");
     });
+    // something was given from this registry: show it as it is now, with the gift taken and its window closed
+    if (gave && document.querySelector("[data-fresh]")) location.reload();
   });
 
   // 2026-11-30: a guest who gives once doesn't retype their name and email for the next gift, brocha or cash
@@ -1177,13 +1214,14 @@
       if (f.elements.catalog_id.value !== id) return;
       var b = f.querySelector("button");
       b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.disabled = !!lock;
+      if (lock) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");   // (not `disabled`: Tab would start from the top of the page again)
     });
   }
   document.addEventListener("submit", function (e) {
     var form = e.target;
     if (e.defaultPrevented || !form.hasAttribute("data-plus")) return;
     e.preventDefault();
+    if (form.querySelector("button").getAttribute("aria-disabled")) return;
     var pick = form.getAttribute("data-plus") === "pick", id = form.elements.catalog_id.value;
     var data = new FormData(form), off = pick && form.querySelector("button").getAttribute("aria-pressed") === "true";
     if (off) data.append("off", "1");
@@ -1732,6 +1770,8 @@
     im.hidden = false;
     im.src = canvas.toDataURL("image/png");
   });
+  // printed another way (Ctrl+P, a phone's menu) the card itself is printed, never the picture of an earlier version
+  window.addEventListener("afterprint", function () { document.getElementById("card-print-img").hidden = true; });
   var share = document.getElementById("card-share");
   try {
     if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "card.png", { type: "image/png" })] })) {
@@ -2092,6 +2132,59 @@ document.addEventListener("DOMContentLoaded", function () {
   row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
 })();
 
+// 2026-12-29: a slip in an email address ("gmial.com"). Everything we send goes there, a guest's way back to their gift too, so the
+// page asks. Nobody is held up twice: pressed again, the form goes as it is.
+(function () {
+  var MAIL_HOSTS = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "walla.co.il", "walla.com"];
+  var MAIL_REAL = MAIL_HOSTS.concat("mail.com", "ymail.com", "email.com");   // one letter from gmail.com, and real
+  function oneSlip(a, b) {   // one letter missing, added or wrong, or two that changed places
+    for (var i = 0; i < a.length && a[i] === b[i];) i++;
+    var x = a.slice(i), y = b.slice(i);
+    return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  }
+  function mailSlip(address) {
+    var at = address.lastIndexOf("@"), host = address.slice(at + 1).trim().toLowerCase();
+    if (at < 1 || !host || MAIL_REAL.indexOf(host) >= 0) return "";
+    var meant = /^gmail(\.|$)/.test(host) ? "gmail.com" : MAIL_HOSTS.filter(function (h) { return oneSlip(host, h); })[0];
+    return meant ? address.slice(0, at + 1) + meant : "";
+  }
+  // (end of mailSlip)
+  var BOX = "input[type=email]:not([data-as-is])", tpl = document.getElementById("mail-slip");
+  if (!tpl || !tpl.content) return;
+  function note(box) { return box.slipNote && box.slipNote.isConnected ? box.slipNote : null; }
+  function ask(box) {   // true when the question has only now been put
+    var meant = mailSlip(box.value), old = note(box);
+    if (old && old.getAttribute("data-for") === box.value) return !box.slipHeld && Date.now() - box.slipAt < 800;   // (the press that left the box)
+    if (old) old.remove();
+    if (!meant) return false;
+    var p = tpl.content.firstElementChild.cloneNode(true);
+    p.setAttribute("data-for", box.value);
+    p.querySelector("bdi").textContent = meant;
+    p.querySelector("button").addEventListener("click", function () {
+      var send = box.form && box.form.querySelector("button[type=submit], button:not([type])");
+      box.value = meant;
+      p.remove();
+      (send || box).focus({ preventScroll: true });   // (not the box: that opens a phone's keyboard)
+    });
+    var label = box.closest("label");
+    if (label) label.after(p); else box.form.appendChild(p);
+    box.slipNote = p;
+    box.slipAt = Date.now();
+    box.slipHeld = false;
+    return true;
+  }
+  document.addEventListener("change", function (e) { if (e.target.matches && e.target.matches(BOX)) ask(e.target); });
+  document.addEventListener("submit", function (e) {
+    if (e.submitter && e.submitter.formNoValidate) return;
+    var held = Array.prototype.filter.call(e.target.querySelectorAll(BOX), ask)[0];
+    if (!held) return;
+    e.preventDefault();
+    e.stopPropagation();
+    held.slipHeld = true;
+    note(held).querySelector("button").focus();
+  }, true);
+})();
+
 // A box follows the language typed in it: a Hebrew message on the English page, English names in the Hebrew settings. Otherwise the
 // full stop lands on the wrong side. Empty, or with only numbers in it, it goes with the page. A box whose direction never changes
 // (dir="ltr" on emails and links, "rtl"/"ltr" on ready texts) keeps it.
@@ -2107,3 +2200,55 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("pageshow", all);   // (coming back to a page, the browser puts back what was typed)
   all();
 })();
+
+// Browsers from before 2021 leave no gap between the parts of a flex row, and there are phones that never get a newer one: "Mark thanked"
+// stood against "Cancel reservation", and a tick against its words. There the space goes on the parts themselves.
+(function flexGap() {
+  function known() {
+    var d = document.createElement("div");
+    d.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
+    d.appendChild(document.createElement("i"));
+    d.appendChild(document.createElement("i"));
+    document.body.appendChild(d);
+    var tall = d.offsetHeight;
+    document.body.removeChild(d);
+    return tall === 1;
+  }
+  function room(el, side, gap) {   // what's there already counts, also a margin that takes all the space there is
+    if (gap > (parseFloat(getComputedStyle(el)[side]) || 0)) el.style[side] = gap + "px";
+  }
+  function beside(el, step) {      // the next thing in the row: another part, or bare words (true)
+    var n = el[step];
+    while (n && (n.nodeType === 8 || n.nodeType === 3 && !n.data.trim())) n = n[step];
+    return n && (n.nodeType === 3 || n);
+  }
+  function all() {
+    document.querySelectorAll("body *").forEach(function (box) {
+      if (box.flexGap || box.ownerSVGElement) return;
+      var s = getComputedStyle(box);
+      if (s.display === "none") return;        // shut now: looked at again after the press that opens it
+      box.flexGap = true;
+      if (!/flex$/.test(s.display)) return;
+      var down = /^column/.test(s.flexDirection), end = down ? "marginBottom" : "marginInlineEnd";
+      var gap = parseFloat(down ? s.rowGap : s.columnGap) || 0, lines = !down && s.flexWrap !== "nowrap" && parseFloat(s.rowGap) || 0;
+      Array.prototype.forEach.call(box.children, function (el) {
+        if (getComputedStyle(el).position === "absolute") return;
+        if (gap && beside(el, "nextSibling")) room(el, end, gap);
+        if (gap && beside(el, "previousSibling") === true) room(el, down ? "marginTop" : "marginInlineStart", gap);
+        if (lines) room(el, "marginBottom", lines);
+      });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    if (known()) return;
+    all();
+    document.addEventListener("click", function () { setTimeout(all, 0); });   // a window that opened, a gift that was added
+  });
+})();
+
+// Tab onto something that's half out of sight: the browser leaves a link in the black bar cut off, and a box for a longer text or a date under
+// the header (it only looks whether the first line is on the screen). How far things keep from the header is in style.css ("In sight").
+document.addEventListener("keyup", function (e) {
+  var el = document.activeElement;
+  if (e.key === "Tab" && el && el !== document.body && "scrollBehavior" in el.style) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+});

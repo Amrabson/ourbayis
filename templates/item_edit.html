@@ -13,6 +13,7 @@
       {% endif %}
       <form method="post" class="stack-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="seen" value="{{ seen }}">
         <fieldset class="sheet-group">
           <legend>{{ t('item_edit_what') }}</legend>
           <div class="form-2col">

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import gift_media, price_line, gift_facts with context %}
+{% from "_cards.html" import gift_media, price_line, gift_facts, want_line with context %}
 {% block title %}{{ tf('conc_title', name=pick(item, 'name')) }}{% endblock %}
 {% block meta_desc %}{{ meta_desc }}{% endblock %}
 {% block head_extra %}{{ preconnect_links(item) }}{% endblock %}
@@ -23,12 +23,14 @@
         <h1 class="item-title send-title" dir="auto">{{ pick(item, 'name') }}{% if qty > 1 %} <span class="left-x bdi">×{{ qty }}</span>{% endif %}</h1>
         {{ price_line(item, 'item-price') }}
         {{ gift_facts(item) }}
+        {% if ritem %}{{ want_line(ritem) }}{% endif %}
         {% if not reg %}<p><a class="link-arrow" href="{{ item_url(item) }}"><span aria-hidden="true">{{ '→' if rtl else '←' }}</span> {{ t('conc_back_item') }}</a></p>{% endif %}
         {% set many, sum_store = false, store %}{% include "_concierge_sum.html" %}
       </div>
       <div class="item-main">
         <form id="conc-form" class="send-form stack-form" method="post" action="{{ url_for('concierge_form', slug=slug) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="form_key" value="{{ form_key }}">
           <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <input type="hidden" name="occasion" value="{{ occ }}">
           {% if reg %}{% if other %}<input type="hidden" name="to" value="{{ reg['slug'] }}">{% else %}<input type="hidden" name="reg" value="{{ reg['slug'] }}"><input type="hidden" name="ri" value="{{ ritem['id'] }}"><input type="hidden" name="qty" value="{{ qty }}">{% endif %}{% endif %}

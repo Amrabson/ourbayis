@@ -18,7 +18,7 @@ if project_home not in sys.path:
 
 # Live-server switches (also written to instance/ob.env by setup-server):
 # login cookies only over https, and trust PythonAnywhere's proxy headers
-# (rate-limit keys still use request.remote_addr only, never a client-supplied header).
+# (rate limits use request.remote_addr and the signed session, never another client-supplied header).
 os.environ.setdefault("OB_SECURE_COOKIES", "1")
 os.environ.setdefault("OB_TRUST_PROXY", "1")
 

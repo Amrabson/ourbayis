@@ -80,8 +80,9 @@ def test_reservation_mail_to_the_couple_has_picture_name_and_dashboard_button(cl
     assert 'dir="ltr"' in html and "Bayis" in html
     dash = [u for u in _urls(text) if u.endswith("/dashboard")][0]
     assert f'href="{dash}"' in html and "Open your dashboard" in html
-    assert f'<img src="{IMG}"' in html and 'alt="Electric kettle"' in html
-    assert 'width="160"' in html and 'height="160"' in html
+    assert f'<img src="{IMG}"' in html and 'width="112"' in html and 'height="112"' in html
+    # the name stands beside the picture: said once, also when a filter blocks the picture
+    assert 'alt=""' in html and html.count("Electric kettle</bdi></td>") == 1
 
 
 def test_no_picture_no_img_tag(client, app_module):
@@ -241,6 +242,32 @@ def test_reminder_mail_from_manage_py(client, app_module, monkeypatch):
     assert "Electric kettle" in html and "View the registry" in html and f'<img src="{IMG}"' in html
 
 
+# ------------------------------------------------------------------ the site's own look
+def test_emails_look_like_the_site(client, app_module):
+    """The site has been black on white, in one plain letter, since 2026-11-30. The emails kept the navy, gold and serif for a month."""
+    css = open(os.path.join(app_module.app.root_path, "static", "style.css"), encoding="utf-8").read()
+    v5 = css[css.index("--paper: #ffffff"):]
+    allowed = set(re.findall(r"#[0-9a-f]{6}", v5[:v5.index("}")]))
+    admin_login(client)
+    for kind, _label in app_module.MAIL_PREVIEW_KINDS:
+        html = client.get(f"/admin/mail-preview/{kind}?lang=en").get_data(as_text=True)
+        assert set(re.findall(r"#[0-9a-fA-F]{6}\b", html)) <= allowed, kind
+        assert "serif" not in html.replace("sans-serif", "") and "italic" not in html and "Georgia" not in html
+
+
+def test_a_button_and_not_its_address_too(client, app_module):
+    """A private link is 60 letters nobody reads: it's behind the button, and in the text version of the email."""
+    slug, ids = _setup(client)
+    _, token = _reserve(app_module, slug, ids[0])
+    text, html = _both(_row("malka@example.com", "Your gift for%"))
+    assert f"/g/{token}" in text and html.count(f"/g/{token}") == 1
+    assert "border-radius:999px" in html
+    assert html.count("overflow-wrap:anywhere") >= 1     # one long word in a message made the whole email wider than a phone
+    # two buttons: the first one is the step to take
+    first, second = re.findall(r'<td align="center" bgcolor="(#\w+)"', html)
+    assert first != second
+
+
 # ------------------------------------------------------------------ sending
 def test_sender_builds_multipart_alternative_and_legacy_rows_stay_text(app_module, monkeypatch):
     import ob_mail
@@ -305,6 +332,7 @@ def test_preview_routes_need_admin(client):
 
 def test_preview_renders_every_kind_in_both_languages(client, app_module):
     admin_login(client)
+    assert 'href="/admin/mail-preview"' in client.get("/admin/outbox").get_data(as_text=True)    # nothing led to it for three days
     index = client.get("/admin/mail-preview").get_data(as_text=True)
     for kind, _label in app_module.MAIL_PREVIEW_KINDS:
         assert f"/admin/mail-preview/{kind}?lang=en" in index

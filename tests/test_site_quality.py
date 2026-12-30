@@ -73,3 +73,22 @@ def test_share_previews_say_whose_list_and_whats_open(client):
     he = client.get("/sample?lang=he").get_data(as_text=True)
     assert "og-registry-he.png" in he and "רשימת המתנות שלנו" in he
     assert "og-home-en.png" in client.get("/catalog?lang=en").get_data(as_text=True)
+
+
+def test_nothing_is_left_of_the_old_navy_and_gold(client):
+    """The colours of 2026-11-30 replaced navy, gold and parchment on the pages. The emails, the icons, the QR code and the drawings
+    in place of a picture kept them for a month (2026-12-29)."""
+    import json
+    from pathlib import Path
+    root = Path(client.application.root_path)
+    old = re.compile("#(223354|18233b|c9a24a|a5762a|8a5f1e|faf6ec)", re.I)
+    files = [*root.glob("*.py"), *root.glob("templates/**/*.html"), root / "static" / "app.js", *root.glob("static/**/*.svg")]
+    assert len(files) > 100
+    assert [f.name for f in files if old.search(f.read_text(encoding="utf-8"))] == []
+    # what Google is given as our logo and as a guide's picture are files we have, in the present look
+    for page in ("/", "/guides/giving-a-gift-as-a-group", "/guides/giving-a-gift-as-a-group?lang=he"):
+        html = client.get(page).get_data(as_text=True)
+        data = [json.loads(m) for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+        pics = re.findall(r"/static/([\w-]+\.png)", json.dumps(data))
+        assert "icon-512.png" in pics and all((root / "static" / p).is_file() for p in pics), page
+        assert ("og-home-he.png" in pics) == page.endswith("lang=he")

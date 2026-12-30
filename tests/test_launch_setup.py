@@ -75,6 +75,7 @@ def test_check_and_app_refuse_placeholder_settings(app_module, tmp_path):
 def test_daily_runs_every_job_and_keeps_going_after_a_failure(app_module, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("OB_BACKUP_DIR", str(tmp_path / "bk"))
     monkeypatch.setenv("OB_BASE_URL", "https://ourbayis.example")
+    monkeypatch.setattr(app_module, "il_rest_now", lambda when=None: False)
     sys.modules.pop("manage", None)
     import manage
     ran = []

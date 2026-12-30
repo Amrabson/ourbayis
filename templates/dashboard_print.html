@@ -4,14 +4,14 @@
 {% from "_date.html" import simcha_date with context %}
 {% block head %}
 <style>
-  /* Registry insert, 2 per A4 sheet, in the registry's own cover. Inline is fine: style-src allows unsafe-inline.
+  /* Registry insert, 2 beside each other on a sheet (A4 or Letter), in the registry's own cover. Inline is fine: style-src allows unsafe-inline.
      The band is an <img>, because browsers leave background pictures out of a printout. */
   .insert-page { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; padding: 1.5rem 0; }
   .insert-card {
-    width: 9.5cm; height: 13.5cm; border: 1px solid #ddd9d0; border-radius: 14px; overflow: hidden; background: #fff; color: #141414;
+    width: 9cm; height: 13.5cm; border: 1px solid #ddd9d0; border-radius: 14px; overflow: hidden; background: #fff; color: #141414;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
-  .insert-band { display: block; width: 9.5cm; height: 2.375cm; flex: none; }
+  .insert-band { display: block; width: 9cm; height: 2.25cm; flex: none; }
   .insert-plain { width: 100%; height: .5cm; flex: none; background: #c4314b; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .insert-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3cm; padding: .6cm .9cm; }
   .insert-names { margin: 0; font-weight: 800; font-size: 1.75rem; line-height: 1.12; letter-spacing: -.02em; }
@@ -22,7 +22,8 @@
   .print-toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin: 1rem 0; }
   @media print {
     .site-header, .site-footer, .print-toolbar, .flash-stack, .flash { display: none !important; }
-    .insert-page { padding: 0; }
+    .wrap.section { max-width: none; padding: 0; }
+    .insert-page { flex-wrap: nowrap; gap: 3mm; padding: 0; }
     .insert-card { break-inside: avoid; }
   }
 </style>
@@ -46,7 +47,7 @@
         <p class="insert-tagline">{{ t('print_insert_tagline') }}</p>
         <img class="insert-qr" src="{{ url_for('dashboard_qr') }}" alt="QR">
         <p class="insert-scan">{{ t('print_insert_scan') }}</p>
-        <p class="insert-url bdi">{{ registry_share_url(reg['slug']) | replace('https://', '') | replace('http://', '') }}</p>
+        <p class="insert-url"><bdi>{{ registry_share_url(reg['slug']) | replace('https://', '') | replace('http://', '') }}</bdi></p>
       </div>
     </div>
     {% endfor %}

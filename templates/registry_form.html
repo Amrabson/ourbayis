@@ -19,6 +19,7 @@
       <h1 class="sheet-title">{{ t('redit_title' if reg else 'rnew_title') }}</h1>
       <form method="post" action="{{ url_for('registry_edit') if reg else url_for('registry_new', another=request.args.get('another') or None) }}" class="stack-form"{% if reg %} data-guard{% if form %}="unsaved"{% endif %}{% endif %}>
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% if reg %}<input type="hidden" name="seen" value="{{ form.get('seen', '') if form else seen_marks(settings_shown(reg)) }}">{% endif %}
 
         {% if reg %}{{ part('rf-details', 'rform_step_details', pick(reg, 'couple_names') or '') }}{% else %}<section class="rform-sec" id="rf-details">{% endif %}
 

@@ -1,7 +1,10 @@
 {% extends "base.html" %}
-{% from "_cards.html" import price_line, basket_thumb with context %}
+{% from "_cards.html" import price_line, want_line, basket_thumb with context %}
 {% block title %}{{ t('basket_title') }} — {{ pick(reg, 'couple_names') or pick(reg, 'title') }} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
+{# after "Remove" or "Add": what happened, and the way back from a slip. Never before the form's first button (Enter presses that one) #}
+{% macro basket_did() %}{% if did %}<div class="basket-did"><p tabindex="-1" autofocus>{{ t('basket_out' if out else 'basket_in') }} <bdi>{{ pick(did, 'name') }}</bdi></p>
+        {%- if out %}{% for k in ('qty_', 'give_') %}{% set v = request.form.get(k ~ did['id']) %}{% if v %}<input type="hidden" name="{{ k ~ did['id'] }}" value="{{ v }}">{% endif %}{% endfor %}<button type="submit" class="btn btn-ghost btn-sm" name="add" value="{{ did['id'] }}" formnovalidate aria-label="{{ t('undo') }} — {{ pick(did, 'name') }}">{{ t('undo') }}</button>{% endif %}</div>{% endif %}{% endmacro %}
 {% block content %}
 {% set _back = url_for('registry', slug=reg['slug'], _anchor='gifts') %}
 {# the ids shown here are the basket now: app.js writes them back to this browser's copy #}
@@ -22,6 +25,13 @@
   {% if no_name %}<p class="flash flash-err" role="alert">{{ t('claim_name_required') }}</p>{% endif %}
 
   {% if not lines %}
+  {% if did %}
+  <form method="post" action="{{ url_for('basket_page', slug=reg['slug']) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% for k, v in typed.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    {{ basket_did() }}
+  </form>
+  {% endif %}
   <div class="empty-note">
     <p><strong>{{ t('basket_empty') }}</strong> {{ t('basket_empty_hint') }}</p>
     <a class="btn btn-primary" href="{{ _back }}">{{ t('basket_back') }}</a>
@@ -35,6 +45,7 @@
     <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">{{ t('basket_submit') }}</button>
 
     <div class="basket-lines">
+      {{ basket_did() }}
       {# asked once for everything; "each" shows the question on every gift (CSS). The server reads give_all first #}
       {% if for_all %}
       <fieldset class="give-choice give-pick basket-all">
@@ -53,6 +64,7 @@
           {{ basket_thumb(item) }}
           <div class="basket-line-body">
             <h2 class="basket-name"><bdi>{{ pick(item, 'name') }}</bdi></h2>
+            {{ want_line(item) }}
             {{ price_line(item) }}
             {% if ln.store and (ln.cash or ln.order) %}
             <fieldset class="basket-give">

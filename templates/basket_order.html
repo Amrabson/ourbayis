@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import basket_thumb with context %}
+{% from "_cards.html" import basket_thumb, want_line with context %}
 {% set _many = orders | length > 1 %}
 {% block title %}{{ t('border_h') if _many else t('border_single') }} — {% if reg %}{{ pick(reg, 'couple_names') or pick(reg, 'title') }}{% else %}{{ gset.name }}{% endif %} — {{ brand }}{% endblock %}
 {% block cat_bar %}{% endblock %}
@@ -31,6 +31,7 @@
           {{ basket_thumb(ln.item) }}
           <div class="basket-line-body">
             <h2 class="basket-name"><bdi>{{ pick(ln.item, 'name') }}</bdi>{% if ln.qty > 1 %} <span class="left-x bdi">×{{ ln.qty }}</span>{% endif %}</h2>
+            {{ want_line(ln.item) }}
             <p class="gift-price"><strong class="bdi">₪{{ '{:,}'.format(ln.price) }}</strong></p>
           </div>
         </li>

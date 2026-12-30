@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """A gift we're asked to order for a couple that hasn't given an address yet (2026-12-27). The guest was told it goes "to the address they
 gave us", the couple's own page put a payment link first, and we heard nothing about it until the order's page was open."""
+import re
 from html import unescape
 
 import pytest
@@ -28,6 +29,10 @@ def _run(sql, *args):
     db = _db()
     db.execute(sql, args)
     db.commit()
+
+
+def _couples_mail():
+    return _db().execute("SELECT * FROM mail_outbox WHERE to_addr='a@b.com' ORDER BY id").fetchall()
 
 
 def _to(addr):
@@ -129,3 +134,30 @@ def test_after_ordering_the_guest_goes_back_to_the_couple(shop, lang, back):  # 
     assert links.index("→" if lang == "he" else "←") < links.index(back)
     track = page.split('href="/o/')[1].split('"')[0]
     assert 'class="cat-bar' not in guest.get("/o/" + track).get_data(as_text=True)
+
+
+@pytest.mark.parametrize("lang", ["en", "he"])
+def test_the_button_is_for_the_address(homeless, app_module, lang):
+    """The email asks for one thing, and its only button opened the dashboard (2026-12-29)."""
+    guest, slug, ids = homeless
+    T = i18n.T_HE if lang == "he" else i18n.T_EN
+    _run("UPDATE users SET lang=?", lang)
+    _send(guest, slug, [ids["Kettle"], ids["Platta"]], ["order", "order"])
+    admin, first = _admin(app_module), _reqs()[0]["id"]
+    admin.post(f"/admin/concierge/{first}/status", data=dict(status="paid", csrf_token=get_csrf(
+        admin.get(f"/admin/concierge/{first}").get_data(as_text=True))))
+    reserved, paid = _couples_mail()
+    assert paid["subject"] == T["mail_order_paid_subj"] and "Kettle" in paid["body"] and "{" not in paid["body"]
+    for mail in (reserved, paid):
+        buttons = re.findall(r'<a href="([^"]+)" style="display:inline-block[^>]*>([^<]+)</a>', mail["body_html"])
+        assert [label for _url, label in buttons] == [T["mail_btn_address"], T["mail_btn_dashboard"]]
+        assert buttons[0][0].endswith("/registry/edit" + ("?lang=he" if lang == "he" else "") + "#delivery")
+        assert mail["body_html"].count("#delivery") == 1 and buttons[0][0] in mail["body"]      # the text version still says where
+
+
+def test_when_the_last_gift_is_taken_the_button_adds_more(shop):  # noqa: F811
+    guest, slug, ids = shop
+    _run("DELETE FROM registry_items WHERE name != 'Kettle'")
+    _send(guest, slug, [ids["Kettle"]], ["buy"])
+    html = _couples_mail()[-1]["body_html"]
+    assert html.index(i18n.T_EN["mail_btn_add_more"]) < html.index(i18n.T_EN["mail_btn_dashboard"])

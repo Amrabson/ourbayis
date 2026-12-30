@@ -9,7 +9,8 @@
           </label>
           <details class="conc-more"{% if form.get('guest_phone') or form.get('guest_country') %} open{% endif %}>
             <summary>{{ t('conc_more_about') }}</summary>
-            <label>{{ t('conc_f_phone') }}<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" value="{{ form.get('guest_phone', '') }}"></label>
+            <label>{{ t('conc_f_phone') }}<input name="guest_phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" aria-describedby="conc-phone-hint" value="{{ form.get('guest_phone', '') }}"></label>
+            <p class="hint" id="conc-phone-hint">{{ t('conc_f_phone_hint') }} <bdi dir="ltr">+1 917 555 0100</bdi></p>
             <label>{{ t('conc_f_country') }}<input name="guest_country" maxlength="80" autocomplete="country-name" dir="auto" value="{{ form.get('guest_country', '') }}"></label>
           </details>
 

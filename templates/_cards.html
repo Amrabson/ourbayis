@@ -45,6 +45,14 @@
   </p>
 {%- endmacro %}
 
+{# the colour, size or model the couple asked for: registry gifts only, never catalog rows. On every page where someone buys the gift #}
+{% macro want_line(item) -%}
+  {%- set _want = item['variant'] if 'variant' in item.keys() and 'registry_id' in item.keys() else '' -%}
+  {%- if _want -%}
+  <p class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ _want }}</span></p>
+  {%- endif -%}
+{%- endmacro %}
+
 {# brand · store line, model line, and the two status tags. compact: the guest registry's cards, where the model
    line and the price-check date wait in the gift window; estimate and out-of-stock tags always show #}
 {% macro gift_facts(item, show_model=True, show_tags=True, compact=False, show_want=True) -%}
@@ -57,11 +65,7 @@
   {%- if show_model and 'model' in item.keys() and item['model'] -%}
   <p class="gift-model bdi">{{ pick(item, 'model') }}</p>
   {%- endif -%}
-  {#- the couple's own colour/size/model request: registry items only, never catalog rows #}
-  {%- set _want = item['variant'] if 'variant' in item.keys() and 'registry_id' in item.keys() else '' -%}
-  {%- if _want and show_want -%}
-  <p class="gift-want"><strong>{{ t('item_want_label') }}</strong> <span dir="auto">{{ _want }}</span></p>
-  {%- endif -%}
+  {%- if show_want %}{{ want_line(item) }}{% endif -%}
   {%- set _ps = item['price_status'] if 'price_status' in item.keys() else '' -%}
   {%- set _av = item['availability'] if 'availability' in item.keys() else '' -%}
   {%- if show_tags and ((_ps and item['price_nis'] and not (compact and _ps == 'verified' and item['price_checked_at'])) or _av == 'unavailable') -%}
@@ -196,11 +200,11 @@
           {%- if item['url'] or pay_links or cash_ok -%}
           <div class="gift-cta">
           {%- if st.chip and item['chip_in'] and cash_ok and st.chip.remaining_minor > 0 -%}
-          <button class="btn btn-gold btn-block" type="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('chip_in_btn') }} — {{ pick(item, 'name') }}">{{ t('chip_in_btn') }}</button>
+          <a class="btn btn-gold btn-block" href="#claim-{{ item['id'] }}" role="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('chip_in_btn') }} — {{ pick(item, 'name') }}">{{ t('chip_in_btn') }}</a>
           {%- elif item['url'] -%}
-          <button class="btn btn-primary btn-block" type="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('gift_this') }} — {{ pick(item, 'name') }}">{{ t('gift_this') }}</button>
+          <a class="btn btn-primary btn-block" href="#claim-{{ item['id'] }}" role="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('gift_this') }} — {{ pick(item, 'name') }}">{{ t('gift_this') }}</a>
           {%- else -%}
-          <button class="btn btn-primary btn-block" type="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('give_money_btn') }} — {{ pick(item, 'name') }}">{{ t('give_money_btn') }}</button>
+          <a class="btn btn-primary btn-block" href="#claim-{{ item['id'] }}" role="button" data-modal="claim-{{ item['id'] }}" aria-label="{{ t('give_money_btn') }} — {{ pick(item, 'name') }}">{{ t('give_money_btn') }}</a>
           {%- endif -%}
           {%- if basket %}
           <button class="basket-add" type="button" hidden data-basket-add="{{ item['id'] }}" aria-pressed="false" title="{{ t('basket_add') }}" aria-label="{{ t('basket_add') }} — {{ pick(item, 'name') }}"><svg class="ic basket-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ic basket-check" aria-hidden="true"><use href="#i-check"/></svg></button>

@@ -218,3 +218,18 @@ def test_still_held_when_there_is_room_for_both(app_module, shop):
 def test_new_strings_are_translated():
     for k in [k for k in i18n.T_EN if k.startswith("gfind_")] + ["guest_not_yet_gone", "mail_not_yet_gone"]:
         assert i18n.T_HE[k] != i18n.T_EN[k] and re.search("[א-ת]", i18n.T_HE[k]), k
+
+
+def test_the_couples_own_download_does_not_open_a_guests_page(client, app_module, shop):  # noqa: F811
+    """The key of the form a gift was given with is enough to be led to the guest's private page (/sent/<key>), and since migration 79 it was in
+    the file a couple downloads from their account, which is to have no links of guests in it."""
+    import json
+    slug, ids = shop
+    guest = app_module.app.test_client()
+    key = "0123456789abcdef0123456789abcdef"
+    guest.post(f"/r/{slug}/claim/{ids['Bowl']}", data=dict(csrf_token=get_csrf(guest.get(f"/r/{slug}").get_data(as_text=True)), form_key=key, guest_name="Rivka", guest_email="rivka@example.com"))
+    assert "/g/" in app_module.app.test_client().get("/sent/" + key).get_json()["url"]      # so whoever has the key has the page
+    whole = client.get("/account/export.json").get_data(as_text=True)
+    claim = json.loads(whole)["claims"][0]
+    assert claim["guest_name"] == "Rivka" and key not in whole
+    assert not [k for k in claim if "key" in k or "token" in k or "hash" in k]

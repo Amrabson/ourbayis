@@ -1,5 +1,61 @@
 # TODO
 
+## Scheduled run 2 (2026-12-30)
+- [ ] Owner: no migration, just Reload. **Deploy this one soon if you write to guests on WhatsApp from an order**: until now a number without its country could open a chat with somebody else.
+- [ ] Owner, if you already did that: in the order's history look for "WhatsApp opened" on guests whose number has no + in front, and see in WhatsApp who it went to.
+- [ ] Owner, if you or a couple downloaded the account's data (JSON) since the 29th: don't pass that file on. It can open guests' gift pages.
+- [ ] Owner, on a real phone held sideways: open the menu on the homepage and scroll it to its end.
+- [ ] Fluent Hebrew read: `basket_out`, `basket_in`, `conc_f_phone_hint`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
+## Scheduled run 1 (2026-12-30)
+- [ ] Owner: no migration, just Reload. Deploy it together with the runs of 2026-12-29: run 4 of that day made the catalog wider than a phone, and this one puts it right.
+- [ ] Owner, on a phone: turn on dark mode for websites (Samsung Internet: Menu, Dark mode; Chrome: Settings, Theme) and see that the menu button is there. If you know somebody with an old filtered phone or an iPad from
+      before 2015, open a registry on it once and reserve a gift: this was imitated on a computer.
+- [ ] Owner: "Seen n times" goes up more slowly from now on. It counts people and not programs; what was counted before stays in the number.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
+## Scheduled run 5 (2026-12-29)
+- [ ] Owner: Reload (migration 81 runs on start). If the site is already live, **deploy this one soon**: until now an order placed through us didn't say which colour, size or model the couple asked for.
+- [ ] Owner, if you've already ordered gifts for guests: compare the open orders with "They'd like:" on the couple's registry. After the Reload each order's page shows it.
+- [ ] Owner, with a test registry: reserve a gift as a guest, remove it as the couple, and answer "No, tell them" on the overview. The guest gets one email.
+- [ ] Fluent Hebrew read: `holds_*`, `changed_*`, `removed_held`, `edit_held`, `guest_changed`, `mail_guest_want*`, `mail_gift_changed_*`, `mail_guest_released_many_*`, `account_delete_held*`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
+## Scheduled run 4 (2026-12-29)
+- [ ] Owner: Reload (migration 80 runs on start). Deploy it together with runs 1 to 3.
+- [ ] Owner, with an account that has two registries: open the settings of one, switch to the other in a second tab, then change the delivery address in the first tab and save. It should be on the first one.
+- [ ] Owner: print the Hebrew checklist (`/checklist?lang=he`) and the card for the invitation once, on real paper.
+- [ ] Fluent Hebrew read: `reg_not_yours`, `digest_open`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
+## Scheduled run 3 (2026-12-29)
+- [ ] Owner: no migration, just Reload. Deploy it together with runs 1 and 2.
+- [ ] Owner, with a second phone: open the settings of one registry on both, change the address on one and save, then the message on the other and save. Both changes should be there.
+- [ ] Owner: check that `OB_TRUST_PROXY=1` is in instance/ob.env on the server (setup-server writes it). Without it all visitors seem to come from one address, and the limits count them together.
+- [ ] Fluent Hebrew read: `both_kept`, `both_over`, `mail_slip`, `mail_slip_fix`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
+## Scheduled run 2 (2026-12-29)
+- [ ] Owner: Reload (migration 79 runs on start). Deploy it together with run 1.
+- [ ] Owner, on a real phone: open a registry, press "Reserve this gift" and switch to airplane mode at once. Switch it off and reload, or go back: you should land on the gift's page, and the couple should
+      have one gift, not two.
+- [ ] Owner, on a phone with large letters (Settings, Display, text size): open the homepage and a registry once, and open the menu.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
+## Scheduled run 1 (2026-12-29)
+- [ ] Owner: Reload (migration 78 runs on start). If the site is already live, **deploy this one soon**: a guest who gave a gift, pressed Back and gave another was shown the first one again, and the second
+      was never recorded.
+- [ ] Owner, on a real iPhone and an Android phone: reserve a gift, press Back, reserve another, and see that both are on the overview.
+- [ ] Owner: open More, Emails, "See what the emails look like" once, for the emails in their new look, then send yourself the test email from Setup.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated; the next time it is, it has the new icon and drawings.
+- [ ] Fluent Hebrew read: `mail_btn_address`, `mail_btn_add_more`, `mail_order_paid_body`.
+
+## Scheduled run 5 (2026-12-28)
+- [ ] Owner: no migration, just Reload. The public preview (`tools/export_static.py`) is not regenerated; the next time it is, it has the new budget pages.
+- [ ] Owner: if you mistyped a store's order number, correct it in the last step of the packet. It changes for the other gifts of that order too (untick what isn't in it).
+- [ ] Fluent Hebrew read: `claim_confirmed_many*`.
+
 ## Scheduled run 4 (2026-12-28)
 - [ ] Owner: Reload (migration 77 runs on start).
 - [ ] Owner: when several gifts of one order come from the same store, order them in one cart. The packet lists them, and one order number marks them all. Untick what you left out: the couple is emailed about
@@ -211,6 +267,8 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-29, run 5): with "pay right away" on (`OB_CONCIERGE_PAY_NOW`), a guest gets the payment link at once also for a gift where the couple asked for a colour, size or model. Another size can cost more, or the store may not
+      have that colour. Proposal: such an order waits for you, as one with a "needed by" date does. It changes what those guests are promised on the form, so it isn't built. It's off as long as pay right away is off.
 - [x] The first half built 2026-12-27 (asked once more when it's paid for; a guest still can't type an address). Owner decision (2026-12-27, run 4): a couple that doesn't answer isn't asked for the address again. They get one email when the guest asks us to order, and it's their next step on
       their page; after that the order waits. Proposal: ask once more when the guest has paid ("Your gift is paid for, and we don't know where to send it"), and
       let the guest type an address if they know it. It changes who gives us the address and what guests are told, so it isn't built.
@@ -260,7 +318,7 @@
 - [ ] Optional: a cancel link inside the reminder would need the row kept until after the date; the spec deletes it at send time.
 
 ## New home checklist (2026-12-11)
-- [ ] Look at the printed A4 layout in a real browser (two columns, ~2 pages) and tune `@media print` at the end of style.css.
+- [x] Look at the printed A4 layout in a real browser (two columns, ~2 pages) and tune `@media print` at the end of style.css (scheduled run 4, 2026-12-29).
 - [ ] Watch /checklist in Search Console; add lines to `ob_checklist.LINES` for types people ask about.
 
 ## Paste your list (2026-12-11)

@@ -10,6 +10,11 @@ from test_find_gift import _basket, _db, _give, _paths, _remind, esc, shop  # no
 from test_hold_longer import _day, _ends, _press
 
 
+@pytest.fixture(autouse=True)
+def _weekday(app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "il_rest_ahead", lambda: 0)   # before Shabbos it looks further: test_rest_days.py
+
+
 def _ends_in(hours, reminded="-6 days"):
     _db().execute("UPDATE claims SET expires_at=datetime('now', ?), reminded_at=datetime('now', ?)",
                   (f"+{hours} hours", reminded))
@@ -94,11 +99,12 @@ def test_it_needs_the_site_address_and_runs_daily(app_module, monkeypatch, capsy
 
 
 @pytest.mark.parametrize("sql", ["UPDATE registries SET closed_at='2026-01-01 00:00:00'",
-                                 "UPDATE registry_items SET archived=1"])
+                                 # (removed, and the couple said they still want it: before that nobody is reminded)
+                                 "UPDATE registry_items SET archived=1; UPDATE claims SET still_wanted=1"])
 def test_the_reminder_offers_more_time_only_when_the_page_does(app_module, shop, monkeypatch, sql):
     slug, ids = shop
     _give(app_module, slug, ids["Bowl"])
-    _db().execute(sql)
+    _db().executescript(sql)
     mail, = _remind(monkeypatch)
     assert "extend it" not in mail["body"] and "  " not in mail["body"] and "{" not in mail["body"]
 

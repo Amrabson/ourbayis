@@ -75,11 +75,12 @@ def test_out_of_stock_comes_last_on_a_shelf_and_a_budget(client, app_module):
     db.execute("UPDATE catalog_items SET availability='unavailable' WHERE id=?", (row["id"],))
     db.commit()
     try:
-        for url in ("/gifts/shabbos-table/serving", "/gift-ideas/under-200"):
-            html = client.get(url).get_data(as_text=True)
-            assert html.index("Salad servers") < html.index("Trivets"), url    # both ₪12-15
-        dining = html.split("Trivets")[0]
-        assert "Wine glasses" in dining
+        html = client.get("/gifts/shabbos-table/serving").get_data(as_text=True)
+        assert html.index("Salad servers") < html.index("Trivets")             # both ₪12-15
+        # a budget's page has some of each type: one that's out of stock only when there's little else (2026-12-28)
+        assert "Trivets" not in client.get("/gift-ideas/under-200").get_data(as_text=True)
+        full = [client.get(f"/catalog?cat=dining&price=under200&page={n}").get_data(as_text=True) for n in (1, 2, 3)]
+        assert "Trivets" in full[2] and "Trivets" not in full[0]
     finally:
         db.execute("UPDATE catalog_items SET availability=? WHERE id=?", (row["availability"], row["id"]))
         db.commit()
