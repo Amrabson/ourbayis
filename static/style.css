@@ -3113,6 +3113,10 @@ body.has-basket .flash-toast { bottom: 96px; }
 .basket-page .back-to-list { margin: 0 0 14px; }
 .basket-page .page-sub, .bpage .page-sub { margin-top: 0; }
 .basket-changed p { margin: 4px 0 0; }
+.basket-did { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 18px; padding: 12px 18px; border-radius: 16px; background: var(--paper-deep); }
+.basket-did p { margin: 0; flex: 1 1 14rem; }
+.basket-did p:focus, .basket-did p:focus-visible { outline: none; box-shadow: none; }
+#conc-phone-hint bdi { white-space: nowrap; }
 .basket-form { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
 .basket-details { background: var(--paper-deep); border-radius: 20px; padding: clamp(18px, 3vw, 28px); position: sticky; top: 92px; }
 .basket-details h2 { margin: 0 0 10px; font-size: 1.3rem; }

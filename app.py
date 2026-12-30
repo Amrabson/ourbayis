@@ -740,15 +740,38 @@ def form_price(raw, top=PRICE_MAX_NIS):
         return 0
 
 
-def wa_number(raw):
-    """Digits for a wa.me link. wa.me needs the international form: a number
-    typed locally with a leading 0 (e.g. 050-123-4567) is taken as Israeli."""
-    digits = re.sub(r"\D", "", raw or "")
-    if (raw or "").strip().startswith("00"):
-        digits = digits[2:]
-    elif digits.startswith("0"):
+# How people write the country they live in, for the number in front of their phone number
+DIAL_CODES = (
+    ("61", r"australia|אוסטרליה"), ("27", r"south africa|דרום אפריקה"), ("972", r"israel|ישראל"),
+    ("1", r"\bu\.? ?s\.?( ?a)?\b|united states|states of america|^america|canada|ארה[\"״']?ב|ארצות הברית|^אמריקה|קנדה"),
+    ("44", r"\bu\.? ?k\b|united kingdom|britain|england|scotland|אנגליה|בריטניה"),
+    ("32", r"belgium|בלגיה"), ("33", r"france|צרפת"), ("41", r"switzerland|שוו?ייץ"), ("43", r"austria|אוסטריה"), ("49", r"germany|גרמניה"))
+
+
+def wa_number(raw, country=""):
+    """The digits for a wa.me link, with the country in front; "" when there's no telling which country it is. People abroad type their
+    number as at home: "(917) 555-1234" was opened as it stood, and 91 is India."""
+    raw = (raw or "").replace("(0)", "")   # +44 (0)7911 ...
+    digits = re.sub(r"\D", "", raw.split("+", 1)[-1])
+    code = next((c for c, names in DIAL_CODES if re.search(names, (country or "").strip(), re.I)), "")
+    whole = "+" in raw
+    if not whole and (digits.startswith("00") or digits.startswith("011") and len(digits) > 11):   # (011: how Americans dial abroad)
+        whole, digits = True, digits[2 if digits.startswith("00") else 3:]
+    if whole:
+        pass
+    elif re.fullmatch(r"05\d{8}|0[23489]\d{7}", digits) and code in ("", "1", "44", "972"):
         digits = "972" + digits[1:]
-    return digits
+    elif digits.startswith("0"):
+        code = code or ("44" if re.fullmatch(r"07\d{9}", digits) else "")   # (ten digits from 07 can be Israel, South Africa or France)
+        digits = code + digits[1:] if code and code != "1" else ""
+    elif re.fullmatch(r"[2-9]\d\d[2-9]\d{6}", digits) and code in ("", "1"):
+        digits = "1" + digits
+    elif re.fullmatch(r"5\d{8}", digits) and code in ("", "1", "972"):
+        digits = "972" + digits
+    elif len(digits) < 11:
+        digits = code + digits if code and code != "1" else ""
+    digits = re.sub(r"^(%s)0" % "|".join(c for c, _names in DIAL_CODES if c != "1"), r"\1", digits)   # +972 052-...
+    return digits if 9 <= len(digits) <= 15 else ""
 
 
 app.jinja_env.filters["wa_number"] = wa_number
@@ -5388,7 +5411,7 @@ def admin_concierge_detail(req_id):
                            am=_concierge_amounts_text(row, "en", (item["store"] if item else "") or ""),
                            total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
                            money=concierge_money_view(row), currencies=CONCIERGE_CURRENCIES,
-                           ppm_link=concierge_paypalme_link(_concierge_sum(_concierge_due(db, row))), wa_ok=len(wa_number(row["guest_phone"])) >= 8,
+                           ppm_link=concierge_paypalme_link(_concierge_sum(_concierge_due(db, row))), wa_to=wa_number(row["guest_phone"], row["guest_country"]),
                            guest_msg=db.execute("SELECT * FROM concierge_log WHERE request_id=? AND kind='guest:message'"
                                                 " ORDER BY id DESC LIMIT 1", (req_id,)).fetchone(),
                            conv=concierge_conversation(db, req_id),
@@ -5603,8 +5626,8 @@ def admin_concierge_whatsapp(req_id, key):
     row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
     if not row:
         abort(404)
-    number = wa_number(row["guest_phone"])
-    if len(number) < 8:
+    number = wa_number(row["guest_phone"], row["guest_country"])
+    if not number:
         flash("No usable WhatsApp number on this request.", "err")
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
     if key == "quote":

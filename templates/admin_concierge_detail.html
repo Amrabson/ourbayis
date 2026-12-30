@@ -224,7 +224,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:' ~ u['key']) %} data-confirm="Already sent on {{ sent['mail:' ~ u['key']][:16] }}. Send again?"{% endif %}>{{ 'Send again' if sent.get('mail:' ~ u['key']) else 'Send to ' ~ row['guest_email'] }}</button>
           </form>
-          {% if wa_ok %}<form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key=u['key']) }}" target="_blank" class="inline-form">
+          {% if wa_to %}<form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key=u['key']) }}" target="_blank" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-ghost btn-sm conc-wa" type="submit">WhatsApp</button>
           </form>{% endif %}
@@ -280,11 +280,11 @@
     <label>Payment link for ₪{{ due_total }}{% if due_n > 1 %} ({{ due_n }} gifts){% endif %}{% if am['approx'] %} ({{ row['currency'] }}){% endif %}<input name="pay_link" type="url" required maxlength="500" placeholder="https://" autocomplete="off" value="{{ ppm_link }}"></label>
     <button class="btn btn-primary btn-sm" type="submit"{% if sent.get('mail:quote') %} data-confirm="A quote was already sent on {{ sent['mail:quote'][:16] }}. Send another?"{% endif %}>{{ 'Send the quote again' if sent.get('mail:quote') else 'Send the quote' }}</button>
   </form>
-  {% if wa_ok %}
+  {% if wa_to %}
   <form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key='quote') }}" target="_blank" class="inline-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <button class="btn btn-ghost btn-sm conc-wa" type="submit">Send the quote on WhatsApp</button>
-    <span class="hint">to {{ row['guest_phone'] }}{% if not row['pay_link'] and not ppm_link %}; replace [PAYMENT LINK] in WhatsApp before sending{% endif %}</span>
+    <span class="hint">to +{{ wa_to }} (typed {{ row['guest_phone'] }}){% if not row['pay_link'] and not ppm_link %}; replace [PAYMENT LINK] in WhatsApp before sending{% endif %}</span>
   </form>
   {% endif %}
   {% if ppm_link %}<p class="hint">Filled in from your PayPal.me for ₪{{ due_total }}{% if row['currency'] != 'ILS' %} in {{ row['currency'] }}, at today's rate rounded up{% endif %}: check the amount before sending.</p>{% endif %}
@@ -329,7 +329,7 @@
       <tr><th>Item</th><td>{% if is_link %}<a href="{{ item['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}) <span class="badge badge-plain">from a link</span>{% elif item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}{% if row['qty'] > 1 %} × {{ row['qty'] }}{% endif %}</td></tr>
       <tr><th>Price at request</th><td>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = ₪{{ am['total'] }}</td></tr>
       <tr><th>Guest</th><td><bdi>{{ row['guest_name'] }}</bdi> &lt;{{ row['guest_email'] }}&gt;</td></tr>
-      <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}</td></tr>
+      <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}{% if row['guest_phone'] and not wa_to %} <span class="hint">There's no telling which country this number is in, so there's no WhatsApp button. Ask by email.</span>{% endif %}</td></tr>
       <tr><th>Country</th><td>{{ row['guest_country'] or '—' }}</td></tr>
       <tr><th>Payment link currency</th><td>{{ row['currency'] }}</td></tr>
       <tr><th>Language</th><td>{{ row['lang'] }}</td></tr>
