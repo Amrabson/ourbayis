@@ -1529,7 +1529,7 @@ html[dir="rtl"] .guide-toc .guide-card:hover { background: linear-gradient(270de
 .legal-head .terms-draft { max-width: 760px; margin-top: 18px; }
 .legal-grid { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 72px); }
 .legal-body { max-width: 720px; }
-.legal-sec { padding-top: 22px; margin-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 96px; }
+.legal-sec { padding-top: 22px; margin-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: var(--under-head); }
 .legal-sec:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
 .legal-body .legal-contact { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--navy); }
 .legal-page .form-rail a { font-size: .9rem; padding-top: 7px; padding-bottom: 7px; }
@@ -2049,7 +2049,7 @@ main:focus { outline: none; }
 .gift-options { margin: 0; font-size: .82rem; color: var(--ink-soft); }
 .gift-options a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .gift-options a:hover { color: var(--navy); }
-.item-options { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.item-options { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); scroll-margin-top: var(--under-head); }
 .item-options .item-h { margin-bottom: 4px; }
 .item-options-sub { margin: 0 0 14px; }
 .opt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -2163,7 +2163,7 @@ main:focus { outline: none; }
 /* 2026-11-24: /compare in sections by category with chip jump links; "Compare before you choose" box on guides */
 .cmp-jump ul { list-style: none; padding: 0; }
 .cmp-jump-n { margin-inline-start: 6px; font-size: .85em; color: var(--ink-soft); }
-.cmp-sec { scroll-margin-top: 90px; }
+.cmp-sec { scroll-margin-top: var(--under-head); }
 .cmp-sec + .cmp-sec { margin-top: 28px; }
 .cmp-sec-h { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .guide-cmp { margin-top: clamp(40px, 6vw, 64px); padding-top: 26px; border-top: 1px solid var(--navy); }
@@ -2377,7 +2377,7 @@ html[dir="rtl"] .hx-tag { padding: 6px 8px 6px 12px; }
 .hx-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(196, 49, 75, .35); }
 
 /* 2. two doors */
-.hx-start { background: var(--paper-deep); padding: clamp(36px, 5vw, 64px) 0; scroll-margin-top: 80px; }
+.hx-start { background: var(--paper-deep); padding: clamp(36px, 5vw, 64px) 0; scroll-margin-top: var(--under-head); }
 .hx-start-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 3vw, 28px); }
 .hx-door { background: #fff; border-radius: 24px; padding: clamp(24px, 3.5vw, 40px); display: flex; flex-direction: column; }
 .hx-door h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); margin: 0 0 12px; }
@@ -4390,7 +4390,7 @@ img[style*="none"] + .pic-alt { display: block; }
 .type-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .type-head .ideas-group-h { margin: 0; }
 .type-head .link-arrow { flex: none; }
-.type-shelf .ideas-group-h { scroll-margin-top: 90px; }
+.type-shelf .ideas-group-h { scroll-margin-top: var(--under-head); }
 @media (min-width: 900px) { .type-shelf .gift-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* the couple's keilim */
@@ -4542,7 +4542,7 @@ img[style*="none"] + .pic-alt { display: block; }
 .ck-cost summary { cursor: pointer; font-weight: 600; }
 .ck-cost .hint { margin-top: 14px; }
 .ideas-part { padding-bottom: 12px; }
-#collections { scroll-margin-top: 90px; margin-top: 30px; margin-bottom: 14px; }
+#collections { scroll-margin-top: var(--under-head); margin-top: 30px; margin-bottom: 14px; }
 .hx-give { padding: clamp(36px, 5vw, 64px) 0; }
 .hx-give-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px clamp(28px, 6vw, 88px); align-items: start; }
 .hx-give-grid > div > p { color: var(--ink-soft); font-size: 1.05rem; max-width: 42ch; }
@@ -4744,6 +4744,24 @@ details.track-msg { margin-bottom: 28px; }
 @supports not (width: clamp(1px, 2px, 3px)) {
   .home .sec-inner, .hx-wrap, .site-header .header-inner { padding-left: 16px; padding-right: 16px; }
   .hx-hero, .hx-start, .hx-send, .hx-brands, .reg-hero, .catalog-head, .coll-head, .ck-head, .req-band { padding-top: 32px; padding-bottom: 32px; }
+}
+
+/* In sight (2026-12-30): what a press of Tab or a link to a part of the page leads to has to stand clear of the header, which stays at the top,
+   and of a bar at the bottom. Somebody without a mouse was on a button they couldn't see. --under-head = the header with the row of categories. */
+:root { --under-head: 8.5rem; --over-bar: 7rem; }
+main a, main button, main input, main select, main textarea, main summary, main [tabindex],
+.site-footer a, .site-footer button { scroll-margin-top: var(--under-head); scroll-margin-bottom: var(--over-bar); }
+dialog a, dialog button, dialog input, dialog select, dialog textarea, dialog summary { scroll-margin-top: 1rem; scroll-margin-bottom: 5rem; }   /* (.modal-go) */
+.starter-bar button, .starter-bar a, .ck-bar button, .ck-bar a, .rform-save button, .rform-save a, .left-order-go button, .left-order-go a, .modal-go button { scroll-margin-bottom: 0; }
+@media (min-width: 901px) { .catalog-page { --under-head: 15rem; } }   /* its filters stay at the top too */
+/* The open menu is never taller than what's left under the header: on a phone held sideways its end couldn't be reached. */
+@media (max-width: 1200px) { .site-header .main-nav { max-height: calc(100vh - 100%); max-height: calc(100dvh - 100%); overflow-y: auto; overscroll-behavior: contain; } }
+/* A phone held sideways, or a page zoomed far in: the header took a third of the screen all the way down. There it goes up with the page. */
+@media (max-height: 480px) {
+  :root { --under-head: 1rem; --over-bar: 5rem; }
+  .catalog-page { --under-head: 1rem; }
+  .site-header { position: relative; }
+  .filter-bar { position: static; }
 }
 
 /* Windows high contrast (2026-12-30) leaves backgrounds out. What is only a background says nothing there: which filter, answer or tab is

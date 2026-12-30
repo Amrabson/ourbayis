@@ -1214,13 +1214,14 @@
       if (f.elements.catalog_id.value !== id) return;
       var b = f.querySelector("button");
       b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.disabled = !!lock;
+      if (lock) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");   // (not `disabled`: Tab would start from the top of the page again)
     });
   }
   document.addEventListener("submit", function (e) {
     var form = e.target;
     if (e.defaultPrevented || !form.hasAttribute("data-plus")) return;
     e.preventDefault();
+    if (form.querySelector("button").getAttribute("aria-disabled")) return;
     var pick = form.getAttribute("data-plus") === "pick", id = form.elements.catalog_id.value;
     var data = new FormData(form), off = pick && form.querySelector("button").getAttribute("aria-pressed") === "true";
     if (off) data.append("off", "1");
@@ -2244,3 +2245,10 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("click", function () { setTimeout(all, 0); });   // a window that opened, a gift that was added
   });
 })();
+
+// Tab onto something that's half out of sight: the browser leaves a link in the black bar cut off, and a box for a longer text or a date under
+// the header (it only looks whether the first line is on the screen). How far things keep from the header is in style.css ("In sight").
+document.addEventListener("keyup", function (e) {
+  var el = document.activeElement;
+  if (e.key === "Tab" && el && el !== document.body && "scrollBehavior" in el.style) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+});
