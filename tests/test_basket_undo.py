@@ -77,6 +77,14 @@ def test_taken_by_somebody_else_meanwhile(shop):  # noqa: F811
     assert i18n.T_EN["basket_gone_t"] in page and _did(page) == ""
 
 
+def test_a_gift_the_couple_removed_is_not_named(shop):  # noqa: F811
+    guest, slug, ids = shop
+    page = _open(guest, slug, [ids["Kettle"], ids["Towels"]])
+    _run("UPDATE registry_items SET archived=1 WHERE id=?", ids["Kettle"])
+    page = _press(guest, slug, page, [ids["Kettle"], ids["Towels"]], remove=ids["Kettle"])
+    assert "Kettle" not in page and _did(page) == ""
+
+
 @pytest.mark.parametrize("what", ["999999", "abc", "<b>", ""])
 def test_a_number_that_was_not_in_the_basket_says_nothing(shop, what):  # noqa: F811
     guest, slug, ids = shop

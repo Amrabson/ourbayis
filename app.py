@@ -9232,7 +9232,7 @@ def basket_page(slug):
         lines, gone = _basket_lines(db, reg, _basket_ids([str(i) for i in ids + add if str(i) != drop]))
         did = None   # what the press did, said on the page: it opens at its top again
         if drop in map(str, ids):
-            did = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=?", (int(drop), reg["id"])).fetchone()
+            did = db.execute("SELECT * FROM registry_items WHERE id=? AND registry_id=? AND archived=0", (int(drop), reg["id"])).fetchone()
         elif add:
             did = next((ln["item"] for ln in lines if ln["item"]["id"] in add), None)
         return _basket_render(reg, lines, gone, did=did, out=bool(drop))
