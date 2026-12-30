@@ -65,8 +65,17 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
 - To look at it: Playwright with style.css passed through a filter that takes out what the old browser doesn't know; CDP `Emulation.setAutoDarkModeOverride`; `forcedColors: "active"` (not with fullPage pictures, they
   come out in the usual colours). `tests/test_older_phones.py` names what's missing.
 
+## In sight: without a mouse, and on a phone held sideways (2026-12-30)
+- What Tab or a link to a part of the page leads to keeps clear of the header (`--under-head`, 8.5rem: the header with the row of categories is 121px) and of a bar at the bottom (`--over-bar`), by `scroll-margin` on
+  every link, button and box in `main`, the footer and a `dialog`: the block "In sight" near the end of style.css. **A section on a public page that a link jumps to gets `scroll-margin-top: var(--under-head)`**, not a
+  number. The buttons of a new sticky bar at the bottom go in the list with `scroll-margin-bottom: 0`. The couple's own pages have a header that goes up with the page.
+- A screen lower than 480px (a phone held sideways, a page zoomed far in): the header isn't sticky, and the open menu scrolls by itself (`max-height: calc(100dvh - 100%)`, 100% = the header's row).
+- app.js puts right after Tab what the browser leaves half out of sight (a long text box, a date, a link in the black bar).
+- A button that was pressed and has nothing more to do gets `aria-disabled`, not `disabled`: a switched-off button loses its place, and Tab starts from the top of the page.
+- To look at it: Playwright with `reducedMotion: "reduce"` (otherwise the page is still moving), press Tab, and ask `elementFromPoint` what stands there. `tests/test_in_sight.py`.
+
 ## "Seen 12 times" (2026-12-30)
-- `registries.views` counts visits by people (`_is_a_visit`): not programs (`is_bot`: WhatsApp fetches the page for its picture before anybody has the message), not us, and not a guest who comes back from a gift or the basket. "Share your
+- `registries.views` counts visits by people (`_is_a_visit`): not programs (`is_bot`: WhatsApp fetches the page for its picture before anybody has the message), not us, and not a guest who comes back from a gift, the basket, an order or a question. "Share your
   registry" on the overview's list and the email to a couple nobody has visited (`nudge_for`) go by it. `tests/test_seen.py`.
 
 ## On paper (2026-12-29)
@@ -92,6 +101,7 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
   database (`claims.idempotency_key`, `claim_groups.form_key`, `concierge_requests.form_key` on every row of an order, `pools.form_key`), not the session: on a bad line the gift is written down, the answer
   never arrives and its cookies don't either. Without the session it makes a signed link (`gift_page_token`). A cancelled one gives its key back, so the same form can give it again. A new route
   that makes a gift or an order passes `form_key=` to `_insert_claim` / `_concierge_insert`, and one that asks before its transaction asks again inside it with `_once(db, form_key)`; `tests/test_lost_answer.py` (`bad_line()`) sends each form twice without the first answer.
+- **Whoever has a form's key is led to the guest's page**, so it goes in no file, email or page of the couple's (`account_export` leaves out `idempotency_key`; until 2026-12-30 it didn't).
 - Back instead of again: app.js keeps the page's key for the tab (`sessionStorage` "ob_sent") from the moment a form is sent until a gift's own page or a message comes. If the registry opens first, it asks
   `/sent/<key>` and goes to the gift's page, because the registry would only show the gift as taken.
 - `[data-fresh]` (the registry): coming Back after something was sent from it, app.js loads it again, so the gift is marked as taken and its window is closed. Only on a page opened by GET, or the
@@ -126,6 +136,8 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
 - `_ask_address_paid`: once per order (log kind 'mail:address'), when it's marked paid. `_again_details`: `?again=<order token>` fills in the guest's own details, never the other family's, and
   only in the browser that sent the order (`session["conc_done"]`): the order's page is made to be shared and shows no email or phone number. Keep it so.
 - `current_lang()` is always English under /admin.
+- **The number for WhatsApp** (2026-12-30): `wa_number(phone, country)`, always with what the guest wrote as their country. People type their number as at home, and "(917) 555-1234" was opened as it stood: 91 is India.
+  "" = it could be several countries, and then there's no button and the order says why. The country names it knows are in `DIAL_CODES`. `tests/test_phone_abroad.py`.
 - **Several gifts, one order at the store** (2026-12-28): `_concierge_one_cart(db, row)` = the gifts asked for together, from the same store, that are ready to order (paid, nothing owed, the agreed price,
   the reservation still good). The packet lists them and ticks them under the store's order number (`with`); `admin_concierge_ordered` checks them again, shares the charge out by price (`_share_out`) and
   `_concierge_claims_ordered(db, ids)` sends the couple one email, `mail_order_sent` / `mail_order_sent_many`, with the store and the day. `_concierge_same_box` = what one email to the guest covers,
@@ -220,7 +232,8 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
 - **Thank-yous**: one `<details class="thanks-fold" id="thanks-<anchor>">` per note inside an `<article>`, the first open.
 - **Dear delivery** (2026-12-28): `ob_delivery.dear(store, price, item)` = the published charge when it is 100+ shekels and at least half the price (IKEA), else 0;
   Jinja `dear_delivery(item)`. The gift's window then checks "send the money". `one_parcel` = would share its store's delivery. Basket: `_basket_delivery(lines)`
-  (charge per store), `_basket_same` ("Also from"), a submit button `name="add"` handled beside `remove` in `basket_page`. app.js `[data-basket-with]`.
+  (charge per store), `_basket_same` ("Also from"), a submit button `name="add"` handled beside `remove` in `basket_page`; the page then says what the press did (`did`, `basket_did()` in basket.html), with Undo after a removal. It stands after the form's first
+  button, since Enter in a text box presses that one. app.js `[data-basket-with]`.
 - **One "It arrived" for what came together**: `_mark_came_with` puts `came_with` on the first row of the overview; `claim_confirm` takes `with` ids,
   checked by `_arrived_with` (same key of `gave_together`, still held, not one we were asked to order and haven't yet: marking it closes the order).
 - **One note for gifts that came together** (2026-12-28): `gave_together(db, reg_id)` = {claim id: key} from `claims.given_with` (m77: a basket with gifts the guest buys and gifts we order),

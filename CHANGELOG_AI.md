@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-30, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (2345 passed, 3 skipped). Read run 1's diff as a reviewer. Then two things no run had tried, in Chromium: 37 pages without a mouse, with Tab and back with Shift+Tab, and the
+  same pages on a phone held sideways.
+- Fixed, **a WhatsApp message about an order could go to a stranger**. Guests abroad type their number as they would at home. "(917) 555-1234" is in New York, but the button on the order's page opened a chat with
+  +91 7555 1234, which is India, with the guest's order in it and the link to its page. The country now comes from what the guest wrote as their country or from the number itself, and the order's page says which number it opens. When it
+  could be several countries there's no button and the page says why. The order form asks for the country code.
+- Fixed (from run 2 of 2026-12-29), **the file a couple downloads from their account could open their guests' private pages**. It's meant to have no guests' links in it. But since that run the key of the form a
+  gift was given with leads to the guest's page, and it was in the file.
+- Fixed (from run 1, "Seen 12 times"): a guest who went back to the registry from an order or from a question was counted again.
+- Fixed, **the end of the menu couldn't be reached on a phone held sideways**. "Start a registry", or "Log out", was under the edge of the screen, and nothing moved it. The menu scrolls now. The header, which took a third
+  of such a screen all the way down, goes up with the page. The same on a page zoomed far in.
+- Improved, **the site without a mouse**. Tab often stopped on something that couldn't be seen, behind the header or a bar at the bottom of the screen: 21 of the first 160 stops on the new-home checklist, and more on the way back.
+  On those 37 pages everything is in sight now, in the gift window too. After "+" on a product Tab goes on from there, not from the top of the page.
+- Fixed, for everybody: "Kitchen" on the comparison pages and the gift ideas stopped with that heading hidden under the header. So did the links at the top of the terms and the privacy page.
+- Improved, **the basket says what was pressed**. After "Remove" or "Add" the page came back at its top with nothing said, and a gift taken out by a slip had to be found again on the registry. It says "Taken out of your
+  basket: ..." with Undo, which also remembers how many it was. What was typed stays.
+- No migration. The preview isn't rebuilt. Tests: 54 new, in the new `test_phone_abroad.py`, `test_in_sight.py` and `test_basket_undo.py`, and in `test_find_gift.py`. Changed in an old test: after "Remove" the gift's name is
+  looked for among the gifts, since the line over them names it.
+  Full suite: 2399 passed, 3 skipped.
+
 ## 2026-12-30, scheduled run 1 (auto-improve)
 - Checked: the full suite before any change (2322 passed, 3 skipped). Read run 5's diff as a reviewer. Then three things no run had tried: 27 pages, the menu and the gift windows as a phone with an old browser draws
   them (Android from 2020, and an iPhone or iPad that stopped at iOS 12), a phone's dark mode, and Windows high contrast. These were imitated in Chromium, not tried on real devices.

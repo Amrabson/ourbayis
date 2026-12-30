@@ -1,5 +1,13 @@
 # TODO
 
+## Scheduled run 2 (2026-12-30)
+- [ ] Owner: no migration, just Reload. **Deploy this one soon if you write to guests on WhatsApp from an order**: until now a number without its country could open a chat with somebody else.
+- [ ] Owner, if you already did that: in the order's history look for "WhatsApp opened" on guests whose number has no + in front, and see in WhatsApp who it went to.
+- [ ] Owner, if you or a couple downloaded the account's data (JSON) since the 29th: don't pass that file on. It can open guests' gift pages.
+- [ ] Owner, on a real phone held sideways: open the menu on the homepage and scroll it to its end.
+- [ ] Fluent Hebrew read: `basket_out`, `basket_in`, `conc_f_phone_hint`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 1 (2026-12-30)
 - [ ] Owner: no migration, just Reload. Deploy it together with the runs of 2026-12-29: run 4 of that day made the catalog wider than a phone, and this one puts it right.
 - [ ] Owner, on a phone: turn on dark mode for websites (Samsung Internet: Menu, Dark mode; Chrome: Settings, Theme) and see that the menu button is there. If you know somebody with an old filtered phone or an iPad from
