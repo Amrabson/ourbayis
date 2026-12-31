@@ -176,3 +176,80 @@ def test_an_email_someone_waits_for_has_no_unsubscribe(client, app_module, monke
     client.post("/contact", data=dict(csrf_token=get_csrf(page), name="Rivka", email="rivka@example.com", body="Hello there"))
     row = _db().execute("SELECT * FROM mail_outbox ORDER BY id DESC").fetchone()
     assert _headers(app_module, monkeypatch, row)["List-Unsubscribe"] is None
+
+
+# ------------------------------------------------------------------ the same email every Sunday (2026-12-31)
+def _weeks(app_module, n, start=1):
+    """The summary of each week from now: which of them came."""
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    return [_run(app_module, now + timedelta(days=7 * w)) for w in range(start, start + n)]
+
+
+def test_what_only_waits_is_not_said_every_week_for_ever(client, app_module):
+    """A couple who ticked nothing after the simcha got "Here's what's new" every Sunday, word for word, for as long as we looked."""
+    signup(client)
+    create_registry(client)
+    _gift("reported")
+    assert _weeks(app_module, 1, 0) == [1]                 # new
+    came = _weeks(app_module, 30)
+    assert came[:9] == [1, 0, 0, 0, 1, 0, 0, 0, 1]         # a week later it's still waiting, then once in four weeks
+    assert not any(came[9:])                               # and three months after the last thing came in, no more
+    first, later = _mails()[0]["body"], _mails()[1]["body"]
+    assert "Here's what's new on your registry this week." in first
+    assert "Nothing new on your registry this week, but this is still waiting:" in later and "what's new" not in later
+
+
+def test_something_new_comes_the_same_week(client, app_module):
+    signup(client)
+    create_registry(client)
+    _gift("reported")
+    assert _weeks(app_module, 3, 0) == [1, 1, 0]
+    _gift("reported", name="Uncle Dov")
+    db = _db()
+    db.execute("UPDATE claims SET created_at=datetime('now', '+20 days') WHERE guest_name='Uncle Dov'")
+    db.commit()
+    assert _weeks(app_module, 1, 3) == [1] and "1 new gift was reserved or sent." in _mails()[-1]["body"]
+    db.execute("UPDATE claims SET status='received', thanked=1 WHERE guest_name='Uncle Dov'")
+    db.commit()
+    assert _weeks(app_module, 1, 4) == [1]                 # one thing less is waiting: it says something else than the last one
+    assert _weeks(app_module, 1, 5) == [0]
+
+
+def test_budgets_are_for_a_registry_guests_can_open(client, app_module):
+    signup(client)
+    create_registry(client)
+    add_item(client, name="Towels", price_nis="80")
+    db = _db()
+    for change in ("visibility='draft'", "visibility='public', closed_at='2026-12-01 10:00:00'"):
+        db.execute("UPDATE registries SET event_date=?, " + change, ((date.today() + timedelta(days=20)).isoformat(),))
+        db.commit()
+        assert _run(app_module) == 0
+    db.execute("UPDATE registries SET closed_at=NULL")
+    db.commit()
+    assert _run(app_module) == 1 and "20 days to go! Nothing new" in _mails()[-1]["body"]
+
+
+def test_it_says_how_often_it_comes_in_both_languages(client, app_module):
+    import i18n
+    signup(client)
+    create_registry(client)
+    for lang, month in (("en", "once a month"), ("he", "פעם בחודש")):
+        assert month in client.get("/account?lang=" + lang).get_data(as_text=True)
+        assert month in {"en": i18n.T_EN, "he": i18n.T_HE}[lang]["digest_off"]
+
+
+def test_two_registries_with_nothing_new(client, app_module):
+    from test_multi_registry import _another
+    signup(client)
+    create_registry(client)
+    _gift("reported")
+    _another(client, "Baby Registry")
+    db = _db()
+    db.execute("INSERT INTO claims (registry_id, guest_name, kind, status, thanked, created_at) SELECT MAX(id), 'Dov', 'cash', 'reported', 0,"
+               " datetime('now', '-8 days') FROM registries")
+    db.commit()
+    assert _weeks(app_module, 2, 0) == [1, 1]
+    first, later = _mails()
+    assert first["subject"] == "Your week — news on 2 registries" and later["subject"] == "Your week — 2 registries"
+    assert "Nothing new on your registries this week, but this is still waiting:" in later["body"]
+    assert _weeks(app_module, 1, 2) == [0]

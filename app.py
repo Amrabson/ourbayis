@@ -13598,6 +13598,8 @@ def account():
 # ---------------------------------------------------------------- the weekly summary
 DIGEST_EVERY = timedelta(days=7) - timedelta(hours=12)  # a daily job lands on the same weekday
 DIGEST_SOON_DAYS = 60   # list gaps are worth an email of their own only this close to the event
+DIGEST_SAME = timedelta(days=28) - timedelta(hours=12)   # with nothing new, a summary that would say what the last one said waits this long
+DIGEST_QUIET_DAYS = 90   # and once the simcha is over and nothing has come in for three months, there's nothing to remind of
 
 
 def _digest_signer():
@@ -13622,6 +13624,8 @@ def digest_lines(db, reg, lang, since):
     confirm = one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
     thank = notes_to_write(db, rid)
     asked = one("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''")
+    fresh = bool(new_gifts or new_brachos or db.execute("SELECT 1 FROM questions WHERE registry_id=? AND answer='' AND created_at > ?",
+                                                        (rid, since)).fetchone())
     lines = []
     for key, n in (("digest_new_gifts", new_gifts), ("digest_brachos", new_brachos), ("digest_asked", asked),
                    ("digest_confirm", confirm), ("digest_thank", thank)):
@@ -13631,7 +13635,7 @@ def digest_lines(db, reg, lang, since):
         days = (date.fromisoformat(reg["event_date"]) - date.today()).days
     except (TypeError, ValueError):
         days = None
-    if days is not None and 0 < days <= DIGEST_SOON_DAYS:
+    if days is not None and 0 < days <= DIGEST_SOON_DAYS and _reg_open(reg):   # (nobody else can open it: no guests to choose)
         check = list_check(db, reg)
         empty = [_t("price_band_" + k, lang) for k, b in check["bands"].items() if b["status"] == "none"]
         if check["items"] and empty:
@@ -13642,6 +13646,7 @@ def digest_lines(db, reg, lang, since):
     seen = (date.fromisoformat(since[:10]) + timedelta(days=WARRANTY_SOON_DAYS)).isoformat()
     for r in warranties_ending(db, reg, lang):
         if r["warranty_until"] > seen:
+            fresh = True
             lines.append(tf("digest_warranty", lang, item=r["name"], date=format_date(r["warranty_until"], lang),
                             link=couple_url(reg, "home_receipts", lang)))
     if lines:      # never a reason to write by itself: it would come back every week
@@ -13649,39 +13654,56 @@ def digest_lines(db, reg, lang, since):
         if n:
             lines.append(tf("digest_soldout" if n > 1 else "digest_soldout_one", lang, n=n,
                             link=couple_url(reg, "dashboard", lang)))
-    return lines, days
+    return lines, days, fresh
+
+
+def _digest_quiet(db, reg, now):
+    """Has nothing come in for this registry lately?"""
+    last = db.execute("SELECT MAX(at) FROM (SELECT created_at AS at FROM claims WHERE registry_id=? UNION ALL SELECT created_at FROM brachos"
+                      " WHERE registry_id=? UNION ALL SELECT created_at FROM questions WHERE registry_id=? UNION ALL SELECT created_at"
+                      " FROM outside_gifts WHERE registry_id=?)", (reg["id"],) * 4).fetchone()[0]
+    return (last or "") < (now - timedelta(days=DIGEST_QUIET_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def digest_mail(db, user, regs, now):
     """(subject, text body, html) of one person's weekly summary, or None when there's nothing to say.
     `regs` is one registry or a list: with several that have news the one email has a section for each."""
+    made = _digest(db, user, regs, now)
+    return made and made[:3]
+
+
+def _digest(db, user, regs, now):
+    """digest_mail and, fourth, the mark of what it says (users.digest_said). What only waits is said a week later, and after that once in
+    four weeks: a couple who ticked nothing after the simcha got the same email every week."""
     regs = [regs] if hasattr(regs, "keys") else list(regs)
     lang = user["lang"] if user["lang"] in ("en", "he") else "en"
     week_ago = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
     since = max(user["digest_at"] or week_ago, week_ago)
-    sections = []
+    sections, fresh = [], False
     for reg in regs:
-        lines, days = digest_lines(db, reg, lang, since)
-        if lines:
+        lines, days, new = digest_lines(db, reg, lang, since)
+        if lines and (new or (days or 0) > 0 or not _digest_quiet(db, reg, now)):
             sections.append((reg, lines, days))
-    if not sections:
+            fresh = fresh or new
+    said = hashlib.sha256("\n".join(ln for _reg, lines, _days in sections for ln in lines).encode("utf-8")).hexdigest()[:16]
+    if not sections or not fresh and said == user["digest_said"] and (user["digest_at"] or "") > (now - DIGEST_SAME).strftime("%Y-%m-%d %H:%M:%S"):
         return None
-    head = _t("digest_intro", lang)
+    head = _t("digest_intro" if fresh else "digest_intro_wait", lang)
     soon = lambda days: days is not None and 0 < days <= DIGEST_SOON_DAYS  # noqa: E731
     days_text = lambda days: _t("digest_days_one", lang) if days == 1 else tf("digest_days", lang, n=days)  # noqa: E731
     if len(sections) == 1:
         reg, lines, days = sections[0]
         title = reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"]
         if soon(days):
-            head += " " + days_text(days)
+            head = head + " " + days_text(days) if fresh else days_text(days) + " " + head
         subject = tf("digest_subj", lang, title=title)
         blocks = ["\n".join("• " + ln for ln in lines)]
         dash, thanks = couple_url(reg, "dashboard", lang), couple_url(reg, "dashboard_thanks", lang)
         links = [tf("digest_links", lang, dashboard=dash, thanks=thanks)]
         buttons = [(_t("mail_btn_dashboard", lang), dash), (_t("mail_btn_thanks", lang), thanks)]
     else:
-        head = _t("digest_intro_many", lang)
-        subject = tf("digest_subj_many", lang, n=len(sections))
+        head = _t("digest_intro_many" if fresh else "digest_intro_wait_many", lang)
+        subject = tf("digest_subj_many" if fresh else "digest_subj_wait_many", lang, n=len(sections))
         blocks, links, buttons = [], [], []
         titles = [reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"] for reg, _lines, _days in sections]
         for (reg, lines, days), title in zip(sections, titles):
@@ -13696,7 +13718,7 @@ def digest_mail(db, user, regs, now):
         ""] + links + ["", off])
     # the links ("Your dashboard / Thank-you notes", or one to each registry) become the buttons, so the paragraphs skip that block
     html = ob_mailhtml.safe_html(lang, [head] + blocks, button=buttons, footer=off)
-    return subject, body, html
+    return subject, body, html, said
 
 
 def send_digests(db, now=None):
@@ -13717,11 +13739,11 @@ def send_digests(db, now=None):
     for person, reg_ids in by_person.values():
         regs = [r for r in (db.execute("SELECT * FROM registries WHERE id=?", (i,)).fetchone()
                             for i in sorted(set(reg_ids))) if r]
-        mail = digest_mail(db, person, regs, now) if regs and person["email"] else None
+        mail = _digest(db, person, regs, now) if regs and person["email"] else None
         if not mail:
             continue
         with ob_db.write_txn(db):  # mark first, then queue: a crash loses one summary, never repeats it
-            db.execute("UPDATE users SET digest_at=? WHERE id=?", (now.strftime("%Y-%m-%d %H:%M:%S"), person["id"]))
+            db.execute("UPDATE users SET digest_at=?, digest_said=? WHERE id=?", (now.strftime("%Y-%m-%d %H:%M:%S"), mail[3], person["id"]))
             ob_mail.enqueue(db, person["email"], mail[0], mail[1], html=mail[2], unsub=digest_off_url(person["id"], ""))
         sent += 1
     return sent

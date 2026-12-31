@@ -1406,6 +1406,11 @@ def _m084_mail_by_itself(db):
     _add_column(db, "mail_outbox", "by_itself INTEGER NOT NULL DEFAULT 0")
 
 
+def _m085_what_the_summary_said(db):
+    """2026-12-31: a short mark of what the last weekly summary said, so the same one doesn't come every week."""
+    _add_column(db, "users", "digest_said TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1491,6 +1496,7 @@ MIGRATIONS = [
     _m082_mail_about,
     _m083_addresses_as_they_look,
     _m084_mail_by_itself,
+    _m085_what_the_summary_said,
 ]
 
 
