@@ -2,6 +2,7 @@
 """Nothing the site sends by itself goes out on Shabbos or Yom Tov (2026-12-29): the weekly summary and three emails to guests
 did. The daily task leaves its emails for another day, and what falls due meanwhile goes out before."""
 import os
+import sys
 from datetime import datetime, timedelta
 
 import pytest
@@ -87,14 +88,83 @@ def test_a_hold_that_ends_while_we_rest_is_written_about_before(app_module, shop
 def test_a_reminder_for_shabbos_goes_on_friday(client, app_module, at):
     from test_guest_reminder import _make, _rows
     slug = _make(client, days=60)
+    at(datetime(2027, 1, 5, 4))        # a Tuesday
     db = _db()
     db.execute("INSERT INTO guest_reminders (registry_id, email, lang, send_on, token_hash) SELECT id, 'dov@example.com', 'en', ?, 'x'"
                " FROM registries WHERE slug=?", ((app_module._today() + timedelta(days=1)).isoformat(), slug))
     db.execute("UPDATE registries SET event_date=?", ((app_module._today() + timedelta(days=60)).isoformat(),))
     db.commit()
     with app_module.app.test_request_context("/"):
-        at(datetime(2027, 1, 5, 4))
         assert app_module.send_guest_reminders(app_module.get_db()) == (0, 0)
         at(FRIDAY)
+        db.execute("UPDATE guest_reminders SET send_on=?", (SHABBOS.date().isoformat(),))
+        db.commit()
         assert app_module.send_guest_reminders(app_module.get_db()) == (1, 0)
     assert _rows() == []
+
+
+# ------------------------------------------------------------------ an email that had to wait (2026-12-31)
+def _by_the_job(app_module, monkeypatch, job="remind-ending", to="rivka@example.com"):
+    """An email one of the daily jobs writes."""
+    sys.modules.pop("manage", None)      # (one kept from another test has that test's ob_mail)
+    import manage
+    monkeypatch.setattr(manage, "_open", lambda migrate=True: _db())
+    monkeypatch.setenv("OB_BASE_URL", "https://ourbayis.example")
+    for name in [n for n in dir(manage) if n.startswith("cmd_") and n not in ("cmd_daily", "cmd_send_mail")]:
+        monkeypatch.setattr(manage, name, lambda args: 0)
+    if job:
+        monkeypatch.setattr(manage, "cmd_" + job.replace("-", "_"),
+                            lambda args: app_module.ob_mail.enqueue(_db(), to, "A reminder", "About your gift.") and 0)
+    return lambda: manage.cmd_daily(None)
+
+
+@pytest.fixture
+def post_office(app_module, shop, monkeypatch):  # noqa: F811
+    """What the mail server took. It's down while `down` is in the list."""
+    took, down = [], []
+
+    def send_now(to, *a, **k):
+        if down:
+            raise OSError("no answer")
+        took.append(to)
+    monkeypatch.setattr(app_module.ob_mail, "send_now", send_now)
+    monkeypatch.setattr(app_module.ob_mail, "_rest_until", 0)
+    return took, down
+
+
+def test_a_reminder_that_failed_on_friday_waits_until_after_shabbos(app_module, post_office, monkeypatch, at):
+    """The mail server didn't answer on Friday. The daily task tries again whatever is waiting, on Shabbos too, and so does any page
+    somebody opens."""
+    took, down = post_office
+    daily = _by_the_job(app_module, monkeypatch)
+    again = lambda: _db().execute("UPDATE mail_outbox SET next_attempt_at='2000-01-01 00:00:00'")  # noqa: E731
+    at(FRIDAY)
+    down.append(1)
+    daily()
+    assert [(r["status"], r["attempts"]) for r in _db().execute("SELECT * FROM mail_outbox")] == [("queued", 1)]
+    down.clear()
+    app_module.ob_mail.enqueue(_db(), "dov@example.com", "Your gift", "You reserved a gift.")   # somebody did something: that one goes, any day
+    monkeypatch.setattr(app_module.ob_mail, "_rest_until", 0)
+    at(SHABBOS)
+    again()
+    _by_the_job(app_module, monkeypatch, None)()
+    app_module.app.test_client().get("/").close()          # (the emails go once the page has)
+    assert took == ["dov@example.com"]
+    assert not app_module.ob_mail.due(_db(), resting=True) and app_module.ob_mail.due(_db())
+    at(SUNDAY)
+    again()
+    app_module.app.test_client().get("/").close()          # (the emails go once the page has)
+    assert took == ["dov@example.com", "rivka@example.com"]
+
+
+def test_a_job_run_by_itself_marks_its_emails_too(app_module, post_office, monkeypatch, at):
+    _by_the_job(app_module, monkeypatch, "weekly-summary")
+    import manage
+    at(FRIDAY)
+    monkeypatch.setattr(manage, "cmd_send_mail", lambda args: 0)
+    monkeypatch.setattr("sys.argv", ["manage.py", "weekly-summary"])
+    with pytest.raises(SystemExit):
+        manage.main()
+    assert [r[0] for r in _db().execute("SELECT by_itself FROM mail_outbox")] == [1]
+    app_module.ob_mail.enqueue(_db(), "dov@example.com", "Your gift", "You reserved a gift.")
+    assert [r[0] for r in _db().execute("SELECT by_itself FROM mail_outbox")] == [1, 0]

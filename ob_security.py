@@ -116,6 +116,16 @@ _PRIVATE_HOSTS = ("localhost", "127.0.0.1", "0.0.0.0", "::1")
 _EMAIL_RE = re.compile(r"[^@\s,;<>()\[\]\"\\:]+@[^@\s,;<>()\[\]\"\\:']+\.[^@\s,;<>()\[\]\"\\:']+")
 
 
+_UNSEEN = re.compile("[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+
+
+def plain(text):
+    """An address, a link or a number as it looks. Copied out of WhatsApp, a phone's contacts or Word it brings marks along that keep
+    its direction in a Hebrew text, and a phone number has hyphens and spaces that don't break. Nobody sees them, and with them it's
+    another address than the one typed the next time."""
+    return re.sub("[\u2010-\u2012]", "-", re.sub("[\u00a0\u202f]", " ", _UNSEEN.sub("", text)))
+
+
 def valid_email(s):
     return bool(s) and len(s) <= 200 and bool(_EMAIL_RE.fullmatch(s))
 

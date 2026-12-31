@@ -28,6 +28,7 @@ from pathlib import Path
 
 from flask import (Flask, abort, flash, g, has_request_context, jsonify, redirect, render_template,
                    request, session, url_for)
+from werkzeug.datastructures import ImmutableMultiDict
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.routing import IntegerConverter
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -59,6 +60,7 @@ import ob_security
 import ob_sets
 import ob_types
 from i18n import CATEGORIES, EVENT_TYPES, T_EN, cat_label, format_date, t as _t, t_count
+from ob_hebcal import il_date, il_now, il_time, utc_to_il
 
 BASE = Path(__file__).resolve().parent
 ob_security.load_env_file(ob_security.env_file_path(BASE))  # instance/ob.env, before any env read
@@ -274,8 +276,10 @@ def count_page_views(resp):
 def send_waiting_mail(resp):
     """Emails go out once the page has: the reader has it, and this worker sends them before it takes the next one. The host runs no
     threads in a web app. What couldn't be sent earlier and is due another try goes too."""
-    if request.endpoint != "static" and ob_mail.configured() and ob_mail.due(get_db()):
-        resp.call_on_close(lambda: ob_mail.send_waiting(DB_PATH))
+    if request.endpoint != "static" and ob_mail.configured():
+        resting = il_rest_now()
+        if ob_mail.due(get_db(), resting):
+            resp.call_on_close(lambda: ob_mail.send_waiting(DB_PATH, resting=resting))
     return resp
 
 
@@ -411,6 +415,25 @@ def _stale_page(login=None):
     abort(app.make_response((render_template(
         "error.html", code=400, csrf_failed=True,
         login=login and not session.get("uid") and url_for(login, next=ob_security.same_origin_referrer())), 400)))
+
+
+# Boxes for an address, a link, a number or a place: what's in them is meant as it looks. Not names and messages, where such a mark can be
+# what keeps a Hebrew sentence in order, and not passwords.
+PLAIN_BOXES = frozenset((
+    "email", "guest_email", "phone", "guest_phone", "recipient_phone", "guest_country", "street", "apt", "city", "deliver_from", "paste", "list",
+    "url", "link", "link_url", "image", "test_url", "host", "other_host", "q", "store_order_ref",
+    "paypal_url", "bit_url", "stripe_url", "pay", "pay_link", "bank_branch", "bank_account", "bank_iban", "us_routing", "us_account", "us_zelle",
+    "price_nis", "link_price", "price", "goal", "amount", "chip_amount", "mine", "delivery_nis", "store_paid_nis", "paid_amount"))
+
+
+@app.before_request
+def as_it_looks():
+    """An email address pasted from WhatsApp has marks around it that nobody sees (ob_security.plain). A couple who signed up with one
+    couldn't log in by typing it, and a guest's emails went nowhere."""
+    for part in ("args", "form") if request.method == "POST" else ("args",):
+        sent = [(k, ob_security.plain(v) if k in PLAIN_BOXES or k.startswith("h_") else v) for k, v in getattr(request, part).items(multi=True)]
+        if sent != list(getattr(request, part).items(multi=True)):
+            setattr(request, part, ImmutableMultiDict(sent))
 
 
 @app.before_request
@@ -647,7 +670,7 @@ def send_guest_link(db, claim_id, token, to, lang):
                          else _t("mail_btn_store_plain", lang), ext_url("go_item", item_id=item["id"]))
         else:
             nxt = _t("mail_guest_next_plain", lang) + (_t("mail_guest_want", lang) if item is not None and item["variant"] else "")
-        held = (_t("mail_guest_held", lang).format(date=format_date(c["expires_at"][:10], lang))
+        held = (_t("mail_guest_held", lang).format(date=fmt_date(c["expires_at"], lang))
                 if c["expires_at"] else "")
         body = _t("mail_guest_manage_body", lang).format(next=nxt, held=held, **kw)
     buttons = ([store_btn] if store_btn else []) + [(_t("mail_btn_gift_page", lang), kw["link"])]
@@ -733,12 +756,9 @@ PRICE_MAX_NIS = 99999  # the price boxes say max="99999"; a bigger number is a t
 
 
 def form_price(raw, top=PRICE_MAX_NIS):
-    """A whole-shekel price from a form box: '' or junk -> 0, held to 0..top. A number too big for
-    SQLite ("99999999999999999999") used to reach the database and answer with a server error."""
-    try:
-        return max(0, min(int(str(raw or 0).strip()), top))
-    except ValueError:
-        return 0
+    """A price from a form box, in whole shekels: "89.90", as most prices here end, is 90. '' or junk -> 0, held to 0..top. A number
+    too big for SQLite ("99999999999999999999") used to reach the database and answer with a server error."""
+    return int(min(Decimal(ob_money.typed_number(raw) or 0), Decimal(top)).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 # How people write the country they live in, for the number in front of their phone number
@@ -797,12 +817,13 @@ def wa_sure(raw, country=""):
 def days_until(iso):
     """Whole days from today to a YYYY-MM-DD date (negative = past); None if it isn't one."""
     try:
-        return (datetime.strptime((iso or "")[:10], "%Y-%m-%d").date() - date.today()).days
+        return (datetime.strptime((iso or "")[:10], "%Y-%m-%d").date() - _today()).days
     except ValueError:
         return None
 
 
 app.jinja_env.filters["days_until"] = days_until
+app.jinja_env.filters.update(il_date=il_date, il_time=il_time)
 
 
 def img_thumb(url):
@@ -1070,8 +1091,9 @@ def is_spam():
 
 
 def _today():
-    """Today's date; one place so tests can pin it (guest reminders count in days)."""
-    return date.today()
+    """Today in Israel; one place so tests can pin it (guest reminders count in days). The server's own date is a day behind until two
+    or three in the morning."""
+    return il_now().date()
 
 
 REMIND_MIN_DAYS = 3   # a registry whose simcha is closer than this offers no reminder
@@ -1349,8 +1371,9 @@ def go_attrs(item):
 def fmt_date(iso, lang=None):
     """Human-readable date for display ("15 December 2026" / "15 בדצמבר 2026")
     from a stored ISO date or datetime string (i18n.format_date). The stored
-    value is never changed; anything unparsable is returned as-is."""
-    return format_date(iso, lang or current_lang())
+    value is never changed; anything unparsable is returned as-is. A stored time is the day it was in Israel, so
+    give it whole and not cut to its date."""
+    return format_date(il_date(iso), lang or current_lang())
 
 
 def estimate_label(price_nis, lang=None):
@@ -1948,7 +1971,7 @@ def inject_globals():
             "SELECT * FROM ads WHERE active=1 ORDER BY RANDOM() LIMIT 1").fetchone(),
         whatsapp_contact=CONTACT_WHATSAPP,
         site_verify=SITE_VERIFY,
-        now_year=datetime.now().year,
+        now_year=_today().year,
         classify_pay_url=ob_security.classify_pay_url,
         il_banks=ob_security.IL_BANKS,
         form_key=secrets.token_urlsafe(16),
@@ -2022,7 +2045,7 @@ _SAMPLE_STATES = [  # (qty_wanted, reserved, reported, received)
 def _sample_date():
     """The sample couple's wedding: a Tuesday about ten weeks out (never Yom Tov or Chol
     Hamoed), so the sample shows a date with its Hebrew date and never goes stale."""
-    d = date.today() + timedelta(days=70)
+    d = _today() + timedelta(days=70)
     d += timedelta(days=(1 - d.weekday()) % 7)
     while ob_hebcal.day_note(d):
         d += timedelta(days=7)
@@ -3162,10 +3185,10 @@ _LINK_IN_TEXT = re.compile(r"https?://[^\s<>\"']+", re.I)
 _BARE_HOST_LINK = re.compile(r"(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?", re.I)
 
 
-def concierge_link_clean(text):
-    """The product link out of what a guest pasted: a store's share text ("Look at this! https://...") gives its
+def link_in(text):
+    """The product link out of what someone pasted: a store's share text ("Look at this! https://...") gives its
     link, and an address typed without https:// ("www.ksp.co.il/...") gets it. Anything else comes back as typed,
-    for concierge_link_store to refuse."""
+    to be refused."""
     text = (text or "").strip()
     m = _LINK_IN_TEXT.search(text)
     if m:
@@ -3173,15 +3196,6 @@ def concierge_link_clean(text):
     if _BARE_HOST_LINK.fullmatch(text):
         return "https://" + text
     return text
-
-
-def concierge_link_price(raw):
-    """Whole shekels from what a guest typed as the store's price: "250", "1,250", "₪1,250.90", "250 ש״ח",
-    "NIS 250". 0 for anything else ("abc", "inf", "1e400")."""
-    s = re.sub(r"(?i)[₪\s]|ש\s*[\"״']?\s*ח|nis|ils|shekels?", "", raw or "").replace(",", "")
-    if not re.fullmatch(r"\d{1,9}(?:\.\d*)?", s):
-        return 0
-    return int(s.split(".")[0])
 
 
 def _ritem_link_ok(db, ritem):
@@ -3628,7 +3642,7 @@ CONCIERGE_TALK_DAYS = 3   # nor while the guest and we wrote to each other this 
 def _concierge_pay_by(due):
     """The last day to pay for these (ISO date), in a quote that goes out today: 30 days after they were asked for, at
     least a week from now, never Shabbos or Yom Tov."""
-    asked = date.fromisoformat(min(r["created_at"] for r in due)[:10])
+    asked = date.fromisoformat(il_date(min(r["created_at"] for r in due))[:10])
     d = max(asked + timedelta(days=CONCIERGE_HOLD_DAYS), il_now().date() + timedelta(days=CONCIERGE_PAY_DAYS))
     while il_rest_day(d):
         d += timedelta(days=1)
@@ -4263,10 +4277,10 @@ def concierge_link():
             price, store, url_ok, image = int(ritem["price_nis"]), link_store, True, ritem["image"] or ""
             form["link_url"], form["link_name"] = url, name
         else:
-            form["link_url"] = concierge_link_clean(form["link_url"])  # over 500 is refused below
+            form["link_url"] = link_in(form["link_url"])  # over 500 is refused below
             url, name, name_he, image = form["link_url"], form["link_name"], "", ""
             store, url_ok = concierge_link_store(db, url)
-            price = concierge_link_price(form["link_price"])
+            price = form_price(form["link_price"])
         need = ["guest_name"] + ([] if reg else ["recipient_name", "street", "city"]) + (
             [] if ritem is not None else ["link_url", "link_name"])
         row_id = None
@@ -4691,7 +4705,7 @@ def concierge_find():
             " FROM concierge_requests WHERE lower(guest_email)=lower(?) GROUP BY CASE WHEN together THEN together ELSE id END)"
             " ORDER BY id DESC LIMIT 20", (email,)).fetchall()
         if rows:
-            lines = ["%s (%s)\n%s" % (_concierge_name(db, concierge_together(db, r), lang), r["created_at"][:10],
+            lines = ["%s (%s)\n%s" % (_concierge_name(db, concierge_together(db, r), lang), il_date(r["created_at"]),
                                       concierge_track_url(r["id"], lang)) for r in rows]
             body = tf("conc_find_mail_body", lang, list="\n\n".join(lines))
             send_mail(email, _t("conc_find_mail_subj", lang), body, reply_to=CONCIERGE_TO or NOTIFY_EMAIL,
@@ -4798,7 +4812,7 @@ def concierge_track(token):
     cancelled = row["status"] == "cancelled"
     reached = CONCIERGE_STEPS.index(row["status"]) if row["status"] in CONCIERGE_STEPS else 0
     store = ((item["store"] if item is not None else "") or "").strip() or _t("the_store", lang)
-    steps = [dict(key=k, label=tf("conc_track_step_" + k, lang, store=store), date=(dates.get(k) or "")[:10],
+    steps = [dict(key=k, label=tf("conc_track_step_" + k, lang, store=store), date=il_date(dates.get(k)),
                   done=not cancelled and i <= reached, now=not cancelled and i == reached)
              for i, k in enumerate(CONCIERGE_STEPS)]
     if row["registry_id"]:
@@ -4984,7 +4998,8 @@ def concierge_money_view(row):
 
 def _store_charge(raw):
     """What a store charged, as typed, in whole shekels ("1,194.90" is 1195); 0 for nothing. Raises ValueError."""
-    nis = (ob_money.to_minor((raw or "").strip().replace(",", "") or "0") + 50) // 100
+    raw = (raw or "").strip()
+    nis = (ob_money.to_minor(ob_money.typed_number(raw) or raw or "0") + 50) // 100
     if nis > 10 ** 7:
         raise ValueError("too much")
     return nis
@@ -4997,7 +5012,8 @@ def admin_concierge_money(req_id):
     cur = (request.form.get("paid_currency") or "").upper()
     back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#money")
     try:
-        paid = ob_money.to_minor((request.form.get("paid_amount") or "0").strip() or "0", cur or "ILS")
+        paid = (request.form.get("paid_amount") or "").strip()
+        paid = ob_money.to_minor(ob_money.typed_number(paid) or paid or "0", cur or "ILS")
         store = _store_charge(request.form.get("store_paid_nis"))
     except ValueError:
         flash("Enter the amounts as plain numbers.", "err")
@@ -5085,7 +5101,7 @@ def money_months(db):
     for r in db.execute("SELECT r.*, COALESCE((SELECT MIN(l.created_at) FROM concierge_log l WHERE l.request_id=r.id AND"
                         " l.kind='status:ordered'), r.updated_at, r.created_at) AS at FROM concierge_requests r"
                         " WHERE r.status IN ('ordered', 'delivered')"):
-        m, v = of(r["at"][:7]), concierge_money_view(r)
+        m, v = of(il_date(r["at"])[:7]), concierge_money_view(r)
         m["orders"] += 1
         m["kept"] += v["fee"] if v["kept"] is None else v["kept"]
         m["missing"] += v["kept"] is None
@@ -5187,21 +5203,6 @@ def qr_svg(link):
     resp = app.response_class(buf.getvalue(), mimetype="image/svg+xml")
     resp.headers["Cache-Control"] = "no-store"
     return resp
-
-
-def utc_to_il(naive_utc):
-    """A naive UTC datetime (as SQLite's datetime('now') stores it) in Israel time, naive; UTC+2 without a tz
-    database."""
-    try:
-        from zoneinfo import ZoneInfo
-        return naive_utc.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Asia/Jerusalem")).replace(tzinfo=None)
-    except Exception:  # noqa: BLE001
-        return naive_utc + timedelta(hours=2)
-
-
-def il_now():
-    """Now in Israel (naive), for the operator's working days."""
-    return utc_to_il(datetime.now(timezone.utc).replace(tzinfo=None))
 
 
 def il_rest_day(d):
@@ -5390,7 +5391,7 @@ def admin_concierge_csv():
             " ORDER BY r.id"):
         m = concierge_money_view(r)
         w.writerow([csv_safe(x) for x in (
-            r["id"], r["created_at"], r["status"], r["item_name"] or "", r["store"] or "", r["guest_name"],
+            r["id"], il_time(r["created_at"]), r["status"], r["item_name"] or "", r["store"] or "", r["guest_name"],
             r["guest_email"], r["guest_country"], r["currency"], r["item_price_nis"], r["delivery_nis"], r["fee_nis"],
             _concierge_total(r), "%.2f" % (r["paid_minor"] / 100) if r["paid_minor"] else "", r["paid_currency"],
             r["store_paid_nis"] or "", "" if m["kept"] is None else m["kept"], r["store_order_ref"],
@@ -5452,12 +5453,9 @@ def admin_concierge_link_price(req_id):
     known store's delivery charge unless the operator set it by hand. Only before payment; once quoted, send the
     quote again so the guest has the right total."""
     back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#quote")
-    try:
-        price = int(request.form.get("price") or 0)
-    except ValueError:
-        price = 0
+    price = form_price(request.form.get("price"))
     if not 1 <= price <= CONCIERGE_LINK_MAX_NIS:
-        flash("Enter the store's price in whole shekels.", "err")
+        flash("Enter the store's price in shekels, up to %s." % "{:,}".format(CONCIERGE_LINK_MAX_NIS), "err")
         return back
     db = get_db()
     with ob_db.write_txn(db):
@@ -5558,7 +5556,7 @@ def concierge_conversation(db, req_id):
                         " ORDER BY id", (req_id,) + tuple(CONCIERGE_CONV_KINDS)):
         prefix = CONCIERGE_CONV_KINDS[r["kind"]]
         text = r["text"][len(prefix):] if r["text"].startswith(prefix) else r["text"]
-        out.append(dict(who="you" if r["kind"] == "guest:message" else "us", text=text, at=r["created_at"][:16]))
+        out.append(dict(who="you" if r["kind"] == "guest:message" else "us", text=text, at=r["created_at"]))
     return out
 
 
@@ -6009,10 +6007,11 @@ def admin_concierge_save(req_id):
 def admin_concierge_delivery(req_id):
     """The operator's correction of the delivery charge once the store has said what it charges: recomputes the
     total (it is always item + delivery + fee) and marks the amount as no longer an estimate."""
-    raw = (request.form.get("delivery_nis") or "").strip()
-    if not re.fullmatch(r"[0-9]{1,5}", raw):
-        flash("Enter the delivery charge as a whole number of shekels (0 for free).", "err")
+    raw = ob_money.typed_number(request.form.get("delivery_nis"))
+    if not raw or Decimal(raw) > PRICE_MAX_NIS:
+        flash("Enter the delivery charge in shekels (0 for free).", "err")
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
+    nis = form_price(raw)
     db = get_db()
     with ob_db.write_txn(db):
         row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
@@ -6020,8 +6019,8 @@ def admin_concierge_delivery(req_id):
             abort(404)
         was = _concierge_total(_concierge_sum(_concierge_due(db, row)))
         db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=1, updated_at=datetime('now')"
-                   " WHERE id=?", (int(raw), req_id))
-        _concierge_log(db, req_id, "delivery", "Delivery charge set to ₪%s" % _concierge_money(int(raw)))
+                   " WHERE id=?", (nis, req_id))
+        _concierge_log(db, req_id, "delivery", "Delivery charge set to ₪%s" % _concierge_money(nis))
         left = _concierge_new_total(db, req_id, was)
     flash("Delivery saved; the total and the quote are updated.%s" % (REQUOTE_NOTE if left else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
@@ -6052,6 +6051,7 @@ def dear_delivery(item):
 
 
 app.jinja_env.globals["dear_delivery"] = dear_delivery
+app.jinja_env.globals["dear_charge"] = ob_delivery.out_of_proportion
 
 app.jinja_env.globals.update(concierge_ok=concierge_ok, concierge_delivery=concierge_delivery, concierge_fee=concierge_fee, concierge_url=concierge_url,
                              concierge_reg_url=concierge_reg_url, concierge_link_url=concierge_link_url)
@@ -6063,7 +6063,7 @@ def deliver_from_line(reg):
     Jinja global."""
     try:
         iso = ((_prefs(reg).get("deliver_from") or "")[:10])
-        if date.fromisoformat(iso) <= date.today():
+        if date.fromisoformat(iso) <= _today():
             return ""
     except (ValueError, TypeError, KeyError, IndexError):
         return ""
@@ -6652,7 +6652,7 @@ def registry(slug):
                       (json.dumps(prefs), reg["id"]))
     days_to_go = after_days = None
     try:
-        days_to_go = (date.fromisoformat(reg["event_date"]) - date.today()).days
+        days_to_go = (date.fromisoformat(reg["event_date"]) - _today()).days
         if days_to_go < 0:
             after_days = -days_to_go
         if days_to_go <= 0:
@@ -6912,7 +6912,7 @@ def _homes_typed(drop=""):
     """The homes in the form: its rows, without the one whose "Remove" was pressed, then a pasted list."""
     cols = {k: request.form.getlist("h_" + k)[:ob_homes.MAX * 2] for k in ob_homes.FIELDS}
     rows = [ob_homes.clean({k: v[i] if i < len(v) else "" for k, v in cols.items()}) for i in range(len(cols["name"])) if str(i) != drop]
-    return ob_homes.tidy(rows + ob_homes.parse(request.form.get("paste")))
+    return ob_homes.tidy(rows + ob_homes.parse(ob_match.chat_text(request.form.get("paste"))))
 
 
 @app.route("/send/several")
@@ -7352,7 +7352,7 @@ def _join_names(names, lang):
 def _pool_amount(raw):
     """A typed amount in minor units, or None. Whole or with cents, more than nothing."""
     try:
-        minor = ob_money.to_minor((raw or "").strip().replace(",", "").lstrip("$£€₪ "))
+        minor = ob_money.to_minor(ob_money.typed_number(raw))
     except ValueError:
         return None
     return minor if 100 <= minor <= POOL_MAX * 100 else None
@@ -7996,7 +7996,7 @@ def send_guest_reminders(db, today=None):
         html = mail_html(lang, body, button=(_t("mail_btn_registry", lang), link), typed=(couple,))
         with ob_db.write_txn(db):   # delete and queue together: nothing is kept, and it never goes out twice
             db.execute("DELETE FROM guest_reminders WHERE id=?", (r["gid"],))
-            ob_mail.enqueue(db, r["email"], subject, body, html=html)
+            ob_mail.enqueue(db, r["email"], subject, body, html=html, about="simcha:%d:%s" % (r["rid"], ev.isoformat()))
         sent += 1
     return sent, dropped
 
@@ -8362,7 +8362,7 @@ def guest_manage(token):
     days_to_simcha = None
     if reg["event_date"]:
         try:
-            days_to_simcha = (date.fromisoformat(reg["event_date"][:10]) - date.today()).days
+            days_to_simcha = (date.fromisoformat(reg["event_date"][:10]) - _today()).days
         except ValueError:
             pass
     over = hold_over(claim)
@@ -8415,16 +8415,19 @@ def _simcha_event(reg, lang):
     return day, summary, desc, ob_ics.event("simcha-%d@ourbayis" % reg["id"], day, summary, desc, stamp=_today())
 
 
-def _buy_event(claim, reg, item, lang, token):
+def _buy_event(claim, reg, item, lang):
+    """The day to buy the gift, or None. Not while the couple may not want it any more (removed, or the registry hidden or closed): they're
+    asked, and until they answer nobody is reminded to buy it (ob_mail.still_due)."""
     day = buy_by_day(claim)
-    if not day or item is None:
+    if not day or item is None or not (claim["still_wanted"] == 1 or _reg_open(reg) and not item["archived"]):
         return None
     names = pick(reg, "couple_names", lang) or pick(reg, "title", lang)
     summary = tf("cal_buy_title", lang, names=names)
     ends = utc_to_il(datetime.strptime(claim["expires_at"][:19], "%Y-%m-%d %H:%M:%S")).date()
     # No link to the guest's own page: a calendar is synced and shared, and that link is the key to their reservation.
-    desc = tf("cal_buy_desc", lang, brand=BRAND, gift=pick(item, "name", lang), date=format_date(ends.isoformat(), lang),
-              url=mail_url("registry", lang, slug=reg["slug"]))
+    desc = tf("cal_buy_desc", lang, brand=BRAND, gift=pick(item, "name", lang), date=format_date(ends.isoformat(), lang))
+    if reg["visibility"] != "draft":
+        desc += " " + tf("cal_simcha_desc", lang, url=mail_url("registry", lang, slug=reg["slug"]))
     return day, summary, desc, ob_ics.event("gift-%d@ourbayis" % claim["id"], day, summary, desc, alarm_hour=9, stamp=_today())
 
 
@@ -8450,7 +8453,7 @@ def guest_cal(claim, reg, item, token, lang):
     """{ics, google, buy_on} for a guest's page of their gift, or None. Google gets the buying day when there is one (one event a link)."""
     if claim["status"] == "cancelled" or hold_over(claim):
         return None
-    buy, simcha = _buy_event(claim, reg, item, lang, token), _simcha_event(reg, lang)
+    buy, simcha = _buy_event(claim, reg, item, lang), _simcha_event(reg, lang)
     first = buy or simcha
     if not first:
         return None
@@ -8479,7 +8482,8 @@ def guest_ics(token):
     reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
     item = db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone() if claim["item_id"] else None
     lang = current_lang()
-    evs = [e[3] for e in (_buy_event(claim, reg, item, lang, token), _simcha_event(reg, lang)) if e]
+    ours = claim_order(db, claim["id"])   # (we order it: the link was on the page as it stood before)
+    evs = [e[3] for e in (None if ours else _buy_event(claim, reg, item, lang), _simcha_event(reg, lang)) if e]
     if not evs:
         abort(404)
     return _ics_response(ob_ics.calendar(evs, name=BRAND), "gift")
@@ -8670,7 +8674,7 @@ def send_hold_endings(db):
             for c in claims:
                 db.execute("UPDATE claims SET ending_mailed=expires_at WHERE id=?", (c["id"],))
             sent += notify_guest(db, first, "mail_hold_ending", more=len(claims) - 1, note=lambda lg, page: _t(
-                "mail_hold_ending_note", lg).format(until=format_date(first["expires_at"][:10], lg), page=page)
+                "mail_hold_ending_note", lg).format(until=fmt_date(first["expires_at"], lg), page=page)
                 + order_instead_note(db, claims, lg), about="remind:" + ",".join(str(c["id"]) for c in claims))
     return sent
 
@@ -8706,7 +8710,7 @@ def guest_again(token):
         elif can_hold_longer(db, reg, claim, item):
             until = _hold_longer(db, claim)
     if until:
-        flash(tf("guest_again_done", lang, date=format_date(until[:10], lang)), "ok")
+        flash(tf("guest_again_done", lang, date=fmt_date(until, lang)), "ok")
     elif not over:   # a second press, or an old tab
         flash(_t("guest_action_invalid", lang), "err")
     # else somebody took it in between: the page itself says so
@@ -9113,7 +9117,7 @@ def _tell_taken_back(db, claim, item, status, until, lang):
         return
     notify_owner(db, reg, "mail_not_yet", lang, to_helpers=True, item=item, qty=claim["qty"] or 1,
                  name=claim["guest_name"],
-                 note={lg: (_t("mail_not_yet_held", lg).format(date=format_date(until[:10], lg)) if until
+                 note={lg: (_t("mail_not_yet_held", lg).format(date=fmt_date(until, lg)) if until
                             else _t("mail_not_yet_gone", lg)) for lg in ("en", "he")})
 
 
@@ -9332,7 +9336,7 @@ def send_basket_link(db, group, token, to, lang):
     if rows:
         body = _t("mail_guest_many_body", lang).format(
             couple=couple, items=_basket_list(rows, lang), address=where, link=link,
-            held=_t("mail_guest_held", lang).format(date=format_date(min(held)[:10], lang)) if held else "")
+            held=_t("mail_guest_held", lang).format(date=fmt_date(min(held), lang)) if held else "")
     else:
         rows = [r for r in made if r["claim"]["status"] != "cancelled"] or made
         body = _t("mail_guest_many_again_body", lang).format(
@@ -9707,7 +9711,7 @@ def basket_again(token):
             elif hold_over(r["claim"]) and can_reserve_again(db, reg, r["claim"], r["item"]):
                 until = _reserve_again(db, r["claim"], r["item"])
     if until:
-        flash(tf("guest_again_done", lang, date=format_date(until[:10], lang)), "ok")
+        flash(tf("guest_again_done", lang, date=fmt_date(until, lang)), "ok")
     elif longer:   # a second press, or an old tab
         flash(_t("guest_action_invalid", lang), "err")
     return redirect(url_for("guest_basket", token=token))
@@ -10023,7 +10027,7 @@ def dashboard():
     after_days = to_thank = None
     if reg:
         try:
-            after_days = (date.today() - date.fromisoformat(reg["event_date"])).days
+            after_days = (_today() - date.fromisoformat(reg["event_date"])).days
         except (ValueError, TypeError):
             pass
         if not after_days or after_days < 1:
@@ -10453,7 +10457,7 @@ def paper_list():
             groups.setdefault(m["category"], []).append(dict(item=m, st=st))
     prefs = _prefs(reg)
     return render_template("paper_list.html", reg=reg, money=money, phone=prefs.get("paper_phone", ""), who=prefs.get("paper_who", ""),
-                           today=date.today().isoformat(),
+                           today=_today().isoformat(),
                            groups=[(c, groups[c]) for c in sorted(groups, key=lambda c: list(CATEGORIES).index(c)
                                                                   if c in CATEGORIES else 99)])
 
@@ -10483,7 +10487,7 @@ def share_messages(reg, msg_lang):
     if us:
         cash += _t("share_msg_abroad_zelle" if us["zelle"] else "share_msg_abroad_usbank", msg_lang)
     try:
-        days = (date.fromisoformat(reg["event_date"]) - date.today()).days
+        days = (date.fromisoformat(reg["event_date"]) - _today()).days
     except (ValueError, TypeError):
         days = 0
     out = []
@@ -10691,7 +10695,7 @@ def hdate_form(form, reg, lang):
         except ValueError:
             shown = ("", "", "")
         was = "|".join(shown) if any(shown) else ""
-    this_year = ob_hebcal.to_hebrew(date.today())[0]
+    this_year = ob_hebcal.to_hebrew(_today())[0]
     years = list(range(this_year - 1, this_year + 4))
     if re.fullmatch(r"[0-9]{4}", shown[2]) and int(shown[2]) not in years:
         years.append(int(shown[2]))
@@ -11407,7 +11411,7 @@ def items_add():
             return _row_json(db, reg, item, tf("added_note", current_lang(), item=pick(c, "name", current_lang())))
     else:
         name = (f.get("name") or "").strip()[:200]
-        url = (f.get("url") or "").strip()[:500]
+        url = link_in(f.get("url"))[:500]
         if url and not url.startswith("http"):
             url = "https://" + url
         url_dropped = bool(url) and not valid_http_url(url)
@@ -11671,7 +11675,7 @@ def quick_add():
         return render_template("_add_matches.html", q=q, matches=_add_matches(get_db(), q) if q else [],
                                have={r[0] for r in get_db().execute("SELECT catalog_id FROM registry_items WHERE registry_id=?"
                                                                     " AND archived=0", (reg["id"],))})
-    text = (request.form.get("text") or "").strip()[:4000]
+    text = ob_match.chat_text(ob_security.plain(request.form.get("text") or "")[:20000]).strip()[:4000]
     link = _SHARE_URL_RE.search(text)
     lines = [ln for ln in text.splitlines() if ln.strip()]
     if link:   # also when a phone's Share button put the product's name before it
@@ -12475,7 +12479,7 @@ def item_bought(item_id):
         if given >= item["qty_wanted"]:     # a guest was quicker
             flash(tf("left_taken", lang, item=pick(item, "name", lang)), "err")
         else:
-            _take_off(db, reg, item, item["qty_wanted"] - given, date.today().isoformat())
+            _take_off(db, reg, item, item["qty_wanted"] - given, _today().isoformat())
             flash(tf("left_done_some" if given else "left_done", lang, item=pick(item, "name", lang), n=given), "ok")
     return redirect(url_for("registry_left"))
 
@@ -12595,7 +12599,7 @@ def item_edit(item_id):
         if not name:
             flash(_t("form_error", lang), "err")
             return _again()
-        url = (f.get("url") or "").strip()[:500]
+        url = link_in(f.get("url"))[:500]
         if url and not url.startswith("http"):
             url = "https://" + url
         url_ok = (not url) or valid_http_url(url)
@@ -12770,7 +12774,7 @@ def _unconfirmed_note(status, until, page, lang):
     if status == "reported":
         return _t("mail_guest_unconfirmed_reported", lang)
     held = (_t("mail_guest_unconfirmed_gone", lang) if status == "expired"
-            else _t("mail_guest_unconfirmed_held", lang).format(date=format_date(until[:10], lang)) if until else "")
+            else _t("mail_guest_unconfirmed_held", lang).format(date=fmt_date(until, lang)) if until else "")
     return held + _t("mail_guest_unconfirmed_page", lang).format(page=page)
 
 
@@ -13174,13 +13178,13 @@ def home_rows(db, reg, lang):
     rows = []
     for r in db.execute(
             "SELECT c.id AS claim_id, c.guest_name AS giver, c.qty, c.report_note AS said, i.name, i.name_he, i.store,"
-            " substr(COALESCE(c.confirmed_at, c.reported_at, c.created_at), 1, 10) AS arrived,"
+            " COALESCE(c.confirmed_at, c.reported_at, c.created_at) AS arrived,"
             " h.id, h.got_on, h.warranty_until, h.note, i.category, i.name AS name_en, COALESCE(h.side, '') AS side,"
             " COALESCE(h.tevila, '') AS tevila"
             " FROM claims c JOIN registry_items i ON i.id = c.item_id LEFT JOIN home_records h ON h.claim_id = c.id"
             " WHERE c.registry_id=? AND c.status='received' AND c.kind NOT IN ('cash', 'chip')", (reg["id"],)):
         rows.append(dict(r, name=pick(r, "name", lang) + (f" ×{r['qty']}" if (r["qty"] or 1) > 1 else ""),
-                         got_on=r["got_on"] or r["arrived"], warranty_until=r["warranty_until"] or "", note=r["note"] or ""))
+                         got_on=r["got_on"] or il_date(r["arrived"]), warranty_until=r["warranty_until"] or "", note=r["note"] or ""))
     for r in db.execute("SELECT h.*, i.name_he, i.category, i.name AS name_en FROM home_records h LEFT JOIN registry_items i ON i.id = h.item_id"
                         " WHERE h.registry_id=? AND h.claim_id IS NULL AND NOT EXISTS (SELECT 1 FROM concierge_requests q"
                         " WHERE q.record_id=h.id AND q.status != 'delivered')", (reg["id"],)):
@@ -13192,7 +13196,7 @@ def home_rows(db, reg, lang):
 
 def warranties_ending(db, reg, lang):
     """The rows whose warranty ends within WARRANTY_SOON_DAYS, soonest first."""
-    today = date.today()
+    today = _today()
     last = (today + timedelta(days=WARRANTY_SOON_DAYS)).isoformat()
     return sorted((r for r in home_rows(db, reg, lang)
                    if today.isoformat() <= (r["warranty_until"] or "") <= last), key=lambda r: r["warranty_until"])
@@ -13245,7 +13249,7 @@ def home_receipts():
                             " ".join((f.get("store") or "").split())[:80], got, until, note))
         flash(_t("papers_removed" if f.get("remove") else "papers_saved", lang), "ok")
         return redirect(url_for("home_receipts", _anchor=anchor))
-    today = date.today()
+    today = _today()
     return render_template("receipts.html", reg=reg, rows=home_rows(db, reg, lang), today=today.isoformat(),
                            soon=(today + timedelta(days=WARRANTY_SOON_DAYS)).isoformat())
 
@@ -13561,7 +13565,7 @@ def dashboard_claims_csv():
     w.writerow([_t("csv_h_" + h, lang) for h in ("date", "name", "email", "gift", "qty", "kind", "amount", "currency",
                                                 "status", "thanked", "message", "note")])
     for created, cells in rows:
-        w.writerow([csv_safe(cell) for cell in [(created or "")[:10]] + cells])
+        w.writerow([csv_safe(cell) for cell in [il_date(created)] + cells])
     resp = app.response_class(buf.getvalue(), mimetype="text/csv")
     resp.headers["Content-Disposition"] = "attachment; filename=gifts.csv"
     resp.headers["Cache-Control"] = "no-store"
@@ -13583,6 +13587,8 @@ def account():
 # ---------------------------------------------------------------- the weekly summary
 DIGEST_EVERY = timedelta(days=7) - timedelta(hours=12)  # a daily job lands on the same weekday
 DIGEST_SOON_DAYS = 60   # list gaps are worth an email of their own only this close to the event
+DIGEST_SAME = timedelta(days=28) - timedelta(hours=12)   # with nothing new, a summary that would say what the last one said waits this long
+DIGEST_QUIET_DAYS = 90   # and once the simcha is over and nothing has come in for three months, there's nothing to remind of
 
 
 def _digest_signer():
@@ -13595,8 +13601,8 @@ def digest_off_url(uid, lang):
 
 
 def digest_lines(db, reg, lang, since):
-    """The weekly summary's bullet lines for one registry, in `lang` — [] when there's nothing to say.
-    New gifts and brachos since `since`; gifts to confirm and to thank; and, close to the event, guest
+    """(bullet lines, days to the event, is any of it new) of the weekly summary for one registry, in `lang`; no lines when there's
+    nothing to say. New gifts and brachos since `since`; gifts to confirm and to thank; and, close to the event, guest
     budgets with nothing left to choose (from the list check)."""
     rid = reg["id"]
     one = lambda sql: db.execute(sql, (rid,)).fetchone()[0]  # noqa: E731
@@ -13607,16 +13613,18 @@ def digest_lines(db, reg, lang, since):
     confirm = one("SELECT COUNT(*) FROM claims WHERE registry_id=? AND status='reported'")
     thank = notes_to_write(db, rid)
     asked = one("SELECT COUNT(*) FROM questions WHERE registry_id=? AND answer=''")
+    fresh = bool(new_gifts or new_brachos or db.execute("SELECT 1 FROM questions WHERE registry_id=? AND answer='' AND created_at > ?",
+                                                        (rid, since)).fetchone())
     lines = []
     for key, n in (("digest_new_gifts", new_gifts), ("digest_brachos", new_brachos), ("digest_asked", asked),
                    ("digest_confirm", confirm), ("digest_thank", thank)):
         if n:
             lines.append(_t(key + "_one", lang) if n == 1 else tf(key, lang, n=n))
     try:
-        days = (date.fromisoformat(reg["event_date"]) - date.today()).days
+        days = (date.fromisoformat(reg["event_date"]) - _today()).days
     except (TypeError, ValueError):
         days = None
-    if days is not None and 0 < days <= DIGEST_SOON_DAYS:
+    if days is not None and 0 < days <= DIGEST_SOON_DAYS and _reg_open(reg):   # (nobody else can open it: no guests to choose)
         check = list_check(db, reg)
         empty = [_t("price_band_" + k, lang) for k, b in check["bands"].items() if b["status"] == "none"]
         if check["items"] and empty:
@@ -13624,9 +13632,10 @@ def digest_lines(db, reg, lang, since):
             lines.append(tf("digest_gap", lang, bands=bands,
                             link=couple_url(reg, "registry_check", lang)))
     # a warranty with a month left: said once, in the summary after the day it came within a month
-    seen = (date.fromisoformat(since[:10]) + timedelta(days=WARRANTY_SOON_DAYS)).isoformat()
+    seen = (date.fromisoformat(il_date(since)[:10]) + timedelta(days=WARRANTY_SOON_DAYS)).isoformat()
     for r in warranties_ending(db, reg, lang):
         if r["warranty_until"] > seen:
+            fresh = True
             lines.append(tf("digest_warranty", lang, item=r["name"], date=format_date(r["warranty_until"], lang),
                             link=couple_url(reg, "home_receipts", lang)))
     if lines:      # never a reason to write by itself: it would come back every week
@@ -13634,39 +13643,56 @@ def digest_lines(db, reg, lang, since):
         if n:
             lines.append(tf("digest_soldout" if n > 1 else "digest_soldout_one", lang, n=n,
                             link=couple_url(reg, "dashboard", lang)))
-    return lines, days
+    return lines, days, fresh
+
+
+def _digest_quiet(db, reg, now):
+    """Has nothing come in for this registry lately?"""
+    last = db.execute("SELECT MAX(at) FROM (SELECT created_at AS at FROM claims WHERE registry_id=? UNION ALL SELECT created_at FROM brachos"
+                      " WHERE registry_id=? UNION ALL SELECT created_at FROM questions WHERE registry_id=? UNION ALL SELECT created_at"
+                      " FROM outside_gifts WHERE registry_id=?)", (reg["id"],) * 4).fetchone()[0]
+    return (last or "") < (now - timedelta(days=DIGEST_QUIET_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def digest_mail(db, user, regs, now):
     """(subject, text body, html) of one person's weekly summary, or None when there's nothing to say.
     `regs` is one registry or a list: with several that have news the one email has a section for each."""
+    made = _digest(db, user, regs, now)
+    return made and made[:3]
+
+
+def _digest(db, user, regs, now):
+    """digest_mail and, fourth, the mark of what it says (users.digest_said). What only waits is said a week later, and after that once in
+    four weeks: a couple who ticked nothing after the simcha got the same email every week."""
     regs = [regs] if hasattr(regs, "keys") else list(regs)
     lang = user["lang"] if user["lang"] in ("en", "he") else "en"
     week_ago = (now - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
     since = max(user["digest_at"] or week_ago, week_ago)
-    sections = []
+    sections, fresh = [], False
     for reg in regs:
-        lines, days = digest_lines(db, reg, lang, since)
-        if lines:
+        lines, days, new = digest_lines(db, reg, lang, since)
+        if lines and (new or (days or 0) > 0 or not _digest_quiet(db, reg, now)):
             sections.append((reg, lines, days))
-    if not sections:
+            fresh = fresh or new
+    said = hashlib.sha256("\n".join(ln for _reg, lines, _days in sections for ln in lines).encode("utf-8")).hexdigest()[:16]
+    if not sections or not fresh and said == user["digest_said"] and (user["digest_at"] or "") > (now - DIGEST_SAME).strftime("%Y-%m-%d %H:%M:%S"):
         return None
-    head = _t("digest_intro", lang)
+    head = _t("digest_intro" if fresh else "digest_intro_wait", lang)
     soon = lambda days: days is not None and 0 < days <= DIGEST_SOON_DAYS  # noqa: E731
     days_text = lambda days: _t("digest_days_one", lang) if days == 1 else tf("digest_days", lang, n=days)  # noqa: E731
     if len(sections) == 1:
         reg, lines, days = sections[0]
         title = reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"]
         if soon(days):
-            head += " " + days_text(days)
+            head = head + " " + days_text(days) if fresh else days_text(days) + " " + head
         subject = tf("digest_subj", lang, title=title)
         blocks = ["\n".join("• " + ln for ln in lines)]
         dash, thanks = couple_url(reg, "dashboard", lang), couple_url(reg, "dashboard_thanks", lang)
         links = [tf("digest_links", lang, dashboard=dash, thanks=thanks)]
         buttons = [(_t("mail_btn_dashboard", lang), dash), (_t("mail_btn_thanks", lang), thanks)]
     else:
-        head = _t("digest_intro_many", lang)
-        subject = tf("digest_subj_many", lang, n=len(sections))
+        head = _t("digest_intro_many" if fresh else "digest_intro_wait_many", lang)
+        subject = tf("digest_subj_many" if fresh else "digest_subj_wait_many", lang, n=len(sections))
         blocks, links, buttons = [], [], []
         titles = [reg["title_he"] if lang == "he" and reg["title_he"] else reg["title"] for reg, _lines, _days in sections]
         for (reg, lines, days), title in zip(sections, titles):
@@ -13681,7 +13707,7 @@ def digest_mail(db, user, regs, now):
         ""] + links + ["", off])
     # the links ("Your dashboard / Thank-you notes", or one to each registry) become the buttons, so the paragraphs skip that block
     html = ob_mailhtml.safe_html(lang, [head] + blocks, button=buttons, footer=off)
-    return subject, body, html
+    return subject, body, html, said
 
 
 def send_digests(db, now=None):
@@ -13702,11 +13728,11 @@ def send_digests(db, now=None):
     for person, reg_ids in by_person.values():
         regs = [r for r in (db.execute("SELECT * FROM registries WHERE id=?", (i,)).fetchone()
                             for i in sorted(set(reg_ids))) if r]
-        mail = digest_mail(db, person, regs, now) if regs and person["email"] else None
+        mail = _digest(db, person, regs, now) if regs and person["email"] else None
         if not mail:
             continue
         with ob_db.write_txn(db):  # mark first, then queue: a crash loses one summary, never repeats it
-            db.execute("UPDATE users SET digest_at=? WHERE id=?", (now.strftime("%Y-%m-%d %H:%M:%S"), person["id"]))
+            db.execute("UPDATE users SET digest_at=?, digest_said=? WHERE id=?", (now.strftime("%Y-%m-%d %H:%M:%S"), mail[3], person["id"]))
             ob_mail.enqueue(db, person["email"], mail[0], mail[1], html=mail[2], unsub=digest_off_url(person["id"], ""))
         sent += 1
     return sent
@@ -14111,7 +14137,7 @@ def setup_rows(db):
     row(app.config.get("SESSION_COOKIE_SECURE"), True, "Logins over https only", "On.", "Off. setup-server turns it on.")
     sent = db.execute("SELECT MAX(sent_at) FROM mail_outbox WHERE status='sent'").fetchone()[0]
     waiting, why = ob_mail.waiting_long(db)
-    row(ob_mail.configured() and not waiting, True, "Sending emails", "Set up. %s" % ("The last one went out on %s." % sent[:10] if sent else "None has gone out yet: send yourself a test below."),
+    row(ob_mail.configured() and not waiting, True, "Sending emails", "Set up. %s" % ("The last one went out on %s." % il_date(sent) if sent else "None has gone out yet: send yourself a test below."),
         "Couples and guests get no emails until this is set up. setup-server asks for the details." if not ob_mail.configured() else
         "%s waited for over an hour. %s The site keeps trying. When you've fixed it, send yourself a test below." % (
             "One email has" if waiting == 1 else "%d emails have" % waiting,
@@ -14319,8 +14345,8 @@ def _catalog_form_values(f):
     price = form_price(f.get("price_nis"), 999999)
     sort = (f.get("sort") or "").strip()
     sort = int(sort) if re.fullmatch(r"-?\d{1,5}", sort) else 0
-    if (f.get("price_nis") or "").strip() and not (f.get("price_nis") or "").strip().isdigit():
-        errors.append("Price must be a whole number of shekels")
+    if (f.get("price_nis") or "").strip() and not ob_money.typed_number(f.get("price_nis")):
+        errors.append("Enter the price in shekels, digits only")
     url = (f.get("url") or "").strip()[:500]
     if url and not url.startswith("http"):
         url = "https://" + url
@@ -15079,7 +15105,7 @@ def admin_outbox_retry(mail_id):
     if row is not None and not ob_mail.still_due(db, row["about"]):
         with ob_db.write_txn(db):
             db.execute("UPDATE mail_outbox SET status='dropped', last_error='NoLongerDue' WHERE id=?", (mail_id,))
-        flash("Not sent: the reminder is about a gift that isn't reserved any more.", "err")
+        flash("Not sent: the gift it's about isn't reserved any more, or the registry is hidden or closed.", "err")
         return redirect(url_for("admin_outbox"))
     with ob_db.write_txn(db):
         db.execute(

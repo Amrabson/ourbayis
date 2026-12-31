@@ -141,6 +141,39 @@ def test_reported_gift_keeps_only_the_simcha(client, app_module):
     assert "It reminds you on" not in guest.get(f"/g/{token}").get_data(as_text=True)
 
 
+@pytest.mark.parametrize("change", ["UPDATE registry_items SET archived=1", "UPDATE registries SET visibility='draft'",
+                                    "UPDATE registries SET closed_at='2026-12-01 10:00:00'"])
+def test_no_day_to_buy_what_the_couple_may_not_want(client, app_module, change):
+    """Removed, hidden or closed: the couple is asked if they still want it, and until they answer we remind nobody to buy it."""
+    slug, item_id = _make(client, days=40)
+    guest, token = _reserve(app_module, slug, item_id)
+    db = _db()
+    db.execute(change)
+    db.commit()
+    page = guest.get(f"/g/{token}").get_data(as_text=True)
+    assert "It reminds you on" not in page and "Check+your+gift" not in page
+    r = guest.get(f"/g/{token}/calendar.ics")
+    assert r.status_code == 404 or "UID:gift-" not in r.get_data(as_text=True)
+    db.execute("UPDATE claims SET still_wanted=1")
+    db.commit()
+    db.close()
+    flat = _lines(guest.get(f"/g/{token}/calendar.ics").get_data(as_text=True))
+    assert "UID:gift-" in flat and ("/r/" in flat) == ("draft" not in change)   # a hidden registry doesn't open for a guest
+
+
+def test_no_day_to_buy_what_we_order(client, app_module):
+    """Reserved, its page open, then "have us order it": the link on the page that was open says to buy it."""
+    slug, item_id = _make(client, days=40)
+    guest, token = _reserve(app_module, slug, item_id)
+    db = _db()
+    claim = db.execute("SELECT * FROM claims").fetchone()
+    db.execute("INSERT INTO concierge_requests (claim_id, guest_name, guest_email, status) VALUES (?, 'Rivka', 'r@example.com', 'new')", (claim["id"],))
+    db.commit()
+    db.close()
+    flat = _lines(guest.get(f"/g/{token}/calendar.ics").get_data(as_text=True))
+    assert "UID:gift-" not in flat and "UID:simcha-" in flat
+
+
 def test_buying_day_moves_back_past_shabbos(app_module, monkeypatch):
     monkeypatch.setattr(app_module, "_today", lambda: date(2027, 1, 4))   # a Monday
     monkeypatch.setattr(app_module, "_utc_stamp", lambda *a, **k: "2027-01-04 08:00:00")

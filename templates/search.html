@@ -18,7 +18,7 @@
     <h2 id="s-couples">{{ t('search_couples') }}</h2>
     <ul class="search-rows">
       {% for r in found.couples %}
-      <li><a href="{{ url_for('registry', slug=r['slug']) }}"><strong>{{ pick(r, 'couple_names') or r['couple_names'] }}</strong>
+      <li><a href="{{ url_for('registry', slug=r['slug']) }}"><strong translate="no">{{ pick(r, 'couple_names') or r['couple_names'] }}</strong>
         <span>{{ t('event_' ~ r['event_type']) }}{% if r['event_date'] %} · {{ simcha_date(r['event_date']) }}{% endif %}{% if r['city'] %} · {{ city_name(r['city']) }}{% endif %}</span></a></li>
       {% endfor %}
     </ul>

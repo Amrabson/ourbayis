@@ -36,6 +36,8 @@
       {% elif sn.alt %}<button class="btn btn-ghost btn-sm" type="submit" formaction="{{ url_for('items_add') }}" formnovalidate name="catalog_id" value="{{ sn.alt['id'] }}"><span class="bdi">{{ tf('stock_news_add', name=pick(sn.alt, 'name'), price='{:,}'.format(sn.alt['price_nis'] or 0)) }}</span></button>{% endif %}</span>
     {% endif %}
   </div>
+  {# on a phone the row's controls open with this (app.js shows it), so it stands before them #}
+  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="{{ t('mine_change') }} — {{ pick(m, 'name') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="mine-qty"><span class="mine-word" aria-hidden="true">{{ t('qty') }}</span>
     <button class="qty-step" type="button" hidden data-step="-1" aria-label="{{ t('qty_less') }} — {{ pick(m, 'name') }}">−</button>
     <input name="qty_wanted" aria-label="{{ t('qty') }} — {{ pick(m, 'name') }}" type="number" min="{{ [1, st.committed] | max }}" max="{{ 1 if m['chip_in'] else 99 }}" value="{{ m['qty_wanted'] }}">
@@ -47,6 +49,4 @@
     <button class="btn btn-danger btn-sm" type="submit" name="delete" value="1" aria-label="{{ t('remove') }} — {{ pick(m, 'name') }}" formnovalidate
             {%- if st.committed or st.chip and st.chip.count %} data-confirm="{{ t('remove_claimed_confirm') }}"{% endif %}>{{ t('remove') }}</button>
   </div>
-  {# on a phone the row's controls open with this; app.js shows it #}
-  <button class="mine-open" type="button" hidden data-mine-open aria-expanded="false" aria-label="{{ t('mine_change') }} — {{ pick(m, 'name') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </form>

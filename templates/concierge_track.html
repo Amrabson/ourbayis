@@ -84,7 +84,7 @@
       <p class="hint">{{ t('conc_track_msg_p') }}</p>
       {% if conv %}
       <ol class="conc-conv" aria-label="{{ t('conc_conv_h') }}">
-        {% for m in conv %}<li class="conc-conv-{{ m['who'] }}"><p class="conc-conv-meta">{{ t('conc_conv_' ~ m['who']) }} · <time datetime="{{ m['at'][:10] }}">{{ fmt_date(m['at'][:10]) }}</time></p><p class="conc-conv-text" dir="auto">{{ m['text'] }}</p></li>{% endfor %}
+        {% for m in conv %}<li class="conc-conv-{{ m['who'] }}"><p class="conc-conv-meta">{{ t('conc_conv_' ~ m['who']) }} · <time datetime="{{ m['at'] | il_date }}">{{ fmt_date(m['at']) }}</time></p><p class="conc-conv-text" dir="auto">{{ m['text'] }}</p></li>{% endfor %}
       </ol>
       {% endif %}
       <form method="post" action="{{ url_for('concierge_track_message', token=token) }}" class="send-form">

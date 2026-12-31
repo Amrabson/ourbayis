@@ -180,8 +180,8 @@ BY_SLUG = {c["slug"]: c for c in COLLECTIONS}
 
 
 def today():
-    """Today's date; the single seam tests patch (ob_collections.today) to fix the calendar."""
-    return date.today()
+    """Today's date in Israel; the single seam tests patch (ob_collections.today) to fix the calendar."""
+    return ob_hebcal.il_now().date()
 
 
 def pick(obj, field, lang):

@@ -1,5 +1,57 @@
 # Changelog
 
+## 2026-12-31, scheduled run 3 (auto-improve)
+- Checked: the full suite before any change (2520 passed, 3 skipped). Read the diff of runs 1 and 2 as a reviewer and found nothing to fix in what they built. Then something no run had tried: the clock moved day by day from
+  January to October 2027, with the daily task every morning, five couples and a dozen guests, a wedding that was moved, and a mail server that didn't answer for two days. Then read what each person got.
+- Fixed, **reminders went out on Shabbos after all**. The daily task writes none on Shabbos or Yom Tov, but it tried again what had failed on Friday, and so did any page somebody opened. In the trial a guest got "Your reservation is about to
+  run out" on Shabbos at four in the morning. What the daily task wrote now waits until after Shabbos. An email that answers something a person just did still goes at once.
+- Fixed, **the same summary every week, for good**. A couple who ticked nothing after the simcha got "Here's what's new on your registry this week" every Sunday, word for word, and in October it was still coming. With nothing new it says so now,
+  and one that would say the same as the last comes once in four weeks. Three months after the last gift came in, it stops. In the trial one couple got 13 in place of 42. The email and the account page say how often it comes.
+- Fixed: a couple whose registry is still a draft, or closed, was told every week that "guests with a budget of ₪500–1,500 have nothing left to choose". No guest can open it.
+- Fixed, **after midnight the site was a day behind**. The server's clock isn't Israel's, and until two or three in the morning the couple's and the guests' pages went by yesterday's date. On the night of the wedding the registry still said
+  "Tomorrow!", and a guest's page said a gift was held until 25 January while its own calendar entry said 26 January. The same in the emails, the thank-yous, the receipts, the gifts file and the seasonal pages.
+- Fixed, on the operator's side: the times on an order's page and in `concierge.csv` were two or three hours behind, and an order marked on the first night of a month counted in `/admin/money` for the month before. They're Israel's now.
+- Migrations 84 and 85. The preview isn't rebuilt. Tests: 24 new, in the new `test_israel_date.py`, and in `test_rest_days.py` and `test_weekly_summary.py`. The tests run on Israel's date too. Changed in four old
+  tests: the reminder that goes on Friday set the clock after it had already asked for the date, and three took the day of an end date from the server's clock, so they'd fail in a run at certain hours.
+  Full suite: 2544 passed, 3 skipped. The same with the clock at half past midnight and at nine in the morning on 5 January 2027.
+
+## 2026-12-31, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (2505 passed, 3 skipped). Read run 1's diff as a reviewer. Then two things no run had tried: 65 pages in both languages as a screen reader gets them (names, order, what's said
+  after a press), and pages full of links and very long words, at 320, 360 and 1280 pixels. The first was read out of Chromium, not tried with a real screen reader.
+- Fixed (from run 1): migration 83 takes the unseen marks off the addresses of couples, guests and orders, but not off one saved for a reminder, a question or a simcha to remember, so those emails still went nowhere. They
+  come off when the email is written now. The catalog form asked for "a whole number of shekels" though it takes 89.90.
+- Fixed, **the couple's overview for somebody who hears it**. "It arrived", "Mark thanked" and "Cancel reservation" stood there once for every gift, and nothing said which gift. Each says it now: "It arrived — Rivka, Kettle". The
+  same on the thank-yous, the questions and the receipts. "Change" on a gift, on a phone, opened controls that came before it, so the next thing read was the next gift. "Who can see it" in the settings is one question with three answers.
+- Fixed, **a pasted link was cut off at the edge of the screen**, and since pages don't move sideways nobody could read the rest. For example "They'd like: https://..." on a registry, a link in a guest's message, a tracking link, a link as
+  a gift's name, and a long email address. They go on in the next line now. On ordinary pages nothing moved: every element of 72 pages stands where it stood, in both languages, at 360 and 1280.
+- Fixed: a "Copy" button pressed twice stayed "Copied!" for good. It's also said aloud now, in the gift window too. When the browser won't copy, the box with the text no longer says "Copy:" in English on a Hebrew page.
+- Improved: "Have us order it" for a ₪69 scale adds ₪290 for delivery, which looked like our mistake. The sum says "Delivery from IKEA costs ₪290, even for one small gift", as the gift's window on a registry does.
+- No migration, no new texts. The preview isn't rebuilt. Tests: 15 new, in the new `test_read_aloud.py`, and in `test_small_gifts.py` and `test_typed_and_pasted.py`. Changed in an old test: the words about the price in the catalog form.
+  Full suite: 2520 passed, 3 skipped.
+
+## 2026-12-31, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (2438 passed, 3 skipped). Read run 2 of 2026-12-30 and the owner's three rounds since (calendar, search audit, outside review) as a reviewer. Then two things no run
+  had tried: what people paste out of WhatsApp and their contacts, and a guest who lets the browser translate the page.
+- Fixed (from the calendar): **a day to buy a gift the couple may not want any more**. After the couple removed the gift, or hid or closed the registry, the guest's page still offered "It reminds you on ..., before the
+  gift stops being held". The rule is that nobody is reminded to buy until the couple has answered. With a hidden registry the entry also linked to a page that doesn't open. And a guest who had us order the gift could still
+  get an entry telling them to buy it, from a page left open.
+- Fixed (from the reminders): "Remind me before the simcha" had the same gap as the gift reminders. One that failed could go out a day later, after the couple hid the registry or moved the date. It's dropped now.
+- Fixed, **an email address pasted from WhatsApp or a phone's contacts**. Such an address can bring marks along that nobody sees. The browser refused it with "should not contain the symbol", and shows no symbol. Where a browser let it
+  through, a couple who signed up with it couldn't log in by typing their address, and a guest's emails went nowhere. The marks are taken off, in the page and on the server: emails, links, phone numbers, streets, cities, payment and
+  bank details. "Rivka Stern <rivka@example.com>" gives the address. Names, messages and passwords stay as typed.
+- Fixed, **89.90 couldn't be typed as a price**. The browser said "The two nearest valid values are 89 and 90", on the couple's own gifts, on "order from a link", and in the operator's boxes. It's rounded now: 90.
+- Fixed, **€36,50 was written down as €3,650** on a page for friends. On a French or Belgian keyboard the comma is the decimal point. The same in the operator's box for what a store charged.
+- Fixed: a phone number copied from WhatsApp into the list of several homes became the city, and the city became the apartment.
+- Improved, **a list pasted from WhatsApp**. Messages copied together come as "[31/12/2026, 10:22] Ima: kettle", and each line became two gifts, "[31/12/2026" and "10:22] Ima: kettle". Now it's a kettle. Also in the list of
+  homes. Ticks and "א." before a line go too.
+- Improved: a store's share text ("Look at this! https://...") in the link box of a couple's own gift gives the link. Before, the link was left off.
+- Improved, **a page the browser translates**. The delivery address, the couple's names, bank details and payment links stay as they are. The number in a "how many" box can't change either. This was tried with a stand-in for the
+  translator, in Chromium; Google's own can't be reached from here.
+- Migration 83 takes the marks off addresses that are saved already. The preview isn't rebuilt. Tests: 67 new, in the new `test_typed_and_pasted.py` and `test_browser_translated.py`, and in `test_calendar.py` and
+  `test_review_20261231.py`. Changed in old tests: 12.5 as a price was 0 and is 13; ₪1,250.90 on a link order was 1250 and is 1251; a delivery
+  charge of 1.5 was refused and is 2; and four that quote the markup of the names, the address and the "how many" box.
+  Full suite: 2505 passed, 3 skipped.
+
 ## 2026-12-31, three points from an outside review
 - Fixed, **the gift's calendar entry carried the guest's private link**. The link to their own page of the gift is the key to the reservation (cancel, report it bought,
   have us order it), and a calendar is synced, and often shared with a family. The entry is now "Check your gift reservation for ...", links to the registry, and says it's a

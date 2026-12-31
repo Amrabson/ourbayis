@@ -38,7 +38,7 @@ def test_one_email_and_the_link_extends_it(app_module, shop, monkeypatch, lang):
     _db().execute("UPDATE claims SET lang=?", (lang,))
     assert _run(monkeypatch) == []                             # 14 days left
     _ends_in(40)
-    until = i18n.format_date(_ends()[0], lang)
+    until = app_module.fmt_date(_db().execute("SELECT expires_at FROM claims").fetchone()[0], lang)
     mail, = _run(monkeypatch)
     assert mail["to_addr"] == "rivka@example.com" and mail["subject"] == T["mail_hold_ending_subj"].format(item="Bowl")
     assert until in mail["body"] and "{" not in mail["body"] and T["mail_btn_gift_page"] in mail["body_html"]

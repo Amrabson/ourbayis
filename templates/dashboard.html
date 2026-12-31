@@ -4,6 +4,10 @@
 {% from "_reg_switch.html" import reg_switch with context %}
 {% block title %}{{ t('dash_title') }} — {{ brand }}{% endblock %}
 {% macro gift_row(gft) %}
+{# whose gift it is, after the words on a button: heard one after the other they're all "It arrived" #}
+{%- set _money = fmt_money(gft['amount_minor'], gft['currency']) if gft['amount_minor'] is not none else '' -%}
+{%- set _which = tf('chip_toward', amount=_money, item=pick(gft, 'item_name')) if gft['kind'] == 'chip' else t('gift_cash') ~ ' ' ~ _money if gft['kind'] == 'cash' else pick(gft, 'item_name') or '' -%}
+{%- set _of = ' — ' ~ ([gft['from'], _which | trim] | select | join(', ')) %}
       <div class="gift-row {% if gft['thanked'] %}is-thanked{% endif %} {% if gft['status'] in ('cancelled', 'expired') %}is-closed{% endif %}" id="claim-{{ gft['id'] }}">
         <div>
           <strong><bdi>{{ gft['from'] }}</bdi></strong>
@@ -24,7 +28,7 @@
             {% for m in gft['came_with'] %}<input type="hidden" name="with" value="{{ m['id'] }}">{% endfor %}
             {% set _names = [] %}{% for m in gft['came_with'] %}{% set _ = _names.append(t('gift_cash') if m['kind'] in ('cash', 'chip') and not m['item_name'] else pick(m, 'item_name') or '—') %}{% endfor %}
             <span>{{ tf('arr_with', items=_names | join(', ')) }}</span>
-            <button class="link-btn" type="submit">{{ tf('arr_all', n=gft['came_with'] | length + 1) }}</button>
+            <button class="link-btn" type="submit" aria-label="{{ tf('arr_all', n=gft['came_with'] | length + 1) }}{{ _of }}">{{ tf('arr_all', n=gft['came_with'] | length + 1) }}</button>
           </form>
           {% endif %}
           {% if gft['guest_email'] %}<p class="gift-msg"><a class="bdi" href="mailto:{{ gft['guest_email'] }}">{{ gft['guest_email'] }}</a></p>{% endif %}
@@ -43,32 +47,32 @@
           {% if _confirm %}
           <form method="post" action="{{ url_for('claim_confirm', claim_id=gft['id']) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button class="btn {{ 'btn-primary' if gft['status'] == 'reported' else 'btn-ghost' }} btn-sm" type="submit">{{ t('dash_confirm_receipt') }}</button>
+            <button class="btn {{ 'btn-primary' if gft['status'] == 'reported' else 'btn-ghost' }} btn-sm" type="submit" aria-label="{{ t('dash_confirm_receipt') }}{{ _of }}">{{ t('dash_confirm_receipt') }}</button>
           </form>
           {% endif %}
           {% if _thank or gft['thanked'] %}
           <form method="post" action="{{ url_for('claim_thanked', claim_id=gft['id']) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            {% if gft['thanked'] %}<button class="link-btn is-thanked-btn" type="submit" name="do" value="undo"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_thanked') }}</button>
-            {% else %}<button class="{{ 'link-btn' if _confirm else 'btn btn-primary btn-sm' }}" type="submit">{{ t('dash_mark_thanked') }}</button>{% endif %}
+            {% if gft['thanked'] %}<button class="link-btn is-thanked-btn" type="submit" name="do" value="undo" aria-label="{{ t('dash_thanked') }}{{ _of }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_thanked') }}</button>
+            {% else %}<button class="{{ 'link-btn' if _confirm else 'btn btn-primary btn-sm' }}" type="submit" aria-label="{{ t('dash_mark_thanked') }}{{ _of }}">{{ t('dash_mark_thanked') }}</button>{% endif %}
           </form>
           {% endif %}
           {% if gft['guest_email'] and _thank %}
           {%- set _gift = gft['chip_gift'] if gft['kind'] == 'chip' else t('dash_thank_item_cash') if gft['kind'] == 'cash' else (pick(gft, 'item_name') or t('dash_thank_item_cash')) -%}
-          <a class="link-btn" href="mailto:{{ gft['guest_email'] }}?subject={{ tf('dash_thank_mail_subj', item=_gift) | urlencode }}&amp;body={{ tf('dash_thank_mail_body', name=gft['from'], item=_gift, couple=pick(reg, 'couple_names') or '') | urlencode }}">{{ t('dash_thank_write') }}</a>
+          <a class="link-btn" href="mailto:{{ gft['guest_email'] }}?subject={{ tf('dash_thank_mail_subj', item=_gift) | urlencode }}&amp;body={{ tf('dash_thank_mail_body', name=gft['from'], item=_gift, couple=pick(reg, 'couple_names') or '') | urlencode }}" aria-label="{{ t('dash_thank_write') }}{{ _of }}">{{ t('dash_thank_write') }}</a>
           {% endif %}
           {% if gft['status'] in ('reserved', 'reported') and gft['order_paid'] %}
           <a class="link-btn" href="{{ url_for('contact', topic='registry') }}">{{ t('dash_order_write') }}</a>
           {% elif gft['status'] in ('reserved', 'reported') %}
           <form method="post" action="{{ url_for('claim_cancel', claim_id=gft['id']) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button class="link-btn" type="submit" data-confirm="{{ tf('dash_order_off_confirm', name=gft['guest_name']) if gft['order'] in ('new', 'quoted') else t('dash_release_confirm' if reg_open and not gft['item_archived'] else 'dash_release_confirm_off') }}">{{ t('dash_release') }}</button>
+            <button class="link-btn" type="submit" aria-label="{{ t('dash_release') }}{{ _of }}" data-confirm="{{ tf('dash_order_off_confirm', name=gft['guest_name']) if gft['order'] in ('new', 'quoted') else t('dash_release_confirm' if reg_open and not gft['item_archived'] else 'dash_release_confirm_off') }}">{{ t('dash_release') }}</button>
           </form>
           {% endif %}
           {% if gft['can_unconfirm'] %}
           <form method="post" action="{{ url_for('claim_unconfirm', claim_id=gft['id']) }}" data-confirm="{{ t('dash_unconfirm_confirm') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button class="link-btn" type="submit">{{ t('dash_unconfirm') }}</button>
+            <button class="link-btn" type="submit" aria-label="{{ t('dash_unconfirm') }}{{ _of }}">{{ t('dash_unconfirm') }}</button>
           </form>
           {% endif %}
         </div>

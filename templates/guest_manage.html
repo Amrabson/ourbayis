@@ -33,7 +33,7 @@
         {% for key, url in pay_links %}
         <a class="btn btn-gold pay-btn" href="{{ pay_url(url, claim['amount_minor'], claim['currency']) }}" target="_blank" rel="noopener">
           <span>{{ t('guest_open_provider') }} {{ t(key) }} {{ '←' if rtl else '→' }}</span>
-          <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+          <small class="bdi" translate="no">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         {% endfor %}
       </div>
       {# "the amount shown is what the couple listed" only fits money for a listed gift #}
@@ -53,7 +53,7 @@
   <div class="glass glass-panel">
     <h1 class="section-title">{{ t('guest_manage_title') }}</h1>
     {% set _names = pick(reg, 'couple_names') %}
-    <p class="page-sub"><bdi>{{ pick(reg, 'title') }}</bdi>{% if _names and (_names | lower) not in (pick(reg, 'title') | lower) %} — <bdi>{{ _names }}</bdi>{% endif %}</p>
+    <p class="page-sub"><bdi>{{ pick(reg, 'title') }}</bdi>{% if _names and (_names | lower) not in (pick(reg, 'title') | lower) %} — <bdi translate="no">{{ _names }}</bdi>{% endif %}</p>
     {% if reg['event_date'] %}<p class="gift-when">{{ t('event_' ~ reg['event_type']) }} · {{ simcha_date(reg['event_date']) }}</p>{% endif %}
 
     {% if claim['thanked'] and claim['thanks_note'] %}
@@ -162,7 +162,7 @@
         <div class="gift-step-body delivery-box">
           <h3>{{ t('guest_delivery_h') }}</h3>
           {% if _addr %}
-          <p dir="auto">{{ _addr }}</p>
+          <p dir="auto" translate="no">{{ _addr }}</p>
           <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ _addr }}" data-copied-label="{{ t('copied') }}">{{ t('guest_copy_address') }}</button>
           {% else %}
           <p>{{ t('guest_delivery_missing') }}</p>
@@ -191,7 +191,7 @@
     <div class="delivery-box">
       <h3>{{ t('guest_delivery_h') }}</h3>
       {% if _addr %}
-      <p dir="auto">{{ _addr }}</p>
+      <p dir="auto" translate="no">{{ _addr }}</p>
       {% else %}
       <p>{{ t('guest_delivery_missing') }}</p>
       {% endif %}
@@ -200,7 +200,7 @@
     {% endif %}
     {% if item['url'] and status != 'expired' %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
     {% endif %}
-    {% call gift_from(claim['guest_name'], claim['message'], can_sign, url_for('guest_names', token=token)) %}
+    {% call gift_from(claim['guest_name'], claim['message'], can_sign, url_for('guest_names', token=token), 'h3' if item else 'h2') %}
       {% if split %}
       <details class="gift-split" data-split hidden>
         <summary>{{ t('split_h') }}</summary>

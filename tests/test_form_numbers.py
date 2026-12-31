@@ -19,7 +19,7 @@ def _db(app_module):
 def test_form_price_holds_the_range(app_module):
     fp = app_module.form_price
     assert [fp("250"), fp(" 40 "), fp(""), fp(None), fp("abc"), fp("12.5"), fp("-5"), fp(HUGE)] == \
-        [250, 40, 0, 0, 0, 0, 0, app_module.PRICE_MAX_NIS]
+        [250, 40, 0, 0, 0, 13, 0, app_module.PRICE_MAX_NIS]
     assert fp(HUGE, 999999) == 999999
 
 
@@ -53,7 +53,7 @@ def test_admin_catalog_form_refuses_junk_numbers(client, app_module):
         r = client.post("/admin/catalog/new", data=dict(base, price_nis=price, sort=sort))
         assert r.status_code in (200, 302), (price, sort)
     r = client.post("/admin/catalog/new", data=dict(base, price_nis="abc", sort="0"))
-    assert r.status_code == 200 and "whole number of shekels" in r.get_data(as_text=True)
+    assert r.status_code == 200 and "Enter the price in shekels" in r.get_data(as_text=True)
     rows = _db(app_module).execute("SELECT price_nis, sort FROM catalog_items WHERE name='Zz Numbers'").fetchall()
     assert rows and all(0 <= p <= 999999 and -99999 <= s <= 99999 for p, s in rows)
     r = client.post("/admin/catalog/new", data=dict(base, name="Zz Negative Sort", price_nis="10", sort="-3"))

@@ -53,7 +53,7 @@ def test_hold_that_ran_out_meanwhile(client, app_module, shop):
     _couple(client, "not-arrived", cid)
     row = _claims()["Rivka"]
     assert row["status"] == "reserved"
-    held = i18n.T_EN["mail_guest_unconfirmed_held"].format(date=i18n.format_date(row["expires_at"][:10], "en"))
+    held = i18n.T_EN["mail_guest_unconfirmed_held"].format(date=app_module.fmt_date(row["expires_at"], "en"))
     assert held in _last_mail()["body"]
     assert row["expires_at"] > _db().execute("SELECT datetime('now', '+2 days')").fetchone()[0]
     page = guest.get(url).get_data(as_text=True)      # still theirs: to extend, not to reserve again

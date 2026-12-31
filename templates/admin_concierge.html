@@ -27,7 +27,7 @@
       <div>
         <a href="{{ url_for('admin_concierge_detail', req_id=r['id']) }}{% if r['flag'] and r['flag'][0] == 'order' %}#packet{% endif %}"><strong dir="auto">{{ r['item_name'] or '(deleted)' }}</strong></a>{% if r['qty'] > 1 %} ×{{ r['qty'] }}{% endif %}{% if not r['catalog_id'] and r['link_url'] %} <span class="badge badge-plain">link</span>{% endif %}
         <p>From <bdi>{{ r['guest_name'] }}</bdi>, {{ r['guest_email'] }}{% if r['guest_country'] %} ({{ r['guest_country'] }}){% endif %}. For {% if r['reg_slug'] %}<a href="{{ url_for('registry', slug=r['reg_slug']) }}" dir="auto">{{ r['couple'] or r['reg_slug'] }}</a>{% else %}<bdi>{{ r['city'] or '—' }}</bdi>{% endif %}.</p>
-        <p>#{{ r['id'] }}, {{ r['created_at'][:16] }}{% if r['together'] and r['together'] != r['id'] %}, together with #{{ r['together'] }}{% endif %}{% if r['taken_by'] %}, with {{ r['taken_by'] }}{% endif %}</p>
+        <p>#{{ r['id'] }}, {{ r['created_at'] | il_time }}{% if r['together'] and r['together'] != r['id'] %}, together with #{{ r['together'] }}{% endif %}{% if r['taken_by'] %}, with {{ r['taken_by'] }}{% endif %}</p>
       </div>
       <div class="adm-side">
         <span class="bdi">₪{{ '{:,}'.format(r['item_price_nis']) }}</span> <span class="hint">+ ₪{{ '{:,}'.format(r['fee_nis']) }} fee{% if r['currency'] != 'ILS' %}, pays in {{ r['currency'] }}{% endif %}</span>

@@ -547,20 +547,32 @@
     if (input) input.type = box.checked ? "text" : "password";
   });
 
+  // A button that copies says so for a moment, aloud too. (Pressed twice, it stayed "Copied!" for good.)
+  function copied(btn) {
+    var word = btn.getAttribute("data-copied-label") || "Copied!", box = btn.closest("dialog") || document.body;
+    if (!btn._back) btn._words = btn.textContent;
+    clearTimeout(btn._back);
+    btn.textContent = word;
+    btn._back = setTimeout(function () { btn.textContent = btn._words; btn._back = 0; }, 1600);
+    if (!box._heard) {
+      box._heard = document.createElement("p");
+      box._heard.className = "sr-only";
+      box._heard.setAttribute("role", "status");
+      box.appendChild(box._heard);
+    }
+    box._heard.textContent = "";
+    setTimeout(function () { box._heard.textContent = word; }, 60);
+  }
+
   // copy-link buttons, with a select+prompt fallback when the Clipboard API fails
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-copy]");
     if (!btn) return;
-    var text = btn.getAttribute("data-copy");
-    var flash = function () {
-      var old = btn.textContent;
-      btn.textContent = btn.getAttribute("data-copied-label") || "Copied!";
-      setTimeout(function () { btn.textContent = old; }, 1600);
-    };
+    var text = btn.getAttribute("data-copy"), words = btn.textContent.trim();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(flash, function () { window.prompt("Copy:", text); });
+      navigator.clipboard.writeText(text).then(function () { copied(btn); }, function () { window.prompt(words, text); });
     } else {
-      window.prompt("Copy:", text);
+      window.prompt(words, text);
     }
   });
 
@@ -571,11 +583,7 @@
     b.addEventListener("click", function () {
       var link = document.querySelector("link[rel=canonical]"), url = link ? link.href : location.href;
       if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
-      navigator.clipboard.writeText(url).then(function () {
-        var old = b.textContent;
-        b.textContent = b.getAttribute("data-copied-label");
-        setTimeout(function () { b.textContent = old; }, 1600);
-      }, function () {});
+      navigator.clipboard.writeText(url).then(function () { copied(b); }, function () {});
     });
   });
 
@@ -1949,7 +1957,9 @@ document.querySelectorAll("[data-year-from]").forEach(function (b) {
   var from = document.getElementById(b.getAttribute("data-year-from")), to = document.getElementById(b.getAttribute("data-year-to"));
   b.hidden = false;
   b.addEventListener("click", function () {
-    var p = (from.value || new Date().toISOString().slice(0, 10)).split("-");
+    var now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());   // (toISOString gives the day in London)
+    var p = (from.value || now.toISOString().slice(0, 10)).split("-");
     // 29 February has no anniversary most years
     to.value = (+p[0] + 1) + "-" + p[1] + "-" + (p[1] === "02" && p[2] === "29" ? "28" : p[2]);
     to.focus();
@@ -2130,6 +2140,42 @@ document.addEventListener("DOMContentLoaded", function () {
   if (!row || row.scrollWidth <= row.clientWidth) return;
   var a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
   row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
+})();
+
+// 2026-12-31: what's pasted into a box for an address, a link or a number. WhatsApp and a phone's contacts put marks around it that nobody
+// sees, and the browser refused it: "should not contain the symbol". The site takes them off as well (as_it_looks in app.py).
+(function () {
+  var UNSEEN = /[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+  function plain(text) { return text.replace(UNSEEN, "").replace(/[\u00a0\u202f]/g, " ").replace(/[\u2010-\u2012]/g, "-"); }
+  function mailIn(text) {   // "mailto:rivka@example.com", "Rivka Stern <rivka@example.com>"
+    var who = /<([^<>\s]+@[^<>\s]+)>\s*$/.exec(text);
+    return (who ? who[1] : text.replace(/^\s*mailto:/i, "")).trim();
+  }
+  function numberIn(text) {   // "" when the browser can do it, or when it isn't one number
+    var n = /^\D*(\d{1,3}(?:[,\s]\d{3})+|\d+)(?:[.,](\d{1,2}))?\D*$/.exec(text);
+    return n && !/^\d+$/.test(text) && !/^\D*-\d/.test(text) ? n[1].replace(/\D/g, "") + (n[2] ? "." + n[2] : "") : "";
+  }
+  // (end of numberIn)
+  function put(box, text) {
+    box.value = text;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.addEventListener("input", function (e) {
+    var box = e.target;
+    if (!box.matches || !box.matches("input[type=email], input[type=url], input[type=tel], input[inputmode=url]")) return;
+    var now = plain(box.value);
+    if (box.type === "email") now = mailIn(now);
+    if (now !== box.value) put(box, now);
+  });
+  // "\u20aa1,299.90" in a number box: Safari and Firefox take it in and then say it isn't a number
+  document.addEventListener("paste", function (e) {
+    var box = e.target, from = e.clipboardData;
+    if (!from || !box.matches || !box.matches("input[type=number]")) return;
+    var n = numberIn(plain(from.getData("text")).trim());
+    if (!n) return;
+    e.preventDefault();
+    put(box, n);
+  });
 })();
 
 // 2026-12-29: a slip in an email address ("gmial.com"). Everything we send goes there, a guest's way back to their gift too, so the

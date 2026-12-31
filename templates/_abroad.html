@@ -2,7 +2,7 @@
    (SPEC_TRANSFERS.md). Used in the registry's cash window and on the guest's own gift page (/g/<token>).
    Import with context: {% from "_abroad.html" import abroad_block with context %} #}
 {% macro bank_row(label, value, shown=None) %}
-  <div><dt>{{ label }}</dt><dd><bdi dir="ltr">{{ shown or value }}</bdi>
+  <div><dt>{{ label }}</dt><dd><bdi dir="ltr" translate="no">{{ shown or value }}</bdi>
     <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ value }}" data-copied-label="{{ t('copied') }}">{{ t('bank_copy') }}</button></dd></div>
 {% endmacro %}
 {% macro abroad_block(reg, bank, open=False) %}

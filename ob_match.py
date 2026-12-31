@@ -24,7 +24,12 @@ MAX_ALTERNATIVES = 2
 ALT_MARGIN = 0.3         # an alternative must score within this of the best match
 
 # ---------------------------------------------------------------- parsing
-_BULLET_RE = re.compile(r"^\s*(?:[-–—•*·▪●◦➢>]+|\d{1,3}[.)])\s+")
+_BULLET_RE = re.compile(r"^\s*(?:[-–—•*·▪●◦➢>]+|\d{1,3}[.)]|[א-ת][.)])\s+")
+_TICK_RE = re.compile(r"^\s*(?:[☐☑☒✓✔✅]\ufe0f?|\[[ xX]?\])\s*")
+# Several messages copied out of WhatsApp, or a chat it exported, say before each who wrote it and when: "[31/12, 10:22] Rivka: kettle"
+_CHAT_RE = re.compile(r"^[ \t]*(?:\[(?=[^\]]*\d:\d\d)(?=[^\]]*\d[/.-]\d)[\d\s/.:,apm-]{8,32}\]"
+                      r"|\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},? \d{1,2}:\d\d(?::\d\d)?(?:\s?[ap]\.?m\.?)? -)\s?[^:\n]{1,60}:[ \t]?", re.I | re.M)
+_NO_WORDS_RE = re.compile(r"^[ \t]*<[^<>\n]{3,60}>[ \t]*$", re.M)   # "<Media omitted>": a picture between them
 _BULLET_BARE_RE = re.compile(r"^\s*[•·▪●◦➢]+\s*")
 _TRAIL_PUNCT_RE = re.compile(r"[\s.,;:!?\-–—]+$")
 _LEAD_PUNCT_RE = re.compile(r"^[\s.,;:!?\-–—]+")
@@ -83,14 +88,19 @@ def _take_qty(piece):
     return piece, qty
 
 
+def chat_text(text):
+    """Pasted text without what WhatsApp puts before each message."""
+    return _NO_WORDS_RE.sub("", _CHAT_RE.sub("", (text or "").replace("\r\n", "\n").replace("\r", "\n")))
+
+
 def parse_lines(text, max_lines=MAX_LINES, max_chars=MAX_CHARS):
-    """Pasted text -> [{"text", "qty"}] (at most `max_lines`). Bullets and numbering are stripped, short
+    """Pasted text -> [{"text", "qty"}] (at most `max_lines`). Bullets, ticks and numbering are stripped, short
     comma/semicolon lists are split, a quantity (2x, x2, 2 ×, (2), "2 sets of ...") is read (cap 10), and
     lines under 2 characters are dropped."""
     out = []
-    for raw in (text or "")[:max_chars].replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+    for raw in chat_text(text)[:max_chars].split("\n"):
         line = _BULLET_RE.sub("", raw, count=1) if _BULLET_RE.match(raw) else _BULLET_BARE_RE.sub("", raw, count=1)
-        line = " ".join(line.split())
+        line = " ".join(_TICK_RE.sub("", line, count=1).split())
         if not line:
             continue
         for piece in _split_pieces(line):

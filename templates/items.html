@@ -74,7 +74,7 @@
         <label dir="rtl">{{ t('custom_name_he') }}<input name="name_he" maxlength="200" value="{{ prefill.name_he or '' }}"></label>
         <label>{{ t('custom_url') }}<input name="url" maxlength="500" placeholder="https://…" dir="ltr" value="{{ prefill.url or '' }}"></label>
         <label>{{ t('custom_store') }}<input name="store" maxlength="120" value="{{ prefill.store or '' }}"></label>
-        <label>{{ t('custom_price') }}<input name="price_nis" type="number" min="0" max="99999" value="{{ prefill.price_nis or '' }}"></label>
+        <label>{{ t('custom_price') }}<input name="price_nis" type="number" min="0" max="99999" step="any" inputmode="decimal" value="{{ prefill.price_nis or '' }}"></label>
         <label class="custom-image">{{ t('custom_image') }}<input name="image" type="text" inputmode="url" maxlength="500" placeholder="https://…" dir="ltr" value="{{ prefill.image or '' }}">
           {% if prefill.image %}<img class="custom-image-thumb" src="{{ prefill.image }}" alt="{{ prefill.name }}" loading="lazy" referrerpolicy="no-referrer" width="72" height="72">{% endif %}</label>
         <label>{{ t('custom_cat') }}

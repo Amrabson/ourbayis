@@ -36,7 +36,7 @@
           <div class="person-who">
             <span><strong><bdi>{{ h['name'] }}</bdi></strong>{% if h['id'] == session.get('uid') %} <span class="hint">{{ t('people_you') }}</span>{% endif %}</span>
             <span class="person-mail"><bdi>{{ h['email'] }}</bdi></span>
-            <span class="hint">{{ t('people_helper') }} · {{ tf('people_since', date=fmt_date(h['added_at'][:10])) }}{% if h['notify'] %} · {{ t('people_notify_badge') }}{% endif %}</span>
+            <span class="hint">{{ t('people_helper') }} · {{ tf('people_since', date=fmt_date(h['added_at'])) }}{% if h['notify'] %} · {{ t('people_notify_badge') }}{% endif %}</span>
           </div>
           {% if owner_view %}
           <div class="person-actions">
@@ -68,7 +68,7 @@
             {% for i in invites %}
             <li>
               <span>{{ tf('people_pending_for', name=i['label']) if i['label'] else t('people_pending_unnamed') }}
-                <span class="hint">· {{ tf('people_expires', date=fmt_date(i['expires_at'][:10])) }}</span></span>
+                <span class="hint">· {{ tf('people_expires', date=fmt_date(i['expires_at'])) }}</span></span>
               <form method="post" action="{{ url_for('people_invite_revoke', invite_id=i['id']) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button class="link-btn thanks-undo" type="submit">{{ t('people_revoke') }}</button>
