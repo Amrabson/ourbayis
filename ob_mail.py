@@ -110,8 +110,13 @@ def still_due(db, about):
     """May an email that's `about` something go out now? "remind:<ids>" (a reminder to a guest about gifts they reserved): only while at
     least one of them is still reserved, not run out, not ours to order, and on an open registry the guests can see, or the couple said they
     still want it. A reminder can wait in the outbox for days when the mail server fails, or be retried from the outbox by hand; by then the
-    couple may have removed the gift and the guest been told there's no need to buy it. Anything else: yes."""
+    couple may have removed the gift and the guest been told there's no need to buy it. "simcha:<registry id>:<date>" (the reminder a guest
+    asked for): only while guests can open the registry and the simcha is still on that day. Anything else: yes."""
     kind, _, rest = (about or "").partition(":")
+    if kind == "simcha":
+        rid, _, day = rest.partition(":")
+        return db.execute("SELECT 1 FROM registries WHERE id=? AND visibility != 'draft' AND closed_at IS NULL AND substr(event_date, 1, 10)=?",
+                          (rid, day)).fetchone() is not None
     if kind != "remind":
         return True
     ids = [int(x) for x in rest.split(",") if x.strip().isdigit()]

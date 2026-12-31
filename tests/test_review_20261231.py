@@ -149,6 +149,31 @@ def test_retry_from_the_outbox_checks_too(held, app_module):
     assert held["sent"] == []
 
 
+@pytest.mark.parametrize("change,due", [
+    ("", True), ("UPDATE registries SET visibility='draft'", False), ("UPDATE registries SET closed_at='2026-12-01 10:00:00'", False),
+    ("UPDATE registries SET event_date='2099-03-04'", False)])   # another day: the email has the first one in it
+def test_the_simchas_reminder_waits_for_nothing_that_is_off(client, app_module, change, due):
+    """"Remind me before the simcha" had the same gap: it failed, the couple hid the registry, and it went out the day after."""
+    import ob_mail
+    signup(client)
+    create_registry(client, is_public="1")
+    db = _db()
+    day = (app_module._today() + app_module.timedelta(days=7)).isoformat()
+    db.execute("UPDATE registries SET event_date=?, visibility='public'", (day,))
+    db.execute("INSERT INTO guest_reminders (registry_id, email, lang, send_on, token_hash) SELECT id, 'g@example.com', 'en', ?, 't' FROM registries",
+               (app_module._today().isoformat(),))
+    db.commit()
+    with app_module.app.test_request_context("/", base_url="https://example.com"):
+        assert app_module.send_guest_reminders(app_module.get_db()) == (1, 0)
+    about = db.execute("SELECT about FROM mail_outbox WHERE to_addr='g@example.com'").fetchone()["about"]
+    assert about.startswith("simcha:")
+    if change:
+        db.execute(change)
+        db.commit()
+    assert ob_mail.still_due(db, about) is due
+    db.close()
+
+
 def test_other_emails_carry_nothing_and_go(app_module):
     import ob_mail
     with app_module.app.app_context():

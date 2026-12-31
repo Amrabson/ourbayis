@@ -7996,7 +7996,7 @@ def send_guest_reminders(db, today=None):
         html = mail_html(lang, body, button=(_t("mail_btn_registry", lang), link), typed=(couple,))
         with ob_db.write_txn(db):   # delete and queue together: nothing is kept, and it never goes out twice
             db.execute("DELETE FROM guest_reminders WHERE id=?", (r["gid"],))
-            ob_mail.enqueue(db, r["email"], subject, body, html=html)
+            ob_mail.enqueue(db, r["email"], subject, body, html=html, about="simcha:%d:%s" % (r["rid"], ev.isoformat()))
         sent += 1
     return sent, dropped
 
@@ -8415,16 +8415,19 @@ def _simcha_event(reg, lang):
     return day, summary, desc, ob_ics.event("simcha-%d@ourbayis" % reg["id"], day, summary, desc, stamp=_today())
 
 
-def _buy_event(claim, reg, item, lang, token):
+def _buy_event(claim, reg, item, lang):
+    """The day to buy the gift, or None. Not while the couple may not want it any more (removed, or the registry hidden or closed): they're
+    asked, and until they answer nobody is reminded to buy it (ob_mail.still_due)."""
     day = buy_by_day(claim)
-    if not day or item is None:
+    if not day or item is None or not (claim["still_wanted"] == 1 or _reg_open(reg) and not item["archived"]):
         return None
     names = pick(reg, "couple_names", lang) or pick(reg, "title", lang)
     summary = tf("cal_buy_title", lang, names=names)
     ends = utc_to_il(datetime.strptime(claim["expires_at"][:19], "%Y-%m-%d %H:%M:%S")).date()
     # No link to the guest's own page: a calendar is synced and shared, and that link is the key to their reservation.
-    desc = tf("cal_buy_desc", lang, brand=BRAND, gift=pick(item, "name", lang), date=format_date(ends.isoformat(), lang),
-              url=mail_url("registry", lang, slug=reg["slug"]))
+    desc = tf("cal_buy_desc", lang, brand=BRAND, gift=pick(item, "name", lang), date=format_date(ends.isoformat(), lang))
+    if reg["visibility"] != "draft":
+        desc += " " + tf("cal_simcha_desc", lang, url=mail_url("registry", lang, slug=reg["slug"]))
     return day, summary, desc, ob_ics.event("gift-%d@ourbayis" % claim["id"], day, summary, desc, alarm_hour=9, stamp=_today())
 
 
@@ -8450,7 +8453,7 @@ def guest_cal(claim, reg, item, token, lang):
     """{ics, google, buy_on} for a guest's page of their gift, or None. Google gets the buying day when there is one (one event a link)."""
     if claim["status"] == "cancelled" or hold_over(claim):
         return None
-    buy, simcha = _buy_event(claim, reg, item, lang, token), _simcha_event(reg, lang)
+    buy, simcha = _buy_event(claim, reg, item, lang), _simcha_event(reg, lang)
     first = buy or simcha
     if not first:
         return None
@@ -8479,7 +8482,8 @@ def guest_ics(token):
     reg = db.execute("SELECT * FROM registries WHERE id=?", (claim["registry_id"],)).fetchone()
     item = db.execute("SELECT * FROM registry_items WHERE id=?", (claim["item_id"],)).fetchone() if claim["item_id"] else None
     lang = current_lang()
-    evs = [e[3] for e in (_buy_event(claim, reg, item, lang, token), _simcha_event(reg, lang)) if e]
+    ours = claim_order(db, claim["id"])   # (we order it: the link was on the page as it stood before)
+    evs = [e[3] for e in (None if ours else _buy_event(claim, reg, item, lang), _simcha_event(reg, lang)) if e]
     if not evs:
         abort(404)
     return _ics_response(ob_ics.calendar(evs, name=BRAND), "gift")
@@ -15079,7 +15083,7 @@ def admin_outbox_retry(mail_id):
     if row is not None and not ob_mail.still_due(db, row["about"]):
         with ob_db.write_txn(db):
             db.execute("UPDATE mail_outbox SET status='dropped', last_error='NoLongerDue' WHERE id=?", (mail_id,))
-        flash("Not sent: the reminder is about a gift that isn't reserved any more.", "err")
+        flash("Not sent: the gift it's about isn't reserved any more, or the registry is hidden or closed.", "err")
         return redirect(url_for("admin_outbox"))
     with ob_db.write_txn(db):
         db.execute(
