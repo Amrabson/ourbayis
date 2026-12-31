@@ -29,16 +29,17 @@ def test_a_registry_gift_that_is_not_one(shop, bad):  # noqa: F811
     assert r.status_code == 200 and "Where it goes" in r.get_data(as_text=True)      # as with no registry: it asks for an address
 
 
-@pytest.mark.parametrize("bad", ["²", "٣٥", "1.5", "123456"])
-def test_a_delivery_charge_that_is_not_one(shop, app_module, bad):  # noqa: F811
+@pytest.mark.parametrize("bad,saved", [("²", None), ("123456", None), ("-5", None), ("9" * 40, None), ("1.5", 2), ("٣٥", 35)])
+def test_a_delivery_charge_that_is_not_one(shop, app_module, bad, saved):  # noqa: F811
+    """Refused, or read as the number it is. (Since 2026-12-31 one with agorot is rounded: stores charge 29.90.)"""
     guest, slug, ids = shop
     _post(guest, slug, [ids["Kettle"]], ["order"], step="order", consent="1", currency="USD")
     row, admin = _reqs()[0], _admin(app_module)
     url = f"/admin/concierge/{row['id']}"
     r = admin.post(url + "/delivery", data=dict(csrf_token=get_csrf(admin.get(url).get_data(as_text=True)), delivery_nis=bad),
                    follow_redirects=True)
-    assert r.status_code == 200 and "whole number of shekels" in r.get_data(as_text=True)
-    assert _reqs()[0]["delivery_nis"] == row["delivery_nis"]
+    assert r.status_code == 200 and ("Enter the delivery charge" in r.get_data(as_text=True)) == (saved is None)
+    assert _reqs()[0]["delivery_nis"] == (row["delivery_nis"] if saved is None else saved)
 
 
 def test_two_processes_that_start_together_both_migrate(tmp_path, monkeypatch):

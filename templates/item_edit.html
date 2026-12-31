@@ -41,7 +41,7 @@
             {% if item['image'] %}<img class="custom-image-thumb" src="{{ item['image'] }}" alt="{{ item['name'] }}" loading="lazy" referrerpolicy="no-referrer" width="72" height="72">{% endif %}</label>
           <div class="form-2col">
             <label>{{ t('custom_store') }}<input name="store" maxlength="120" value="{{ item['store'] }}"></label>
-            <label>{{ t('custom_price') }}<input name="price_nis" type="number" min="0" max="99999" value="{{ item['price_nis'] }}"></label>
+            <label>{{ t('custom_price') }}<input name="price_nis" type="number" min="0" max="99999" step="any" inputmode="decimal" value="{{ item['price_nis'] }}"></label>
           </div>
         </fieldset>
         <fieldset class="sheet-group">

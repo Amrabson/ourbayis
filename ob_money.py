@@ -13,6 +13,23 @@ _SYMBOL_TO_CODE = {"₪": "ILS", "$": "USD", "€": "EUR", "£": "GBP", "NIS": "
 MAX_MINOR = 10 ** 9 * 100  # reject absurd/garbage amounts (spec: reject > 10^9)
 
 
+_AROUND = re.compile(r"(?i)[\s₪$£€]|ש\s*[\"״'׳]{0,2}\s*ח|nis|ils|usd|eur|gbp|shekels?|שקלים|שקל")
+
+
+def typed_number(raw):
+    """An amount as people type or paste it, in plain digits: "₪1,299.90" and "1.299,90" are "1299.90", "250 ש״ח" is "250", and "36,50" is
+    "36.50" (on a French or Belgian keyboard the comma is the decimal point). No price has three decimals, so "1.299" is "1299".
+    "" for anything else."""
+    s = _AROUND.sub("", raw or "")
+    if re.fullmatch(r"\d+(?:[.,]\d{0,2})?", s):
+        return s.replace(",", ".")
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d{0,2})?", s):
+        return s.replace(",", "")
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d{0,2})?", s):
+        return s.replace(".", "").replace(",", ".")
+    return ""
+
+
 def to_minor(value, currency="ILS"):
     """Decimal-safe conversion of a user-entered amount to integer minor units.
     Rejects negative, NaN, or values over 10^9 major units. Raises ValueError."""

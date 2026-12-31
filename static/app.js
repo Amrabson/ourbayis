@@ -2132,6 +2132,42 @@ document.addEventListener("DOMContentLoaded", function () {
   row.scrollLeft += (a.left + a.right - b.left - b.right) / 2;
 })();
 
+// 2026-12-31: what's pasted into a box for an address, a link or a number. WhatsApp and a phone's contacts put marks around it that nobody
+// sees, and the browser refused it: "should not contain the symbol". The site takes them off as well (as_it_looks in app.py).
+(function () {
+  var UNSEEN = /[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+  function plain(text) { return text.replace(UNSEEN, "").replace(/[\u00a0\u202f]/g, " ").replace(/[\u2010-\u2012]/g, "-"); }
+  function mailIn(text) {   // "mailto:rivka@example.com", "Rivka Stern <rivka@example.com>"
+    var who = /<([^<>\s]+@[^<>\s]+)>\s*$/.exec(text);
+    return (who ? who[1] : text.replace(/^\s*mailto:/i, "")).trim();
+  }
+  function numberIn(text) {   // "" when the browser can do it, or when it isn't one number
+    var n = /^\D*(\d{1,3}(?:[,\s]\d{3})+|\d+)(?:[.,](\d{1,2}))?\D*$/.exec(text);
+    return n && !/^\d+$/.test(text) && !/^\D*-\d/.test(text) ? n[1].replace(/\D/g, "") + (n[2] ? "." + n[2] : "") : "";
+  }
+  // (end of numberIn)
+  function put(box, text) {
+    box.value = text;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.addEventListener("input", function (e) {
+    var box = e.target;
+    if (!box.matches || !box.matches("input[type=email], input[type=url], input[type=tel], input[inputmode=url]")) return;
+    var now = plain(box.value);
+    if (box.type === "email") now = mailIn(now);
+    if (now !== box.value) put(box, now);
+  });
+  // "\u20aa1,299.90" in a number box: Safari and Firefox take it in and then say it isn't a number
+  document.addEventListener("paste", function (e) {
+    var box = e.target, from = e.clipboardData;
+    if (!from || !box.matches || !box.matches("input[type=number]")) return;
+    var n = numberIn(plain(from.getData("text")).trim());
+    if (!n) return;
+    e.preventDefault();
+    put(box, n);
+  });
+})();
+
 // 2026-12-29: a slip in an email address ("gmial.com"). Everything we send goes there, a guest's way back to their gift too, so the
 // page asks. Nobody is held up twice: pressed again, the form goes as it is.
 (function () {

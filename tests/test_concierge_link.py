@@ -154,10 +154,11 @@ def test_link_taken_out_of_pasted_share_text_and_bare_address(client, app_module
 
 
 def test_link_price_typed_with_shekel_words(app_module):
-    p = app_module.concierge_link_price
+    p = app_module.form_price
     assert [p(x) for x in ("250", "1,250", "₪1,250.90", "250 ש״ח", '250 ש"ח', "NIS 250", "250.")] == [
-        250, 1250, 1250, 250, 250, 250, 250]
-    assert [p(x) for x in ("", "abc", "inf", "nan", "1e400", "-5", "9" * 40)] == [0] * 7
+        250, 1250, 1251, 250, 250, 250, 250]
+    assert [p(x) for x in ("", "abc", "inf", "nan", "1e400", "-5")] == [0] * 6
+    assert p("9" * 40) > app_module.CONCIERGE_LINK_MAX_NIS   # refused
 
 
 def test_store_price_moves_a_known_stores_delivery(client, app_module):

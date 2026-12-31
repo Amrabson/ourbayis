@@ -264,14 +264,14 @@
     </form>
     <form method="post" action="{{ url_for('admin_concierge_link_price', req_id=row['id']) }}" class="inline-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <label>Store's price{{ ' for one' if row['qty'] > 1 else '' }} (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="1" required value="{{ reading['price'] if reading and reading['price'] and reading['price'] <= link_max else unit }}"></label>
+      <label>Store's price{{ ' for one' if row['qty'] > 1 else '' }} (₪)<input name="price" type="number" min="1" max="{{ link_max }}" step="any" required value="{{ reading['price'] if reading and reading['price'] and reading['price'] <= link_max else unit }}"></label>
       <button class="btn btn-ghost btn-sm" type="submit">Use this price</button>
     </form>
   </div>
   {% endif %}
   <form method="post" action="{{ url_for('admin_concierge_delivery', req_id=row['id']) }}" class="stack-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label>Delivery charge from the store (shekels, 0 for free){% if not row['delivery_exact'] %} <strong>(still an estimate)</strong>{% endif %}<input name="delivery_nis" type="number" min="0" max="99999" step="1" required value="{{ row['delivery_nis'] }}"></label>
+    <label>Delivery charge from the store (shekels, 0 for free){% if not row['delivery_exact'] %} <strong>(still an estimate)</strong>{% endif %}<input name="delivery_nis" type="number" min="0" max="99999" step="any" required value="{{ row['delivery_nis'] }}"></label>
     <p class="hint">Saving recomputes the total and the quote, and marks the delivery as confirmed.</p>
     <button class="btn btn-ghost btn-sm" type="submit">Save delivery</button>
   </form>
@@ -354,7 +354,7 @@
   {% if row['status'] in ('new', 'quoted') %}{{ quote_part }}{% else %}
   <form method="post" action="{{ url_for('admin_concierge_delivery', req_id=row['id']) }}" class="stack-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label>Delivery charge from the store (shekels, 0 for free){% if not row['delivery_exact'] %} <strong>(still an estimate)</strong>{% endif %}<input name="delivery_nis" type="number" min="0" max="99999" step="1" required value="{{ row['delivery_nis'] }}"></label>
+    <label>Delivery charge from the store (shekels, 0 for free){% if not row['delivery_exact'] %} <strong>(still an estimate)</strong>{% endif %}<input name="delivery_nis" type="number" min="0" max="99999" step="any" required value="{{ row['delivery_nis'] }}"></label>
     <p class="hint">Saving recomputes the total and the quote, and marks the delivery as confirmed.</p>
     <button class="btn btn-ghost btn-sm" type="submit">Save delivery</button>
   </form>
@@ -365,7 +365,7 @@
   <form method="post" action="{{ url_for('admin_concierge_money', req_id=row['id']) }}" class="packet-done conc-money">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label>Guest paid<input name="paid_amount" inputmode="decimal" maxlength="12" value="{{ '%.2f' % (row['paid_minor'] / 100) if row['paid_minor'] else '' }}" placeholder="0.00"></label>
-    <label>Currency<select name="paid_currency">{% for c in currencies %}<option{% if (row['paid_currency'] or row['currency']) == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+    <label>Currency<select name="paid_currency">{% for c in currencies %}<option value="{{ c }}"{% if (row['paid_currency'] or row['currency']) == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
     <label>Store charged (₪)<input name="store_paid_nis" inputmode="decimal" maxlength="10" value="{{ row['store_paid_nis'] or '' }}" placeholder="{{ am['price'] }}"></label>
     <button class="btn btn-ghost btn-sm" type="submit">Save</button>
   </form>

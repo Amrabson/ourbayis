@@ -19,7 +19,7 @@ def _db(app_module):
 def test_form_price_holds_the_range(app_module):
     fp = app_module.form_price
     assert [fp("250"), fp(" 40 "), fp(""), fp(None), fp("abc"), fp("12.5"), fp("-5"), fp(HUGE)] == \
-        [250, 40, 0, 0, 0, 0, 0, app_module.PRICE_MAX_NIS]
+        [250, 40, 0, 0, 0, 13, 0, app_module.PRICE_MAX_NIS]
     assert fp(HUGE, 999999) == 999999
 
 

@@ -28,6 +28,7 @@ from pathlib import Path
 
 from flask import (Flask, abort, flash, g, has_request_context, jsonify, redirect, render_template,
                    request, session, url_for)
+from werkzeug.datastructures import ImmutableMultiDict
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.routing import IntegerConverter
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -413,6 +414,25 @@ def _stale_page(login=None):
         login=login and not session.get("uid") and url_for(login, next=ob_security.same_origin_referrer())), 400)))
 
 
+# Boxes for an address, a link, a number or a place: what's in them is meant as it looks. Not names and messages, where such a mark can be
+# what keeps a Hebrew sentence in order, and not passwords.
+PLAIN_BOXES = frozenset((
+    "email", "guest_email", "phone", "guest_phone", "recipient_phone", "guest_country", "street", "apt", "city", "deliver_from", "paste", "list",
+    "url", "link", "link_url", "image", "test_url", "host", "other_host", "q", "store_order_ref",
+    "paypal_url", "bit_url", "stripe_url", "pay", "pay_link", "bank_branch", "bank_account", "bank_iban", "us_routing", "us_account", "us_zelle",
+    "price_nis", "link_price", "price", "goal", "amount", "chip_amount", "mine", "delivery_nis", "store_paid_nis", "paid_amount"))
+
+
+@app.before_request
+def as_it_looks():
+    """An email address pasted from WhatsApp has marks around it that nobody sees (ob_security.plain). A couple who signed up with one
+    couldn't log in by typing it, and a guest's emails went nowhere."""
+    for part in ("args", "form") if request.method == "POST" else ("args",):
+        sent = [(k, ob_security.plain(v) if k in PLAIN_BOXES or k.startswith("h_") else v) for k, v in getattr(request, part).items(multi=True)]
+        if sent != list(getattr(request, part).items(multi=True)):
+            setattr(request, part, ImmutableMultiDict(sent))
+
+
 @app.before_request
 def csrf_protect():
     if request.method == "POST":
@@ -733,12 +753,9 @@ PRICE_MAX_NIS = 99999  # the price boxes say max="99999"; a bigger number is a t
 
 
 def form_price(raw, top=PRICE_MAX_NIS):
-    """A whole-shekel price from a form box: '' or junk -> 0, held to 0..top. A number too big for
-    SQLite ("99999999999999999999") used to reach the database and answer with a server error."""
-    try:
-        return max(0, min(int(str(raw or 0).strip()), top))
-    except ValueError:
-        return 0
+    """A price from a form box, in whole shekels: "89.90", as most prices here end, is 90. '' or junk -> 0, held to 0..top. A number
+    too big for SQLite ("99999999999999999999") used to reach the database and answer with a server error."""
+    return int(min(Decimal(ob_money.typed_number(raw) or 0), Decimal(top)).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 # How people write the country they live in, for the number in front of their phone number
@@ -3162,10 +3179,10 @@ _LINK_IN_TEXT = re.compile(r"https?://[^\s<>\"']+", re.I)
 _BARE_HOST_LINK = re.compile(r"(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?", re.I)
 
 
-def concierge_link_clean(text):
-    """The product link out of what a guest pasted: a store's share text ("Look at this! https://...") gives its
+def link_in(text):
+    """The product link out of what someone pasted: a store's share text ("Look at this! https://...") gives its
     link, and an address typed without https:// ("www.ksp.co.il/...") gets it. Anything else comes back as typed,
-    for concierge_link_store to refuse."""
+    to be refused."""
     text = (text or "").strip()
     m = _LINK_IN_TEXT.search(text)
     if m:
@@ -3173,15 +3190,6 @@ def concierge_link_clean(text):
     if _BARE_HOST_LINK.fullmatch(text):
         return "https://" + text
     return text
-
-
-def concierge_link_price(raw):
-    """Whole shekels from what a guest typed as the store's price: "250", "1,250", "₪1,250.90", "250 ש״ח",
-    "NIS 250". 0 for anything else ("abc", "inf", "1e400")."""
-    s = re.sub(r"(?i)[₪\s]|ש\s*[\"״']?\s*ח|nis|ils|shekels?", "", raw or "").replace(",", "")
-    if not re.fullmatch(r"\d{1,9}(?:\.\d*)?", s):
-        return 0
-    return int(s.split(".")[0])
 
 
 def _ritem_link_ok(db, ritem):
@@ -4263,10 +4271,10 @@ def concierge_link():
             price, store, url_ok, image = int(ritem["price_nis"]), link_store, True, ritem["image"] or ""
             form["link_url"], form["link_name"] = url, name
         else:
-            form["link_url"] = concierge_link_clean(form["link_url"])  # over 500 is refused below
+            form["link_url"] = link_in(form["link_url"])  # over 500 is refused below
             url, name, name_he, image = form["link_url"], form["link_name"], "", ""
             store, url_ok = concierge_link_store(db, url)
-            price = concierge_link_price(form["link_price"])
+            price = form_price(form["link_price"])
         need = ["guest_name"] + ([] if reg else ["recipient_name", "street", "city"]) + (
             [] if ritem is not None else ["link_url", "link_name"])
         row_id = None
@@ -4984,7 +4992,8 @@ def concierge_money_view(row):
 
 def _store_charge(raw):
     """What a store charged, as typed, in whole shekels ("1,194.90" is 1195); 0 for nothing. Raises ValueError."""
-    nis = (ob_money.to_minor((raw or "").strip().replace(",", "") or "0") + 50) // 100
+    raw = (raw or "").strip()
+    nis = (ob_money.to_minor(ob_money.typed_number(raw) or raw or "0") + 50) // 100
     if nis > 10 ** 7:
         raise ValueError("too much")
     return nis
@@ -4997,7 +5006,8 @@ def admin_concierge_money(req_id):
     cur = (request.form.get("paid_currency") or "").upper()
     back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#money")
     try:
-        paid = ob_money.to_minor((request.form.get("paid_amount") or "0").strip() or "0", cur or "ILS")
+        paid = (request.form.get("paid_amount") or "").strip()
+        paid = ob_money.to_minor(ob_money.typed_number(paid) or paid or "0", cur or "ILS")
         store = _store_charge(request.form.get("store_paid_nis"))
     except ValueError:
         flash("Enter the amounts as plain numbers.", "err")
@@ -5452,12 +5462,9 @@ def admin_concierge_link_price(req_id):
     known store's delivery charge unless the operator set it by hand. Only before payment; once quoted, send the
     quote again so the guest has the right total."""
     back = redirect(url_for("admin_concierge_detail", req_id=req_id) + "#quote")
-    try:
-        price = int(request.form.get("price") or 0)
-    except ValueError:
-        price = 0
+    price = form_price(request.form.get("price"))
     if not 1 <= price <= CONCIERGE_LINK_MAX_NIS:
-        flash("Enter the store's price in whole shekels.", "err")
+        flash("Enter the store's price in shekels, up to %s." % "{:,}".format(CONCIERGE_LINK_MAX_NIS), "err")
         return back
     db = get_db()
     with ob_db.write_txn(db):
@@ -6009,10 +6016,11 @@ def admin_concierge_save(req_id):
 def admin_concierge_delivery(req_id):
     """The operator's correction of the delivery charge once the store has said what it charges: recomputes the
     total (it is always item + delivery + fee) and marks the amount as no longer an estimate."""
-    raw = (request.form.get("delivery_nis") or "").strip()
-    if not re.fullmatch(r"[0-9]{1,5}", raw):
-        flash("Enter the delivery charge as a whole number of shekels (0 for free).", "err")
+    raw = ob_money.typed_number(request.form.get("delivery_nis"))
+    if not raw or Decimal(raw) > PRICE_MAX_NIS:
+        flash("Enter the delivery charge in shekels (0 for free).", "err")
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
+    nis = form_price(raw)
     db = get_db()
     with ob_db.write_txn(db):
         row = db.execute("SELECT * FROM concierge_requests WHERE id=?", (req_id,)).fetchone()
@@ -6020,8 +6028,8 @@ def admin_concierge_delivery(req_id):
             abort(404)
         was = _concierge_total(_concierge_sum(_concierge_due(db, row)))
         db.execute("UPDATE concierge_requests SET delivery_nis=?, delivery_exact=1, updated_at=datetime('now')"
-                   " WHERE id=?", (int(raw), req_id))
-        _concierge_log(db, req_id, "delivery", "Delivery charge set to ₪%s" % _concierge_money(int(raw)))
+                   " WHERE id=?", (nis, req_id))
+        _concierge_log(db, req_id, "delivery", "Delivery charge set to ₪%s" % _concierge_money(nis))
         left = _concierge_new_total(db, req_id, was)
     flash("Delivery saved; the total and the quote are updated.%s" % (REQUOTE_NOTE if left else ""), "ok")
     return redirect(url_for("admin_concierge_detail", req_id=req_id))
@@ -6912,7 +6920,7 @@ def _homes_typed(drop=""):
     """The homes in the form: its rows, without the one whose "Remove" was pressed, then a pasted list."""
     cols = {k: request.form.getlist("h_" + k)[:ob_homes.MAX * 2] for k in ob_homes.FIELDS}
     rows = [ob_homes.clean({k: v[i] if i < len(v) else "" for k, v in cols.items()}) for i in range(len(cols["name"])) if str(i) != drop]
-    return ob_homes.tidy(rows + ob_homes.parse(request.form.get("paste")))
+    return ob_homes.tidy(rows + ob_homes.parse(ob_match.chat_text(request.form.get("paste"))))
 
 
 @app.route("/send/several")
@@ -7352,7 +7360,7 @@ def _join_names(names, lang):
 def _pool_amount(raw):
     """A typed amount in minor units, or None. Whole or with cents, more than nothing."""
     try:
-        minor = ob_money.to_minor((raw or "").strip().replace(",", "").lstrip("$£€₪ "))
+        minor = ob_money.to_minor(ob_money.typed_number(raw))
     except ValueError:
         return None
     return minor if 100 <= minor <= POOL_MAX * 100 else None
@@ -11411,7 +11419,7 @@ def items_add():
             return _row_json(db, reg, item, tf("added_note", current_lang(), item=pick(c, "name", current_lang())))
     else:
         name = (f.get("name") or "").strip()[:200]
-        url = (f.get("url") or "").strip()[:500]
+        url = link_in(f.get("url"))[:500]
         if url and not url.startswith("http"):
             url = "https://" + url
         url_dropped = bool(url) and not valid_http_url(url)
@@ -11675,7 +11683,7 @@ def quick_add():
         return render_template("_add_matches.html", q=q, matches=_add_matches(get_db(), q) if q else [],
                                have={r[0] for r in get_db().execute("SELECT catalog_id FROM registry_items WHERE registry_id=?"
                                                                     " AND archived=0", (reg["id"],))})
-    text = (request.form.get("text") or "").strip()[:4000]
+    text = ob_match.chat_text(ob_security.plain(request.form.get("text") or "")[:20000]).strip()[:4000]
     link = _SHARE_URL_RE.search(text)
     lines = [ln for ln in text.splitlines() if ln.strip()]
     if link:   # also when a phone's Share button put the product's name before it
@@ -12599,7 +12607,7 @@ def item_edit(item_id):
         if not name:
             flash(_t("form_error", lang), "err")
             return _again()
-        url = (f.get("url") or "").strip()[:500]
+        url = link_in(f.get("url"))[:500]
         if url and not url.startswith("http"):
             url = "https://" + url
         url_ok = (not url) or valid_http_url(url)
@@ -14323,7 +14331,7 @@ def _catalog_form_values(f):
     price = form_price(f.get("price_nis"), 999999)
     sort = (f.get("sort") or "").strip()
     sort = int(sort) if re.fullmatch(r"-?\d{1,5}", sort) else 0
-    if (f.get("price_nis") or "").strip() and not (f.get("price_nis") or "").strip().isdigit():
+    if (f.get("price_nis") or "").strip() and not ob_money.typed_number(f.get("price_nis")):
         errors.append("Price must be a whole number of shekels")
     url = (f.get("url") or "").strip()[:500]
     if url and not url.startswith("http"):

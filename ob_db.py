@@ -22,6 +22,8 @@ from pathlib import Path
 
 from werkzeug.security import generate_password_hash
 
+import ob_security
+
 BASE = Path(__file__).resolve().parent
 
 
@@ -1389,6 +1391,15 @@ def _m082_mail_about(db):
     _add_column(db, "mail_outbox", "about TEXT NOT NULL DEFAULT ''")
 
 
+def _m083_addresses_as_they_look(db):
+    """2026-12-31: email addresses saved with marks nobody sees, pasted from WhatsApp (ob_security.plain). The forms take them off now, so an account
+    that has them couldn't log in at all. One whose address another account has already stays as it is."""
+    for table, col in (("users", "email"), ("claims", "guest_email"), ("concierge_requests", "guest_email")):
+        for r in db.execute(f"SELECT id, {col} FROM {table} WHERE {col} != ''").fetchall():
+            if ob_security.plain(r[1]).strip() != r[1]:
+                db.execute(f"UPDATE OR IGNORE {table} SET {col}=? WHERE id=?", (ob_security.plain(r[1]).strip(), r[0]))
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1472,6 +1483,7 @@ MIGRATIONS = [
     _m080_last_registry,
     _m081_reserved_and_changed,
     _m082_mail_about,
+    _m083_addresses_as_they_look,
 ]
 
 
