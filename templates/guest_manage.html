@@ -200,7 +200,7 @@
     {% endif %}
     {% if item['url'] and status != 'expired' %}<p class="hint">{{ t('affiliate_note') }}{% if amazon_associate %} {{ t('amazon_associate_note') }}{% endif %}</p>{% endif %}
     {% endif %}
-    {% call gift_from(claim['guest_name'], claim['message'], can_sign, url_for('guest_names', token=token)) %}
+    {% call gift_from(claim['guest_name'], claim['message'], can_sign, url_for('guest_names', token=token), 'h3' if item else 'h2') %}
       {% if split %}
       <details class="gift-split" data-split hidden>
         <summary>{{ t('split_h') }}</summary>

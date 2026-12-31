@@ -7,6 +7,8 @@
 {%- elif g['kind'] == 'cash' %}{{ t('gift_cash') }}{% if g['amount_label'] %} · <bdi>{{ g['amount_label'] }}</bdi>{% endif %}
 {%- else %}<bdi>{{ pick(g, 'item_name') or t('gift_cash') }}</bdi>{% if g['qty'] and g['qty'] > 1 %} × {{ g['qty'] }}{% endif %}{% endif %}
 {%- endmacro %}
+{# after the words on a button, for who hears them #}
+{% macro whose(g) %} — {{ g['from'] }}{% if (g['all'] or []) | length < 3 %}{% for x in g['all'] or [g] %}, {{ given(x) | striptags }}{% endfor %}{% endif %}{% endmacro %}
 {% macro with_it(g) %}{% for x in (g['all'] or [])[1:] %}<input type="hidden" name="with" value="{{ x['id'] }}">{% endfor %}{% endmacro %}
 {% block content %}
 <div class="home thanks-page">
@@ -61,7 +63,7 @@
         {% if g['kind'] == 'outside' %}
         <form method="post" action="{{ url_for('outside_delete', gift_id=g['id']) }}" class="thanks-remove" data-confirm="{{ t('outside_remove_confirm') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button class="link-btn thanks-undo" type="submit">{{ t('outside_remove') }}</button>
+          <button class="link-btn thanks-undo" type="submit" aria-label="{{ t('outside_remove') }}{{ whose(g) }}">{{ t('outside_remove') }}</button>
         </form>
         {% endif %}
       </div>
@@ -84,7 +86,7 @@
         <form method="post" action="{{ g['toggle_url'] }}" id="put-{{ g['anchor'] }}" class="thanks-put">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="back" value="thanks"><input type="hidden" name="send" value="1">{{ with_it(g) }}
-          <button class="btn btn-primary" type="submit">{{ t('thanks_put') }}</button>
+          <button class="btn btn-primary" type="submit" aria-label="{{ t('thanks_put') }}{{ whose(g) }}">{{ t('thanks_put') }}</button>
           <p class="hint">{{ t('thanks_put_mail' if g['guest_email'] and can_email else 'thanks_put_nomail') }}</p>
         </form>
         <p class="thanks-or">{{ t('thanks_or') }}</p>
@@ -101,7 +103,7 @@
           <form method="post" action="{{ g['toggle_url'] }}" class="thanks-mark">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="back" value="thanks">{{ with_it(g) }}
-            <button class="btn {{ 'btn-gold' if g['kind'] == 'outside' else 'btn-ghost' }} btn-sm" type="submit"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_mark_thanked') }}</button>
+            <button class="btn {{ 'btn-gold' if g['kind'] == 'outside' else 'btn-ghost' }} btn-sm" type="submit" aria-label="{{ t('dash_mark_thanked') }}{{ whose(g) }}"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg> {{ t('dash_mark_thanked') }}</button>
           </form>
         </div>
         {% if g['kind'] == 'outside' %}<p class="hint thanks-privacy">{{ t('thanks_send_note') }}</p>{% endif %}
@@ -163,11 +165,11 @@
           <form method="post" action="{{ g['toggle_url'] }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="back" value="thanks">{{ with_it(g) }}
-            <button class="link-btn thanks-undo" type="submit" name="do" value="undo">{{ t('thanks_undo') }}</button>
+            <button class="link-btn thanks-undo" type="submit" name="do" value="undo" aria-label="{{ t('thanks_undo') }}{{ whose(g) }}">{{ t('thanks_undo') }}</button>
           </form>
           {% if g['thanks_note'] %}
           <details class="thanks-mine">
-            <summary>{{ t('thanks_note_see') }}</summary>
+            <summary aria-label="{{ t('thanks_note_see') }}{{ whose(g) }}">{{ t('thanks_note_see') }}</summary>
             <form method="post" action="{{ url_for('claim_note', claim_id=g['id']) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <label class="sr-only" for="mine-{{ g['anchor'] }}">{{ tf('thanks_note_label', name=g['from']) }}</label>
@@ -193,7 +195,7 @@
           <figcaption><span><strong><bdi>{{ b['guest_name'] }}</bdi></strong> · {{ fmt_date(b['created_at'][:10]) }}</span>
             <form method="post" action="{{ url_for('bracha_delete', bracha_id=b['id']) }}" data-confirm="{{ t('brachos_remove_confirm') }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button class="link-btn thanks-undo" type="submit">{{ t('outside_remove') }}</button>
+              <button class="link-btn thanks-undo" type="submit" aria-label="{{ t('outside_remove') }} — {{ b['guest_name'] }}">{{ t('outside_remove') }}</button>
             </form></figcaption>
         </figure>
         {% endfor %}

@@ -547,20 +547,32 @@
     if (input) input.type = box.checked ? "text" : "password";
   });
 
+  // A button that copies says so for a moment, aloud too. (Pressed twice, it stayed "Copied!" for good.)
+  function copied(btn) {
+    var word = btn.getAttribute("data-copied-label") || "Copied!", box = btn.closest("dialog") || document.body;
+    if (!btn._back) btn._words = btn.textContent;
+    clearTimeout(btn._back);
+    btn.textContent = word;
+    btn._back = setTimeout(function () { btn.textContent = btn._words; btn._back = 0; }, 1600);
+    if (!box._heard) {
+      box._heard = document.createElement("p");
+      box._heard.className = "sr-only";
+      box._heard.setAttribute("role", "status");
+      box.appendChild(box._heard);
+    }
+    box._heard.textContent = "";
+    setTimeout(function () { box._heard.textContent = word; }, 60);
+  }
+
   // copy-link buttons, with a select+prompt fallback when the Clipboard API fails
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-copy]");
     if (!btn) return;
-    var text = btn.getAttribute("data-copy");
-    var flash = function () {
-      var old = btn.textContent;
-      btn.textContent = btn.getAttribute("data-copied-label") || "Copied!";
-      setTimeout(function () { btn.textContent = old; }, 1600);
-    };
+    var text = btn.getAttribute("data-copy"), words = btn.textContent.trim();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(flash, function () { window.prompt("Copy:", text); });
+      navigator.clipboard.writeText(text).then(function () { copied(btn); }, function () { window.prompt(words, text); });
     } else {
-      window.prompt("Copy:", text);
+      window.prompt(words, text);
     }
   });
 
@@ -571,11 +583,7 @@
     b.addEventListener("click", function () {
       var link = document.querySelector("link[rel=canonical]"), url = link ? link.href : location.href;
       if (navigator.share) { navigator.share({ title: document.title, url: url }).catch(function () {}); return; }
-      navigator.clipboard.writeText(url).then(function () {
-        var old = b.textContent;
-        b.textContent = b.getAttribute("data-copied-label");
-        setTimeout(function () { b.textContent = old; }, 1600);
-      }, function () {});
+      navigator.clipboard.writeText(url).then(function () { copied(b); }, function () {});
     });
   });
 
