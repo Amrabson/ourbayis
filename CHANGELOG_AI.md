@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-31, scheduled run 2 (auto-improve)
+- Checked: the full suite before any change (2505 passed, 3 skipped). Read run 1's diff as a reviewer. Then two things no run had tried: 65 pages in both languages as a screen reader gets them (names, order, what's said
+  after a press), and pages full of links and very long words, at 320, 360 and 1280 pixels. The first was read out of Chromium, not tried with a real screen reader.
+- Fixed (from run 1): migration 83 takes the unseen marks off the addresses of couples, guests and orders, but not off one saved for a reminder, a question or a simcha to remember, so those emails still went nowhere. They
+  come off when the email is written now. The catalog form asked for "a whole number of shekels" though it takes 89.90.
+- Fixed, **the couple's overview for somebody who hears it**. "It arrived", "Mark thanked" and "Cancel reservation" stood there once for every gift, and nothing said which gift. Each says it now: "It arrived — Rivka, Kettle". The
+  same on the thank-yous, the questions and the receipts. "Change" on a gift, on a phone, opened controls that came before it, so the next thing read was the next gift. "Who can see it" in the settings is one question with three answers.
+- Fixed, **a pasted link was cut off at the edge of the screen**, and since pages don't move sideways nobody could read the rest. For example "They'd like: https://..." on a registry, a link in a guest's message, a tracking link, a link as
+  a gift's name, and a long email address. They go on in the next line now. On ordinary pages nothing moved: every element of 72 pages stands where it stood, in both languages, at 360 and 1280.
+- Fixed: a "Copy" button pressed twice stayed "Copied!" for good. It's also said aloud now, in the gift window too. When the browser won't copy, the box with the text no longer says "Copy:" in English on a Hebrew page.
+- Improved: "Have us order it" for a ₪69 scale adds ₪290 for delivery, which looked like our mistake. The sum says "Delivery from IKEA costs ₪290, even for one small gift", as the gift's window on a registry does.
+- No migration, no new texts. The preview isn't rebuilt. Tests: 15 new, in the new `test_read_aloud.py`, and in `test_small_gifts.py` and `test_typed_and_pasted.py`. Changed in an old test: the words about the price in the catalog form.
+  Full suite: 2520 passed, 3 skipped.
+
 ## 2026-12-31, scheduled run 1 (auto-improve)
 - Checked: the full suite before any change (2438 passed, 3 skipped). Read run 2 of 2026-12-30 and the owner's three rounds since (calendar, search audit, outside review) as a reviewer. Then two things no run
   had tried: what people paste out of WhatsApp and their contacts, and a guest who lets the browser translate the page.

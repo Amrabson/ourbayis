@@ -2,6 +2,17 @@
 
 **Read this first instead of re-scanning the repo.** Keep this file, CHANGELOG_AI.md, and TODO_AI.md updated when making changes.
 
+## Heard, not seen (2026-12-31)
+- Somebody with a screen reader goes from button to button. **A button that stands once for every gift, guest or question says which one**: `aria-label` = the words on it, then " — " and whose it is ("It arrived — Rivka, Kettle").
+  `_of` in `gift_row` (dashboard.html), `whose()` in thanks.html and questions.html. `tests/test_read_aloud.py` looks for two buttons of the same name that do different things.
+- What a button opens comes after it on the page, not before it (`data-mine-open` in `_mine_row.html`). The order on the screen is CSS (`order`).
+- `copied(btn)` in app.js: "Copied" on a button that copies, said aloud too. The line that's read out is put inside the `<dialog>` when there is one, since the rest of the page is silent then. No `aria-label` on such a button: the new words wouldn't be heard.
+- To look at it: Playwright and CDP `Accessibility.getFullAXTree`, and a MutationObserver on `[aria-live], [role=status], [role=alert]` for what's announced after a press.
+
+## Long words and links in what people typed (2026-12-31)
+- `html, body` have `overflow-x: clip`, so what's wider than the screen is gone, not a scroll away. A couple pastes a link into "Colour, size or model", a guest into a message. `body` has `overflow-wrap: break-word`, and `bdi`, `.bdi` and
+  `[dir="auto"]` have `anywhere` (near the end of style.css): **put what people typed in one of those three**. In a flex row `break-word` isn't enough, because the box still asks for the width of its longest word.
+
 ## What people type and paste (2026-12-31, migration 83)
 - **Marks nobody sees.** Text copied out of WhatsApp, a phone's contacts or Word has direction marks around it (U+202A, U+200F ...), and phone numbers have hyphens and spaces that don't break. `ob_security.plain(text)` takes them off.
   `as_it_looks` (before every request) does it for the boxes in `PLAIN_BOXES`: addresses, links, numbers, places. **A new email, phone, link or amount box goes on that list** (a test looks through the templates).

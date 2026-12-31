@@ -1,5 +1,10 @@
 # TODO
 
+## Scheduled run 2 (2026-12-31)
+- [ ] Owner: no migration of its own, just Reload. Deploy it together with run 1.
+- [ ] Owner, if you know somebody who uses a screen reader (VoiceOver on an iPhone will do): let them mark a gift as arrived on the overview and copy the address on a guest's page. This was read out of Chromium, not tried on a real one.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 1 (2026-12-31)
 - [ ] Owner: Reload (migration 83 runs on start). Deploy it together with the calendar and the outside review.
 - [ ] Owner, if there are pages for friends already: look for an amount that's a hundred times too high. A comma ("36,50") was read as 3,650 until now.
@@ -284,6 +289,8 @@
       Gifts couples already added keep their copied text.
 
 ## Proposals from scheduled runs
+- [ ] Owner decision (2026-12-31, run 2): couples paste a link into "Colour, size or model you want", and guests can read it but not press it. Proposal: make it a link, to the store alone and with your affiliate rules, as the gift's own link is.
+      Guests would then have two links to buy from on one gift, and the second one isn't checked for price or stock, so it isn't built.
 - [ ] Owner decision (2026-12-29, run 5): with "pay right away" on (`OB_CONCIERGE_PAY_NOW`), a guest gets the payment link at once also for a gift where the couple asked for a colour, size or model. Another size can cost more, or the store may not
       have that colour. Proposal: such an order waits for you, as one with a "needed by" date does. It changes what those guests are promised on the form, so it isn't built. It's off as long as pay right away is off.
 - [x] The first half built 2026-12-27 (asked once more when it's paid for; a guest still can't type an address). Owner decision (2026-12-27, run 4): a couple that doesn't answer isn't asked for the address again. They get one email when the guest asks us to order, and it's their next step on
