@@ -48,6 +48,15 @@ def test_the_window_says_it_and_starts_from_the_money(shop):  # noqa: F811
     assert "המשלוח מ-IKEA עולה ₪290" in _text(guest.get(f"/r/{slug}?lang=he"))
 
 
+def test_the_order_form_says_why_the_total_is_so_much_more(client):
+    """₪69 for a scale, ₪290 to deliver it: without a word it looks like a mistake of ours."""
+    page = _text(client.get("/concierge/kitchen-scale-genomsnitt-3kg?lang=en"))
+    assert "Delivery from IKEA costs ₪290, even for one small gift." in page[page.index('id="conc-sum-h"'):page.index("conc-promise")]
+    assert "המשלוח מ-IKEA עולה ₪290, גם למתנה קטנה אחת." in _text(client.get("/concierge/kitchen-scale-genomsnitt-3kg?lang=he"))
+    page = _text(client.get("/concierge/shabbos-urn-meicham?lang=en"))   # an ordinary charge
+    assert 'id="conc-sum-h"' in page and "even for one small gift" not in page
+
+
 def test_the_basket_adds_one_from_the_same_store(shop):  # noqa: F811
     guest, slug, ids = shop
     url = f"/r/{slug}/basket"

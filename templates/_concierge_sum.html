@@ -8,7 +8,8 @@
     <div><dt>{{ t('conc_sum_fee') }}</dt><dd class="bdi">₪{{ '{:,}'.format(fee) }}</dd></div>
     <div class="conc-sum-total"><dt>{{ t('conc_sum_total_exact' if pay_now else 'conc_sum_total') }}</dt><dd class="bdi">₪{{ '{:,}'.format(total) }}</dd></div>
   </dl>
-  {% if not deliv_exact %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_hint') }}</p>{% endif %}
+  {% if not deliv_exact %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_hint') }}</p>
+  {% elif sum_store and dear_charge(deliv, price) %}<p class="hint conc-deliv-hint">{{ tf('dear_note', store=sum_store, fee=deliv) }}</p>{% endif %}
   {% if foreign %}<p class="hint conc-deliv-hint">{{ t('conc_deliv_foreign') }}</p>{% endif %}
   <p class="hint conc-est" id="conc-est" data-tpl="{{ t('conc_sum_est') }}"{% if not ests[cur0] %} hidden{% endif %}>{{ tf('conc_sum_est', amount=ests[cur0]) if ests[cur0] else '' }}</p>
   <p class="conc-promise">{{ t(('conc_many_promise' if many else 'conc_promise') ~ ('_now' if pay_now else '')) }}</p>

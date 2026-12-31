@@ -6060,6 +6060,7 @@ def dear_delivery(item):
 
 
 app.jinja_env.globals["dear_delivery"] = dear_delivery
+app.jinja_env.globals["dear_charge"] = ob_delivery.out_of_proportion
 
 app.jinja_env.globals.update(concierge_ok=concierge_ok, concierge_delivery=concierge_delivery, concierge_fee=concierge_fee, concierge_url=concierge_url,
                              concierge_reg_url=concierge_reg_url, concierge_link_url=concierge_link_url)

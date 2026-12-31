@@ -191,11 +191,16 @@ def guest_note(store, price_nis, item=None):
 DEAR_FROM = 100   # shekels: below this a delivery charge is what people expect to pay
 
 
+def out_of_proportion(fee, price_nis):
+    """Is this charge a lot next to the price of what it brings?"""
+    return bool(price_nis) and fee >= DEAR_FROM and fee * 2 >= int(price_nis)
+
+
 def dear(store, price_nis, item=None):
     """The store's charge when it is out of proportion to a gift bought on its own (IKEA's 290 shekels for a 69 shekel
     scale), else 0. Only a published charge counts."""
     fee, exact = delivery_quote(store, price_nis, item)
-    return fee if exact and price_nis and fee >= DEAR_FROM and fee * 2 >= int(price_nis) else 0
+    return fee if exact and out_of_proportion(fee, price_nis) else 0
 
 
 def one_parcel(store, item, price_nis=None):
