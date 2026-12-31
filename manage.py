@@ -34,6 +34,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import ob_db
+import ob_hebcal
 import ob_mail
 import ob_mailhtml
 import ob_money
@@ -417,7 +418,7 @@ def cmd_remind_claims(args):
                  "he": dict(item=item_he, title=title_he, link=link + "?lang=he", page=pages["he"])}
         subject = i18n.t("mail_remind_subj", langs[0]).format(item=words[langs[0]]["item"])
         texts = {lg: i18n.t("mail_remind_body", lg).format(
-                     until=i18n.format_date(r["expires_at"], lg),
+                     until=i18n.format_date(ob_hebcal.il_date(r["expires_at"]), lg),
                      longer=i18n.t("mail_remind_longer", lg) if longer else "", **words[lg])
                  for lg in langs}
         # many who hesitate can't pay at an Israeli store: we can order it for them

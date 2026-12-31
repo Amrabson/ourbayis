@@ -42,7 +42,7 @@
         {% for x in g['all'] or [g] %}<span class="thanks-gift">{{ given(x) }}</span>{% endfor %}</span></summary>
       <div class="thanks-card">
       <div class="thanks-from">
-        <p class="lot-no">{{ fmt_date(g['created_at'][:10]) }}</p>
+        <p class="lot-no">{{ fmt_date(g['created_at']) }}</p>
         {% if g['kind'] == 'outside' %}
         <span class="stamp stamp-inline stamp-outside">{{ t('outside_stamp') }}</span>
         {% else %}
@@ -192,7 +192,7 @@
         {% for b in brachos %}
         <figure class="bracha-note" id="bracha-{{ b['id'] }}">
           <blockquote dir="auto">“{{ b['message'] }}”</blockquote>
-          <figcaption><span><strong><bdi>{{ b['guest_name'] }}</bdi></strong> · {{ fmt_date(b['created_at'][:10]) }}</span>
+          <figcaption><span><strong><bdi>{{ b['guest_name'] }}</bdi></strong> · {{ fmt_date(b['created_at']) }}</span>
             <form method="post" action="{{ url_for('bracha_delete', bracha_id=b['id']) }}" data-confirm="{{ t('brachos_remove_confirm') }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <button class="link-btn thanks-undo" type="submit" aria-label="{{ t('outside_remove') }} — {{ b['guest_name'] }}">{{ t('outside_remove') }}</button>

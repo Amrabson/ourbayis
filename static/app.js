@@ -1957,7 +1957,9 @@ document.querySelectorAll("[data-year-from]").forEach(function (b) {
   var from = document.getElementById(b.getAttribute("data-year-from")), to = document.getElementById(b.getAttribute("data-year-to"));
   b.hidden = false;
   b.addEventListener("click", function () {
-    var p = (from.value || new Date().toISOString().slice(0, 10)).split("-");
+    var now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());   // (toISOString gives the day in London)
+    var p = (from.value || now.toISOString().slice(0, 10)).split("-");
     // 29 February has no anniversary most years
     to.value = (+p[0] + 1) + "-" + p[1] + "-" + (p[1] === "02" && p[2] === "29" ? "28" : p[2]);
     to.focus();

@@ -66,7 +66,7 @@ def test_taken_back_goes_to_reserved_and_the_couple_hears(client, app_module, re
     assert c["expires_at"] > app_module._utc_stamp()   # never handed back already run out
     mail = _last_mail()
     assert mail["subject"] == T["mail_not_yet_subj"].format(name="Rivka", item="Bowl")
-    assert i18n.format_date(c["expires_at"][:10], lang) in mail["body"] and "{" not in mail["body"]
+    assert app_module.fmt_date(c["expires_at"], lang) in mail["body"] and "{" not in mail["body"]
     _post(guest, url, "report")   # and they can say it again when it's true
     assert _claim()["status"] == "reported"
 

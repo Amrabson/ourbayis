@@ -9,10 +9,15 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import date
 from pathlib import Path
 
 import pytest
+
+os.environ["TZ"] = "Asia/Jerusalem"   # date.today() in a test is the site's day (Israel's), also when the run goes on after midnight there
+if hasattr(time, "tzset"):
+    time.tzset()
 
 BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))

@@ -7,7 +7,37 @@ Calculations"): a Python `date.toordinal()` is the same day count they call R.D.
 are numbered from Nisan as the Torah counts them: 1 Nisan … 7 Tishrei … 12 Adar (Adar I
 in a leap year), 13 Adar II. The Hebrew date shown is the daytime date — an evening
 chuppah is already the next Hebrew day, but invitations name the day itself."""
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+
+
+# ---- Israel's clock. The server's is UTC, and until two or three in the morning its date is yesterday's.
+def utc_to_il(naive_utc):
+    """A naive UTC datetime (as SQLite's datetime('now') stores it) in Israel time, naive; UTC+2 without a tz
+    database."""
+    try:
+        from zoneinfo import ZoneInfo
+        return naive_utc.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Asia/Jerusalem")).replace(tzinfo=None)
+    except Exception:  # noqa: BLE001
+        return naive_utc + timedelta(hours=2)
+
+
+def il_now():
+    """Now in Israel (naive)."""
+    return utc_to_il(datetime.now(timezone.utc).replace(tzinfo=None))
+
+
+def il_time(stamp):
+    """A time as the database keeps it, on Israel's clock: "2027-01-11 22:30:00" is "2027-01-12 00:30". A plain date, or
+    anything else, stays as it is."""
+    try:
+        return utc_to_il(datetime.strptime((stamp or "")[:19], "%Y-%m-%d %H:%M:%S")).strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        return stamp or ""
+
+
+def il_date(stamp):
+    """The day of it, in Israel (ISO)."""
+    return il_time(stamp)[:10]
 
 EPOCH = -1373427  # R.D. of 1 Tishrei, year 1
 

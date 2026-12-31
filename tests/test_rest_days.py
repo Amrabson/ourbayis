@@ -88,15 +88,17 @@ def test_a_hold_that_ends_while_we_rest_is_written_about_before(app_module, shop
 def test_a_reminder_for_shabbos_goes_on_friday(client, app_module, at):
     from test_guest_reminder import _make, _rows
     slug = _make(client, days=60)
+    at(datetime(2027, 1, 5, 4))        # a Tuesday
     db = _db()
     db.execute("INSERT INTO guest_reminders (registry_id, email, lang, send_on, token_hash) SELECT id, 'dov@example.com', 'en', ?, 'x'"
                " FROM registries WHERE slug=?", ((app_module._today() + timedelta(days=1)).isoformat(), slug))
     db.execute("UPDATE registries SET event_date=?", ((app_module._today() + timedelta(days=60)).isoformat(),))
     db.commit()
     with app_module.app.test_request_context("/"):
-        at(datetime(2027, 1, 5, 4))
         assert app_module.send_guest_reminders(app_module.get_db()) == (0, 0)
         at(FRIDAY)
+        db.execute("UPDATE guest_reminders SET send_on=?", (SHABBOS.date().isoformat(),))
+        db.commit()
         assert app_module.send_guest_reminders(app_module.get_db()) == (1, 0)
     assert _rows() == []
 

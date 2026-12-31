@@ -39,7 +39,7 @@
   <ul class="adm-list">
     {% for r in recent %}
     <li><div><a href="{{ url_for('registry', slug=r['slug']) }}"><strong dir="auto">{{ r['couple_names'] or r['title'] }}</strong></a>
-      <p>{{ r['event_type'] }}{% if r['city'] %}, <span dir="auto">{{ r['city'] }}</span>{% endif %} · {{ r['created_at'][:10] }} · {{ r['owner_email'] }}{% if r['visibility'] != 'public' %} · {{ r['visibility'] }}{% endif %}</p></div></li>
+      <p>{{ r['event_type'] }}{% if r['city'] %}, <span dir="auto">{{ r['city'] }}</span>{% endif %} · {{ r['created_at'] | il_date }} · {{ r['owner_email'] }}{% if r['visibility'] != 'public' %} · {{ r['visibility'] }}{% endif %}</p></div></li>
     {% endfor %}
   </ul>
   {% endif %}
