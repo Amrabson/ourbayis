@@ -1400,6 +1400,12 @@ def _m083_addresses_as_they_look(db):
                 db.execute(f"UPDATE OR IGNORE {table} SET {col}=? WHERE id=?", (ob_security.plain(r[1]).strip(), r[0]))
 
 
+def _m084_mail_by_itself(db):
+    """2026-12-31: `mail_outbox.by_itself` = 1: written by one of the daily jobs, so it isn't sent on Shabbos or Yom Tov, not even when it's
+    tried again."""
+    _add_column(db, "mail_outbox", "by_itself INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1484,6 +1490,7 @@ MIGRATIONS = [
     _m081_reserved_and_changed,
     _m082_mail_about,
     _m083_addresses_as_they_look,
+    _m084_mail_by_itself,
 ]
 
 

@@ -275,8 +275,10 @@ def count_page_views(resp):
 def send_waiting_mail(resp):
     """Emails go out once the page has: the reader has it, and this worker sends them before it takes the next one. The host runs no
     threads in a web app. What couldn't be sent earlier and is due another try goes too."""
-    if request.endpoint != "static" and ob_mail.configured() and ob_mail.due(get_db()):
-        resp.call_on_close(lambda: ob_mail.send_waiting(DB_PATH))
+    if request.endpoint != "static" and ob_mail.configured():
+        resting = il_rest_now()
+        if ob_mail.due(get_db(), resting):
+            resp.call_on_close(lambda: ob_mail.send_waiting(DB_PATH, resting=resting))
     return resp
 
 

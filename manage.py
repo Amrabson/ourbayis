@@ -208,7 +208,7 @@ def _job_ran(name, ok):
         print(f"(couldn't note that {name} ran: {e})")
 
 
-# the daily jobs that write to people: not on Shabbos or Yom Tov
+# the daily jobs that write to people: not on Shabbos or Yom Tov, and what they wrote isn't tried again then either (ob_mail.by_itself)
 REST_JOBS = {"cancel-unpaid", "remind-unpaid", "remind-claims", "remind-ending", "remind-guests", "remind-dates",
              "weekly-summary", "nudge-couples", "pool-mails", "concierge-digest"}
 
@@ -248,11 +248,13 @@ def cmd_daily(args):
             print(f"== {name}: not on Shabbos or Yom Tov")
             continue
         print(f"== {name}")
+        ob_mail.by_itself = name in REST_JOBS
         try:
             rc = fn(argparse.Namespace(**kw)) or 0
         except Exception as e:  # noqa: BLE001 — one broken job must not stop the rest
             print(f"{name} failed: {type(e).__name__}: {e}")
             rc = 1
+        ob_mail.by_itself = False
         if rc:
             failed.append(name)
         _job_ran(name, not rc)
@@ -263,7 +265,7 @@ def cmd_daily(args):
 
 def cmd_send_mail(args):
     db = _open()
-    n = ob_mail.flush(db, limit=args.limit)
+    n = ob_mail.flush(db, limit=args.limit, resting=_resting())
     print(f"Processed {n} due message(s).")
     return 0
 
@@ -991,7 +993,9 @@ def main():
     sp.set_defaults(fn=cmd_refresh_registry_links)
 
     args = p.parse_args()
+    ob_mail.by_itself = args.cmd in REST_JOBS
     code = args.fn(args) or 0
+    ob_mail.by_itself = False
     if ob_mail.queued and args.fn not in (cmd_daily, cmd_send_mail):   # those two send by themselves
         cmd_send_mail(argparse.Namespace(limit=200))
     sys.exit(code)

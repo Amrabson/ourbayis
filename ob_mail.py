@@ -22,6 +22,7 @@ LEASE_MINUTES = 10  # how long one sender holds a row before another may retry i
 REST_SECONDS = 60   # after the mail server didn't answer: until then no page of the site waits for it again
 _rest_until = 0.0
 queued = 0          # emails put in the outbox by this process (manage.py sends them when a command ends)
+by_itself = False   # manage.py sets it while a daily job that writes to people runs: what that job queues is never sent on Shabbos or Yom Tov
 
 
 def _smtp_config():
@@ -98,9 +99,9 @@ def enqueue(db, to, subject, body, reply_to="", html=None, unsub="", about=""):
         reply_to = ""
     with ob_db.write_txn(db):
         cur = db.execute(
-            "INSERT INTO mail_outbox (to_addr, subject, body, status, next_attempt_at, reply_to, body_html, unsub, about)"
-            " VALUES (?,?,?, 'queued', ?, ?, ?, ?, ?)",
-            (to, subject, body, _now_iso(), reply_to, html or None, unsub, about or ""))
+            "INSERT INTO mail_outbox (to_addr, subject, body, status, next_attempt_at, reply_to, body_html, unsub, about, by_itself)"
+            " VALUES (?,?,?, 'queued', ?, ?, ?, ?, ?, ?)",
+            (to, subject, body, _now_iso(), reply_to, html or None, unsub, about or "", int(by_itself)))
         row_id = cur.lastrowid
     queued += 1
     return row_id
@@ -188,19 +189,21 @@ def attempt(db, row_id):
             return "down"
 
 
-def due(db):
-    """Is an email waiting that can be tried now?"""
+def due(db, resting=False):
+    """Is an email waiting that can be tried now? `resting`: see flush."""
     return time.monotonic() >= _rest_until and db.execute(
-        "SELECT 1 FROM mail_outbox WHERE status='queued' AND next_attempt_at<=? LIMIT 1", (_now_iso(),)).fetchone() is not None
+        "SELECT 1 FROM mail_outbox WHERE status='queued' AND next_attempt_at<=? AND by_itself<=? LIMIT 1",
+        (_now_iso(), int(not resting))).fetchone() is not None
 
 
-def flush(db, limit=50, newest=False):
+def flush(db, limit=50, newest=False, resting=False):
     """Send every due queued row, the longest waiting first (or the `newest`). Stops when the mail server is down: the rest
-    stay due. Used by `manage.py send-mail` (a scheduled task) and by `send_waiting`."""
+    stay due. `resting`: it's Shabbos or Yom Tov, so what a daily job wrote stays too (it failed on Friday, or there was too
+    much for one day). Used by `manage.py send-mail` (a scheduled task) and by `send_waiting`."""
     global _rest_until
     rows = db.execute(
-        "SELECT id FROM mail_outbox WHERE status='queued' AND next_attempt_at<=?"
-        " ORDER BY " + ("attempts, id DESC" if newest else "next_attempt_at") + " LIMIT ?", (_now_iso(), limit)).fetchall()
+        "SELECT id FROM mail_outbox WHERE status='queued' AND next_attempt_at<=? AND by_itself<=?"
+        " ORDER BY " + ("attempts, id DESC" if newest else "next_attempt_at") + " LIMIT ?", (_now_iso(), int(not resting), limit)).fetchall()
     for n, r in enumerate(rows, 1):
         if attempt(db, r["id"]) == "down":
             _rest_until = time.monotonic() + REST_SECONDS
@@ -208,13 +211,13 @@ def flush(db, limit=50, newest=False):
     return len(rows)
 
 
-def send_waiting(path, limit=10):
+def send_waiting(path, limit=10, resting=False):
     """Send what's due from the web process, once the page it answered has gone out (app.send_waiting_mail). The newest first:
     someone is looking at their inbox for it. Never raises; an email that stays behind goes with a later page."""
     try:
         db = ob_db.connect(path)
         try:
-            flush(db, limit, newest=True)
+            flush(db, limit, newest=True, resting=resting)
         finally:
             db.close()
     except Exception as e:  # noqa: BLE001 — the page is already with the reader
