@@ -226,7 +226,7 @@
           </form>
           {% if wa_to %}<form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key=u['key']) }}" target="_blank" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button class="btn btn-ghost btn-sm conc-wa" type="submit">WhatsApp</button>
+            {% if not wa_sure %}<label class="hint"><input type="checkbox" name="number_ok" value="{{ wa_to }}" required> +{{ wa_to }} is their number</label>{% endif %}<button class="btn btn-ghost btn-sm conc-wa" type="submit">WhatsApp</button>
           </form>{% endif %}
           <button class="btn btn-ghost btn-sm" type="button" data-copy="{{ u['subject'] }}&#10;&#10;{{ u['body'] }}" data-copied-label="Copied">Copy subject and text</button>
           <a class="btn btn-ghost btn-sm" href="mailto:{{ row['guest_email'] }}?subject={{ u['subject']|urlencode }}&amp;body={{ u['body']|urlencode }}">Open in mail</a>
@@ -283,6 +283,7 @@
   {% if wa_to %}
   <form method="post" action="{{ url_for('admin_concierge_whatsapp', req_id=row['id'], key='quote') }}" target="_blank" class="inline-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if not wa_sure %}<label class="hint"><input type="checkbox" name="number_ok" value="{{ wa_to }}" required> +{{ wa_to }} is their number</label>{% endif %}
     <button class="btn btn-ghost btn-sm conc-wa" type="submit">Send the quote on WhatsApp</button>
     <span class="hint">to +{{ wa_to }} (typed {{ row['guest_phone'] }}){% if not row['pay_link'] and not ppm_link %}; replace [PAYMENT LINK] in WhatsApp before sending{% endif %}</span>
   </form>
@@ -329,7 +330,7 @@
       <tr><th>Item</th><td>{% if is_link %}<a href="{{ item['url'] }}" target="_blank" rel="noopener noreferrer nofollow" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}) <span class="badge badge-plain">from a link</span>{% elif item %}<a href="{{ url_for('catalog_item', slug=slug) }}" dir="auto">{{ item['name'] }}</a> ({{ item['store'] or 'store' }}){% else %}(deleted){% endif %}{% if row['qty'] > 1 %} × {{ row['qty'] }}{% endif %}</td></tr>
       <tr><th>Price at request</th><td>₪{{ am['price'] }} + delivery {{ am['delivery'] }} + fee ₪{{ am['fee'] }} = ₪{{ am['total'] }}</td></tr>
       <tr><th>Guest</th><td><bdi>{{ row['guest_name'] }}</bdi> &lt;{{ row['guest_email'] }}&gt;</td></tr>
-      <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}{% if wa_to %} <span class="hint">WhatsApp opens +{{ wa_to }}</span>{% elif row['guest_phone'] %} <span class="hint">There's no telling which country this number is in, so there's no WhatsApp button. Ask by email.</span>{% endif %}</td></tr>
+      <tr><th>Phone / WhatsApp</th><td>{{ row['guest_phone'] or '—' }}{% if wa_to %} <span class="hint">WhatsApp opens +{{ wa_to }}{% if not wa_sure %}: a guess, since they wrote no country code{% if row['guest_country'] %} and the number isn't from the country they wrote{% endif %}. Tick it before a WhatsApp button, or ask by email{% endif %}</span>{% elif row['guest_phone'] %} <span class="hint">There's no telling which country this number is in, so there's no WhatsApp button. Ask by email.</span>{% endif %}</td></tr>
       <tr><th>Country</th><td>{{ row['guest_country'] or '—' }}</td></tr>
       <tr><th>Payment link currency</th><td>{{ row['currency'] }}</td></tr>
       <tr><th>Language</th><td>{{ row['lang'] }}</td></tr>

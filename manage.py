@@ -444,7 +444,8 @@ def cmd_remind_claims(args):
             # mark first, then queue — a crash between the two loses one nudge, never repeats it
             db.execute("UPDATE claims SET reminded_at=? WHERE (id=? OR group_id=?) AND reminded_at IS NULL",
                        (now, r["id"], r["group_id"]))
-            ob_mail.enqueue(db, r["guest_email"], subject, body, html=html)
+            ids = [h["id"] for h in held] if r["group_id"] is not None else [r["id"]]
+            ob_mail.enqueue(db, r["guest_email"], subject, body, html=html, about="remind:" + ",".join(map(str, ids)))
         sent += 1
     print(f"Queued {sent} reminder(s).")
     return 0

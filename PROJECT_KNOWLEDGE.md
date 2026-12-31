@@ -7,7 +7,14 @@
 - `/r/<slug>/simcha.ics` (not for a draft, only while the date is today or later) and `/g/<token>/calendar.ics` (the guest's gift: the buying day, with a reminder at nine, and the simcha; 404 for a cancelled
   one or one that ran out). `simcha_cal` (registry page, inside the remind block) and `guest_cal` (guest's page) give the two links. `buy_by_day(claim)`: the day before the hold ends in Israel, back past
   `il_rest_day`, never before `_today()`; None for cash, money toward a gift and anything not reserved.
+- **Never the guest's own link (`/g/<token>`) in a calendar entry**: it's the key to the reservation, and calendars are synced and shared. The gift's entry links to the registry and says it's one-time.
 - The Google link sends the couple's names and the gift's name to Google only when the guest presses it. `tests/test_calendar.py`.
+
+## WhatsApp to a guest, and reminders that wait (2026-12-31, migration 82)
+- `wa_number` makes the best number it can; `wa_sure` says whether it's what the guest wrote (a country code typed, or the country they wrote). A WhatsApp button of an order sends at once only to a sure number;
+  otherwise the form needs `number_ok` = that number, from the operator's tick.
+- `ob_mail.enqueue(..., about="remind:<claim ids>")` for every reminder to a guest about gifts they hold. `attempt()` and the outbox's Retry ask `ob_mail.still_due` first, and a reminder whose gifts are no longer
+  held is `dropped`. A new reminder about a reserved gift should pass `about` too. `tests/test_review_20261231.py`.
 
 ## Look (v5, 2026-11-30)
 Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds, nor boxes with a stripe down one side, a dashed or a double frame (the last ones went on 2026-12-28; `test_typing_direction.py` checks): a panel is flat, `--gold-soft` or `--paper-deep`, 14-20px corners. The font is our own copy

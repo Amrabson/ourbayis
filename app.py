@@ -469,8 +469,8 @@ def rate_limited(bucket, limit=20, per=600, shared=None):
             or ob_security.rate_limited(db, bucket, request.remote_addr, limit * shared, per))
 
 
-def send_mail(to, subject, body, reply_to="", html=None):
-    return ob_mail.enqueue(get_db(), to, subject, body, reply_to=reply_to, html=html)
+def send_mail(to, subject, body, reply_to="", html=None, about=""):
+    return ob_mail.enqueue(get_db(), to, subject, body, reply_to=reply_to, html=html, about=about)
 
 
 def mail_html(lang, body, button=None, item=None, footer=None, typed=(), also=None):
@@ -561,7 +561,7 @@ def chip_label(amount_minor, item_name, item_name_he, lang):
     return tf("chip_toward", lang, amount=ob_money.fmt_minor(amount_minor or 0, "ILS", lang), item=name or "")
 
 
-def notify_guest(db, claim, key, note=None, more=0, reply_to=""):
+def notify_guest(db, claim, key, note=None, more=0, reply_to="", about=""):
     """`<key>_subj` / `<key>_body` to the guest who made `claim`, if they left an email — in the
     language they reserved in (both languages for claims from before that was recorded).
     `note`: a function (lang, page) -> text for the body's {note}; `page` is the guest's private page: the order's
@@ -602,7 +602,7 @@ def notify_guest(db, claim, key, note=None, more=0, reply_to=""):
     html = ob_mailhtml.safe_html(htmls[0]["lang"], htmls[0]["paragraphs"], button=htmls[0]["button"],
                                  item=htmls[0]["item"], typed=htmls[0]["typed"],
                                  also=htmls[1] if len(htmls) > 1 else None)
-    send_mail(claim["guest_email"], parts[0][0], "\n\n— — —\n\n".join(b for _, b in parts), reply_to=reply_to, html=html)
+    send_mail(claim["guest_email"], parts[0][0], "\n\n— — —\n\n".join(b for _, b in parts), reply_to=reply_to, html=html, about=about)
     return True
 
 
@@ -776,6 +776,22 @@ def wa_number(raw, country=""):
 
 
 app.jinja_env.filters["wa_number"] = wa_number
+
+
+def wa_sure(raw, country=""):
+    """Is wa_number's answer what the guest wrote, not a guess? Yes when they typed the country code themselves (+, 00, 011), or wrote
+    a country and the number is that country's. "050-123-4567" with no country is Israel only most likely (05... is also a South African
+    landline), and "9876543210" reads as America but is an Indian mobile. A message about an order opens only to a sure number, or after
+    the operator says the number is right (2026-12-31)."""
+    number = wa_number(raw, country)
+    if not number:
+        return False
+    raw = (raw or "").replace("(0)", "")
+    digits = re.sub(r"\D", "", raw)
+    if "+" in raw or digits.startswith("00") or digits.startswith("011") and len(digits) > 11:
+        return True
+    code = next((c for c, names in DIAL_CODES if re.search(names, (country or "").strip(), re.I)), "")
+    return bool(code) and number.startswith(code)
 
 
 def days_until(iso):
@@ -5414,6 +5430,7 @@ def admin_concierge_detail(req_id):
                            total=_concierge_total(row), packet=_concierge_packet(db, row, item, reg),
                            money=concierge_money_view(row), currencies=CONCIERGE_CURRENCIES,
                            ppm_link=concierge_paypalme_link(_concierge_sum(_concierge_due(db, row))), wa_to=wa_number(row["guest_phone"], row["guest_country"]),
+                           wa_sure=wa_sure(row["guest_phone"], row["guest_country"]),
                            guest_msg=db.execute("SELECT * FROM concierge_log WHERE request_id=? AND kind='guest:message'"
                                                 " ORDER BY id DESC LIMIT 1", (req_id,)).fetchone(),
                            conv=concierge_conversation(db, req_id),
@@ -5631,6 +5648,10 @@ def admin_concierge_whatsapp(req_id, key):
     number = wa_number(row["guest_phone"], row["guest_country"])
     if not number:
         flash("No usable WhatsApp number on this request.", "err")
+        return redirect(url_for("admin_concierge_detail", req_id=req_id))
+    if not wa_sure(row["guest_phone"], row["guest_country"]) and request.form.get("number_ok") != number:
+        # the text has the order and its link: only to a number the operator has looked at
+        flash("Check the number first: +%s is a guess from %s. Tick that it's their number, or ask by email." % (number, row["guest_phone"]), "err")
         return redirect(url_for("admin_concierge_detail", req_id=req_id))
     if key == "quote":
         if row["status"] not in ("new", "quoted"):
@@ -8399,10 +8420,11 @@ def _buy_event(claim, reg, item, lang, token):
     if not day or item is None:
         return None
     names = pick(reg, "couple_names", lang) or pick(reg, "title", lang)
-    summary = tf("cal_buy_title", lang, names=names, gift=pick(item, "name", lang))
+    summary = tf("cal_buy_title", lang, names=names)
     ends = utc_to_il(datetime.strptime(claim["expires_at"][:19], "%Y-%m-%d %H:%M:%S")).date()
-    desc = tf("cal_buy_desc", lang, brand=BRAND, date=format_date(ends.isoformat(), lang),
-              url=mail_url("guest_manage", lang, token=token))
+    # No link to the guest's own page: a calendar is synced and shared, and that link is the key to their reservation.
+    desc = tf("cal_buy_desc", lang, brand=BRAND, gift=pick(item, "name", lang), date=format_date(ends.isoformat(), lang),
+              url=mail_url("registry", lang, slug=reg["slug"]))
     return day, summary, desc, ob_ics.event("gift-%d@ourbayis" % claim["id"], day, summary, desc, alarm_hour=9, stamp=_today())
 
 
@@ -8649,7 +8671,7 @@ def send_hold_endings(db):
                 db.execute("UPDATE claims SET ending_mailed=expires_at WHERE id=?", (c["id"],))
             sent += notify_guest(db, first, "mail_hold_ending", more=len(claims) - 1, note=lambda lg, page: _t(
                 "mail_hold_ending_note", lg).format(until=format_date(first["expires_at"][:10], lg), page=page)
-                + order_instead_note(db, claims, lg))
+                + order_instead_note(db, claims, lg), about="remind:" + ",".join(str(c["id"]) for c in claims))
     return sent
 
 
@@ -15053,6 +15075,12 @@ def admin_mail_preview_kind(kind):
 @admin_required
 def admin_outbox_retry(mail_id):
     db = get_db()
+    row = db.execute("SELECT about FROM mail_outbox WHERE id=? AND status='failed'", (mail_id,)).fetchone()
+    if row is not None and not ob_mail.still_due(db, row["about"]):
+        with ob_db.write_txn(db):
+            db.execute("UPDATE mail_outbox SET status='dropped', last_error='NoLongerDue' WHERE id=?", (mail_id,))
+        flash("Not sent: the reminder is about a gift that isn't reserved any more.", "err")
+        return redirect(url_for("admin_outbox"))
     with ob_db.write_txn(db):
         db.execute(
             "UPDATE mail_outbox SET status='queued', next_attempt_at=datetime('now') WHERE id=? AND status='failed'",

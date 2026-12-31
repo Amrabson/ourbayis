@@ -1383,6 +1383,12 @@ def _m081_reserved_and_changed(db):
     _add_column(db, "claims", "change_told INTEGER NOT NULL DEFAULT 0")
 
 
+def _m082_mail_about(db):
+    """2026-12-31: what a waiting email is about ("remind:<claim ids>"), so a reminder that failed and is tried again, or is retried from
+    the outbox, isn't sent once the gift is no longer reserved (ob_mail.still_due)."""
+    _add_column(db, "mail_outbox", "about TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS = [
     _m001_initial_schema,
     _m002_brand_backfill,
@@ -1465,6 +1471,7 @@ MIGRATIONS = [
     _m079_form_keys,
     _m080_last_registry,
     _m081_reserved_and_changed,
+    _m082_mail_about,
 ]
 
 

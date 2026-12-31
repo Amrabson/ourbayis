@@ -1,5 +1,10 @@
 # TODO
 
+## Three points from an outside review (2026-12-31)
+- [ ] Owner: Reload (migration 82 runs on start).
+- [ ] Fluent Hebrew read: `cal_buy_title`, `cal_buy_desc`.
+- [ ] Owner, in /admin/outbox: "dropped" is a reminder that wasn't sent because its gift was no longer reserved. Nothing to do about it.
+
 ## In the guest's own calendar (2026-12-30)
 - [ ] Fluent Hebrew read: `cal_*`, and the names and notes of the havdalah candle and the travel adapter.
 - [ ] Owner, on a real iPhone and an Android phone: reserve a gift, press "iPhone / Outlook" and "Google Calendar" on its page, and see that the event lands on the right day with its reminder.

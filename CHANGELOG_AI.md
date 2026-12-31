@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-31, three points from an outside review
+- Fixed, **the gift's calendar entry carried the guest's private link**. The link to their own page of the gift is the key to the reservation (cancel, report it bought,
+  have us order it), and a calendar is synced, and often shared with a family. The entry is now "Check your gift reservation for ...", links to the registry, and says it's a
+  one-time entry that won't change if the couple changes or removes the gift. Not in the Google Calendar link either. It was on master for a few hours and never in the preview.
+- Fixed, **WhatsApp to a number the site had only guessed**. "(917) 555-1234" with no country opened as America, "050-123-4567" as Israel (it can be a South African landline),
+  and a ten-digit Indian mobile as America. The message has the order and its link. Now the WhatsApp buttons on an order open at once only when the guest typed the country code, or wrote a
+  country and the number is from there (`wa_sure`). Otherwise the operator ticks "+... is their number" first, and the order's page says why.
+- Fixed, **a reminder could go out after the gift was no longer reserved**. A reminder that failed waits and is tried again for up to three days, and a failed one can be retried from the
+  outbox. Neither looked at the gift again, so a guest told "no need to buy it" could still get "A gentle reminder about your gift". The outbox now knows what a reminder is about (`mail_outbox.about`,
+  migration 82), and it's dropped, not sent, unless one of its gifts is still reserved on an open registry, or the couple said they still want it (`ob_mail.still_due`). Both the gentle reminder and the
+  "your reservation is ending" email.
+- Migration 82. Tests: 25 new in `test_review_20261231.py`, and in `test_calendar.py`.
+
 ## 2026-12-30, in the guest's own calendar, two more everyday things
 - New, **the simcha and the gift in the guest's calendar**. Under "Remind me before the simcha" on a registry: "Or put the date in your own calendar, no email needed", with a file for an iPhone, Outlook or any
   calendar (`/r/<slug>/simcha.ics`) and Google Calendar's own page, filled in. On a guest's page of a gift they reserved, the same, with a second event: the day to buy it, with a reminder at nine that morning.

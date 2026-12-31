@@ -102,7 +102,9 @@ def test_guest_page_offers_the_day_to_buy_it(client, app_module):
     assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
     flat = _lines(r.get_data(as_text=True))
     assert flat.count("BEGIN:VEVENT") == 2 and "TRIGGER:PT9H" in flat
-    assert "SUMMARY:Buy the gift for Sarah & Dovid: Platta" in flat and f"/g/{token}" in flat
+    assert "SUMMARY:Check your gift reservation for Sarah & Dovid" in flat and "You reserved Platta" in flat
+    assert token not in flat and "/g/" not in flat and "one-time calendar entry" in flat   # the private page's key stays out
+    assert token not in html.split("calendar.google.com", 1)[1].split('"', 1)[0]   # and out of the Google link
     db = _db()
     claim = db.execute("SELECT * FROM claims").fetchone()
     db.close()
@@ -112,6 +114,8 @@ def test_guest_page_offers_the_day_to_buy_it(client, app_module):
     assert buy == app_module.buy_by_day(claim) and date.today() <= buy < ends
     he = guest.get(f"/g/{token}?lang=he").get_data(as_text=True)
     assert "הוסיפו ליומן:" in he and "היומן יזכיר לכם" in he
+    flat_he = _lines(guest.get(f"/g/{token}/calendar.ics?lang=he").get_data(as_text=True))
+    assert "לבדוק את שריון המתנה" in flat_he and token not in flat_he
 
 
 def test_no_calendar_for_a_cancelled_gift(client, app_module):

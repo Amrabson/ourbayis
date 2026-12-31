@@ -83,11 +83,11 @@ def _now_iso():
     return datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def enqueue(db, to, subject, body, reply_to="", html=None, unsub=""):
+def enqueue(db, to, subject, body, reply_to="", html=None, unsub="", about=""):
     """Insert a queued row. It goes out right after the page that queued it (`send_waiting`), or at the end of a manage.py
     command. Returns the row id (None if `to` isn't one valid address). `reply_to` is kept only if it's one valid address.
     `html` is the optional designed version, stored in `body_html` and sent beside the text. `unsub`: see build_message;
-    only for emails that come by themselves again and again."""
+    only for emails that come by themselves again and again. `about`: see still_due."""
     global queued
     to = (to or "").strip()
     if not ob_security.valid_email(to):
@@ -98,12 +98,33 @@ def enqueue(db, to, subject, body, reply_to="", html=None, unsub=""):
         reply_to = ""
     with ob_db.write_txn(db):
         cur = db.execute(
-            "INSERT INTO mail_outbox (to_addr, subject, body, status, next_attempt_at, reply_to, body_html, unsub)"
-            " VALUES (?,?,?, 'queued', ?, ?, ?, ?)",
-            (to, subject, body, _now_iso(), reply_to, html or None, unsub))
+            "INSERT INTO mail_outbox (to_addr, subject, body, status, next_attempt_at, reply_to, body_html, unsub, about)"
+            " VALUES (?,?,?, 'queued', ?, ?, ?, ?, ?)",
+            (to, subject, body, _now_iso(), reply_to, html or None, unsub, about or ""))
         row_id = cur.lastrowid
     queued += 1
     return row_id
+
+
+def still_due(db, about):
+    """May an email that's `about` something go out now? "remind:<ids>" (a reminder to a guest about gifts they reserved): only while at
+    least one of them is still reserved, not run out, not ours to order, and on an open registry the guests can see, or the couple said they
+    still want it. A reminder can wait in the outbox for days when the mail server fails, or be retried from the outbox by hand; by then the
+    couple may have removed the gift and the guest been told there's no need to buy it. Anything else: yes."""
+    kind, _, rest = (about or "").partition(":")
+    if kind != "remind":
+        return True
+    ids = [int(x) for x in rest.split(",") if x.strip().isdigit()]
+    if not ids:
+        return True
+    now = _now_iso()
+    return db.execute(
+        "SELECT 1 FROM claims c JOIN registries r ON r.id = c.registry_id LEFT JOIN registry_items ri ON ri.id = c.item_id"
+        " WHERE c.id IN (%s) AND c.status='reserved' AND (c.expires_at IS NULL OR c.expires_at > ?)"
+        " AND NOT EXISTS (SELECT 1 FROM concierge_requests q WHERE q.claim_id=c.id AND q.status != 'cancelled')"
+        " AND r.visibility != 'draft'"
+        " AND ((COALESCE(ri.archived, 0)=0 AND r.closed_at IS NULL) OR c.still_wanted=1) LIMIT 1" % ",".join("?" * len(ids)),
+        ids + [now]).fetchone() is not None
 
 
 def _server_down(e):
@@ -134,6 +155,10 @@ def attempt(db, row_id):
             (lease, row_id, now)).rowcount
         row = db.execute("SELECT * FROM mail_outbox WHERE id=?", (row_id,)).fetchone()
     if not took or not row:
+        return
+    if "about" in row.keys() and not still_due(db, row["about"]):
+        with ob_db.write_txn(db):
+            db.execute("UPDATE mail_outbox SET status='dropped', last_error='NoLongerDue' WHERE id=?", (row_id,))
         return
     try:
         send_now(row["to_addr"], row["subject"], row["body"],
