@@ -111,7 +111,7 @@ def test_partial_quantity_breakdown(client, app_module):
     assert "2 of 3 still available" in page
     assert f'data-basket-add="{item["id"]}"' in page and "Gift this" in page  # still reservable (store-only route)
     # the dialog only offers the remaining units
-    assert re.search(r'<select name="qty"><option>1</option><option>2</option></select>', page)
+    assert re.search(r'<select name="qty"><option value="1">1</option><option value="2">2</option></select>', page)
     he = client.get(f"/r/{reg['slug']}?lang=he").get_data(as_text=True)
     assert "2 מתוך 3 עדיין פנויים" in he
 
@@ -634,7 +634,7 @@ def test_registry_page_shows_couple_names(client):
     slug = re.search(r"/r/([a-z0-9-]+)", html).group(1)
     client.post("/logout", data=dict(csrf_token=tok))
     page = client.get(f"/r/{slug}").get_data(as_text=True)
-    assert 'class="reg-couple bdi">Rivka &amp; Yossi<' in page
+    assert 'class="reg-couple bdi" translate="no">Rivka &amp; Yossi<' in page
     assert "<title>Rivka &amp; Yossi · " in page
 
 
@@ -1123,7 +1123,7 @@ def test_guest_page_says_where_to_send_a_store_gift(client, app_module):
     db.execute("UPDATE registries SET delivery_note=? WHERE id=?", ("Rechov Yafo 1, Yerushalayim", reg["id"]))
     db.commit(); db.close()
     html = guest.get(f"/g/{tok}").get_data(as_text=True)
-    assert '<p dir="auto">Rechov Yafo 1, Yerushalayim</p>' in html and "added delivery details yet" not in html
+    assert '<p dir="auto" translate="no">Rechov Yafo 1, Yerushalayim</p>' in html and "added delivery details yet" not in html
     assert "Tell guests where to send store gifts" not in client.get("/dashboard").get_data(as_text=True)
     he = guest.get(f"/g/{tok}?lang=he").get_data(as_text=True)
     assert "לאן לשלוח" in he and 'aria-current="step"' in he and "קניתם / שלחתם" in he

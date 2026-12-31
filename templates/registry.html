@@ -23,7 +23,7 @@
       {% if is_sample %}<span class="sample-flag">{{ t('sample_label') }}</span>{% endif %}
       <p class="reg-hero-when"><span>{{ t('event_' ~ reg['event_type']) }}</span>{% if reg['event_date'] %} <span>{{ simcha_date(reg['event_date']) }}</span>{% endif %}{% if reg['city'] %} <span><bdi>{{ city_name(reg['city']) }}</bdi></span>{% endif %}</p>
       <h1 dir="auto">{{ pick(reg, 'title') }}</h1>
-      {% set _names = pick(reg, 'couple_names') %}{% if _names and (_names | lower) not in (pick(reg, 'title') | lower) %}<p class="reg-couple bdi">{{ _names }}</p>{% endif %}
+      {% set _names = pick(reg, 'couple_names') %}{% if _names and (_names | lower) not in (pick(reg, 'title') | lower) %}<p class="reg-couple bdi" translate="no">{{ _names }}</p>{% endif %}
       {% if pick(reg, 'message') %}<p class="reg-message" dir="auto">“{{ pick(reg, 'message') }}”</p>{% endif %}
     </div>
     {% if days_to_go or (after_days and not reg['closed_at']) or (total and not reg['closed_at']) %}
@@ -251,7 +251,7 @@
         </div>
         {% if st.left > 1 %}
         <label class="give-qty">{{ t('claim_qty') }}
-          <select name="qty">{% for n in range(1, st.left + 1) %}<option>{{ n }}</option>{% endfor %}</select>
+          <select name="qty">{% for n in range(1, st.left + 1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select>
         </label>
         {% endif %}
         <label>{{ t('claim_msg') }}<textarea name="message" rows="2" maxlength="1000" dir="auto"></textarea></label>
@@ -447,7 +447,7 @@
         {% for key, url in pay_links %}
         <a class="btn btn-primary btn-block pay-btn" href="{{ url }}" target="_blank" rel="noopener"{% if paypal_base(url) %} data-pay-base="{{ paypal_base(url) }}"{% endif %}>
           <span>{{ t('guest_open_provider') }} {{ t(key) }} <span class="bdi" data-pay-sum></span> <span aria-hidden="true">↗</span></span>
-          <small class="bdi">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
+          <small class="bdi" translate="no">{{ url | replace('https://', '') | replace('http://', '') | truncate(40, True) }}</small><span class="sr-only"> {{ t('new_tab_sr') }}</span></a>
         {% endfor %}
         </div>
         <p class="hint" data-pay-nocur="{{ t('cash_paypal_cur') }}" role="status" hidden></p>

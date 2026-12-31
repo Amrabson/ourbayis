@@ -46,7 +46,7 @@ def test_as_many_as_before(shop):  # noqa: F811
     page = _press(guest, slug, _open(guest, slug, [ids["Kettle"], ids["Towels"]]), [ids["Kettle"], ids["Towels"]], remove=ids["Towels"], **{many: "3"})
     assert '<input type="hidden" name="%s" value="3">' % many in _did(page)
     page = _press(guest, slug, page, [ids["Kettle"]], add=ids["Towels"], **{many: "3"})
-    assert "<option selected>3</option>" in page
+    assert '<option value="3" selected>3</option>' in page
 
 
 def test_enter_in_a_box_still_sends_the_basket(shop):  # noqa: F811

@@ -77,7 +77,7 @@
         <li>
           <div class="gift-step-body delivery-box">
             <h3>{{ t('send_s2_h') }}</h3>
-            <p id="send-address" dir="auto">{{ steps.address if steps else '' }}</p>
+            <p id="send-address" dir="auto" translate="no">{{ steps.address if steps else '' }}</p>
             <button class="btn btn-ghost btn-sm" type="button" id="send-copy-address" data-copy="{{ steps.address if steps else '' }}" data-copied-label="{{ t('copied') }}">{{ t('send_copy_address') }}</button>
           </div>
         </li>

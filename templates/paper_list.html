@@ -30,7 +30,7 @@
   <p class="empty-note">{{ t('told_none') }} <a href="{{ url_for('items_manage') }}">{{ t('items_title') }}</a></p>
   {% else %}
   <article class="paper-sheet">
-    <h2 class="paper-names" dir="auto">{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</h2>
+    <h2 class="paper-names" dir="auto" translate="no">{{ pick(reg, 'couple_names') or pick(reg, 'title') }}</h2>
     <p>{{ t('event_' ~ reg['event_type']) }}{% if reg['event_date'] %} · {{ simcha_date(reg['event_date']) }}{% endif %}</p>
     {% if phone %}<p class="paper-call">{% if who %}{{ t('paper_call_who') }} <bdi>{{ who }}</bdi>, <bdi dir="ltr">{{ phone }}</bdi>{% else %}{{ t('paper_call') }} <bdi dir="ltr">{{ phone }}</bdi>{% endif %}</p>{% endif %}
     {% for cat, rows in groups %}
@@ -41,7 +41,7 @@
     <h3>{{ t('paper_money') }}</h3>
     <ul>{% for r in money %}{{ line(r) }}{% endfor %}</ul>
     {% endif %}
-    <p class="paper-foot"><span>{{ tf('paper_date', date=fmt_date(today)) }}</span> <bdi>{{ registry_share_url(reg['slug']) | replace('https://', '') | replace('http://', '') }}</bdi></p>
+    <p class="paper-foot"><span>{{ tf('paper_date', date=fmt_date(today)) }}</span> <bdi translate="no">{{ registry_share_url(reg['slug']) | replace('https://', '') | replace('http://', '') }}</bdi></p>
   </article>
   {% endif %}
 </div>

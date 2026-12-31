@@ -33,7 +33,7 @@
     <p><strong>{{ tf('tog_yours', amount=money(mine['amount_minor'])) }}</strong></p>
     {% if pay %}<p><a class="btn btn-primary btn-lg" href="{{ pay }}" target="_blank" rel="nofollow noopener">{{ tf('tog_pay', name=pool['name'], amount=money(mine['amount_minor'])) }}<span class="sr-only"> {{ t('new_tab_sr') }}</span></a></p>
     {% elif not pool['how'] %}<p>{{ tf('tog_pay_ask', name=pool['name']) }}</p>{% endif %}
-    {% if pool['how'] %}<p class="tog-how">{{ tf('tog_how', name=pool['name']) if pay else tf('tog_how_only', name=pool['name'], amount=money(mine['amount_minor'])) }} <strong><bdi>{{ pool['how'] }}</bdi></strong> <button class="link-btn" type="button" data-copy="{{ pool['how'] }}" data-copied-label="{{ t('copied') }}">{{ t('bank_copy') }}</button></p>{% endif %}
+    {% if pool['how'] %}<p class="tog-how">{{ tf('tog_how', name=pool['name']) if pay else tf('tog_how_only', name=pool['name'], amount=money(mine['amount_minor'])) }} <strong><bdi translate="no">{{ pool['how'] }}</bdi></strong> <button class="link-btn" type="button" data-copy="{{ pool['how'] }}" data-copied-label="{{ t('copied') }}">{{ t('bank_copy') }}</button></p>{% endif %}
     <p class="hint">{{ tf('tog_trust', name=pool['name']) }}</p>
     {% endif %}
     <form method="post" class="tog-do"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
