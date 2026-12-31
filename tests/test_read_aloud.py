@@ -192,3 +192,12 @@ console.log(JSON.stringify(seen));
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout) == ["Copied", "Copied", "Copy link", 1, "status", "Copied", 1]
     assert 'prompt("Copy:"' not in js   # (English on a Hebrew page)
+
+
+def test_a_link_somebody_typed_doesnt_run_off_the_page():
+    """The page doesn't move sideways (overflow-x: clip), so what's wider than the screen can't be read."""
+    css = (ROOT / "static" / "style.css").read_text(encoding="utf-8")
+    assert re.search(r"^body \{ overflow-wrap: break-word; \}", css, re.M)
+    rule = re.search(r'^bdi, ([^{]*)\{([^}]*)\}', css, re.M)
+    assert '[dir="auto"]' in rule.group(1) and ".gift-want" in rule.group(1) and "overflow-wrap: anywhere" in rule.group(2)
+    assert css.index(rule.group(0)) < css.index("/* On paper")

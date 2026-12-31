@@ -4776,6 +4776,11 @@ dialog a, dialog button, dialog input, dialog select, dialog textarea, dialog su
   .couple-bar a:not([aria-current]) { border-bottom-color: Canvas; }   /* the line under the tab you're on */
 }
 
+/* A link, an email address or one very long word in what people typed (2026-12-31). It went on under the edge of the screen, and since the
+   page doesn't move sideways nobody could read the rest. (word-break: for browsers that don't know "anywhere".) */
+body { overflow-wrap: break-word; }
+bdi, .bdi, [dir="auto"], .gift-want, .mine-info strong, .thanks-note-head label { word-break: break-word; overflow-wrap: anywhere; }
+
 /* On paper (2026-12-29). Keep it last in the file, or a later rule brings a button back. The bars at the bottom of the screen came out on
    every page, over the text, and a card was cut in two with its price left out. */
 .print-only { display: none; }
