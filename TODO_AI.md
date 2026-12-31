@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 3 (2026-12-31)
+- [ ] Owner: Reload (migrations 84 and 85 run on start). Deploy it together with runs 1 and 2.
+- [ ] Owner: the times on an order's page and in `concierge.csv` are Israel's now. They were UTC, two or three hours behind, so an order from before looks two or three hours later than you remember it.
+- [ ] Owner, if you think couples should be reminded more often than once in four weeks of a gift to confirm or a thank-you note to write: it's `DIGEST_SAME` in app.py.
+- [ ] Fluent Hebrew read: `digest_intro_wait*`, `digest_subj_wait_many`, `digest_off`, `digest_hint`, `digest_days_one`, `digest_days_two`.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Scheduled run 2 (2026-12-31)
 - [ ] Owner: no migration of its own, just Reload. Deploy it together with run 1.
 - [ ] Owner, if you know somebody who uses a screen reader (VoiceOver on an iPhone will do): let them mark a gift as arrived on the overview and copy the address on a guest's page. This was read out of Chromium, not tried on a real one.

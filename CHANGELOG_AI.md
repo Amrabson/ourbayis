@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-31, scheduled run 3 (auto-improve)
+- Checked: the full suite before any change (2520 passed, 3 skipped). Read the diff of runs 1 and 2 as a reviewer and found nothing to fix in what they built. Then something no run had tried: the clock moved day by day from
+  January to October 2027, with the daily task every morning, five couples and a dozen guests, a wedding that was moved, and a mail server that didn't answer for two days. Then read what each person got.
+- Fixed, **reminders went out on Shabbos after all**. The daily task writes none on Shabbos or Yom Tov, but it tried again what had failed on Friday, and so did any page somebody opened. In the trial a guest got "Your reservation is about to
+  run out" on Shabbos at four in the morning. What the daily task wrote now waits until after Shabbos. An email that answers something a person just did still goes at once.
+- Fixed, **the same summary every week, for good**. A couple who ticked nothing after the simcha got "Here's what's new on your registry this week" every Sunday, word for word, and in October it was still coming. With nothing new it says so now,
+  and one that would say the same as the last comes once in four weeks. Three months after the last gift came in, it stops. In the trial one couple got 13 in place of 42. The email and the account page say how often it comes.
+- Fixed: a couple whose registry is still a draft, or closed, was told every week that "guests with a budget of ₪500–1,500 have nothing left to choose". No guest can open it.
+- Fixed, **after midnight the site was a day behind**. The server's clock isn't Israel's, and until two or three in the morning the couple's and the guests' pages went by yesterday's date. On the night of the wedding the registry still said
+  "Tomorrow!", and a guest's page said a gift was held until 25 January while its own calendar entry said 26 January. The same in the emails, the thank-yous, the receipts, the gifts file and the seasonal pages.
+- Fixed, on the operator's side: the times on an order's page and in `concierge.csv` were two or three hours behind, and an order marked on the first night of a month counted in `/admin/money` for the month before. They're Israel's now.
+- Migrations 84 and 85. The preview isn't rebuilt. Tests: 24 new, in the new `test_israel_date.py`, and in `test_rest_days.py` and `test_weekly_summary.py`. The tests run on Israel's date too. Changed in four old
+  tests: the reminder that goes on Friday set the clock after it had already asked for the date, and three took the day of an end date from the server's clock, so they'd fail in a run at certain hours.
+  Full suite: 2544 passed, 3 skipped. The same with the clock at half past midnight and at nine in the morning on 5 January 2027.
+
 ## 2026-12-31, scheduled run 2 (auto-improve)
 - Checked: the full suite before any change (2505 passed, 3 skipped). Read run 1's diff as a reviewer. Then two things no run had tried: 65 pages in both languages as a screen reader gets them (names, order, what's said
   after a press), and pages full of links and very long words, at 320, 360 and 1280 pixels. The first was read out of Chromium, not tried with a real screen reader.

@@ -2,6 +2,13 @@
 
 **Read this first instead of re-scanning the repo.** Keep this file, CHANGELOG_AI.md, and TODO_AI.md updated when making changes.
 
+## What day it is (2026-12-31)
+- **The site's day is Israel's.** The server's clock is UTC, two or three hours behind, so `date.today()` is yesterday until two or three in the morning. In app.py it's `_today()`. A time out of the database is UTC: `fmt_date(stamp)`
+  for people (**give it whole, not `[:10]`**), `il_date(stamp)` for the ISO day, `il_time(stamp)` on the operator's pages ("2027-01-12 00:30"), the last two also as filters in templates. They, `il_now` and `utc_to_il` are in `ob_hebcal.py`.
+  Comparing two stamps with each other stays in UTC. /admin/insights counts by UTC days, as its counters are kept.
+- `tests/test_israel_date.py` looks for `date.today()` and cut stamps. Tests run with `TZ=Asia/Jerusalem` (conftest.py), so `date.today()` in a test is the site's day.
+- To see the site on another day: `libfaketime` with `FAKETIME_TIMESTAMP_FILE` moves the clock of a running script (SQLite's too). That's how seven months of the daily task were run, day by day, to read what each person gets.
+
 ## Heard, not seen (2026-12-31)
 - Somebody with a screen reader goes from button to button. **A button that stands once for every gift, guest or question says which one**: `aria-label` = the words on it, then " — " and whose it is ("It arrived — Rivka, Kettle").
   `_of` in `gift_row` (dashboard.html), `whose()` in thanks.html and questions.html. `tests/test_read_aloud.py` looks for two buttons of the same name that do different things.
@@ -62,6 +69,8 @@ The rest of the look (2026-12-29): the emails, the icons (`tools/make_icons.py`:
 - **Nothing automatic on Shabbos or Yom Tov**: `manage.py daily` leaves out `REST_JOBS` while `il_rest_now()` (in Israel, from three in the afternoon on the eve). A new job that writes to people goes on that
   list (`test_rest_days.py` checks). What falls due on those days goes out before them, where a day later is too late: `il_rest_ahead()` in `send_hold_endings` and `send_guest_reminders`.
   Emails that answer something a person just did go out at once, any day.
+- **Not when it's tried again either** (2026-12-31, migration 84): manage.py sets `ob_mail.by_itself` while one of `REST_JOBS` runs, and `enqueue` writes it on the row. An email that failed on Friday, or didn't fit in the day's 200, waits until
+  after Shabbos: `due`, `flush` and `send_waiting` take `resting=il_rest_now()`.
 - **"Unsubscribe" in the mail program**: `ob_mail.enqueue(..., unsub=<address>)` -> `mail_outbox.unsub` -> the List-Unsubscribe headers. Only for the weekly summary and the nudges (`digest_off_url`). The mail
   program's server sends a POST with no cookies, so `csrf_protect` lets `List-Unsubscribe=One-Click` through to `digest_off` alone; the signed address says who it is. A long header goes in with
   `set_raw`: set the usual way Python encodes it and no mail program can read it.
@@ -805,6 +814,8 @@ under the thumbnail, `tests/test_stamp_phone.py`); gift numbers = `gift_card(n=)
 - Weekly summary (2026-11-03): `send_digests()` / `digest_mail()` / `digest_lines()` in app.py, run by
   `manage.py weekly-summary` inside `test_request_context(base_url=OB_BASE_URL)`. `users.digest` [m30] opt-out
   (account page or signed `/digest/off/<token>`), `users.digest_at` throttles and starts the next "new".
+  With nothing new (`fresh` in `digest_lines`: a gift, a bracha, a question, a warranty about to end) it opens with "Nothing new ... still waiting", and one that would say the same as the last
+  (`users.digest_said`, a hash of its lines, migration 85) waits four weeks (`DIGEST_SAME`). Once the simcha is over and nothing has come in for 90 days, it stops. Budgets with nothing left to choose are only for a registry guests can open.
 - Brachos (2026-11-03): registry page card → `bracha_add` (honeypot + rate limit + form_key dedupe), emailed via
   `notify_owner("mail_bracha", to_helpers=True)`, listed in the thanks page's `#brachos`, UNIONed into the keepsake.
 
@@ -975,7 +986,7 @@ send-quote form. A "Payment reminder" stage email (`conc_upd_remind_*`, with the
 waited 2+ days (`_days_since(updated_at)`). The list takes `?q=` (guest name/email, recipient, item, couple, store order
 no., `#id`); `/admin/concierge.csv` exports every request's amounts and status (formula-safe via `csv_safe`, never the
 address or phone).
-Round 7 (2026-12-17): **Israel calendar** — `utc_to_il()`/`il_now()` (zoneinfo Asia/Jerusalem, UTC+2 fallback),
+Round 7 (2026-12-17): **Israel calendar** — `utc_to_il()`/`il_now()` (in ob_hebcal.py; zoneinfo Asia/Jerusalem, UTC+2 fallback),
 `il_rest_day()` (Shabbos or Yom Tov via `ob_hebcal.day_note`, no second day), `il_working_day()` (Sun-Thu, not Yom Tov),
 `working_days_between()`. "quote overdue" = a whole working day has passed after the request's Israel date
 (`_quote_overdue`; Thursday-evening requests are due by end of Sunday). `send_concierge_digest()` sends nothing on Shabbos or
