@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-31, scheduled run 1 (auto-improve)
+- Checked: the full suite before any change (2438 passed, 3 skipped). Read run 2 of 2026-12-30 and the owner's three rounds since (calendar, search audit, outside review) as a reviewer. Then two things no run
+  had tried: what people paste out of WhatsApp and their contacts, and a guest who lets the browser translate the page.
+- Fixed (from the calendar): **a day to buy a gift the couple may not want any more**. After the couple removed the gift, or hid or closed the registry, the guest's page still offered "It reminds you on ..., before the
+  gift stops being held". The rule is that nobody is reminded to buy until the couple has answered. With a hidden registry the entry also linked to a page that doesn't open. And a guest who had us order the gift could still
+  get an entry telling them to buy it, from a page left open.
+- Fixed (from the reminders): "Remind me before the simcha" had the same gap as the gift reminders. One that failed could go out a day later, after the couple hid the registry or moved the date. It's dropped now.
+- Fixed, **an email address pasted from WhatsApp or a phone's contacts**. Such an address can bring marks along that nobody sees. The browser refused it with "should not contain the symbol", and shows no symbol. Where a browser let it
+  through, a couple who signed up with it couldn't log in by typing their address, and a guest's emails went nowhere. The marks are taken off, in the page and on the server: emails, links, phone numbers, streets, cities, payment and
+  bank details. "Rivka Stern <rivka@example.com>" gives the address. Names, messages and passwords stay as typed.
+- Fixed, **89.90 couldn't be typed as a price**. The browser said "The two nearest valid values are 89 and 90", on the couple's own gifts, on "order from a link", and in the operator's boxes. It's rounded now: 90.
+- Fixed, **€36,50 was written down as €3,650** on a page for friends. On a French or Belgian keyboard the comma is the decimal point. The same in the operator's box for what a store charged.
+- Fixed: a phone number copied from WhatsApp into the list of several homes became the city, and the city became the apartment.
+- Improved, **a list pasted from WhatsApp**. Messages copied together come as "[31/12/2026, 10:22] Ima: kettle", and each line became two gifts, "[31/12/2026" and "10:22] Ima: kettle". Now it's a kettle. Also in the list of
+  homes. Ticks and "א." before a line go too.
+- Improved: a store's share text ("Look at this! https://...") in the link box of a couple's own gift gives the link. Before, the link was left off.
+- Improved, **a page the browser translates**. The delivery address, the couple's names, bank details and payment links stay as they are. The number in a "how many" box can't change either. This was tried with a stand-in for the
+  translator, in Chromium; Google's own can't be reached from here.
+- Migration 83 takes the marks off addresses that are saved already. The preview isn't rebuilt. Tests: 67 new, in the new `test_typed_and_pasted.py` and `test_browser_translated.py`, and in `test_calendar.py` and
+  `test_review_20261231.py`. Changed in old tests: 12.5 as a price was 0 and is 13; ₪1,250.90 on a link order was 1250 and is 1251; a delivery
+  charge of 1.5 was refused and is 2; and four that quote the markup of the names, the address and the "how many" box.
+  Full suite: 2505 passed, 3 skipped.
+
 ## 2026-12-31, three points from an outside review
 - Fixed, **the gift's calendar entry carried the guest's private link**. The link to their own page of the gift is the key to the reservation (cancel, report it bought,
   have us order it), and a calendar is synced, and often shared with a family. The entry is now "Check your gift reservation for ...", links to the registry, and says it's a

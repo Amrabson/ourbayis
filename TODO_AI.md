@@ -1,5 +1,12 @@
 # TODO
 
+## Scheduled run 1 (2026-12-31)
+- [ ] Owner: Reload (migration 83 runs on start). Deploy it together with the calendar and the outside review.
+- [ ] Owner, if there are pages for friends already: look for an amount that's a hundred times too high. A comma ("36,50") was read as 3,650 until now.
+- [ ] Owner, on a real iPhone: copy an email address and a phone number out of a WhatsApp chat or a contact, and paste them into the sign-up form and an order. This was tried in Chromium.
+- [ ] Owner, on an Android phone: open a registry, choose "Translate" in Chrome's menu, French for example, and reserve a gift. The names and the address should stay as they are.
+- [ ] Owner: the public preview (`tools/export_static.py`) is not regenerated.
+
 ## Three points from an outside review (2026-12-31)
 - [ ] Owner: Reload (migration 82 runs on start).
 - [ ] Fluent Hebrew read: `cal_buy_title`, `cal_buy_desc`.

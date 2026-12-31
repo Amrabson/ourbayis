@@ -2,11 +2,24 @@
 
 **Read this first instead of re-scanning the repo.** Keep this file, CHANGELOG_AI.md, and TODO_AI.md updated when making changes.
 
+## What people type and paste (2026-12-31, migration 83)
+- **Marks nobody sees.** Text copied out of WhatsApp, a phone's contacts or Word has direction marks around it (U+202A, U+200F ...), and phone numbers have hyphens and spaces that don't break. `ob_security.plain(text)` takes them off.
+  `as_it_looks` (before every request) does it for the boxes in `PLAIN_BOXES`: addresses, links, numbers, places. **A new email, phone, link or amount box goes on that list** (a test looks through the templates).
+  Not for names, messages and passwords. app.js does the same while typing, since the browser would refuse the address before we see it, and takes the address out of "Rivka Stern <rivka@example.com>".
+- **Amounts.** `ob_money.typed_number(raw)` turns what's typed into plain digits: "₪1,299.90", "1.299,90", "36,50", "250 ש״ח"; "" for anything else. Never `.replace(",", "")` on an amount: on a French keyboard the comma is the
+  decimal point. `form_price` rounds to whole shekels (89.90 is 90), so a price box is `step="any" inputmode="decimal"`. Chip-in amounts and a fund's goal are whole shekels.
+- **A link in a sentence**: `link_in(text)`. **Messages copied together**: `ob_match.chat_text(text)` takes off "[31/12, 10:22] Rivka:"; for the add box and the list of homes. `tests/test_typed_and_pasted.py`.
+
+## A page the browser translates (2026-12-31)
+- A guest from France reads the site in French this way. What must stay as it is has `translate="no"`: the delivery address, the couple's names where they stand by themselves, bank and payment details, the site's name. Put it on a new place
+  that shows one of them. Every `<option>` has a `value`, because without one the form sends the words shown, translated. `tests/test_browser_translated.py`.
+
 ## In the guest's own calendar (2026-12-30)
 - `ob_ics.py` writes .ics files (all-day events only, folded and escaped by RFC 5545) and Google Calendar's "add this event" link. All-day, so a guest abroad sees the same date.
 - `/r/<slug>/simcha.ics` (not for a draft, only while the date is today or later) and `/g/<token>/calendar.ics` (the guest's gift: the buying day, with a reminder at nine, and the simcha; 404 for a cancelled
   one or one that ran out). `simcha_cal` (registry page, inside the remind block) and `guest_cal` (guest's page) give the two links. `buy_by_day(claim)`: the day before the hold ends in Israel, back past
-  `il_rest_day`, never before `_today()`; None for cash, money toward a gift and anything not reserved.
+  `il_rest_day`, never before `_today()`; None for cash, money toward a gift and anything not reserved. `_buy_event` also leaves it out while the couple may not want the gift (removed, hidden or closed, and not
+  `still_wanted`), and the file has none for a gift we order.
 - **Never the guest's own link (`/g/<token>`) in a calendar entry**: it's the key to the reservation, and calendars are synced and shared. The gift's entry links to the registry and says it's one-time.
 - The Google link sends the couple's names and the gift's name to Google only when the guest presses it. `tests/test_calendar.py`.
 
@@ -14,7 +27,8 @@
 - `wa_number` makes the best number it can; `wa_sure` says whether it's what the guest wrote (a country code typed, or the country they wrote). A WhatsApp button of an order sends at once only to a sure number;
   otherwise the form needs `number_ok` = that number, from the operator's tick.
 - `ob_mail.enqueue(..., about="remind:<claim ids>")` for every reminder to a guest about gifts they hold. `attempt()` and the outbox's Retry ask `ob_mail.still_due` first, and a reminder whose gifts are no longer
-  held is `dropped`. A new reminder about a reserved gift should pass `about` too. `tests/test_review_20261231.py`.
+  held is `dropped`. A new reminder about a reserved gift should pass `about` too. The reminder a guest asked for has `about="simcha:<registry id>:<date>"`: dropped once the registry is hidden or closed, or the date is
+  another. `tests/test_review_20261231.py`.
 
 ## Look (v5, 2026-11-30)
 Store-like, after the owner asked for a redesign that doesn't look AI-generated (model: The Knot's registry page; Bloomingdale's for the create/find cards). The v5 layer at the END of static/style.css sets the tokens (white, `--ink` #141414, `--accent` #c4314b, Heebo, 16-24px radii, pill buttons) and switches off the older v3/v4 decoration; earlier layers stay but lose. Don't reintroduce serif italics, letter-spaced capitals, paper props or grid-paper backgrounds, nor boxes with a stripe down one side, a dashed or a double frame (the last ones went on 2026-12-28; `test_typing_direction.py` checks): a panel is flat, `--gold-soft` or `--paper-deep`, 14-20px corners. The font is our own copy
@@ -995,8 +1009,8 @@ question/flag ever comes from it; `concierge_is_link(row)`. Guest mail adds `con
 price + fee, and re-reads the delivery charge from `ob_delivery.delivery_quote(link_store, price)` unless the request
 has a `delivery` history line (the operator typed it by hand: kept); list/todo/digest/csv/find/search use
 `COALESCE(c.name, r.link_name)`. Jinja global `concierge_link_url()`. The link field is a text input (inputmode=url),
-so pasted share text gets through the browser: `concierge_link_clean()` takes the first http(s) link out of it or adds
-https:// to a bare address ("www.ksp.co.il/..."); `concierge_link_price()` reads "₪1,250", "250 ש״ח", "NIS 250" as whole
+so pasted share text gets through the browser: `link_in()` takes the first http(s) link out of it or adds
+https:// to a bare address ("www.ksp.co.il/..."); `form_price()` reads "₪1,250.90", "250 ש״ח", "NIS 250" as whole
 shekels and anything else ("abc", "inf") as 0 (refused).
 `POST /admin/concierge/<id>/read-link` (`admin_concierge_read_link`, link requests only, operator presses "Read the
 store's page"): one `ob_linkinfo.lookup` (its SSRF checks) + `link_prefill`; the name/price/stock it read go in
