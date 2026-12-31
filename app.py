@@ -14332,7 +14332,7 @@ def _catalog_form_values(f):
     sort = (f.get("sort") or "").strip()
     sort = int(sort) if re.fullmatch(r"-?\d{1,5}", sort) else 0
     if (f.get("price_nis") or "").strip() and not ob_money.typed_number(f.get("price_nis")):
-        errors.append("Price must be a whole number of shekels")
+        errors.append("Enter the price in shekels, digits only")
     url = (f.get("url") or "").strip()[:500]
     if url and not url.startswith("http"):
         url = "https://" + url

@@ -89,11 +89,11 @@ def enqueue(db, to, subject, body, reply_to="", html=None, unsub="", about=""):
     `html` is the optional designed version, stored in `body_html` and sent beside the text. `unsub`: see build_message;
     only for emails that come by themselves again and again. `about`: see still_due."""
     global queued
-    to = (to or "").strip()
+    to = ob_security.plain(to or "").strip()   # (one saved before 2026-12-31 can have marks nobody sees)
     if not ob_security.valid_email(to):
         return None  # empty, or not exactly one address — never queue a multi-recipient send
     subject = " ".join((subject or "").split())  # a newline in a header would fail every retry
-    reply_to = (reply_to or "").strip()
+    reply_to = ob_security.plain(reply_to or "").strip()
     if not ob_security.valid_email(reply_to):
         reply_to = ""
     with ob_db.write_txn(db):

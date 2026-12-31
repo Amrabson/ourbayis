@@ -61,6 +61,17 @@ def test_addresses_saved_before_are_put_right(client, app_module):
     assert r.status_code == 302
 
 
+def test_an_email_goes_to_the_address_as_it_looks(client, app_module):
+    """Migration 83 put right the addresses of couples, guests and orders. One saved for a reminder, a question or a simcha to remember still has
+    its marks, so they come off again when an email is written."""
+    with app_module.app.app_context():
+        db = app_module.get_db()
+        for to in ("\u202arivka@example.com\u202c", "\u200eleah@example.com\ufeff "):
+            assert app_module.ob_mail.enqueue(db, to, "Subject", "Body", reply_to=to)
+        sent = [tuple(r) for r in db.execute("SELECT to_addr, reply_to FROM mail_outbox ORDER BY id DESC LIMIT 2")]
+    assert sent == [("leah@example.com",) * 2, ("rivka@example.com",) * 2]
+
+
 def test_a_guests_address_and_the_link_of_a_gift(client, app_module):
     signup(client)
     create_registry(client)
